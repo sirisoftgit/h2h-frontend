@@ -1,27 +1,38 @@
-import Calendar_Options from "../../components/ui/calendar";
+import React from "react";
+import MyDataTableReact from "../../components/ui/table"; // path ของ component ของคุณ
+
+interface AssetStatusInternal {
+  uuid: string;
+  status_name: string;
+  asset_status: string;
+  created_date: string;
+  updated_date: string;
+  updated_by: string;
+}
 
 const Homepage: React.FC = () => {
+  // ฟังก์ชันเรียก API หรือจำลองข้อมูล
+  const fetchData = async (params: any): Promise<{ data: AssetStatusInternal[]; total: number }> => {
+    // ตัวอย่างข้อมูล mock
+    const data: AssetStatusInternal[] = Array.from({ length: 10 }).map((_, i) => ({
+      uuid: String(i + 1),
+      status_name: "Status " + (i + 1),
+      asset_status: "Active",
+      created_date: "2025-11-05",
+      updated_date: "2025-11-05",
+      updated_by: "Admin",
+    }));
+
+    return {
+      data,
+      total: 10,
+    };
+  };
+
   return (
-    <div className="container-header">
-      <div className="p-6 space-y-6">
-        <h1 className="text-4xl text-[#009640] font-bold">DatePicker</h1>
-        <p className="text-lg text-[#009640] ">Show case</p>
-
-        <div className="w-1/2 h-12 ml-80">
-          <Calendar_Options pickerType="date" />
-        </div>
-
-        <div className="w-1/2 h-12 ml-80">
-          <Calendar_Options
-            pickerType="month"
-            onChange={(_, dateStr) => console.log("Full date:", dateStr)}
-          />
-        </div>
-        <div className="w-1/2 h-12 ml-80">
-          <Calendar_Options pickerType="year" />
-        </div>
-
-      </div>
+    <div style={{ padding: "20px" }}>
+      <h1>Asset Status Internal</h1>
+      <MyDataTableReact fetchData={fetchData} />
     </div>
   );
 };

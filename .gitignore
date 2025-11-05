@@ -13,6 +13,8 @@
 
 # Ignore the view folder
 /src/view/
+/src/controller/
+/src/share/
 
 # misc
 .DS_Store
