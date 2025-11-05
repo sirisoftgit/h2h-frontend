@@ -2,6 +2,7 @@ import { Routes } from "react-router-dom";
 import { AuthProvider } from "../auth/authcontext";
 import AuthController from "./auth.controller";
 import ErrorController from "./error.controller";
+import TestController from "./test.controller";
 
 function MainController() {
     return (
@@ -9,6 +10,7 @@ function MainController() {
             <Routes>
                 {AuthController}
                 {ErrorController}
+                {TestController}
             </Routes>
         </AuthProvider>
     );
