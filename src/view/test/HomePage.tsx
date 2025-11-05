@@ -1,4 +1,5 @@
 import Calendar_Options from "../../components/ui/calendar";
+import Dropdown from "../../components/ui/Dropdown";
 
 const Homepage: React.FC = () => {
   return (
@@ -20,7 +21,10 @@ const Homepage: React.FC = () => {
         <div className="w-1/2 h-12 ml-80">
           <Calendar_Options pickerType="year" />
         </div>
-
+        <div style={{ padding: 20 }}>
+          <h2>ตัวอย่างเรียกใช้ Dropdown Menu</h2>
+          <Dropdown />
+        </div>
       </div>
     </div>
   );
