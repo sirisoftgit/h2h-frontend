@@ -12,7 +12,7 @@
 /build
 
 # Ignore the view folder
-
+/src/view/
 
 # misc
 .DS_Store
