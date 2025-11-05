@@ -11,6 +11,9 @@
 # production
 /build
 
+# Ignore the view folder
+/view/
+
 # misc
 .DS_Store
 .env.local
