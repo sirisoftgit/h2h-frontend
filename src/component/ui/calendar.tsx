@@ -8,7 +8,7 @@ import dayjs, { Dayjs } from "dayjs";
 import "dayjs/locale/th";
 import locale from "antd/es/date-picker/locale/th_TH";
 import { CalendarOutlined, ClockCircleOutlined } from "@ant-design/icons";
-import type { CalendarOptionsProps } from "../../model/components.model.ts/calendar.model";
+import type { CalendarOptionsProps } from "../../model/props.model.ts/calendar.props";
 
 dayjs.locale("th");
 
@@ -65,57 +65,60 @@ const Calendar_Options: React.FC<CalendarOptionsProps> = ({
   };
 
   return (
-    <Space direction="vertical" className="w-full">
-      <ConfigProvider
-        locale={globalBuddhistLocale}
-        theme={{
-          token: {
-            colorPrimary: "#009640",
-            colorText: "#065f46",
-            borderRadius: 8,
-          },
-        }}
-      >
-        <div className="relative w-full flex items-center">
-          {pickerType === "time" ? (
-            <TimePicker
-              placeholder={placeholderText}
-              onChange={onChange}
-              className="w-full h-10 text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300"
-              format="HH:mm"
-            />
-          ) : (
-            <DatePicker
-              placeholder={placeholderText}
-              defaultValue={null}
-              picker={pickerType === "date" ? undefined : pickerType}
-              showTime={pickerType === "date" ? showTime : false}
-              onChange={onChange}
-              disabledDate={disabledDate}
-              className="w-full h-10 text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300"
-              suffixIcon={null}
-              locale={locale}
-              format={
-                pickerType === "date"
-                  ? "DD/MMM/YYYY"
-                  : pickerType === "month"
-                  ? "MMM /YYYY"
-                  : "YYYY"
-              }
-            />
-          )}
+      <Space direction="vertical" className="w-full">
+        <ConfigProvider
+          locale={globalBuddhistLocale}
+          theme={{
+            token: {
+              colorPrimary: "#009640",
+              colorText: "#065f46",
+              borderRadius: 8,
+            },
+          }}
+        >
+          <div className="relative w-full flex items-center">
+            {pickerType === "time" ? (
+              <TimePicker
+                placeholder={placeholderText}
+                onChange={onChange}
+                className="w-full h-10 text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300"
+                format="HH:mm"
+              />
+            ) : (
+              <DatePicker
+                placeholder={placeholderText}
+                defaultValue={null}
+                picker={pickerType === "date" ? undefined : pickerType}
+                showTime={pickerType === "date" ? showTime : false}
+                onChange={onChange}
+                disabledDate={disabledDate}
+                className="w-full h-10 text-base !text-gray-700 placeholder:!text-gray-400"
+                suffixIcon={null}
+                locale={locale}
+                format={
+                  pickerType === "date"
+                    ? "DD/MMM/YYYY"
+                    : pickerType === "month"
+                    ? "MMM /YYYY"
+                    : "YYYY"
+                }
+              />
+            )}
 
-          <div className="absolute right-0 h-full w-10 flex items-center justify-center bg-[#009640] text-white rounded-r-lg">
-            {pickerType === "time" ? <ClockCircleOutlined /> : <CalendarOutlined />}
+            <div className="absolute right-0 h-full w-10 flex items-center justify-center bg-[#009640] text-white rounded-r-lg">
+              {pickerType === "time" ? (
+                <ClockCircleOutlined />
+              ) : (
+                <CalendarOutlined />
+              )}
+            </div>
           </div>
-        </div>
-      </ConfigProvider>
-    </Space>
+        </ConfigProvider>
+      </Space>
   );
 };
 
 export default Calendar_Options;
-
 
 // _______________How to use example_______________
 // <Calendar_Options pickerType="year" />  <-- use this line

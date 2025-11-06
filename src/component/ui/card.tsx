@@ -1,6 +1,6 @@
 import React from "react";
 import { Card } from "antd";
-import type { CardcompoProps } from "../../model/components.model.ts/card.model";
+import type { CardcompoProps } from "../../model/props.model.ts/card.props";
 
 const Cardcompo: React.FC<CardcompoProps> = ({
   title,
