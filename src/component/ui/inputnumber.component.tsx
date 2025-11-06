@@ -1,11 +1,22 @@
 // InputNum.tsx
 import { ConfigProvider, InputNumber } from "antd";
-import { useState } from "react";
-import { InputNumProps } from "../../model/props.model.ts/Input.props";
 
-const InputNum: React.FC<InputNumProps> = ({ value = 0, precision = 2, className = "", }) => {
-  const [val, setVal] = useState<number | null>(value);
 
+interface IInputNumProps {
+  value?: number | null;    
+  precision?: number;
+  className?: string;
+  disabled?: boolean;
+  onChange?: (value: number | null) => void;
+}
+
+const NumberInput: React.FC<IInputNumProps> = ({ value = 0, precision = 2, className = "",onChange, disabled= false }) => {
+
+
+  const handleChange = (v: number | null) => {
+    if (onChange) onChange(v);
+  };
+  
   return (
     <ConfigProvider
       theme={{
@@ -22,23 +33,19 @@ const InputNum: React.FC<InputNumProps> = ({ value = 0, precision = 2, className
     >
       <InputNumber
         min={0}
-        max={100}
-        value={val}
-        onChange={(v) => setVal(v)}
+        max={10000}
+        value={value}
+        onChange={handleChange}
         precision={precision}
         step={Math.pow(10, -precision)}
         className={`${className}`}
+        disabled={disabled}
 
       />
     </ConfigProvider>
   );
 };
 
-export default InputNum;
+export default NumberInput;
 
-// __________How to use__________
-// use like this
-// <InputNum value={4} precision={1} />   !you can use className for improvement
-
-// *value is default number
-// *precision is Specify decimal places
+//disabled ทำเพิ่ม ได้แล้ว

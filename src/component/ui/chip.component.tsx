@@ -1,14 +1,14 @@
 // InputNum.tsx
 import { ConfigProvider, Tag } from "antd";
 
-interface ChipcompoProps {
+interface IChipcompoProps {
   children?: React.ReactNode; 
   className?: string;
   bgColor?: string;
   textColor?: string;
 }
 
-const Chip: React.FC<ChipcompoProps> = ({
+const Chip: React.FC<IChipcompoProps> = ({
   children,
   bgColor,
   textColor,

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { IDoc } from "../../model/doc.model";
 import { Link } from "react-router-dom";
-import DataTable from "../../share-component/datatable";
 
 const Homepage: React.FC = () => {
  const [DocData, setDocData] = useState<IDoc[]>([]);
@@ -27,21 +26,6 @@ const Homepage: React.FC = () => {
         setDocData(DocListBuffer)
     }, []);
 
-    const deleteAtIndex = (index: number) => {
-        setDocData(prevItems => {
-            const newItems = prevItems.slice();
-            newItems.splice(index, 1);
-            return newItems;
-        });
-    }
-
-    const deleteAtIndexCopy = (data: any, index: number) => {
-        setDocData(prevItems => {
-            const newItems = prevItems.slice();
-            newItems.splice(index, 1);
-            return newItems;
-        });
-    }
 
     return (<div>
         <h1>รายการสัญญาหลักประกัน</h1> {/* Updated title */}

@@ -1,71 +1,38 @@
-import React, { useState } from "react";
-import { ConfigProvider, Radio } from "antd";
+import React from "react";
 
-interface RadioProps {
-  valueinput?: string;
-  textinput?: string;
+interface RadioButtonProps {
+  value: string;
+  label: string;
+  checked?: boolean;
+  disabled?: boolean;
+  onChange?: (value: string, label: string) => void;
 }
 
-const RadioButton: React.FC<RadioProps> = ({valueinput,textinput}) => {
-  const [value, setValue] = useState("1");
-
+const RadioButton: React.FC<RadioButtonProps> = ({
+  value,
+  label,
+  checked = false,
+  disabled = false,
+  onChange,
+}) => {
   return (
-    <ConfigProvider
-      theme={{
-        components: {
-          Radio: {
-            colorPrimary: "#000000", // สี dot ตอนเลือก
-            colorBorder: "#000000",   // สีขอบวงกลม
-          },
-        },
-      }}
-    >
-      <div className="flex gap-6 p-6">
-        <Radio.Group
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          className=" gap-6"
-        >
-          <Radio value={valueinput}>{textinput}</Radio>
-        </Radio.Group>
-      </div>
+    <label className="flex items-center gap-2 cursor-pointer select-none">
 
-      <style>
-        {`
-          /* ขนาดและขอบวงกลม */
-          .ant-radio-inner {
-            width: 20px !important;
-            height: 20px !important;
-            border-width: 2px !important;
-            background-color: #ffffff !important; /* สีขาวรอบๆ dot */
-            border-radius: 50% !important;
-          }
-
-          /* จุดตรงกลางตอนเลือก */
-          .ant-radio-checked .ant-radio-inner::after {
-            width: 10px !important;
-            height: 10px !important;
-            background-color: #000000 !important; /* dot สีดำ */
-            border-radius: 50% !important;
-            top: 50% !important;
-            left: 50% !important;
-            transform: translate(29%, 29%) scale(1) !important;
-            opacity: 1 !important;
-          }
-
-          /* hover ขอบ */
-          .ant-radio:hover .ant-radio-inner {
-            border-color: #000000 !important;
-          }
-        `}
-      </style>
-    </ConfigProvider>
+      <input
+        type="radio"
+        value={value}
+        checked={checked}
+        disabled = {disabled}
+        onChange={() => onChange && onChange(value, label)}
+      />
+      <span className="text-base">{label}</span>
+    </label>
   );
 };
 
 export default RadioButton;
 
 
-//__________How to use__________
+//disabled ทำเพิ่ม  ได้แล้ว
 
-// <RadioButton valueinput="1" textinput="Suggestion" />
+// radio แยกกลุ่มกัน แบบ ไม่ใช้ logic

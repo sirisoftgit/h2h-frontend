@@ -8,9 +8,18 @@ import dayjs, { Dayjs } from "dayjs";
 import "dayjs/locale/th";
 import locale from "antd/es/date-picker/locale/th_TH";
 import { CalendarOutlined, ClockCircleOutlined } from "@ant-design/icons";
-import type { CalendarOptionsProps } from "../../model/props.model.ts/calendar.props";
+import type { DatePickerProps } from "antd";
 
 dayjs.locale("th");
+
+
+
+
+interface CalendarOptionsProps {
+  pickerType?: "time" | "date" | "month" | "year"; 
+  showTime?: boolean;
+  onChange?: DatePickerProps["onChange"];
+}
 
 // Locale Buddhist
 const buddhistLocale: typeof th = {
