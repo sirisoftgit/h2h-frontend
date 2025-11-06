@@ -2,7 +2,7 @@
 import { ConfigProvider, Tag } from "antd";
 
 interface ChipcompoProps {
-  children?: React.ReactNode; // ข้อความหรือ element ข้างใน Tag
+  children?: React.ReactNode; 
   className?: string;
   bgColor?: string;
   textColor?: string;

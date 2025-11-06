@@ -1,7 +1,12 @@
 import React, { useState } from "react";
 import { ConfigProvider, Radio } from "antd";
 
-const RadioButton: React.FC = () => {
+interface RadioProps {
+  valueinput?: string;
+  textinput?: string;
+}
+
+const RadioButton: React.FC<RadioProps> = ({valueinput,textinput}) => {
   const [value, setValue] = useState("1");
 
   return (
@@ -21,10 +26,7 @@ const RadioButton: React.FC = () => {
           onChange={(e) => setValue(e.target.value)}
           className=" gap-6"
         >
-          <Radio value="1">ดำ</Radio>
-          <Radio value="2">ขาว</Radio>
-          <Radio value="3">เทา</Radio>
-          <Radio value="4">เทา</Radio>
+          <Radio value={valueinput}>{textinput}</Radio>
         </Radio.Group>
       </div>
 
@@ -62,3 +64,8 @@ const RadioButton: React.FC = () => {
 };
 
 export default RadioButton;
+
+
+//__________How to use__________
+
+// <RadioButton valueinput="1" textinput="Suggestion" />
