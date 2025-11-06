@@ -1,14 +1,14 @@
 "use client";
 
 import React from "react";
-import { ConfigProvider, DatePicker, Space } from "antd";
+import { ConfigProvider, DatePicker, TimePicker, Space } from "antd";
 import th from "antd/es/date-picker/locale/th_TH";
 import thTH from "antd/es/locale/th_TH";
 import dayjs, { Dayjs } from "dayjs";
 import "dayjs/locale/th";
 import locale from "antd/es/date-picker/locale/th_TH";
-import { CalendarOutlined } from "@ant-design/icons";
-import type { CalendarOptionsProps } from "../../model/calendar.model";
+import { CalendarOutlined, ClockCircleOutlined } from "@ant-design/icons";
+import type { CalendarOptionsProps } from "../../model/components.model.ts/calendar.model";
 
 dayjs.locale("th");
 
@@ -42,7 +42,9 @@ const Calendar_Options: React.FC<CalendarOptionsProps> = ({
       ? "วันที่เปิดบัญชีเงินกู้"
       : pickerType === "month"
       ? "วันที่เปิดบัญชีเงินกู้เฉพาะเดือน"
-      : "เลือกวันที่เปิดบัญชีเงินกู้เฉพาะปี";
+      : pickerType === "year"
+      ? "เลือกวันที่เปิดบัญชีเงินกู้เฉพาะปี"
+      : "เลือกเวลาเปิดบัญชีเงินกู้";
 
   const disabledDate = (current: Dayjs) => {
     if (!current) return false;
@@ -51,16 +53,13 @@ const Calendar_Options: React.FC<CalendarOptionsProps> = ({
 
     switch (pickerType) {
       case "month":
-        // ปิดเดือนก่อนเดือนปัจจุบัน (รวมปีที่น้อยกว่า)
         return (
           current.year() < now.year() ||
           (current.year() === now.year() && current.month() < now.month())
         );
       case "year":
-        // ปิดปีที่น้อยกว่าปีปัจจุบัน
         return current.year() < now.year();
       default:
-        // ปิดวันก่อนวันนี้
         return current < now.startOf("day");
     }
   };
@@ -78,27 +77,36 @@ const Calendar_Options: React.FC<CalendarOptionsProps> = ({
         }}
       >
         <div className="relative w-full flex items-center">
-          <DatePicker
-            placeholder={placeholderText}
-            defaultValue={null}
-            picker={pickerType === "date" ? undefined : pickerType}
-            showTime={pickerType === "date" ? showTime : false}
-            onChange={onChange}
-            disabledDate={disabledDate}
-            className="w-full h-10 text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300"
-            suffixIcon={null}
-            locale={locale}
-            format={
-              pickerType === "date"
-                ? "DD/MMM/YYYY"
-                : pickerType === "month"
-                ? "MMM /YYYY"
-                : "YYYY"
-            }
-          />
+          {pickerType === "time" ? (
+            <TimePicker
+              placeholder={placeholderText}
+              onChange={onChange}
+              className="w-full h-10 text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300"
+              format="HH:mm"
+            />
+          ) : (
+            <DatePicker
+              placeholder={placeholderText}
+              defaultValue={null}
+              picker={pickerType === "date" ? undefined : pickerType}
+              showTime={pickerType === "date" ? showTime : false}
+              onChange={onChange}
+              disabledDate={disabledDate}
+              className="w-full h-10 text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300"
+              suffixIcon={null}
+              locale={locale}
+              format={
+                pickerType === "date"
+                  ? "DD/MMM/YYYY"
+                  : pickerType === "month"
+                  ? "MMM /YYYY"
+                  : "YYYY"
+              }
+            />
+          )}
 
           <div className="absolute right-0 h-full w-10 flex items-center justify-center bg-[#009640] text-white rounded-r-lg">
-            <CalendarOutlined />
+            {pickerType === "time" ? <ClockCircleOutlined /> : <CalendarOutlined />}
           </div>
         </div>
       </ConfigProvider>
@@ -107,3 +115,8 @@ const Calendar_Options: React.FC<CalendarOptionsProps> = ({
 };
 
 export default Calendar_Options;
+
+
+// _______________How to use example_______________
+// <Calendar_Options pickerType="year" />  <-- use this line
+// pickerType have time, date, month, year for ready to use
