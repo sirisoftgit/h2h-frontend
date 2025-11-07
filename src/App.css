@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;700&display=swap");
 
 .App {
   text-align: center;
@@ -41,5 +41,5 @@
 
 
 * {
-  font-family: 'IBM Plex Sans Thai', sans-serif;      
+  font-family: "IBM Plex Sans Thai", sans-serif;
 }

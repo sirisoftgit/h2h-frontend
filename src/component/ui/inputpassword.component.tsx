@@ -15,17 +15,7 @@ const InputPassword: React.FC<IInputPassProps> = ({
 }) => {
   return (
     <>
-      <style>
-        {`
-          /* เปลี่ยนสี icon ตาเป็นเขียว */
-          .custom-password .ant-input-password-icon > svg {
-            color: green !important;
-          }
-          .custom-password .ant-input-password-icon:hover > svg {
-            color: green !important;
-          }
-        `}
-      </style>
+
 
       <ConfigProvider
         theme={{

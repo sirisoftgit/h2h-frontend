@@ -1,6 +1,6 @@
 import React from "react";
 
-interface RadioButtonProps {
+interface IRadioButtonProps {
   name: string;
   value: string;
   label: string;
@@ -8,7 +8,7 @@ interface RadioButtonProps {
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-const RadioButton: React.FC<RadioButtonProps> = ({
+const RadioButton: React.FC<IRadioButtonProps> = ({
   name,
   value,
   label,

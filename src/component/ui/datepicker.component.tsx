@@ -15,10 +15,11 @@ dayjs.locale("th");
 
 
 
-interface CalendarOptionsProps {
+interface ICalendarOptionsProps {
   pickerType?: "time" | "date" | "month" | "year"; 
   showTime?: boolean;
   onChange?: DatePickerProps["onChange"];
+  className?: string;
 }
 
 // Locale Buddhist
@@ -41,10 +42,11 @@ const globalBuddhistLocale: typeof thTH = {
   },
 };
 
-const DatePickerComponent: React.FC<CalendarOptionsProps> = ({
+const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
   pickerType = "date",
   showTime = false,
   onChange,
+  className,
 }) => {
   const placeholderText =
     pickerType === "date"
@@ -74,7 +76,7 @@ const DatePickerComponent: React.FC<CalendarOptionsProps> = ({
   };
 
   return (
-      <Space direction="vertical" className="w-full">
+      <Space direction="vertical" className={`w-full ${className}`}>
         <ConfigProvider
           locale={globalBuddhistLocale}
           theme={{

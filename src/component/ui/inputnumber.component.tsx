@@ -29,6 +29,9 @@ const NumberInput: React.FC<IInputNumProps> = ({ value = 0, precision = 2, class
             hoverBorderColor: "#00b96b"
           },
         },
+        token: {
+          colorTextDisabled: "#000"
+        },
       }}
     >
       <InputNumber

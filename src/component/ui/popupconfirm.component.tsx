@@ -1,7 +1,12 @@
 import React, { useState } from "react";
 import { Button, ConfigProvider, Modal, notification } from "antd";
 
-const NotificationConfirm: React.FC = () => {
+interface IPopupConfirmProps {
+  header?: string;
+  body?: string;
+  toast?: string;
+}
+const PopupConfirm: React.FC<IPopupConfirmProps> = ({header="หัวเรื่อง",body="เนื้อหา",toast="suscess"}) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // ใช้ useNotification เพื่อให้ context ถูกต้อง
@@ -15,7 +20,7 @@ const NotificationConfirm: React.FC = () => {
     setIsModalOpen(false);
     // เรียก notification ผ่าน api
     api.open({
-      message: "บันทึกสัญญาหลักประกันเรียบร้อย",
+      message: toast,
       icon: <img src="/icons/Check.svg" alt="success" />,
     });
   };
@@ -37,7 +42,7 @@ const NotificationConfirm: React.FC = () => {
         บันทึก
       </Button>
       <Modal
-        title="ยืนยันการบันทึกแนบไฟล์สัญญาหลักประกัน"
+        title={header}
         open={isModalOpen}
         onOk={handleOk}
         onCancel={handleCancel}
@@ -45,11 +50,11 @@ const NotificationConfirm: React.FC = () => {
         cancelText="ยกเลิก"
       >
         <p className="text-gray-500 mb-20 mt-5">
-          ต้องการบันทึกแนบไฟล์สัญญาหลักประกันใช่หรือไม่
+          {body}
         </p>
       </Modal>
     </ConfigProvider>
   );
 };
 
-export default NotificationConfirm;
+export default PopupConfirm;

@@ -3,7 +3,7 @@ import {
   CardComponent,
   InputNumber,
   InputPassword,
-  NotificationConfirm,
+  PopupConfirm,
   RadioButton,
 } from "../../component/ui";
 
@@ -30,6 +30,10 @@ const InputPage: React.FC = () => {
 
   const handleChangeRadio = (e: React.ChangeEvent<HTMLInputElement>) => {
     console.log("เลือdก Group:", e.target.name, "value:", e.target.value);
+  };
+
+  const handleChangeCard = () => {
+    console.log("Card Active!");
   };
 
   const data = {
@@ -72,27 +76,37 @@ const InputPage: React.FC = () => {
       />
 
       <div className="flex gap-6 mt-5">
-        <CardComponent
-          title={"รายการทั้งหมด"}
-          value={Number(data.newUsers)}
-          bgColor="#E5FFF7"
-          activeBorderColor="#00FDAF"
-          iconPath="/icons/BlockOutlined.svg"
-        />
-        <CardComponent
-          title={"ดำเนินการแล้วเสร็จ"}
-          value={Number(data.todaySales)}
-          bgColor="#DEE2E6"
-          activeBorderColor="#93979aff"
-          iconPath="/icons/Clock.svg"
-        />
-        <CardComponent
-          title={"กำลังดำเนินการ"}
-          value={Number(data.totalOrders)}
-          bgColor="#FEF5D5"
-          activeBorderColor="#e1cc81ff"
-          iconPath="/icons/InProgress.svg"
-        />
+        <div className="w-[200px]">
+          <CardComponent
+            title={"รายการทั้งหมด"}
+            value={Number(data.newUsers)}
+            bgColor="#E5FFF7"
+            activeBorderColor="#00FDAF"
+            iconPath="/icons/BlockOutlined.svg"
+            onChange={handleChangeCard}
+          />
+        </div>
+
+        <div className="w-[200px]">
+          <CardComponent
+            title={"ดำเนินการแล้วเสร็จ"}
+            value={Number(data.todaySales)}
+            bgColor="#DEE2E6"
+            activeBorderColor="#93979aff"
+            iconPath="/icons/Clock.svg"
+            onChange={handleChangeCard}
+          />
+        </div>
+        <div className="w-[200px]">
+          <CardComponent
+            title={"กำลังดำเนินการ"}
+            value={Number(data.totalOrders)}
+            bgColor="#FEF5D5"
+            activeBorderColor="#e1cc81ff"
+            iconPath="/icons/InProgress.svg"
+            onChange={handleChangeCard}
+          />
+        </div>
       </div>
 
       <div className="flex gap-6 p-6">
@@ -122,8 +136,11 @@ const InputPage: React.FC = () => {
         />
       </div>
 
-      <NotificationConfirm />
-
+      <PopupConfirm
+        header="ยืนยันการบันทึกแนบไฟล์สัญญาหลักประกัน"
+        body="ต้องการบันทึกแนบไฟล์สัญญาหลักประกันใช่หรือไม่"
+        toast="บันทึกร่างสัญญาหลักประกันเรียบร้อย"
+      />
     </div>
   );
 };

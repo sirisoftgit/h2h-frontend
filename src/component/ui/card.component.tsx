@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card } from "antd";
+import { Card, ConfigProvider } from "antd";
 
 interface CardcompoProps {
   title?: string;
@@ -8,6 +8,7 @@ interface CardcompoProps {
   iconPath?: string;
   bgColor?: string;
   activeBorderColor?: string;
+  onChange?: () => void;
 }
 
 const CardComponent: React.FC<CardcompoProps> = ({
@@ -17,6 +18,7 @@ const CardComponent: React.FC<CardcompoProps> = ({
   iconPath,
   bgColor = "#ffffff",
   activeBorderColor = "#4A9B4C",
+  onChange,
 }) => {
   const [isFocused, setIsFocused] = useState(false);
 
@@ -25,37 +27,46 @@ const CardComponent: React.FC<CardcompoProps> = ({
 
   return (
     <div
-      className="w-[260px] h-[110px] rounded-[12px] overflow-hidden cursor-pointer"
-      onClick={() => setIsFocused(!isFocused)}
+      className="w-full rounded-[12px] overflow-hidden cursor-pointer"
+      onClick={() => {
+        setIsFocused(!isFocused);
+        if (onChange) onChange();
+      }}
     >
-      <Card
-        className="!h-full !w-full !rounded-[12px] flex flex-col justify-center shadow-md border-none"
-        style={{
-          backgroundColor: bgColor,
-          border: isFocused ? `6px solid ${activeBorderColor}` : " 5px solid rgba(229, 229, 229, 0)",
+      <ConfigProvider
+        theme={{
+          components: {
+            Card: {
+              bodyPadding: 10,
+            },
+          },
         }}
       >
-        <div className="flex justify-between items-end w-full">
-          <div className="flex flex-col items-start gap-3">
-            <p
-              className="text-sm opacity-90"
-            >
-              {title}
-            </p>
-            <h2
-              className="text-3xl font-bold"
-            >
-              {formattedValue}
-            </h2>
-          </div>
+        <Card
+          className="!h-full !w-full !rounded-[12px] flex flex-col justify-center shadow-md border-none"
+          style={{
+            backgroundColor: bgColor,
+            border: isFocused
+              ? `5px solid ${activeBorderColor}`
+              : " 6px solid rgba(229, 229, 229, 0)",
+          }}
+        >
+          <div className="flex items-end w-full justify-between px-2">
+            <div className="flex flex-col items-start space-y-5">
+              <p className="text-sm opacity-90">{title}</p>
+              <h2 className="text-3xl font-bold">{formattedValue}</h2>
+            </div>
 
-          {iconPath ? (
-            <img src={iconPath} alt="icon" className="w-10 h-10" />
-          ) : (
-            icon
-          )}
-        </div>
-      </Card>
+            <div className="absolute top-6 right-2 flex justify-end items-start p-2">
+              {iconPath ? (
+                <img src={iconPath} alt="icon" className="w-10 h-10" />
+              ) : (
+                icon
+              )}
+            </div>
+          </div>
+        </Card>
+      </ConfigProvider>
     </div>
   );
 };
