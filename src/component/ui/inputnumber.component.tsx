@@ -43,7 +43,7 @@ const NumberInput: React.FC<IInputNumProps> = ({ value = 0, precision = 2, class
 
       />
     </ConfigProvider>
-  );
+  );  
 };
 
 export default NumberInput;

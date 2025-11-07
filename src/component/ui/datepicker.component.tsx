@@ -41,7 +41,7 @@ const globalBuddhistLocale: typeof thTH = {
   },
 };
 
-const Calendar_Options: React.FC<CalendarOptionsProps> = ({
+const DatePickerComponent: React.FC<CalendarOptionsProps> = ({
   pickerType = "date",
   showTime = false,
   onChange,
@@ -127,7 +127,7 @@ const Calendar_Options: React.FC<CalendarOptionsProps> = ({
   );
 };
 
-export default Calendar_Options;
+export default DatePickerComponent;
 
 // _______________How to use example_______________
 // <Calendar_Options pickerType="year" />  <-- use this line

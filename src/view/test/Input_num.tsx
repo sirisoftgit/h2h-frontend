@@ -1,37 +1,45 @@
 import { useState } from "react";
-import InputNumber from "../../component/ui/inputnumber.component";
-import InputPassword from "../../component/ui/inputpassword.component";
-import { BlockOutlined, CheckCircleOutlined } from "@ant-design/icons";
-import Cardcompo from "../../component/ui/card.component";
-import RadioButton from "../../component/ui/radio";
+import {
+  CardComponent,
+  InputNumber,
+  InputPassword,
+  NotificationConfirm,
+  RadioButton,
+} from "../../component/ui";
 
 const InputPage: React.FC = () => {
   const [valueA, setValueA] = useState<{
-    numberHere:{
-        value:number
-    }
+    numberHere: {
+      value: number;
+    };
   }>({
-    numberHere:{
-        value:0
-    }
+    numberHere: {
+      value: 0,
+    },
   });
-  const [valueB, setValueB] = useState<number | null>(null);
+  const [valueB, setValueB] = useState<{
+    numberHere: {
+      value: number;
+    };
+  }>({
+    numberHere: {
+      value: 0,
+    },
+  });
   const [password, setPassword] = useState("");
-  const [selected, setSelected] = useState("1");
 
-const handleChangeRadio = (value: string, label: string) => {
-  console.log(`ค่าที่เลือกคือ: ${label} (ค่า: ${value})`);
-  setSelected(value);
-};
+  const handleChangeRadio = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log("เลือdก Group:", e.target.name, "value:", e.target.value);
+  };
 
   const data = {
-    totalOrders: 120,   // เปลี่ยนเป็น string
-    todaySales: 9850,
-    newUsers: 1500,
-    ex1: "1",
-    ex2: "2",
-    ex3: "3",
-    ex4: "4",
+    totalOrders: "1500", // เปลี่ยนเป็น string
+    todaySales: "3000",
+    newUsers: "6500",
+    ex1: "Val_A",
+    ex2: "Val_B",
+    ex3: "Val_ก",
+    ex4: "Val_ข",
     ex5: "5",
   };
   return (
@@ -42,15 +50,15 @@ const handleChangeRadio = (value: string, label: string) => {
         disabled
         onChange={(v) => {
           console.log("ค่าที่ได้จาก Numb_A:", v);
-          setValueA({numberHere: {value: v ?? 0} });
+          setValueA({ numberHere: { value: v ?? 0 } });
         }}
       />
       <InputNumber
-        value={valueB}
+        value={valueB.numberHere.value}
         precision={1}
         onChange={(v) => {
           console.log("ค่าที่ได้จาก Numb_B:", v);
-          setValueB(v);
+          setValueB({ numberHere: { value: v ?? 0 } });
         }}
       />
       <InputPassword
@@ -64,50 +72,60 @@ const handleChangeRadio = (value: string, label: string) => {
       />
 
       <div className="flex gap-6 mt-5">
-        <Cardcompo
+        <CardComponent
           title={"รายการทั้งหมด"}
-          value={data.newUsers}
-          textColor="#000000ff"
-          bgColor="#fff"
-          focusColor="#4A9B4C"
-          focusTextColor="#fff"
-          icon={<BlockOutlined />}
+          value={Number(data.newUsers)}
+          bgColor="#E5FFF7"
+          activeBorderColor="#00FDAF"
+          iconPath="/icons/BlockOutlined.svg"
         />
-        <Cardcompo
+        <CardComponent
           title={"ดำเนินการแล้วเสร็จ"}
-          value={data.todaySales}
-          textColor="#3BAE47"
-          bgColor="#fff"
-          focusColor="#4A9B4C"
-          focusTextColor="#fff"
-          icon={<CheckCircleOutlined />}
+          value={Number(data.todaySales)}
+          bgColor="#DEE2E6"
+          activeBorderColor="#93979aff"
+          iconPath="/icons/Clock.svg"
+        />
+        <CardComponent
+          title={"กำลังดำเนินการ"}
+          value={Number(data.totalOrders)}
+          bgColor="#FEF5D5"
+          activeBorderColor="#e1cc81ff"
+          iconPath="/icons/InProgress.svg"
         />
       </div>
 
       <div className="flex gap-6 p-6">
         <RadioButton
+          name="G1"
           value={data.ex1}
           label="A"
-          checked={selected === data.ex1}
           onChange={handleChangeRadio}
         />
         <RadioButton
+          name="G1"
           value={data.ex2}
           label="B"
-          checked={selected === data.ex2}
           onChange={handleChangeRadio}
         />
         <RadioButton
+          name="G2"
           value={data.ex3}
-          label="C"
-          checked={selected === data.ex3}
+          label="ก"
           onChange={handleChangeRadio}
         />
-
+        <RadioButton
+          name="G2"
+          value={data.ex4}
+          label="ข"
+          onChange={handleChangeRadio}
+        />
       </div>
+
+      <NotificationConfirm />
+
     </div>
   );
 };
 
 export default InputPage;
-
