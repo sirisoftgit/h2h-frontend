@@ -14,31 +14,23 @@ const InputPassword: React.FC<IInputPassProps> = ({
   onChange,
 }) => {
   return (
-    <>
-
-
-      <ConfigProvider
-        theme={{
-          token: {
-            borderRadius: 4,
-            colorPrimary: "#00b96b",
-          },
-        }}
-      >
-        <Input.Password
-          value={value}
-          onChange={(e) => onChange?.(e.target.value)}
-          className={`custom-password border border-gray-400 rounded px-3 py-2 bg-white text-black ${className}`}
-          placeholder={placeholder}
-          visibilityToggle={true}
-        />
-      </ConfigProvider>
-    </>
+    <ConfigProvider
+      theme={{
+        token: {
+          borderRadius: 4,
+          colorPrimary: "#00b96b",
+        },
+      }}
+    >
+      <Input.Password
+        value={value}
+        onChange={(e) => onChange?.(e.target.value)}
+        className={`custom-password border border-gray-400 rounded px-3 py-2 bg-white text-black ${className}`}
+        placeholder={placeholder}
+        visibilityToggle={true}
+      />
+    </ConfigProvider>
   );
 };
 
 export default InputPassword;
-
-//_________How to use_________
-
-// <InputPass />   !you can use className for improvement
