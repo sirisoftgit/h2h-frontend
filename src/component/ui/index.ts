@@ -4,3 +4,8 @@ export { default as InputPassword } from "./inputpassword.component";
 export { default as RadioButton } from "./radio.component";
 export { default as PopupConfirm} from "./popupconfirm.component"
 export { default as DatePicker} from "./datepicker.component"
+
+export { default as InputText} from "./inputText.component"
+export { default as Button} from "./button.component"
+
+

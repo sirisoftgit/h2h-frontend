@@ -1,14 +1,13 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/authcontext";
-import { InputPassword } from "../../component/ui";
+import { Button, InputPassword, InputText } from "../../component/ui";
 import { useState } from "react";
-import InputText from "../../component/ui/inputText.component";
 
 export default function LoginPage() {
   const { isAuthenticated, login, logout } = useAuth();
 
   const [password, setPassword] = useState("");
-   const [username, setUsername] = useState("");
+  const [username, setUsername] = useState("");
 
   const loginToggle = () => {
     if (isAuthenticated) logout();
@@ -31,18 +30,10 @@ export default function LoginPage() {
         }}
       >
         <div className="relative z-10 flex flex-col items-center text-center top-[196px]">
-          <img
-            src="/icons/BaacIcon.svg"
-            alt="BAAC Logo"
-            className=" mb-6"
-          />
-          <p className="font-bold text-shadow">
-            ระบบจดทะเบียนสัญญาหลักประกัน
-          </p>
+          <img src="/icons/BaacIcon.svg" alt="BAAC Logo" className=" mb-6" />
+          <p className="font-bold text-shadow">ระบบจดทะเบียนสัญญาหลักประกัน</p>
 
-          <p className="font-bold text-shadow">
-            ทางธุรกิจแบบ Host to Host 
-          </p>
+          <p className="font-bold text-shadow">ทางธุรกิจแบบ Host to Host </p>
         </div>
       </div>
 
@@ -58,7 +49,14 @@ export default function LoginPage() {
                 <label className="block text-[#008000] font-semibold mb-1">
                   Username
                 </label>
-                <InputText value={username} placeholder="Enter your username"/>
+                <InputText
+                  value={username}
+                  placeholder="Enter your username"
+                  onChange={(v) => {
+                    console.log("รหัสผ่านที่กรอก:", v);
+                    setUsername(v);
+                  }}
+                />
               </div>
 
               <div>
@@ -77,19 +75,12 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <div className="flex justify-end items-center text-sm ">
+              <div className="flex justify-end items-center text-sm font-medium">
                 <a href="#" className="text-[#008000]">
                   Forgot password?
                 </a>
               </div>
-
-              <button
-                type="button"
-                onClick={loginToggle}
-                className="w-full bg-[#008000] text-white py-2 rounded-md hover:bg-[#006b00] transition"
-              >
-                Login
-              </button>
+              <Button text="Login" bgColor="#20A258" onClick={loginToggle} />
             </form>
           </div>
         </div>

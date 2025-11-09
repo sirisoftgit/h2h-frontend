@@ -33,7 +33,7 @@ const InputText: React.FC<InputTextProps> = ({
   maxLength = 100,
   bgColor = "white",
   textColor = "black.800",
-  borderColor = "black.300",
+  borderColor = "black.900",
   focusColor = "green.500",
   errorColor = "red.600",
   invalid = false,
@@ -75,10 +75,12 @@ const InputText: React.FC<InputTextProps> = ({
             Input: {
               activeBorderColor: "#00b96b",
               hoverBorderColor:"#00b96b",
+              
             },
           },
         }}
       >
+         <div className="custom-input">
         <Input
           value={value}
           placeholder={placeholder}
@@ -86,7 +88,7 @@ const InputText: React.FC<InputTextProps> = ({
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           disabled={disabled}
-          className={`border border-gray-400 rounded px-3 py-5 bg-white text-black`}
+          className={`border rounded px-3 py-5 bg-white text-black`}
           style={{
             backgroundColor: getColorValue(bgColor),
             color: getColorValue(textColor),
@@ -103,6 +105,7 @@ const InputText: React.FC<InputTextProps> = ({
             cursor: disabled ? "not-allowed" : "text",
           }}
         />
+        </div>
       </ConfigProvider>
 
       {isError && (

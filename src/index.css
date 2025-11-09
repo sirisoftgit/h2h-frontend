@@ -55,3 +55,39 @@ code {
 .custom-password .ant-input-password-icon:active {
   color: #14763e !important;
 }
+
+
+
+
+.custom-input input::placeholder,
+.custom-password input::placeholder {
+  font-family: "IBM Plex Sans Thai", sans-serif !important;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  vertical-align: middle;
+}
+
+
+.custom-input input::-webkit-input-placeholder,
+.custom-password input::-webkit-input-placeholder {
+  font-family: "IBM Plex Sans Thai", sans-serif !important;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  vertical-align: middle;
+}
+
+.custom-input input:-ms-input-placeholder,
+.custom-password input:-ms-input-placeholder {
+  font-family: "IBM Plex Sans Thai", sans-serif !important;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  vertical-align: middle;
+}
+
+
