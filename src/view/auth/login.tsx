@@ -2,11 +2,13 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/authcontext";
 import { InputPassword } from "../../component/ui";
 import { useState } from "react";
+import InputText from "../../component/ui/inputText.component";
 
 export default function LoginPage() {
   const { isAuthenticated, login, logout } = useAuth();
 
   const [password, setPassword] = useState("");
+   const [username, setUsername] = useState("");
 
   const loginToggle = () => {
     if (isAuthenticated) logout();
@@ -54,13 +56,9 @@ export default function LoginPage() {
             <form className="space-y-5">
               <div>
                 <label className="block text-[#008000] font-semibold mb-1">
-                  Email
+                  Username
                 </label>
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:border-[#008000]"
-                />
+                <InputText value={username} placeholder="Enter your username"/>
               </div>
 
               <div>
