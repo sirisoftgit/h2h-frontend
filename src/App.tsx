@@ -1,26 +1,14 @@
-<<<<<<< HEAD
+
 import { useLocation } from "react-router-dom";
 import MainController from "./controller/main.controller";
 import { Footer, Sidebar } from "./component/ui";
 import { useEffect, useState } from "react";
+import { api } from "./service/http.service";
+import './App.css';
 
 function App() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  useEffect(() => {
-    console.log(process.env.REACT_APP_BE_LINK);
-  }, []);
-
-  const isLoginPage = location.pathname === "/login";
-
-=======
-import { useEffect } from 'react';
-import './App.css';
-import MainController from './controller/main.controller';
-import { api } from './service/http.service';
-
-function App() {
   useEffect(()=>{
     console.log(process.env.REACT_APP_BE_LINK)
     //I want to test call api here
@@ -29,8 +17,8 @@ function App() {
     }).catch(err=>{
       console.error(err)
     })
-  },[])
->>>>>>> pre
+  },[]);
+  const isLoginPage = location.pathname === "/login";
   return (
     <div
       className="App"
