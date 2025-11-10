@@ -36,7 +36,6 @@ const InputDropdown: React.FC<InputDropdownProps> = ({
   name,
   placeholder = "",
   options,
-  required = false,
   value,
   onChange,
   bgColor = "white",
@@ -51,30 +50,19 @@ const InputDropdown: React.FC<InputDropdownProps> = ({
 
   return (
     <div className="flex flex-col mb-3">
-      {label && (
-        <label
-          htmlFor={name}
-          className="mb-1 font-semibold"
-          style={{ color: text }}
-        >
-          {label}
-          {required && <span className="text-red-500 ml-1">*</span>}
-        </label>
-      )}
-
       <ConfigProvider
         theme={{
           components: {
             Select: {
-              borderRadius: 6,               // ขอบมนสวยแบบ Input
-              controlHeight: 40,             //  ความสูงเท่าช่องกรอก
-              controlOutline: focus,         // สีตอน focus
+              borderRadius: 6,
+              controlHeight: 40,
+              controlOutline: focus,
               colorPrimary: focus,
               colorPrimaryHover: focus,
               colorPrimaryBorderHover: focus,
               optionSelectedBg: focus,
               optionSelectedColor: "#fff",
-              controlPaddingHorizontal: 12,  //  padding ซ้ายขวา
+              controlPaddingHorizontal: 12,
             },
           },
           token: {
@@ -95,7 +83,7 @@ const InputDropdown: React.FC<InputDropdownProps> = ({
             width: "100%",
             backgroundColor: bg,
             color: text,
-            textAlign: "left"
+            textAlign: "left",
           }}
         >
           {options.map((opt) => (
