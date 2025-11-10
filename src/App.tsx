@@ -1,11 +1,16 @@
 import { useLocation } from "react-router-dom";
 import MainController from "./controller/main.controller";
 import { Footer, Sidebar } from "./component/ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function App() {
   const location = useLocation();
-  const [sidebarOpen,setSidebarOpen] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    console.log(process.env.REACT_APP_BE_LINK);
+  }, []);
+  
   const isLoginPage = location.pathname === "/login";
 
   return (
@@ -21,9 +26,7 @@ function App() {
         <MainController />
       </main>
 
-      {!isLoginPage && (
-        <Footer variant="full" />
-      )}
+      {!isLoginPage && <Footer variant="full" />}
     </div>
   );
 }

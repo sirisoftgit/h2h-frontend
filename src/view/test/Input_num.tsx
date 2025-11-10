@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Button,
   CardComponent,
   InputNumber,
   InputPassword,
@@ -140,6 +141,13 @@ const InputPage: React.FC = () => {
         header="ยืนยันการบันทึกแนบไฟล์สัญญาหลักประกัน"
         body="ต้องการบันทึกแนบไฟล์สัญญาหลักประกันใช่หรือไม่"
         toast="บันทึกร่างสัญญาหลักประกันเรียบร้อย"
+      />
+
+      <Button
+        iconSrc="/icons/delete.svg"
+        borderColor="#FF0000"
+        outline={true}
+        iconSize={2}
       />
     </div>
   );

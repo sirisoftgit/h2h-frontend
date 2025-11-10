@@ -1,5 +1,11 @@
+import { Button } from "../../component/ui";
+
 const Homepage: React.FC = () => {
-  return <div></div>;
+  return (
+    <div>
+      <Button />
+    </div>
+  );
 };
 
 export default Homepage;
