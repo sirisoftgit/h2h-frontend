@@ -1,5 +1,7 @@
-import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from './authcontext';
+import { Navigate, Outlet } from "react-router-dom";
+import { useAuth } from "./authcontext";
+import { Footer, Sidebar } from "../component/ui";
+import { useState } from "react";
 
 interface ProtectedRouteProps {
   permission?: string;
@@ -7,7 +9,9 @@ interface ProtectedRouteProps {
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ permission }) => {
   const Auth = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  console.log(Auth.isAuthenticated);
   if (!Auth.isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
@@ -18,7 +22,54 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ permission }) => {
     //return <Navigate to="/unauthorized" replace />;
   }
 
-  return <Outlet />;
+  return (
+    <>
+      <div
+        className="App"
+        style={{
+          minHeight: "100vh",
+          minWidth: "100vW",
+          backgroundColor: "#DADADA",
+          position: "relative",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            height: "30px",
+            width: "100vW",
+          }}
+        >
+          <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
+        </div>
+
+        <main
+          className={`flex-grow transition-all duration-300 pt-[70px] ${
+            sidebarOpen ? "ml-[270px]" : "ml-0"
+          }`}
+          style={{ paddingTop: "100px", paddingBottom: "30px" }}
+        >
+          <Outlet />
+        </main>
+        <div
+          style={{
+            position: "absolute",
+            bottom: 0,
+            height: "30px",
+            width: "100vW",
+          }}
+        ></div>
+        <footer
+          className={`flex-grow transition-all duration-300 pt-[70px] ${
+            sidebarOpen ? "ml-[270px]" : "ml-0"
+          }`}
+        >
+          <Footer variant="full" />
+        </footer>
+      </div>
+    </>
+  );
 };
 
 export default ProtectedRoute;

@@ -1,17 +1,20 @@
 import { Route } from "react-router-dom";
-import Homepage from "../view/test/HomePage"
+import Homepage from "../view/test/HomePage";
 
-import InputNumPage from "../view/test/Input_num"
+import InputNumPage from "../view/test/Input_num";
 import TablePage from "../view/test/table";
 import RoleForm from "../view/test/Form";
+import ProtectedRoute from "../auth/protectroute";
 
 const TestController = (
-    <>
-        <Route path="/test" element={<Homepage />} />
-        <Route path="/input" element={<InputNumPage />} />
-        <Route path="/table" element={<TablePage />} />
-        <Route path="/roleform" element={<RoleForm />} />
-    </>
-)
+  <>
+    <Route element={<ProtectedRoute />}>
+      <Route path="/test" element={<Homepage />} />
+      <Route path="/input" element={<InputNumPage />} />
+      <Route path="/table" element={<TablePage />} />
+      <Route path="/roleform" element={<RoleForm />} />
+    </Route>
+  </>
+);
 
 export default TestController;
