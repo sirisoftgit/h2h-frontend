@@ -51,7 +51,7 @@ export const Button: React.FC<ButtonProps> = ({
   return (
     <button
       onClick={onClick}
-     className={`inline-flex items-center justify-center gap-2 w-full rounded-lg font-semibold  shadow-md transition-all duration-300 
+     className={`inline-flex items-center justify-center gap-2  rounded-lg font-semibold  shadow-md transition-all duration-300 
       ${outline ? "bg-transparent border-2" : "border-none"}
      hover:scale-[1.03] active:scale-[0.97] active:opacity-80 ${className || ""}`}  
 

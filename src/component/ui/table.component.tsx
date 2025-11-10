@@ -83,7 +83,7 @@ const MyDataTable: React.FC = () => {
                   textColor="#009640"
                   borderColor="#009640"
                   outline={true}
-                  className="w-[100px] h-[40px]"
+                  className="w-[95px] h-[40px]"
                   onClick={handleAddClick}
                 />
               </div>

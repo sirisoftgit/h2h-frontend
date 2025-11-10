@@ -80,7 +80,7 @@ export default function LoginPage() {
                   Forgot password?
                 </a>
               </div>
-              <Button text="Login" bgColor="#20A258" onClick={loginToggle} />
+              <Button text="Login" bgColor="#20A258" className="w-full h-[75px]" onClick={loginToggle} />
             </form>
           </div>
         </div>
