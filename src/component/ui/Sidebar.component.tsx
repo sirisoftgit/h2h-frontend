@@ -181,7 +181,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open, setOpen }) => {
             className="mr-3"
           />
           <img
-            src="/imges/baac-header-hover.png"
+            src="/images/baac-header-hover.png"
             alt="BAAC Logo"
             className="h-[50px] object-contain"
           />

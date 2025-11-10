@@ -38,7 +38,7 @@ const Footer: React.FC<FooterProps> = ({ className = "", variant = "full" }) => 
           {/* โลโก้ */}
           <div className="text-center lg:mr-4">
             <img
-              src="/imges/BAAC_Logo.svg 1.png"
+              src="/images/BAAC_Logo.svg 1.png"
               alt="BAAC Logo"
               className="h-[60px] mx-auto lg:mx-0"
             />
