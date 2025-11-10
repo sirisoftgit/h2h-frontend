@@ -46,7 +46,7 @@ pipeline {
                 script {
                     sh '''
                         echo "Building Docker image..."
-                        docker build -t my-react-app .
+                        docker build -t h2h-app-frontend .
                     '''
                 }
             }
@@ -57,7 +57,7 @@ pipeline {
                 script {
                     sh '''
                         echo "Scanning local Docker image with Docker Scout..."
-                        docker scout quickview my-react-app:latest
+                        docker scout quickview h2h-app-frontend:latest
                     '''
                 }
             }
@@ -67,9 +67,9 @@ pipeline {
             steps {
                 sh '''
                     echo "Deploying container..."
-                    docker stop react-app || true
-                    docker rm react-app || true
-                    docker run -d --name react-app -p 4080:80 my-react-app
+                    docker stop h2h-app-frontend || true
+                    docker rm h2h-app-frontend || true
+                    docker run -d --name h2h-app-frontend -p 4080:80 h2h-app-frontend
                 '''
             }
         }
