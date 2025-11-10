@@ -8,4 +8,7 @@ export { default as DatePicker} from "./datepicker.component"
 export { default as InputText} from "./inputText.component"
 export { default as Button} from "./button.component"
 
+export { default as Sidebar} from "./Sidebar.component"
+export { default as Footer} from "./Footer.component"
+
 

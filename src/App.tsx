@@ -1,31 +1,16 @@
 import { useLocation } from "react-router-dom";
 import MainController from "./controller/main.controller";
+import { Footer, Sidebar } from "./component/ui";
+import { useState } from "react";
 
 function App() {
   const location = useLocation();
+  const [sidebarOpen,setSidebarOpen] = useState("");
   const isLoginPage = location.pathname === "/login";
 
   return (
-    <div
-      className="App"
-      style={{
-        minHeight: "100vh",
-        minWidth: "100vw",
-        backgroundColor: "#DADADA",
-        position: "relative",
-      }}
-    >
-      {!isLoginPage && (
-        <nav
-          style={{
-            position: "absolute",
-            top: 0,
-            height: "30px",
-            width: "100vw",
-            backgroundColor: "#4600a7ff",
-          }}
-        ></nav>
-      )}
+    <div className="App flex flex-col min-h-screen bg-[#DADADA] relative">
+      {!isLoginPage && <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />}
 
       <main
         style={{
@@ -37,15 +22,7 @@ function App() {
       </main>
 
       {!isLoginPage && (
-        <footer
-          style={{
-            position: "absolute",
-            bottom: 0,
-            height: "30px",
-            width: "100vw",
-            backgroundColor: "#d10000ff",
-          }}
-        ></footer>
+        <Footer variant="full" />
       )}
     </div>
   );
