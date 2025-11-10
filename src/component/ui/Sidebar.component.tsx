@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { MenuOutlined, DownOutlined, UpOutlined } from "@ant-design/icons";
+import { MenuOutlined } from "@ant-design/icons";
 import { Button } from "antd";
 import { Link } from "react-router-dom";
 import CardProfile from "./cardprofile.component";
@@ -19,9 +19,19 @@ interface MenuItem {
 const Sidebar: React.FC<SidebarProps> = ({ open, setOpen }) => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [submenuOpen, setSubmenuOpen] = useState<number | null>(null);
+  const [activeSubIndex, setActiveSubIndex] = useState<string | null>(null);
+
   const [showCard, setShowCard] = useState(false);
 
   const cardRef = useRef<HTMLDivElement>(null);
+
+  const handleSubClick = (labelOrHref?: string) => {
+    if (activeSubIndex === labelOrHref) {
+      setActiveSubIndex(null);
+    } else {
+      setActiveSubIndex(labelOrHref || null);
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -45,29 +55,41 @@ const Sidebar: React.FC<SidebarProps> = ({ open, setOpen }) => {
   //  เมนู (มีชั้นที่ 3)
   const menuItems: MenuItem[] = [
     {
-      icon: "/icons/Vector12.svg",
-      label: "จัดการมาสเตอร์",
+      icon: "/iconsidebar/icon-wrapper.svg",
+      label: "รายงานแดชบอร์ด",
+    },
+    {
+      icon: "/iconsidebar/icon-wrapper (1).svg",
+      label: "สัญญาหลักประกัน(สาขา)",
+      href: "#",
+    },
+    {
+      icon: "/iconsidebar/icon-wrapper (3).svg",
+      label: "ตรวจสอบสัญญาหลักประกัน(สำนักงานใหญ่)",
+      href: "#",
+    },
+    {
+      icon: "/iconsidebar/icon-wrapper (4).svg",
+      label: "มอบหมายงาน",
+      href: "#",
+    },
+    {
+      icon: "/iconsidebar/icon-wrapper (5).svg",
+      label: "การตั้งค่า",
+      href: "/SearchForm",
       children: [
         {
-          label: "รายการ 1",
+          label: "การจัดการสิทธิ์ผู้ใช้งาน",
           children: [
-            { label: "ย่อย 1.1", href: "/sub1_1" },
-            { label: "ย่อย 1.2", href: "/sub1_2" },
+            { label: "การจัดการผู้ใช้งาน", href: "/sub1_1" },
+            { label: "การจัดการสิทธิ์", href: "/sub1_2" },
           ],
         },
-        { label: "รายการ 2", href: "/sub2" },
       ],
     },
-    { icon: "/icons/Vector1.svg", label: "สัญญาหลักประกัน", href: "#" },
-    { icon: "/icons/18.svg", label: "ตรวจสอบสัญญาหลักประกัน", href: "#" },
-    { icon: "/icons/20.svg", label: "มอบหมายงาน", href: "#" },
-    {
-      icon: "/icons/Vector1.svg",
-      label: "ค้นหาสัญญาหลักประกัน",
-      href: "/SearchForm",
-    },
-    { icon: "/icons/1.svg", label: "รายงานแดชบอร์ด", href: "#" },
-    { icon: "/icons/19.svg", label: "ประวัติการใช้งาน", href: "#" },
+    { icon: "", label: "การจัดการ Master Data", href: "#" },
+    { icon: "", label: "การจับคู่ข้อมูลระหว่าระบบ", href: "#" },
+    { icon: "", label: "การตั้งค่าการแจ้งเตือน", href: "#" },
   ];
 
   const handleClick = (index: number) => {
@@ -75,36 +97,70 @@ const Sidebar: React.FC<SidebarProps> = ({ open, setOpen }) => {
     setSubmenuOpen(submenuOpen === index ? null : index);
   };
 
-  // Recursive function แสดงเมนูย่อย
   const renderSubmenu = (children: MenuItem[], level = 1) => {
-    // เยื้องเฉพาะระดับย่อย
-    const indent = level > 1 ? 20 : 0;
+    const indent = level > 2 ? 24 : 0;
+
+    const topSpacing = level === 2 ? "mt-[10px]" : "mt-[5px]";
 
     return (
-      <ul style={{ paddingLeft: `${indent}px`, marginLeft: 0 }}>
+      <ul
+        style={{
+          paddingLeft: `${indent}px`,
+          marginLeft: 0,
+        }}
+        className="space-y-[4px]" // เพิ่มระยะระหว่างแต่ละ li ของลูก
+      >
         {children.map((sub, subIndex) => (
-          <li key={subIndex} className="mt-1">
+          <li key={subIndex} className={`${topSpacing}`}>
             {sub.children ? (
               <details className="group">
                 <summary
-                  className="flex items-center justify-start w-full text-left cursor-pointer py-2 text-gray-700 hover:bg-gray-100 rounded-md"
-                  style={{ paddingLeft: "1rem" }}
+                  onClick={() => handleSubClick(sub.label)}
+                  className={`flex items-center w-full py-2 text-[14px] cursor-pointer transition-all duration-200
+                  ${
+                    activeSubIndex === sub.label
+                      ? "bg-[#EDFFEB] text-[#007A3D] border-r-4 border-[#007A3D]"
+                      : "text-gray-700 hover:bg-gray-100 hover:text-green-700"
+                  }`}
+                  style={{
+                    paddingLeft: "3.25rem",
+                    paddingRight: "1rem",
+                    borderRadius: 0,
+                  }}
                 >
-                  <span>{sub.label}</span>
-                  <DownOutlined className="text-[12px] group-open:rotate-180 transition-transform ml-auto mr-5  " />
+                  <span className="font-medium">{sub.label}</span>
+                  <img
+                    src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
+                    alt="expand"
+                    className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${
+                      activeSubIndex === sub.label ? "rotate-180" : ""
+                    }`}
+                  />
                 </summary>
 
-                <div className="mt-1">
+                <div className="mt-[2px]">
                   {renderSubmenu(sub.children, level + 1)}
                 </div>
               </details>
             ) : (
               <Link
                 to={sub.href || "#"}
-                className="block text-gray-700 text-[14px] py-2 rounded-md hover:bg-gray-100 transition w-full text-left"
-                style={{ paddingLeft: "1rem" }}
+                onClick={() => handleSubClick(sub.href)}
+                className={`flex items-center w-full text-[14px] py-2 transition-all duration-200
+                ${
+                  activeSubIndex === sub.href
+                    ? "bg-[#EDFFEB] text-[#007A3D] border-r-4 border-[#007A3D]"
+                    : "text-gray-700 hover:bg-gray-100 hover:text-green-700"
+                }`}
+                style={{
+                  paddingLeft: "3.25rem",
+                  paddingRight: "1rem",
+                  borderRadius: 0,
+                }}
               >
-                {sub.label}
+                <span className="text-[14px] font-medium leading-[18px] whitespace-normal break-words block">
+                  {sub.label}
+                </span>
               </Link>
             )}
           </li>
@@ -144,10 +200,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open, setOpen }) => {
           </div>
 
           {showCard && (
-            <div
-              ref={cardRef} // ✅ เพิ่มตรงนี้
-              className="absolute top-[70px] right-0 z-[1000]"
-            >
+            <div ref={cardRef} className="absolute top-[70px] right-0 z-[1000]">
               <CardProfile />
             </div>
           )}
@@ -156,44 +209,47 @@ const Sidebar: React.FC<SidebarProps> = ({ open, setOpen }) => {
 
       {/* Sidebar */}
       <div
-        className={`fixed top-[70px] left-0 w-[270px] h-[calc(100vh-70px)] bg-white shadow-[2px_0_10px_rgba(0,0,0,0.1)] overflow-y-auto transition-all duration-300 ease-in-out z-[1030]
+        className={`fixed top-[70px] left-0 w-[270px]  h-[calc(100vh-70px)] bg-white shadow-[2px_0_10px_rgba(0,0,0,0.1)] overflow-y-auto transition-all duration-300 ease-in-out z-[1030]
         ${open ? "translate-x-0" : "-translate-x-[270px]"}
         scrollbar-thin scrollbar-thumb-gray-300 hover:scrollbar-thumb-gray-400 scrollbar-track-transparent`}
       >
-        <ul className="list-none m-0 p-0">
+        <ul className="list-none m-0 p-0 ">
           {menuItems.map((item, index) => (
             <li key={index} className="flex flex-col">
+              {/* 🔹 เมนูหลัก */}
               <div
-                className={`flex items-center px-5 py-3 text-[14px] font-semibold mt-2 rounded-md cursor-pointer transition-all duration-200
-                  ${
-                    activeIndex === index
-                      ? "bg-[#007a3d] text-white"
-                      : "text-gray-800 hover:bg-gray-100 hover:text-green-700"
-                  }`}
+                className={`flex items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] font-semibold mt-1 cursor-pointer transition-all duration-200
+  ${
+    activeIndex === index
+      ? "bg-[#EDFFEB] text-[#007A3D] border-r-4 border-[#007A3D]"
+      : "text-gray-800 hover:bg-gray-100 hover:text-green-700"
+  }`}
                 onClick={() => handleClick(index)}
               >
-                {item.icon && (
+                {item.icon ? (
+                  <img src={item.icon} alt="icon" className="w-5 h-5 mr-3" />
+                ) : (
+                  <span className="w-5 h-5 mr-3 inline-block"></span>
+                )}
+
+                <span className="text-[14px] font-medium leading-[18px] flex-1 text-left">
+                  {item.label}
+                </span>
+
+                {item.children && (
                   <img
-                    src={item.icon}
-                    alt="icon"
-                    className={`w-5 h-5 mr-3 ${
-                      activeIndex === index ? "filter invert" : ""
+                    src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
+                    alt="expand"
+                    className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${
+                      submenuOpen === index ? "rotate-180" : ""
                     }`}
                   />
                 )}
-                {item.label}
-                {item.children &&
-                  (submenuOpen === index ? (
-                    <UpOutlined className="ml-auto text-[12px]" />
-                  ) : (
-                    <DownOutlined className="ml-auto text-[12px]" />
-                  ))}
               </div>
 
-              {/* Submenu แบบ Recursive */}
               {item.children &&
                 submenuOpen === index &&
-                renderSubmenu(item.children)}
+                renderSubmenu(item.children, 2)}
             </li>
           ))}
         </ul>
