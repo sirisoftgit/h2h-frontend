@@ -15,3 +15,8 @@ export {default as MyDataTable} from "./table.component"
 
 
 export {default as Dropdown} from "./inputDropdown.component"
+
+export {default as BaseForm} from "./baseform.component"
+export {default as Panel} from "./panel.component"
+
+export {default as BusinessContractForm } from "./BusinessContractForm"

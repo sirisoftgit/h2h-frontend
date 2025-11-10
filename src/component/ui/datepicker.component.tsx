@@ -12,11 +12,8 @@ import type { DatePickerProps } from "antd";
 
 dayjs.locale("th");
 
-
-
-
 interface ICalendarOptionsProps {
-  pickerType?: "time" | "date" | "month" | "year"; 
+  pickerType?: "time" | "date" | "month" | "year";
   showTime?: boolean;
   onChange?: DatePickerProps["onChange"];
   className?: string;
@@ -27,8 +24,8 @@ const buddhistLocale: typeof th = {
   ...th,
   lang: {
     ...th.lang,
-    fieldDateFormat: "YYYY/MM/DD",
-    fieldDateTimeFormat: "YYYY/MM/DD HH:mm:ss",
+    fieldDateFormat: "YYYY/MMMM/DD",
+    fieldDateTimeFormat: "YYYY/MMMM/DD HH:mm:ss",
     yearFormat: "YYYY",
     cellYearFormat: "YYYY",
   },
@@ -76,56 +73,56 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
   };
 
   return (
-      <Space direction="vertical" className={`w-full ${className}`}>
-        <ConfigProvider
-          locale={globalBuddhistLocale}
-          theme={{
-            token: {
-              colorPrimary: "#009640",
-              colorText: "#065f46",
-              borderRadius: 8,
-            },
-          }}
-        >
-          <div className="relative w-full flex items-center">
-            {pickerType === "time" ? (
-              <TimePicker
-                placeholder={placeholderText}
-                onChange={onChange}
-                className="w-full h-10 text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300"
-                format="HH:mm"
-              />
-            ) : (
-              <DatePicker
-                placeholder={placeholderText}
-                defaultValue={null}
-                picker={pickerType === "date" ? undefined : pickerType}
-                showTime={pickerType === "date" ? showTime : false}
-                onChange={onChange}
-                disabledDate={disabledDate}
-                className="w-full h-10 text-base !text-gray-700 placeholder:!text-gray-400"
-                suffixIcon={null}
-                locale={locale}
-                format={
-                  pickerType === "date"
-                    ? "DD/MMM/YYYY"
-                    : pickerType === "month"
-                    ? "MMM /YYYY"
-                    : "YYYY"
-                }
-              />
-            )}
+    <Space direction="vertical" className={`w-full ${className}`}>
+      <ConfigProvider
+        locale={globalBuddhistLocale}
+        theme={{
+          token: {
+            colorPrimary: "#009640",
+            colorText: "#065f46",
+            borderRadius: 8,
+          },
+        }}
+      >
+        <div className="relative w-full flex items-center">
+          {pickerType === "time" ? (
+            <TimePicker
+              placeholder={placeholderText}
+              onChange={onChange}
+              className="w-full h-10 text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300"
+              format="HH:mm"
+            />
+          ) : (
+            <DatePicker
+              placeholder={placeholderText}
+              defaultValue={null}
+              picker={pickerType === "date" ? undefined : pickerType}
+              showTime={pickerType === "date" ? showTime : false}
+              onChange={onChange}
+              disabledDate={disabledDate}
+              className="w-full h-10 text-base !text-gray-700 placeholder:!text-gray-400"
+              suffixIcon={null}
+              locale={locale}
+              format={
+                pickerType === "date"
+                  ? "DD MMM YYYY"
+                  : pickerType === "month"
+                  ? "MMM YYYY"
+                  : "YYYY"
+              }
+            />
+          )}
 
-            <div className="absolute right-0 h-full w-10 flex items-center justify-center bg-[#009640] text-white rounded-r-lg">
-              {pickerType === "time" ? (
-                <ClockCircleOutlined />
-              ) : (
-                <CalendarOutlined />
-              )}
-            </div>
+          <div className="absolute right-0 h-full w-10 flex items-center justify-center bg-[#009640] text-white rounded-r-lg">
+            {pickerType === "time" ? (
+              <ClockCircleOutlined />
+            ) : (
+              <CalendarOutlined />
+            )}
           </div>
-        </ConfigProvider>
-      </Space>
+        </div>
+      </ConfigProvider>
+    </Space>
   );
 };
 

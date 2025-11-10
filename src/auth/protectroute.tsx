@@ -45,10 +45,10 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ permission }) => {
         </div>
 
         <main
-          className={`flex-grow transition-all duration-300 pt-[70px] ${
-            sidebarOpen ? "ml-[270px]" : "ml-0"
+          className={`flex-grow transition-all duration-300 pt-[100px] pb-[30px] max-w-[100vw] ${
+            sidebarOpen ? "lg:ml-[270px]" : "ml-0"
           }`}
-          style={{ paddingTop: "100px", paddingBottom: "30px" }}
+          style={{ paddingBottom: "30px", maxWidth: "100vW" }}
         >
           <Outlet />
         </main>
@@ -60,13 +60,13 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ permission }) => {
             width: "100vW",
           }}
         ></div>
-        <footer
+        {/* <footer   
           className={`flex-grow transition-all duration-300 pt-[70px] ${
             sidebarOpen ? "ml-[270px]" : "ml-0"
           }`}
-        >
-          <Footer variant="full" />
-        </footer>
+        > 
+          <Footer variant="full" />   ปัญหาอยู่ที่ footer ช่องข้างๆ
+        </footer> */}
       </div>
     </>
   );

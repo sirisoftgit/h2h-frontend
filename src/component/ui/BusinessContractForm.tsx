@@ -5,7 +5,7 @@ import Calendar_Options from "../ui/datepicker.component";
 import InputDropdown from "../ui/inputDropdown.component";
 import { Button } from "../ui/button.component";
 import Checkbox from "../ui/checkboxGroup.component";
-import BaseForm from "./BaseForm";
+import BaseForm from "./baseform.component";
 
 interface IUser1{
 

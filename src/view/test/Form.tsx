@@ -1,5 +1,4 @@
 import { InputText, MyDataTable } from "../../component/ui";
-import BaseForm from "../../component/ui/BaseForm";
 import SearchPanel from "../../component/ui/searchPanel.component";
 
 const RoleForm: React.FC = () => {

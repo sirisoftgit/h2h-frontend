@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 
 interface CheckboxProps {
   defaultChecked?: boolean;
+  bgColor?: string;
   checked?: boolean; // ✅ เพิ่มตัวนี้ไว้ให้รับค่าจากข้างนอก
   label?: string;
   onChange?: (checked: boolean) => void;
@@ -10,11 +11,11 @@ interface CheckboxProps {
 const Checkbox: React.FC<CheckboxProps> = ({
   defaultChecked = false,
   checked,
-  label = "เงินฝาก",
+  label = "",
+  bgColor = "",
   onChange,
 }) => {
   const [internalChecked, setInternalChecked] = useState(defaultChecked);
-
 
   useEffect(() => {
     if (checked !== undefined) {
@@ -38,7 +39,10 @@ const Checkbox: React.FC<CheckboxProps> = ({
         type="checkbox"
         checked={internalChecked}
         onChange={handleCheckboxChange}
-        className="w-4 h-4 accent-[#127e58] border-gray-300 rounded focus:ring-[#127e58] cursor-pointer"
+        className="w-4 h-4 border-gray-300 rounded focus:ring-[#127e58] cursor-pointer"
+        style={{
+          accentColor: internalChecked ? bgColor : undefined, // ใช้ bgColor ตอน checked
+        }}
       />
       <label htmlFor={label} className="text-gray-700 text-sm cursor-pointer">
         {label}
