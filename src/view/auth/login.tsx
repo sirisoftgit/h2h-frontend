@@ -39,9 +39,19 @@ export default function LoginPage() {
 
       {/* ด้านขวา */}
       <div className="flex flex-col justify-center items-center w-full lg:w-1/2 px-8 bg-white">
+        <div className="flex flex-col items-center w-full text-white px-6 relative lg:hidden">
+          <div className="z-10 flex flex-col items-center text-center ">
+            <img
+              src="/icons/BaacIcon.svg"
+              alt="BAAC Logo"
+              className="w-[148px] h-[148px] mb-6"
+            />
+          </div>
+        </div>
+
         <div className="w-full max-w-md">
           <div className="max-w-md mx-auto bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-center text-[#4A9B4C] font-bold text-[40px] mb-8">
+            <h2 className="text-center text-[#4A9B4C] font-bold text-[30px] mb-8">
               BAAC BANKING
             </h2>
             <form className="space-y-5">
@@ -80,7 +90,12 @@ export default function LoginPage() {
                   Forgot password?
                 </a>
               </div>
-              <Button text="Login" bgColor="#20A258" className="w-full h-[75px]" onClick={loginToggle} />
+              <Button
+                text="Login"
+                bgColor="#20A258"
+                className="w-full h-[50px]"
+                onClick={loginToggle}
+              />
             </form>
           </div>
         </div>

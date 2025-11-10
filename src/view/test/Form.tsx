@@ -14,7 +14,7 @@ const RoleForm: React.FC = () => {
         </SearchPanel>
       </div>
 
-      <BaseForm name="s"/>
+
     </div>
   );
 };

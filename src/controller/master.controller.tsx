@@ -3,7 +3,7 @@ import Homepage from "../view/test/HomePage";
 
 import InputNumPage from "../view/test/Input_num";
 import TablePage from "../view/test/table";
-import RoleForm from "../view/test/Form";
+import RoleForm from "../view/master/role/form";
 import ProtectedRoute from "../auth/protectroute";
 
 const TestController = (

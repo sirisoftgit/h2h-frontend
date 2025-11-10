@@ -12,3 +12,6 @@ export { default as Sidebar } from "./sidebar.component";
 export { default as Footer } from "./footer.component";
 
 export {default as MyDataTable} from "./table.component"
+
+
+export {default as Dropdown} from "./inputDropdown.component"

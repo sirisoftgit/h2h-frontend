@@ -34,7 +34,7 @@ const getColorValue = (path?: string): string | undefined => {
 const InputDropdown: React.FC<InputDropdownProps> = ({
   label,
   name,
-  placeholder = "กรุณาเลือกข้อมูล",
+  placeholder = "",
   options,
   required = false,
   value,
@@ -90,7 +90,7 @@ const InputDropdown: React.FC<InputDropdownProps> = ({
           id={name}
           value={value}
           onChange={onChange}
-          placeholder={placeholder}
+          placeholder={placeholder || label} 
           style={{
             width: "100%",
             backgroundColor: bg,
