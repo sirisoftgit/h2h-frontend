@@ -1,8 +1,8 @@
 import { Button, Form, Input } from "antd";
 import { Dropdown, InputNumber, InputText } from "../../../component/ui";
 import SearchPanel from "../../../component/ui/searchPanel.component";
-import BaseForm from "../../../component/ui/BaseForm";
 import { useState } from "react";
+import BaseForm from "../../../component/ui/BaseForm";
 
 const RoleForm: React.FC = () => {
   interface UserFormValues {
@@ -35,28 +35,8 @@ const RoleForm: React.FC = () => {
         </SearchPanel>
       </div>
 
-      <BaseForm<UserFormValues>
-        name="userForm"
-        onFinish={(values) => {
-          console.log("Form submitted:", values);
-        }}
-      >
-        <Form.Item
-          name="name"
-          rules={[{ required: true, message: "กรุณากรอกชื่อ" }]}
-        >
-          <Dropdown
-            name="role"
-            options={roleOptions}
-            required
-            value={role}
-            onChange={handleChange}
-            bgColor="#009640"
-            borderColor="black.200"
-            focusColor="green.600"
-            textColor="#fff"
-          />
-        </Form.Item>
+      <BaseForm name="Permission Management" labels="บทบาท" required>
+        <InputText placeholder="กรอกชื่อบทบาท" />
       </BaseForm>
     </div>
   );

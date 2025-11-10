@@ -2,10 +2,10 @@ import React, { useState } from "react";
 import { Form, Row, Col, Button as AntButton } from "antd";
 import InputText from "../ui/inputText.component";
 import Calendar_Options from "../ui/datepicker.component";
-import BaseForm from "../ui/baseform";
 import InputDropdown from "../ui/inputDropdown.component";
 import { Button } from "../ui/button.component";
 import Checkbox from "../ui/checkboxGroup.component";
+import BaseForm from "./BaseForm";
 
 interface IUser1{
 
