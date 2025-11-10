@@ -37,7 +37,7 @@ function App() {
         )}
       </div>
 
-      <main>
+      <main style={{paddingTop:'30px' , paddingBottom:'30px'}}>
         <MainController />
       </main>
       <div
