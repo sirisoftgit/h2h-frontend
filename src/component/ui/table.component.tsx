@@ -79,7 +79,7 @@ const MyDataTable: React.FC = () => {
                 <span style={{ fontSize: "16px" }}>รายการบทบาท</span>
 
                 <Button
-                  text="สร้างสัญญา"              
+                  text="เพิ่ม"              
                   textColor="#009640"
                   borderColor="#009640"
                   outline={true}
