@@ -10,3 +10,5 @@ export { Button, IconButton } from "./button.component";
 
 export { default as Sidebar } from "./Sidebar.component";
 export { default as Footer } from "./Footer.component";
+
+export {default as MyDataTable} from "./table.component"

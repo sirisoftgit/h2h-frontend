@@ -5,6 +5,7 @@ import {
   IconButton,
   InputNumber,
   InputPassword,
+  MyDataTable,
   PopupConfirm,
   RadioButton,
 } from "../../component/ui";
@@ -144,23 +145,7 @@ const InputPage: React.FC = () => {
         toast="บันทึกร่างสัญญาหลักประกันเรียบร้อย"
       />
 
-      {/* <Button
-        iconSrc="/icons/delete.svg"
-        borderColor="#FF0000"
-        outline={true}
-        iconSize={2}
-      /> */}
-
-      <Button
-        text="ลบข้อมูล"
-        bgColor="red.500"
-        textColor="white"
-        iconSrc="icons/add.svg"
-        iconPosition="left"
-        onClick={() => {
-          console.log("🗑️ กำลังลบข้อมูล...");
-        }}
-      />
+      <MyDataTable />
     </div>
   );
 };

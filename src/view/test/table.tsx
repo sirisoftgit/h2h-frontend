@@ -150,37 +150,44 @@ const TablePage: React.FC = () => {
                     }}
                   >
                     {/* ปุ่ม View */}
-                    {/* {showView && (
+                    {showView && (
                       <Link to={`/doc/view/${index + 1}`}>
-                        <Button
-                          iconSrc="/icons/view.svg"
-                          outline={true}
-                         iconSize={1}
-                          borderColor="#1C72CF"
-                        />
+                        <div className="flex gap-2 justify-center">
+                          <Button
+                            iconSrc="/icons/view.svg"
+                            outline={true}
+                            borderColor="#1C72CF"
+                            className="w-[42px] h-[32px]"
+                          />
+                        </div>
                       </Link>
-                    )} */}
+                    )}
 
                     {/* ปุ่ม Edit */}
-                    {/* {showEdit && (
-                      // <Link to={`/doc/edit/${index + 1}`}>
-                      //   <Button
-                      //     iconSrc="/icons/edit.svg"
-                      //     borderColor="#00A371"
-                      //     outline={true}
-                      //   />
-                      // </Link>
-                    )} */}
+                    {showEdit && (
+                      <Link to={`/doc/edit/${index + 1}`}>
+                        <div className="flex gap-2 justify-center">
+                          <Button
+                            iconSrc="/icons/edit.svg"
+                            outline={true}
+                            className="w-[42px] h-[32px]"
+                          />
+                        </div>
+                      </Link>
+                    )}
 
                     {/* ปุ่ม Delete */}
-                    {/* {showDelete && (
-                      // <Button
-                      //   iconSrc="/icons/delete.svg"
-                      //   borderColor="#FF0000"
-                      //   outline={true}
-                      //   onClick={() => deleteAtIndex(index)}
-                      // />
-                    )} */}
+                    {showDelete && (
+                      <div className="flex gap-2 justify-center">
+                        <Button
+                          iconSrc="/icons/delete.svg"
+                          borderColor="#FF0000"
+                          outline={true}
+                          className="w-[42px] h-[32px]"
+                          onClick={() => deleteAtIndex(index)}
+                        />
+                      </div>
+                    )}
                   </div>
                 </td>
               </tr>

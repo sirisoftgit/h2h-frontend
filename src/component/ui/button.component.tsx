@@ -5,11 +5,14 @@ type ButtonProps = {
   text?: string;
   bgColor?: string; // เช่น "green.700" หรือ "special.EMERALD_GREEN" หรือ "#HEX"
   textColor?: string; // เช่น "white" หรือ "special.Cream"
+  borderColor?: string,
   outline?: boolean;
   iconSrc?: string;
   iconPosition?: "left" | "right";
   iconSize?: number;
   onClick?: () => void; 
+  className?: string;
+  
 };
 
 //  ฟังก์ชันดึงสีจาก COLORS
@@ -33,24 +36,28 @@ export const Button: React.FC<ButtonProps> = ({
   text,
   bgColor = "special.EMERALD_GREEN",
   textColor = "white",
+  borderColor = "",
   outline = false,
   iconSrc,
   iconPosition = "left",
   iconSize = 18,
   onClick,
+  className,
 }) => {
   const background = getColor(bgColor) || bgColor;
   const color = getColor(textColor) || textColor;
+  const border = getColor(borderColor) || borderColor || background;
 
   return (
     <button
       onClick={onClick}
-      className={`inline-flex items-center justify-center gap-2 px-10 py-2 rounded-lg font-semibold min-w-[150px] shadow-md transition-all duration-300 
-        ${outline ? "bg-transparent border-2" : "border-none"}
-        hover:scale-[1.03] active:scale-[0.97] active::opacity-80`}
+     className={`inline-flex items-center justify-center gap-2 w-full rounded-lg font-semibold  shadow-md transition-all duration-300 
+      ${outline ? "bg-transparent border-2" : "border-none"}
+     hover:scale-[1.03] active:scale-[0.97] active:opacity-80 ${className || ""}`}  
+
       style={{
         backgroundColor: outline ? "transparent" : background,
-        borderColor: background,
+        borderColor: border,
         color: outline ? background : color,
       }}
     >
@@ -80,11 +87,11 @@ export const Button: React.FC<ButtonProps> = ({
 
 
 
-//
-//  ปุ่มไอคอน (IconButton)
-//
 type IconButtonProps = {
   iconName?: string;
+  iconSrc?: string;        
+  outline?: boolean;      
+  borderColor?: string;  
   onClick?: () => void;
   children?: React.ReactNode;
   iconSize?: number;
