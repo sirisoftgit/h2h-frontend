@@ -50,7 +50,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   return (<AuthContext.Provider value={value}>
     {children}
-    </AuthContext.Provider>)
+  </AuthContext.Provider>)
 };
 
 export const useAuth = (): AuthContextType => {
@@ -59,4 +59,8 @@ export const useAuth = (): AuthContextType => {
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
+};
+
+export const getAuthToken = () => {
+  return localStorage.getItem("authToken");
 };
