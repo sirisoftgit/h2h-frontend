@@ -10,23 +10,40 @@ function App() {
   useEffect(() => {
     console.log(process.env.REACT_APP_BE_LINK);
   }, []);
-  
+
   const isLoginPage = location.pathname === "/login";
 
   return (
-    <div className="App flex flex-col min-h-screen bg-[#DADADA] relative">
-      {!isLoginPage && <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />}
-
-      <main
-        style={{
-          paddingTop: isLoginPage ? "0" : "30px",
-          paddingBottom: isLoginPage ? "0" : "30px",
-        }}
+    <div
+      className="App"
+      style={{
+        minHeight: "100vh",
+        minWidth: "100vW",
+        backgroundColor: "#DADADA",
+        position: "relative",
+      }}
+    >
+      <div
+        style={{ position: "absolute", top: 0, height: "30px", width: "100vW" }}
       >
+        {!isLoginPage && (
+          <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
+        )}
+      </div>
+
+      <main style={{ paddingTop: "30px", paddingBottom: "30px" }}>
         <MainController />
       </main>
-
-      {!isLoginPage && <Footer variant="full" />}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 0,
+          height: "30px",
+          width: "100vW",
+        }}
+      >
+        {!isLoginPage && <Footer variant="full" />}
+      </div>
     </div>
   );
 }

@@ -11,17 +11,11 @@ const TablePage: React.FC = () => {
   useEffect(() => {
     const DocListBuffer: IDoc[] = [];
     for (let a = 0; a < 10; a++) {
-      // NOTE: The mock data here doesn't perfectly map to the UI columns.
-      // For a better match, you'd need to adjust the IDoc type and the data generation.
       const newItem: IDoc = {
         id: a + 1,
-        name: "บุญญานุช นวนชนะ" + (a + 1), // Mock Pledgor Name
-        desc: a % 3 === 0 ? "เงินฝาก" : a % 3 === 1 ? "เครื่องจักร" : "ไร่นา", // Mock Asset Type
-        project: "ธ.ก.ส. สาขาประจวบคีรีขันธ์", // Mock Location
-        // For a real-world scenario, you'd add:
-        // contractNo: "2568102811580" + (10 - a),
-        // date: "28/10/2568",
-        // status: a < 3 ? "รอเนินการ" : "กำลังดำเนินการ",
+        name: "dec" + (a + 1),
+        desc: "desc" + (a + 1),
+        project: "project" + (a + 1),
         sub_doc: [],
       };
       DocListBuffer.push(newItem);
