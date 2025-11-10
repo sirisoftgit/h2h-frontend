@@ -156,7 +156,7 @@ const TablePage: React.FC = () => {
                     }}
                   >
                     {/* ปุ่ม View */}
-                    {showView && (
+                    {/* {showView && (
                       <Link to={`/doc/view/${index + 1}`}>
                         <Button
                           iconSrc="/icons/view.svg"
@@ -165,28 +165,28 @@ const TablePage: React.FC = () => {
                           borderColor="#1C72CF"
                         />
                       </Link>
-                    )}
+                    )} */}
 
                     {/* ปุ่ม Edit */}
-                    {showEdit && (
-                      <Link to={`/doc/edit/${index + 1}`}>
-                        <Button
-                          iconSrc="/icons/edit.svg"
-                          borderColor="#00A371"
-                          outline={true}
-                        />
-                      </Link>
-                    )}
+                    {/* {showEdit && (
+                      // <Link to={`/doc/edit/${index + 1}`}>
+                      //   <Button
+                      //     iconSrc="/icons/edit.svg"
+                      //     borderColor="#00A371"
+                      //     outline={true}
+                      //   />
+                      // </Link>
+                    )} */}
 
                     {/* ปุ่ม Delete */}
-                    {showDelete && (
-                      <Button
-                        iconSrc="/icons/delete.svg"
-                        borderColor="#FF0000"
-                        outline={true}
-                        onClick={() => deleteAtIndex(index)}
-                      />
-                    )}
+                    {/* {showDelete && (
+                      // <Button
+                      //   iconSrc="/icons/delete.svg"
+                      //   borderColor="#FF0000"
+                      //   outline={true}
+                      //   onClick={() => deleteAtIndex(index)}
+                      // />
+                    )} */}
                   </div>
                 </td>
               </tr>
