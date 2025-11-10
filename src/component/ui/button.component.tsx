@@ -2,14 +2,15 @@ import React from "react";
 import { COLORS } from "../../const/color.const";
 
 type ButtonProps = {
-  text: string;
+  text?: string;
   bgColor?: string; // เช่น "green.700" หรือ "special.EMERALD_GREEN" หรือ "#HEX"
   textColor?: string; // เช่น "white" หรือ "special.Cream"
+  borderColor?: string;
   outline?: boolean;
   iconSrc?: string;
   iconPosition?: "left" | "right";
   iconSize?: number;
-  onClick?: () => void; 
+  onClick?: () => void;
   children?: React.ReactNode;
 };
 
@@ -20,7 +21,7 @@ const getColor = (path?: string): string | undefined => {
 
   const parts = path.split(".");
   if (parts[0] === "special") {
-    const key = parts[1] as keyof typeof COLORS["special"];
+    const key = parts[1] as keyof (typeof COLORS)["special"];
     return COLORS.special[key];
   }
   const group = COLORS[parts[0] as keyof typeof COLORS];
@@ -32,8 +33,9 @@ const getColor = (path?: string): string | undefined => {
 
 const Button: React.FC<ButtonProps> = ({
   text,
-  bgColor = "special.EMERALD_GREEN",
+  bgColor = "",
   textColor = "white",
+  borderColor = "black",
   outline = false,
   iconSrc,
   iconPosition = "left",
@@ -42,17 +44,18 @@ const Button: React.FC<ButtonProps> = ({
 }) => {
   const background = getColor(bgColor) || bgColor;
   const color = getColor(textColor) || textColor;
+   const border = getColor(borderColor) || borderColor || background;
 
   return (
     <button
       onClick={onClick}
-      className={`w-full items-center justify-center gap-2 px-10 py-2 rounded-lg font-semibold shadow-md transition-all duration-300 
+      className={`inline-flex items-center justify-center gap-2 px-10 py-2 rounded-lg font-semibold shadow-md transition-all duration-300 
         ${outline ? "bg-transparent border-2" : "border-none"}
         hover:scale-[1.03] active:scale-[0.97] active::opacity-80`}
       style={{
         backgroundColor: outline ? "transparent" : background,
-        borderColor: background,
-        color: outline ? background : color,
+        borderColor: border,
+        color: outline ? border : color,
       }}
     >
       {iconSrc && iconPosition === "left" && (
@@ -64,7 +67,7 @@ const Button: React.FC<ButtonProps> = ({
           className={text ? "mr-1" : ""}
         />
       )}
-      {text} 
+      {text}
       {iconSrc && iconPosition === "right" && (
         <img
           src={iconSrc}
@@ -77,9 +80,6 @@ const Button: React.FC<ButtonProps> = ({
     </button>
   );
 };
-
-
-
 
 //
 //  ปุ่มไอคอน (IconButton)
@@ -97,7 +97,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
   iconName,
   onClick,
   children,
-  iconSize = 28,
+  iconSize = 18,
 }) => {
   return (
     <button
@@ -116,10 +116,11 @@ export const IconButton: React.FC<IconButtonProps> = ({
           }}
         />
       )}
-      {children && <span className="text-[14px] font-semibold">{children}</span>}
+      {children && (
+        <span className="text-[14px] font-semibold">{children}</span>
+      )}
     </button>
   );
 };
-
 
 export default Button;

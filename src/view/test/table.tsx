@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { IDoc } from "../../model/doc.model";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import DataTable from "../../share-component/datatable";
+import { Button } from "../../component/ui";
 
 const TablePage: React.FC = () => {
   const [DocData, setDocData] = useState<IDoc[]>([]);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const DocListBuffer: IDoc[] = [];
@@ -26,8 +29,28 @@ const TablePage: React.FC = () => {
     setDocData(DocListBuffer);
   }, []);
 
+  const handleAddClick = () => {
+    navigate("/doc/add");
+  };
+
+  const deleteAtIndex = (index: number) => {
+    setDocData((prevItems) => {
+      const newItems = prevItems.slice();
+      newItems.splice(index, 1);
+      return newItems;
+    });
+  };
+
+  const deleteAtIndexCopy = (data: any, index: number) => {
+    setDocData((prevItems) => {
+      const newItems = prevItems.slice();
+      newItems.splice(index, 1);
+      return newItems;
+    });
+  };
+
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(7);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   // คำนวณ index สำหรับ slice
   const indexOfLastItem = currentPage * itemsPerPage;
@@ -48,7 +71,35 @@ const TablePage: React.FC = () => {
           <tr
             style={{
               backgroundColor: "#f5f5f5",
-              borderBottom: "1px solid #eee",
+              borderBottom: "1px solid #DEE2E6",
+            }}
+          >
+            <th colSpan={7} style={{ textAlign: "end", padding: "12px 16px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <span style={{ fontSize: "16px" }}>รายการบทบาท</span>
+
+                <div className="w-18">
+                  <Button
+                    text="เพิ่ม"
+                    bgColor="#20A258"
+                    // iconSrc="/icons/add.svg"
+                    onClick={handleAddClick}
+                  />
+                </div>
+              </div>
+            </th>
+          </tr>
+
+          <tr
+            style={{
+              backgroundColor: "#f5f5f5",
+              borderBottom: "1px solid #DEE2E6",
             }}
           >
             <th style={{ padding: "10px", textAlign: "left" }}>เลขที่สัญญา</th>
@@ -61,7 +112,7 @@ const TablePage: React.FC = () => {
               ประเภทหลักทรัพย์
             </th>
             <th style={{ padding: "10px", textAlign: "left" }}>สถานะ</th>
-            <th style={{ padding: "10px", textAlign: "center" }}>Action</th>
+            <th style={{ padding: "10px", textAlign: "center" }}>จัดการ</th>
           </tr>
         </thead>
         <tbody>
@@ -70,18 +121,21 @@ const TablePage: React.FC = () => {
             const date = "28/10/2568";
             const status =
               index < 3
-                ? "รอเนินการ"
+                ? "รอดำเนินการ"
                 : index < 6
                 ? "กำลังดำเนินการ"
                 : "ดำเนินการแล้วเสร็จ";
 
-            const actionIcon = status === "รอเนินการ" ? "edit" : "view";
+            // กำหนดเงื่อนไขซ่อนปุ่มแต่ละตัว
+            const showView = true; // แสดงทุกกรณี
+            const showEdit = status === "รอดำเนินการ"; // const showEdit = userRole === "admin";
+            const showDelete = status !== "ดำเนินการแล้วเสร็จ"; //const showDelete = doc.isArchived === false;
 
             return (
               <tr
                 key={"doc_" + index}
                 style={{
-                  borderBottom: "1px solid #eee",
+                  borderBottom: "1px solid #DEE2E6",
                   backgroundColor: "#f5f5f5",
                 }}
               >
@@ -94,17 +148,46 @@ const TablePage: React.FC = () => {
                 <td style={{ padding: "10px" }}>{doc.desc}</td>
                 <td style={{ padding: "10px" }}>{status}</td>
                 <td style={{ padding: "10px", textAlign: "center" }}>
-                  <button
+                  <div
                     style={{
-                      border: "1px solid #ccc",
-                      borderRadius: "5px",
-                      padding: "5px 8px",
-                      cursor: "pointer",
-                      backgroundColor: "white",
+                      display: "flex",
+                      gap: "8px",
+                      justifyContent: "center",
                     }}
                   >
-                    {actionIcon}
-                  </button>
+                    {/* ปุ่ม View */}
+                    {showView && (
+                      <Link to={`/doc/view/${index + 1}`}>
+                        <Button
+                          iconSrc="/icons/view.svg"
+                          outline={true}
+                         iconSize={1}
+                          borderColor="#1C72CF"
+                        />
+                      </Link>
+                    )}
+
+                    {/* ปุ่ม Edit */}
+                    {showEdit && (
+                      <Link to={`/doc/edit/${index + 1}`}>
+                        <Button
+                          iconSrc="/icons/edit.svg"
+                          borderColor="#00A371"
+                          outline={true}
+                        />
+                      </Link>
+                    )}
+
+                    {/* ปุ่ม Delete */}
+                    {showDelete && (
+                      <Button
+                        iconSrc="/icons/delete.svg"
+                        borderColor="#FF0000"
+                        outline={true}
+                        onClick={() => deleteAtIndex(index)}
+                      />
+                    )}
+                  </div>
                 </td>
               </tr>
             );
@@ -168,10 +251,10 @@ const TablePage: React.FC = () => {
                         padding: "9px 16px",
                         backgroundColor:
                           currentPage === i + 1 ? "#ffffffff" : "#fff",
-                        color: "#000000ff",
+                        color: "#1659A2",
                         border:
                           currentPage === i + 1
-                            ? "1px solid #000000ff"
+                            ? "1px solid #1659A2"
                             : "1px solid #ccc",
                         borderRadius: "24px",
                         cursor: "pointer",
@@ -207,18 +290,20 @@ const TablePage: React.FC = () => {
                   </button>
 
                   <select
-                    value={itemsPerPage}
-                    onChange={() => {}}
+                    value={currentPage}
+                    onChange={(e) => handlePageChange(Number(e.target.value))}
                     style={{
                       border: "1px solid #ccc",
                       borderRadius: "8px",
                       padding: "6px 8px",
                       cursor: "pointer",
+                      width: "80px",
+                      color: "#495057",
                     }}
                   >
                     {Array.from({ length: totalPages }, (_, i) => (
                       <option key={i} value={i + 1}>
-                        {i + 1} / page
+                        {i + 1}
                       </option>
                     ))}
                   </select>
@@ -228,6 +313,44 @@ const TablePage: React.FC = () => {
           </tr>
         </tfoot>
       </table>
+
+      {/* <div>
+        <DataTable
+          data={DocData}
+          columns={[
+            {
+              header: "Name",
+              key: "name",
+              class: "",
+            },
+            {
+              header: "Description",
+              key: "desc",
+              class: "",
+            },
+            {
+              header: "Custom Action",
+              key: "customAction",
+              class: "",
+              render: (row, index) => (
+                <div style={{ display: "flex", justifyContent: "start" }}>
+                  <button onClick={() => alert(row.name)}>Say Hi</button>
+                </div>
+              ),
+            },
+          ]}
+          showNo={true}
+          currentPage={1}
+          showAction={true}
+          viewMode="redirect"
+          viewRedirectTo={{
+            path: "/doc/view/",
+            key: "id",
+            queryParam: ["name", "project"],
+          }}
+          deleteFunction={deleteAtIndexCopy}
+        />
+      </div> */}
     </div>
   );
 };
