@@ -88,3 +88,13 @@ code {
 }
 
 
+h2 {
+  font-weight: 700; /* Bold */
+  font-style: normal; /* Bold ไม่ต้องใส่ font-style เป็น Bold */
+  font-size: 32px;
+  line-height: 48px; /* สูงกว่า font-size เพื่อ spacing ดีขึ้น */
+  letter-spacing: 0.25px;
+  vertical-align: middle;
+}
+
+

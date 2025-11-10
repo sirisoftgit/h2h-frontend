@@ -12,7 +12,7 @@ const TestController = (
       <Route path="/test" element={<Homepage />} />
       <Route path="/input" element={<InputNumPage />} />
       <Route path="/table" element={<TablePage />} />
-      <Route path="/roleform" element={<RoleForm />} />
+      <Route path="/master/role/list" element={<RoleForm />} />
     </Route>
   </>
 );
