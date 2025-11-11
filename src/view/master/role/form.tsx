@@ -13,8 +13,7 @@ const RoleForm: React.FC = () => {
               text="รายละเอียดสัญญาหลักประกันทางธุรกิจ"
               bgColor="#009640"
               focusColor="#fff"
-              borderColor="black.200"
-              defaultOpen={true}
+      
               content={
                 <>
                   <Panel text="การจัดการผู้ใช้งาน" level={3} />
@@ -26,16 +25,14 @@ const RoleForm: React.FC = () => {
               text="รายละเอียดสัญญาหลักประกันทางธุรกิจ"
               bgColor="#009640"
               focusColor="#fff"
-              borderColor="black.200"
-              defaultOpen={true}
+        
               content={
                 <>
                   <Panel
                     text="ข้อมูลระบบ"
                     bgColor="#ECFEF9"
-                    borderColor="#DEE2E6"
+             
                     focusColor="#000"
-                    defaultOpen={false}
                     content={
                       <>
                         <Panel text="วันหยุดประจำปี" level={3} />
@@ -52,9 +49,8 @@ const RoleForm: React.FC = () => {
                   <Panel
                     text="ข้อมูลที่อยู่"
                     bgColor="#ECFEF9"
-                    borderColor="#DEE2E6"
+           
                     focusColor="#000"
-                    defaultOpen={false}
                     content={
                       <>
                         <Panel text="ตำบล/แขวง และรหัสไปรษณีย์" level={3} />

@@ -58,15 +58,31 @@ const Panel: React.FC<PanelProps> = ({
   const isLevel3 = level === 3;
 
   // clone content
-  const renderContent = () => {
-    if (!content)
+  const renderContent = (children?: React.ReactNode): React.ReactNode => {
+    if (!children)
       return <h3 className="text-base font-medium">ยังไม่มีฟอร์ม</h3>;
-    return React.Children.map(content, (child) => {
-      if (React.isValidElement(child) && child.type === Checkbox) {
-        return cloneElement(child as ReactElement<any>, {
+
+    return React.Children.map(children, (child) => {
+      if (!React.isValidElement(child)) return child;
+      
+
+      const childElement = child as ReactElement<any>;
+
+      // ถ้าเป็น Checkbox ให้ clone พร้อมส่งค่า checked
+      if (childElement.type === Checkbox) {
+        
+        return cloneElement(childElement, {
           checked: checkedAll,
         });
       }
+
+      // ถ้า child มี children ให้เรียก recursive
+      if (childElement.props.children) {
+        return cloneElement(childElement, {
+          children: renderContent(childElement.props.children),
+        });
+      }
+
       return child;
     });
   };
@@ -138,7 +154,7 @@ const Panel: React.FC<PanelProps> = ({
               }}
             >
               <div style={{ color: contentTextResolved }}>
-                {renderContent()}
+                {renderContent(content)}
               </div>
             </ConfigProvider>
           </div>
