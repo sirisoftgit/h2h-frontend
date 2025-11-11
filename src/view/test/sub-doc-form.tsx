@@ -1,5 +1,6 @@
+import Checkbox from "../../component/ui/checkboxGroup.component";
 import { MenuCategory, MenuItem } from "../../model/menu.model";
-import { Collapse, Checkbox } from "antd";
+import { Collapse } from "antd";
 
 const { Panel } = Collapse;
 
@@ -10,38 +11,45 @@ interface Props {
 }
 
 export default function MenuRecursive({ data, disabled, onChange }: Props) {
-
   const isCategory = (d: MenuCategory | MenuItem): d is MenuCategory =>
     "menuCategories" in d;
 
-
-  const handleCheckChange = (checked: boolean) => {
+  const handleCheckChange = (isChecked: boolean) => {
     if (isCategory(data)) {
-      const updateRecursive = (cat: MenuCategory, checked: boolean): MenuCategory => ({
+      const updateRecursive = (
+        cat: MenuCategory,
+        checked: boolean
+      ): MenuCategory => ({
         ...cat,
-        checked,
-        menuCategories: cat.menuCategories.map((child) => updateRecursive(child, checked)),
-        menuItems: cat.menuItems?.map((item) => ({ ...item, isChecked: checked })),
+        isChecked,
+        menuCategories: cat.menuCategories.map((child) =>
+          updateRecursive(child, checked)
+        ),
+        menuItems: cat.menuItems?.map((item) => ({
+          ...item,
+          isChecked: checked,
+        })),
       });
-      onChange(updateRecursive(data, checked));
+      onChange(updateRecursive(data, isChecked));
     } else {
-      onChange({ ...data, isChecked: checked });
+      onChange({ ...data, isChecked: isChecked });
     }
   };
-
 
   const handleChildChange = (updatedChild: MenuCategory | MenuItem) => {
     if (!isCategory(data)) return;
 
     if ("menuCategories" in updatedChild) {
-
       const newChildren = data.menuCategories.map((child) =>
         child.id === updatedChild.id ? updatedChild : child
       );
-      const parentChecked = newChildren.every((c) => c.checked);
-      onChange({ ...data, menuCategories: newChildren, checked: parentChecked });
+      const parentChecked = newChildren.every((c) => c.isChecked);
+      onChange({
+        ...data,
+        menuCategories: newChildren,
+        isChecked: parentChecked,
+      });
     } else if (data.menuItems) {
-
       const newItems = data.menuItems.map((item) =>
         item.id === updatedChild.id ? updatedChild : item
       );
@@ -49,77 +57,75 @@ export default function MenuRecursive({ data, disabled, onChange }: Props) {
     }
   };
 
-
   const renderMenuItems = () =>
     isCategory(data) &&
     data.menuItems?.map((item) => (
-      <div key={item.id} style={{ paddingLeft: 20, marginBottom: 5 }}>
-        <Checkbox
-          checked={item.isChecked ?? false}
-          onChange={(e) =>
-            handleChildChange({ ...item, isChecked: e.target.checked })
+        
+      <Collapse
+        className="menu-item-panel"
+        key={item.id}
+        style={{ marginBottom: 5, border: "none" }}
+        bordered={false}
+      >
+        <Panel
+          key={data.id?.toString() ?? `panel-${data.name}`}
+          showArrow={false}
+          collapsible="disabled"
+          header={
+            <div
+              className="flex items-center gap-2"
+              //   style={{ cursor: "default" }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <span className="text-gray-800">{item.name}</span>
+
+              <Checkbox
+                bgColor="#1659A2"
+                checked={item.isChecked ?? false}
+                onChange={(checked) =>
+                  handleChildChange({ ...item, isChecked: checked })
+                }
+              />
+            </div>
           }
-          disabled={disabled}
-        >
-          {item.name}
-        </Checkbox>
-      </div>
+          style={{ background: "#fff", border: "1px solid #f0f0f0" }}
+        />
+      </Collapse>
     ));
 
-  // ถ้าเป็น MenuItem แสดง Checkbox ธรรมดา
-  if (!isCategory(data)) {
-    return (
-      <div style={{ paddingLeft: 20, marginBottom: 5 }}>
-        <Checkbox
-          checked={data.isChecked ?? false}
-          onChange={(e) => handleCheckChange(e.target.checked)}
-          disabled={disabled}
-        >
-          {data.name}
-        </Checkbox>
-      </div>
-    );
-  }
 
-  // ถ้า category ไม่มีลูก category หรือ item menu แสดง checkbox ธรรมดา
-  const hasChildren =
-    data.menuCategories.length > 0 || (data.menuItems && data.menuItems.length > 0);
 
-  if (!hasChildren) {
-    return (
-      <div style={{ paddingLeft: 20, marginBottom: 5  }}>
-        <Checkbox
-          checked={data.checked ?? false}
-          onChange={(e) => handleCheckChange(e.target.checked)}
-          disabled={disabled}
-        >
-          {data.name}
-        </Checkbox>
-      </div>
-    );
-  }
-
-  // Category มีลูก ใช้ Collapse + Panel
   return (
-    <Collapse defaultActiveKey={[data.id.toString()]} style={{ marginBottom: 10 }}>
+    <Collapse
+      defaultActiveKey={[(data as MenuCategory).id.toString()]}
+      style={{ marginBottom: 10, background: "#fff" }}
+    >
       <Panel
-        key={data.id.toString()}
+        key={(data as MenuCategory).id.toString()}
         header={
-          <div onClick={(e) => e.stopPropagation()} style={{ width: "100%" }}>
+          <div
+            className="flex items-center gap-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="font-medium text-gray-800">
+              {(data as MenuCategory).name}
+            </span>
+
             <Checkbox
-              checked={data.checked ?? false}
-              onChange={(e) => handleCheckChange(e.target.checked)}
-              disabled={disabled}
-            >
-              {data.name}
-            </Checkbox>
+              bgColor="#1659A2"
+              checked={(data as MenuCategory).isChecked ?? false}
+              onChange={(checked) => handleCheckChange(checked)}
+            />
           </div>
         }
-        showArrow={hasChildren}
-        style={{background:"#fff"}}
+        showArrow={
+          (data as MenuCategory).menuCategories.length > 0 ||
+          ((data as MenuCategory).menuItems?.length ?? 0) > 0
+        }
+        style={{ background: "#009640", border: "none" }}
       >
-        {/* Render ลูก category recursively */}
-        {data.menuCategories.map((child) => (
+        {/* ลูก category */}
+        {(data as MenuCategory).menuCategories.map((child) => (
           <MenuRecursive
             key={child.id}
             data={child}
@@ -127,7 +133,8 @@ export default function MenuRecursive({ data, disabled, onChange }: Props) {
             onChange={handleChildChange}
           />
         ))}
-        {/* Render item menu ของ category */}
+
+        {/* menuItems */}
         {renderMenuItems()}
       </Panel>
     </Collapse>

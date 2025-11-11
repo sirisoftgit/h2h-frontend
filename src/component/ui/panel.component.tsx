@@ -1,4 +1,4 @@
-import React, { cloneElement, ReactElement, useState } from "react";
+ import React, { cloneElement, ReactElement, useState } from "react";
 import { DownOutlined } from "@ant-design/icons";
 import { ConfigProvider } from "antd";
 import { COLORS } from "../../const/color.const";
@@ -124,6 +124,14 @@ const Panel: React.FC<PanelProps> = ({
           className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3"
           onClick={(e) => e.stopPropagation()}
         >
+          <Checkbox
+            bgColor="#1659A2"
+            checked={checkedAll}
+            onChange={(v) => {
+              setCheckedAll(v);
+              onCheckChange?.(text, v); // ส่งกลับให้ parent รู้
+            }}
+          />
         </div>
       </div>
 
@@ -154,7 +162,7 @@ const Panel: React.FC<PanelProps> = ({
               }}
             >
               <div style={{ color: contentTextResolved }}>
-                {renderContent()}
+                {renderContent(content)}
               </div>
             </ConfigProvider>
           </div>

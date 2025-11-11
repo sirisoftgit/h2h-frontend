@@ -87,6 +87,10 @@ code {
   vertical-align: middle;
 }
 
+.menu-item-panel .ant-collapse-header {
+  cursor: default !important;
+}
+
 
 h2 {
   font-weight: 700; /* Bold */

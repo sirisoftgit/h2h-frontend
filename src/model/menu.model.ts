@@ -6,7 +6,6 @@ export interface MenuCategory{
     isChecked?: boolean; 
     menuCategories: MenuCategory[] 
     menuItems?: MenuItem[]
-    checked?: boolean;
 }
 
 export interface MenuItem{

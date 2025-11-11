@@ -13,52 +13,30 @@ export default function HomePage() {
   const { mode, id } = useParams<Params>();
   const [DocData, setDocData] = useState<MenuCategory>({
     id: 1,
-    name: "Doc ตัวอย่าง",
-    checked: false,
+    name: "แม่",
+    isChecked: false,
     menuCategories: [
       {
-        id: 1,
-        name: "แม่",
-        checked: false,
+        id: 2,
+        name: "1",
+        isChecked: false,
         menuCategories: [
           {
-            id: 2,
-            name: "ลูก1",
-            checked: false,
+            id: 3,
+            name: "1.1",
+            isChecked: false,
             menuCategories: [],
             menuItems: [
               {
-                id: 101,
-                name: "Item 1",
+                id: 4,
+                name: "1.1.1",
                 moduleId: 1,
                 menuCategoryId: 2,
                 isChecked: false,
               },
               {
-                id: 101,
-                name: "Item 1",
-                moduleId: 1,
-                menuCategoryId: 2,
-                isChecked: false,
-              },
-            ],
-          },
-          {
-            id: 2,
-            name: "ลูก1",
-            checked: false,
-            menuCategories: [],
-            menuItems: [
-              {
-                id: 101,
-                name: "Item 1",
-                moduleId: 1,
-                menuCategoryId: 2,
-                isChecked: false,
-              },
-              {
-                id: 101,
-                name: "Item 1",
+                id: 5,
+                name: "1.1.2",
                 moduleId: 1,
                 menuCategoryId: 2,
                 isChecked: false,
@@ -66,13 +44,75 @@ export default function HomePage() {
             ],
           },
         ],
-        menuItems: [],
+        menuItems: [
+          {
+            id: 6,
+            name: "1.2",
+            moduleId: 1,
+            menuCategoryId: 2,
+            isChecked: false,
+          },
+          {
+            id: 7,
+            name: "1.3",
+            moduleId: 1,
+            menuCategoryId: 2,
+            isChecked: false,
+          },
+        ],
+      },
+      {
+        id: 8,
+        name: "2",
+        isChecked: false,
+        menuCategories: [],
+        menuItems: [
+          {
+            id: 9,
+            name: "2.1",
+            moduleId: 1,
+            menuCategoryId: 2,
+            isChecked: false,
+          },
+          {
+            id:10,
+            name: "2.2",
+            moduleId: 1,
+            menuCategoryId: 2,
+            isChecked: false,
+          },
+        ],
       },
     ],
     menuItems: [],
   });
 
   console.log("DocData.sub_doc:", DocData.menuCategories);
+
+
+
+  const updateChecked = (cat: MenuCategory): MenuCategory => {
+  // อัปเดตลูกก่อน
+  const updatedChildren = cat.menuCategories.map(updateChecked);
+
+  // ตรวจสอบ menuItems
+  const allMenuItemsChecked = cat.menuItems?.every((item) => item.isChecked) ?? true;
+
+  // ตรวจสอบลูก category
+  const allChildrenChecked = updatedChildren.every((child) => child.isChecked);
+
+  // parent ถูกเช็กถ้าลูกทุกตัวถูกเช็ก
+  const isChecked = allChildrenChecked && allMenuItemsChecked;
+
+  return {
+    ...cat,
+    isChecked,
+    menuCategories: updatedChildren,
+    menuItems: cat.menuItems,
+  };
+};
+
+
 
   useEffect(() => {
     if (mode === "edit" || mode === "view") {
@@ -84,23 +124,23 @@ export default function HomePage() {
             {
               id: 1,
               name: "แม่",
-              checked: false,
+              isChecked: false,
               menuCategories: [
                 {
                   id: 2,
                   name: "ลูก1",
-                  checked: false,
+                  isChecked: false,
                   menuCategories: [],
                 },
                 {
                   id: 3,
                   name: "ลูก2",
-                  checked: false,
+                  isChecked: false,
                   menuCategories: [
                     {
                       id: 4,
                       name: "หลาน1",
-                      checked: false,
+                      isChecked: false,
                       menuCategories: [],
                     },
                   ],
@@ -115,19 +155,12 @@ export default function HomePage() {
 
   return (
     <div>
-      <h2>{DocData.name}</h2>
-      {DocData.menuCategories.map((sd, i) => (
-        <SubDocForm
-          key={sd.id}
-          data={sd}
-          disabled={mode === "view"}
-          onChange={(updated) => {
-            const newCategories = [...DocData.menuCategories];
-            newCategories[i] = updated as MenuCategory;
-            setDocData({ ...DocData, menuCategories: newCategories });
-          }}
-        />
-      ))}
+      <h2>TEST RECURSIVE</h2>
+      <SubDocForm
+        data={DocData} // ส่งแม่เลย
+        disabled={mode === "view"}
+        onChange={(updated) => setDocData(updateChecked(updated as MenuCategory))}
+      />
     </div>
   );
 }
