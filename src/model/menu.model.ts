@@ -6,6 +6,7 @@ export interface MenuCategory{
     isChecked?: boolean; 
     menuCategories: MenuCategory[] 
     menuItems?: MenuItem[]
+    bgColor?: string;
 }
 
 export interface MenuItem{
@@ -15,4 +16,5 @@ export interface MenuItem{
     menuCategoryId?: number;
     isDelete?: boolean;
     isChecked?: boolean; 
+    bgColor?: string;
 }
