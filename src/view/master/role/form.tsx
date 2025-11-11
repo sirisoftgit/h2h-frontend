@@ -1,85 +1,121 @@
-import { useState } from "react";
-import { BaseForm, Panel } from "../../../component/ui";
+import { Layout } from "../../../component/ui";
+import PanelCheckRecursive from "../../../component/ui/panel.component";
+import { MenuCategory } from "../../../model/menu.model";
 
-const RoleForm: React.FC = () => {
-  const [panelStates, setPanelStates] = useState<Record<string, boolean>>({});
+const myData: MenuCategory[] = [
+  {
+    id: 1,
+    name: "แม่1",
+    bgColor: "#009640",
+    isChecked: false,
+    menuCategories: [
+      {
+        id: 2,
+        name: "ลูก1-1",
+        bgColor: "#ECFEF9",
+        isChecked: false,
+        menuCategories: [
+          {
+            id: 66,
+            name: "ลูก1-1-1",
+            bgColor: "#ECFEF9",
+            isChecked: false,
+            menuCategories: [
+              {
+                id: 25,
+                name: "ลูก1-111",
+                bgColor: "#ECFEF9",
+                isChecked: false,
+                menuCategories: [
+                  {
+                    id: 23,
+                    name: "ลูก1-1-111",
+                    bgColor: "#ECFEF9",
+                    isChecked: false,
+                    menuCategories: [],
+                    menuItems: [
+                      {
+                        id: 10,
+                        name: "Item 77",
+                        isChecked: false,
+                        bgColor: "#fff",
+                      },
+                    ],
+                  },
+                ],
+                menuItems: [
+                  {
+                    id: 10,
+                    name: "Item 66",
+                    isChecked: false,
+                    bgColor: "#fff",
+                  },
+                ],
+              },
+            ],
+            menuItems: [
+              { id: 10, name: "Item 55", isChecked: false, bgColor: "#fff" },
+            ],
+          },
+        ],
+        menuItems: [
+          { id: 10, name: "Item 44", isChecked: false, bgColor: "#fff" },
+        ],
+      },
+      {
+        id: 3,
+        name: "ลูก1-2",
+        bgColor: "#ECFEF9",
+        isChecked: false,
+        menuCategories: [],
+        menuItems: [{ id: 11, name: "Item 2", isChecked: false }],
+      },
+    ],
+    menuItems: [],
+  },
+  {
+    id: 48,
+    name: "ลูก2",
+    bgColor: "#009640",
+    isChecked: false,
+    menuCategories: [
+      {
+        id: 5,
+        name: "ลูก2-1",
+        bgColor: "#ECFEF9",
+        isChecked: false,
+        menuCategories: [],
+        menuItems: [{ id: 102, name: "Item 3", isChecked: false }],
+      },
+      {
+        id: 6,
+        name: "ลูก2-2",
+        bgColor: "#ECFEF9",
+        isChecked: false,
+        menuCategories: [],
+        menuItems: [
+          { id: 103, name: "Item 4", isChecked: false },
+          { id: 1066, name: "Item 5", isChecked: false },
+        ],
+      },
+    ],
+    menuItems: [],
+  },
+];
 
-  const handleCheckChange = (name: string, value: boolean) => {
-    setPanelStates((prev) => ({ ...prev, [name]: value }));
-    console.log(`Panel "${name}" checked = ${value}`);
-  };
-
+export default function HomePage() {
   return (
-    <div className="px-2">
-      <h2 className="text-left">เพิ่มบทบาท</h2>
-
-      {/* wrapper สำหรับ scroll horizontal */}
-      <div className="overflow-x-auto">
-        <div className="min-w-[700px]">
-          <BaseForm
-            name="Menu"
-            labels="Accessible?"
-            header="สิทธิ์การใช้งานระบบ"
-            required
-          >
-            <Panel
-              text="รายละเอียดสัญญาหลักประกันทางธุรกิจ"
-              bgColor="#009640"
-              focusColor="#fff"
-              onCheckChange={handleCheckChange}
-              content={
-                <>
-                  <Panel text="การจัดการผู้ใช้งาน" isChecked={true} />
-                  <Panel text="การจัดการสิทธิ์" isChecked={true} />
-                </>
-              }
-            />
-
-            <Panel
-              text="รายละเอียดสัญญาหลักประกันทางธุรกิจ"
-              bgColor="#009640"
-              focusColor="#fff"
-              onCheckChange={handleCheckChange}
-              content={
-                <>
-                  <Panel
-                    text="ข้อมูลระบบ"
-                    bgColor="#ECFEF9"
-                    focusColor="#000"
-                    content={
-                      <>
-                        <Panel text="วันหยุดประจำปี" isChecked={true} />
-                        <Panel text="ข้อมูลเหตุบังคับหลักประกัน" isChecked={true} />
-                        <Panel
-                          text="ข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ"
-                          isChecked={true}
-                        />
-                        <Panel text="ข้อมูลในใบเสร็จรับเงิน" isChecked={true} />
-                        <Panel text="ข้อมูล ฝสข., สนจ., และ สาขา" isChecked={true} />
-                      </>
-                    }
-                  />
-                  <Panel
-                    text="ข้อมูลที่อยู่"
-                    bgColor="#ECFEF9"
-                    focusColor="#000"
-                    content={
-                      <>
-                        <Panel text="ตำบล/แขวง และรหัสไปรษณีย์" isChecked={true} />
-                        <Panel text="อำเภอ/เขต" isChecked={true} />
-                        <Panel text="จังหวัด" isChecked={true} />
-                        <Panel text="ประเทศ" isChecked={true} />
-                      </>
-                    }
-                  />
-                </>
-              }
-            />
-          </BaseForm>
-        </div>
-      </div>
-    </div>
+    <Layout header="สิทธิ์การใช้งานระบบ">
+      {myData.map((parent) => (
+        <PanelCheckRecursive
+          key={parent.id}
+          data={parent}
+          disabled={true}
+          focusColor="#fff"
+          contentBgColor="#ffffff"
+          contentTextColor="black.900"
+        />
+      ))}
+    </Layout>
   );
-};
-
-export default RoleForm;
+}

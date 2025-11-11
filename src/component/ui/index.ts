@@ -8,8 +8,8 @@ export { default as DatePicker } from "./datepicker.component";
 export { default as InputText } from "./inputText.component";
 export { Button, IconButton } from "./button.component";
 
-export { default as Sidebar } from "./sidebar.component";
-export { default as Footer } from "./footer.component";
+export { default as Sidebar } from "./Sidebar.component";
+export { default as Footer } from "./Footer.component";
 
 export {default as MyDataTable} from "./table.component"
 
@@ -20,3 +20,6 @@ export {default as BaseForm} from "./baseform.component"
 export {default as Panel} from "./panel.component"
 
 export {default as BusinessContractForm } from "./BusinessContractForm"
+
+
+export {default as Layout} from "./layout.component"
