@@ -60,13 +60,13 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ permission }) => {
             width: "100vW",
           }}
         ></div>
-        {/* <footer   
+        <footer   
           className={`flex-grow transition-all duration-300 pt-[70px] ${
             sidebarOpen ? "ml-[270px]" : "ml-0"
           }`}
         > 
-          <Footer variant="full" />   ปัญหาอยู่ที่ footer ช่องข้างๆ
-        </footer> */}
+          <Footer variant="full" />  
+        </footer>
       </div>
     </>
   );

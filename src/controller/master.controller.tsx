@@ -9,7 +9,7 @@ import ProtectedRoute from "../auth/protectroute";
 const TestController = (
   <>
     <Route element={<ProtectedRoute />}>
-      <Route path="/test" element={<Homepage />} />
+      <Route path="/test/:mode" element={<Homepage />} />
       <Route path="/input" element={<InputNumPage />} />
       <Route path="/table" element={<TablePage />} />
       <Route path="/master/role/list" element={<RoleForm />} />

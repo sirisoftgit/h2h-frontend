@@ -7,25 +7,27 @@ import Checkbox from "./checkboxGroup.component";
 interface PanelProps {
   text: string;
   content?: React.ReactNode;
-  level?: 1 | 2 | 3;
+  isChecked?: boolean;
   bgColor?: string;
   borderColor?: string;
   focusColor?: string;
   contentBgColor?: string;
   contentTextColor?: string;
   defaultOpen?: boolean;
+  onCheckChange?: (panelName: string, value: boolean) => void;
 }
 
 const Panel: React.FC<PanelProps> = ({
   text,
   content,
-  level = 1,
+  isChecked = false,
   bgColor = "white",
   borderColor = "black.300",
   focusColor = "black.500",
   contentBgColor = "white",
   contentTextColor = "black.500",
   defaultOpen = false,
+  onCheckChange,
 }) => {
   const [open, setOpen] = useState(defaultOpen);
   const [checkedAll, setCheckedAll] = useState(false);
@@ -55,8 +57,6 @@ const Panel: React.FC<PanelProps> = ({
   const contentBgResolved = resolveColor(contentBgColor);
   const contentTextResolved = resolveColor(contentTextColor);
 
-  const isLevel3 = level === 3;
-
   // clone content
   const renderContent = (children?: React.ReactNode): React.ReactNode => {
     if (!children)
@@ -64,13 +64,18 @@ const Panel: React.FC<PanelProps> = ({
 
     return React.Children.map(children, (child) => {
       if (!React.isValidElement(child)) return child;
-      
 
       const childElement = child as ReactElement<any>;
 
+      // clone ลูก Panel แล้วส่ง callback ต่อไป
+      if (childElement.type === Panel) {
+        return cloneElement(childElement, {
+          onCheckChange, 
+        });
+      }
+
       // ถ้าเป็น Checkbox ให้ clone พร้อมส่งค่า checked
       if (childElement.type === Checkbox) {
-        
         return cloneElement(childElement, {
           checked: checkedAll,
         });
@@ -97,7 +102,7 @@ const Panel: React.FC<PanelProps> = ({
       {/* ส่วนหัว Panel */}
       <div
         className={`flex items-center justify-between cursor-pointer select-none px-4 py-3 relative`}
-        onClick={() => !isLevel3 && setOpen(!open)}
+        onClick={() => !isChecked && setOpen(!open)}
         style={{
           color: focusResolved,
           fontWeight: 500,
@@ -105,7 +110,7 @@ const Panel: React.FC<PanelProps> = ({
       >
         {/* ฝั่งซ้าย */}
         <div className="flex items-center gap-2">
-          {!isLevel3 && (
+          {!isChecked && (
             <DownOutlined
               className={`transition-transform ${
                 open ? "rotate-0" : "-rotate-90"
@@ -119,16 +124,11 @@ const Panel: React.FC<PanelProps> = ({
           className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3"
           onClick={(e) => e.stopPropagation()}
         >
-          <Checkbox
-            bgColor="#1659A2"
-            checked={checkedAll}
-            onChange={(v) => setCheckedAll(v)}
-          />
         </div>
       </div>
 
       {/* เนื้อหา Panel */}
-      {!isLevel3 && (
+      {!isChecked && (
         <div
           className={`transition-all duration-500 overflow-hidden ${
             open ? "max-h-[1000px] opacity-100 mt-2" : "max-h-0 opacity-0"
@@ -154,7 +154,7 @@ const Panel: React.FC<PanelProps> = ({
               }}
             >
               <div style={{ color: contentTextResolved }}>
-                {renderContent(content)}
+                {renderContent()}
               </div>
             </ConfigProvider>
           </div>
