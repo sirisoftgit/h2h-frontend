@@ -44,7 +44,7 @@ const MyDataTable: React.FC = () => {
   };
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemsPerPage, setItemsPerPage] = useState(8);
 
   // คำนวณ index สำหรับ slice
   const indexOfLastItem = currentPage * itemsPerPage;
