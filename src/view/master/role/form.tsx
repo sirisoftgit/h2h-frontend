@@ -80,6 +80,46 @@ export default function HomePage() {
               },
             ],
           },
+          {
+            menuCategoryID: 0,
+            name: "",
+            mainCategoryID: 0,
+            isDelete: false,
+            createBy: 0,
+            createDate: "",
+            updateBy: 0,
+            updateDate: "",
+            parentMenuCategory: null,
+            subMenuCategorys: null,
+            menuItem: [
+              {
+                menuItemID: 0,
+                moduleID: 0,
+                name: "",
+                menuCategoryID: 0,
+                isDelete: false,
+                createBy: 0,
+                createDate: "",
+                updateBy: 0,
+                updateDate: "",
+                menuCategory: null,
+                module: null,
+              },
+              {
+                menuItemID: 0,
+                moduleID: 0,
+                name: "",
+                menuCategoryID: 0,
+                isDelete: false,
+                createBy: 0,
+                createDate: "",
+                updateBy: 0,
+                updateDate: "",
+                menuCategory: null,
+                module: null,
+              },
+            ],
+          },
         ],
         menuItem: [],
       },
@@ -126,10 +166,16 @@ export default function HomePage() {
     ];
 
     const dataTransform: MenuCategoryView[] = [];
-    const convertCategory = (cat: MenuCategory) => {
+    const convertCategory = (cat: MenuCategory,level:number) => {
+      const currentLevel = level
+      let color ="#111111"
+      switch(currentLevel){
+        case 1 : color = "#009640"; break;
+        case 2 : color = "#ECFEF9"; break;
+      }
       const converted: MenuCategoryView = {
         checkOpen: false,
-        bgColor: "",
+        bgColor: color,
         isChecked: false,
         subMenuCategorys: [],
         menuItem: [],
@@ -146,7 +192,7 @@ export default function HomePage() {
 
       if (cat.subMenuCategorys) {
         cat.subMenuCategorys.forEach((sub) => {
-          converted.subMenuCategorys?.push(convertCategory(sub));
+          converted.subMenuCategorys?.push(convertCategory(sub,level+1));
         });
       }
       if (cat.menuItem) {
@@ -174,7 +220,7 @@ export default function HomePage() {
     };
 
     a.forEach((cat) => {
-      dataTransform.push(convertCategory(cat));
+      dataTransform.push(convertCategory(cat,1));
     });
 
     console.log(dataTransform);

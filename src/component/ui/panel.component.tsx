@@ -21,7 +21,6 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
   contentTextColor = "black",
   onChange,
 }) => {
-
   const toggleOpenPanel = (
     node: MenuCategoryView,
     path: number[]
@@ -30,32 +29,34 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
     const [head, ...tail] = path;
     return {
       ...node,
-      subMenuCategorys: node.subMenuCategorys
-        ? node.subMenuCategorys.map((child, idx) =>
-            idx === head ? toggleOpenPanel(child, tail) : child
-          )
-        : null,
+      subMenuCategorys:
+        node.subMenuCategorys?.map((child, idx) =>
+          idx === head ? toggleOpenPanel(child, tail) : child
+        ) ?? [],
     };
   };
 
   const toggleCheckParent = (
     node: MenuCategoryView,
     checked: boolean
-  ): MenuCategoryView => {
-
-    console.log(checked)
-    return {
-      ...node,
-      isChecked: checked,
-      subMenuCategorys: node.subMenuCategorys
-        ? node.subMenuCategorys.map((child) =>
-            toggleCheckParent(child, checked)
-          )
-        : null,
-      menuItem: node.menuItem.map((item) => ({ ...item, isChecked: checked })),
-    };
-  };
-
+  ): MenuCategoryView => ({
+    ...node,
+    isChecked: checked,
+    subMenuCategorys: node.subMenuCategorys
+      ? node.subMenuCategorys.map((child) => ({
+          ...child,
+          isChecked: checked,
+          menuItem: child.menuItem.map((item) => ({
+            ...item,
+            isChecked: checked,
+          })),
+          subMenuCategorys: child.subMenuCategorys
+            ? child.subMenuCategorys.map((c) => toggleCheckParent(c, checked))
+            : null,
+        }))
+      : null,
+    menuItem: node.menuItem.map((item) => ({ ...item, isChecked: checked })),
+  });
 
   const toggleCheckChild = (
     node: MenuCategoryView,
@@ -95,7 +96,6 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
     }
   };
 
-  // ✅ Recursive component
   const MenuRecursive: React.FC<{
     data: MenuCategoryView | MenuItemView;
     onChange: (updated: MenuCategoryView | MenuItemView) => void;
@@ -115,6 +115,8 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
       "subMenuCategorys" in d;
 
     const handleParentCheck = (checked: boolean) => {
+      console.log("parent checked:", checked);
+      console.log("parent data:", data);
       if (isCategory(data)) {
         onChange(toggleCheckParent(data, checked));
       }
@@ -131,11 +133,13 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
     };
 
     const toggleOpen = () => {
-      if (isCategory(data)) {
-        onChange(toggleOpenPanel(data, parentIndexes));
-      }
-      console.log(data);
+      if (!isCategory(data)) return;
+      onChange({
+        ...data,
+        checkOpen: !data.checkOpen,
+      });
     };
+
 
     return (
       <div
@@ -177,7 +181,19 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
               <MenuRecursive
                 key={[...parentIndexes, "cat", idx].join("-")}
                 data={child}
-                onChange={(updated) => handleChildCheck(idx)}
+                onChange={(updatedChild) => {
+                  // update node ของ parent
+                  if ("subMenuCategorys" in data) {
+                    const newNode = {
+                      ...data,
+                      subMenuCategorys:
+                        data.subMenuCategorys?.map((c, i) =>
+                          i === idx ? (updatedChild as MenuCategoryView) : c
+                        ) ?? [],
+                    };
+                    onChange(newNode); // ส่งกลับ parent
+                  }
+                }}
                 focusResolved={contentTextResolved}
                 contentBgResolved={contentBgResolved}
                 contentTextResolved={contentTextResolved}
