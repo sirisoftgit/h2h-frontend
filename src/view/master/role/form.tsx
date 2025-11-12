@@ -1,121 +1,203 @@
+import { useEffect, useState } from "react";
 import { Layout } from "../../../component/ui";
 import PanelCheckRecursive from "../../../component/ui/panel.component";
-import { MenuCategory } from "../../../model/menu.model";
+import {
+  MenuCategory,
+  MenuCategoryView,
+  MenuItem,
+  MenuItemView,
+} from "../../../model/menu.model";
 
-const myData: MenuCategory[] = [
-  {
-    id: 1,
-    name: "แม่1",
-    bgColor: "#009640",
-    isChecked: false,
-    menuCategories: [
+export default function HomePage() {
+  // const a: MenuCategoryView = {
+  //   checkOpen: false,
+  //   bgColor: "",
+  //   isChecked: false,
+  //   subMenuCategorys: null,
+  //   menuItem: [],
+  //   menuCategoryID: 0,
+  //   name: "",
+  //   mainCategoryID: 0,
+  //   isDelete: false,
+  //   createBy: 0,
+  //   createDate: "",
+  //   updateBy: 0,
+  //   updateDate: "",
+  //   parentMenuCategory: null,
+  // };
+  const [menuData, setMenuData] = useState<MenuCategoryView[]>([]);
+
+  useEffect(() => {
+    const a: MenuCategory[] = [
       {
-        id: 2,
-        name: "ลูก1-1",
-        bgColor: "#ECFEF9",
-        isChecked: false,
-        menuCategories: [
+        menuCategoryID: 0,
+        name: "",
+        mainCategoryID: 0,
+        isDelete: false,
+        createBy: 0,
+        createDate: "",
+        updateBy: 0,
+        updateDate: "",
+        parentMenuCategory: null,
+        subMenuCategorys: [
           {
-            id: 66,
-            name: "ลูก1-1-1",
-            bgColor: "#ECFEF9",
-            isChecked: false,
-            menuCategories: [
+            menuCategoryID: 0,
+            name: "",
+            mainCategoryID: 0,
+            isDelete: false,
+            createBy: 0,
+            createDate: "",
+            updateBy: 0,
+            updateDate: "",
+            parentMenuCategory: null,
+            subMenuCategorys: null,
+            menuItem: [
               {
-                id: 25,
-                name: "ลูก1-111",
-                bgColor: "#ECFEF9",
-                isChecked: false,
-                menuCategories: [
-                  {
-                    id: 23,
-                    name: "ลูก1-1-111",
-                    bgColor: "#ECFEF9",
-                    isChecked: false,
-                    menuCategories: [],
-                    menuItems: [
-                      {
-                        id: 10,
-                        name: "Item 77",
-                        isChecked: false,
-                        bgColor: "#fff",
-                      },
-                    ],
-                  },
-                ],
-                menuItems: [
-                  {
-                    id: 10,
-                    name: "Item 66",
-                    isChecked: false,
-                    bgColor: "#fff",
-                  },
-                ],
+                menuItemID: 0,
+                moduleID: 0,
+                name: "",
+                menuCategoryID: 0,
+                isDelete: false,
+                createBy: 0,
+                createDate: "",
+                updateBy: 0,
+                updateDate: "",
+                menuCategory: null,
+                module: null,
               },
-            ],
-            menuItems: [
-              { id: 10, name: "Item 55", isChecked: false, bgColor: "#fff" },
+              {
+                menuItemID: 0,
+                moduleID: 0,
+                name: "",
+                menuCategoryID: 0,
+                isDelete: false,
+                createBy: 0,
+                createDate: "",
+                updateBy: 0,
+                updateDate: "",
+                menuCategory: null,
+                module: null,
+              },
             ],
           },
         ],
-        menuItems: [
-          { id: 10, name: "Item 44", isChecked: false, bgColor: "#fff" },
+        menuItem: [],
+      },
+      {
+        menuCategoryID: 0,
+        name: "",
+        mainCategoryID: 0,
+        isDelete: false,
+        createBy: 0,
+        createDate: "",
+        updateBy: 0,
+        updateDate: "",
+        parentMenuCategory: null,
+        subMenuCategorys: null,
+        menuItem: [
+          {
+            menuItemID: 0,
+            moduleID: 0,
+            name: "",
+            menuCategoryID: 0,
+            isDelete: false,
+            createBy: 0,
+            createDate: "",
+            updateBy: 0,
+            updateDate: "",
+            menuCategory: null,
+            module: null,
+          },
+          {
+            menuItemID: 0,
+            moduleID: 0,
+            name: "",
+            menuCategoryID: 0,
+            isDelete: false,
+            createBy: 0,
+            createDate: "",
+            updateBy: 0,
+            updateDate: "",
+            menuCategory: null,
+            module: null,
+          },
         ],
       },
-      {
-        id: 3,
-        name: "ลูก1-2",
-        bgColor: "#ECFEF9",
-        isChecked: false,
-        menuCategories: [],
-        menuItems: [{ id: 11, name: "Item 2", isChecked: false }],
-      },
-    ],
-    menuItems: [],
-  },
-  {
-    id: 48,
-    name: "ลูก2",
-    bgColor: "#009640",
-    isChecked: false,
-    menuCategories: [
-      {
-        id: 5,
-        name: "ลูก2-1",
-        bgColor: "#ECFEF9",
-        isChecked: false,
-        menuCategories: [],
-        menuItems: [{ id: 102, name: "Item 3", isChecked: false }],
-      },
-      {
-        id: 6,
-        name: "ลูก2-2",
-        bgColor: "#ECFEF9",
-        isChecked: false,
-        menuCategories: [],
-        menuItems: [
-          { id: 103, name: "Item 4", isChecked: false },
-          { id: 1066, name: "Item 5", isChecked: false },
-        ],
-      },
-    ],
-    menuItems: [],
-  },
-];
+    ];
 
-export default function HomePage() {
+    const dataTransform: MenuCategoryView[] = [];
+    const convertCategory = (cat: MenuCategory) => {
+      const converted: MenuCategoryView = {
+        checkOpen: false,
+        bgColor: "",
+        isChecked: false,
+        subMenuCategorys: [],
+        menuItem: [],
+        menuCategoryID: cat.menuCategoryID,
+        name: cat.name,
+        mainCategoryID: cat.mainCategoryID,
+        isDelete: cat.isDelete,
+        createBy: cat.createBy,
+        createDate: cat.createDate,
+        updateBy: cat.updateBy,
+        updateDate: cat.updateDate,
+        parentMenuCategory: null,
+      };
+
+      if (cat.subMenuCategorys) {
+        cat.subMenuCategorys.forEach((sub) => {
+          converted.subMenuCategorys?.push(convertCategory(sub));
+        });
+      }
+      if (cat.menuItem) {
+        cat.menuItem.forEach((item) => {
+          const convertedItem: MenuItemView = {
+            isChecked: false,
+            bgColor: "",
+            menuItemID: item.menuItemID,
+            moduleID: item.moduleID,
+            name: item.name,
+            menuCategoryID: item.menuCategoryID,
+            isDelete: item.isDelete,
+            createBy: item.createBy,
+            createDate: item.createDate,
+            updateBy: item.updateBy,
+            updateDate: item.updateDate,
+            menuCategory: null,
+            module: null,
+          };
+          converted.menuItem.push(convertedItem);
+        });
+      }
+
+      return converted;
+    };
+
+    a.forEach((cat) => {
+      dataTransform.push(convertCategory(cat));
+    });
+
+    console.log(dataTransform);
+    setMenuData(dataTransform);
+  }, []);
+
   return (
     <Layout header="สิทธิ์การใช้งานระบบ">
-      {myData.map((parent) => (
-        <PanelCheckRecursive
-          key={parent.id}
-          data={parent}
-          disabled={true}
-          focusColor="#fff"
-          contentBgColor="#ffffff"
-          contentTextColor="black.900"
-        />
-      ))}
+      {menuData.map((data, index) => {
+        return (
+          <>
+            <PanelCheckRecursive
+              key={index}
+              data={data}
+              onChange={(updated) => {
+                const newData = [...menuData];
+                newData[index] = updated;
+                setMenuData(newData);
+              }}
+            />
+          </>
+        );
+      })}
     </Layout>
   );
 }

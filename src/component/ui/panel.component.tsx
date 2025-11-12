@@ -1,174 +1,162 @@
 // PanelRecursive.tsx
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { DownOutlined } from "@ant-design/icons";
 import Checkbox from "./checkboxGroup.component";
-import { MenuCategory, MenuItem } from "../../model/menu.model";
+import { MenuCategoryView, MenuItemView } from "../../model/menu.model";
 
-// Model
-
-// Panel Props
 interface PanelProps {
-  data: MenuCategory;
+  data: MenuCategoryView;
   disabled?: boolean;
   focusColor?: string;
   contentBgColor?: string;
   contentTextColor?: string;
+  onChange?: (updated: MenuCategoryView) => void;
 }
 
 const PanelCheckRecursive: React.FC<PanelProps> = ({
   data,
   disabled = false,
-  focusColor = "black.500",
+  focusColor = "black",
   contentBgColor = "white",
-  contentTextColor = "black.500",
+  contentTextColor = "black",
+  onChange,
 }) => {
-  const [docData, setDocData] = useState<MenuCategory>(data);
 
-  const updateChecked = (cat: MenuCategory): MenuCategory => {
-    const updatedChildren = cat.menuCategories.map(updateChecked);
-    const allMenuItemsChecked =
-      cat.menuItems?.every((item) => item.isChecked) ?? true;
-    const allChildrenChecked = updatedChildren.every((c) => c.isChecked);
-    const isChecked = allChildrenChecked && allMenuItemsChecked;
-
+  const toggleOpenPanel = (
+    node: MenuCategoryView,
+    path: number[]
+  ): MenuCategoryView => {
+    if (path.length === 0) return { ...node, checkOpen: !node.checkOpen };
+    const [head, ...tail] = path;
     return {
-      ...cat,
-      isChecked,
-      menuCategories: updatedChildren,
-      menuItems: cat.menuItems,
+      ...node,
+      subMenuCategorys: node.subMenuCategorys
+        ? node.subMenuCategorys.map((child, idx) =>
+            idx === head ? toggleOpenPanel(child, tail) : child
+          )
+        : null,
     };
   };
 
-  useEffect(() => {
-    setDocData(data);
-  }, [data]);
+  const toggleCheckParent = (
+    node: MenuCategoryView,
+    checked: boolean
+  ): MenuCategoryView => {
 
-  // Recursive component
+    console.log(checked)
+    return {
+      ...node,
+      isChecked: checked,
+      subMenuCategorys: node.subMenuCategorys
+        ? node.subMenuCategorys.map((child) =>
+            toggleCheckParent(child, checked)
+          )
+        : null,
+      menuItem: node.menuItem.map((item) => ({ ...item, isChecked: checked })),
+    };
+  };
+
+
+  const toggleCheckChild = (
+    node: MenuCategoryView,
+    childIndex: number,
+    itemIndex?: number,
+    checked?: boolean
+  ): MenuCategoryView => {
+    if (itemIndex !== undefined) {
+      // update menuItem
+      const newItems = node.menuItem.map((item, idx) =>
+        idx === itemIndex ? { ...item, isChecked: checked ?? false } : item
+      );
+      // check if all children + items checked → update parent
+      const allChildrenChecked =
+        node.subMenuCategorys?.every((c) => c.isChecked) ?? true;
+      const allItemsChecked = newItems.every((i) => i.isChecked);
+      return {
+        ...node,
+        menuItem: newItems,
+        isChecked: allChildrenChecked && allItemsChecked,
+      };
+    } else {
+      // update subMenuCategory
+      const newChildren =
+        node.subMenuCategorys?.map((child, idx) =>
+          idx === childIndex
+            ? toggleCheckChild(child, 0, undefined, checked)
+            : child
+        ) ?? [];
+      const allChildrenChecked = newChildren.every((c) => c.isChecked);
+      const allItemsChecked = node.menuItem.every((i) => i.isChecked);
+      return {
+        ...node,
+        subMenuCategorys: newChildren,
+        isChecked: allChildrenChecked && allItemsChecked,
+      };
+    }
+  };
+
+  // ✅ Recursive component
   const MenuRecursive: React.FC<{
-    data: MenuCategory | MenuItem;
-    disabled: boolean;
-    onChange: (updated: MenuCategory | MenuItem) => void;
+    data: MenuCategoryView | MenuItemView;
+    onChange: (updated: MenuCategoryView | MenuItemView) => void;
     focusResolved: string;
     contentBgResolved: string;
     contentTextResolved: string;
+    parentIndexes?: number[];
   }> = ({
     data,
-    disabled,
     onChange,
     focusResolved,
     contentBgResolved,
     contentTextResolved,
+    parentIndexes = [],
   }) => {
-    const isCategory = (d: MenuCategory | MenuItem): d is MenuCategory =>
-      "menuCategories" in d;
+    const isCategory = (d: any): d is MenuCategoryView =>
+      "subMenuCategorys" in d;
 
-    const [open, setOpen] = useState(false);
-    const panelBg = data.bgColor ?? "#fff";
-
-    const handleCheckChange = (isChecked: boolean) => {
+    const handleParentCheck = (checked: boolean) => {
       if (isCategory(data)) {
-        const updateRecursive = (
-          cat: MenuCategory,
-          checked: boolean
-        ): MenuCategory => ({
-          ...cat,
-          isChecked: checked,
-          menuCategories: cat.menuCategories.map((child) =>
-            updateRecursive(child, checked)
-          ),
-          menuItems: cat.menuItems?.map((item) => ({
-            ...item,
-            isChecked: checked,
-          })),
-        });
-        onChange(updateRecursive(data, isChecked));
-      } else {
-        onChange({ ...data, isChecked });
+        onChange(toggleCheckParent(data, checked));
       }
     };
 
-    const handleChildChange = (updatedChild: MenuCategory | MenuItem) => {
-      if (!isCategory(data)) return;
-
-      if ("menuCategories" in updatedChild) {
-        const newChildren = data.menuCategories.map((child) =>
-          child.id === updatedChild.id ? updatedChild : child
-        );
-        const parentChecked = newChildren.every((c) => c.isChecked);
-        onChange({
-          ...data,
-          menuCategories: newChildren,
-          isChecked: parentChecked,
-        });
-      } else if (data.menuItems) {
-        const newItems = data.menuItems.map((item) =>
-          item.id === updatedChild.id ? updatedChild : item
-        );
-        onChange({ ...data, menuItems: newItems });
+    const handleChildCheck = (
+      childIndex: number,
+      itemIndex?: number,
+      checked?: boolean
+    ) => {
+      if (isCategory(data)) {
+        onChange(toggleCheckChild(data, childIndex, itemIndex, checked));
       }
     };
 
-    const renderMenuItems = () =>
-      isCategory(data) &&
-      data.menuItems?.map((item) => {
-        const itemBg = item.bgColor ?? "#fff";
-        return (
-          <div
-            key={item.id}
-            className="flex items-center justify-between cursor-pointer select-none px-4 py-3 relative"
-            style={{
-              color: contentTextResolved,
-              backgroundColor: itemBg,
-              fontWeight: 500,
-            }}
-          >
-            <span>{item.name}</span>
-            <div
-              className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Checkbox
-                bgColor="#1659A2"
-                checked={item.isChecked ?? false}
-                onChange={(checked) =>
-                  handleChildChange({ ...item, isChecked: checked })
-                }
-              />
-            </div>
-          </div>
-        );
-      });
+    const toggleOpen = () => {
+      if (isCategory(data)) {
+        onChange(toggleOpenPanel(data, parentIndexes));
+      }
+      console.log(data);
+    };
 
     return (
-      <div className="border rounded" style={{ backgroundColor: panelBg }}>
+      <div
+        className="border rounded"
+        style={{ backgroundColor: data.bgColor ?? "#fff" }}
+      >
         {/* Header */}
-        <div
-          className={`flex items-center justify-between cursor-pointer select-none px-4 py-3 relative`}
-          style={{
-            color: focusResolved,
-            fontWeight: 500,
-          }}
-        >
-          <div className="flex items-center gap-2">
-            {isCategory(data) && (
+        {isCategory(data) && (
+          <div
+            className="flex items-center justify-between cursor-pointer select-none px-4 py-3 relative"
+            style={{ color: focusResolved, fontWeight: 500 }}
+            onClick={toggleOpen}
+          >
+            <div className="flex items-center gap-2">
               <DownOutlined
-                style={{
-                  color: focusResolved,
-                  fontWeight: 500,
-                }}
                 className={`transition-transform ${
-                  open ? "rotate-0" : "-rotate-90"
+                  data.checkOpen ? "rotate-0" : "-rotate-90"
                 } text-[13px] text-black`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setOpen(!open);
-                }}
               />
-            )}
-            <span>{isCategory(data) ? data.name : data.name}</span>
-          </div>
-
-          {isCategory(data) && (
+              <span>{data.name}</span>
+            </div>
             <div
               className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3"
               onClick={(e) => e.stopPropagation()}
@@ -176,29 +164,50 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
               <Checkbox
                 bgColor="#1659A2"
                 checked={data.isChecked ?? false}
-                onChange={(checked) => handleCheckChange(checked)}
+                onChange={handleParentCheck}
               />
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Content */}
-        {open && isCategory(data) && (
+        {isCategory(data) && data.checkOpen && (
           <div style={{ backgroundColor: contentBgResolved }}>
-            {data.menuCategories.map((child) => (
+            {data.subMenuCategorys?.map((child, idx) => (
               <MenuRecursive
-                key={child.id}
+                key={[...parentIndexes, "cat", idx].join("-")}
                 data={child}
-                disabled={disabled}
-                onChange={handleChildChange}
+                onChange={(updated) => handleChildCheck(idx)}
                 focusResolved={contentTextResolved}
                 contentBgResolved={contentBgResolved}
                 contentTextResolved={contentTextResolved}
+                parentIndexes={[...parentIndexes, idx]}
               />
             ))}
-            <div style={{ color: contentTextResolved }}>
-              {renderMenuItems()}
-            </div>
+
+            {data.menuItem?.map((item, idx) => (
+              <div
+                key={[...parentIndexes, "item", idx].join("-")}
+                className="flex items-center justify-between cursor-pointer select-none px-4 py-3 relative"
+                style={{
+                  color: contentTextResolved,
+                  backgroundColor: item.bgColor ?? "#fff",
+                  fontWeight: 500,
+                }}
+              >
+                <span>{item.name}</span>
+                <div
+                  className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Checkbox
+                    bgColor="#1659A2"
+                    checked={item.isChecked ?? false}
+                    onChange={(checked) => handleChildCheck(0, idx, checked)}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
@@ -206,24 +215,18 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
   };
 
   return (
-    <div>
-      <MenuRecursive
-        data={docData}
-        disabled={disabled}
-        onChange={(updated) =>
-          setDocData(updateChecked(updated as MenuCategory))
-        }
-        focusResolved={resolveColor(focusColor)}
-        contentBgResolved={resolveColor(contentBgColor)}
-        contentTextResolved={resolveColor(contentTextColor)}
-      />
-    </div>
+    <MenuRecursive
+      data={data}
+      onChange={(updated) => onChange?.(updated as MenuCategoryView)}
+      focusResolved={resolveColor(focusColor)}
+      contentBgResolved={resolveColor(contentBgColor)}
+      contentTextResolved={resolveColor(contentTextColor)}
+    />
   );
 };
 
 export default PanelCheckRecursive;
 
-// ใช้ COLORS ถ้าต้องการ map จาก color string
 function resolveColor(color: string): string {
-  return color.startsWith("#") ? color : color; // simple, ปรับได้ตามต้องการ
+  return color.startsWith("#") ? color : color;
 }
