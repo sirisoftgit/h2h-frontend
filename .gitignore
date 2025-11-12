@@ -12,8 +12,6 @@
 /build
 
 # Ignore the view folder
-/src/view/
-/src/Controller
 
 # misc
 .DS_Store
