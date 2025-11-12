@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/authcontext";
-import { Button, InputPassword, InputText } from "../../component/ui";
 import { useState } from "react";
+import InputPassword from "../../component/ui/inputpassword.component";
+import InputText from "../../component/ui/inputText.component";
+import { Button } from "../../component/ui/button.component";
 
 export default function LoginPage() {
   const { isAuthenticated, login, logout } = useAuth();

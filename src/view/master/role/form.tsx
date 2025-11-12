@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Layout } from "../../../component/ui";
 import PanelCheckRecursive from "../../../component/ui/panel.component";
 import {
   MenuCategory,
@@ -7,6 +6,7 @@ import {
   MenuItem,
   MenuItemView,
 } from "../../../model/menu.model";
+import Layout from "../../../component/ui/layout.component";
 
 export default function HomePage() {
   // const a: MenuCategoryView = {
