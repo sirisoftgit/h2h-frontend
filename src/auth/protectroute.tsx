@@ -1,7 +1,8 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "./authcontext";
-import { Footer, Sidebar } from "../component/ui";
 import { useState } from "react";
+import Sidebar from "../component/ui/Sidebar.component";
+import Footer from "../component/ui/Footer.component";
 
 interface ProtectedRouteProps {
   permission?: string;
