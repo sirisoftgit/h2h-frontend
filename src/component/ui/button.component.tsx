@@ -1,27 +1,29 @@
 import React from "react";
 import { COLORS } from "../../const/color.const";
 
-type IButtonProps = {
+type ButtonProps = {
   text?: string;
-  bgColor?: string; 
-  textColor?: string;
-  borderColor?: string,
+  bgColor?: string; // เช่น "green.700" หรือ "special.EMERALD_GREEN" หรือ "#HEX"
+  textColor?: string; // เช่น "white" หรือ "special.Cream"
   outline?: boolean;
   iconSrc?: string;
   iconPosition?: "left" | "right";
   iconSize?: number;
+
+    type? : "button" | "submit" | "reset"
+  
   onClick?: () => void; 
   className?: string;
-  type?: "button" | "submit" | "reset";
   
 };
 
+//  ฟังก์ชันดึงสีจาก COLORS
 const getColor = (path?: string): string | undefined => {
   if (!path) return undefined;
   if (path.startsWith("#")) return path;
 
   const parts = path.split(".");
-  if (parts[0] === "SPECIAL") {
+  if (parts[0] === "special") {
     const key = parts[1] as keyof typeof COLORS["SPECIAL"];
     return COLORS.SPECIAL[key];
   }
@@ -32,34 +34,31 @@ const getColor = (path?: string): string | undefined => {
   return undefined;
 };
 
-export const Button: React.FC<IButtonProps> = ({
+export const Button: React.FC<ButtonProps> = ({
   text,
   bgColor = "special.EMERALD_GREEN",
   textColor = "white",
-  borderColor = "",
   outline = false,
   iconSrc,
   iconPosition = "left",
   iconSize = 18,
+  type = "button",        // default
   onClick,
-  type = "button",  
   className,
 }) => {
   const background = getColor(bgColor) || bgColor;
   const color = getColor(textColor) || textColor;
-  const border = getColor(borderColor) || borderColor || background;
 
   return (
     <button
-     type={type}
+      type={type}
       onClick={onClick}
-     className={`inline-flex items-center justify-center gap-2  rounded-lg font-semibold  shadow-md transition-all duration-300 
-      ${outline ? "bg-transparent border-2" : "border-none"}
-     hover:scale-[1.03] active:scale-[0.97] active:opacity-80 ${className || ""}`}  
-
+      className={`inline-flex items-center justify-center gap-2 w-full rounded-lg font-semibold  shadow-md transition-all duration-300
+        ${outline ? "bg-transparent border-2" : "border-none"}
+        hover:scale-[1.03] active:scale-[0.97] active:opacity-80 ${className || ""}`}
       style={{
         backgroundColor: outline ? "transparent" : background,
-        borderColor: border,
+        borderColor: background,
         color: outline ? background : color,
       }}
     >
@@ -72,7 +71,9 @@ export const Button: React.FC<IButtonProps> = ({
           className={text ? "mr-1" : ""}
         />
       )}
-      {text}
+
+      {text && <span className="leading-none">{text}</span>}
+
       {iconSrc && iconPosition === "right" && (
         <img
           src={iconSrc}
@@ -89,11 +90,14 @@ export const Button: React.FC<IButtonProps> = ({
 
 
 
-type IIconButtonProps = {
+//
+//  ปุ่มไอคอน (IconButton)
+//
+type IconButtonProps = {
   iconName?: string;
   iconSrc?: string;        
   outline?: boolean;      
-  borderColor?: string;  
+  borderColor?: string;    
   onClick?: () => void;
   children?: React.ReactNode;
   iconSize?: number;
@@ -101,7 +105,7 @@ type IIconButtonProps = {
 
 const getIconPath = (name: string) => `/icons/${name}.svg`;
 
-export const IconButton: React.FC<IIconButtonProps> = ({
+export const IconButton: React.FC<IconButtonProps> = ({
   iconName,
   onClick,
   children,
