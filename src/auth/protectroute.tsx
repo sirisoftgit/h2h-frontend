@@ -4,11 +4,11 @@ import { useState } from "react";
 import Sidebar from "../component/ui/sidebar.component";
 import Footer from "../component/ui/footer.component";
 
-interface ProtectedRouteProps {
+interface IProtectedRouteProps {
   permission?: string;
 }
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ permission }) => {
+const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permission }) => {
   const Auth = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 

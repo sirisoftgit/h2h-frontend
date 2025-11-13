@@ -1,5 +1,5 @@
 
-interface CheckboxProps {
+interface ICheckboxProps {
   defaultChecked?: boolean;
   bgColor?: string;
   checked?: boolean;
@@ -7,7 +7,7 @@ interface CheckboxProps {
   onChange?: (checked: boolean) => void;
 }
 
-const Checkbox: React.FC<CheckboxProps> = ({
+const Checkbox: React.FC<ICheckboxProps> = ({
   checked,
   label = "",
   bgColor = "",

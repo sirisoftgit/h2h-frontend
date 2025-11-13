@@ -2,7 +2,7 @@ import React from "react";
 import { Select, ConfigProvider } from "antd";
 import { COLORS } from "../../const/color.const";
 
-interface InputDropdownProps {
+interface IInputDropdownProps {
   label?: string;
   name?: string;
   placeholder?: string;
@@ -20,9 +20,9 @@ const getColorValue = (path?: string): string | undefined => {
   if (!path) return undefined;
   if (path.startsWith("#")) return path;
   const parts = path.split(".");
-  if (parts[0] === "special") {
-    const key = parts[1] as keyof typeof COLORS["special"];
-    return COLORS.special[key];
+  if (parts[0] === "SPECIAL") {
+    const key = parts[1] as keyof typeof COLORS["SPECIAL"];
+    return COLORS.SPECIAL[key];
   }
   const group = COLORS[parts[0] as keyof typeof COLORS];
   if (group && parts[1]) {
@@ -31,7 +31,7 @@ const getColorValue = (path?: string): string | undefined => {
   return undefined;
 };
 
-const InputDropdown: React.FC<InputDropdownProps> = ({
+const InputDropdown: React.FC<IInputDropdownProps> = ({
   label,
   name,
   placeholder = "กรุณาเลือกข้อมูล",

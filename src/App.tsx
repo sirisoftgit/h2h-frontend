@@ -1,4 +1,3 @@
-import { useLocation, useNavigate } from "react-router-dom";
 import MainController from "./controller/main.controller";
 import { useEffect } from "react";
 import { api } from "./service/http.service";

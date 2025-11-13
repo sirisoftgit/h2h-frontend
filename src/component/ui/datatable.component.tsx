@@ -1,44 +1,42 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import {Button} from "../ui/button.component"
-import TooltipCustom from "../ui/tooltipCustom.component"
+import { Button } from "../ui/button.component";
+import TooltipCustom from "./tooltipcustom.component";
 
-
-interface Column<T> {
+interface IColumn<T> {
   header: string;
   key: keyof T | string;
   class?: string;
   render?: (row: T, index: number) => React.ReactNode;
 }
 
-interface RedirectOption<T> {
+interface IRedirectOption<T> {
   path: string;
   key?: keyof T | string;
   queryParam?: (keyof T | string)[];
 }
 
-interface DataTableProps<T> {
+interface IDataTableProps<T> {
   data: T[];
-  columns: Column<T>[];
+  columns: IColumn<T>[];
 
-  // Action
   showAction?: boolean;
 
   showView?: boolean;
   viewMode?: "function" | "redirect";
-  viewRedirectTo?: RedirectOption<T>;
+  viewRedirectTo?: IRedirectOption<T>;
   viewFunction?: (data: T, index: number) => void;
   textView?: string;
 
   showEdit?: boolean;
   editMode?: "function" | "redirect";
-  editRedirectTo?: RedirectOption<T>;
+  editRedirectTo?: IRedirectOption<T>;
   editFunction?: (data: T, index: number) => void;
   editView?: string;
 
   showDelete?: boolean;
   deleteMode?: "function" | "redirect";
-  deleteRedirectTo?: RedirectOption<T>;
+  deleteRedirectTo?: IRedirectOption<T>;
   deleteFunction?: (data: T, index: number) => void;
   deleteView?: string;
 
@@ -48,12 +46,10 @@ interface DataTableProps<T> {
   addFunction?: () => void;
   addView?: string;
 
-  // Pagination
   showNo?: boolean;
   currentPage?: number;
   itemsPerPage?: number;
 
-  // Header
   header?: string;
   addButtonText?: string;
 }
@@ -91,7 +87,7 @@ export default function DataTable<
 
   header = "ตารางข้อมูล",
   addButtonText = "เพิ่ม",
-}: DataTableProps<T>) {
+}: IDataTableProps<T>) {
   const [page, setPage] = useState(currentPage);
   const [itemsPerPage, setItemsPerPage] = useState(initialItemsPerPage);
 
@@ -100,7 +96,7 @@ export default function DataTable<
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = data.slice(indexOfFirstItem, indexOfLastItem);
 
-  const createURL = (rowIndex: number, urlOption?: RedirectOption<T>) => {
+  const createURL = (rowIndex: number, urlOption?: IRedirectOption<T>) => {
     if (!urlOption) return "#";
     let url = urlOption.path.replace(/\/+$/, "");
 
@@ -127,7 +123,6 @@ export default function DataTable<
   return (
     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3 bg-white p-4 rounded-t-lg border-gray-200">
       <div className="w-full sm:w-[95%] bg-white rounded-lg shadow-md p-4 sm:p-6  border-gray-200 sm:justify-start ">
-        {/* Header */}
         <div className="flex flex-row justify-between items-center mb-4 gap-3 bg-white p-4 rounded-t-lg  ">
           <h2 className="text-lg sm:text-xl font-semibold text-gray-800 text-left">
             {header}
@@ -161,7 +156,6 @@ export default function DataTable<
           )}
         </div>
 
-        {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full table-auto border-collapse rounded-lg overflow-hidden text-sm sm:text-base">
             <thead>
@@ -203,7 +197,6 @@ export default function DataTable<
                     </td>
                   ))}
 
-                  {/* Action Buttons */}
                   {showAction && (
                     <td className="py-3 px-4 flex gap-2 justify-center items-center">
                       {/* View */}
@@ -231,7 +224,6 @@ export default function DataTable<
                           </TooltipCustom>
                         ))}
 
-                      {/* Edit */}
                       {showEdit &&
                         (editMode === "function" ? (
                           <TooltipCustom title="แก้ไข">
@@ -256,7 +248,6 @@ export default function DataTable<
                           </TooltipCustom>
                         ))}
 
-                      {/* Delete */}
                       {showDelete &&
                         (deleteMode === "function" ? (
                           <TooltipCustom title="ลบข้อมูล">

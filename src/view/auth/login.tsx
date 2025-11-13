@@ -1,8 +1,7 @@
-import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/authcontext";
 import { useState } from "react";
 import InputPassword from "../../component/ui/inputpassword.component";
-import InputText from "../../component/ui/inputText.component";
+import InputText from "../../component/ui/inputtext.component";
 import { Button } from "../../component/ui/button.component";
 
 export default function LoginPage() {
@@ -88,7 +87,7 @@ export default function LoginPage() {
               </div>
 
               <div className="flex justify-end items-center text-sm font-medium">
-                <a href="#" className="text-[#008000]">
+                <a href="/" className="text-[#008000]">
                   Forgot password?
                 </a>
               </div>

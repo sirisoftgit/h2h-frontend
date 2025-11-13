@@ -2,13 +2,13 @@ import React from "react";
 import { IconButton } from "./button.component";
 import { Link } from "react-router";
 
-interface FooterProps {
+interface IFooterProps {
   className?: string;
   children?: React.ReactNode;
   variant?: "full" | "bar";
 }
 
-const Footer: React.FC<FooterProps> = ({
+const Footer: React.FC<IFooterProps> = ({
   className = "",
   variant = "full",
 }) => {

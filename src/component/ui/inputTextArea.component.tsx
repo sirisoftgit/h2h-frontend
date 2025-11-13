@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Input } from "antd";
 import { COLORS } from "../../const/color.const";
 
-interface InputTextProps {
+interface IInputTextProps {
   placeholder?: string;
   value?: string;
   onChange?: (value: string) => void;
@@ -26,7 +26,7 @@ const getColorValue = (colorKey?: string): string | undefined => {
   return colorGroup[shade] || colorGroup;
 };
 
-const InputTextArea: React.FC<InputTextProps> = ({
+const InputTextArea: React.FC<IInputTextProps> = ({
   value: initialValue = "",
   placeholder = "",
   onChange,

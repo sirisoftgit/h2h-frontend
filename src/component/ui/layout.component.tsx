@@ -1,12 +1,12 @@
 import React from "react";
 
-interface LayoutProps {
+interface ILayoutProps {
   header?: string;
   children: React.ReactNode;
   className?: string;
 }
 
-function Layout({ header, children, className = "" }: LayoutProps) {
+const Layout = ({ header, children, className = "" }: ILayoutProps) => {
   return (
     <div className={`min-h-screen w-full bg-[#f4f4f4] py-10 flex justify-center ${className}`}>
       <div className="w-full max-w-7xl">

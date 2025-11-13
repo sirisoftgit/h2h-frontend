@@ -2,7 +2,7 @@ import React from "react";
 import { ConfigProvider, Input } from "antd";
 import { COLORS } from "../../const/color.const";
 
-interface InputTextProps {
+interface IInputTextProps {
   placeholder?: string;
   value?: string;
   onChange?: (value: string) => void;
@@ -25,7 +25,7 @@ const getColorValue = (colorKey?: string): string | undefined => {
   return colorGroup[shade] || colorGroup;
 };
 
-const InputText: React.FC<InputTextProps> = ({
+const InputText: React.FC<IInputTextProps> = ({
   value = "",
   placeholder = "",
   onChange,
@@ -45,7 +45,6 @@ const InputText: React.FC<InputTextProps> = ({
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
 
-    // ✅ validation logic
     if (required && val.trim() === "") {
       setErrorMsg("กรุณากรอกข้อมูล");
     } else if (!/^[\u0E00-\u0E7F\sA-Za-z]+$/.test(val) && val.trim() !== "") {
@@ -74,37 +73,36 @@ const InputText: React.FC<InputTextProps> = ({
           components: {
             Input: {
               activeBorderColor: "#00b96b",
-              hoverBorderColor:"#00b96b",
-              
+              hoverBorderColor: "#00b96b",
             },
           },
         }}
       >
-         <div className="custom-input">
-        <Input
-          value={value}
-          placeholder={placeholder}
-          onChange={handleChange}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          disabled={disabled}
-          className={`border rounded px-3 py-5 bg-white text-black`}
-          style={{
-            backgroundColor: getColorValue(bgColor),
-            color: getColorValue(textColor),
-            border: `1px solid ${currentBorderColor}`,
-            boxShadow: isFocused
-              ? `0 0 0 2px ${getColorValue(focusColor)}33`
-              : isError
-              ? `0 0 0 2px ${getColorValue(errorColor)}33`
-              : "none",
-            height: "38px",
-            fontSize: "15px",
-            borderRadius: "6px",
-            transition: "all 0.2s ease",
-            cursor: disabled ? "not-allowed" : "text",
-          }}
-        />
+        <div className="custom-input">
+          <Input
+            value={value}
+            placeholder={placeholder}
+            onChange={handleChange}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
+            disabled={disabled}
+            className={`border rounded px-3 py-5 bg-white text-black`}
+            style={{
+              backgroundColor: getColorValue(bgColor),
+              color: getColorValue(textColor),
+              border: `1px solid ${currentBorderColor}`,
+              boxShadow: isFocused
+                ? `0 0 0 2px ${getColorValue(focusColor)}33`
+                : isError
+                ? `0 0 0 2px ${getColorValue(errorColor)}33`
+                : "none",
+              height: "38px",
+              fontSize: "15px",
+              borderRadius: "6px",
+              transition: "all 0.2s ease",
+              cursor: disabled ? "not-allowed" : "text",
+            }}
+          />
         </div>
       </ConfigProvider>
 

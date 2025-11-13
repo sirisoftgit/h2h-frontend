@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 
 
-interface TooltipBAACProps {
+interface ITooltipBAACProps {
   title: string;
   children: React.ReactNode;
   position?: "top" | "bottom";
 }
 
-const TooltipCustom: React.FC<TooltipBAACProps> = ({
+const TooltipCustom: React.FC<ITooltipBAACProps> = ({
   title,
   children,
   position = "top",

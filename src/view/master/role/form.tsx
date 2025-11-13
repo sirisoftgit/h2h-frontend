@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import PanelCheckRecursive from "../../../component/ui/panel.component";
+import RolePanelRecursive from "./rolepanelrecursive";
 import {
-  MenuCategory,
-  MenuCategoryView,
-  MenuItemView,
+  IMenuCategory,
+  IMenuCategoryView,
+  IMenuItemView,
 } from "../../../model/menu.model";
 import Layout from "../../../component/ui/layout.component";
 
-export default function HomePage() {
+export default function RoleForm() {
   // const a: MenuCategoryView = {
   //   checkOpen: false,
   //   bgColor: "",
@@ -24,10 +24,10 @@ export default function HomePage() {
   //   updateDate: "",
   //   parentMenuCategory: null,
   // };
-  const [menuData, setMenuData] = useState<MenuCategoryView[]>([]);
+  const [menuData, setMenuData] = useState<IMenuCategoryView[]>([]);
 
   useEffect(() => {
-    const a: MenuCategory[] = [
+    const a: IMenuCategory[] = [
       {
         menuCategoryID: 0,
         name: "",
@@ -164,15 +164,19 @@ export default function HomePage() {
       },
     ];
 
-    const dataTransform: MenuCategoryView[] = [];
-    const convertCategory = (cat: MenuCategory,level:number) => {
-      const currentLevel = level
-      let color ="#111111"
-      switch(currentLevel){
-        case 1 : color = "#009640"; break;
-        case 2 : color = "#ECFEF9"; break;
+    const dataTransform: IMenuCategoryView[] = [];
+    const convertCategory = (cat: IMenuCategory, level: number) => {
+      const currentLevel = level;
+      let color = "#111111";
+      switch (currentLevel) {
+        case 1:
+          color = "#009640";
+          break;
+        case 2:
+          color = "#ECFEF9";
+          break;
       }
-      const converted: MenuCategoryView = {
+      const converted: IMenuCategoryView = {
         checkOpen: false,
         bgColor: color,
         isChecked: false,
@@ -191,12 +195,12 @@ export default function HomePage() {
 
       if (cat.subMenuCategorys) {
         cat.subMenuCategorys.forEach((sub) => {
-          converted.subMenuCategorys?.push(convertCategory(sub,level+1));
+          converted.subMenuCategorys?.push(convertCategory(sub, level + 1));
         });
       }
       if (cat.menuItem) {
         cat.menuItem.forEach((item) => {
-          const convertedItem: MenuItemView = {
+          const convertedItem: IMenuItemView = {
             isChecked: false,
             bgColor: "",
             menuItemID: item.menuItemID,
@@ -219,7 +223,7 @@ export default function HomePage() {
     };
 
     a.forEach((cat) => {
-      dataTransform.push(convertCategory(cat,1));
+      dataTransform.push(convertCategory(cat, 1));
     });
 
     console.log(dataTransform);
@@ -231,7 +235,7 @@ export default function HomePage() {
       {menuData.map((data, index) => {
         return (
           <>
-            <PanelCheckRecursive
+            <RolePanelRecursive
               key={index}
               data={data}
               onChange={(updated) => {

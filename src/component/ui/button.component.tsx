@@ -1,10 +1,10 @@
 import React from "react";
 import { COLORS } from "../../const/color.const";
 
-type ButtonProps = {
+type IButtonProps = {
   text?: string;
-  bgColor?: string; // เช่น "green.700" หรือ "special.EMERALD_GREEN" หรือ "#HEX"
-  textColor?: string; // เช่น "white" หรือ "special.Cream"
+  bgColor?: string; 
+  textColor?: string;
   borderColor?: string,
   outline?: boolean;
   iconSrc?: string;
@@ -15,15 +15,14 @@ type ButtonProps = {
   
 };
 
-//  ฟังก์ชันดึงสีจาก COLORS
 const getColor = (path?: string): string | undefined => {
   if (!path) return undefined;
   if (path.startsWith("#")) return path;
 
   const parts = path.split(".");
-  if (parts[0] === "special") {
-    const key = parts[1] as keyof typeof COLORS["special"];
-    return COLORS.special[key];
+  if (parts[0] === "SPECIAL") {
+    const key = parts[1] as keyof typeof COLORS["SPECIAL"];
+    return COLORS.SPECIAL[key];
   }
   const group = COLORS[parts[0] as keyof typeof COLORS];
   if (group && parts[1]) {
@@ -32,7 +31,7 @@ const getColor = (path?: string): string | undefined => {
   return undefined;
 };
 
-export const Button: React.FC<ButtonProps> = ({
+export const Button: React.FC<IButtonProps> = ({
   text,
   bgColor = "special.EMERALD_GREEN",
   textColor = "white",
@@ -87,7 +86,7 @@ export const Button: React.FC<ButtonProps> = ({
 
 
 
-type IconButtonProps = {
+type IIconButtonProps = {
   iconName?: string;
   iconSrc?: string;        
   outline?: boolean;      
@@ -99,7 +98,7 @@ type IconButtonProps = {
 
 const getIconPath = (name: string) => `/icons/${name}.svg`;
 
-export const IconButton: React.FC<IconButtonProps> = ({
+export const IconButton: React.FC<IIconButtonProps> = ({
   iconName,
   onClick,
   children,

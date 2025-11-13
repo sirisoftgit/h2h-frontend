@@ -1,4 +1,4 @@
-export interface MenuCategory {
+export interface IMenuCategory {            
   menuCategoryID: number;
   name: string;
   mainCategoryID: number;
@@ -7,20 +7,20 @@ export interface MenuCategory {
   createDate: string;
   updateBy: number;
   updateDate: string;
-  parentMenuCategory: MenuCategoryView | null;
-  subMenuCategorys: MenuCategory[] | null;
-  menuItem: MenuItem[];
+  parentMenuCategory: IMenuCategoryView | null;
+  subMenuCategorys: IMenuCategory[] | null;
+  menuItem: IMenuItem[];
 }
 
-export interface MenuCategoryView extends MenuCategory {
+export interface IMenuCategoryView extends IMenuCategory {
   checkOpen: boolean;
   bgColor: string;
   isChecked: boolean;
-  subMenuCategorys: MenuCategoryView[] | null;
-  menuItem: MenuItemView[];
+  subMenuCategorys: IMenuCategoryView[] | null;
+  menuItem: IMenuItemView[];
 }
 
-export interface MenuItem {
+export interface IMenuItem {
   menuItemID: number;
   moduleID: number;
   name: string;
@@ -34,7 +34,7 @@ export interface MenuItem {
   module: null;
 }
 
-export interface MenuItemView extends MenuItem {
+export interface IMenuItemView extends IMenuItem {
   isChecked: boolean;
   bgColor: string;
 }

@@ -14,7 +14,7 @@ function headersToObject(headers: Headers): Record<string, string> {
     return headersObject;
 }
 
-export async function httpService<T = unknown>(
+export async function HttpService<T = unknown>(
     endpoint: string,
     options: RequestInit | undefined
 ): Promise<T> {
@@ -65,23 +65,23 @@ export async function httpService<T = unknown>(
 }
 
 export const api = {
-    get: <T>(url: string, options?: RequestInit) => httpService<T>(url, options),
+    get: <T>(url: string, options?: RequestInit) => HttpService<T>(url, options),
     post: <T>(url: string, body?: any, options?: RequestInit) =>
-        httpService<T>(url, {
+        HttpService<T>(url, {
             method: "POST",
             body: JSON.stringify(body),
             ...options,
         }),
     put: <T>(url: string, body?: any, options?: RequestInit) =>
-        httpService<T>(url, {
+        HttpService<T>(url, {
             method: "PUT",
             body: JSON.stringify(body),
             ...options,
         }),
     delete: <T>(url: string, options?: RequestInit) =>
-        httpService<T>(url, { method: "DELETE", ...options }),
+        HttpService<T>(url, { method: "DELETE", ...options }),
     patch: <T>(url: string, body?: any, options?: RequestInit) =>
-        httpService<T>(url, {
+        HttpService<T>(url, {
             method: "PATCH",
             body: JSON.stringify(body),
             ...options,

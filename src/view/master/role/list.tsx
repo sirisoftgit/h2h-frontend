@@ -1,8 +1,7 @@
-
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "../../../component/ui/layout.component";
-import  Table  from "../../../component/ui/table.component"
+import DataTable from "../../../component/ui/datatable.component";
 
 interface IDoc {
   id: number;
@@ -12,7 +11,7 @@ interface IDoc {
   sub_doc: any[];
 }
 
-const List: React.FC = () => {
+const RoleList: React.FC = () => {
   const [DocData, setDocData] = useState<IDoc[]>([]);
   const navigate = useNavigate();
 
@@ -31,7 +30,6 @@ const List: React.FC = () => {
     setDocData(temp);
   }, []);
 
-
   const handleDelete = (row: IDoc, index: number) => {
     const confirmDelete = window.confirm(
       ` ต้องการลบ "${row.name}" ใช่หรือไม่?`
@@ -49,42 +47,36 @@ const List: React.FC = () => {
 
   return (
     <Layout header="การจัดการสิทธิ์">
-   <Table
-  header="รายการบทบาท"
-  addButtonText="เพิ่ม"
-  showAdd
-  showAction
-  showView
-  showEdit
-  showDelete
-
-  addFunction={handleAdd}
-
-  viewMode="redirect"
-  viewRedirectTo={{
-    path: "/doc/view",
-    key: "id",
-    queryParam: ["name", "project"],
-  }}
-
-  editMode="redirect"
-  editRedirectTo={{
-    path: "/doc/edit",
-    key: "id",
-  }}
-
-  deleteMode="function"
-  deleteFunction={handleDelete}
-
-  data={DocData}
-  columns={[
-    { header: "ชื่อบทบาท", key: "name" ,class:"whitespace-nowrap" },
-    { header: "รายละเอียด", key: "desc",class:"whitespace-nowrap" },
-  ]}
-/>
-
+      <DataTable
+        header="รายการบทบาท"
+        addButtonText="เพิ่ม"
+        showAdd
+        showAction
+        showView
+        showEdit
+        showDelete
+        addFunction={handleAdd}
+        viewMode="redirect"
+        viewRedirectTo={{
+          path: "/doc/view",
+          key: "id",
+          queryParam: ["name", "project"],
+        }}
+        editMode="redirect"
+        editRedirectTo={{
+          path: "/doc/edit",
+          key: "id",
+        }}
+        deleteMode="function"
+        deleteFunction={handleDelete}
+        data={DocData}
+        columns={[
+          { header: "ชื่อบทบาท", key: "name", class: "whitespace-nowrap" },
+          { header: "รายละเอียด", key: "desc", class: "whitespace-nowrap" },
+        ]}
+      />
     </Layout>
   );
 };
 
-export default List;
+export default RoleList;

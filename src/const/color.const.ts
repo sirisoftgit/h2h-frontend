@@ -1,5 +1,5 @@
 export const COLORS = {
-  black: {
+  BLACK: {
     50: "#fafafa",
     100: "#f4f4f5",
     200: "#e4e4e7",
@@ -11,7 +11,7 @@ export const COLORS = {
     800: "#27272a",
     900: "#18181b",
   },
-  blue: {
+  BLUE: {
     50: "#eff6ff",
     100: "#dbeafe",
     200: "#bfdbfe",
@@ -23,7 +23,7 @@ export const COLORS = {
     800: "#1e40af",
     900: "#1e3a8a",
   },
-  red: {
+  RED: {
     50: "#fef2f2",
     100: "#fee2e2",
     200: "#fecaca",
@@ -35,7 +35,7 @@ export const COLORS = {
     800: "#991b1b",
     900: "#7f1d1d",
   },
-  yellow: {
+  YELLOWW: {
     50: "#fefce8",
     100: "#fef9c3",
     200: "#fef08a",
@@ -47,7 +47,7 @@ export const COLORS = {
     800: "#854d0e",
     900: "#713f12",
   },
-  green: {
+  GREEN: {
     50: "#f0fdf4",
     100: "#dcfce7",
     200: "#bbf7d0",
@@ -61,11 +61,11 @@ export const COLORS = {
   },
 
   //  สีพิเศษ (custom brand colors)
-  special: {
+  SPECIAL: {
     EMERALD_GREEN: "#50C878", // สีเขียวมรกต / BAAC
-    Cream: "#fef5d5", // สีครีมอ่อน
-    LavenderMist: "#eccefa", // สีลาเวนเดอร์มิสต์
-    MintBreeze: "#e5fff7", // สีมิ้นต์บรีซ
-    OceanBlue: "#1c72cf", // สีน้ำเงินมหาสมุทร
+    CREAM: "#fef5d5", // สีครีมอ่อน
+    LAVENDER_MIST: "#eccefa", // สีลาเวนเดอร์มิสต์
+    MINT_BREEZE: "#e5fff7", // สีมิ้นต์บรีซ
+    OCEAN_BLUE: "#1c72cf", // สีน้ำเงินมหาสมุทร
   },
 };

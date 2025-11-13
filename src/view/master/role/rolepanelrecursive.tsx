@@ -1,20 +1,19 @@
 // PanelRecursive.tsx
 import React from "react";
 import { DownOutlined } from "@ant-design/icons";
-//
-import { MenuCategoryView, MenuItemView } from "../../model/menu.model";
-import Checkbox from "./checkboxGroup.component";
+import { IMenuCategoryView, IMenuItemView } from "../../../model/menu.model";
+import Checkbox from "../../../component/ui/checkbox.component"
 
-interface PanelProps {
-  data: MenuCategoryView;
+interface IPanelProps {
+  data: IMenuCategoryView;
   disabled?: boolean;
   focusColor?: string;
   contentBgColor?: string;
   contentTextColor?: string;
-  onChange?: (updated: MenuCategoryView) => void;
+  onChange?: (updated: IMenuCategoryView) => void;
 }
 
-const PanelCheckRecursive: React.FC<PanelProps> = ({
+const RolePanelRecursive: React.FC<IPanelProps> = ({
   data,
   disabled = false,
   focusColor = "black",
@@ -24,9 +23,9 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
 }) => {
 
   const toggleCheckParent = (
-    node: MenuCategoryView,
+    node: IMenuCategoryView,
     checked: boolean
-  ): MenuCategoryView => ({
+  ): IMenuCategoryView => ({
     ...node,
     isChecked: checked,
     subMenuCategorys: node.subMenuCategorys
@@ -46,17 +45,17 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
   });
 
   const toggleCheckChild = (
-    node: MenuCategoryView,
+    node: IMenuCategoryView,
     childIndex: number,
     itemIndex?: number,
     checked?: boolean
-  ): MenuCategoryView => {
+  ): IMenuCategoryView => {
     if (itemIndex !== undefined) {
-      // update menuItem
+
       const newItems = node.menuItem.map((item, idx) =>
         idx === itemIndex ? { ...item, isChecked: checked ?? false } : item
       );
-      // check if all children + items checked → update parent
+
       const allChildrenChecked =
         node.subMenuCategorys?.every((c) => c.isChecked) ?? true;
       const allItemsChecked = newItems.every((i) => i.isChecked);
@@ -66,7 +65,7 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
         isChecked: allChildrenChecked && allItemsChecked,
       };
     } else {
-      // update subMenuCategory
+  
       const newChildren =
         node.subMenuCategorys?.map((child, idx) =>
           idx === childIndex
@@ -84,8 +83,8 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
   };
 
   const MenuRecursive: React.FC<{
-    data: MenuCategoryView | MenuItemView;
-    onChange: (updated: MenuCategoryView | MenuItemView) => void;
+    data: IMenuCategoryView | IMenuItemView;
+    onChange: (updated: IMenuCategoryView | IMenuItemView) => void;
     focusResolved: string;
     contentBgResolved: string;
     contentTextResolved: string;
@@ -98,7 +97,7 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
     contentTextResolved,
     parentIndexes = [],
   }) => {
-    const isCategory = (d: any): d is MenuCategoryView =>
+    const isCategory = (d: any): d is IMenuCategoryView =>
       "subMenuCategorys" in d;
 
     const handleParentCheck = (checked: boolean) => {
@@ -175,7 +174,7 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
                       ...data,
                       subMenuCategorys:
                         data.subMenuCategorys?.map((c, i) =>
-                          i === idx ? (updatedChild as MenuCategoryView) : c
+                          i === idx ? (updatedChild as IMenuCategoryView) : c
                         ) ?? [],
                     };
                     onChange(newNode); // ส่งกลับ parent
@@ -220,7 +219,7 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
   return (
     <MenuRecursive
       data={data}
-      onChange={(updated) => onChange?.(updated as MenuCategoryView)}
+      onChange={(updated) => onChange?.(updated as IMenuCategoryView)}
       focusResolved={resolveColor(focusColor)}
       contentBgResolved={resolveColor(contentBgColor)}
       contentTextResolved={resolveColor(contentTextColor)}
@@ -228,7 +227,7 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
   );
 };
 
-export default PanelCheckRecursive;
+export default RolePanelRecursive;
 
 function resolveColor(color: string): string {
   return color.startsWith("#") ? color : color;
