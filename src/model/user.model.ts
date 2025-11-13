@@ -1,6 +1,9 @@
 export interface IUser {
     //for Test
-    id: string;
-    name: string;
-    email?: string;
+    Username: string;
+}
+export interface LoginResponse {
+  username: string;
+  password: string;
+  token: string;
 }

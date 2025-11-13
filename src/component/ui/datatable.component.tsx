@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../ui/button.component";
-import TooltipCustom from "./tooltipcustom.component";
+import TooltipCustom from "./tooltipCustom.component";
 
 interface IColumn<T> {
   header: string;

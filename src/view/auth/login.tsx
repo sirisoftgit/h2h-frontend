@@ -1,7 +1,9 @@
+import AuthService from "../../service/auth.service";
+import { IUser } from "../../model/user.model";
 import { useAuth } from "../../auth/authcontext";
 import { useState } from "react";
 import InputPassword from "../../component/ui/inputpassword.component";
-import InputText from "../../component/ui/inputtext.component";
+import InputText from "../../component/ui/inputText.component";
 import { Button } from "../../component/ui/button.component";
 
 export default function LoginPage() {
@@ -10,12 +12,14 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
 
-  const loginToggle = () => {
-    if (isAuthenticated) logout();
-    else
-      login({
-        id: "",
-        name: "",
+  const handleLogin = () => {
+    AuthService.login(username, password)
+      .then((res) => {
+        console.log(res);
+        return
+      })
+      .catch((err) => {
+        console.log(err);
       });
   };
 
@@ -55,7 +59,7 @@ export default function LoginPage() {
             <h2 className="text-center text-[#4A9B4C] font-bold text-[30px] mb-8">
               BAAC BANKING
             </h2>
-            <form className="space-y-5">
+            <div className="space-y-5">
               <div>
                 <label className="block text-[#008000] font-semibold mb-1">
                   Username
@@ -87,7 +91,7 @@ export default function LoginPage() {
               </div>
 
               <div className="flex justify-end items-center text-sm font-medium">
-                <a href="/" className="text-[#008000]">
+                <a href="#" className="text-[#008000]">
                   Forgot password?
                 </a>
               </div>
@@ -95,9 +99,9 @@ export default function LoginPage() {
                 text="Login"
                 bgColor="#20A258"
                 className="w-full h-[50px]"
-                onClick={loginToggle}
+                onClick={handleLogin}
               />
-            </form>
+            </div>
           </div>
         </div>
       </div>
