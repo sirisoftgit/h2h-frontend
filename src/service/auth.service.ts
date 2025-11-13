@@ -9,7 +9,7 @@ const AuthService = {
             password:password
         }
         console.log(5555)
-        return api.post("/auth/login",payload);
+        return api.post("/api/auth/login",payload);
     },
 }
 
