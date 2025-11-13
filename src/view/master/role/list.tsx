@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import Layout from "../../../component/ui/layout.component";
 import DataTable from "../../../component/ui/datatable.component";
 
@@ -13,7 +12,6 @@ interface IDoc {
 
 const RoleList: React.FC = () => {
   const [DocData, setDocData] = useState<IDoc[]>([]);
-  const navigate = useNavigate();
 
   //  สร้างข้อมูลจำลอง
   useEffect(() => {
@@ -40,11 +38,6 @@ const RoleList: React.FC = () => {
     }
   };
 
-  const handleAdd = () => {
-    alert(" กดปุ่มเพิ่มข้อมูล (ทดสอบ onAddClick)");
-    navigate("/doc/add");
-  };
-
   return (
     <Layout header="การจัดการสิทธิ์">
       <DataTable
@@ -55,16 +48,19 @@ const RoleList: React.FC = () => {
         showView
         showEdit
         showDelete
-        addFunction={handleAdd}
+        addMode="redirect"
+        addRedirectTo={{
+          path: "/master/role/form/add",
+        }}
         viewMode="redirect"
         viewRedirectTo={{
-          path: "/doc/view",
+          path: "/master/role/form/view",
           key: "id",
           queryParam: ["name", "project"],
         }}
         editMode="redirect"
         editRedirectTo={{
-          path: "/doc/edit",
+          path: "/master/role/form/edit",
           key: "id",
         }}
         deleteMode="function"

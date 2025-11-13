@@ -4,6 +4,7 @@ interface ICheckboxProps {
   bgColor?: string;
   checked?: boolean;
   label?: string;
+  disabled?: boolean
   onChange?: (checked: boolean) => void;
 }
 
@@ -11,6 +12,7 @@ const Checkbox: React.FC<ICheckboxProps> = ({
   checked,
   label = "",
   bgColor = "",
+  disabled,
   onChange,
 }) => {
 
@@ -20,6 +22,7 @@ const Checkbox: React.FC<ICheckboxProps> = ({
         id={label}
         type="checkbox"
         checked={checked}
+        disabled={disabled}
         onChange={(e) => onChange?.(e.target.checked)}
         className="w-4 h-4 border-gray-300 rounded focus:ring-[#127e58] cursor-pointer"
         style={{ accentColor: checked ? bgColor : undefined }}
