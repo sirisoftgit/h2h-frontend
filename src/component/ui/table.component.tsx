@@ -222,7 +222,7 @@ export default function DataTable<
                           <TooltipCustom title="ดูข้อมูล">
                             <Link to={createURL(index, viewRedirectTo)}>
                               <Button
-                                iconSrc="/icons/22.svg"
+                                iconSrc="/icons/viwe.svg"
                                 outline
                                 bgColor="blue.500"
                                 className="!w-[40px] !h-[35px]"

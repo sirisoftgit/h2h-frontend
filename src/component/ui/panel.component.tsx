@@ -22,20 +22,6 @@ const PanelCheckRecursive: React.FC<PanelProps> = ({
   contentTextColor = "black",
   onChange,
 }) => {
-  const toggleOpenPanel = (
-    node: MenuCategoryView,
-    path: number[]
-  ): MenuCategoryView => {
-    if (path.length === 0) return { ...node, checkOpen: !node.checkOpen };
-    const [head, ...tail] = path;
-    return {
-      ...node,
-      subMenuCategorys:
-        node.subMenuCategorys?.map((child, idx) =>
-          idx === head ? toggleOpenPanel(child, tail) : child
-        ) ?? [],
-    };
-  };
 
   const toggleCheckParent = (
     node: MenuCategoryView,

@@ -3,7 +3,6 @@ import PanelCheckRecursive from "../../../component/ui/panel.component";
 import {
   MenuCategory,
   MenuCategoryView,
-  MenuItem,
   MenuItemView,
 } from "../../../model/menu.model";
 import Layout from "../../../component/ui/layout.component";

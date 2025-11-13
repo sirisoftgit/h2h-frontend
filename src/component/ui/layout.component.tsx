@@ -1,12 +1,12 @@
 import React from "react";
 
-interface LayoutProps<T = Record<string, unknown>> {
+interface LayoutProps {
   header?: string;
   children: React.ReactNode;
   className?: string;
 }
 
-function Layout<T>({ header, children, className = "" }: LayoutProps<T>) {
+function Layout({ header, children, className = "" }: LayoutProps) {
   return (
     <div className={`min-h-screen w-full bg-[#f4f4f4] py-10 flex justify-center ${className}`}>
       <div className="w-full max-w-7xl">

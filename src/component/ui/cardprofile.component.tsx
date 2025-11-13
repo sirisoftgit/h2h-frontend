@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 const CardProfile: React.FC = () => {
   return (
@@ -13,8 +14,8 @@ const CardProfile: React.FC = () => {
       </div>
 
       <div className="flex flex-col gap-2">
-        <a
-          href="#"
+        <Link
+          to="/profile"
           className="flex items-center gap-2 text-gray-800 hover:text-[#009640] transition-all"
         >
           <img
@@ -23,10 +24,10 @@ const CardProfile: React.FC = () => {
             className="w-[18px] h-[18px] opacity-80"
           />
           <span className="text-[14px]">My Profile</span>
-        </a>
+        </Link>
 
-        <a
-          href="#"
+        <Link
+          to="/logout"
           className="flex items-center gap-2 text-gray-800 hover:text-[#009640] transition-all"
         >
           <img
@@ -35,11 +36,10 @@ const CardProfile: React.FC = () => {
             className="w-[18px] h-[18px] opacity-80"
           />
           <span className="text-[14px]">Logout</span>
-        </a>
+        </Link>
       </div>
     </div>
   );
 };
 
 export default CardProfile;
-
