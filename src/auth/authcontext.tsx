@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo, useCallback } from 'react';
 import { IUser } from '../model/user.model';
 
 interface IAuthContextType {
@@ -25,32 +25,29 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
   }, [isAuthenticated]);
 
 
-  const login = (userData: any) => {
-    console.log(userData)
-    setIsAuthenticated(true)
-    localStorage.setItem('isAuthenticated', String(isAuthenticated));
+  const login = useCallback((userData: IUser) => {
+    setIsAuthenticated(true);
+    localStorage.setItem('isAuthenticated', 'true'); // fixed
     localStorage.setItem('userData', JSON.stringify(userData));
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem('isAuthenticated');
     localStorage.removeItem('userData');
     setIsAuthenticated(false)
-  };
+  }, []);
 
-  const getCurrentUser = () => {
+  const getCurrentUser = useCallback(() => {
     const data = localStorage.getItem('userData');
     return data ? JSON.parse(data) : null;
-  };
+  }, []);
 
   const value = useMemo(
     () => ({ isAuthenticated, login, logout, getCurrentUser }),
-    [isAuthenticated]
+    [isAuthenticated, login, logout, getCurrentUser] // now safe
   );
 
-  return (<AuthContext.Provider value={value}>
-    {children}
-  </AuthContext.Provider>)
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = (): IAuthContextType => {
