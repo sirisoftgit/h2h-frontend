@@ -6,15 +6,22 @@ import {
   IMenuItemView,
 } from "../../../model/menu.model";
 import Layout from "../../../component/ui/layout.component";
+import { useParams } from "react-router-dom";
+
+type Params = {
+  mode?: string;
+  id?: string;
+};
 
 export default function RoleForm() {
+  const { mode, id } = useParams<Params>();
   const [menuData, setMenuData] = useState<IMenuCategoryView[]>([]);
 
   useEffect(() => {
     const a: IMenuCategory[] = [
       {
         menuCategoryID: 0,
-        name: "",
+        name: "test1",
         mainCategoryID: 0,
         isDelete: false,
         createBy: 0,
@@ -25,7 +32,7 @@ export default function RoleForm() {
         subMenuCategorys: [
           {
             menuCategoryID: 0,
-            name: "",
+            name: "test1.1",
             mainCategoryID: 0,
             isDelete: false,
             createBy: 0,
@@ -38,7 +45,7 @@ export default function RoleForm() {
               {
                 menuItemID: 0,
                 moduleID: 0,
-                name: "",
+                name: "test1.1.1",
                 menuCategoryID: 0,
                 isDelete: false,
                 createBy: 0,
@@ -51,7 +58,7 @@ export default function RoleForm() {
               {
                 menuItemID: 0,
                 moduleID: 0,
-                name: "",
+                name: "test1.1.2",
                 menuCategoryID: 0,
                 isDelete: false,
                 createBy: 0,
@@ -65,7 +72,7 @@ export default function RoleForm() {
           },
           {
             menuCategoryID: 0,
-            name: "",
+            name: "test1.2",
             mainCategoryID: 0,
             isDelete: false,
             createBy: 0,
@@ -78,7 +85,7 @@ export default function RoleForm() {
               {
                 menuItemID: 0,
                 moduleID: 0,
-                name: "",
+                name: "test1.2.1",
                 menuCategoryID: 0,
                 isDelete: false,
                 createBy: 0,
@@ -91,7 +98,7 @@ export default function RoleForm() {
               {
                 menuItemID: 0,
                 moduleID: 0,
-                name: "",
+                name: "test1.2.2",
                 menuCategoryID: 0,
                 isDelete: false,
                 createBy: 0,
@@ -108,7 +115,7 @@ export default function RoleForm() {
       },
       {
         menuCategoryID: 0,
-        name: "",
+        name: "test2",
         mainCategoryID: 0,
         isDelete: false,
         createBy: 0,
@@ -121,7 +128,7 @@ export default function RoleForm() {
           {
             menuItemID: 0,
             moduleID: 0,
-            name: "",
+            name: "test2.1",
             menuCategoryID: 0,
             isDelete: false,
             createBy: 0,
@@ -134,7 +141,7 @@ export default function RoleForm() {
           {
             menuItemID: 0,
             moduleID: 0,
-            name: "",
+            name: "test2.2",
             menuCategoryID: 0,
             isDelete: false,
             createBy: 0,
@@ -210,25 +217,23 @@ export default function RoleForm() {
       dataTransform.push(convertCategory(cat, 1));
     });
 
-    console.log(dataTransform);
     setMenuData(dataTransform);
-  }, []);
+  }, [mode, id]);
 
   return (
     <Layout header="สิทธิ์การใช้งานระบบ">
       {menuData.map((data, index) => {
         return (
-          <>
-            <RolePanelRecursive
-              key={index}
-              data={data}
-              onChange={(updated) => {
-                const newData = [...menuData];
-                newData[index] = updated;
-                setMenuData(newData);
-              }}
-            />
-          </>
+          <RolePanelRecursive
+            key={index}
+            data={data}
+            mode={mode}
+            onChange={(updated) => {
+              const newData = [...menuData];
+              newData[index] = updated;
+              setMenuData(newData);
+            }}
+          />
         );
       })}
     </Layout>

@@ -6,7 +6,8 @@ import RoleList from "../view/master/role/list"
 const MasterController = (
   <>
     <Route element={<ProtectedRoute />}>
-      <Route path="/master/role/form" element={<RoleForm />} />
+      <Route path="/master/role/form/:mode" element={<RoleForm />} />
+      <Route path="/master/role/form/:mode/:id" element={<RoleForm />} />
       <Route path="/master/role/list" element={<RoleList/>} />
     </Route>
   </>

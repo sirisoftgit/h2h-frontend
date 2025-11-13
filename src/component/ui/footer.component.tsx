@@ -42,7 +42,7 @@ const Footer: React.FC<IFooterProps> = ({
           {/* โลโก้ */}
           <div className="w-full lg:w-auto flex justify-center lg:justify-start mb-4 lg:mb-0">
             <img
-              src="/imges/BAAC_Logo.png"
+              src="/images/BAAC_Logo.png"
               alt="BAAC Logo"
               className="h-[60px] mx-auto lg:mx-0"
             />

@@ -42,7 +42,7 @@ interface IDataTableProps<T> {
 
   showAdd?: boolean;
   addMode?: "function" | "redirect";
-  addRedirectTo?: string;
+  addRedirectTo?: IRedirectOption<T>;
   addFunction?: () => void;
   addView?: string;
 
@@ -133,18 +133,18 @@ export default function DataTable<
               {addMode === "function" ? (
                 <Button
                   text={addButtonText}
-                  bgColor="green.600"
+                  bgColor="GREEN.600"
                   textColor="white"
-                  iconSrc="/icons/24.svg"
+                  iconSrc="/icons/add.svg"
                   className="!w-auto !h-[40px] px-6"
                   iconSize={16}
                   onClick={addFunction}
                 />
               ) : (
-                <Link to={addRedirectTo || "#"}>
+                <Link to={createURL(0, addRedirectTo)}>
                   <Button
                     text={addButtonText}
-                    bgColor="green.600"
+                    bgColor="GREEN.600"
                     textColor="white"
                     iconSrc="/icons/24.svg"
                     className="!w-auto !h-[40px] px-6"
@@ -215,7 +215,7 @@ export default function DataTable<
                           <TooltipCustom title="ดูข้อมูล">
                             <Link to={createURL(index, viewRedirectTo)}>
                               <Button
-                                iconSrc="/icons/viwe.svg"
+                                iconSrc="/icons/view.svg"
                                 outline
                                 bgColor="blue.500"
                                 className="!w-[40px] !h-[35px]"
