@@ -47,8 +47,6 @@ const InputText: React.FC<IInputTextProps> = ({
 
     if (required && val.trim() === "") {
       setErrorMsg("กรุณากรอกข้อมูล");
-    } else if (!/^[\u0E00-\u0E7F\sA-Za-z]+$/.test(val) && val.trim() !== "") {
-      setErrorMsg("กรุณากรอกเฉพาะตัวอักษรเท่านั้น");
     } else if (val.length > maxLength) {
       setErrorMsg(`ห้ามกรอกเกิน ${maxLength} ตัวอักษร`);
     } else {
