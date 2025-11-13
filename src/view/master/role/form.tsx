@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import RolePanelRecursive from "./rolepanelrecursive";
+import RolePanelRecursive from "./rolepanelrecursive.component";
 import {
   IMenuCategory,
   IMenuCategoryView,
@@ -8,22 +8,6 @@ import {
 import Layout from "../../../component/ui/layout.component";
 
 export default function RoleForm() {
-  // const a: MenuCategoryView = {
-  //   checkOpen: false,
-  //   bgColor: "",
-  //   isChecked: false,
-  //   subMenuCategorys: null,
-  //   menuItem: [],
-  //   menuCategoryID: 0,
-  //   name: "",
-  //   mainCategoryID: 0,
-  //   isDelete: false,
-  //   createBy: 0,
-  //   createDate: "",
-  //   updateBy: 0,
-  //   updateDate: "",
-  //   parentMenuCategory: null,
-  // };
   const [menuData, setMenuData] = useState<IMenuCategoryView[]>([]);
 
   useEffect(() => {
