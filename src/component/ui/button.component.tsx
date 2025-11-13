@@ -12,6 +12,7 @@ type IButtonProps = {
   iconSize?: number;
   onClick?: () => void; 
   className?: string;
+  type?: "button" | "submit" | "reset";
   
 };
 
@@ -41,6 +42,7 @@ export const Button: React.FC<IButtonProps> = ({
   iconPosition = "left",
   iconSize = 18,
   onClick,
+  type = "button",  
   className,
 }) => {
   const background = getColor(bgColor) || bgColor;
@@ -49,6 +51,7 @@ export const Button: React.FC<IButtonProps> = ({
 
   return (
     <button
+     type={type}
       onClick={onClick}
      className={`inline-flex items-center justify-center gap-2  rounded-lg font-semibold  shadow-md transition-all duration-300 
       ${outline ? "bg-transparent border-2" : "border-none"}
