@@ -25,25 +25,32 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
 
   const toggleCheckParent = (
     node: IMenuCategoryView,
-    checked: boolean
-  ): IMenuCategoryView => ({
-    ...node,
-    isChecked: checked,
-    subMenuCategorys: node.subMenuCategorys
-      ? node.subMenuCategorys.map((child) => ({
-          ...child,
-          isChecked: checked,
-          menuItem: child.menuItem.map((item) => ({
-            ...item,
-            isChecked: checked,
-          })),
-          subMenuCategorys: child.subMenuCategorys
-            ? child.subMenuCategorys.map((c) => toggleCheckParent(c, checked))
-            : null,
-        }))
-      : null,
-    menuItem: node.menuItem.map((item) => ({ ...item, isChecked: checked })),
-  });
+    checked?: boolean
+  ): IMenuCategoryView => {
+    let newNode: IMenuCategoryView = { ...node };
+
+    newNode.menuItem = node.menuItem.map((item) => ({
+      ...item,
+      isChecked: checked ?? node.isChecked,
+    }));
+
+    newNode.subMenuCategorys = node.subMenuCategorys
+      ? node.subMenuCategorys.map((child) => toggleCheckParent(child, checked))
+      : null;
+
+    // ไล่ขึ้น: ถ้าไม่ได้กำหนด checked ให้เช็คลูกทั้งหมด
+    if (checked === undefined) {
+      const allChildrenChecked =
+        newNode.subMenuCategorys?.every((c) => c.isChecked) ?? true;
+      const allItemsChecked = newNode.menuItem.every((i) => i.isChecked);
+      newNode.isChecked = allChildrenChecked && allItemsChecked;
+    } else {
+      // กรณีส่ง checked มา → บังคับค่า isChecked ของตัวเอง
+      newNode.isChecked = checked;
+    }
+
+    return newNode;
+  };
 
   const toggleCheckChild = (
     node: IMenuCategoryView,
