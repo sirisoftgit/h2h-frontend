@@ -1,7 +1,7 @@
 import React from "react";
 import { COLORS } from "../../const/color.const";
 
-type ButtonProps = {
+type IButtonProps = {
   text?: string;
   bgColor?: string; // เช่น "green.700" หรือ "special.EMERALD_GREEN" หรือ "#HEX"
   textColor?: string; // เช่น "white" หรือ "special.Cream"
@@ -34,7 +34,7 @@ const getColor = (path?: string): string | undefined => {
   return undefined;
 };
 
-export const Button: React.FC<ButtonProps> = ({
+export const Button: React.FC<IButtonProps> = ({
   text,
   bgColor = "special.EMERALD_GREEN",
   textColor = "white",
