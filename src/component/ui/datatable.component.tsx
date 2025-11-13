@@ -146,7 +146,7 @@ export default function DataTable<
                     text={addButtonText}
                     bgColor="GREEN.600"
                     textColor="white"
-                    iconSrc="/icons/24.svg"
+                    iconSrc="/icons/add.svg"
                     className="!w-auto !h-[40px] px-6"
                     iconSize={16}
                   />
@@ -204,9 +204,9 @@ export default function DataTable<
                         (viewMode === "function" ? (
                           <TooltipCustom title="ดูข้อมูล">
                             <Button
-                              iconSrc="/icons/22.svg"
+                              iconSrc="/icons/view.svg"
                               outline
-                              bgColor="blue.500"
+                              bgColor="BLUE.500"
                               className="!w-[40px] !h-[35px]"
                               onClick={() => viewFunction(row, index)}
                             />
@@ -217,20 +217,21 @@ export default function DataTable<
                               <Button
                                 iconSrc="/icons/view.svg"
                                 outline
-                                bgColor="blue.500"
+                                bgColor="BLUE.500"
                                 className="!w-[40px] !h-[35px]"
                               />
                             </Link>
                           </TooltipCustom>
                         ))}
 
+                      {/* Edit */}
                       {showEdit &&
                         (editMode === "function" ? (
                           <TooltipCustom title="แก้ไข">
                             <Button
                               iconSrc="/icons/Edit.svg"
                               outline
-                              bgColor="green.500"
+                              bgColor="GREEN.500"
                               className="!w-[40px] !h-[35px]"
                               onClick={() => editFunction(row, index)}
                             />
@@ -241,20 +242,21 @@ export default function DataTable<
                               <Button
                                 iconSrc="/icons/Edit.svg"
                                 outline
-                                bgColor="green.500"
+                                bgColor="GREEN.500"
                                 className="!w-[40px] !h-[35px]"
                               />
                             </Link>
                           </TooltipCustom>
                         ))}
 
+                      {/* Delete */}
                       {showDelete &&
                         (deleteMode === "function" ? (
                           <TooltipCustom title="ลบข้อมูล">
                             <Button
                               iconSrc="/icons/delete.svg"
                               outline
-                              bgColor="red.500"
+                              bgColor="RED.500"
                               className="!w-[40px] !h-[35px]"
                               onClick={() => deleteFunction(row, index)}
                             />
@@ -265,7 +267,7 @@ export default function DataTable<
                               <Button
                                 iconSrc="/icons/delete.svg"
                                 outline
-                                bgColor="red.500"
+                                bgColor="RED.500"
                                 className="!w-[40px] !h-[35px]"
                               />
                             </Link>
