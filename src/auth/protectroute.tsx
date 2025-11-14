@@ -46,10 +46,9 @@ const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permission }) => {
         </div>
 
         <main
-          className={`flex-grow transition-all duration-300 pt-[100px] pb-[30px] max-w-[100vw] ${
+          className={`flex-grow transition-all duration-300 pt-[70px] pb-[0px] max-w-[100vw] ${
             sidebarOpen ? "lg:ml-[270px]" : "ml-0"
           }`}
-          style={{ paddingBottom: "30px", maxWidth: "100vW" }}
         >
           <Outlet />
         </main>
@@ -61,12 +60,12 @@ const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permission }) => {
             width: "100vW",
           }}
         ></div>
-        <footer   
-          className={`flex-grow transition-all duration-300 pt-[70px] ${
+        <footer
+          className={`flex-grow transition-all duration-300  ${
             sidebarOpen ? "ml-[270px]" : "ml-0"
           }`}
-        > 
-          <Footer variant="full" />  
+        >
+          <Footer variant="full" />
         </footer>
       </div>
     </>

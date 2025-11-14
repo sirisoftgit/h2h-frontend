@@ -7,7 +7,6 @@ p {
   font-size: 40px;
 }
 
-
 /* @media (max-width: 1340px) {
   p {
     font-size: 29px;
@@ -53,10 +52,7 @@ code {
   color: #14763e !important;
 }
 
-
-
-
-.custom-input input::placeholder,
+/* .custom-input input::placeholder,
 .custom-password input::placeholder {
   font-family: "IBM Plex Sans Thai", sans-serif !important;
   font-weight: 600;
@@ -65,7 +61,6 @@ code {
   letter-spacing: 0px;
   vertical-align: middle;
 }
-
 
 .custom-input input::-webkit-input-placeholder,
 .custom-password input::-webkit-input-placeholder {
@@ -79,26 +74,22 @@ code {
 
 .custom-input input:-ms-input-placeholder,
 .custom-password input:-ms-input-placeholder {
-  font-family: "IBM Plex Sans Thai", sans-serif !important;
   font-weight: 600;
   font-size: 18px;
   line-height: 20px;
   letter-spacing: 0px;
   vertical-align: middle;
-}
+} */
 
 .menu-item-panel .ant-collapse-header {
   cursor: default !important;
 }
 
-
 h2 {
   font-weight: 700; /* Bold */
   font-style: normal; /* Bold ไม่ต้องใส่ font-style เป็น Bold */
-  font-size: 32px;
-  line-height: 48px; /* สูงกว่า font-size เพื่อ spacing ดีขึ้น */
+  font-size: 14px;
+  line-height: 22px; /* สูงกว่า font-size เพื่อ spacing ดีขึ้น */
   letter-spacing: 0.25px;
   vertical-align: middle;
 }
-
-

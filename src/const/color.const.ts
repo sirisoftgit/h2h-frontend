@@ -62,7 +62,7 @@ export const COLORS = {
 
   //  สีพิเศษ (custom brand colors)
   SPECIAL: {
-    EMERALD_GREEN: "#50C878", // สีเขียวมรกต / BAAC
+    EMERALD_GREEN: "#009640", // สีเขียวมรกต / BAAC
     CREAM: "#fef5d5", // สีครีมอ่อน
     LAVENDER_MIST: "#eccefa", // สีลาเวนเดอร์มิสต์
     MINT_BREEZE: "#e5fff7", // สีมิ้นต์บรีซ

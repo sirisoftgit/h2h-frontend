@@ -6,7 +6,13 @@ import {
   IMenuItemView,
 } from "../../../model/menu.model";
 import Layout from "../../../component/ui/layout.component";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import { COLORS } from "../../../const/color.const";
+import { IRoleData, IRolePayload } from "../../../model/role.model";
+import InputText from "../../../component/ui/inputtext.component";
+import { Button } from "../../../component/ui/button.component";
+import RoleService from "../../../service/role.service";
+import BaseForm from "../../../component/ui/baseform.component";
 
 type Params = {
   mode?: string;
@@ -16,226 +22,151 @@ type Params = {
 export default function RoleForm() {
   const { mode, id } = useParams<Params>();
   const [menuData, setMenuData] = useState<IMenuCategoryView[]>([]);
+  const [roleData, setRoleData] = useState<IRoleData>({
+    roleid: 0,
+    rolename: "",
+    description: "",
+    isdelete: false,
+    createby: 0,
+    createdate: "",
+    updateby: 0,
+    updatedate: "",
+    employeePosition: null,
+    employeeRole: null,
+    moduleAccessible: null,
+  });
 
   useEffect(() => {
-    const a: IMenuCategory[] = [
-      {
-        menuCategoryID: 0,
-        name: "test1",
-        mainCategoryID: 0,
-        isDelete: false,
-        createBy: 0,
-        createDate: "",
-        updateBy: 0,
-        updateDate: "",
-        parentMenuCategory: null,
-        subMenuCategorys: [
-          {
-            menuCategoryID: 0,
-            name: "test1.1",
-            mainCategoryID: 0,
-            isDelete: false,
-            createBy: 0,
-            createDate: "",
-            updateBy: 0,
-            updateDate: "",
-            parentMenuCategory: null,
-            subMenuCategorys: null,
-            menuItem: [
-              {
-                menuItemID: 0,
-                moduleID: 0,
-                name: "test1.1.1",
-                menuCategoryID: 0,
-                isDelete: false,
-                createBy: 0,
-                createDate: "",
-                updateBy: 0,
-                updateDate: "",
-                menuCategory: null,
-                module: null,
-              },
-              {
-                menuItemID: 0,
-                moduleID: 0,
-                name: "test1.1.2",
-                menuCategoryID: 0,
-                isDelete: false,
-                createBy: 0,
-                createDate: "",
-                updateBy: 0,
-                updateDate: "",
-                menuCategory: null,
-                module: null,
-              },
-            ],
-          },
-          {
-            menuCategoryID: 0,
-            name: "test1.2",
-            mainCategoryID: 0,
-            isDelete: false,
-            createBy: 0,
-            createDate: "",
-            updateBy: 0,
-            updateDate: "",
-            parentMenuCategory: null,
-            subMenuCategorys: null,
-            menuItem: [
-              {
-                menuItemID: 0,
-                moduleID: 0,
-                name: "test1.2.1",
-                menuCategoryID: 0,
-                isDelete: false,
-                createBy: 0,
-                createDate: "",
-                updateBy: 0,
-                updateDate: "",
-                menuCategory: null,
-                module: null,
-              },
-              {
-                menuItemID: 0,
-                moduleID: 0,
-                name: "test1.2.2",
-                menuCategoryID: 0,
-                isDelete: false,
-                createBy: 0,
-                createDate: "",
-                updateBy: 0,
-                updateDate: "",
-                menuCategory: null,
-                module: null,
-              },
-            ],
-          },
-        ],
-        menuItem: [],
-      },
-      {
-        menuCategoryID: 0,
-        name: "test2",
-        mainCategoryID: 0,
-        isDelete: false,
-        createBy: 0,
-        createDate: "",
-        updateBy: 0,
-        updateDate: "",
-        parentMenuCategory: null,
-        subMenuCategorys: null,
-        menuItem: [
-          {
-            menuItemID: 0,
-            moduleID: 0,
-            name: "test2.1",
-            menuCategoryID: 0,
-            isDelete: false,
-            createBy: 0,
-            createDate: "",
-            updateBy: 0,
-            updateDate: "",
-            menuCategory: null,
-            module: null,
-          },
-          {
-            menuItemID: 0,
-            moduleID: 0,
-            name: "test2.2",
-            menuCategoryID: 0,
-            isDelete: false,
-            createBy: 0,
-            createDate: "",
-            updateBy: 0,
-            updateDate: "",
-            menuCategory: null,
-            module: null,
-          },
-        ],
-      },
-    ];
+    RoleService.getAccessibleMenu()
+      .then((res) => {
+        const convertCategory = (
+          cat: IMenuCategory,
+          level: number
+        ): IMenuCategoryView => {
+          let color = COLORS.SPECIAL.MINT_BREEZE;
+          switch (level) {
+            case 1:
+              color = COLORS.SPECIAL.EMERALD_GREEN;
+              break;
+            case 2:
+              color = COLORS.SPECIAL.MINT_BREEZE;
+              break;
+          }
 
-    const dataTransform: IMenuCategoryView[] = [];
-    const convertCategory = (cat: IMenuCategory, level: number) => {
-      const currentLevel = level;
-      let color = "#111111";
-      switch (currentLevel) {
-        case 1:
-          color = "#009640";
-          break;
-        case 2:
-          color = "#ECFEF9";
-          break;
-      }
-      const converted: IMenuCategoryView = {
-        checkOpen: false,
-        bgColor: color,
-        isChecked: false,
-        subMenuCategorys: [],
-        menuItem: [],
-        menuCategoryID: cat.menuCategoryID,
-        name: cat.name,
-        mainCategoryID: cat.mainCategoryID,
-        isDelete: cat.isDelete,
-        createBy: cat.createBy,
-        createDate: cat.createDate,
-        updateBy: cat.updateBy,
-        updateDate: cat.updateDate,
-        parentMenuCategory: null,
-      };
-
-      if (cat.subMenuCategorys) {
-        cat.subMenuCategorys.forEach((sub) => {
-          converted.subMenuCategorys?.push(convertCategory(sub, level + 1));
-        });
-      }
-      if (cat.menuItem) {
-        cat.menuItem.forEach((item) => {
-          const convertedItem: IMenuItemView = {
+          const converted: IMenuCategoryView = {
+            ...cat,
+            checkOpen: false,
+            bgColor: color,
             isChecked: false,
-            bgColor: "",
-            menuItemID: item.menuItemID,
-            moduleID: item.moduleID,
-            name: item.name,
-            menuCategoryID: item.menuCategoryID,
-            isDelete: item.isDelete,
-            createBy: item.createBy,
-            createDate: item.createDate,
-            updateBy: item.updateBy,
-            updateDate: item.updateDate,
-            menuCategory: null,
-            module: null,
+            subMenuCategorys:
+              cat.subMenuCategorys?.map((sub) =>
+                convertCategory(sub, level + 1)
+              ) ?? [],
+            menuItem: cat.menuItem.map((item) => ({
+              ...item,
+              isChecked: false,
+              bgColor: COLORS.BLACK[50],
+            })),
           };
-          converted.menuItem.push(convertedItem);
-        });
-      }
 
-      return converted;
-    };
+          converted.subMenuCategorys?.push({
+            checkOpen: false,
+            bgColor: "",
+            isChecked: false,
+            subMenuCategorys: null,
+            menuItem: [],
+            menucategoryid: 0,
+            menucategoryname: "",
+            maincategoryid: 0,
+            isdelete: false,
+            createby: 0,
+            createdate: "",
+            updateby: 0,
+            updatedate: "",
+            parentMenuCategory: null,
+          });
+          return converted;
+        };
 
-    a.forEach((cat) => {
-      dataTransform.push(convertCategory(cat, 1));
-    });
-
-    setMenuData(dataTransform);
+        const transformedData: IMenuCategoryView[] = res.map((cat) =>
+          convertCategory(cat, 1)
+        );
+        setMenuData(transformedData);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch menu:", err);
+      });
   }, [mode, id]);
 
+  const handleSave = () => {
+    const payload: IRolePayload = {
+      roleid: roleData.roleid,
+      rolename: roleData.rolename,
+      description: roleData.description,
+      menuCategories: menuData,
+    };
+    RoleService.postRole(payload)
+      .then((res) => {})
+      .catch((err) => {});
+  };
+
   return (
-    <Layout header="สิทธิ์การใช้งานระบบ">
-      {menuData.map((data, index) => {
-        return (
-          <RolePanelRecursive
-            key={index}
-            data={data}
-            mode={mode}
-            onChange={(updated) => {
-              const newData = [...menuData];
-              newData[index] = updated;
-              setMenuData(newData);
-            }}
-          />
-        );
-      })}
+    <Layout header="เพิ่มบทบาท">
+      <div className="bg-white rounded-[20px] overflow-hidden p-5 mb-[50px] shadow-md space-y-4 ">
+        <div className="flex gap-4">
+          <BaseForm label="บทบาท">
+            <InputText
+              placeholder="Admin IT"
+              value={roleData?.rolename ?? ""}
+              onChange={(value: string) => {
+                setRoleData({ ...roleData, rolename: value });
+              }}
+            />
+          </BaseForm>
+
+          <BaseForm label="รายละเอียด">
+            <InputText
+              value={roleData?.description ?? ""}
+              onChange={(value: string) => {
+                setRoleData({ ...roleData, description: value });
+              }}
+            />
+          </BaseForm>
+        </div>
+      </div>
+
+      <div className="bg-white rounded rounded-[20px] overflow-hidden p-5 shadow-md">
+        <h2>สิทธิ์การใช้งานระบบ</h2>
+        <hr className="mb-2"></hr>
+        <div className="flex items-center justify-between select-none px-4 py-3 relative">
+          <div className="flex justify-center items-center absolute left-1/4 top-2/3 transform -translate-x-2/3 -translate-y-2/3">
+            <h2>Menu</h2>
+          </div>
+          <div className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3">
+            <h2>Accessible?</h2>
+          </div>
+        </div>
+        {menuData.map((data, index) => {
+          return (
+            <RolePanelRecursive
+              key={index}
+              data={data}
+              mode={mode}
+              onChange={(updated) => {
+                const newData = [...menuData];
+                newData[index] = updated;
+                setMenuData(newData);
+              }}
+            />
+          );
+        })}
+        <div className="flex mt-6 space-x-4 ">
+          <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+            <Button text="ยกเลิก" bgColor="white" textColor="gray" />
+            <Button text="บันทึก" onClick={handleSave} />
+          </div>
+        </div>
+      </div>
     </Layout>
   );
 }

@@ -1,40 +1,30 @@
 import React, { useEffect, useState } from "react";
 import Layout from "../../../component/ui/layout.component";
 import DataTable from "../../../component/ui/datatable.component";
+import { IRoleData } from "../../../model/role.model";
+import RoleService from "../../../service/role.service";
 
-interface IDoc {
-  id: number;
-  name: string;
-  desc: string;
-  project: string;
-  sub_doc: any[];
-}
+
 
 const RoleList: React.FC = () => {
-  const [DocData, setDocData] = useState<IDoc[]>([]);
+  const [DocData, setDocData] = useState<IRoleData[]>([]);
 
   //  สร้างข้อมูลจำลอง
   useEffect(() => {
-    const temp: IDoc[] = [];
-    for (let a = 0; a < 10; a++) {
-      temp.push({
-        id: a + 1,
-        name: "Role " + (a + 1),
-        desc: a % 2 === 0 ? "พนักงานสาขา" : "ผู้จัดการสำนักงานใหญ่",
-        project: "-",
-        sub_doc: [],
-      });
-    }
-    setDocData(temp);
+    RoleService.getRole()
+    .then((res) => {
+      setDocData(res);
+    }) 
+   
   }, []);
 
-  const handleDelete = (row: IDoc, index: number) => {
+  const handleDelete = (row: IRoleData, index: number) => {
     const confirmDelete = window.confirm(
-      ` ต้องการลบ "${row.name}" ใช่หรือไม่?`
+      ` ต้องการลบ "${row.rolename}" ใช่หรือไม่?`
     );
     if (confirmDelete) {
       setDocData((prev) => prev.filter((_, i) => i !== index));
-      alert(` ลบ "${row.name}" แล้ว`);
+      alert(` ลบ "${row.rolename}" แล้ว`);
     }
   };
 
@@ -67,8 +57,8 @@ const RoleList: React.FC = () => {
         deleteFunction={handleDelete}
         data={DocData}
         columns={[
-          { header: "ชื่อบทบาท", key: "name", class: "whitespace-nowrap" },
-          { header: "รายละเอียด", key: "desc", class: "whitespace-nowrap" },
+          { header: "ชื่อบทบาท", key: "rolename", class: "whitespace-nowrap" },
+          { header: "รายละเอียด", key: "description", class: "whitespace-nowrap" },
         ]}
       />
     </Layout>

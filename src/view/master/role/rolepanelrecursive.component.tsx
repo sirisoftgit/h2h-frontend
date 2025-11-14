@@ -2,20 +2,26 @@ import React from "react";
 import { DownOutlined } from "@ant-design/icons";
 import { IMenuCategoryView, IMenuItemView } from "../../../model/menu.model";
 import Checkbox from "../../../component/ui/checkbox.component";
+import { COLORS } from "../../../const/color.const";
 
 interface IPanelProps {
   data: IMenuCategoryView;
   mode?: string;
   focusColor?: string;
+  level?: number;
   contentBgColor?: string;
   contentTextColor?: string;
   onChange?: (updated: IMenuCategoryView) => void;
 }
 
+const colorText:string[]=["#fff","#000"]
+const colorBg:string[]=[COLORS.SPECIAL.EMERALD_GREEN,COLORS.SPECIAL.MINT_BREEZE]
+
 const RolePanelRecursive: React.FC<IPanelProps> = ({
   data,
   mode,
-  focusColor = "black",
+  focusColor = "",
+  level = 1,
   contentBgColor = "white",
   contentTextColor = "black",
   onChange,
@@ -49,6 +55,16 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
     }
 
     return newNode;
+  };
+  const toggleOpen = () => {
+    if (!isCategory(data)) return;
+
+    const updated: IMenuCategoryView = {
+      ...data,
+      checkOpen: !data.checkOpen,
+    };
+
+    onChange?.(updated);
   };
 
   const toggleCheckChild = (
@@ -94,64 +110,111 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
     onChange?.(updated);
   };
 
+  const isCategory = (d: any): d is IMenuCategoryView =>
+    "subMenuCategorys" in d;
+
   return (
-    <div style={{ paddingLeft: 20, borderLeft: "1px solid #ddd" }}>
-      <div style={{ display: "flex", alignItems: "center", marginBottom: 5 }}>
-        <Checkbox
-          checked={data.isChecked}
-          onChange={(checked) => handleParentCheck(checked)}
-          disabled={disabled}
-        />
-        <span style={{ color: contentTextColor, marginLeft: 8 }}>
-          {data.name}
-        </span>
-      </div>
+    <div className="border" style={{ backgroundColor: contentBgColor ?? "#fff" }}>
+      {isCategory(data) && (
+        <div>
+          <div
+            className={`flex items-center justify-between select-none px-4 py-3 relative cursor-pointer
+            }`}
+            style={{ color: contentBgColor, fontWeight: 500 }}
+            onClick={toggleOpen}
+          >
+            <div className="flex items-center gap-2">
+              <DownOutlined
+                className={`transition-transform ${
+                  data.checkOpen ? "rotate-0" : "-rotate-90"
+                } text-[13px] text-black`}
+              />
+              <span>{data.menucategoryname}</span>
+            </div>
+            <div
+              className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Checkbox
+                bgColor={COLORS.SPECIAL.OCEAN_BLUE}
+                checked={data.isChecked}
+                onChange={(checked) => handleParentCheck(checked)}
+                disabled={disabled}
+              />
+            </div>
+          </div>
 
-      {/* แสดง SubCategories */}
-      {data.subMenuCategorys?.map((cat, idx) => (
-        <RolePanelRecursive
-          key={`cat-${idx}`}
-          data={cat}
-          mode={mode}
-          onChange={(updatedChild) => {
-            // แทน child เดิมด้วย updatedChild
-            const newChildren =
-              data.subMenuCategorys?.map((c, cIdx) =>
-                cIdx === idx ? updatedChild : c
-              ) ?? [];
+          {/* แสดง SubCategories */}
+          {data.checkOpen &&
+            data.subMenuCategorys?.map((cat, idx) => (
+              <div
+                key={`cat-${cat.menucategoryid}-${idx}`}
+                style={{ backgroundColor: data.bgColor }}
+              >
+                <RolePanelRecursive
+                  data={cat}
+                  mode={mode}
+                  level={level + 1}
+                  focusColor={colorText[level-1]}
+                  contentBgColor={colorBg[level-1]}
+                  contentTextColor={colorText[level-1]}
+                  onChange={(updatedChild) => {
+                    const newChildren =
+                      data.subMenuCategorys?.map((c, cIdx) =>
+                        cIdx === idx ? updatedChild : c
+                      ) ?? [];
 
-            // เช็กว่าลูกทั้งหมดถูกเลือกไหม
-            const allChildrenChecked = newChildren.every((c) => c.isChecked);
-            const allItemsChecked = data.menuItem.every((i) => i.isChecked);
+                    // เช็กว่าลูกทั้งหมดถูกเลือกไหม
+                    const allChildrenChecked = newChildren.every(
+                      (c) => c.isChecked
+                    );
+                    const allItemsChecked = data.menuItem.every(
+                      (i) => i.isChecked
+                    );
 
-            const updatedParent: IMenuCategoryView = {
-              ...data,
-              subMenuCategorys: newChildren,
-              isChecked: allChildrenChecked && allItemsChecked,
-            };
+                    const updatedParent: IMenuCategoryView = {
+                      ...data,
+                      subMenuCategorys: newChildren,
+                      isChecked: allChildrenChecked && allItemsChecked,
+                    };
 
-            onChange?.(updatedParent);
-          }}
-        />
-      ))}
+                    onChange?.(updatedParent);
+                  }}
+                />
+              </div>
+            ))}
+        </div>
+      )}
 
       {/* แสดง MenuItems */}
-      {data.menuItem?.map((item, idx) => (
-        <div
-          key={`item-${idx}`}
-          style={{ marginLeft: 30, display: "flex", alignItems: "center" }}
-        >
-          <Checkbox
-            checked={item.isChecked}
-            disabled={disabled}
-            onChange={(checked) => {
-              const updated = toggleCheckChild(data, -1, idx, checked);
-              onChange?.(updated);
+      {data.checkOpen &&
+        data.menuItem?.map((item, idx) => (
+          <div
+            key={`item-${item.menuitemid}-${idx}`}
+            className={`flex items-center justify-between select-none px-4 py-3 relative  "opacity-50 cursor-not-allowed" : "cursor-pointer"
+            }`}
+            style={{
+              color: contentTextColor,
+              backgroundColor: item.bgColor || "#fff",
             }}
-          />
-          <span style={{ marginLeft: 8 }}>{item.name}</span>
-        </div>
-      ))}
+          >
+            <span style={{ marginLeft: 8 }}>{item.menuitemname}</span>
+            <div
+              className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Checkbox
+                bgColor={COLORS.SPECIAL.OCEAN_BLUE}
+                checked={item.isChecked}
+                disabled={disabled}
+                onChange={(checked) => {
+                  const updated = toggleCheckChild(data, -1, idx, checked);
+                  onChange?.(updated);
+                }}
+              />
+            </div>
+          </div>
+        ))}
     </div>
   );
 };

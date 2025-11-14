@@ -95,7 +95,7 @@ const InputText: React.FC<IInputTextProps> = ({
                 ? `0 0 0 2px ${getColorValue(errorColor)}33`
                 : "none",
               height: "38px",
-              fontSize: "15px",
+
               borderRadius: "6px",
               transition: "all 0.2s ease",
               cursor: disabled ? "not-allowed" : "text",

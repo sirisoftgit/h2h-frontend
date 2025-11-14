@@ -1,12 +1,12 @@
-export interface IMenuCategory {            
-  menuCategoryID: number;
-  name: string;
-  mainCategoryID: number;
-  isDelete: boolean;
-  createBy: number;
-  createDate: string;
-  updateBy: number;
-  updateDate: string;
+export interface IMenuCategory {
+  menucategoryid: number;
+  menucategoryname: string;
+  maincategoryid: number;
+  isdelete: boolean;
+  createby: number;
+  createdate: string;
+  updateby: number;
+  updatedate: string;
   parentMenuCategory: IMenuCategoryView | null;
   subMenuCategorys: IMenuCategory[] | null;
   menuItem: IMenuItem[];
@@ -21,20 +21,49 @@ export interface IMenuCategoryView extends IMenuCategory {
 }
 
 export interface IMenuItem {
-  menuItemID: number;
-  moduleID: number;
-  name: string;
-  menuCategoryID: number;
-  isDelete: boolean;
-  createBy: number;
-  createDate: string;
-  updateBy: number;
-  updateDate: string;
+  menuitemid: number;
+  moduleid: number;
+  menuitemname: string;
+  menucategoryid: number;
+  isdelete: boolean;
+  createby: number;
+  createdate: string;
+  updateby: number;
+  updatedate: string;
   menuCategory: null;
-  module: null;
+  module: IModule;
 }
 
 export interface IMenuItemView extends IMenuItem {
   isChecked: boolean;
   bgColor: string;
+}
+
+export interface IModule {
+  moduleid: number;
+  name: string;
+  isdelete: boolean;
+  createby: number;
+  createdate: string;
+  updateby: number;
+  updatedate: string;
+  menuItem: null;
+  moduleAccessible: null;
+}
+
+export interface IMenuCategoryPayload {
+  menucategoryid: number;
+  menucategoryname: string;
+  maincategoryid: number;
+  isdelete: boolean;
+  subMenuCategorys: IMenuCategoryPayload[];
+  menuItem: IMenuItemPayload[];
+}
+
+export interface IMenuItemPayload {
+  menuitemid: number;
+  moduleid: number;
+  menuitemname: string;
+  menucategoryid: number;
+  isdelete: boolean;
 }

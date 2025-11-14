@@ -121,7 +121,7 @@ export default function DataTable<
   const handlePageChange = (newPage: number) => setPage(newPage);
 
   return (
-    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3 bg-white p-4 rounded-t-lg border-gray-200">
+    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3  p-4 rounded-t-lg border-gray-200">
       <div className="w-full sm:w-[95%] bg-white rounded-lg shadow-md p-4 sm:p-6  border-gray-200 sm:justify-start ">
         <div className="flex flex-row justify-between items-center mb-4 gap-3 bg-white p-4 rounded-t-lg  ">
           <h2 className="text-lg sm:text-xl font-semibold text-gray-800 text-left">
