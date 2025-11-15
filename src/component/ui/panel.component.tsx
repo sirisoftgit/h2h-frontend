@@ -1,0 +1,39 @@
+import React, { useState } from "react";
+import { DownOutlined } from "@ant-design/icons";
+
+interface IPanelProps {
+  header: string;
+  children: React.ReactNode;
+}
+
+const Panel: React.FC<IPanelProps> = ({ header, children }) => {
+  const [open, setOpen] = useState(false);
+
+  const toggleOpen = () => {
+    setOpen((prev) => !prev);
+  };
+
+  return (
+    <div className="bg-white border rounded-[12px] overflow-hidden">
+      {/* Header */}
+      <div
+        className="flex items-center justify-between px-4 py-3 cursor-pointer select-none h-[94px]"
+        onClick={toggleOpen}
+      >
+        <div className="flex items-center gap-2 ml-[20px]">
+          <DownOutlined
+            className={`transition-transform duration-300 ${
+              open ? "rotate-0" : "-rotate-90"
+            } text-[13px] text-black `}
+          />
+          <h1>{header}</h1>
+        </div>
+      </div>
+
+      {/* Content */}
+      {open && <div>{children}</div>}
+    </div>
+  );
+};
+
+export default Panel;

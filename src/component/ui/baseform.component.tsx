@@ -1,6 +1,6 @@
 export interface IBaseForm {
   label?: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 const BaseForm: React.FC<IBaseForm> = ({ label = "", children }) => {
@@ -9,7 +9,9 @@ const BaseForm: React.FC<IBaseForm> = ({ label = "", children }) => {
       <div className="text-start">
         <label>{label}</label>
       </div>
+      <div className={`${!label ? "mt-6" : ""}`}>
       {children}
+      </div>
     </div>
   );
 };

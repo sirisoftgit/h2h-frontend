@@ -3,19 +3,23 @@ import Layout from "../../../component/ui/layout.component";
 import DataTable from "../../../component/ui/datatable.component";
 import { IRoleData } from "../../../model/role.model";
 import RoleService from "../../../service/role.service";
-
-
+import LoadingPopup from "../../../component/ui/loading.component";
 
 const RoleList: React.FC = () => {
+  const [loading,setLoading] = useState(true);
   const [DocData, setDocData] = useState<IRoleData[]>([]);
 
   //  สร้างข้อมูลจำลอง
   useEffect(() => {
     RoleService.getRole()
-    .then((res) => {
-      setDocData(res);
-    }) 
-   
+      .then((res) => {
+        setDocData(res);
+      })
+      .catch((err) => {
+        console.log(err);
+      }).finally(() =>{
+        setLoading(false);
+      });
   }, []);
 
   const handleDelete = (row: IRoleData, index: number) => {
@@ -29,39 +33,52 @@ const RoleList: React.FC = () => {
   };
 
   return (
-    <Layout header="การจัดการสิทธิ์">
-      <DataTable
-        header="รายการบทบาท"
-        addButtonText="เพิ่ม"
-        showAdd
-        showAction
-        showView
-        showEdit
-        showDelete
-        addMode="redirect"
-        addRedirectTo={{
-          path: "/master/role/form/add",
-        }}
-        viewMode="redirect"
-        viewRedirectTo={{
-          path: "/master/role/form/view",
-          key: "id",
-          queryParam: ["name", "project"],
-        }}
-        editMode="redirect"
-        editRedirectTo={{
-          path: "/master/role/form/edit",
-          key: "id",
-        }}
-        deleteMode="function"
-        deleteFunction={handleDelete}
-        data={DocData}
-        columns={[
-          { header: "ชื่อบทบาท", key: "rolename", class: "whitespace-nowrap" },
-          { header: "รายละเอียด", key: "description", class: "whitespace-nowrap" },
-        ]}
-      />
-    </Layout>
+    <div>
+      <LoadingPopup open={loading} />
+      <Layout header="การจัดการสิทธิ์">
+        {!loading && (
+          <DataTable
+            header="รายการบทบาท"
+            addButtonText="เพิ่ม"
+            showAdd
+            showAction
+            showView
+            showEdit
+            showDelete
+            addMode="redirect"
+            addRedirectTo={{
+              path: "/master/role/form/add",
+            }}
+            viewMode="redirect"
+            viewRedirectTo={{
+              path: "/master/role/form/view",
+              key: "id",
+              queryParam: ["name", "project"],
+            }}
+            editMode="redirect"
+            editRedirectTo={{
+              path: "/master/role/form/edit",
+              key: "id",
+            }}
+            deleteMode="function"
+            deleteFunction={handleDelete}
+            data={DocData}
+            columns={[
+              {
+                header: "ชื่อบทบาท",
+                key: "rolename",
+                class: "whitespace-nowrap",
+              },
+              {
+                header: "รายละเอียด",
+                key: "description",
+                class: "whitespace-nowrap",
+              },
+            ]}
+          />
+        )}
+      </Layout>
+    </div>
   );
 };
 
