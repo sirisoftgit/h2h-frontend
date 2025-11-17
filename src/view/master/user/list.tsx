@@ -18,6 +18,12 @@ const UserRoleList: React.FC = () => {
   const popupRefUser = useRef<IPopupRef>(null);
   const popupRefPosition = useRef<IPopupRef>(null); //default คือ null
 
+  const [role, setRole] = useState("");
+  const [newRole, setNewRole] = useState("");
+  const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newPosition, setNewPosition] = useState("");
+
   useEffect(() => {
     RoleService.getRole()
       .then((res) => {
@@ -53,16 +59,25 @@ const UserRoleList: React.FC = () => {
           <>
             <div className="space-y-8">
               <Panel header="จัดการผู้ใช้งานและบทบาท">
-                <div className="flex gap-4 ml-[35px]">
+                <div className="flex flex-col lg:flex-row gap-4 ml-[35px]">
                   <BaseForm label="รหัสพนักงาน">
-                    <InputText placeholder="รหัสพนักงาน" value="" />
+                    <InputText
+                      placeholder="รหัสพนักงาน"
+                      value={password}
+                      onChange={(val) => setPassword(val)}
+                    />
                   </BaseForm>
 
                   <BaseForm label="บทบาท">
-                    <InputText placeholder="บทบาท" value="" />
+                    <InputText
+                      placeholder="บทบาท"
+                      value={role}
+                      onChange={(val) => setRole(val)}
+                    />
                   </BaseForm>
+
                   <BaseForm>
-                    <div className="w-[116px]">
+                    <div className="w-[120px]">
                       <Button text="ค้นหา" className="h-[40px]" />
                     </div>
                   </BaseForm>
@@ -77,11 +92,19 @@ const UserRoleList: React.FC = () => {
                   <div className="w-[761px]">
                     <div className="flex gap-4 mx-8">
                       <BaseForm label="รหัสพนักงาน">
-                        <InputText placeholder="รหัสพนักงาน" value="" />
+                        <InputText
+                          placeholder="รหัสพนักงาน"
+                          value={newPassword}
+                          onChange={(val) => setNewPassword(val)}
+                        />
                       </BaseForm>
 
                       <BaseForm label="บทบาท">
-                        <InputText placeholder="บทบาท" value="" />
+                        <InputText
+                          placeholder="บทบาท"
+                          value={newRole}
+                          onChange={(val) => setNewRole(val)}
+                        />
                       </BaseForm>
                     </div>
                     <div className="flex mt-6 space-x-4 mx-8 mb-4">
@@ -91,7 +114,11 @@ const UserRoleList: React.FC = () => {
                           outline={true}
                           bgColor="black"
                           textColor="gray"
-                          onClick={() => popupRefUser.current?.closePopup()}
+                          onClick={() => {
+                            setNewPassword("");
+                            setNewRole("");
+                            popupRefUser.current?.closePopup();
+                          }}
                         />
                         <Button text="บันทึก" onClick={handleSave} />
                       </div>
@@ -148,11 +175,19 @@ const UserRoleList: React.FC = () => {
                   <div className="w-[761px]">
                     <div className="flex gap-4 mx-8">
                       <BaseForm label="ตำแหน่ง">
-                        <InputText placeholder="ตำแหน่ง" value="" />
+                        <InputText
+                          placeholder="ตำแหน่ง"
+                          value={newPosition}
+                          onChange={(val) => setNewPosition(val)}
+                        />
                       </BaseForm>
 
                       <BaseForm label="บทบาท">
-                        <InputText placeholder="บทบาท" value="" />
+                        <InputText
+                          placeholder="บทบาท"
+                          value={newRole}
+                          onChange={(val) => setNewRole(val)}
+                        />
                       </BaseForm>
                     </div>
                     <div className="flex mt-6 space-x-4 mx-8 mb-4">

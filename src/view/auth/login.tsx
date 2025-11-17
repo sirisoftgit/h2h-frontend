@@ -12,14 +12,27 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
 
+  // const handleLogin = () => {
+  //   AuthService.login(username, password)
+  //     .then((res) => {
+  //       console.log(res);
+  //       return
+  //     })
+  //     .catch((err) => {
+  //       console.log(err);
+  //     });
+  // };
+
   const handleLogin = () => {
-    AuthService.login(username, password)
+    AuthService.login("test2")
       .then((res) => {
-        console.log(res);
-        return
+        console.log("Login success:", res);
+
+        // เรียก login ของ AuthContext ด้วย token ที่ถูกต้อง
+        login({ employeecode: "test2" }, res.Token);
       })
       .catch((err) => {
-        console.log(err);
+        console.log("Login error:", err);
       });
   };
 

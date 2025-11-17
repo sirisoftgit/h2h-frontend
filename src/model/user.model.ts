@@ -1,8 +1,8 @@
 export interface IUser {
-    Username: string;
+  employeecode: string;
 }
+
 export interface LoginResponse {
-  username: string;
-  password: string;
-  token: string;
+  employeecode: string;
+  Token: string;
 }

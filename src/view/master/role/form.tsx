@@ -4,6 +4,7 @@ import {
   IMenuCategory,
   IMenuCategoryView,
   IMenuItemView,
+  IMenuItemPayload
 } from "../../../model/menu.model";
 import Layout from "../../../component/ui/layout.component";
 import { Link, useParams } from "react-router-dom";
@@ -41,10 +42,12 @@ const RoleForm: React.FC = () => {
   useEffect(() => {
     RoleService.getAccessibleMenu()
       .then((res) => {
+        console.log("Fetched menu data:", res);
         const convertCategory = (
           cat: IMenuCategory,
           level: number
         ): IMenuCategoryView => {
+          console.log("this is cat: ", cat);
           let color = COLORS.SPECIAL.MINT_BREEZE;
           switch (level) {
             case 1:
@@ -71,22 +74,24 @@ const RoleForm: React.FC = () => {
             })),
           };
 
-          converted.subMenuCategorys?.push({
-            checkOpen: false,
-            bgColor: "",
-            isChecked: false,
-            subMenuCategorys: null,
-            menuItem: [],
-            menucategoryid: 0,
-            menucategoryname: "",
-            maincategoryid: 0,
-            isdelete: false,
-            createby: 0,
-            createdate: "",
-            updateby: 0,
-            updatedate: "",
-            parentMenuCategory: null,
-          });
+          // test sub
+          // converted.subMenuCategorys?.push({
+          //   checkOpen: false,
+          //   bgColor: "",
+          //   isChecked: false,
+          //   subMenuCategorys: null,
+          //   menuItem: [],
+          //   menucategoryid: 0,
+          //   menucategoryname: "",
+          //   maincategoryid: 0,
+          //   isdelete: false,
+          //   createby: 0,
+          //   createdate: "",
+          //   updateby: 0,
+          //   updatedate: "",
+          //   parentMenuCategory: null,
+          // });
+
           return converted;
         };
 
@@ -105,12 +110,12 @@ const RoleForm: React.FC = () => {
 
   const handleSave = () => {
     const payload: IRolePayload = {
-      roleid: roleData.roleid,
-      rolename: roleData.rolename,
-      description: roleData.description,
-      menuCategories: menuData,
+      menuItems: [],
+      role: roleData,
     };
+    console.log("Role saved successfully:", payload);
     RoleService.postRole(payload)
+
       .then((res) => {})
       .catch((err) => {});
   };

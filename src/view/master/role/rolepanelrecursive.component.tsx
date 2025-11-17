@@ -14,8 +14,8 @@ interface IPanelProps {
   onChange?: (updated: IMenuCategoryView) => void;
 }
 
-const colorText:string[]=["#fff","#000"]
-const colorBg:string[]=[COLORS.SPECIAL.EMERALD_GREEN,COLORS.SPECIAL.MINT_BREEZE]
+const colorText: string[] = ["#ffffffff", "#000"];
+const bgColorSet: string[] = [COLORS.SPECIAL.EMERALD_GREEN,COLORS.SPECIAL.MINT_BREEZE]
 
 const RolePanelRecursive: React.FC<IPanelProps> = ({
   data,
@@ -114,13 +114,13 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
     "subMenuCategorys" in d;
 
   return (
-    <div className="border" style={{ backgroundColor: contentBgColor ?? "#fff" }}>
+    <div className="border" style={{ backgroundColor: bgColorSet[level - 1] ?? "#fff" }}>
       {isCategory(data) && (
         <div>
           <div
             className={`flex items-center justify-between select-none px-4 py-3 relative cursor-pointer
             }`}
-            style={{ color: contentBgColor, fontWeight: 500 }}
+            style={{ color: colorText[level-1], fontWeight: 500 }}
             onClick={toggleOpen}
           >
             <div className="flex items-center gap-2">
@@ -146,43 +146,48 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
 
           {/* แสดง SubCategories */}
           {data.checkOpen &&
-            data.subMenuCategorys?.map((cat, idx) => (
-              <div
-                key={`cat-${cat.menucategoryid}-${idx}`}
-                style={{ backgroundColor: data.bgColor }}
-              >
-                <RolePanelRecursive
-                  data={cat}
-                  mode={mode}
-                  level={level + 1}
-                  focusColor={colorText[level-1]}
-                  contentBgColor={colorBg[level-1]}
-                  contentTextColor={colorText[level-1]}
-                  onChange={(updatedChild) => {
-                    const newChildren =
-                      data.subMenuCategorys?.map((c, cIdx) =>
-                        cIdx === idx ? updatedChild : c
-                      ) ?? [];
+            data.subMenuCategorys?.map((cat, idx) => {
+              console.log(data)
+              console.log(data.subMenuCategorys)
+              console.log("Render SubCategory:", cat.menucategoryname);
+              return (
+                <div
+                  key={`cat-${cat.menucategoryid}-${idx}`}
+                  style={{ backgroundColor: data.bgColor }}
+                >
+                  <RolePanelRecursive
+                    data={cat}
+                    mode={mode}
+                    level={level + 1}
+                    focusColor={colorText[level - 1]}
+                    contentBgColor={bgColorSet[level - 1]}
+                    contentTextColor={colorText[level - 1]}
+                    onChange={(updatedChild) => {
+                      const newChildren =
+                        data.subMenuCategorys?.map((c, cIdx) =>
+                          cIdx === idx ? updatedChild : c
+                        ) ?? [];
 
-                    // เช็กว่าลูกทั้งหมดถูกเลือกไหม
-                    const allChildrenChecked = newChildren.every(
-                      (c) => c.isChecked
-                    );
-                    const allItemsChecked = data.menuItem.every(
-                      (i) => i.isChecked
-                    );
+                      // เช็กว่าลูกทั้งหมดถูกเลือกไหม
+                      const allChildrenChecked = newChildren.every(
+                        (c) => c.isChecked
+                      );
+                      const allItemsChecked = data.menuItem.every(
+                        (i) => i.isChecked
+                      );
 
-                    const updatedParent: IMenuCategoryView = {
-                      ...data,
-                      subMenuCategorys: newChildren,
-                      isChecked: allChildrenChecked && allItemsChecked,
-                    };
+                      const updatedParent: IMenuCategoryView = {
+                        ...data,
+                        subMenuCategorys: newChildren,
+                        isChecked: allChildrenChecked && allItemsChecked,
+                      };
 
-                    onChange?.(updatedParent);
-                  }}
-                />
-              </div>
-            ))}
+                      onChange?.(updatedParent);
+                    }}
+                  />
+                </div>
+              );
+            })}
         </div>
       )}
 

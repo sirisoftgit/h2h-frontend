@@ -80,8 +80,8 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
         {
           label: "การจัดการสิทธิ์ผู้ใช้งาน",
           children: [
-            { label: "การจัดการผู้ใช้งาน", href: "/sub1_1" },
-            { label: "การจัดการสิทธิ์", href: "/sub1_2" },
+            { label: "การจัดการผู้ใช้งาน", href: "/master/user/list" },
+            { label: "การจัดการสิทธิ์", href: "/master/role/list" },
           ],
         },
       ],
