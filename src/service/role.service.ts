@@ -16,9 +16,14 @@ const RoleService = {
     return api.get(`/api/role/${roleid}`);
   },
 
-  async postRole(payload:IRolePayload): Promise<unknown>{
+  async postRole(payload:IRolePayload): Promise<IRoleData>{
     return api.post("/api/role",payload)
+  },
+
+  async deleteRole(roleid:number): Promise<IRoleData>{
+    return api.delete(`/api/role/${roleid}`);
   }
+
 };
 
 export default RoleService;

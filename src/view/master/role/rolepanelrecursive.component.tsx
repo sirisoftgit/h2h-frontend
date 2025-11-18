@@ -28,6 +28,7 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
 }) => {
   const disabled = mode !== "add" && mode !== "edit";
 
+  console.log("data here:", data)
   const toggleCheckParent = (
     node: IMenuCategoryView,
     checked?: boolean
@@ -113,6 +114,8 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
   const isCategory = (d: any): d is IMenuCategoryView =>
     "subMenuCategorys" in d;
 
+
+  console.log("data: ", data)
   return (
     <div className="border" style={{ backgroundColor: bgColorSet[level - 1] ?? "#fff" }}>
       {isCategory(data) && (
@@ -129,7 +132,7 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
                   data.checkOpen ? "rotate-0" : "-rotate-90"
                 } text-[13px] text-black`}
               />
-              <span>{data.menucategoryname}</span>
+              <span>{data.menuCategoryName}</span>
             </div>
             <div
               className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3"
@@ -149,10 +152,10 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
             data.subMenuCategorys?.map((cat, idx) => {
               console.log(data)
               console.log(data.subMenuCategorys)
-              console.log("Render SubCategory:", cat.menucategoryname);
+              console.log("Render SubCategory:", cat.menuCategoryName);
               return (
                 <div
-                  key={`cat-${cat.menucategoryid}-${idx}`}
+                  key={`cat-${cat.menuCategoryId}-${idx}`}
                   style={{ backgroundColor: data.bgColor }}
                 >
                   <RolePanelRecursive
@@ -195,7 +198,7 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
       {data.checkOpen &&
         data.menuItem?.map((item, idx) => (
           <div
-            key={`item-${item.menuitemid}-${idx}`}
+            key={`item-${item.menuItemId}-${idx}`}
             className={`flex items-center justify-between select-none px-4 py-3 relative  "opacity-50 cursor-not-allowed" : "cursor-pointer"
             }`}
             style={{
@@ -203,7 +206,7 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
               backgroundColor: item.bgColor || "#fff",
             }}
           >
-            <span style={{ marginLeft: 8 }}>{item.menuitemname}</span>
+            <span style={{ marginLeft: 8 }}>{item.menuItemName}</span>
             <div
               className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3"
               onClick={(e) => e.stopPropagation()}

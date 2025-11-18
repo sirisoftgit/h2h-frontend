@@ -1,10 +1,10 @@
 import { IMenuItem } from "./menu.model";
 
 export interface IRoleData {
-  roleid: number;
-  rolename: string;
+  roleId: number;
+  roleName: string;
   description: string;
-  isdelete: boolean;
+  isDelete: boolean;
   employeePosition: null;
   employeeRole: null;
   moduleAccessible: null;
@@ -13,19 +13,19 @@ export interface IRoleData {
 
 export interface IRolePayload {
   menuItems: {
-    isdelete: boolean;
+    isDelete: boolean;
     menuCategory: null;
-    menucategoryid: number;
-    menuitemid: number;
-    menuitemname: string;
+    menuCategoryId: number;
+    menuItemId: number;
+    menuItemName: string;
     module: null;
-    moduleid: number;
+    moduleId: number;
   }[];
   role: {
-    roleid: number;
-    rolename: string;
+    roleId: number;
+    roleName: string;
     description: string;
-    isdelete: boolean;
+    isDelete: boolean;
     employeePosition: null;
     employeeRole: null;
     moduleAccessible: null;

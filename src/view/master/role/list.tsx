@@ -6,30 +6,37 @@ import RoleService from "../../../service/role.service";
 import LoadingPopup from "../../../component/ui/loading.component";
 
 const RoleList: React.FC = () => {
-  const [loading,setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [DocData, setDocData] = useState<IRoleData[]>([]);
 
   //  สร้างข้อมูลจำลอง
   useEffect(() => {
-    
     RoleService.getRole()
       .then((res) => {
         setDocData(res);
       })
       .catch((err) => {
         console.log(err);
-      }).finally(() =>{
+      })
+      .finally(() => {
         setLoading(false);
       });
   }, []);
 
-  const handleDelete = (row: IRoleData, index: number) => {
+  const handleDelete = async (row: IRoleData, index: number) => {
     const confirmDelete = window.confirm(
-      ` ต้องการลบ "${row.rolename}" ใช่หรือไม่?`
+      `ต้องการลบ "${row.roleName}" ใช่หรือไม่?`
     );
-    if (confirmDelete) {
+
+    if (!confirmDelete) return;
+
+    try {
+      await RoleService.deleteRole(row.roleId); 
       setDocData((prev) => prev.filter((_, i) => i !== index));
-      alert(` ลบ "${row.rolename}" แล้ว`);
+      alert(`ลบ "${row.roleName}" เรียบร้อยแล้ว`);
+    } catch (err) {
+      console.error(err);
+      alert("เกิดข้อผิดพลาดในการลบ");
     }
   };
 
@@ -53,13 +60,13 @@ const RoleList: React.FC = () => {
             viewMode="redirect"
             viewRedirectTo={{
               path: "/master/role/form/view",
-              key: "roleid",
+              key: "roleId",
               queryParam: ["name", "project"],
             }}
             editMode="redirect"
             editRedirectTo={{
               path: "/master/role/form/edit",
-              key: "roleid",
+              key: "roleId",
             }}
             deleteMode="function"
             deleteFunction={handleDelete}
@@ -67,7 +74,7 @@ const RoleList: React.FC = () => {
             columns={[
               {
                 header: "ชื่อบทบาท",
-                key: "rolename",
+                key: "roleName",
                 class: "whitespace-nowrap",
               },
               {

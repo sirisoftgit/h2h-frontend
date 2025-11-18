@@ -5,18 +5,20 @@ import { IRoleData } from "../../../model/role.model";
 import RoleService from "../../../service/role.service";
 import LoadingPopup from "../../../component/ui/loading.component";
 import Panel from "../../../component/ui/panel.component";
-import InputText from "../../../component/ui/inputtext.component";
+import InputText from "../../../component/ui/inputText.component";
 import BaseForm from "../../../component/ui/baseform.component";
 import { Button } from "../../../component/ui/button.component";
 import PopupDialog, {
   IPopupRef,
 } from "../../../component/ui/popupdialog.component";
+import { IEmployee, IEmployeePayload } from "../../../model/employee.model";
+import EmployeeService from "../../../service/employee.service";
 
 const UserRoleList: React.FC = () => {
   const [loading, setLoading] = useState(true);
-  const [DocData, setDocData] = useState<IRoleData[]>([]);
+  const [employeeData, setEmployeeData] = useState<IEmployee[]>([]);
   const popupRefUser = useRef<IPopupRef>(null);
-  const popupRefPosition = useRef<IPopupRef>(null); //default คือ null
+  const popupRefPosition = useRef<IPopupRef>(null); 
 
   const [role, setRole] = useState("");
   const [newRole, setNewRole] = useState("");
@@ -25,9 +27,9 @@ const UserRoleList: React.FC = () => {
   const [newPosition, setNewPosition] = useState("");
 
   useEffect(() => {
-    RoleService.getRole()
+    EmployeeService.getEmployee()
       .then((res) => {
-        setDocData(res);
+        setEmployeeData(res);
       })
       .catch((err) => {
         console.log(err);
@@ -37,19 +39,27 @@ const UserRoleList: React.FC = () => {
       });
   }, []);
 
-  const handleDelete = (row: IRoleData, index: number) => {
-    const confirmDelete = window.confirm(
-      ` ต้องการลบ "${row.rolename}" ใช่หรือไม่?`
-    );
-    if (confirmDelete) {
-      setDocData((prev) => prev.filter((_, i) => i !== index));
-      alert(` ลบ "${row.rolename}" แล้ว`);
-    }
-  };
+  const handleDelete = (row: IEmployee, index: number) => {};
 
-  function handleSave(): void {
-    throw new Error("Function not implemented.");
-  }
+  const handleSave = () => {
+    const payload: IEmployeePayload = {
+      employeeAccountCode: "",
+      employeeRoleId: 0,
+      roleId: 0,
+    };
+
+    console.log("Payload to save:", payload);
+
+    EmployeeService.postEmployee(payload)
+      .then((res) => {
+        alert("บันทึกข้อมูลเรียบร้อย");
+        popupRefUser.current?.closePopup();
+      })
+      .catch((err) => {
+        console.log(err);
+        alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+      });
+  };
 
   return (
     <div>
@@ -149,16 +159,16 @@ const UserRoleList: React.FC = () => {
                   }}
                   deleteMode="function"
                   deleteFunction={handleDelete}
-                  data={DocData}
+                  data={employeeData}
                   columns={[
                     {
                       header: "ชื่อผู้ใช้",
-                      key: "username",
+                      key: "roleName",
                       class: "whitespace-nowrap",
                     },
                     {
                       header: "บทบาท",
-                      key: "role",
+                      key: "employeeRole",
                       class: "whitespace-nowrap",
                     },
                   ]}
@@ -228,16 +238,16 @@ const UserRoleList: React.FC = () => {
                   }}
                   deleteMode="function"
                   deleteFunction={handleDelete}
-                  data={DocData}
+                  data={employeeData}
                   columns={[
                     {
                       header: "ตำแหน่ง",
-                      key: "position",
+                      key: "employeePosition",
                       class: "whitespace-nowrap",
                     },
                     {
                       header: "บทบาท",
-                      key: "role",
+                      key: "employeeRole",
                       class: "whitespace-nowrap",
                     },
                   ]}
