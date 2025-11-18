@@ -84,9 +84,9 @@ const UserRoleList: React.FC = () => {
                 </div>
 
                 {/* for test popup */}
-                <div className="w-[116px] mt-[50px] ml-[50px]">
+                {/* <div className="w-[116px] mt-[50px] ml-[50px]">
                   <Button text="edit" className="h-[40px]" bgColor="#555555" />
-                </div>
+                </div> */}
 
                 <PopupDialog header="เพิ่มข้อมูลผู้ใช้งาน" ref={popupRefUser}>
                   <div className="w-[761px]">
@@ -167,9 +167,9 @@ const UserRoleList: React.FC = () => {
 
               <Panel header="จัดการตำแหน่งและบทบาท">
                 {/* for test popup */}
-                <div className="w-[116px] mt-[50px] ml-[50px]">
+                {/* <div className="w-[116px] mt-[50px] ml-[50px]">
                   <Button text="edit" className="h-[40px]" bgColor="#555555" />
-                </div>
+                </div> */}
 
                 <PopupDialog header="เพิ่มตำแหน่ง" ref={popupRefPosition}>
                   <div className="w-[761px]">

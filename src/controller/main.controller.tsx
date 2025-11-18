@@ -9,7 +9,6 @@ function MainController() {
         <AuthProvider>
             <Routes>
                 {AuthController}
-                {ErrorController}
                 {MasterController}
             </Routes>
         </AuthProvider>

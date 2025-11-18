@@ -15,7 +15,7 @@ const LoadingPopup: React.FC<ILoadingPopupProps> = ({ open, text = "กำลั
       closable={false}
       centered
       maskClosable={false}
-      maskStyle={{ backdropFilter: "blur(4px)" }}
+      // maskStyle={{ backdropFilter: "blur(4px)" }}
     >
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
        <Spin indicator={<LoadingOutlined style={{ fontSize: 48 }} spin />} />

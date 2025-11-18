@@ -3,9 +3,7 @@
 @tailwind utilities;
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;700&display=swap");
 
-p {
-  font-size: 40px;
-}
+
 
 /* @media (max-width: 1340px) {
   p {

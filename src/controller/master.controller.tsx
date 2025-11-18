@@ -3,6 +3,7 @@ import RoleForm from "../view/master/role/form";
 import ProtectedRoute from "../auth/protectroute";
 import RoleList from "../view/master/role/list";
 import UserRoleList from "../view/master/user/list";
+import ErrorController from "./error.controller";
 
 
 const MasterController = (
@@ -12,6 +13,7 @@ const MasterController = (
       <Route path="/master/role/form/:mode/:id" element={<RoleForm />} />
       <Route path="/master/role/list" element={<RoleList/>} />
       <Route path="/master/user/list" element={<UserRoleList/>} />
+      {ErrorController}
     </Route>
   </>
 );

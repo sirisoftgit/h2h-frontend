@@ -12,8 +12,12 @@ const RoleService = {
     return api.get("/api/role");
   },
 
+  async getRoleById(roleid: number): Promise<IRoleData> {
+    return api.get(`/api/role/${roleid}`);
+  },
+
   async postRole(payload:IRolePayload): Promise<unknown>{
-    return api.post("/api/role/save",payload)
+    return api.post("/api/role",payload)
   }
 };
 

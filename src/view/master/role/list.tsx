@@ -53,13 +53,13 @@ const RoleList: React.FC = () => {
             viewMode="redirect"
             viewRedirectTo={{
               path: "/master/role/form/view",
-              key: "id",
+              key: "roleid",
               queryParam: ["name", "project"],
             }}
             editMode="redirect"
             editRedirectTo={{
               path: "/master/role/form/edit",
-              key: "id",
+              key: "roleid",
             }}
             deleteMode="function"
             deleteFunction={handleDelete}

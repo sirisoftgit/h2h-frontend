@@ -49,9 +49,12 @@ export default function LoginPage() {
       >
         <div className="relative z-10 flex flex-col items-center text-center top-[196px]">
           <img src="/icons/BaacIcon.svg" alt="BAAC Logo" className=" mb-6" />
-          <p className="font-bold text-shadow">ระบบจดทะเบียนสัญญาหลักประกัน</p>
-
-          <p className="font-bold text-shadow">ทางธุรกิจแบบ Host to Host </p>
+          <div className="text-[40px] font-bold text-shadow">
+            ระบบจดทะเบียนสัญญาหลักประกัน
+          </div>
+          <div className="text-[40px] font-bold text-shadow mt-2">
+            ทางธุรกิจแบบ Host to Host
+          </div>
         </div>
       </div>
 

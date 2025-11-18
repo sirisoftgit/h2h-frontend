@@ -3,10 +3,6 @@ export interface IMenuCategory {
   menucategoryname: string;
   maincategoryid: number;
   isdelete: boolean;
-  createby: number;
-  createdate: string;
-  updateby: number;
-  updatedate: string;
   parentMenuCategory: IMenuCategoryView | null;
   subMenuCategorys: IMenuCategory[] | null;
   menuItem: IMenuItem[];
@@ -26,10 +22,6 @@ export interface IMenuItem {
   menuitemname: string;
   menucategoryid: number;
   isdelete: boolean;
-  createby: number;
-  createdate: string;
-  updateby: number;
-  updatedate: string;
   menuCategory: null;
   module: IModule;
 }
@@ -43,10 +35,6 @@ export interface IModule {
   moduleid: number;
   name: string;
   isdelete: boolean;
-  createby: number;
-  createdate: string;
-  updateby: number;
-  updatedate: string;
   menuItem: null;
   moduleAccessible: null;
 }
@@ -66,4 +54,6 @@ export interface IMenuItemPayload {
   menuitemname: string;
   menucategoryid: number;
   isdelete: boolean;
+  menuCategory: null;
+  module: null;
 }

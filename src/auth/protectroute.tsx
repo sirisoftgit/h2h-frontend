@@ -46,7 +46,7 @@ const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permission }) => {
         </div>
 
         <main
-          className={`flex-grow transition-all duration-300 pt-[70px] pb-[0px] max-w-[100vw] ${
+          className={`flex-grow transition-all duration-300 pt-[70px] pb-[0px] max-w-[100vw]  ${
             sidebarOpen ? "lg:ml-[270px]" : "ml-0"
           }`}
         >
