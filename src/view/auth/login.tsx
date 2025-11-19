@@ -5,12 +5,15 @@ import { useState } from "react";
 import InputPassword from "../../component/ui/inputpassword.component";
 import InputText from "../../component/ui/inputText.component";
 import { Button } from "../../component/ui/button.component";
+import { useNavigate } from "react-router-dom";
 
 export default function LoginPage() {
   const { isAuthenticated, login, logout } = useAuth();
 
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
+
+  const navigate = useNavigate();
 
   // const handleLogin = () => {
   //   AuthService.login(username, password)
@@ -30,6 +33,8 @@ export default function LoginPage() {
 
         // เรียก login ของ AuthContext ด้วย token ที่ถูกต้อง
         login({ employeecode: "test2" }, res.Token);
+
+        navigate("/master/role/list")
       })
       .catch((err) => {
         console.log("Login error:", err);
@@ -111,12 +116,13 @@ export default function LoginPage() {
                   Forgot password?
                 </a>
               </div>
+              <div className="h-[40px]">
               <Button
                 text="Login"
                 bgColor="#20A258"
-                className="w-full h-[50px]"
                 onClick={handleLogin}
               />
+              </div>
             </div>
           </div>
         </div>

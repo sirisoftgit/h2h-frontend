@@ -86,7 +86,17 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
         },
       ],
     },
-    { icon: "", label: "การจัดการ Master Data", href: "#" },
+    {
+      icon: "",
+      label: "การจัดการ Master Data",
+      href: "#",
+      children: [
+        {
+          label: "ข้อมูลระบบ",
+          href: "#",
+        },
+      ],
+    },
     { icon: "", label: "การจับคู่ข้อมูลระหว่าระบบ", href: "#" },
     { icon: "", label: "การตั้งค่าการแจ้งเตือน", href: "#" },
   ];

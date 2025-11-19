@@ -32,10 +32,10 @@ const InputText: React.FC<IInputTextProps> = ({
   required = false,
   maxLength = 100,
   bgColor = "white",
-  textColor = "black.800",
-  borderColor = "black.900",
-  focusColor = "green.500",
-  errorColor = "red.600",
+  textColor = "BLACK.800",
+  borderColor = "",
+  focusColor = "GREEN.500",
+  errorColor = "RED.600",
   invalid = false,
   disabled = false,
 }) => {
@@ -43,12 +43,17 @@ const InputText: React.FC<IInputTextProps> = ({
   const [errorMsg, setErrorMsg] = React.useState("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
+    let val = e.target.value;
+
+    if (val.length >= maxLength) {
+      val = val.slice(0, maxLength);
+    }
 
     if (required && val.trim() === "") {
       setErrorMsg("กรุณากรอกข้อมูล");
-    } else if (val.length > maxLength) {
-      setErrorMsg(`ห้ามกรอกเกิน ${maxLength} ตัวอักษร`);
+    } else if (val.length >= maxLength) {
+      val = val.slice(0, maxLength - 1);
+      setErrorMsg(`ห้ามกรอกเกิน ${maxLength - 1} ตัวอักษร`);
     } else {
       setErrorMsg("");
     }

@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import Layout from "../../../component/ui/layout.component";
 import DataTable from "../../../component/ui/datatable.component";
-import { IRoleData } from "../../../model/role.model";
-import RoleService from "../../../service/role.service";
 import LoadingPopup from "../../../component/ui/loading.component";
 import Panel from "../../../component/ui/panel.component";
 import InputText from "../../../component/ui/inputText.component";
@@ -11,24 +9,55 @@ import { Button } from "../../../component/ui/button.component";
 import PopupDialog, {
   IPopupRef,
 } from "../../../component/ui/popupdialog.component";
-import { IEmployee, IEmployeePayload } from "../../../model/employee.model";
+import {
+  IEmployee,
+  IEmployeePayload,
+  IEmployeePosition,
+  IEmployeePositionMeta,
+  IEmployeePositionPayload,
+} from "../../../model/employee.model";
 import EmployeeService from "../../../service/employee.service";
+import Dropdown from "../../../component/ui/dropdown.component";
+import { IRoleData } from "../../../model/role.model";
 
 const UserRoleList: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [employeeData, setEmployeeData] = useState<IEmployee[]>([]);
-  const popupRefUser = useRef<IPopupRef>(null);
-  const popupRefPosition = useRef<IPopupRef>(null); 
+  const [employeeAccountCode, setEmployeeAccountCode] = useState("");
 
-  const [role, setRole] = useState("");
-  const [newRole, setNewRole] = useState("");
-  const [password, setPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [newPosition, setNewPosition] = useState("");
+  const [searchEmployeeAccountCode, setSearchEmployeeAccountCode] =
+    useState("");
+  const [searchSelectedRole, setSearchSelectedRole] =
+    useState<IRoleData | null>(null);
+
+  const [employeePositions, setEmployeePositions] = useState<
+    IEmployeePosition[]
+  >([]);
+  const [roles, setRoles] = useState<IEmployeePositionMeta["roles"]>([]);
+
+  const [selectedEmployeePosition, setSelectedEmployeePosition] =
+    useState<IEmployeePosition | null>(null);
+
+  const [selectedRole, setSelectedRole] = useState<IRoleData | null>(null);
+
+  const popupRefUser = useRef<IPopupRef>(null);
+  const popupRefPosition = useRef<IPopupRef>(null);
 
   useEffect(() => {
+    EmployeeService.getEmployeePositionMeta()
+      .then((res: IEmployeePositionMeta) => {
+        setEmployeePositions(res.employeePositions);
+        setRoles(res.roles);
+      })
+      .catch((err) => {
+        console.log(err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+
     EmployeeService.getEmployee()
-      .then((res) => {
+      .then((res: IEmployee[]) => {
         setEmployeeData(res);
       })
       .catch((err) => {
@@ -39,19 +68,82 @@ const UserRoleList: React.FC = () => {
       });
   }, []);
 
-  const handleDelete = (row: IEmployee, index: number) => {};
+  const handleEditEmployee = (row: IEmployee, index: number) => {
+    setEmployeeAccountCode(row.employeeAccountCode);
+    setSelectedRole(
+      row.roleId ? roles.find((r) => r.roleId === row.roleId) || null : null
+    );
+    popupRefUser.current?.openPopup();
+  };
+  const handleEditPosition = (row: IEmployeePosition, index: number) => {
+    setSelectedEmployeePosition(row);
+    setSelectedRole(
+      row.roleId ? roles.find((r) => r.roleId === row.roleId) || null : null
+    );
+    popupRefPosition.current?.openPopup();
 
-  const handleSave = () => {
-    const payload: IEmployeePayload = {
-      employeeAccountCode: "",
-      employeeRoleId: 0,
-      roleId: 0,
+    console.log("Editing row:", row, "at index:", index);
+  };
+
+  const handleDelete = (row: IEmployeePosition, index: number) => {
+    EmployeeService.deleteEmployeePosition(row.employeePositionId)
+      .then((res) => {
+        alert("ลบข้อมูลเรียบร้อย");
+        console.log(res);
+      })
+      .catch((err) => {
+        console.log(err);
+        alert("เกิดข้อผิดพลาดในการลบข้อมูล");
+      });
+    console.log("Deleting row:", row, "at index:", index);
+  };
+
+  const handleSavePosition = () => {
+    if (!selectedEmployeePosition || !selectedRole) {
+      alert("กรุณาเลือกตำแหน่งและบทบาท");
+      return;
+    }
+
+    const payload: IEmployeePositionPayload = {
+      employeePositionId: selectedEmployeePosition.employeePositionId,
+      // name: selectedEmployeePosition.name,
+      roleId: selectedRole.roleId,
     };
 
     console.log("Payload to save:", payload);
 
+    EmployeeService.putEmployeePosition(payload)
+      .then(() => {
+        alert("บันทึกข้อมูลเรียบร้อย");
+        popupRefPosition.current?.closePopup();
+      })
+      .catch((err) => {
+        console.log(err);
+        alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+      });
+  };
+
+  const handleSaveEmployee = () => {
+    console.log(
+      "Saving employee with account code:",
+      employeeAccountCode,
+      "and role:",
+      selectedRole
+    );
+    if (!employeeAccountCode || !selectedRole) {
+      alert("กรุณากรอกรหัสพนักงานและเลือกบทบาท");
+      return;
+    }
+
+    const payload: IEmployeePayload = {
+      employeeAccountCode: employeeAccountCode,
+      roleId: selectedRole.roleId,
+    };
+
+    console.log("Payload to save employee:", payload);
+
     EmployeeService.postEmployee(payload)
-      .then((res) => {
+      .then(() => {
         alert("บันทึกข้อมูลเรียบร้อย");
         popupRefUser.current?.closePopup();
       })
@@ -59,6 +151,40 @@ const UserRoleList: React.FC = () => {
         console.log(err);
         alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
       });
+  };
+
+  console.log("Selected employeePositions:", employeePositions);
+  console.log("Selected roles:", roles);
+
+  // map employeePositions กับ roleName
+  const employeePositionsWithRole = employeePositions.map((pos) => ({
+    ...pos,
+    roleName: roles.find((r) => r.roleId === pos.roleId)?.roleName || "-",
+  }));
+
+  const employeeUsernamesWithRole = employeeData.map((emp) => ({
+    ...emp,
+    roleName: roles.find((r) => r.roleId === emp.roleId)?.roleName || "-",
+  }));
+
+  const [filteredEmployeeUsernames, setFilteredEmployeeUsernames] = useState<
+    IEmployee[] | null
+  >(null);
+
+  const handleSearch = () => {
+    const filtered = employeeUsernamesWithRole.filter((emp) => {
+      const matchesCode = emp.employeeAccountCode
+        .toLowerCase()
+        .includes(searchEmployeeAccountCode.toLowerCase());
+
+      const matchesRole = searchSelectedRole
+        ? emp.roleName === searchSelectedRole.roleName
+        : true;
+
+      return matchesCode && matchesRole;
+    });
+
+    setFilteredEmployeeUsernames(filtered);
   };
 
   return (
@@ -73,47 +199,60 @@ const UserRoleList: React.FC = () => {
                   <BaseForm label="รหัสพนักงาน">
                     <InputText
                       placeholder="รหัสพนักงาน"
-                      value={password}
-                      onChange={(val) => setPassword(val)}
+                      value={searchEmployeeAccountCode}
+                      maxLength={11}
+                      onChange={(val) => setSearchEmployeeAccountCode(val)}
                     />
                   </BaseForm>
 
                   <BaseForm label="บทบาท">
-                    <InputText
+                    <Dropdown
+                      data={roles}
+                      value={searchSelectedRole?.roleId}
+                      onChange={(val, role) => {
+                        if (role) setSearchSelectedRole(role);
+                      }}
+                      labelKey="roleName"
+                      valueKey="roleId"
                       placeholder="บทบาท"
-                      value={role}
-                      onChange={(val) => setRole(val)}
                     />
                   </BaseForm>
 
                   <BaseForm>
-                    <div className="w-[120px]">
-                      <Button text="ค้นหา" className="h-[40px]" />
+                    <div className="w-[120px] h-[40px]">
+                      <Button text="ค้นหา" onClick={handleSearch} />
                     </div>
                   </BaseForm>
                 </div>
-
-                {/* for test popup */}
-                {/* <div className="w-[116px] mt-[50px] ml-[50px]">
-                  <Button text="edit" className="h-[40px]" bgColor="#555555" />
-                </div> */}
-
-                <PopupDialog header="เพิ่มข้อมูลผู้ใช้งาน" ref={popupRefUser}>
+                <PopupDialog
+                  header="เพิ่มข้อมูลผู้ใช้งาน"
+                  ref={popupRefUser}
+                  onClose={() => {
+                    setEmployeeAccountCode("");
+                    setSelectedRole(null);
+                  }}
+                >
                   <div className="w-[761px]">
                     <div className="flex gap-4 mx-8">
                       <BaseForm label="รหัสพนักงาน">
                         <InputText
                           placeholder="รหัสพนักงาน"
-                          value={newPassword}
-                          onChange={(val) => setNewPassword(val)}
+                          value={employeeAccountCode}
+                          maxLength={11}
+                          onChange={(val) => setEmployeeAccountCode(val)}
                         />
                       </BaseForm>
 
                       <BaseForm label="บทบาท">
-                        <InputText
+                        <Dropdown
+                          data={roles}
+                          value={selectedRole?.roleId}
+                          onChange={(val, role) => {
+                            if (role) setSelectedRole(role);
+                          }}
+                          labelKey="roleName"
+                          valueKey="roleId"
                           placeholder="บทบาท"
-                          value={newRole}
-                          onChange={(val) => setNewRole(val)}
                         />
                       </BaseForm>
                     </div>
@@ -125,50 +264,43 @@ const UserRoleList: React.FC = () => {
                           bgColor="black"
                           textColor="gray"
                           onClick={() => {
-                            setNewPassword("");
-                            setNewRole("");
                             popupRefUser.current?.closePopup();
+                            setEmployeeAccountCode("");
+                            setSelectedRole(null);
                           }}
                         />
-                        <Button text="บันทึก" onClick={handleSave} />
+                        <Button text="บันทึก" onClick={handleSaveEmployee} />
                       </div>
                     </div>
                   </div>
                 </PopupDialog>
 
-                <DataTable
+                <DataTable<IEmployee>
                   header="รายการชื่อผู้ใช้งาน"
                   addButtonText="เพิ่ม"
                   showAdd
                   showAction
-                  showView
+                  // showView
                   showEdit
                   showDelete
                   addMode="function"
                   addFunction={() => popupRefUser.current?.openPopup()}
-                  viewMode="redirect"
-                  viewRedirectTo={{
-                    path: "/master/role/form/view",
-                    key: "id",
-                    queryParam: ["name", "project"],
-                  }}
-                  editMode="redirect"
-                  editRedirectTo={{
-                    path: "/master/role/form/edit",
-                    key: "id",
-                  }}
-                  deleteMode="function"
-                  deleteFunction={handleDelete}
-                  data={employeeData}
+                  // viewMode="function"
+                  // viewFunction={() => popupRefUser.current?.openPopup()}
+                  editMode="function"
+                  editFunction={handleEditEmployee}
+                  // deleteMode="function"
+                  // deleteFunction={handleDelete}
+                  data={filteredEmployeeUsernames ?? employeeUsernamesWithRole}
                   columns={[
                     {
                       header: "ชื่อผู้ใช้",
-                      key: "roleName",
+                      key: "employeeAccountCode",
                       class: "whitespace-nowrap",
                     },
                     {
                       header: "บทบาท",
-                      key: "employeeRole",
+                      key: "roleName",
                       class: "whitespace-nowrap",
                     },
                   ]}
@@ -176,27 +308,39 @@ const UserRoleList: React.FC = () => {
               </Panel>
 
               <Panel header="จัดการตำแหน่งและบทบาท">
-                {/* for test popup */}
-                {/* <div className="w-[116px] mt-[50px] ml-[50px]">
-                  <Button text="edit" className="h-[40px]" bgColor="#555555" />
-                </div> */}
-
-                <PopupDialog header="เพิ่มตำแหน่ง" ref={popupRefPosition}>
+                <PopupDialog
+                  header="เพิ่มตำแหน่ง"
+                  ref={popupRefPosition}
+                  onClose={() => {
+                    setSelectedEmployeePosition(null);
+                    setSelectedRole(null);
+                  }}
+                >
                   <div className="w-[761px]">
                     <div className="flex gap-4 mx-8">
                       <BaseForm label="ตำแหน่ง">
-                        <InputText
+                        <Dropdown
+                          data={employeePositions}
+                          value={selectedEmployeePosition?.employeePositionId}
+                          onChange={(val, emp) => {
+                            if (emp) setSelectedEmployeePosition(emp);
+                          }}
+                          labelKey="name"
+                          valueKey="employeePositionId"
                           placeholder="ตำแหน่ง"
-                          value={newPosition}
-                          onChange={(val) => setNewPosition(val)}
                         />
                       </BaseForm>
 
                       <BaseForm label="บทบาท">
-                        <InputText
+                        <Dropdown
+                          data={roles}
+                          value={selectedRole?.roleId}
+                          onChange={(val, role) => {
+                            if (role) setSelectedRole(role);
+                          }}
+                          labelKey="roleName"
+                          valueKey="roleId"
                           placeholder="บทบาท"
-                          value={newRole}
-                          onChange={(val) => setNewRole(val)}
                         />
                       </BaseForm>
                     </div>
@@ -207,55 +351,48 @@ const UserRoleList: React.FC = () => {
                           outline={true}
                           bgColor="black"
                           textColor="gray"
-                          onClick={() => popupRefPosition.current?.closePopup()}
+                          onClick={() => {
+                            popupRefPosition.current?.closePopup();
+                            setSelectedEmployeePosition(null);
+                            setSelectedRole(null);
+                          }}
                         />
-                        <Button text="บันทึก" onClick={handleSave} />
+                        <Button text="บันทึก" onClick={handleSavePosition} />
                       </div>
                     </div>
                   </div>
                 </PopupDialog>
 
-                <DataTable
+                <DataTable<IEmployeePosition>
                   header="รายการตำแหน่ง"
                   addButtonText="เพิ่ม"
                   showAdd
                   showAction
-                  showView
+                  // showView
                   showEdit
                   showDelete
                   addMode="function"
                   addFunction={() => popupRefPosition.current?.openPopup()}
-                  viewMode="redirect"
-                  viewRedirectTo={{
-                    path: "/master/role/form/view",
-                    key: "id",
-                    queryParam: ["name", "project"],
-                  }}
-                  editMode="redirect"
-                  editRedirectTo={{
-                    path: "/master/role/form/edit",
-                    key: "id",
-                  }}
+                  // viewMode="function"
+                  // viewFunction={() => popupRefPosition.current?.openPopup()}
+                  editMode="function"
+                  editFunction={handleEditPosition}
                   deleteMode="function"
                   deleteFunction={handleDelete}
-                  data={employeeData}
+                  data={employeePositionsWithRole}
                   columns={[
-                    {
-                      header: "ตำแหน่ง",
-                      key: "employeePosition",
-                      class: "whitespace-nowrap",
-                    },
-                    {
-                      header: "บทบาท",
-                      key: "employeeRole",
-                      class: "whitespace-nowrap",
-                    },
+                    { header: "ตำแหน่ง", key: "name" },
+                    { header: "บทบาท", key: "roleName" },
                   ]}
                 />
               </Panel>
             </div>
           </>
         )}
+
+        {/* <div className="mt-[150px] w-[550px] px-[750px]">
+        <DatePickerComponent className="w-[350px]"/>
+        </div> */}
       </Layout>
     </div>
   );

@@ -3,44 +3,50 @@ import { useState, ReactNode, forwardRef, useImperativeHandle } from "react";
 interface IPopupProps {
   header?: string;
   children?: ReactNode;
+  onClose?: () => void;
 }
 
 export interface IPopupRef {
   openPopup: () => void;
   closePopup: () => void;
-  
 }
 
-const PopupDialog = forwardRef<IPopupRef, IPopupProps>(({ header = "HEAD", children }, ref) => {
-  const [open, setOpen] = useState(false);
+const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
+  ({ header = "HEAD", children, onClose }, ref) => {
+    const [open, setOpen] = useState(false);
 
-  const handleOpen = () => setOpen(true);
-  const handleClose = () => setOpen(false);
+    const handleOpen = () => setOpen(true);
+    const handleClose = () => {
+      setOpen(false); 
+      if (onClose) onClose();
+    };
 
-  // expose function ให้ parent เรียก
-  useImperativeHandle(ref, () => ({    // ตอน parent เรียกใช้ ให้ใช้ current
-    openPopup: handleOpen,
-    closePopup: () => setOpen(false),
-  }));
+    // expose function ให้ parent เรียก
+    useImperativeHandle(ref, () => ({
+      // ตอน parent เรียกใช้ ให้ใช้ current
+      openPopup: handleOpen,
+      closePopup: () => setOpen(false),
+    }));
 
-  if (!open) return null;
+    if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
-      <div className="bg-white rounded-xl w-[761px]">
-        <div className="bg-[#FFFFFF] p-2 flex justify-between items-center rounded-t-lg">
-          <h2 className="py-2">{header}</h2>
-          <button
-            className="text-gray-600 font-bold mr-3"
-            onClick={handleClose}
-          >
-            ✕
-          </button>
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
+        <div className="bg-white rounded-xl w-[761px]">
+          <div className="bg-[#FFFFFF] p-2 flex justify-between items-center rounded-t-lg">
+            <h2 className="py-2">{header}</h2>
+            <button
+              className="text-gray-600 font-bold mr-3"
+              onClick={handleClose}
+            >
+              ✕
+            </button>
+          </div>
+          <div className="mt-4">{children}</div>
         </div>
-        <div className="mt-4">{children}</div>
       </div>
-    </div>
-  );
-});
+    );
+  }
+);
 
 export default PopupDialog;

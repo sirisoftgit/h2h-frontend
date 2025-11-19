@@ -14,8 +14,11 @@ interface IPanelProps {
   onChange?: (updated: IMenuCategoryView) => void;
 }
 
-const colorText: string[] = ["#ffffffff", "#000"];
-const bgColorSet: string[] = [COLORS.SPECIAL.EMERALD_GREEN,COLORS.SPECIAL.MINT_BREEZE]
+const colorText: string[] = ["#ffffffff", "#000", "#000"];
+const bgColorSet: string[] = [
+  COLORS.SPECIAL.EMERALD_GREEN,
+  COLORS.SPECIAL.MINT_BREEZE,
+];
 
 const RolePanelRecursive: React.FC<IPanelProps> = ({
   data,
@@ -28,7 +31,7 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
 }) => {
   const disabled = mode !== "add" && mode !== "edit";
 
-  console.log("data here:", data)
+  console.log("data here:", data);
   const toggleCheckParent = (
     node: IMenuCategoryView,
     checked?: boolean
@@ -114,16 +117,18 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
   const isCategory = (d: any): d is IMenuCategoryView =>
     "subMenuCategorys" in d;
 
-
-  console.log("data: ", data)
+  console.log("data: ", data);
   return (
-    <div className="border" style={{ backgroundColor: bgColorSet[level - 1] ?? "#fff" }}>
+    <div
+      className="border"
+      style={{ backgroundColor: bgColorSet[level - 1] ?? "#fff" }}
+    >
       {isCategory(data) && (
         <div>
           <div
             className={`flex items-center justify-between select-none px-4 py-3 relative cursor-pointer
             }`}
-            style={{ color: colorText[level-1], fontWeight: 500 }}
+            style={{ color: colorText[level - 1], fontWeight: 500 }}
             onClick={toggleOpen}
           >
             <div className="flex items-center gap-2">
@@ -150,8 +155,8 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
           {/* แสดง SubCategories */}
           {data.checkOpen &&
             data.subMenuCategorys?.map((cat, idx) => {
-              console.log(data)
-              console.log(data.subMenuCategorys)
+              console.log(data);
+              console.log(data.subMenuCategorys);
               console.log("Render SubCategory:", cat.menuCategoryName);
               return (
                 <div
@@ -202,7 +207,7 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
             className={`flex items-center justify-between select-none px-4 py-3 relative  "opacity-50 cursor-not-allowed" : "cursor-pointer"
             }`}
             style={{
-              color: contentTextColor,
+              color: colorText[level + 1],
               backgroundColor: item.bgColor || "#fff",
             }}
           >

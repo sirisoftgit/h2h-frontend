@@ -260,16 +260,28 @@ const RoleForm: React.FC = () => {
                   />
                 );
               })}
+
               <div className="flex mt-6 space-x-4 ">
-                <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
-                  <Button
-                    text="ยกเลิก"
-                    bgColor="white"
-                    textColor="gray"
-                    onClick={() => navigate(-1)}
-                  />
-                  <Button text="บันทึก" onClick={handleSave} />
-                </div>
+                {mode === "view" ? (
+                  <div className="ml-auto w-[80px] h-[30px]">
+                    <Button
+                      text="ย้อนกลับ"
+                      bgColor="white"
+                      textColor="gray"
+                      onClick={() => navigate(-1)}
+                    />
+                  </div>
+                ) : (
+                  <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+                    <Button
+                      text="ยกเลิก"
+                      bgColor="white"
+                      textColor="gray"
+                      onClick={() => navigate(-1)}
+                    />
+                    <Button text="บันทึก" onClick={handleSave} />
+                  </div>
+                )}
               </div>
             </div>
           </div>
