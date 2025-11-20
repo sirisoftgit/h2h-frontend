@@ -69,10 +69,22 @@ const UserRoleList: React.FC = () => {
   }, []);
 
   const handleEditEmployee = (row: IEmployee, index: number) => {
-    setEmployeeAccountCode(row.employeeAccountCode);
-    setSelectedRole(
-      row.roleId ? roles.find((r) => r.roleId === row.roleId) || null : null
-    );
+    console.log("AccountCode", row.employeeCode);
+
+    EmployeeService.getEmployeeById(row.employeeCode)
+      .then((res) => {
+        console.log("Fetched Employee:", res);
+        setEmployeeAccountCode(res.employeeCode);
+
+        setSelectedRole(
+          res.roleId ? roles.find((r) => r.roleId === res.roleId) || null : null
+        );
+      })
+      .catch((err) => {
+        console.log(err);
+        alert("เกิดข้อผิดพลาดในการดึงข้อมูลผู้ใช้งาน");
+      });
+
     popupRefUser.current?.openPopup();
   };
   const handleEditPosition = (row: IEmployeePosition, index: number) => {
@@ -173,7 +185,7 @@ const UserRoleList: React.FC = () => {
 
   const handleSearch = () => {
     const filtered = employeeUsernamesWithRole.filter((emp) => {
-      const matchesCode = emp.employeeAccountCode
+      const matchesCode = emp.employeeCode
         .toLowerCase()
         .includes(searchEmployeeAccountCode.toLowerCase());
 
@@ -197,25 +209,29 @@ const UserRoleList: React.FC = () => {
               <Panel header="จัดการผู้ใช้งานและบทบาท">
                 <div className="flex flex-col lg:flex-row gap-4 ml-[35px]">
                   <BaseForm label="รหัสพนักงาน">
-                    <InputText
-                      placeholder="รหัสพนักงาน"
-                      value={searchEmployeeAccountCode}
-                      maxLength={11}
-                      onChange={(val) => setSearchEmployeeAccountCode(val)}
-                    />
+                    <div className="w-[352px]">
+                      <InputText
+                        placeholder="รหัสพนักงาน"
+                        value={searchEmployeeAccountCode}
+                        maxLength={11}
+                        onChange={(val) => setSearchEmployeeAccountCode(val)}
+                      />
+                    </div>
                   </BaseForm>
 
                   <BaseForm label="บทบาท">
-                    <Dropdown
-                      data={roles}
-                      value={searchSelectedRole?.roleId}
-                      onChange={(val, role) => {
-                        if (role) setSearchSelectedRole(role);
-                      }}
-                      labelKey="roleName"
-                      valueKey="roleId"
-                      placeholder="บทบาท"
-                    />
+                    <div className="w-[352px]">
+                      <Dropdown
+                        data={roles}
+                        value={searchSelectedRole?.roleId}
+                        onChange={(val, role) => {
+                          if (role) setSearchSelectedRole(role);
+                        }}
+                        labelKey="roleName"
+                        valueKey="roleId"
+                        placeholder="บทบาท"
+                      />
+                    </div>
                   </BaseForm>
 
                   <BaseForm>
@@ -235,25 +251,29 @@ const UserRoleList: React.FC = () => {
                   <div className="w-[761px]">
                     <div className="flex gap-4 mx-8">
                       <BaseForm label="รหัสพนักงาน">
-                        <InputText
-                          placeholder="รหัสพนักงาน"
-                          value={employeeAccountCode}
-                          maxLength={11}
-                          onChange={(val) => setEmployeeAccountCode(val)}
-                        />
+                        <div className="w-[347px]">
+                          <InputText
+                            placeholder="รหัสพนักงาน"
+                            value={employeeAccountCode}
+                            maxLength={11}
+                            onChange={(val) => setEmployeeAccountCode(val)}
+                          />
+                        </div>
                       </BaseForm>
 
                       <BaseForm label="บทบาท">
-                        <Dropdown
-                          data={roles}
-                          value={selectedRole?.roleId}
-                          onChange={(val, role) => {
-                            if (role) setSelectedRole(role);
-                          }}
-                          labelKey="roleName"
-                          valueKey="roleId"
-                          placeholder="บทบาท"
-                        />
+                        <div className="w-[347px]">
+                          <Dropdown
+                            data={roles}
+                            value={selectedRole?.roleId}
+                            onChange={(val, role) => {
+                              if (role) setSelectedRole(role);
+                            }}
+                            labelKey="roleName"
+                            valueKey="roleId"
+                            placeholder="บทบาท"
+                          />
+                        </div>
                       </BaseForm>
                     </div>
                     <div className="flex mt-6 space-x-4 mx-8 mb-4">
@@ -295,7 +315,7 @@ const UserRoleList: React.FC = () => {
                   columns={[
                     {
                       header: "ชื่อผู้ใช้",
-                      key: "employeeAccountCode",
+                      key: "employeeCode",
                       class: "whitespace-nowrap",
                     },
                     {
@@ -319,29 +339,33 @@ const UserRoleList: React.FC = () => {
                   <div className="w-[761px]">
                     <div className="flex gap-4 mx-8">
                       <BaseForm label="ตำแหน่ง">
-                        <Dropdown
-                          data={employeePositions}
-                          value={selectedEmployeePosition?.employeePositionId}
-                          onChange={(val, emp) => {
-                            if (emp) setSelectedEmployeePosition(emp);
-                          }}
-                          labelKey="name"
-                          valueKey="employeePositionId"
-                          placeholder="ตำแหน่ง"
-                        />
+                        <div className="w-[352px]">
+                          <Dropdown
+                            data={employeePositions}
+                            value={selectedEmployeePosition?.employeePositionId}
+                            onChange={(val, emp) => {
+                              if (emp) setSelectedEmployeePosition(emp);
+                            }}
+                            labelKey="name"
+                            valueKey="employeePositionId"
+                            placeholder="ตำแหน่ง"
+                          />
+                        </div>
                       </BaseForm>
 
                       <BaseForm label="บทบาท">
-                        <Dropdown
-                          data={roles}
-                          value={selectedRole?.roleId}
-                          onChange={(val, role) => {
-                            if (role) setSelectedRole(role);
-                          }}
-                          labelKey="roleName"
-                          valueKey="roleId"
-                          placeholder="บทบาท"
-                        />
+                        <div className="w-[352px]">
+                          <Dropdown
+                            data={roles}
+                            value={selectedRole?.roleId}
+                            onChange={(val, role) => {
+                              if (role) setSelectedRole(role);
+                            }}
+                            labelKey="roleName"
+                            valueKey="roleId"
+                            placeholder="บทบาท"
+                          />
+                        </div>
                       </BaseForm>
                     </div>
                     <div className="flex mt-6 space-x-4 mx-8 mb-4">

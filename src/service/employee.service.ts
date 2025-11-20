@@ -1,4 +1,5 @@
 // services/RoleService.ts
+import { get } from "http";
 import {
   IEmployee,
   IEmployeePayload,
@@ -11,6 +12,10 @@ import { api } from "./http.service";
 const EmployeeService = {
   async getEmployee(): Promise<IEmployee[]> {
     return api.get("/api/employee-role");
+  },
+
+  async getEmployeeById(employeeAccountCode: string): Promise<IEmployee> {
+    return api.get(`/api/employee-role/${employeeAccountCode}`);
   },
 
   async postEmployee(payload: IEmployeePayload): Promise<IEmployee> {

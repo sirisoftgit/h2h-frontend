@@ -93,11 +93,11 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
       children: [
         {
           label: "ข้อมูลระบบ",
-          href: "#",
+          href: "/master/dataManagement",
         },
       ],
     },
-    { icon: "", label: "การจับคู่ข้อมูลระหว่าระบบ", href: "#" },
+    { icon: "", label: "การจับคู่ข้อมูลระหว่างระบบ", href: "#" },
     { icon: "", label: "การตั้งค่าการแจ้งเตือน", href: "#" },
   ];
 

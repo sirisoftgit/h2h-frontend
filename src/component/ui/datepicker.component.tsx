@@ -73,7 +73,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
   };
 
   return (
-    <Space direction="vertical" className={`w-full ${className}`}>
+    <Space direction="vertical" className={`w-full h-full ${className}`}>
       <ConfigProvider
         locale={globalBuddhistLocale}
         theme={{
@@ -84,12 +84,12 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
           },
         }}
       >
-        <div className="relative w-full flex items-center">
+        <div className="relative w-full h-10 flex items-center">
           {pickerType === "time" ? (
             <TimePicker
               placeholder={placeholderText}
               onChange={onChange}
-              className="w-full h-10 text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300"
+              className="w-full text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300"
               format="HH:mm"
             />
           ) : (
@@ -100,7 +100,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
               showTime={pickerType === "date" ? showTime : false}
               onChange={onChange}
               disabledDate={disabledDate}
-              className="w-full h-10 text-base !text-gray-700 placeholder:!text-gray-400"
+              className="w-full h-full text-base !text-gray-700 placeholder:!text-gray-400"
               suffixIcon={null}
               locale={locale}
               format={

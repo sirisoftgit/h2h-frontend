@@ -5,7 +5,7 @@ export interface IBaseForm {
 
 const BaseForm: React.FC<IBaseForm> = ({ label = "", children }) => {
   return (
-    <div className="flex-1">
+    <div className="">
       <div className="text-start">
         <label>{label}</label>
       </div>
