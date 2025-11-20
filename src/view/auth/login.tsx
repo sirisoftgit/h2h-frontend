@@ -3,7 +3,7 @@ import { IUser } from "../../model/user.model";
 import { useAuth } from "../../auth/authcontext";
 import { useState } from "react";
 import InputPassword from "../../component/ui/inputpassword.component";
-import InputText from "../../component/ui/inputText.component";
+import InputText from "../../component/ui/inputtext.component";
 import { Button } from "../../component/ui/button.component";
 import { useNavigate } from "react-router-dom";
 

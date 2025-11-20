@@ -3,7 +3,7 @@ import Layout from "../../../component/ui/layout.component";
 import DataTable from "../../../component/ui/datatable.component";
 import LoadingPopup from "../../../component/ui/loading.component";
 import Panel from "../../../component/ui/panel.component";
-import InputText from "../../../component/ui/inputText.component";
+import InputText from "../../../component/ui/inputtext.component";
 import BaseForm from "../../../component/ui/baseform.component";
 import { Button } from "../../../component/ui/button.component";
 import PopupDialog, {

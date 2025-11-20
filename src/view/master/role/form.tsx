@@ -11,7 +11,7 @@ import Layout from "../../../component/ui/layout.component";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { COLORS } from "../../../const/color.const";
 import { IRoleData, IRolePayload } from "../../../model/role.model";
-import InputText from "../../../component/ui/inputText.component";
+import InputText from "../../../component/ui/inputtext.component";
 import { Button } from "../../../component/ui/button.component";
 import RoleService from "../../../service/role.service";
 import BaseForm from "../../../component/ui/baseform.component";
