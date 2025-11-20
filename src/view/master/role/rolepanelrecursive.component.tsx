@@ -1,6 +1,6 @@
 import React from "react";
 import { DownOutlined } from "@ant-design/icons";
-import { IMenuCategoryView, IMenuItemView } from "../../../model/menu.model";
+import { IMenuCategoryView } from "../../../model/menu.model";
 import Checkbox from "../../../component/ui/checkbox.component";
 import { COLORS } from "../../../const/color.const";
 
