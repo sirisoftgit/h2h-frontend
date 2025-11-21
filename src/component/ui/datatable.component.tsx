@@ -209,12 +209,12 @@ export default function DataTable<
                               outline
                               bgColor="BLUE.500"
                               className="!w-[40px] !h-[35px]"
-                              onClick={() => viewFunction(row, index)}
+                              onClick={() => viewFunction(row, indexOfFirstItem +index)}
                             />
                           </TooltipCustom>
                         ) : (
                           <TooltipCustom title="ดูข้อมูล">
-                            <Link to={createURL(index, viewRedirectTo)}>
+                            <Link to={createURL(indexOfFirstItem +index, viewRedirectTo)}>
                               <Button
                                 iconSrc="/icons/view.svg"
                                 outline
@@ -234,12 +234,12 @@ export default function DataTable<
                               outline
                               bgColor="GREEN.500"
                               className="!w-[40px] !h-[35px]"
-                              onClick={() => editFunction(row, index)}
+                              onClick={() => editFunction(row, indexOfFirstItem +index)}
                             />
                           </TooltipCustom>
                         ) : (
                           <TooltipCustom title="แก้ไข">
-                            <Link to={createURL(index, editRedirectTo)}>
+                            <Link to={createURL(indexOfFirstItem +index, editRedirectTo)}>
                               <Button
                                 iconSrc="/icons/Edit.svg"
                                 outline
@@ -259,12 +259,12 @@ export default function DataTable<
                               outline
                               bgColor="RED.500"
                               className="!w-[40px] !h-[35px]"
-                              onClick={() => deleteFunction(row, index)}
+                              onClick={() => deleteFunction(row, indexOfFirstItem +index)}
                             />
                           </TooltipCustom>
                         ) : (
                           <TooltipCustom title="ลบข้อมูล">
-                            <Link to={createURL(index, deleteRedirectTo)}>
+                            <Link to={createURL(indexOfFirstItem +index, deleteRedirectTo)}>
                               <Button
                                 iconSrc="/icons/delete.svg"
                                 outline

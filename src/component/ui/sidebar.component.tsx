@@ -93,7 +93,27 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
       children: [
         {
           label: "ข้อมูลระบบ",
-          href: "/master/dataManagement",
+          href: "/master/systemData",
+        },
+        {
+          label: "ข้อมูลที่อยู่",
+          href: "/master/addressData",
+        },
+        {
+          label: "ข้อมูลบุคคลธรรมดา",
+          href: "/master/personalData",
+        },
+        {
+          label: "ข้อมูลนิติบุคคล",
+          href: "/master/corporationData",
+        },
+        {
+          label: "ข้อมูลหลักประกัน",
+          href: "/master/collateralData",
+        },
+                {
+          label: "ข้อมูลเอกสารอ้างอิง",
+          href: "/master/referenceData",
         },
       ],
     },

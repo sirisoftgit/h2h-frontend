@@ -54,7 +54,7 @@ export interface IEmployeePositionMeta {
 }
 
 export interface IEmployeePayload {
-  employeeAccountCode: string;
+  employeeCode: string;
   roleId: number;
 }
 

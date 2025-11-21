@@ -44,6 +44,10 @@ const EmployeeService = {
   async deleteEmployeePosition(employeePositionId: number): Promise<void> {
     return api.delete(`/api/employee-position/delete/${employeePositionId}`);
   },
+
+  async deleteEmployee(employeeCode: string): Promise<void>{
+    return api.delete(`/api/employee-role/${employeeCode}`)
+  },
 };
 
 export default EmployeeService;

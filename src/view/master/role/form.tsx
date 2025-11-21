@@ -213,24 +213,28 @@ const RoleForm: React.FC = () => {
             <div className="bg-white rounded-[20px] overflow-hidden p-5 mb-[50px] shadow-md space-y-4 ">
               <div className="flex gap-4">
                 <BaseForm label="บทบาท">
-                  <InputText
-                    placeholder="Admin IT"
-                    disabled={mode === "view"}
-                    value={roleData?.roleName ?? ""}
-                    onChange={(value: string) => {
-                      setRoleData({ ...roleData, roleName: value });
-                    }}
-                  />
+                  <div className="w-[886px]">
+                    <InputText
+                      placeholder="Admin IT"
+                      disabled={mode === "view"}
+                      value={roleData?.roleName ?? ""}
+                      onChange={(value: string) => {
+                        setRoleData({ ...roleData, roleName: value });
+                      }}
+                    />
+                  </div>
                 </BaseForm>
 
                 <BaseForm label="รายละเอียด">
-                  <InputText
-                    value={roleData?.description ?? ""}
-                    disabled={mode === "view"}
-                    onChange={(value: string) => {
-                      setRoleData({ ...roleData, description: value });
-                    }}
-                  />
+                  <div className="w-[886px]">
+                    <InputText
+                      value={roleData?.description ?? ""}
+                      disabled={mode === "view"}
+                      onChange={(value: string) => {
+                        setRoleData({ ...roleData, description: value });
+                      }}
+                    />
+                  </div>
                 </BaseForm>
               </div>
             </div>

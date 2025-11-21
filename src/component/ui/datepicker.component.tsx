@@ -17,6 +17,8 @@ interface ICalendarOptionsProps {
   showTime?: boolean;
   onChange?: DatePickerProps["onChange"];
   className?: string;
+  placeholder?: string;
+  value?: string | Dayjs | null;
 }
 
 // Locale Buddhist
@@ -44,15 +46,18 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
   showTime = false,
   onChange,
   className,
+  placeholder,
+  value,
 }) => {
   const placeholderText =
-    pickerType === "date"
+    placeholder ??
+    (pickerType === "date"
       ? "วันที่เปิดบัญชีเงินกู้"
       : pickerType === "month"
       ? "วันที่เปิดบัญชีเงินกู้เฉพาะเดือน"
       : pickerType === "year"
       ? "เลือกวันที่เปิดบัญชีเงินกู้เฉพาะปี"
-      : "เลือกเวลาเปิดบัญชีเงินกู้";
+      : "เลือกเวลาเปิดบัญชีเงินกู้");
 
   const disabledDate = (current: Dayjs) => {
     if (!current) return false;
@@ -72,6 +77,15 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
     }
   };
 
+  const pickerValue: Dayjs | null =
+    typeof value === "string"
+      ? value.trim() === ""
+        ? null
+        : dayjs(value) // แปลง string เป็น Dayjs object
+      : value ?? null;
+
+  // console.log("VALUE=", value, "PARSED=", pickerValue?.isValid());
+
   return (
     <Space direction="vertical" className={`w-full h-full ${className}`}>
       <ConfigProvider
@@ -87,6 +101,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
         <div className="relative w-full h-10 flex items-center">
           {pickerType === "time" ? (
             <TimePicker
+              value={pickerValue}
               placeholder={placeholderText}
               onChange={onChange}
               className="w-full text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300"
@@ -94,6 +109,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
             />
           ) : (
             <DatePicker
+              value={pickerValue}
               placeholder={placeholderText}
               defaultValue={null}
               picker={pickerType === "date" ? undefined : pickerType}
