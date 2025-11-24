@@ -104,6 +104,7 @@ const InputText: React.FC<IInputTextProps> = ({
               borderRadius: "6px",
               transition: "all 0.2s ease",
               cursor: disabled ? "not-allowed" : "text",
+              fontFamily: 'IBM Plex Sans Thai, sans-serif'
             }}
           />
         </div>
