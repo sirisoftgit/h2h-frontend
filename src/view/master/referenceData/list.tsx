@@ -10,6 +10,7 @@ import Panel from "../../../component/ui/panel.component";
 import PopupDialog, {
   IPopupRef,
 } from "../../../component/ui/popupdialog.component";
+import { MachineDocumentTypeMaster } from "./machinedocumenttypemaster.component";
 
 const ReferenceData: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -799,113 +800,7 @@ const ReferenceData: React.FC = () => {
               </Panel>
 
               <Panel header="ประเภทเอกสารอ้างอิงเครื่องจักร">
-                <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-                  <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร">
-                    <div className="w-[305px]">
-                      <InputText
-                        placeholder="ระบุประเภทเอกสารอ้างอิงเครื่องจักร"
-                        value={""}
-                        maxLength={11}
-                        onChange={(val: string) => {}}
-                      />
-                    </div>
-                  </BaseForm>
-
-                  <BaseForm>
-                    <div className="w-[120px] h-[40px]">
-                      <Button text="ค้นหา" />
-                    </div>
-                  </BaseForm>
-                </div>
-
-                <PopupDialog
-                  header="เพิ่มข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร"
-                  ref={popupRefUser}
-                  onClose={() => {}}
-                >
-                  <div className="w-[761px]">
-                    <div className="flex gap-4 mx-8">
-                      <BaseForm label="วันหยุด">
-                        <div className="w-[266px]">
-                          <DatePickerComponent />
-                        </div>
-                      </BaseForm>
-
-                      <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร">
-                        <div className="w-[429px]">
-                          <InputText
-                            placeholder="ระบุประเภทเอกสารอ้างอิงเครื่องจักร"
-                            value={""}
-                            maxLength={11}
-                            onChange={(val: string) => {}}
-                          />
-                        </div>
-                      </BaseForm>
-                    </div>
-                    <div className="flex mt-6 space-x-4 mx-8 mb-4">
-                      <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
-                        <Button
-                          text="ยกเลิก"
-                          outline={true}
-                          bgColor="black"
-                          textColor="gray"
-                          onClick={() => {
-                            popupRefUser.current?.closePopup();
-                          }}
-                        />
-                        <Button text="บันทึก" onClick={() => {}} />
-                      </div>
-                    </div>
-                  </div>
-                </PopupDialog>
-
-                <DataTable
-                  header="รายการประเภทเอกสารอ้างอิงเครื่องจักร"
-                  addButtonText="เพิ่ม"
-                  showAdd
-                  showAction
-                  showEdit
-                  showDelete
-                  addMode="function"
-                  addFunction={() => popupRefUser.current?.openPopup()}
-                  editMode="function"
-                  editFunction={() => {}}
-                  deleteMode="function"
-                  deleteFunction={() => {}}
-                  data={[]}
-                  columns={[
-                    {
-                      header: "วันที่",
-                      key: "employeeAccountCode",
-                      class: "whitespace-nowrap",
-                    },
-                    {
-                      header: "ประเภทเอกสารอ้างอิงเครื่องจักร",
-                      key: "roleName",
-                      class: "whitespace-nowrap",
-                    },
-                    {
-                      header: "สร้างโดย",
-                      key: "roleName",
-                      class: "whitespace-nowrap",
-                    },
-                    {
-                      header: "วันที่สร้าง",
-                      key: "roleName",
-                      class: "whitespace-nowrap",
-                    },
-                    {
-                      header: "แก้ไขโดย",
-                      key: "roleName",
-                      class: "whitespace-nowrap",
-                    },
-                    {
-                      header: "วันที่แก้ไข",
-                      key: "roleName",
-                      class: "whitespace-nowrap",
-                    },
-                  ]}
-                />
+                <MachineDocumentTypeMaster/>
               </Panel>
             </div>
           </>
