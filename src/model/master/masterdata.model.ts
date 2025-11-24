@@ -83,10 +83,10 @@ export interface IAssetTypeMaster {
 }
 
 export interface IAssetTypeMasterPayload {
-  assetTypeId: number;
-  cbsAssetCode: string;
-  cbsAssetName: string;
-  displayText: string;
+  assetTypeId?: number;
+  cbsAssetCode?: string;
+  cbsAssetName?: string;
+  displayText?: string;
   isActive: boolean;
 }
 
@@ -193,6 +193,29 @@ export interface IInventoryGoodsUnitMasterPayload {
   inventoryGoodsUnitId: number;
   dbdInventoryGoodsUnitCode: string;
   dbdInventoryGoodsUnitName: string;
+  isActive: boolean;
+}
+
+export interface ICarTypeMaster {
+  carTypeId: number;
+  cbsCarTypeCode: string;
+  cbsCarTypeName: string;
+  createBy: number;
+  createDate: string;
+  dbdCarTypeCode: string;
+  dbdCarTypeName: string;
+  isActive: boolean;
+  isDelete: boolean;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface ICarTypeMasterPayload {
+  carTypeId: number;
+  cbsCarTypeCode: string;
+  cbsCarTypeName: string;
+  dbdCarTypeCode: string;
+  dbdCarTypeName: string;
   isActive: boolean;
 }
 
@@ -345,28 +368,7 @@ export interface IShipDocumentTypeMasterPayload {
   shipDocumentTypeId: number;
 }
 
-export interface ICarTypeMaster {
-  carTypeId: number;
-  cbsCarTypeCode: string;
-  cbsCarTypeName: string;
-  createBy: number;
-  createDate: string;
-  dbdCarTypeCode: string;
-  dbdCarTypeName: string;
-  isActive: boolean;
-  isDelete: boolean;
-  updateBy: number;
-  updateDate: string;
-}
 
-export interface ICarTypeMasterPayload {
-  carTypeId: number;
-  cbsCarTypeCode: string;
-  cbsCarTypeName: string;
-  dbdCarTypeCode: string;
-  dbdCarTypeName: string;
-  isActive: boolean;
-}
 
 export interface ICarDocumentTypeMaster {
   carDocumentTypeId: number;

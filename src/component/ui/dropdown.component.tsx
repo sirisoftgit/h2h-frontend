@@ -3,8 +3,8 @@ import { ConfigProvider, Select } from "antd";
 
 interface GenericSelectProps<T> {
   data: T[]; // ข้อมูล array อะไรก็ได้
-  value?: string | number;
-  onChange: (value: string | number, selected?: T) => void;
+  value?: string | number | boolean;
+  onChange: (value: string | number | boolean, selected?: T) => void;
   placeholder?: string;
   labelKey: keyof T; // key สำหรับ label
   valueKey: keyof T; // key สำหรับ value
