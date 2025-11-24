@@ -1,5 +1,5 @@
 import { api } from "./http.service";
-import { IAssetTypeMaster, IAssetTypeMasterPayload, IDepositAccountType, IDepositAccountTypePayload, IHolidayData, IHolidayDataPayload,  IInventoryGoodsTypeMaster, IInventoryGoodsTypeMasterPayload, ITreeTypeMaster, ITreeTypeMasterPayload } from "../model/master/masterdata.model";
+import { IAssetTypeMaster, IAssetTypeMasterPayload, IDepositAccountType, IDepositAccountTypePayload, IHolidayData, IHolidayDataPayload,  IInventoryGoodsTypeMaster, IInventoryGoodsTypeMasterPayload, IInventoryGoodsUnitMaster, IInventoryGoodsUnitMasterPayload, IMachineDocumentTypeId, IMachineDocumentTypeIdPayload, ITreeTypeMaster, ITreeTypeMasterPayload } from "../model/master/masterdata.model";
 
 const MasterService = {
   async getHolidayData(): Promise<IHolidayData[]> {
@@ -22,6 +22,14 @@ const MasterService = {
     return api.post("/api/master/asset-type-master", payload)
   },
 
+  async getAssetTypeMasterById(assetTypeId: number): Promise<IAssetTypeMaster>{
+    return api.get(`/api/master/asset-type-master/${assetTypeId}`)
+  },
+
+  async putAssetTypeMasterById(payload: IAssetTypeMasterPayload): Promise<IAssetTypeMasterPayload>{
+    return api.put("/api/master/asset-type-master",payload)
+  },
+
   async getDepositAccountType(): Promise<IDepositAccountType[]>{
     return api.get("/api/master/deposit-account-type-master")
   },
@@ -30,6 +38,13 @@ const MasterService = {
     return api.post("/api/master/deposit-account-type-master", payload)
   },
 
+  async postMachine(payload: IMachineDocumentTypeIdPayload): Promise<IMachineDocumentTypeIdPayload>{
+    return api.post("/api/master/machine-document-type-master",payload)
+  },
+
+  async getMachine(): Promise<IMachineDocumentTypeId[]>{
+    return api.get("/api/master/machine-document-type-master")
+  },
 
   async getTreeTypeMaster(): Promise<ITreeTypeMaster[]>{
     return api.get("/api/master/tree-type-master");
@@ -45,8 +60,15 @@ const MasterService = {
 
   async postInventoryGoodsTypeMaster(payload: IInventoryGoodsTypeMasterPayload): Promise<IInventoryGoodsTypeMasterPayload>{
     return api.post("/api/master/inventory-goods-type-master", payload)
-  }
+  },
 
+  async postInventoryGoodsUnitMaster(payload: IInventoryGoodsUnitMasterPayload): Promise<IInventoryGoodsUnitMasterPayload>{
+    return api.post("/api/master/inventory-goods-unit-master",payload)
+  },
+
+  async getInventoryGoodsUnitMaster(): Promise<IInventoryGoodsUnitMaster[]>{
+    return api.get("/api/master/inventory-goods-unit-master")
+  }
   
 };
 

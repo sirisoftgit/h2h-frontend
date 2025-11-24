@@ -21,6 +21,9 @@ import {
   IMachineDocumentTypeId,
   ITreeTypeMaster,
   ITreeTypeMasterPayload,
+  IMachineDocumentTypeIdPayload,
+  IInventoryGoodsUnitMaster,
+  IInventoryGoodsUnitMasterPayload,
 } from "../../../model/master/masterdata.model";
 
 interface IFormData {
@@ -32,6 +35,9 @@ interface IFormData {
   dbdDepositAccountTypeCode: string;
   dbdDepositAccountTypeName: string;
 
+  dbdMachineDocumentTypeCode: string;
+  dbdMachineDocumentTypeName: string;
+
   cbsTreeTypeCode: string;
   cbsTreeTypeName: string;
   dbdTreeTypeCode: string;
@@ -39,6 +45,9 @@ interface IFormData {
 
   dbdInventoryGoodsTypeCode: string;
   dbdInventoryGoodsTypeName: string;
+
+  dbdInventoryGoodsUnitCode: string;
+  dbdInventoryGoodsUnitName: string;
 }
 const CollateralData: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -51,6 +60,10 @@ const CollateralData: React.FC = () => {
   const [inventoryGoodsTypeData, setInventoryGoodsTypeData] = useState<
     IInventoryGoodsTypeMaster[]
   >([]);
+
+  const [inventoryGoodsUnitMaster, setInventoryGoodsUnitMaster] = useState<
+    IInventoryGoodsUnitMaster[]
+  >([]);
   const [formData, setFormData] = useState<IFormData>({
     cbsAssetCode: "",
     cbsAssetName: "",
@@ -60,6 +73,9 @@ const CollateralData: React.FC = () => {
     dbdDepositAccountTypeCode: "",
     dbdDepositAccountTypeName: "",
 
+    dbdMachineDocumentTypeCode: "",
+    dbdMachineDocumentTypeName: "",
+
     cbsTreeTypeCode: "",
     cbsTreeTypeName: "",
     dbdTreeTypeCode: "",
@@ -67,6 +83,9 @@ const CollateralData: React.FC = () => {
 
     dbdInventoryGoodsTypeCode: "",
     dbdInventoryGoodsTypeName: "",
+
+    dbdInventoryGoodsUnitCode: "",
+    dbdInventoryGoodsUnitName: "",
   });
 
   useEffect(() => {
@@ -84,6 +103,18 @@ const CollateralData: React.FC = () => {
       .then((res) => {
         console.log(res);
         setDepositData(res);
+      })
+      .catch((err) => {
+        alert(`Warning: ${err}`);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+
+    MasterService.getMachine()
+      .then((res) => {
+        console.log(res);
+        setMachineData(res);
       })
       .catch((err) => {
         alert(`Warning: ${err}`);
@@ -115,6 +146,18 @@ const CollateralData: React.FC = () => {
       .finally(() => {
         setLoading(false);
       });
+
+    MasterService.getInventoryGoodsUnitMaster()
+      .then((res) => {
+        console.log(res);
+        setInventoryGoodsUnitMaster(res);
+      })
+      .catch((err) => {
+        alert(`Warning: ${err}`);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -127,6 +170,7 @@ const CollateralData: React.FC = () => {
       alert("กรุณากรอกรหัสพนักงานและเลือกบทบาท");
       return;
     }
+
 
     const AssetTypeMasterpayload: IAssetTypeMasterPayload = {
       assetTypeId: 0,
@@ -149,6 +193,20 @@ const CollateralData: React.FC = () => {
       .catch((err) => {
         console.error(err);
         alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+      });
+  };
+
+  const handleEditAssetData = (row: IAssetTypeMaster) => {
+    MasterService.getAssetTypeMasterById(row.assetTypeId)
+      .then((res) => {
+        handleChange("cbsAssetCode", res.cbsAssetCode);
+        handleChange("cbsAssetName", res.cbsAssetName);
+        handleChange("displayText", res.displayText);
+        popupRefUser.current?.openPopup();
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("เกิดข้อผิดพลาดในการดึงข้อมูลผู้ใช้งาน");
       });
   };
 
@@ -184,6 +242,35 @@ const CollateralData: React.FC = () => {
         handleChange("cbsAccountType", "");
         handleChange("dbdDepositAccountTypeCode", "");
         handleChange("dbdDepositAccountTypeName", "");
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+      });
+  };
+
+  const handleSaveMachine = () => {
+    const { dbdMachineDocumentTypeCode, dbdMachineDocumentTypeName } = formData;
+    if (!dbdMachineDocumentTypeCode || !dbdMachineDocumentTypeName) {
+      alert("กรุณากรอกข้อมูล");
+      return;
+    }
+
+    const MachineDocumentTypeIdPayload: IMachineDocumentTypeIdPayload = {
+      dbdMachineDocumentTypeCode: formData.dbdMachineDocumentTypeCode,
+      dbdMachineDocumentTypeName: formData.dbdMachineDocumentTypeName,
+      machineDocumentTypeId: 0,
+      isActive: false,
+    };
+
+    console.log("payload: ", MachineDocumentTypeIdPayload);
+
+    MasterService.postMachine(MachineDocumentTypeIdPayload)
+      .then((res) => {
+        alert("บันทึกข้อมูลเรียบร้อย");
+        popupRefUser.current?.closePopup();
+        handleChange("dbdMachineDocumentTypeCode", "");
+        handleChange("dbdMachineDocumentTypeName", "");
       })
       .catch((err) => {
         console.error(err);
@@ -251,6 +338,35 @@ const CollateralData: React.FC = () => {
     console.log("payload: ", InventoryGoodsTypeMasterPayload);
 
     MasterService.postInventoryGoodsTypeMaster(InventoryGoodsTypeMasterPayload)
+      .then((res) => {
+        alert("บันทึกข้อมูลเรียบร้อย");
+        popupRefUser.current?.closePopup();
+        handleChange("dbdInventoryGoodsTypeName", "");
+        handleChange("dbdInventoryGoodsTypeCode", "");
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+      });
+  };
+
+  const handleSaveInventoryGoodsUnit = () => {
+    const { dbdInventoryGoodsUnitCode, dbdInventoryGoodsUnitName } = formData;
+    if (!dbdInventoryGoodsUnitCode || !dbdInventoryGoodsUnitName) {
+      alert("กรุณากรอกข้อมูล");
+      return;
+    }
+
+    const InventoryGoodsUnitMasterPayload: IInventoryGoodsUnitMasterPayload = {
+      dbdInventoryGoodsUnitCode: formData.dbdInventoryGoodsUnitCode,
+      dbdInventoryGoodsUnitName: formData.dbdInventoryGoodsUnitName,
+      isActive: false,
+      inventoryGoodsUnitId: 0,
+    };
+
+    console.log("payload: ", InventoryGoodsUnitMasterPayload);
+
+    MasterService.postInventoryGoodsUnitMaster(InventoryGoodsUnitMasterPayload)
       .then((res) => {
         alert("บันทึกข้อมูลเรียบร้อย");
         popupRefUser.current?.closePopup();
@@ -357,17 +473,15 @@ const CollateralData: React.FC = () => {
 
                 <DataTable
                   header="รายการประเภทหลักประกัน"
-                  addButtonText="เพิ่ม"
-                  showAdd
+                  // addButtonText="เพิ่ม"
+                  // showAdd
                   showAction
                   showEdit
-                  showDelete
-                  addMode="function"
-                  addFunction={() => popupRefUser.current?.openPopup()}
+                  // showDelete
+                  // addMode="function"
+                  // addFunction={() => popupRefUser.current?.openPopup()}
                   editMode="function"
-                  editFunction={() => {}}
-                  deleteMode="function"
-                  deleteFunction={() => {}}
+                  editFunction={handleEditAssetData}
                   data={assetData}
                   columns={[
                     {
@@ -581,23 +695,35 @@ const CollateralData: React.FC = () => {
                 <PopupDialog
                   header="เพิ่มข้อมูลประเภทเครื่องจักร"
                   ref={popupRefUser}
-                  onClose={() => {}}
+                  onClose={() => {
+                    handleChange("dbdMachineDocumentTypeCode", "");
+                    handleChange("dbdMachineDocumentTypeName", "");
+                  }}
                 >
                   <div className="w-[761px]">
-                    <div className="flex gap-4 mx-8">
-                      <BaseForm label="วันหยุด">
-                        <div className="w-[266px]">
-                          <DatePickerComponent />
+                    <div className="flex flex-wrap gap-4 mx-8">
+                      <BaseForm label="รหัสเครื่องจักร">
+                        <div className="w-[330px]">
+                          <InputText
+                            placeholder="ระบุรหัสบัญชีสินค้าคงคลัง"
+                            value={formData.dbdMachineDocumentTypeCode}
+                            maxLength={6}
+                            onChange={(e) =>
+                              handleChange("dbdMachineDocumentTypeCode", e)
+                            }
+                          />
                         </div>
                       </BaseForm>
 
                       <BaseForm label="ประเภทเครื่องจักร">
-                        <div className="w-[429px]">
+                        <div className="w-[330px]">
                           <InputText
                             placeholder="ระบุประเภทเครื่องจักร"
-                            value={""}
-                            maxLength={11}
-                            onChange={(val: string) => {}}
+                            value={formData.dbdMachineDocumentTypeName}
+                            maxLength={50}
+                            onChange={(e) =>
+                              handleChange("dbdMachineDocumentTypeName", e)
+                            }
                           />
                         </div>
                       </BaseForm>
@@ -611,9 +737,11 @@ const CollateralData: React.FC = () => {
                           textColor="gray"
                           onClick={() => {
                             popupRefUser.current?.closePopup();
+                            handleChange("dbdMachineDocumentTypeCode", "");
+                            handleChange("dbdMachineDocumentTypeName", "");
                           }}
                         />
-                        <Button text="บันทึก" onClick={() => {}} />
+                        <Button text="บันทึก" onClick={handleSaveMachine} />
                       </div>
                     </div>
                   </div>
@@ -632,36 +760,36 @@ const CollateralData: React.FC = () => {
                   editFunction={() => {}}
                   deleteMode="function"
                   deleteFunction={() => {}}
-                  data={[]}
+                  data={machineData}
                   columns={[
                     {
-                      header: "วันที่",
-                      key: "employeeAccountCode",
+                      header: "รหัส",
+                      key: "dbdMachineDocumentTypeCode",
                       class: "whitespace-nowrap",
                     },
                     {
                       header: "ประเภทเครื่องจักร",
-                      key: "roleName",
+                      key: "dbdMachineDocumentTypeName",
                       class: "whitespace-nowrap",
                     },
                     {
                       header: "สร้างโดย",
-                      key: "roleName",
+                      key: "createBy",
                       class: "whitespace-nowrap",
                     },
                     {
                       header: "วันที่สร้าง",
-                      key: "roleName",
+                      key: "createDate",
                       class: "whitespace-nowrap",
                     },
                     {
                       header: "แก้ไขโดย",
-                      key: "roleName",
+                      key: "updateBy",
                       class: "whitespace-nowrap",
                     },
                     {
                       header: "วันที่แก้ไข",
-                      key: "roleName",
+                      key: "updateDate",
                       class: "whitespace-nowrap",
                     },
                   ]}
@@ -847,7 +975,7 @@ const CollateralData: React.FC = () => {
                 </div>
 
                 <PopupDialog
-                  header="เพิ่มข้อมูลผู้ใช้งาน"
+                  header="เพิ่มข้อมูลประเภทบัญชีสินค้าคงคลัง"
                   ref={popupRefUser}
                   onClose={() => {
                     handleChange("dbdInventoryGoodsTypeCode", "");
@@ -972,25 +1100,37 @@ const CollateralData: React.FC = () => {
                 </div>
 
                 <PopupDialog
-                  header="เพิ่มข้อมูลผู้ใช้งาน"
+                  header="เพิ่มข้อมูลหน่วยนับสินค้าคงคลัง"
                   ref={popupRefUser}
-                  onClose={() => {}}
+                  onClose={() => {
+                    handleChange("dbdInventoryGoodsUnitCode", "");
+                    handleChange("dbdInventoryGoodsUnitName", "");
+                  }}
                 >
                   <div className="w-[761px]">
                     <div className="flex gap-4 mx-8">
-                      <BaseForm label="วันหยุด">
-                        <div className="w-[266px]">
-                          <DatePickerComponent />
+                      <BaseForm label="รหัสหน่วยนับสินค้าคงคลัง">
+                        <div className="w-[330px]">
+                          <InputText
+                            placeholder="ระบุรหัสหน่วยนับสินค้าคงคลัง"
+                            value={formData.dbdInventoryGoodsUnitCode}
+                            maxLength={4}
+                            onChange={(e) =>
+                              handleChange("dbdInventoryGoodsUnitCode", e)
+                            }
+                          />
                         </div>
                       </BaseForm>
 
                       <BaseForm label="หน่วยนับสินค้าคงคลัง">
-                        <div className="w-[429px]">
+                        <div className="w-[330px]">
                           <InputText
-                            placeholder="ระบุหน่วยนับสินค้าคงคลัง"
-                            value={""}
-                            maxLength={11}
-                            onChange={(val: string) => {}}
+                            placeholder="ระบุรหัสบัญชีสินค้าคงคลัง"
+                            value={formData.dbdInventoryGoodsUnitName}
+                            maxLength={50}
+                            onChange={(e) =>
+                              handleChange("dbdInventoryGoodsUnitName", e)
+                            }
                           />
                         </div>
                       </BaseForm>
@@ -1004,9 +1144,14 @@ const CollateralData: React.FC = () => {
                           textColor="gray"
                           onClick={() => {
                             popupRefUser.current?.closePopup();
+                            handleChange("dbdInventoryGoodsUnitCode", "");
+                            handleChange("dbdInventoryGoodsUnitName", "");
                           }}
                         />
-                        <Button text="บันทึก" onClick={() => {}} />
+                        <Button
+                          text="บันทึก"
+                          onClick={handleSaveInventoryGoodsUnit}
+                        />
                       </div>
                     </div>
                   </div>
@@ -1025,36 +1170,36 @@ const CollateralData: React.FC = () => {
                   editFunction={() => {}}
                   deleteMode="function"
                   deleteFunction={() => {}}
-                  data={[]}
+                  data={inventoryGoodsUnitMaster}
                   columns={[
                     {
-                      header: "วันที่",
-                      key: "employeeAccountCode",
+                      header: "รหัส",
+                      key: "dbdInventoryGoodsUnitCode",
                       class: "whitespace-nowrap",
                     },
                     {
                       header: "หน่วยนับสินค้าคงคลัง",
-                      key: "roleName",
+                      key: "dbdInventoryGoodsUnitName",
                       class: "whitespace-nowrap",
                     },
                     {
                       header: "สร้างโดย",
-                      key: "roleName",
+                      key: "createBy",
                       class: "whitespace-nowrap",
                     },
                     {
                       header: "วันที่สร้าง",
-                      key: "roleName",
+                      key: "createDate",
                       class: "whitespace-nowrap",
                     },
                     {
                       header: "แก้ไขโดย",
-                      key: "roleName",
+                      key: "updateBy",
                       class: "whitespace-nowrap",
                     },
                     {
                       header: "วันที่แก้ไข",
-                      key: "roleName",
+                      key: "updateDate",
                       class: "whitespace-nowrap",
                     },
                   ]}

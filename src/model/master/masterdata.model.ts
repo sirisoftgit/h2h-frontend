@@ -112,11 +112,22 @@ export interface IDepositAccountTypePayload {
 }
 
 export interface IMachineDocumentTypeId {
-  machineDocumentTypeId: number;
+  createBy: number;
+  createDate: string;
   dbdMachineDocumentTypeCode: string;
   dbdMachineDocumentTypeName: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  machineDocumentTypeId: number;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IMachineDocumentTypeIdPayload {
+  dbdMachineDocumentTypeCode: string;
+  dbdMachineDocumentTypeName: string;
+  machineDocumentTypeId: number;
+  isActive: boolean;
 }
 
 export interface ITreeTypeMaster {
@@ -167,81 +178,252 @@ export interface IInventoryGoodsTypeMasterPayload {
 }
 
 export interface IInventoryGoodsUnitMaster {
+  createBy: number;
+  createDate: string;
+  dbdInventoryGoodsUnitCode: string;
+  dbdInventoryGoodsUnitName: string;
+  inventoryGoodsUnitId: number;
+  isActive: boolean;
+  isDelete: boolean;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IInventoryGoodsUnitMasterPayload {
   inventoryGoodsUnitId: number;
   dbdInventoryGoodsUnitCode: string;
   dbdInventoryGoodsUnitName: string;
   isActive: boolean;
-  isDeleted: boolean;
 }
 
 export interface IContractTypeMaster {
+  countryCode: string;
+  countryEn: string;
+  countryId: number;
+  countryTh: string;
+  createBy: number;
+  createDate: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  nationalityEn: string;
+  nationalityTh: string;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IContractTypeMasterPayload {
+  countryCode: string;
+  countryEn: string;
+  countryId: number;
+  countryTh: string;
+  isActive: boolean;
+  nationalityEn: string;
+  nationalityTh: string;
 }
 
 export interface IClaimSpecificDebtorMaster {
+  claimSpecificDebtorId: number;
+  createBy: number;
+  createDate: string;
+  dbdClaimSpecificDebtorCode: string;
+  dbdClaimSpecificDebtorName: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface ICarDocumentTypeMasterPayload {
+  claimSpecificDebtorId: number;
+  dbdClaimSpecificDebtorCode: string;
+  dbdClaimSpecificDebtorName: string;
+  isActive: boolean;
+  isDelete: boolean;
 }
 
 export interface ILetterOfConsentMaster {
-  letterOfConsentId: number;
-  organizationName: string;
+  createBy: number;
+  createDate: string;
+  documentDate: string;
   documentName: string;
   documentNumber: string;
-  documentDate: Date;
-  remark: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  letterOfConsentId: number;
+  organizationName: string;
+  remark: string;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface ILetterOfConsentMasterPayload {
+  documentDate: string;
+  documentName: string;
+  documentNumber: string;
+  isActive: boolean;
+  letterOfConsentId: number;
+  organizationName: string;
+  remark: string;
 }
 
 export interface IRentalTypeMaster {
+  createBy: number;
+  createDate: string;
+  dbdRentalTypeCode: string;
+  dbdRentalTypeName: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  rentalTypeId: number;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IRentalTypeMasterPayload {
+  dbdRentalTypeCode: string;
+  dbdRentalTypeName: string;
+  isActive: boolean;
+  isDelete: boolean;
+  rentalTypeId: number;
 }
 
 export interface IRentalAssetTypeMaster {
-  rentalAssetTypeId: number;
+  createBy: number;
+  createDate: string;
   dbdRentalAssetTypeCode: string;
   dbdRentalAssetTypeName: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  rentalAssetTypeId: number;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IRentalAssetTypeMasterPayload {
+  dbdRentalAssetTypeCode: string;
+  dbdRentalAssetTypeName: string;
+  isActive: boolean;
+  rentalAssetTypeId: number;
 }
 
 export interface IRentalAssetRegistrationTypeMaster {
+  dbdRentalAssetRegistrationTypeCode: string;
+  dbdRentalAssetRegistrationTypeName: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  rentalAssetRegistrationTypeId: number;
+}
+
+export interface IRentalAssetRegistrationTypeMasterPayload {
+  createBy: number;
+  createDate: string;
+  dbdRentalAssetRegistrationTypeCode: string;
+  dbdRentalAssetRegistrationTypeName: string;
+  isActive: boolean;
+  isDelete: boolean;
+  rentalAssetRegistrationTypeId: number;
+  updateBy: number;
+  updateDate: string;
 }
 
 export interface IShipDocumentTypeMaster {
-  shipDocumentTypeId: number;
+  createBy: number;
+  createDate: string;
   dbdShipDocumentTypeCode: string;
   dbdShipDocumentTypeName: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  shipDocumentTypeId: number;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IShipDocumentTypeMasterPayload {
+  dbdShipDocumentTypeCode: string;
+  dbdShipDocumentTypeName: string;
+  isActive: boolean;
+  isDelete: boolean;
+  shipDocumentTypeId: number;
 }
 
 export interface ICarTypeMaster {
+  carTypeId: number;
+  cbsCarTypeCode: string;
+  cbsCarTypeName: string;
+  createBy: number;
+  createDate: string;
+  dbdCarTypeCode: string;
+  dbdCarTypeName: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface ICarTypeMasterPayload {
+  carTypeId: number;
+  cbsCarTypeCode: string;
+  cbsCarTypeName: string;
+  dbdCarTypeCode: string;
+  dbdCarTypeName: string;
+  isActive: boolean;
 }
 
 export interface ICarDocumentTypeMaster {
+  carDocumentTypeId: number;
+  cbsCarDocumentTypeCode: string;
+  cbsCarDocumentTypeName: string;
+  createBy: number;
+  createDate: string;
+  dbdCarDocumentTypeCode: string;
+  dbdCarDocumentTypeName: string;
   isActive: boolean;
-  isDleted: boolean;
+  isDelete: boolean;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface ICarDocumentTypeMasterPayload {
+  carDocumentTypeId: number;
+  cbsCarDocumentTypeCode: string;
+  cbsCarDocumentTypeName: string;
+
+  dbdCarDocumentTypeCode: string;
+  dbdCarDocumentTypeName: string;
+  isActive: boolean;
 }
 
 export interface IAircraftDocumentTypeMaster {
+  aircraftDocumentTypeId: number;
+  dbdAircraftDocumentTypeCode: string;
+  dbdAircraftDocumentTypeName: string;
   isActive: boolean;
-  isDelted: boolean;
+  isDelete: boolean;
+}
+
+export interface IAircraftDocumentTypeMasterPayload {
+  aircraftDocumentTypeId: number;
+  dbdAircraftDocumentTypeCode: string;
+  dbdAircraftDocumentTypeName: string;
+  isActive: boolean;
 }
 
 export interface IPropertyDocumentTypeMaster {
-  propertyDocumentTypeId: number;
+  createBy: number;
+  createDate: string;
   dbdPropertyDocumentTypeCode: string;
   dbdPropertyDocumentTypeName: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  propertyDocumentTypeId: number;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IPropertyDocumentTypeMasterPayload {
+  dbdPropertyDocumentTypeCode: string;
+  dbdPropertyDocumentTypeName: string;
+  isActive: boolean;
+  propertyDocumentTypeId: number;
 }
 
 export interface IPropertyBuildingTypeMaster {
@@ -253,55 +435,108 @@ export interface IPropertyBuildingTypeMaster {
 }
 
 export interface IDebtControlMaster {
-  debtControlId: number;
-  financialInstituteId: number;
-  debtDescription: string;
   controlDescription: string;
+  createBy: number;
+  createDate: string;
+  debtControlId: number;
+  debtDescription: string;
+  financialInstituteId: number;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IDebtControlMasterPayload {
+  controlDescription: string;
+  debtControlId: number;
+  debtDescription: string;
+  financialInstituteId: number;
+  isActive: boolean;
 }
 
 export interface IBaacRegionMaster {
+  baacProvinceOfficeMaster: [];
   baacRegionId: number;
-  regionCode: string;
-  org48RegionCode: string;
-  regionName: string;
+  createBy: number;
+  createDate: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  orgRegionCode: string;
+  regionCode: string;
+  regionName: string;
+  updateBy: number;
+  updateDate: string;
 }
 
+export interface IBaacBranchMasterPayload {}
+
 export interface IBaacProvinceOfficeMaster {
+  baacBranchMaster: [];
   baacProvinceOfficeId: number;
   baacRegionId: number;
-  provinceOfficeCode: string;
-  org48ProvinceOfficeCode: string;
-  provinceOfficeName: string;
+  baacRegionMaster: {};
+  createBy: number;
+  createDate: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  orgProvinceOfficeCode: string;
+  provinceOfficeCode: string;
+  provinceOfficeName: string;
+  updateBy: number;
+  updateDate: string;
 }
+
+export interface IBaacProvinceOfficeMasterPayload {}
 
 export interface IBaacBranchMaster {
   baacBranchId: number;
   baacProvinceOfficeId: number;
+  baacProvinceOfficeMaster: {};
   branchCode: string;
-  org48BranchCode: string;
   branchName: string;
+  createBy: number;
+  createDate: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  updateBy: number;
+  updateDate: string;
 }
 
 export interface IBeastOfBurdenTypeMaster {
   beastOfBurdenTypeId: number;
+  createBy: number;
+  createDate: string;
   dbdBeastOfBurdenTypeCode: string;
   dbdBeastOfBurdenTypeName: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IBeastOfBurdenTypeMasterPayload {
+  beastOfBurdenTypeId: number;
+  dbdBeastOfBurdenTypeCode: string;
+  dbdBeastOfBurdenTypeName: string;
+  isActive: boolean;
 }
 
 export interface IIntellectualPropertyTypeMaster {
-  intellectualPropertyTypeId: number;
+  createBy: number;
+  createDate: string;
   dbdIntellectualPropertyTypeCode: string;
   dbdIntellectualPropertyTypeName: string;
+  intellectualPropertyTypeId: number;
   isActive: boolean;
-  isDelted: boolean;
+  isDelete: boolean;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IIntellectualPropertyTypeMasterPayload {
+  dbdIntellectualPropertyTypeCode: string;
+  dbdIntellectualPropertyTypeName: string;
+  intellectualPropertyTypeId: number;
+  isActive: boolean;
 }

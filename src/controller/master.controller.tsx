@@ -19,13 +19,13 @@ const MasterController = (
       <Route path="/master/role/form/:mode/:id" element={<RoleForm />} />
       <Route path="/master/role/list" element={<RoleList/>} />
       <Route path="/master/user/list" element={<UserRoleList/>} />
-      <Route path="/master/systemData" element={<SystemData />} />
+      <Route path="/master/systemdata" element={<SystemData />} />
 
-      <Route path="/master/addressData" element={<AddressData />} />
-      <Route path="/master/corporationData" element={<CorporationData />} />
-      <Route path="/master/collateralData" element={<CollateralData />} />
-      <Route path="/master/personalData" element={<PersonalData />} />
-      <Route path="/master/referenceData" element={<ReferenceData />} />
+      <Route path="/master/addressdata" element={<AddressData />} />
+      <Route path="/master/corporationdata" element={<CorporationData />} />
+      <Route path="/master/collateraldata" element={<CollateralData />} />
+      <Route path="/master/personaldata" element={<PersonalData />} />
+      <Route path="/master/referencedata" element={<ReferenceData />} />
       {ErrorController}
     </Route>
   </>
