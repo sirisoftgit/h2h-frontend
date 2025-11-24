@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../ui/button.component";
 import TooltipCustom from "./tooltipcustom.component";
+import { Switch } from "antd";
 
 interface IColumn<T> {
   header: string;
@@ -46,6 +47,10 @@ interface IDataTableProps<T> {
   addFunction?: () => void;
   addView?: string;
 
+  showToggle?: boolean;
+  toggleFunction?: (data: T, index: number,checked:boolean) => void;
+  toggleKey?:string;
+
   showNo?: boolean;
   currentPage?: number;
   itemsPerPage?: number;
@@ -80,6 +85,10 @@ export default function DataTable<
   addMode = "function",
   addRedirectTo,
   addFunction = () => {},
+
+  showToggle= false,
+  toggleFunction= () => {},
+  toggleKey="isActive",
 
   showNo = true,
   currentPage = 1,
@@ -200,6 +209,15 @@ export default function DataTable<
 
                   {showAction && (
                     <td className="py-3 px-4 flex gap-2 justify-center items-center">
+                      {/* Toggle */}
+                      {showToggle &&
+                        <>
+                        <Switch defaultValue={row[toggleKey]} onChange={(checked:boolean)=>{
+                          toggleFunction(row,index,checked)
+                        }}/>
+                        </>
+                      }
+
                       {/* View */}
                       {showView &&
                         (viewMode === "function" ? (
