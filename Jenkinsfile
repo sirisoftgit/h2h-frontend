@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     tools {
-        nodejs 'NodeJS v24.10.0 (LTS)'
+        nodejs 'NodeJS v20.19.5 (LTS)'
     }
 
     /*environment {
