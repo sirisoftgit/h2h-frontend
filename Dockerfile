@@ -1,7 +1,13 @@
 FROM node:24-alpine AS build
 
 WORKDIR /app
+
 COPY package*.json ./
+COPY h2h-frontend-application-0.0.1.tgz ./
+
+COPY node-package-cache ./node-package-cache
+RUN npm config set cache /app/node-package-cache
+
 RUN npm install h2h-frontend-application-0.0.1.tgz --offline
 COPY . .
 RUN npm run build

@@ -103,6 +103,7 @@ pipeline {
 
     post {
         always {
+            sh 'npm cache clean --force'
             cleanWs()
         }
     }
