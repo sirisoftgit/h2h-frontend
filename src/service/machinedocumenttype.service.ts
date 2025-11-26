@@ -15,7 +15,7 @@ const MachineDocumentTypeService ={
       },
 
       async getMachineDocumentTypeServiceList(search:string): Promise<IMachineDocumentTypeId[]>{
-        return api.get("/api/master/machine-document-type-master/")
+        return api.get("/api/master/machine-document-type-master")
       },
 }
 

@@ -75,7 +75,7 @@ export interface IAssetTypeMaster {
   cbsAssetName: string;
   displayText: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
   createBy: number;
   createDate: string;
   updateBy: number;
@@ -83,10 +83,10 @@ export interface IAssetTypeMaster {
 }
 
 export interface IAssetTypeMasterPayload {
-  assetTypeId?: number;
-  cbsAssetCode?: string;
-  cbsAssetName?: string;
-  displayText?: string;
+  assetTypeId: number;
+  cbsAssetCode: string;
+  cbsAssetName: string;
+  displayText: string;
   isActive: boolean;
 }
 
@@ -220,28 +220,23 @@ export interface ICarTypeMasterPayload {
 }
 
 export interface IContractTypeMaster {
-  countryCode: string;
-  countryEn: string;
-  countryId: number;
-  countryTh: string;
+  contractTypeId: number;
   createBy: number;
   createDate: string;
+  dbdContractTypeCode: string;
+  dbdContractTypeName: string;
   isActive: boolean;
   isDelete: boolean;
-  nationalityEn: string;
-  nationalityTh: string;
   updateBy: number;
   updateDate: string;
 }
 
 export interface IContractTypeMasterPayload {
-  countryCode: string;
-  countryEn: string;
-  countryId: number;
-  countryTh: string;
+  contractTypeId: number;
+  dbdContractTypeCode: string;
+  dbdContractTypeName: string;
   isActive: boolean;
-  nationalityEn: string;
-  nationalityTh: string;
+  isDelete: boolean;
 }
 
 export interface IClaimSpecificDebtorMaster {
@@ -254,14 +249,6 @@ export interface IClaimSpecificDebtorMaster {
   isDelete: boolean;
   updateBy: number;
   updateDate: string;
-}
-
-export interface ICarDocumentTypeMasterPayload {
-  claimSpecificDebtorId: number;
-  dbdClaimSpecificDebtorCode: string;
-  dbdClaimSpecificDebtorName: string;
-  isActive: boolean;
-  isDelete: boolean;
 }
 
 export interface ILetterOfConsentMaster {
@@ -368,8 +355,6 @@ export interface IShipDocumentTypeMasterPayload {
   shipDocumentTypeId: number;
 }
 
-
-
 export interface ICarDocumentTypeMaster {
   carDocumentTypeId: number;
   cbsCarDocumentTypeCode: string;
@@ -396,10 +381,14 @@ export interface ICarDocumentTypeMasterPayload {
 
 export interface IAircraftDocumentTypeMaster {
   aircraftDocumentTypeId: number;
+  createBy: number;
+  createDate: string;
   dbdAircraftDocumentTypeCode: string;
   dbdAircraftDocumentTypeName: string;
   isActive: boolean;
   isDelete: boolean;
+  updateBy: number;
+  updateDate: string;
 }
 
 export interface IAircraftDocumentTypeMasterPayload {
@@ -409,24 +398,7 @@ export interface IAircraftDocumentTypeMasterPayload {
   isActive: boolean;
 }
 
-export interface IPropertyDocumentTypeMaster {
-  createBy: number;
-  createDate: string;
-  dbdPropertyDocumentTypeCode: string;
-  dbdPropertyDocumentTypeName: string;
-  isActive: boolean;
-  isDelete: boolean;
-  propertyDocumentTypeId: number;
-  updateBy: number;
-  updateDate: string;
-}
 
-export interface IPropertyDocumentTypeMasterPayload {
-  dbdPropertyDocumentTypeCode: string;
-  dbdPropertyDocumentTypeName: string;
-  isActive: boolean;
-  propertyDocumentTypeId: number;
-}
 
 export interface IPropertyBuildingTypeMaster {
   propertyBuildingTypeId: number;
@@ -540,5 +512,24 @@ export interface IIntellectualPropertyTypeMasterPayload {
   dbdIntellectualPropertyTypeCode: string;
   dbdIntellectualPropertyTypeName: string;
   intellectualPropertyTypeId: number;
+  isActive: boolean;
+}
+
+export interface IPropertyDocumentTypeMaster {
+  createBy: number;
+  createDate: string;
+  dbdPropertyDocumentTypeCode: string;
+  dbdPropertyDocumentTypeName: string;
+  isActive: boolean;
+  isDelete: boolean;
+  propertyDocumentTypeId: number;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IPropertyDocumentTypeMasterPayload {
+  dbdPropertyDocumentTypeCode: string;
+  dbdPropertyDocumentTypeName: string;
+  propertyDocumentTypeId: number;
   isActive: boolean;
 }

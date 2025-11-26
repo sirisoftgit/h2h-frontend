@@ -32,7 +32,7 @@ const AddressData: React.FC = () => {
     }).catch((err)=>{
 
     }).finally(()=>{
-
+        setLoading(false)
     })
   }, []);
 

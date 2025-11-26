@@ -1,0 +1,247 @@
+import { useEffect, useRef, useState } from "react";
+import BaseForm from "../../../component/ui/baseform.component";
+import DataTable from "../../../component/ui/datatable.component";
+import InputText from "../../../component/ui/inputtext.component";
+import PopupDialog, {
+  IPopupRef,
+} from "../../../component/ui/popupdialog.component";
+import { Button } from "../../../component/ui/button.component";
+import {
+  IRentalAssetTypeMaster,
+  IRentalAssetTypeMasterPayload,
+} from "../../../model/master/masterdata.model";
+import MasterService from "../../../service/master.service";
+
+interface IFormData {
+  dbdRentalAssetTypeCode: string;
+  dbdRentalAssetTypeName: string;
+}
+
+export const RentalAssetTypeMaster: React.FC = () => {
+  const popupRef = useRef<IPopupRef>(null);
+  const [formData, setFormData] = useState<IFormData>({
+    dbdRentalAssetTypeCode: "",
+    dbdRentalAssetTypeName: "",
+  });
+
+  const [mode, setMode] = useState<"add" | "edit">("add");
+  const [editTarget, setEditTarget] = useState<IRentalAssetTypeMaster>({
+    rentalAssetTypeId: 0,
+    dbdRentalAssetTypeCode: "",
+    dbdRentalAssetTypeName: "",
+
+    isActive: false,
+    isDelete: false,
+    createBy: 0,
+    createDate: "",
+    updateBy: 0,
+    updateDate: "",
+  });
+
+  const [rentalAssetTypeMasterData, setRentalAssetTypeMasterData] = useState<
+    IRentalAssetTypeMaster[]
+  >([]);
+
+  useEffect(() => {
+    handleGetData();
+  }, []);
+
+  const handleGetData = () => {
+    MasterService.getRentalAssetTypeMaster()
+      .then((res) => {
+        console.log(res);
+        setRentalAssetTypeMasterData(res);
+      })
+      .catch((err) => {})
+      .finally(() => {});
+  };
+
+  const handleChange = (key: keyof IFormData, value: any) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleSave = () => {
+    const payload: IRentalAssetTypeMasterPayload = {
+      dbdRentalAssetTypeCode: "",
+      dbdRentalAssetTypeName: "",
+      isActive: false,
+      rentalAssetTypeId: 0
+    };
+
+    if (mode === "add") {
+      payload.dbdRentalAssetTypeCode = formData.dbdRentalAssetTypeCode;
+      payload.dbdRentalAssetTypeName = formData.dbdRentalAssetTypeName;
+
+      MasterService.postRentalAssetTypeMaster(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => {
+          //alert
+        })
+        .finally(() => {});
+    } else {
+      payload.rentalAssetTypeId = editTarget.rentalAssetTypeId;
+      payload.isActive = editTarget.isActive;
+      payload.dbdRentalAssetTypeCode = formData.dbdRentalAssetTypeCode;
+      payload.dbdRentalAssetTypeName = formData.dbdRentalAssetTypeName;
+
+      MasterService.putRentalAssetTypeMaster(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => {})
+        .finally(() => {});
+    }
+  };
+
+  const handleDelete = (id: any) => {
+    MasterService.deleteRentalAssetTypeMasterById(id)
+      .then(() => {})
+      .catch(() => {})
+      .finally(() => {});
+  };
+
+  return (
+    <>
+      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
+        <BaseForm label="ประเภทหลักประกันให้เช่า">
+          <div className="w-[305px]">
+            <InputText
+              placeholder="ระบุชื่อประเภทหลักประกันให้เช่า"
+              value={""}
+              maxLength={11}
+              onChange={(val: string) => {}}
+            />
+          </div>
+        </BaseForm>
+
+        <BaseForm>
+          <div className="w-[120px] h-[40px]">
+            <Button text="ค้นหา" />
+          </div>
+        </BaseForm>
+      </div>
+
+      <PopupDialog
+        header="เพิ่มข้อมูลประเภทหลักประกันให้เช่า"
+        ref={popupRef}
+        onClose={() => {}}
+      >
+        <div className="w-[761px]">
+          <div className="flex gap-4 mx-8">
+            <div className="w-full">
+              <BaseForm label="รหัสประเภทหลักประกันให้เช่า">
+                <InputText
+                  placeholder="ระบุรหัสประเภทหลักประกันให้เช่า"
+                  value={formData.dbdRentalAssetTypeCode}
+                  maxLength={11}
+                  onChange={(val: string) => {
+                    handleChange("dbdRentalAssetTypeCode", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-full">
+              <BaseForm label="ชื่อประเภทหลักประกันให้เช่า">
+                <InputText
+                  placeholder="ระบุชื่อประเภทหลักประกันให้เช่า"
+                  value={formData.dbdRentalAssetTypeName}
+                  maxLength={11}
+                  onChange={(val: string) => {
+                    handleChange("dbdRentalAssetTypeName", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+          </div>
+          <div className="flex mt-6 space-x-4 mx-8 mb-4">
+            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+              <Button
+                text="ยกเลิก"
+                outline={true}
+                bgColor="black"
+                textColor="gray"
+                onClick={() => {
+                  popupRef.current?.closePopup();
+                  handleChange("dbdRentalAssetTypeCode", "");
+                  handleChange("dbdRentalAssetTypeName", "");
+                }}
+              />
+              <Button
+                text="บันทึก"
+                onClick={() => {
+                  handleSave();
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </PopupDialog>
+
+      <DataTable
+        header="รายการประเภทหลักประกันให้เช่า"
+        addButtonText="เพิ่ม"
+        showAdd
+        showAction
+        showEdit
+        showDelete
+        addMode="function"
+        addFunction={() => {
+          setMode("add");
+          popupRef.current?.openPopup();
+        }}
+        editMode="function"
+        editFunction={(data: IRentalAssetTypeMaster, index) => {
+          setMode("edit");
+          setEditTarget(data);
+          setFormData({
+            dbdRentalAssetTypeCode: data.dbdRentalAssetTypeCode,
+            dbdRentalAssetTypeName: data.dbdRentalAssetTypeName,
+          });
+          popupRef.current?.openPopup();
+        }}
+        deleteMode="function"
+        deleteFunction={(data: IRentalAssetTypeMaster, index) => {
+          handleDelete(data.rentalAssetTypeId);
+        }}
+        data={rentalAssetTypeMasterData}
+        columns={[
+          {
+            header: "รหัสประเภทหลักประกันให้เช่า",
+            key: "dbdRentalAssetTypeCode",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "ชื่อประเภทหลักประกันให้เช่า",
+            key: "dbdRentalAssetTypeName",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "สร้างโดย",
+            key: "createBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่สร้าง",
+            key: "createDate",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "แก้ไขโดย",
+            key: "updateBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่แก้ไข",
+            key: "updateDate",
+            class: "whitespace-nowrap",
+          },
+        ]}
+      />
+    </>
+  );
+};

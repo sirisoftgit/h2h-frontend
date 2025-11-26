@@ -1,19 +1,35 @@
 import { api } from "./http.service";
 import {
+  IAircraftDocumentTypeMaster,
+  IAircraftDocumentTypeMasterPayload,
   IAssetTypeMaster,
   IAssetTypeMasterPayload,
+  IBeastOfBurdenTypeMaster,
+  IBeastOfBurdenTypeMasterPayload,
+  ICarDocumentTypeMaster,
+  ICarDocumentTypeMasterPayload,
   ICarTypeMaster,
   ICarTypeMasterPayload,
+  IContractTypeMaster,
+  IContractTypeMasterPayload,
   IDepositAccountType,
   IDepositAccountTypePayload,
   IHolidayData,
   IHolidayDataPayload,
+  IIntellectualPropertyTypeMaster,
+  IIntellectualPropertyTypeMasterPayload,
   IInventoryGoodsTypeMaster,
   IInventoryGoodsTypeMasterPayload,
   IInventoryGoodsUnitMaster,
   IInventoryGoodsUnitMasterPayload,
   IMachineDocumentTypeId,
   IMachineDocumentTypeIdPayload,
+  IPropertyDocumentTypeMaster,
+  IPropertyDocumentTypeMasterPayload,
+  IRentalAssetTypeMaster,
+  IRentalAssetTypeMasterPayload,
+  IShipDocumentTypeMaster,
+  IShipDocumentTypeMasterPayload,
   ITreeTypeMaster,
   ITreeTypeMasterPayload,
 } from "../model/master/masterdata.model";
@@ -49,7 +65,7 @@ const MasterService = {
     return api.get(`/api/master/asset-type-master/${assetTypeId}`);
   },
 
-  async putAssetTypeMasterById(
+  async putAssetTypeMaster(
     payload: IAssetTypeMasterPayload
   ): Promise<IAssetTypeMasterPayload> {
     return api.put("/api/master/asset-type-master", payload);
@@ -120,8 +136,8 @@ const MasterService = {
     return api.put("/api/master/tree-type-master", payload);
   },
 
-  async deleteTreeTypeMaster(treeTypeId: number): Promise<ITreeTypeMaster> {
-    return api.delete(`/api/master/deposit-account-type-master/${treeTypeId}`);
+  async deleteTreeTypeMasterById(treeTypeId: number): Promise<ITreeTypeMaster> {
+    return api.delete(`/api/master/tree-type-master/${treeTypeId}`);
   },
 
   // _________________________________InventoryGoodsType____________________________________
@@ -211,9 +227,214 @@ const MasterService = {
     return api.get(`/api/master/car-type-master/${carTypeId}`);
   },
 
-  async deleteCarTypeMasterById(carTypeId: number): Promise<ICarTypeMaster>{
+  async deleteCarTypeMasterById(carTypeId: number): Promise<ICarTypeMaster> {
     return api.delete(`/api/master/car-type-master/${carTypeId}`);
-  }
+  },
+
+  // _________________________________InventoryGoodsUnit____________________________________
+  async getIntellectualPropertyTypeMaster(): Promise<
+    IIntellectualPropertyTypeMaster[]
+  > {
+    return api.get("/api/master/intellectual-property-type-master");
+  },
+
+  async postIntellectualPropertyTypeMaster(
+    payload: IIntellectualPropertyTypeMasterPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/intellectual-property-type-master", payload);
+  },
+
+  async putIntellectualPropertyTypeMaster(
+    payload: IIntellectualPropertyTypeMasterPayload
+  ): Promise<unknown> {
+    return api.put("/api/master/intellectual-property-type-master", payload);
+  },
+
+  async deleteIntellectualPropertyTypeMasterById(
+    intellectualPropertyTypeId: number
+  ): Promise<IIntellectualPropertyTypeMaster> {
+    return api.delete(
+      `/api/master/intellectual-property-type-master/${intellectualPropertyTypeId}`
+    );
+  },
+
+  // _________________________________BeastOfBurdenTypeMaster____________________________________
+
+  async getBeastOfBurdenTypeMaster(): Promise<IBeastOfBurdenTypeMaster[]> {
+    return api.get("/api/master/beast-of-burden-type-master");
+  },
+
+  async postBeastOfBurdenTypeMaster(
+    payload: IBeastOfBurdenTypeMasterPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/beast-of-burden-type-master", payload);
+  },
+
+  async putBeastOfBurdenTypeMaster(
+    payload: IBeastOfBurdenTypeMasterPayload
+  ): Promise<unknown> {
+    return api.put("/api/master/beast-of-burden-type-master", payload);
+  },
+
+  async deleteBeastOfBurdenTypeMasterById(
+    beastOfBurdenTypeId: number
+  ): Promise<IBeastOfBurdenTypeMasterPayload> {
+    return api.delete(
+      `/api/master/beast-of-burden-type-master/${beastOfBurdenTypeId}`
+    );
+  },
+
+  // _________________________________BeastOfBurdenTypeMaster____________________________________
+  async getRentalAssetTypeMaster(): Promise<IRentalAssetTypeMaster[]> {
+    return api.get("/api/master/rental-asset-type-master");
+  },
+
+  async postRentalAssetTypeMaster(
+    payload: IRentalAssetTypeMasterPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/rental-asset-type-master", payload);
+  },
+
+  async putRentalAssetTypeMaster(
+    payload: IRentalAssetTypeMasterPayload
+  ): Promise<unknown> {
+    return api.put("/api/master/rental-asset-type-master", payload);
+  },
+
+  async deleteRentalAssetTypeMasterById(
+    rentalAssetTypeId: number
+  ): Promise<IRentalAssetTypeMasterPayload> {
+    return api.delete(
+      `/api/master/rental-asset-type-master/${rentalAssetTypeId}`
+    );
+  },
+
+  // _________________________________PropertyDocumentTypeMaster____________________________________
+  async getPropertyDocumentTypeMasterr(): Promise<
+    IPropertyDocumentTypeMaster[]
+  > {
+    return api.get("/api/master/property-building-type-master");
+  },
+
+  async postPropertyDocumentTypeMaster(
+    payload: IPropertyDocumentTypeMasterPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/property-building-type-master", payload);
+  },
+
+  async putPropertyDocumentTypeMaster(
+    payload: IPropertyDocumentTypeMasterPayload
+  ): Promise<unknown> {
+    return api.put("/api/master/property-building-type-master", payload);
+  },
+
+  async deletePropertyDocumentTypeMasterById(
+    propertyDocumentTypeId: number
+  ): Promise<IPropertyDocumentTypeMasterPayload> {
+    return api.delete(
+      `/api/master/property-building-type-master/${propertyDocumentTypeId}`
+    );
+  },
+
+  // _________________________________AircraftDocumentTypeMaster____________________________________
+  async getAircraftDocumentTypeMaster(): Promise<
+    IAircraftDocumentTypeMaster[]
+  > {
+    return api.get("/api/master/aircraft-document-type-master");
+  },
+
+  async postAircraftDocumentTypeMaster(
+    payload: IAircraftDocumentTypeMasterPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/aircraft-document-type-master", payload);
+  },
+
+  async putAircraftDocumentTypeMaster(
+    payload: IAircraftDocumentTypeMasterPayload
+  ): Promise<unknown> {
+    return api.put("/api/master/aircraft-document-type-master", payload);
+  },
+
+  async deleteAircraftDocumentTypeMasterById(
+    aircraftDocumentTypeId: number
+  ): Promise<IAircraftDocumentTypeMasterPayload> {
+    return api.delete(
+      `/api/master/aircraft-document-type-master/${aircraftDocumentTypeId}`
+    );
+  },
+
+  // _________________________________CarDocumentTypeMaster____________________________________
+  async getCarDocumentTypeMaster(): Promise<ICarDocumentTypeMaster[]> {
+    return api.get("/api/master/car-type-master");
+  },
+
+  async postCarDocumentTypeMaster(
+    payload: ICarDocumentTypeMasterPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/car-type-master", payload);
+  },
+
+  async putCarDocumentTypeMaster(
+    payload: ICarDocumentTypeMasterPayload
+  ): Promise<unknown> {
+    return api.put("/api/master/car-type-master", payload);
+  },
+
+  async deleteCarDocumentTypeMasterById(
+    carDocumentTypeId: number
+  ): Promise<ICarDocumentTypeMasterPayload> {
+    return api.delete(`/api/master/car-type-master/${carDocumentTypeId}`);
+  },
+
+  // _________________________________ShipDocumentTypeMaster____________________________________
+  async getShipDocumentTypeMaster(): Promise<IShipDocumentTypeMaster[]> {
+    return api.get("/api/master/ship-document-type-master");
+  },
+
+  async postShipDocumentTypeMaster(
+    payload: IShipDocumentTypeMasterPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/ship-document-type-master", payload);
+  },
+
+  async putShipDocumentTypeMaster(
+    payload: IShipDocumentTypeMasterPayload
+  ): Promise<unknown> {
+    return api.put("/api/master/ship-document-type-master", payload);
+  },
+
+  async deleteShipDocumentTypeMasterById(
+    shipDocumentTypeId: number
+  ): Promise<IShipDocumentTypeMasterPayload> {
+    return api.delete(`/api/master/ship-document-type-master/${shipDocumentTypeId}`);
+  },
+
+
+    // _________________________________ContractTypeMaster____________________________________
+  async getContractTypeMaster(): Promise<IContractTypeMaster[]> {
+    return api.get("/api/master/contract-type-master");
+  },
+
+  async postContractTypeMaster(
+    payload: IContractTypeMasterPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/contract-type-master", payload);
+  },
+
+  async putContractTypeMaster(
+    payload: IContractTypeMasterPayload
+  ): Promise<unknown> {
+    return api.put("/api/master/contract-type-master", payload);
+  },
+
+  async deleteContractTypeMasterById(
+    contractTypeId: number
+  ): Promise<IContractTypeMasterPayload> {
+    return api.delete(`/api/master/contract-type-master/${contractTypeId}`);
+  },
+
+
+ 
 };
 
 export default MasterService;

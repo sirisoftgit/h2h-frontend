@@ -1,0 +1,247 @@
+import { useEffect, useRef, useState } from "react";
+import BaseForm from "../../../component/ui/baseform.component";
+import DataTable from "../../../component/ui/datatable.component";
+import InputText from "../../../component/ui/inputtext.component";
+import PopupDialog, {
+  IPopupRef,
+} from "../../../component/ui/popupdialog.component";
+import { Button } from "../../../component/ui/button.component";
+import {
+  IShipDocumentTypeMaster,
+  IShipDocumentTypeMasterPayload,
+} from "../../../model/master/masterdata.model";
+import MasterService from "../../../service/master.service";
+
+interface IFormData {
+  dbdShipDocumentTypeCode: string;
+  dbdShipDocumentTypeName: string;
+}
+
+export const ShipDocumentTypeMaster: React.FC = () => {
+  const popupRef = useRef<IPopupRef>(null);
+  const [formData, setFormData] = useState<IFormData>({
+    dbdShipDocumentTypeCode: "",
+    dbdShipDocumentTypeName: "",
+  });
+
+  const [mode, setMode] = useState<"add" | "edit">("add");
+  const [editTarget, setEditTarget] = useState<IShipDocumentTypeMaster>({
+    createBy: 0,
+    createDate: "",
+    dbdShipDocumentTypeCode: "",
+    dbdShipDocumentTypeName: "",
+    isActive: false,
+    isDelete: false,
+    shipDocumentTypeId: 0,
+    updateBy: 0,
+    updateDate: "",
+  });
+
+  const [shipDocumentTypeMasterData, setShipDocumentTypeMasterData] = useState<
+    IShipDocumentTypeMaster[]
+  >([]);
+
+  useEffect(() => {
+    handleGetData();
+  }, []);
+
+  const handleGetData = () => {
+    MasterService.getShipDocumentTypeMaster()
+      .then((res) => {
+        console.log(res);
+        setShipDocumentTypeMasterData(res)
+      })
+      .catch((err) => {})
+      .finally(() => {});
+  };
+
+  const handleChange = (key: keyof IFormData, value: any) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleSave = () => {
+    const payload: IShipDocumentTypeMasterPayload = {
+      dbdShipDocumentTypeCode: "",
+      dbdShipDocumentTypeName: "",
+      isActive: false,
+      isDelete: false,
+      shipDocumentTypeId: 0
+    };
+
+    if (mode === "add") {
+      payload.dbdShipDocumentTypeCode = formData.dbdShipDocumentTypeCode;
+      payload.dbdShipDocumentTypeName = formData.dbdShipDocumentTypeName;
+
+      MasterService.postShipDocumentTypeMaster(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => {
+          //alert
+        })
+        .finally(() => {});
+    } else {
+      payload.shipDocumentTypeId = editTarget.shipDocumentTypeId;
+      payload.isActive = editTarget.isActive;
+      payload.dbdShipDocumentTypeCode = formData.dbdShipDocumentTypeCode;
+      payload.dbdShipDocumentTypeName = formData.dbdShipDocumentTypeName;
+
+      MasterService.putShipDocumentTypeMaster(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => {})
+        .finally(() => {});
+    }
+  };
+
+  const handleDelete = (id: any) => {
+    MasterService.deleteShipDocumentTypeMasterById(id)
+      .then(() => {})
+      .catch(() => {})
+      .finally(() => {});
+  };
+
+  return (
+    <>
+      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
+        <BaseForm label="เอกสารประเภทเรือ">
+          <div className="w-[305px]">
+            <InputText
+              placeholder="ระบุชื่อเอกสารประเภทเรือ"
+              value={""}
+              maxLength={11}
+              onChange={(val: string) => {}}
+            />
+          </div>
+        </BaseForm>
+
+        <BaseForm>
+          <div className="w-[120px] h-[40px]">
+            <Button text="ค้นหา" />
+          </div>
+        </BaseForm>
+      </div>
+
+      <PopupDialog
+        header="เพิ่มข้อมูลเอกสารประเภทเรือ"
+        ref={popupRef}
+        onClose={() => {}}
+      >
+        <div className="w-[761px]">
+          <div className="flex gap-4 mx-8">
+            <div className="w-full">
+              <BaseForm label="รหัสเอกสารประเภทเรือ">
+                <InputText
+                  placeholder="ระบุรหัสเอกสารประเภทเรือ"
+                  value={formData.dbdShipDocumentTypeCode}
+                  maxLength={11}
+                  onChange={(val: string) => {
+                    handleChange("dbdShipDocumentTypeCode", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-full">
+              <BaseForm label="ชื่อเอกสารประเภทเรือ">
+                <InputText
+                  placeholder="ระบุชื่อเอกสารประเภทเรือ"
+                  value={formData.dbdShipDocumentTypeName}
+                  maxLength={11}
+                  onChange={(val: string) => {
+                    handleChange("dbdShipDocumentTypeName", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+          </div>
+          <div className="flex mt-6 space-x-4 mx-8 mb-4">
+            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+              <Button
+                text="ยกเลิก"
+                outline={true}
+                bgColor="black"
+                textColor="gray"
+                onClick={() => {
+                  popupRef.current?.closePopup();
+                  handleChange("dbdShipDocumentTypeCode", "");
+                  handleChange("dbdShipDocumentTypeName", "");
+                }}
+              />
+              <Button
+                text="บันทึก"
+                onClick={() => {
+                  handleSave();
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </PopupDialog>
+
+      <DataTable
+        header="รายการเอกสารประเภทเรือ"
+        addButtonText="เพิ่ม"
+        showAdd
+        showAction
+        showEdit
+        showDelete
+        addMode="function"
+        addFunction={() => {
+          setMode("add");
+          popupRef.current?.openPopup();
+        }}
+        editMode="function"
+        editFunction={(data: IShipDocumentTypeMaster, index) => {
+          setMode("edit");
+          setEditTarget(data);
+          setFormData({
+            dbdShipDocumentTypeCode: data.dbdShipDocumentTypeCode,
+            dbdShipDocumentTypeName: data.dbdShipDocumentTypeName,
+          });
+          popupRef.current?.openPopup();
+        }}
+        deleteMode="function"
+        deleteFunction={(data: IShipDocumentTypeMaster, index) => {
+          handleDelete(data.shipDocumentTypeId);
+        }}
+        data={shipDocumentTypeMasterData}
+        columns={[
+          {
+            header: "รหัสเอกสารประเภทเรือ",
+            key: "dbdShipDocumentTypeCode",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "ชื่อเอกสารประเภทเรือ",
+            key: "dbdShipDocumentTypeName",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "สร้างโดย",
+            key: "createBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่สร้าง",
+            key: "createDate",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "แก้ไขโดย",
+            key: "updateBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่แก้ไข",
+            key: "updateDate",
+            class: "whitespace-nowrap",
+          },
+        ]}
+      />
+    </>
+  );
+};

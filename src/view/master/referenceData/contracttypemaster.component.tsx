@@ -1,0 +1,247 @@
+import { useEffect, useRef, useState } from "react";
+import BaseForm from "../../../component/ui/baseform.component";
+import DataTable from "../../../component/ui/datatable.component";
+import InputText from "../../../component/ui/inputtext.component";
+import PopupDialog, {
+  IPopupRef,
+} from "../../../component/ui/popupdialog.component";
+import { Button } from "../../../component/ui/button.component";
+import {
+  IContractTypeMaster,
+  IContractTypeMasterPayload,
+} from "../../../model/master/masterdata.model";
+import MasterService from "../../../service/master.service";
+
+interface IFormData {
+  dbdContractTypeName: string;
+  dbdContractTypeCode: string;
+}
+
+export const ContractTypeMaster: React.FC = () => {
+  const popupRef = useRef<IPopupRef>(null);
+  const [formData, setFormData] = useState<IFormData>({
+    dbdContractTypeCode: "",
+    dbdContractTypeName: "",
+  });
+
+  const [mode, setMode] = useState<"add" | "edit">("add");
+  const [editTarget, setEditTarget] = useState<IContractTypeMaster>({
+    createBy: 0,
+    createDate: "",
+    isActive: false,
+    isDelete: false,
+    contractTypeId: 0,
+    updateBy: 0,
+    dbdContractTypeCode:"",
+    dbdContractTypeName:"",
+    updateDate: "",
+  });
+
+  const [contractTypeMasterData, setContractTypeMasterData] = useState<
+    IContractTypeMaster[]
+  >([]);
+
+  useEffect(() => {
+    handleGetData();
+  }, []);
+
+  const handleGetData = () => {
+    MasterService.getContractTypeMaster()
+      .then((res) => {
+        console.log(res);
+        setContractTypeMasterData(res)
+      })
+      .catch((err) => {})
+      .finally(() => {});
+  };
+
+  const handleChange = (key: keyof IFormData, value: any) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleSave = () => {
+    const payload: IContractTypeMasterPayload = {
+      contractTypeId: 0,
+      dbdContractTypeCode: "",
+      dbdContractTypeName: "",
+      isActive: false,
+      isDelete: false
+    };
+
+    if (mode === "add") {
+      payload.dbdContractTypeCode = formData.dbdContractTypeCode;
+      payload.dbdContractTypeName = formData.dbdContractTypeName;
+
+      MasterService.postContractTypeMaster(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => {
+          //alert
+        })
+        .finally(() => {});
+    } else {
+      payload.contractTypeId = editTarget.contractTypeId;
+      payload.isActive = editTarget.isActive;
+      payload.dbdContractTypeCode = formData.dbdContractTypeCode;
+      payload.dbdContractTypeName = formData.dbdContractTypeName;
+
+      MasterService.putContractTypeMaster(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => {})
+        .finally(() => {});
+    }
+  };
+
+  const handleDelete = (id: any) => {
+    MasterService.deleteContractTypeMasterById(id)
+      .then(() => {})
+      .catch(() => {})
+      .finally(() => {});
+  };
+
+  return (
+    <>
+      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
+        <BaseForm label="เอกสารสิทธิ์เรียกร้อง">
+          <div className="w-[305px]">
+            <InputText
+              placeholder="ระบุชื่อเอกสารสิทธิ์เรียกร้อง"
+              value={""}
+              maxLength={11}
+              onChange={(val: string) => {}}
+            />
+          </div>
+        </BaseForm>
+
+        <BaseForm>
+          <div className="w-[120px] h-[40px]">
+            <Button text="ค้นหา" />
+          </div>
+        </BaseForm>
+      </div>
+
+      <PopupDialog
+        header="เพิ่มข้อมูลเอกสารสิทธิ์เรียกร้อง"
+        ref={popupRef}
+        onClose={() => {}}
+      >
+        <div className="w-[761px]">
+          <div className="flex gap-4 mx-8">
+            <div className="w-full">
+              <BaseForm label="รหัสเอกสารสิทธิ์เรียกร้อง">
+                <InputText
+                  placeholder="ระบุรหัสเอกสารสิทธิ์เรียกร้อง"
+                  value={formData.dbdContractTypeCode}
+                  maxLength={11}
+                  onChange={(val: string) => {
+                    handleChange("dbdContractTypeCode", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-full">
+              <BaseForm label="ชื่อเอกสารสิทธิ์เรียกร้อง">
+                <InputText
+                  placeholder="ระบุชื่อเอกสารสิทธิ์เรียกร้อง"
+                  value={formData.dbdContractTypeName}
+                  maxLength={11}
+                  onChange={(val: string) => {
+                    handleChange("dbdContractTypeName", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+          </div>
+          <div className="flex mt-6 space-x-4 mx-8 mb-4">
+            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+              <Button
+                text="ยกเลิก"
+                outline={true}
+                bgColor="black"
+                textColor="gray"
+                onClick={() => {
+                  popupRef.current?.closePopup();
+                  handleChange("dbdContractTypeCode", "");
+                  handleChange("dbdContractTypeName", "");
+                }}
+              />
+              <Button
+                text="บันทึก"
+                onClick={() => {
+                  handleSave();
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </PopupDialog>
+
+      <DataTable
+        header="รายการเอกสารสิทธิ์เรียกร้อง"
+        addButtonText="เพิ่ม"
+        showAdd
+        showAction
+        showEdit
+        showDelete
+        addMode="function"
+        addFunction={() => {
+          setMode("add");
+          popupRef.current?.openPopup();
+        }}
+        editMode="function"
+        editFunction={(data: IContractTypeMaster, index) => {
+          setMode("edit");
+          setEditTarget(data);
+          setFormData({
+            dbdContractTypeCode: data.dbdContractTypeCode,
+            dbdContractTypeName: data.dbdContractTypeName,
+          });
+          popupRef.current?.openPopup();
+        }}
+        deleteMode="function"
+        deleteFunction={(data: IContractTypeMaster, index) => {
+          handleDelete(data.contractTypeId);
+        }}
+        data={contractTypeMasterData}
+        columns={[
+          {
+            header: "รหัสเอกสารสิทธิ์เรียกร้อง",
+            key: "dbdContractTypeCode",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "ชื่อเอกสารสิทธิ์เรียกร้อง",
+            key: "dbdContractTypeName",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "สร้างโดย",
+            key: "createBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่สร้าง",
+            key: "createDate",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "แก้ไขโดย",
+            key: "updateBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่แก้ไข",
+            key: "updateDate",
+            class: "whitespace-nowrap",
+          },
+        ]}
+      />
+    </>
+  );
+};

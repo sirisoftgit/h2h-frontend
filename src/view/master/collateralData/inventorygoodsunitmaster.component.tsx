@@ -1,0 +1,245 @@
+import { useEffect, useRef, useState } from "react";
+import BaseForm from "../../../component/ui/baseform.component";
+import DataTable from "../../../component/ui/datatable.component";
+import InputText from "../../../component/ui/inputtext.component";
+import PopupDialog, {
+  IPopupRef,
+} from "../../../component/ui/popupdialog.component";
+import { Button } from "../../../component/ui/button.component";
+import {
+  IInventoryGoodsUnitMaster,
+  IInventoryGoodsUnitMasterPayload,
+} from "../../../model/master/masterdata.model";
+import MasterService from "../../../service/master.service";
+
+interface IFormData {
+  dbdInventoryGoodsUnitCode: string;
+  dbdInventoryGoodsUnitName: string;
+}
+
+export const InventoryGoodsUnitMaster: React.FC = () => {
+  const popupRef = useRef<IPopupRef>(null);
+  const [formData, setFormData] = useState<IFormData>({
+    dbdInventoryGoodsUnitCode: "",
+    dbdInventoryGoodsUnitName: "",
+  });
+
+  const [mode, setMode] = useState<"add" | "edit">("add");
+  const [editTarget, setEditTarget] = useState<IInventoryGoodsUnitMaster>({
+    createBy: 0,
+    createDate: "",
+    dbdInventoryGoodsUnitCode: "",
+    dbdInventoryGoodsUnitName: "",
+    inventoryGoodsUnitId: 0,
+    isActive: false,
+    isDelete: false,
+    updateBy: 0,
+    updateDate: "",
+  });
+
+  const [inventoryGoodsUnitMasterData, setInventoryGoodsUnitMasterData] =
+    useState<IInventoryGoodsUnitMaster[]>([]);
+
+  useEffect(() => {
+    handleGetData();
+  }, []);
+
+  const handleGetData = () => {
+    MasterService.getInventoryGoodsUnitMaster()
+      .then((res) => {
+        console.log(res);
+        setInventoryGoodsUnitMasterData(res);
+      })
+      .catch((err) => {})
+      .finally(() => {});
+  };
+
+  const handleChange = (key: keyof IFormData, value: any) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleSave = () => {
+    const payload: IInventoryGoodsUnitMasterPayload = {
+      inventoryGoodsUnitId: 0,
+      dbdInventoryGoodsUnitCode: "",
+      dbdInventoryGoodsUnitName: "",
+      isActive: false,
+    };
+
+    if (mode === "add") {
+      payload.dbdInventoryGoodsUnitCode = formData.dbdInventoryGoodsUnitCode;
+      payload.dbdInventoryGoodsUnitName = formData.dbdInventoryGoodsUnitName;
+
+      MasterService.postInventoryGoodsUnitMaster(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => {
+          //alert
+        })
+        .finally(() => {});
+    } else {
+      payload.inventoryGoodsUnitId = editTarget.inventoryGoodsUnitId;
+      payload.isActive = editTarget.isActive;
+      payload.dbdInventoryGoodsUnitCode = formData.dbdInventoryGoodsUnitCode;
+      payload.dbdInventoryGoodsUnitName = formData.dbdInventoryGoodsUnitName;
+
+      MasterService.putInventoryGoodsUnitMaster(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => {})
+        .finally(() => {});
+    }
+  };
+
+  const handleDelete = (id: any) => {
+    MasterService.deleteInventoryGoodsUnitMaster(id)
+      .then(() => {})
+      .catch(() => {})
+      .finally(() => {});
+  };
+
+  return (
+    <>
+      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
+        <BaseForm label="ประเภทหน่วยนับสินค้าคงคลัง">
+          <div className="w-[305px]">
+            <InputText
+              placeholder="ระบุชื่อหน่วยนับสินค้าคงคลัง"
+              value={""}
+              maxLength={11}
+              onChange={(val: string) => {}}
+            />
+          </div>
+        </BaseForm>
+
+        <BaseForm>
+          <div className="w-[120px] h-[40px]">
+            <Button text="ค้นหา" />
+          </div>
+        </BaseForm>
+      </div>
+
+      <PopupDialog
+        header="เพิ่มข้อมูลหน่วยนับสินค้าคงคลัง"
+        ref={popupRef}
+        onClose={() => {}}
+      >
+        <div className="w-[761px]">
+          <div className="flex gap-4 mx-8">
+            <div className="w-full">
+              <BaseForm label="รหัสหน่วยนับสินค้าคงคลัง">
+                <InputText
+                  placeholder="ระบุรหัสหน่วยนับสินค้าคงคลัง"
+                  value={formData.dbdInventoryGoodsUnitCode}
+                  maxLength={11}
+                  onChange={(val: string) => {
+                    handleChange("dbdInventoryGoodsUnitCode", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-full">
+              <BaseForm label="ชื่อหน่วยนับสินค้าคงคลัง">
+                <InputText
+                  placeholder="ระบุชื่อหน่วยนับสินค้าคงคลัง"
+                  value={formData.dbdInventoryGoodsUnitName}
+                  maxLength={11}
+                  onChange={(val: string) => {
+                    handleChange("dbdInventoryGoodsUnitName", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+          </div>
+          <div className="flex mt-6 space-x-4 mx-8 mb-4">
+            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+              <Button
+                text="ยกเลิก"
+                outline={true}
+                bgColor="black"
+                textColor="gray"
+                onClick={() => {
+                  popupRef.current?.closePopup();
+                  handleChange("dbdInventoryGoodsUnitCode", "");
+                  handleChange("dbdInventoryGoodsUnitName", "");
+                }}
+              />
+              <Button
+                text="บันทึก"
+                onClick={() => {
+                  handleSave();
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </PopupDialog>
+
+      <DataTable
+        header="รายการหน่วยนับสินค้าคงคลัง"
+        addButtonText="เพิ่ม"
+        showAdd
+        showAction
+        showEdit
+        showDelete
+        addMode="function"
+        addFunction={() => {
+          setMode("add");
+          popupRef.current?.openPopup();
+        }}
+        editMode="function"
+        editFunction={(data: IInventoryGoodsUnitMaster, index) => {
+          setMode("edit");
+          setEditTarget(data);
+          setFormData({
+            dbdInventoryGoodsUnitCode: data.dbdInventoryGoodsUnitCode,
+            dbdInventoryGoodsUnitName: data.dbdInventoryGoodsUnitName,
+          });
+          popupRef.current?.openPopup();
+        }}
+        deleteMode="function"
+        deleteFunction={(data: IInventoryGoodsUnitMaster, index) => {
+          handleDelete(data.inventoryGoodsUnitId);
+        }}
+        data={inventoryGoodsUnitMasterData}
+        columns={[
+          {
+            header: "รหัสหน่วยนับสินค้าคงคลัง",
+            key: "dbdInventoryGoodsUnitCode",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "ชื่อหน่วยนับสินค้าคงคลัง",
+            key: "dbdInventoryGoodsUnitName",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "สร้างโดย",
+            key: "createBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่สร้าง",
+            key: "createDate",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "แก้ไขโดย",
+            key: "updateBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่แก้ไข",
+            key: "updateDate",
+            class: "whitespace-nowrap",
+          },
+        ]}
+      />
+    </>
+  );
+};
