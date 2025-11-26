@@ -2,7 +2,7 @@ FROM node:24-alpine AS build
 
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+RUN npm install h2h-frontend-application-0.0.1.tgz --offline
 COPY . .
 RUN npm run build
 
