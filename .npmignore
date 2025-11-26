@@ -1,0 +1,21 @@
+#ignore folder
+build/
+docker-image/
+public/
+src/
+
+
+#ignore file
+.env.development
+.env.production
+.gitignore
+.gitlab-ci.yml
+Dockerfile
+Jenkinsfile
+nginx.conf
+postcss.config.js
+README.md
+sonar-project.properties
+tailwind.config.js
+tsconfig.json
+h2h-frontend-application-0.0.1.tgz

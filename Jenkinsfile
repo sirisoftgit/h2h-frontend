@@ -44,6 +44,16 @@ pipeline {
             }
         }
 
+        stage('Load Docker Images') {
+            steps {
+                sh """
+                echo 'Loading offline Docker base images...'
+                docker load -i ./docker-image/node-24-alpine.tar
+                docker load -i ./docker-image/nginx-alpine.tar
+                """
+            }
+        }
+
         stage('Build Docker Image') {
             steps {
                 script {
