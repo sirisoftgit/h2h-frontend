@@ -12,7 +12,7 @@ pipeline {
     stages {
         stage('Install Dependencies') {
             steps {
-                sh 'npm install'
+                sh 'npm install h2h-frontend-application-0.0.1.tgz --offline'
             }
         }
 

@@ -12,6 +12,7 @@
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "antd": "^5.28.0",
+    "h2h-frontend-application": "file:h2h-frontend-application-0.0.1.tgz",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.4",
