@@ -1,0 +1,25 @@
+stages:          
+  - install
+  - build
+  - deploy
+
+install-job:
+  stage: install
+  script:
+      - npm install
+
+build-job:       
+  stage: build
+  image: node:22
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - build
+
+deploy-job:      
+  stage: deploy  
+  environment: production
+  script:
+    - echo "Deploying application..."
+    - echo "Application successfully deployed."
