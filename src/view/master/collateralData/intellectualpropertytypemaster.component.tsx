@@ -99,7 +99,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteIntellectualPropertyTypeMasterById(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };

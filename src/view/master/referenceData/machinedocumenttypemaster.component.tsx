@@ -98,7 +98,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MachineDocumentTypeService.deleteMachineDocumentType(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };

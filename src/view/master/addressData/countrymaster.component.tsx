@@ -1,0 +1,311 @@
+import { useEffect, useRef, useState } from "react";
+import BaseForm from "../../../component/ui/baseform.component";
+import DataTable from "../../../component/ui/datatable.component";
+import InputText from "../../../component/ui/inputtext.component";
+import PopupDialog, {
+  IPopupRef,
+} from "../../../component/ui/popupdialog.component";
+import { Button } from "../../../component/ui/button.component";
+import {
+  ICountryMaster,
+  ICountryMasterPayload,
+} from "../../../model/master/masterdata.model";
+import MasterService from "../../../service/master.service";
+
+interface IFormData {
+  countryCode: string;
+  countryEn: string;
+  countryTh: string;
+  nationalityEn: string;
+  nationalityTh: string;
+}
+
+export const CountryMaster: React.FC = () => {
+  const popupRef = useRef<IPopupRef>(null);
+  const [formData, setFormData] = useState<IFormData>({
+    countryCode: "",
+    countryEn: "",
+    countryTh: "",
+    nationalityEn: "",
+    nationalityTh: "",
+  });
+
+  const [mode, setMode] = useState<"add" | "edit">("add");
+  const [editTarget, setEditTarget] = useState<ICountryMaster>({
+    countryId: 0,
+    countryCode: "",
+    countryEn: "",
+    countryTh: "",
+    nationalityEn: "",
+    nationalityTh: "",
+    isActive: false,
+    isDelete: false,
+    createBy: 0,
+    createDate: "",
+    updateBy: 0,
+    updateDate: "",
+  });
+
+  const [countryMasterData, setCountryMasterData] = useState<ICountryMaster[]>(
+    []
+  );
+
+  useEffect(() => {
+    handleGetData();
+  }, []);
+
+  const handleGetData = () => {
+    MasterService.getCountryMaster()
+      .then((res) => {
+        console.log(res);
+        setCountryMasterData(res);
+      })
+      .catch((err) => {})
+      .finally(() => {});
+  };
+
+  const handleChange = (key: keyof IFormData, value: any) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleSave = () => {
+    const payload: ICountryMasterPayload = {
+      countryCode: "",
+      countryEn: "",
+      countryId: 0,
+      countryTh: "",
+      nationalityEn: "",
+      nationalityTh: "",
+      isActive: false,
+    };
+
+    if (mode === "add") {
+      payload.countryCode = formData.countryCode;
+      payload.countryEn = formData.countryEn;
+      payload.countryTh = formData.countryTh;
+      payload.nationalityEn = formData.nationalityEn;
+      payload.nationalityTh = formData.nationalityTh;
+
+      MasterService.postCountryMaster(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => {
+          //alert
+        })
+        .finally(() => {});
+    } else {
+      payload.countryId = editTarget.countryId;
+      payload.isActive = editTarget.isActive;
+      payload.countryCode = formData.countryCode;
+      payload.countryEn = formData.countryEn;
+      payload.countryTh = formData.countryTh;
+      payload.nationalityEn = formData.nationalityEn;
+      payload.nationalityTh = formData.nationalityTh;
+
+      MasterService.putCountryMaster(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => {})
+        .finally(() => {});
+    }
+  };
+
+  const handleDelete = (id: any) => {
+    MasterService.deleteCountryMasterById(id)
+      .then(() => {handleGetData();})
+      .catch(() => {})
+      .finally(() => {});
+  };
+
+  return (
+    <>
+      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
+        <BaseForm label="ประเทศ">
+          <div className="w-[305px]">
+            <InputText
+              placeholder="ระบุชื่อประเทศ"
+              value={""}
+              maxLength={11}
+              onChange={(val: string) => {}}
+            />
+          </div>
+        </BaseForm>
+
+        <BaseForm>
+          <div className="w-[120px] h-[40px]">
+            <Button text="ค้นหา" />
+          </div>
+        </BaseForm>
+      </div>
+
+      <PopupDialog header="เพิ่มข้อมูลประเทศ" ref={popupRef} onClose={() => {}}>
+        <div className="w-[761px]">
+          <div className="flex flex-wrap gap-4 mx-8">
+            {/* BaseForm แรก */}
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="รหัสประเทศ">
+                <InputText
+                  placeholder="ระบุรหัสประเทศ"
+                  value={formData.countryCode}
+                  maxLength={2}
+                  onChange={(val: string) => handleChange("countryCode", val)}
+                />
+              </BaseForm>
+            </div>
+
+            {/* BaseForm ที่สอง */}
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="ชื่อประเทศภาษาอังกฤษ">
+                <InputText
+                  placeholder="ระบุชื่อประเทศภาษาอังกฤษ"
+                  value={formData.countryEn}
+                  maxLength={11}
+                  onChange={(val: string) => handleChange("countryEn", val)}
+                />
+              </BaseForm>
+            </div>
+
+            {/* BaseForm ที่สาม */}
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="ชื่อประเทศภาษาไทย">
+                <InputText
+                  placeholder="ระบุชื่อประเทศภาษาไทย"
+                  value={formData.countryTh}
+                  maxLength={11}
+                  onChange={(val: string) => handleChange("countryTh", val)}
+                />
+              </BaseForm>
+            </div>
+
+            {/* BaseForm ที่สี่ */}
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="ชื่อสัญชาติภาษาอังกฤษ">
+                <InputText
+                  placeholder="ระบุชื่อสัญชาติภาษาอังกฤษ"
+                  value={formData.nationalityEn}
+                  maxLength={11}
+                  onChange={(val: string) => handleChange("nationalityEn", val)}
+                />
+              </BaseForm>
+            </div>
+
+            {/* BaseForm ที่ห้า */}
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="ชื่อสัญชาติภาษาไทย">
+                <InputText
+                  placeholder="ระบุชื่อสัญชาติภาษาไทย"
+                  value={formData.nationalityTh}
+                  maxLength={11}
+                  onChange={(val: string) => handleChange("nationalityTh", val)}
+                />
+              </BaseForm>
+            </div>
+          </div>
+
+          <div className="flex mt-6 space-x-4 mx-8 mb-4">
+            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+              <Button
+                text="ยกเลิก"
+                outline={true}
+                bgColor="black"
+                textColor="gray"
+                onClick={() => {
+                  popupRef.current?.closePopup();
+                  handleChange("countryCode", "");
+                  handleChange("countryEn", "");
+                  handleChange("countryTh", "");
+                  handleChange("nationalityEn", "");
+                  handleChange("nationalityTh", "");
+                }}
+              />
+              <Button text="บันทึก" onClick={() => handleSave()} />
+            </div>
+          </div>
+        </div>
+      </PopupDialog>
+
+      <DataTable
+        header="รายการประเทศและสัญชาติ"
+        addButtonText="เพิ่ม"
+        showAdd
+        showAction
+        showEdit
+        showDelete
+        addMode="function"
+        addFunction={() => {
+          setMode("add");
+          popupRef.current?.openPopup();
+        }}
+        editMode="function"
+        editFunction={(data: ICountryMaster, index) => {
+          setMode("edit");
+          setEditTarget(data);
+          setFormData({
+            countryCode: data.countryCode,
+            countryEn: data.countryEn,
+            countryTh: data.countryTh,
+            nationalityEn: data.nationalityEn,
+            nationalityTh: data.nationalityTh,
+          });
+          popupRef.current?.openPopup();
+        }}
+        deleteMode="function"
+        deleteFunction={(data: ICountryMaster, index) => {
+          handleDelete(data.countryId);
+        }}
+        data={countryMasterData}
+        columns={[
+          {
+            header: "รหัสประเทศ",
+            key: "countryCode",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "ชื่อประเทศภาษาอังกฤษ",
+            key: "countryEn",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "ชื่อประเทศภาษาไทย",
+            key: "countryTh",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "ชื่อสัญชาติภาษาอังกฤษ",
+            key: "nationalityEn",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "ชื่อสัญชาติภาษาไทย",
+            key: "nationalityTh",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "สร้างโดย",
+            key: "createBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่สร้าง",
+            key: "createDate",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "แก้ไขโดย",
+            key: "updateBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่แก้ไข",
+            key: "updateDate",
+            class: "whitespace-nowrap",
+          },
+        ]}
+      />
+    </>
+  );
+};

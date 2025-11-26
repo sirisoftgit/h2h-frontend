@@ -76,8 +76,10 @@ export const CarDocumentTypeMaster: React.FC = () => {
     };
 
     if (mode === "add") {
-      payload.cbsCarDocumentTypeCode = formData.cbsCarDocumentTypeName;
-      payload.dbdCarDocumentTypeCode = formData.dbdCarDocumentTypeName;
+      payload.cbsCarDocumentTypeName = formData.cbsCarDocumentTypeName;
+      payload.cbsCarDocumentTypeCode = formData.cbsCarDocumentTypeCode;
+      payload.dbdCarDocumentTypeName = formData.dbdCarDocumentTypeName;
+      payload.dbdCarDocumentTypeCode = formData.dbdCarDocumentTypeCode;
 
       MasterService.postCarDocumentTypeMaster(payload)
         .then(() => {
@@ -91,8 +93,10 @@ export const CarDocumentTypeMaster: React.FC = () => {
     } else {
       payload.carDocumentTypeId = editTarget.carDocumentTypeId;
       payload.isActive = editTarget.isActive;
-      payload.cbsCarDocumentTypeCode = formData.cbsCarDocumentTypeName;
-      payload.dbdCarDocumentTypeCode = formData.dbdCarDocumentTypeName;
+      payload.cbsCarDocumentTypeName = formData.cbsCarDocumentTypeName;
+      payload.cbsCarDocumentTypeCode = formData.cbsCarDocumentTypeCode;
+      payload.dbdCarDocumentTypeName = formData.dbdCarDocumentTypeName;
+      payload.dbdCarDocumentTypeCode = formData.dbdCarDocumentTypeCode;
 
       MasterService.putCarDocumentTypeMaster(payload)
         .then(() => {
@@ -106,7 +110,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteCarDocumentTypeMasterById(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };
@@ -140,9 +144,9 @@ export const CarDocumentTypeMaster: React.FC = () => {
         <div className="w-[761px]">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารประเภทรถยนต์">
+              <BaseForm label="รหัสเอกสารประเภทรถยนต์(CBS)">
                 <InputText
-                  placeholder="ระบุรหัสเอกสารประเภทรถยนต์"
+                  placeholder="ระบุรหัสเอกสารประเภทรถยนต์(CBS)"
                   value={formData.cbsCarDocumentTypeCode}
                   maxLength={11}
                   onChange={(val: string) => {
@@ -153,11 +157,11 @@ export const CarDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทรถยนต์">
+              <BaseForm label="ชื่อเอกสารประเภทรถยนต์(CBS)">
                 <InputText
-                  placeholder="ระบุชื่อเอกสารประเภทรถยนต์"
+                  placeholder="ระบุชื่อเอกสารประเภทรถยนต์(CBS)"
                   value={formData.cbsCarDocumentTypeName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("cbsCarDocumentTypeName", val);
                   }}
@@ -166,24 +170,24 @@ export const CarDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารประเภทรถยนต์">
+              <BaseForm label="รหัสเอกสารประเภทรถยนต์(DBD)">
                 <InputText
-                  placeholder="ระบุรหัสเอกสารประเภทรถยนต์"
-                  value={formData.cbsCarDocumentTypeCode}
+                  placeholder="ระบุรหัสเอกสารประเภทรถยนต์(DBD)"
+                  value={formData.dbdCarDocumentTypeCode}
                   maxLength={11}
                   onChange={(val: string) => {
-                    handleChange("cbsCarDocumentTypeCode", val);
+                    handleChange("dbdCarDocumentTypeCode", val);
                   }}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทรถยนต์">
+              <BaseForm label="ชื่อเอกสารประเภทรถยนต์(DBD)">
                 <InputText
-                  placeholder="ระบุชื่อเอกสารประเภทรถยนต์"
+                  placeholder="ระบุรหัสเอกสารประเภทรถยนต์(DBD)"
                   value={formData.dbdCarDocumentTypeName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdCarDocumentTypeName", val);
                   }}

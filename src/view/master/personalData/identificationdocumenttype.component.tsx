@@ -1,0 +1,253 @@
+import { useEffect, useRef, useState } from "react";
+import BaseForm from "../../../component/ui/baseform.component";
+import DataTable from "../../../component/ui/datatable.component";
+import InputText from "../../../component/ui/inputtext.component";
+import PopupDialog, {
+  IPopupRef,
+} from "../../../component/ui/popupdialog.component";
+import { Button } from "../../../component/ui/button.component";
+import {
+  IIdentificationDocumentType,
+  IIdentificationDocumentTypePaylod,
+} from "../../../model/master/masterdata.model";
+import MasterService from "../../../service/master.service";
+
+interface IFormData {
+  identificationDocumentTypeEn: string;
+  identificationDocumentTypeTh: string;
+}
+
+export const IdentificationDocumentType: React.FC = () => {
+  const popupRef = useRef<IPopupRef>(null);
+  const [formData, setFormData] = useState<IFormData>({
+    identificationDocumentTypeEn: "",
+    identificationDocumentTypeTh: "",
+  });
+
+  const [mode, setMode] = useState<"add" | "edit">("add");
+  const [editTarget, setEditTarget] = useState<IIdentificationDocumentType>({
+    identificationDocumentTypeId: 0,
+    identificationDocumentTypeEn: "",
+    identificationDocumentTypeTh: "",
+    isExpiredDateRequired: false,
+    isActive: false,
+    isDelete: false,
+    createBy: 0,
+    createDate: "",
+    updateBy: 0,
+    updateDate: "",
+  });
+
+  const [identificationDocumentTypeData, setIdentificationDocumentTypeData] =
+    useState<IIdentificationDocumentType[]>([]);
+
+  useEffect(() => {
+    handleGetData();
+  }, []);
+
+  const handleGetData = () => {
+    MasterService.getIdentificationDocumentType()
+      .then((res) => {
+        console.log(res);
+        setIdentificationDocumentTypeData(res);
+      })
+      .catch((err) => {})
+      .finally(() => {});
+  };
+
+  const handleChange = (key: keyof IFormData, value: any) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleSave = () => {
+    const payload: IIdentificationDocumentTypePaylod = {
+      identificationDocumentTypeEn: "",
+      identificationDocumentTypeId: 0,
+      identificationDocumentTypeTh: "",
+      isActive: false,
+      isExpiredDateRequired: false,
+    };
+
+    if (mode === "add") {
+      payload.identificationDocumentTypeEn =
+        formData.identificationDocumentTypeEn;
+      payload.identificationDocumentTypeTh =
+        formData.identificationDocumentTypeTh;
+
+      MasterService.postIdentificationDocumentType(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => {
+          //alert
+        })
+        .finally(() => {});
+    } else {
+      payload.identificationDocumentTypeId =
+        editTarget.identificationDocumentTypeId;
+      payload.isActive = editTarget.isActive;
+      payload.isExpiredDateRequired = editTarget.isExpiredDateRequired;
+      payload.identificationDocumentTypeEn =
+        formData.identificationDocumentTypeEn;
+      payload.identificationDocumentTypeTh =
+        formData.identificationDocumentTypeTh;
+
+      MasterService.putIdentificationDocumentType(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => {})
+        .finally(() => {});
+    }
+  };
+
+  const handleDelete = (id: any) => {
+    MasterService.deleteIdentificationDocumentTypeById(id)
+      .then(() => {handleGetData();})
+      .catch(() => {})
+      .finally(() => {});
+  };
+
+  return (
+    <>
+      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
+        <BaseForm label="ประเภทเอกสารยืนยันตัวตน">
+          <div className="w-[305px]">
+            <InputText
+              placeholder="ระบุชื่อประเภทเอกสารยืนยันตัวตน"
+              value={""}
+              maxLength={11}
+              onChange={(val: string) => {}}
+            />
+          </div>
+        </BaseForm>
+
+        <BaseForm>
+          <div className="w-[120px] h-[40px]">
+            <Button text="ค้นหา" />
+          </div>
+        </BaseForm>
+      </div>
+
+      <PopupDialog
+        header="เพิ่มข้อมูลประเภทเอกสารยืนยันตัวตน"
+        ref={popupRef}
+        onClose={() => {}}
+      >
+        <div className="w-[761px]">
+          <div className="flex gap-4 mx-8">
+            <div className="w-full">
+              <BaseForm label="ประเภทเอกสารยืนยันตัวตนภาษาอังกฤษ">
+                <InputText
+                  placeholder="ระบุประเภทเอกสารยืนยันตัวตนภาษาอังกฤษ"
+                  value={formData.identificationDocumentTypeEn}
+                  maxLength={50}
+                  onChange={(val: string) => {
+                    handleChange("identificationDocumentTypeEn", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-full">
+              <BaseForm label="ประเภทเอกสารยืนยันตัวตนภาษาไทย">
+                <InputText
+                  placeholder="ประเภทเอกสารยืนยันตัวตนภาษาไทย"
+                  value={formData.identificationDocumentTypeTh}
+                  maxLength={50}
+                  onChange={(val: string) => {
+                    handleChange("identificationDocumentTypeTh", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+          </div>
+          <div className="flex mt-6 space-x-4 mx-8 mb-4">
+            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+              <Button
+                text="ยกเลิก"
+                outline={true}
+                bgColor="black"
+                textColor="gray"
+                onClick={() => {
+                  popupRef.current?.closePopup();
+                  handleChange("identificationDocumentTypeEn", "");
+                  handleChange("identificationDocumentTypeTh", "");
+                }}
+              />
+              <Button
+                text="บันทึก"
+                onClick={() => {
+                  handleSave();
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </PopupDialog>
+
+      <DataTable
+        header="รายการประเภทเอกสารยืนยันตัวตน"
+        addButtonText="เพิ่ม"
+        showAdd
+        showAction
+        showEdit
+        showDelete
+        addMode="function"
+        addFunction={() => {
+          setMode("add");
+          popupRef.current?.openPopup();
+        }}
+        editMode="function"
+        editFunction={(data: IIdentificationDocumentType, index) => {
+          setMode("edit");
+          setEditTarget(data);
+          setFormData({
+            identificationDocumentTypeEn: data.identificationDocumentTypeEn,
+            identificationDocumentTypeTh: data.identificationDocumentTypeTh,
+          });
+          popupRef.current?.openPopup();
+        }}
+        deleteMode="function"
+        deleteFunction={(data: IIdentificationDocumentType, index) => {
+          handleDelete(data.identificationDocumentTypeId);
+        }}
+        data={identificationDocumentTypeData}
+        columns={[
+          {
+            header: "ประเภทเอกสารยืนยันตัวตนภาษาอังกฤษ",
+            key: "identificationDocumentTypeEn",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "ประเภทเอกสารยืนยันตัวตนภาษาไทย",
+            key: "identificationDocumentTypeTh",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "สร้างโดย",
+            key: "createBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่สร้าง",
+            key: "createDate",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "แก้ไขโดย",
+            key: "updateBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่แก้ไข",
+            key: "updateDate",
+            class: "whitespace-nowrap",
+          },
+        ]}
+      />
+    </>
+  );
+};

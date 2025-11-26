@@ -98,7 +98,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
    MasterService.deleteAircraftDocumentTypeMasterById(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };
@@ -149,7 +149,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุชื่อเอกสารประเภทเครื่องบิน"
                   value={formData.dbdAircraftDocumentTypeName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdAircraftDocumentTypeName", val);
                   }}

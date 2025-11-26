@@ -97,7 +97,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteBeastOfBurdenTypeMasterById(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };

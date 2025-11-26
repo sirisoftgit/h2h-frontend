@@ -12,7 +12,8 @@ import { DepositAccountType } from "./depositaccounttype.component";
 import { IntellectualPropertyTypeMaster } from "./intellectualpropertytypemaster.component";
 import { BeastOfBurdenTypeMaster } from "./beastofburdentypemaster.component";
 import { AssetTypeMaster } from "./assettypemaster.component";
-import { RentalAssetTypeMaster } from "./rentalassettypemaster.component";
+import { PropertyBuildingTypeMaster } from "./propertybuildingtypemaster.component";
+import { RentalTypeMaster } from "./rentaltypemaster.component";
 
 const CollateralData: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -35,12 +36,9 @@ const CollateralData: React.FC = () => {
               </Panel>
 
               {/* finished */}
-              <Panel header="ประเภทบัญชีเงินฝาก">
+              <Panel header="ประเภทบัญชีเงินฝาก***">
                 <DepositAccountType />
               </Panel>
-
-              {/* getby Failed */}
-              <Panel header="ประเภทเครื่องจักร">??</Panel>
 
               {/* finished */}
               <Panel header="ประเภทลัญชีพันธุ์ไม้">
@@ -57,9 +55,9 @@ const CollateralData: React.FC = () => {
                 <InventoryGoodsUnitMaster />
               </Panel>
 
-              {/* finished */}
+              {/* don't have */}
               <Panel header="ประเภทสินค้าการเช่า">
-                <RentalAssetTypeMaster />
+               <RentalTypeMaster />
               </Panel>
 
               {/* finished */}
@@ -67,7 +65,7 @@ const CollateralData: React.FC = () => {
                 <CarTypeMaster />
               </Panel>
 
-              <Panel header="ประเภทสิ่งปลูกสร้าง">???</Panel>
+              <Panel header="ประเภทสิ่งปลูกสร้าง"><PropertyBuildingTypeMaster /></Panel>
 
               {/* finished */}
               <Panel header="ประเภทสัตว์พาหนะ">

@@ -110,7 +110,7 @@ export const CarTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteCarTypeMasterById(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };

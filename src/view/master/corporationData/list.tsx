@@ -28,7 +28,7 @@ const CorporationData: React.FC = () => {
         {!loading && (
           <>
             <div className="space-y-8">
-              <Panel header="ประเภทนิติบุคคล">
+              <Panel header="ประเภทนิติบุคคล ******">
                 <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
                   <BaseForm label="ประเภทนิติบุคคล">
                     <div className="w-[305px]">

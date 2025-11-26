@@ -104,7 +104,7 @@ export const DepositAccountType: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteDepositAccountTypeById(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };
@@ -136,7 +136,7 @@ export const DepositAccountType: React.FC = () => {
         onClose={() => {}}
       >
         <div className="w-[761px]">
-          <div className="flex flex-wrap gap-4 mx-8">
+          <div className="flex gap-4 mx-8">
             <div className="w-full">
               <BaseForm label="รหัสประเภทบัญชีเงินฝาก">
                 <InputText
@@ -231,20 +231,11 @@ export const DepositAccountType: React.FC = () => {
         data={depositAccountTypeData}
         columns={[
           {
-            header: "รหัสประเภทบัญชีเงินฝาก",
-            key: "dbdDepositAccountTypeCode",
-            class: "whitespace-nowrap",
-          },
-          {
             header: "ประเภทบัญชีเงินฝาก",
             key: "cbsAccountType",
             class: "whitespace-nowrap",
           },
-          {
-            header: "ชื่อบัญชีเงินฝาก",
-            key: "dbdDepositAccountTypeName",
-            class: "whitespace-nowrap",
-          },
+
           {
             header: "สร้างโดย",
             key: "createBy",

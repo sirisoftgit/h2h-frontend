@@ -98,7 +98,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteInventoryGoodsTypeMaster(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };
@@ -106,10 +106,10 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
   return (
     <>
       <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร">
+        <BaseForm label="ประเภทสินค้าคงคลัง">
           <div className="w-[305px]">
             <InputText
-              placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
+              placeholder="ระบุชื่อประเภทสินค้าคงคลัง"
               value={""}
               maxLength={11}
               onChange={(val: string) => {}}
@@ -125,16 +125,16 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       </div>
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร"
+        header="เพิ่มข้อมูลประเภทสินค้าคงคลัง"
         ref={popupRef}
         onClose={() => {}}
       >
         <div className="w-[761px]">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทเอกสารอ้างอิงเครื่องจักร">
+              <BaseForm label="รหัสประเภทสินค้าคงคลัง">
                 <InputText
-                  placeholder="ระบุรหัสประเภทเอกสารอ้างอิงเครื่องจักร"
+                  placeholder="ระบุรหัสประเภทสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsTypeCode}
                   maxLength={11}
                   onChange={(val: string) => {
@@ -145,9 +145,9 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทเอกสารอ้างอิงเครื่องจักร">
+              <BaseForm label="ชื่อประเภทสินค้าคงคลัง">
                 <InputText
-                  placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
+                  placeholder="ระบุชื่อประเภทสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsTypeName}
                   maxLength={11}
                   onChange={(val: string) => {
@@ -182,7 +182,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการประเภทเอกสารอ้างอิงเครื่องจักร"
+        header="รายการประเภทสินค้าคงคลัง"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -210,13 +210,13 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         data={inventoryGoodsTypeMasterData}
         columns={[
           {
-            header: "รหัสประเภทเอกสารอ้างอิงเครื่องจักร",
-            key: "dbdMachineDocumentTypeCode",
+            header: "รหัสประเภทสินค้าคงคลัง",
+            key: "dbdInventoryGoodsTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อประเภทเอกสารอ้างอิงเครื่องจักร",
-            key: "dbdMachineDocumentTypeName",
+            header: "ชื่อประเภทสินค้าคงคลัง",
+            key: "dbdInventoryGoodsTypeName",
             class: "whitespace-nowrap",
           },
           {

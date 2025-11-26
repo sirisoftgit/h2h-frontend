@@ -1,17 +1,17 @@
-export interface IHolidayData {
+export interface IHolidayMaster {
   holidayId: number;
   holidayName: string;
   holidayDate: string;
   isActive: boolean;
   isDelete: boolean;
 
-  creatDate: string;
+  createDate: string;
   createBy: number;
   updateDate: string;
   updateBy: number;
 }
 
-export interface IHolidayDataPayload {
+export interface IHolidayMasterPayload {
   holidayDate: string;
   holidayId: number;
   holidayName: string;
@@ -19,13 +19,49 @@ export interface IHolidayDataPayload {
 }
 
 export interface ICountryMaster {
+  countryCode: string;
+  countryEn: string;
+  countryId: number;
+  countryTh: string;
+  createBy: number;
+  createDate: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  nationalityEn: string;
+  nationalityTh: string;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface ICountryMasterPayload {
+  countryCode: string;
+  countryEn: string;
+  countryId: number;
+  countryTh: string;
+  nationalityEn: string;
+  nationalityTh: string;
+  isActive: boolean;
 }
 
 export interface IProvinceMaster {
+  createBy: number;
+  createDate: string;
+  dbdProvinceCode: string;
+  dbdProvinceName: string;
+  districtMaster: IDistrictMaster[];
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  provinceId: number;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IProvinceMasterPayload {
+  provinceId: number;
+  dbdProvinceCode: string;
+  dbdProvinceName: string;
+  isActive: boolean;
+  districtMaster: IDistrictMaster[];
 }
 
 export interface IDistrictMaster {
@@ -34,7 +70,23 @@ export interface IDistrictMaster {
   dbaDistrictCode: string;
   dbaDistrictName: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  createBy: number;
+  createDate: string;
+  updateBy: number;
+  updateDate: string;
+  provinceMaster: IProvinceMaster;
+  subDistrictMaster: ISubDistrictMaster[];
+}
+
+export interface IDistrictMasterPayload {
+  dbaDistrictCode: string;
+  dbaDistrictName: string;
+  districtId: number;
+  provinceId: number;
+  provinceMaster: IProvinceMaster;
+  subDistrictMaster: ISubDistrictMaster[];
+  isActive: boolean;
 }
 
 export interface ISubDistrictMaster {
@@ -43,8 +95,24 @@ export interface ISubDistrictMaster {
   dbdSubDistrictCode: string;
   dbdSubDistrictName: string;
   postalCode: string;
+  districtMaster: IDistrictMaster | string; // JSON ตัวอย่างมีเป็น string บางอัน
+  subDistrictMaster?: ISubDistrictMaster[]; // optional ถ้า recursive
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  createBy: number;
+  createDate: string;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface ISubDistrictMasterPayload {
+  subDistrictId: number;
+  districtId: number;
+  dbdSubDistrictCode: string;
+  dbdSubDistrictName: string;
+  postalCode: string;
+  isActive: boolean;
+  districtMaster: IDistrictMaster;
 }
 
 export interface IJuristicType {
@@ -57,16 +125,53 @@ export interface IPersonType {
 }
 
 export interface IIdentificationDocumentType {
-  isExpiredDateRequired: boolean;
+  createBy: number;
+  createDate: string;
+  identificationDocumentTypeEn: string;
+  identificationDocumentTypeId: number;
+  identificationDocumentTypeTh: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  isExpiredDateRequired: boolean;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IIdentificationDocumentTypePaylod {
+  identificationDocumentTypeEn: string;
+  identificationDocumentTypeId: number;
+  identificationDocumentTypeTh: string;
+  isActive: boolean;
+  isExpiredDateRequired: boolean;
 }
 
 export interface IPrefixMaster {
-  cbsPrefixNameTh: string;
   cbsPrefixNameEn: string;
+  cbsPrefixNameTh: string;
+  createBy: number;
+  createDate: string;
+  dbdPrefixCode: string;
+  dbdPrefixFullNameEn: string;
+  dbdPrefixFullNameTh: string;
+  dbdPrefixNameEn: string;
+  dbdPrefixNameTh: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  prefixId: number;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IPrefixMasterPayload {
+  cbsPrefixNameEn: string;
+  cbsPrefixNameTh: string;
+  dbdPrefixCode: string;
+  dbdPrefixFullNameEn: string;
+  dbdPrefixFullNameTh: string;
+  dbdPrefixNameEn: string;
+  dbdPrefixNameTh: string;
+  isActive: boolean;
+  prefixId: number;
 }
 
 export interface IAssetTypeMaster {
@@ -154,8 +259,22 @@ export interface ITreeTypeMasterPayload {
 }
 
 export interface ITitleDeedTypeMaster {
+  createBy: number;
+  createDate: string;
+  dbdTitleDeedTypeCode: string;
+  dbdTitleDeedTypeName: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  titleDeedTypeId: number;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface ITitleDeedTypeMasterPayload {
+  dbdTitleDeedTypeCode: string;
+  dbdTitleDeedTypeName: string;
+  titleDeedTypeId: number;
+  isActive: boolean;
 }
 
 export interface IInventoryGoodsTypeMaster {
@@ -398,14 +517,23 @@ export interface IAircraftDocumentTypeMasterPayload {
   isActive: boolean;
 }
 
-
-
 export interface IPropertyBuildingTypeMaster {
-  propertyBuildingTypeId: number;
+  createBy: number;
+  createDate: string;
   dbdPropertyBuildingTypeCode: string;
   dbdPropertyBuildingTypeName: string;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  propertyBuildingTypeId: number;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IPropertyBuildingTypeMasterPayload {
+  dbdPropertyBuildingTypeCode: string;
+  dbdPropertyBuildingTypeName: string;
+  propertyBuildingTypeId: number;
+  isActive: boolean;
 }
 
 export interface IDebtControlMaster {
@@ -532,4 +660,48 @@ export interface IPropertyDocumentTypeMasterPayload {
   dbdPropertyDocumentTypeName: string;
   propertyDocumentTypeId: number;
   isActive: boolean;
+}
+
+export interface IRentalTypeMaster {
+  createBy: number;
+  createDate: string;
+  dbdRentalTypeCode: string;
+  dbdRentalTypeName: string;
+  isActive: boolean;
+  isDelete: boolean;
+  rentalTypeId: number;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IRentalTypeMasterPayload {
+  dbdRentalTypeCode: string;
+  dbdRentalTypeName: string;
+  rentalTypeId: number;
+  isActive: boolean;
+}
+
+export interface IPayerInfoMaster {
+  address: string;
+  createBy: number;
+  createDate: string;
+  isActive: boolean;
+  isDelete: boolean;
+  juristicRegistrationNumber: string;
+  name: string;
+  payerId: number;
+  phoneNumber: string;
+  postalCode: string;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface IPayerInfoMasterPayload {
+  payerId: number;
+  address: string;
+  name: string;
+  isActive: boolean;
+  juristicRegistrationNumber: string;
+  phoneNumber: string;
+  postalCode: string;
 }

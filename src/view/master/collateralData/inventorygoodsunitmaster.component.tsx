@@ -97,7 +97,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteInventoryGoodsUnitMaster(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };

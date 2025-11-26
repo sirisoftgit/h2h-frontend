@@ -110,7 +110,7 @@ export const TreeTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteTreeTypeMasterById(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };

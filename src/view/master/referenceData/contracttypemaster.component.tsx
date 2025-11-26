@@ -99,7 +99,7 @@ export const ContractTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteContractTypeMasterById(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };

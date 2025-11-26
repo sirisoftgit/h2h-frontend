@@ -11,10 +11,11 @@ import { CarDocumentTypeMaster } from "./cardocumenttypemaster.component";
 import { ShipDocumentTypeMaster } from "./shipdocumenttypemaster.component";
 import { RentalAssetTypeMaster } from "./rentalassettypemaster.component";
 import { ContractTypeMaster } from "./contracttypemaster.component";
+import { TitleDeedTypeMaster } from "./titledeedtypemaster.component";
+
 
 const ReferenceData: React.FC = () => {
   const [loading, setLoading] = useState(true);
-  const popupRefUser = useRef<IPopupRef>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -29,7 +30,9 @@ const ReferenceData: React.FC = () => {
         {!loading && (
           <>
             <div className="space-y-8">
-              <Panel header="ประเภทเอกสารสิทธิที่ดิน">???</Panel>
+              <Panel header="ประเภทเอกสารสิทธิที่ดิน">
+             <TitleDeedTypeMaster />
+              </Panel>
 
               <Panel header="ประเภทเอกสารสิทธิเรียกร้อง">
                 <ContractTypeMaster />
@@ -51,7 +54,7 @@ const ReferenceData: React.FC = () => {
                 <AircraftDocumentTypeMaster />
               </Panel>
 
-              {/* finished */}
+              {/* api failed */}
               <Panel header="ประเภทเอกสารอ้างอิงอสังหาริมทรัพย์">
                 <PropertyDocumentTypeMaster />
               </Panel>

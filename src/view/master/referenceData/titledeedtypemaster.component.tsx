@@ -6,40 +6,36 @@ import PopupDialog, {
   IPopupRef,
 } from "../../../component/ui/popupdialog.component";
 import { Button } from "../../../component/ui/button.component";
-import {
-  IRentalAssetTypeMaster,
-  IRentalAssetTypeMasterPayload,
-} from "../../../model/master/masterdata.model";
+import { ITitleDeedTypeMaster, ITitleDeedTypeMasterPayload } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 
 interface IFormData {
-  dbdRentalAssetTypeCode: string;
-  dbdRentalAssetTypeName: string;
+  dbdTitleDeedTypeCode: string;
+  dbdTitleDeedTypeName: string;
 }
 
-export const RentalAssetTypeMaster: React.FC = () => {
+export const TitleDeedTypeMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
-    dbdRentalAssetTypeCode: "",
-    dbdRentalAssetTypeName: "",
+    dbdTitleDeedTypeCode: "",
+    dbdTitleDeedTypeName: "",
   });
 
   const [mode, setMode] = useState<"add" | "edit">("add");
-  const [editTarget, setEditTarget] = useState<IRentalAssetTypeMaster>({
-    rentalAssetTypeId: 0,
-    dbdRentalAssetTypeCode: "",
-    dbdRentalAssetTypeName: "",
-
-    isActive: false,
-    isDelete: false,
+  const [editTarget, setEditTarget] = useState<ITitleDeedTypeMaster>({
     createBy: 0,
     createDate: "",
+    dbdTitleDeedTypeCode: "",
+    dbdTitleDeedTypeName: "",
+    isActive: false,
+    isDelete: false,
+    titleDeedTypeId: 0,
     updateBy: 0,
     updateDate: "",
   });
 
-  const [rentalAssetTypeMasterData, setRentalAssetTypeMasterData] = useState<
-    IRentalAssetTypeMaster[]
+  const [titleDeedTypeMasterData, setTitleDeedTypeMasterData] = useState<
+    ITitleDeedTypeMaster[]
   >([]);
 
   useEffect(() => {
@@ -47,10 +43,10 @@ export const RentalAssetTypeMaster: React.FC = () => {
   }, []);
 
   const handleGetData = () => {
-    MasterService.getRentalAssetTypeMaster()
+    MasterService.getTitleDeedTypeMaster()
       .then((res) => {
         console.log(res);
-        setRentalAssetTypeMasterData(res);
+        setTitleDeedTypeMasterData(res)
       })
       .catch((err) => {})
       .finally(() => {});
@@ -61,18 +57,18 @@ export const RentalAssetTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    const payload: IRentalAssetTypeMasterPayload = {
-      dbdRentalAssetTypeCode: "",
-      dbdRentalAssetTypeName: "",
-      isActive: false,
-      rentalAssetTypeId: 0
+    const payload: ITitleDeedTypeMasterPayload = {
+      dbdTitleDeedTypeCode: "",
+      dbdTitleDeedTypeName: "",
+      titleDeedTypeId: 0,
+      isActive: false
     };
 
     if (mode === "add") {
-      payload.dbdRentalAssetTypeCode = formData.dbdRentalAssetTypeCode;
-      payload.dbdRentalAssetTypeName = formData.dbdRentalAssetTypeName;
+      payload.dbdTitleDeedTypeCode = formData.dbdTitleDeedTypeCode;
+      payload.dbdTitleDeedTypeName = formData.dbdTitleDeedTypeName;
 
-      MasterService.postRentalAssetTypeMaster(payload)
+      MasterService.postTitleDeedTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData();
@@ -82,12 +78,12 @@ export const RentalAssetTypeMaster: React.FC = () => {
         })
         .finally(() => {});
     } else {
-      payload.rentalAssetTypeId = editTarget.rentalAssetTypeId;
+      payload.titleDeedTypeId = editTarget.titleDeedTypeId;
       payload.isActive = editTarget.isActive;
-      payload.dbdRentalAssetTypeCode = formData.dbdRentalAssetTypeCode;
-      payload.dbdRentalAssetTypeName = formData.dbdRentalAssetTypeName;
+      payload.dbdTitleDeedTypeCode = formData.dbdTitleDeedTypeCode;
+      payload.dbdTitleDeedTypeName = formData.dbdTitleDeedTypeName;
 
-      MasterService.putRentalAssetTypeMaster(payload)
+      MasterService.putTitleDeedTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData();
@@ -98,8 +94,8 @@ export const RentalAssetTypeMaster: React.FC = () => {
   };
 
   const handleDelete = (id: any) => {
-    MasterService.deleteRentalAssetTypeMasterById(id)
-      .then(() => {})
+   MasterService.deleteTitleDeedTypeMasterById(id)
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };
@@ -107,10 +103,10 @@ export const RentalAssetTypeMaster: React.FC = () => {
   return (
     <>
       <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="ประเภทหลักประกันให้เช่า">
+        <BaseForm label="ประเภทเอกสารสิทธิที่ดิน">
           <div className="w-[305px]">
             <InputText
-              placeholder="ระบุชื่อประเภทหลักประกันให้เช่า"
+              placeholder="ระบุชื่อประเภทเอกสารสิทธิที่ดิน"
               value={""}
               maxLength={11}
               onChange={(val: string) => {}}
@@ -126,33 +122,33 @@ export const RentalAssetTypeMaster: React.FC = () => {
       </div>
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทหลักประกันให้เช่า"
+        header="เพิ่มข้อมูลประเภทเอกสารสิทธิที่ดิน"
         ref={popupRef}
         onClose={() => {}}
       >
         <div className="w-[761px]">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทหลักประกันให้เช่า">
+              <BaseForm label="รหัสประเภทเอกสารสิทธิที่ดิน">
                 <InputText
-                  placeholder="ระบุรหัสประเภทหลักประกันให้เช่า"
-                  value={formData.dbdRentalAssetTypeCode}
+                  placeholder="ระบุรหัสประเภทเอกสารสิทธิที่ดิน"
+                  value={formData.dbdTitleDeedTypeCode}
                   maxLength={11}
                   onChange={(val: string) => {
-                    handleChange("dbdRentalAssetTypeCode", val);
+                    handleChange("dbdTitleDeedTypeCode", val);
                   }}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทหลักประกันให้เช่า">
+              <BaseForm label="ชื่อประเภทเอกสารสิทธิที่ดิน">
                 <InputText
-                  placeholder="ระบุชื่อประเภทหลักประกันให้เช่า"
-                  value={formData.dbdRentalAssetTypeName}
-                  maxLength={11}
+                  placeholder="ระบุชื่อประเภทเอกสารสิทธิที่ดิน"
+                  value={formData.dbdTitleDeedTypeName}
+                  maxLength={50}
                   onChange={(val: string) => {
-                    handleChange("dbdRentalAssetTypeName", val);
+                    handleChange("dbdTitleDeedTypeName", val);
                   }}
                 />
               </BaseForm>
@@ -167,8 +163,8 @@ export const RentalAssetTypeMaster: React.FC = () => {
                 textColor="gray"
                 onClick={() => {
                   popupRef.current?.closePopup();
-                  handleChange("dbdRentalAssetTypeCode", "");
-                  handleChange("dbdRentalAssetTypeName", "");
+                  handleChange("dbdTitleDeedTypeCode", "");
+                  handleChange("dbdTitleDeedTypeName", "");
                 }}
               />
               <Button
@@ -183,7 +179,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการประเภทหลักประกันให้เช่า"
+        header="รายการประเภทเอกสารสิทธิที่ดิน"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -195,29 +191,29 @@ export const RentalAssetTypeMaster: React.FC = () => {
           popupRef.current?.openPopup();
         }}
         editMode="function"
-        editFunction={(data: IRentalAssetTypeMaster, index) => {
+        editFunction={(data: ITitleDeedTypeMaster, index) => {
           setMode("edit");
           setEditTarget(data);
           setFormData({
-            dbdRentalAssetTypeCode: data.dbdRentalAssetTypeCode,
-            dbdRentalAssetTypeName: data.dbdRentalAssetTypeName,
+            dbdTitleDeedTypeCode: data.dbdTitleDeedTypeCode,
+            dbdTitleDeedTypeName: data.dbdTitleDeedTypeName,
           });
           popupRef.current?.openPopup();
         }}
         deleteMode="function"
-        deleteFunction={(data: IRentalAssetTypeMaster, index) => {
-          handleDelete(data.rentalAssetTypeId);
+        deleteFunction={(data: ITitleDeedTypeMaster, index) => {
+          handleDelete(data.titleDeedTypeId);
         }}
-        data={rentalAssetTypeMasterData}
+        data={titleDeedTypeMasterData}
         columns={[
           {
-            header: "รหัสประเภทหลักประกันให้เช่า",
-            key: "dbdRentalAssetTypeCode",
+            header: "รหัสประเภทเอกสารสิทธิที่ดิน",
+            key: "dbdTitleDeedTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อประเภทหลักประกันให้เช่า",
-            key: "dbdRentalAssetTypeName",
+            header: "ชื่อประเภทเอกสารสิทธิที่ดิน",
+            key: "dbdTitleDeedTypeName",
             class: "whitespace-nowrap",
           },
           {

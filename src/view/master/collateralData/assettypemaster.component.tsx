@@ -15,6 +15,7 @@ import MasterService from "../../../service/master.service";
 interface IFormData {
   cbsAssetCode: string;
   cbsAssetName: string;
+  displayText: string;
 }
 
 export const AssetTypeMaster: React.FC = () => {
@@ -22,24 +23,26 @@ export const AssetTypeMaster: React.FC = () => {
   const [formData, setFormData] = useState<IFormData>({
     cbsAssetCode: "",
     cbsAssetName: "",
+    displayText: "",
   });
 
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IAssetTypeMaster>({
-  assetTypeId: 0,
-  cbsAssetCode: "",
-  cbsAssetName: "",
-  displayText: "",
-  isActive: false,
-  isDelete: false,
-  createBy: 0,
-  createDate: "",
-  updateBy: 0,
-  updateDate: "",
+    assetTypeId: 0,
+    cbsAssetCode: "",
+    cbsAssetName: "",
+    displayText: "",
+    isActive: false,
+    isDelete: false,
+    createBy: 0,
+    createDate: "",
+    updateBy: 0,
+    updateDate: "",
   });
 
-  const [assetTypeMasterrData, setAssetTypeMasterData] =
-    useState<IAssetTypeMaster[]>([]);
+  const [assetTypeMasterrData, setAssetTypeMasterData] = useState<
+    IAssetTypeMaster[]
+  >([]);
 
   useEffect(() => {
     handleGetData();
@@ -65,7 +68,7 @@ export const AssetTypeMaster: React.FC = () => {
       cbsAssetCode: "",
       cbsAssetName: "",
       displayText: "",
-      isActive: false
+      isActive: false,
     };
 
     if (mode === "add") {
@@ -99,8 +102,32 @@ export const AssetTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteRentalAssetTypeMasterById(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
+      .finally(() => {});
+  };
+
+  const handleActiveToggle = (data: IAssetTypeMaster, checked: boolean) => {
+    const payload: IAssetTypeMasterPayload = {
+      assetTypeId: 0,
+      cbsAssetCode: "",
+      cbsAssetName: "",
+      displayText: "",
+      isActive: false,
+    };
+    payload.assetTypeId = data.assetTypeId;
+    payload.isActive = checked;
+    payload.cbsAssetCode = formData.cbsAssetCode;
+    payload.cbsAssetName = formData.cbsAssetName;
+    payload.displayText = formData.displayText;
+
+    MasterService.putAssetTypeMaster(payload)
+      .then(() => {
+        handleGetData();
+      })
+      .catch(() => {
+        handleGetData();
+      })
       .finally(() => {});
   };
 
@@ -187,8 +214,9 @@ export const AssetTypeMaster: React.FC = () => {
         addButtonText="เพิ่ม"
         showAdd
         showAction
-        showEdit
-        showDelete
+        // showEdit
+        // showDelete
+        showToggle
         addMode="function"
         addFunction={() => {
           setMode("add");
@@ -201,6 +229,7 @@ export const AssetTypeMaster: React.FC = () => {
           setFormData({
             cbsAssetCode: data.cbsAssetCode,
             cbsAssetName: data.cbsAssetName,
+            displayText: data.displayText,
           });
           popupRef.current?.openPopup();
         }}
@@ -208,36 +237,17 @@ export const AssetTypeMaster: React.FC = () => {
         deleteFunction={(data: IAssetTypeMaster, index) => {
           handleDelete(data.assetTypeId);
         }}
+        toggleKey="isActive"
+        toggleFunction={(data, index, checked) => {
+          console.log("ID:", data.assetTypeId);
+          console.log("New Active:", checked);
+          handleActiveToggle(data, checked);
+        }}
         data={assetTypeMasterrData}
         columns={[
           {
-            header: "รหัสประเภทหลักประกัน",
-            key: "cbsAssetCode",
-            class: "whitespace-nowrap",
-          },
-          {
             header: "ชื่อประเภทหลักประกัน",
             key: "cbsAssetName",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "สร้างโดย",
-            key: "createBy",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "วันที่สร้าง",
-            key: "createDate",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "แก้ไขโดย",
-            key: "updateBy",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "วันที่แก้ไข",
-            key: "updateDate",
             class: "whitespace-nowrap",
           },
         ]}

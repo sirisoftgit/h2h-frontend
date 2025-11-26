@@ -46,7 +46,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
   }, []);
 
   const handleGetData = () => {
-    MasterService.getPropertyDocumentTypeMasterr()
+    MasterService.getPropertyDocumentTypeMaster()
       .then((res) => {
         console.log(res);
         setPropertyDocumentTypeMasterData(res)
@@ -98,7 +98,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deletePropertyDocumentTypeMasterById(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };
@@ -149,7 +149,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุชื่อประเภทอสังหาริมทรัพย์"
                   value={formData.dbdPropertyDocumentTypeName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdPropertyDocumentTypeName", val);
                   }}

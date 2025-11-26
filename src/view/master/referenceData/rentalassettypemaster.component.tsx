@@ -99,7 +99,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteRentalAssetTypeMasterById(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };
@@ -107,10 +107,10 @@ export const RentalAssetTypeMaster: React.FC = () => {
   return (
     <>
       <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="เอกสารประเภทสิทธิ์การเช่า">
+        <BaseForm label="เอกสารประเภทสิทธิการเช่า">
           <div className="w-[305px]">
             <InputText
-              placeholder="ระบุชื่อเอกสารประเภทสิทธิ์การเช่า"
+              placeholder="ระบุชื่อเอกสารประเภทสิทธิการเช่า"
               value={""}
               maxLength={11}
               onChange={(val: string) => {}}
@@ -126,16 +126,16 @@ export const RentalAssetTypeMaster: React.FC = () => {
       </div>
 
       <PopupDialog
-        header="เพิ่มข้อมูลเอกสารประเภทสิทธิ์การเช่า"
+        header="เพิ่มข้อมูลเอกสารประเภทสิทธิการเช่า"
         ref={popupRef}
         onClose={() => {}}
       >
         <div className="w-[761px]">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารประเภทสิทธิ์การเช่า">
+              <BaseForm label="รหัสเอกสารประเภทสิทธิการเช่า">
                 <InputText
-                  placeholder="ระบุรหัสเอกสารประเภทสิทธิ์การเช่า"
+                  placeholder="ระบุรหัสเอกสารประเภทสิทธิการเช่า"
                   value={formData.dbdRentalAssetTypeCode}
                   maxLength={11}
                   onChange={(val: string) => {
@@ -146,11 +146,11 @@ export const RentalAssetTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทสิทธิ์การเช่า">
+              <BaseForm label="ชื่อเอกสารประเภทสิทธิการเช่า">
                 <InputText
-                  placeholder="ระบุชื่อเอกสารประเภทสิทธิ์การเช่า"
+                  placeholder="ระบุชื่อเอกสารประเภทสิทธิการเช่า"
                   value={formData.dbdRentalAssetTypeName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdRentalAssetTypeName", val);
                   }}
@@ -183,7 +183,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการเอกสารประเภทสิทธิ์การเช่า"
+        header="รายการเอกสารประเภทสิทธิการเช่า"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -211,12 +211,12 @@ export const RentalAssetTypeMaster: React.FC = () => {
         data={rentalAssetTypeMasterData}
         columns={[
           {
-            header: "รหัสเอกสารประเภทสิทธิ์การเช่า",
+            header: "รหัสเอกสารประเภทสิทธิการเช่า",
             key: "dbdRentalAssetTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อเอกสารประเภทสิทธิ์การเช่า",
+            header: "ชื่อเอกสารประเภทสิทธิการเช่า",
             key: "dbdRentalAssetTypeName",
             class: "whitespace-nowrap",
           },

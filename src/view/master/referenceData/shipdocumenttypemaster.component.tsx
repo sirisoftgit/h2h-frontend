@@ -99,7 +99,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteShipDocumentTypeMasterById(id)
-      .then(() => {})
+      .then(() => {handleGetData();})
       .catch(() => {})
       .finally(() => {});
   };
@@ -150,7 +150,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุชื่อเอกสารประเภทเรือ"
                   value={formData.dbdShipDocumentTypeName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdShipDocumentTypeName", val);
                   }}

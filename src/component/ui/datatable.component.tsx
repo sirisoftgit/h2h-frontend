@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../ui/button.component";
 import TooltipCustom from "./tooltipcustom.component";
-import { Switch } from "antd";
+import { ConfigProvider, Switch } from "antd";
+import { COLORS } from "../../const/color.const";
 
 interface IColumn<T> {
   header: string;
@@ -48,8 +49,8 @@ interface IDataTableProps<T> {
   addView?: string;
 
   showToggle?: boolean;
-  toggleFunction?: (data: T, index: number,checked:boolean) => void;
-  toggleKey?:string;
+  toggleFunction?: (data: T, index: number, checked: boolean) => void;
+  toggleKey?: string;
 
   showNo?: boolean;
   currentPage?: number;
@@ -86,9 +87,9 @@ export default function DataTable<
   addRedirectTo,
   addFunction = () => {},
 
-  showToggle= false,
-  toggleFunction= () => {},
-  toggleKey="isActive",
+  showToggle = false,
+  toggleFunction = () => {},
+  toggleKey = "isActive",
 
   showNo = true,
   currentPage = 1,
@@ -210,13 +211,24 @@ export default function DataTable<
                   {showAction && (
                     <td className="py-3 px-4 flex gap-2 justify-center items-center">
                       {/* Toggle */}
-                      {showToggle &&
+                      {showToggle && (
                         <>
-                        <Switch defaultValue={row[toggleKey]} onChange={(checked:boolean)=>{
-                          toggleFunction(row,index,checked)
-                        }}/>
+                          <ConfigProvider
+                            theme={{
+                              token: {
+                                colorPrimary: COLORS.GREEN[700]
+                              },
+                            }}
+                          >
+                            <Switch
+                              defaultValue={row[toggleKey]}
+                              onChange={(checked: boolean) => {
+                                toggleFunction(row, index, checked);
+                              }}
+                            />
+                          </ConfigProvider>
                         </>
-                      }
+                      )}
 
                       {/* View */}
                       {showView &&
@@ -227,12 +239,19 @@ export default function DataTable<
                               outline
                               bgColor="BLUE.500"
                               className="!w-[40px] !h-[35px]"
-                              onClick={() => viewFunction(row, indexOfFirstItem +index)}
+                              onClick={() =>
+                                viewFunction(row, indexOfFirstItem + index)
+                              }
                             />
                           </TooltipCustom>
                         ) : (
                           <TooltipCustom title="ดูข้อมูล">
-                            <Link to={createURL(indexOfFirstItem +index, viewRedirectTo)}>
+                            <Link
+                              to={createURL(
+                                indexOfFirstItem + index,
+                                viewRedirectTo
+                              )}
+                            >
                               <Button
                                 iconSrc="/icons/view.svg"
                                 outline
@@ -252,12 +271,19 @@ export default function DataTable<
                               outline
                               bgColor="GREEN.500"
                               className="!w-[40px] !h-[35px]"
-                              onClick={() => editFunction(row, indexOfFirstItem +index)}
+                              onClick={() =>
+                                editFunction(row, indexOfFirstItem + index)
+                              }
                             />
                           </TooltipCustom>
                         ) : (
                           <TooltipCustom title="แก้ไข">
-                            <Link to={createURL(indexOfFirstItem +index, editRedirectTo)}>
+                            <Link
+                              to={createURL(
+                                indexOfFirstItem + index,
+                                editRedirectTo
+                              )}
+                            >
                               <Button
                                 iconSrc="/icons/Edit.svg"
                                 outline
@@ -277,12 +303,19 @@ export default function DataTable<
                               outline
                               bgColor="RED.500"
                               className="!w-[40px] !h-[35px]"
-                              onClick={() => deleteFunction(row, indexOfFirstItem +index)}
+                              onClick={() =>
+                                deleteFunction(row, indexOfFirstItem + index)
+                              }
                             />
                           </TooltipCustom>
                         ) : (
                           <TooltipCustom title="ลบข้อมูล">
-                            <Link to={createURL(indexOfFirstItem +index, deleteRedirectTo)}>
+                            <Link
+                              to={createURL(
+                                indexOfFirstItem + index,
+                                deleteRedirectTo
+                              )}
+                            >
                               <Button
                                 iconSrc="/icons/delete.svg"
                                 outline
