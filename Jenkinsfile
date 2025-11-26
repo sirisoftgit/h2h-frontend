@@ -80,7 +80,7 @@ pipeline {
             steps {
                 sh '''
                     echo "Scanning Docker image with Trivy..."
-                    trivy image -f json -o trivy-report.json  --skip-update --exit-code 1 --severity CRITICAL,HIGH h2h-frontend-application:latest
+                    trivy image -f json -o trivy-report.json --skip-db-update --exit-code 1 --severity CRITICAL,HIGH h2h-frontend-application:latest
                 '''
                 archiveArtifacts artifacts: 'trivy-report.json', fingerprint: true
             }
