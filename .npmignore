@@ -3,6 +3,7 @@ build/
 docker-image/
 public/
 src/
+trivy-db/
 
 
 #ignore file
