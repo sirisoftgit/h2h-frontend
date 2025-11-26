@@ -59,7 +59,7 @@ pipeline {
                 script {
                     sh '''
                         echo "Building Docker image..."
-                        docker build -t my-react-app .
+                        docker build -t h2h-frontend-application .
                     '''
                 }
             }
@@ -76,18 +76,15 @@ pipeline {
             }
         }*/
 
-        /*stage('Trivy Image Scan') {
+        stage('Trivy Image Scan') {
             steps {
                 sh '''
                     echo "Scanning Docker image with Trivy..."
-                    trivy image -f json -o trivy-report.json --exit-code 1 --severity CRITICAL,HIGH my-react-app:latest
-
-                    wget -q https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/html.tpl -O html.tpl
-                    trivy image -f template --template "@html.tpl" -o trivy-report.html my-react-app:latest
+                    trivy image -f json -o trivy-report.json --exit-code 1 --severity CRITICAL,HIGH h2h-frontend-application:latest
                 '''
-                archiveArtifacts artifacts: 'trivy-report.json, trivy-report.html', fingerprint: true
+                archiveArtifacts artifacts: 'trivy-report.json', fingerprint: true
             }
-        }*/
+        }
 
         /*stage('Deploy') {
             steps {
