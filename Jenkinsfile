@@ -12,7 +12,10 @@ pipeline {
     stages {
         stage('Install Dependencies') {
             steps {
-                sh 'npm install h2h-frontend-application-0.0.1.tgz'
+                sh 'node -v'
+                sh 'npm -v'
+                sh 'npm config set cache ./node-package-cache'
+                sh 'npm install h2h-frontend-application-0.0.1.tgz --offline'
             }
         }
 
