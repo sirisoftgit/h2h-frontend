@@ -1,8 +1,10 @@
+import { IMenuCategory } from "./menu.model";
+
 export interface IUser {
   employeecode: string;
 }
 
 export interface LoginResponse {
-  employeecode: string;
-  Token: string;
+    MenuCategorys: IMenuCategory[],
+    Token: string
 }

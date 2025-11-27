@@ -5,10 +5,11 @@ import Sidebar from "../component/ui/sidebar.component";
 import Footer from "../component/ui/footer.component";
 
 interface IProtectedRouteProps {
-  permission?: string;
+  permissionCat?: number;
+  permissionItem?: number;
 }
 
-const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permission }) => {
+const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permissionCat , permissionItem }) => {
   const Auth = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -17,10 +18,17 @@ const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permission }) => {
     return <Navigate to="/login" replace />;
   }
 
-  if (permission) {
-    //const user  = Auth.getCurrentUser()
-    //permission denined
-    //return <Navigate to="/unauthorized" replace />;
+  if (permissionCat || permissionItem) {
+    if(permissionCat){
+      if(!Auth.accessibleCategory.includes(permissionCat)){
+        return <Navigate to="/403" replace />;
+      }
+    }
+    if(permissionItem){
+      if(!Auth.accessibleItem.includes(permissionItem)){
+        return <Navigate to="/403" replace />;
+      }
+    }
   }
 
   return (
