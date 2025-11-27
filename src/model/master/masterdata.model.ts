@@ -623,7 +623,6 @@ export interface IBaacBranchMasterPayload {
   branchCode: string;
   branchName: string;
   orgBranchCode: string;
-  isActive: boolean;
 }
 
 export interface IBeastOfBurdenTypeMaster {

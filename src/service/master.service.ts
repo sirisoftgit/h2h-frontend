@@ -56,10 +56,6 @@ import {
   ITitleDeedTypeMasterPayload,
   ITreeTypeMaster,
   ITreeTypeMasterPayload,
-  IBaacRegionMaster,
-  IBaacRegionMasterPayload,
-  IBaacBranchMaster,
-  IBaacBranchMasterPayload,
 } from "../model/master/masterdata.model";
 import { IDebtControlMaster } from "../model/master/masterdata.model";
 import { IDebtControlMasterPayload } from "../model/master/masterdata.model";

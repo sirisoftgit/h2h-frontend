@@ -46,9 +46,9 @@ const ManageDataMaster = () => {
               </Panel>
 
               <Panel header="ข้อมูล ฝสข., สนจ., และ สาขา ***">
+                <BaacRegionMaster />
                 <BaacProvinceMaster />
                 <BaacBranchMaster />
-                <BaacRegionMaster />
               </Panel>
             </div>
           </>

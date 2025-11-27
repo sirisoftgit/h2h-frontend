@@ -68,7 +68,6 @@ export const BaacRegionMaster: React.FC = () => {
       regionCode: "",
       orgRegionCode: "",
       regionName: "",
-      isActive: false,
     };
 
     if (mode === "add") {
@@ -87,7 +86,6 @@ export const BaacRegionMaster: React.FC = () => {
         .finally(() => { });
     } else {
       payload.baacRegionId = editTarget.baacRegionId;
-      payload.isActive = editTarget.isActive;
       payload.regionCode = formData.regionCode;
       payload.regionName = formData.regionName;
       payload.orgRegionCode = formData.orgRegionCode;
@@ -103,7 +101,7 @@ export const BaacRegionMaster: React.FC = () => {
   };
 
   const handleDelete = (id: any) => {
-    MasterService.deleteBaacRegionMaster(id)
+    MasterService.deleteBaacRegionMasterById(id)
       .then(() => {
         handleGetData();
       })
