@@ -115,17 +115,13 @@ export const IconButton: React.FC<IconButtonProps> = ({
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center justify-center rounded-full bg-[#2e2e2e] text-white hover:scale-110 transition-transform duration-300 p-2"
+      className="aspect-square flex items-center justify-center rounded-full bg-[#2e2e2e] text-white hover:scale-110 transition-transform duration-300 p-2"
     >
       {iconName && (
         <img
           src={getIconPath(iconName)}
           alt={iconName}
-          style={{
-            width: iconSize,
-            height: iconSize,
-            marginRight: children ? 6 : 0,
-          }}
+          className="w-full"
         />
       )}
       {children && <span className="text-[14px] font-semibold">{children}</span>}

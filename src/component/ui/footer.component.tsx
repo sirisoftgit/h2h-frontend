@@ -40,7 +40,7 @@ const Footer: React.FC<IFooterProps> = ({
         {/* ส่วนบน */}
         <div className="w-full flex flex-col lg:flex-row items-center justify-center lg:items-start lg:justify-between gap-8 text-center lg:text-left">
           {/* โลโก้ */}
-          <div className="w-full lg:w-auto flex justify-center lg:justify-start mb-4 lg:mb-0">
+          <div className="w-full min-w-[60px] lg:w-auto flex justify-center lg:justify-start mb-4 lg:mb-0">
             <img
               src="/images/BAAC_Logo.png"
               alt="BAAC Logo"
@@ -82,7 +82,7 @@ const Footer: React.FC<IFooterProps> = ({
                 <Link
                   key={index}
                   to={item.href}
-                  className="w-10 h-10 flex items-center justify-center rounded-full bg-[#2e2e2e] text-white transition-transform duration-300 hover:scale-110"
+                  className="aspect-square w-10 flex items-center justify-center rounded-full bg-[#2e2e2e] text-white transition-transform duration-300 hover:scale-110"
                 >
                   <IconButton iconName={item.name} />
                 </Link>
