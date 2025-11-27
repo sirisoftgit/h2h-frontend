@@ -29,11 +29,7 @@ export default function LoginPage() {
   const handleLogin = () => {
     AuthService.login(username)
       .then((res) => {
-        console.log("Login success:", res);
-
-        // เรียก login ของ AuthContext ด้วย token ที่ถูกต้อง
-        login({ employeecode: username }, res.Token);
-
+        login({ employeecode: username }, res);
         navigate("/master/role/list")
       })
       .catch((err) => {

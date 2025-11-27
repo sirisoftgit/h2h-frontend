@@ -1,7 +1,13 @@
+import { Button } from "antd";
 import React from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../auth/authcontext";
 
 const CardProfile: React.FC = () => {
+  const { logout } = useAuth();
+  const handleLogout =()=>{
+    logout()
+  }
   return (
     <div className="w-[238px] h-[158px] rounded-lg shadow-md bg-white p-3 border border-gray-100">
       <div className="text-[14px] text-gray-700 flex flex-col items-start gap-1">
@@ -26,8 +32,8 @@ const CardProfile: React.FC = () => {
           <span className="text-[14px]">My Profile</span>
         </Link>
 
-        <Link
-          to="/logout"
+        <Button
+          onClick={()=>handleLogout()}
           className="flex items-center gap-2 text-gray-800 hover:text-[#009640] transition-all"
         >
           <img
@@ -36,7 +42,7 @@ const CardProfile: React.FC = () => {
             className="w-[18px] h-[18px] opacity-80"
           />
           <span className="text-[14px]">Logout</span>
-        </Link>
+        </Button>
       </div>
     </div>
   );

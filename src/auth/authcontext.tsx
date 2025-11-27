@@ -7,11 +7,14 @@ import React, {
   useMemo,
   useCallback,
 } from "react";
-import { IUser } from "../model/user.model";
+import { IUser, LoginResponse } from "../model/user.model";
+import { IMenuCategory } from "../model/menu.model";
 
 interface IAuthContextType {
   isAuthenticated: boolean;
-  login: (userData: IUser, token?: string) => void;
+  accessibleCategory:number[];
+  accessibleItem:number[];
+  login: (userData: IUser, loginData: LoginResponse) => void;
   logout: () => void;
   getCurrentUser: () => IUser | null;
 }
@@ -28,23 +31,61 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     return storedAuth === "true";
   });
 
+  const [accessibleCategory, setAccessibleCategory] = useState<number[]>(() => {
+    const storedCat = localStorage.getItem("accessCategory");
+    return JSON.parse(storedCat??"[]");
+  });
+
+  const [accessibleItem, setAccessibleItem] = useState<number[]>(() => {
+    const storedItem = localStorage.getItem("accessItem");
+    return JSON.parse(storedItem??"[]");
+  });
+
   useEffect(() => {
     localStorage.setItem("isAuthenticated", String(isAuthenticated));
   }, [isAuthenticated]);
 
-  const login = useCallback((userData: IUser, token?: string) => {
+  const login = useCallback((userData: IUser, loginData: LoginResponse) => {
     setIsAuthenticated(true);
     localStorage.setItem("isAuthenticated", "true");
     localStorage.setItem("userData", JSON.stringify(userData));
 
-    if (token) {
-      localStorage.setItem("authToken", token);
+    if (loginData) {
+      localStorage.setItem("authToken", loginData.Token);
     }
+
+    const menuCategoryIds:number[] = []
+    const menuItemIds:number[] = []
+
+    const filterMenu = (menucat:IMenuCategory[])=>{
+      menucat.forEach(cat=>{
+        if(cat.subMenuCategorys){
+          filterMenu(cat.subMenuCategorys)
+        }
+        if(cat.menuItem){
+          cat.menuItem.forEach(item=>{
+            menuItemIds.push(item.menuItemId)
+          })
+        }
+        menuCategoryIds.push(cat.menuCategoryId)
+      })
+    }
+    filterMenu(loginData.MenuCategorys)
+
+    console.log(menuCategoryIds)
+    console.log(menuItemIds)
+    localStorage.setItem("accessCategory", JSON.stringify(menuCategoryIds));
+    localStorage.setItem("accessItem", JSON.stringify(menuItemIds));
+    setAccessibleCategory(menuCategoryIds)
+    setAccessibleItem(menuItemIds)
   }, []);
 
   const logout = useCallback(() => {
     localStorage.removeItem("isAuthenticated");
     localStorage.removeItem("userData");
+    localStorage.removeItem("accessCategory");
+    localStorage.removeItem("accessItem");
+    localStorage.removeItem("authToken");
     setIsAuthenticated(false);
   }, []);
 
@@ -54,8 +95,8 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
   }, []);
 
   const value = useMemo(
-    () => ({ isAuthenticated, login, logout, getCurrentUser }),
-    [isAuthenticated, login, logout, getCurrentUser] // now safe
+    () => ({ isAuthenticated,accessibleCategory,accessibleItem, login, logout, getCurrentUser }),
+    [isAuthenticated,accessibleCategory,accessibleItem, login, logout, getCurrentUser] // now safe
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
