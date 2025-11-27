@@ -77,29 +77,31 @@ pipeline {
 
         stage('Pushing Image'){
             steps {
-                echo "Tagging and pushing Docker image to Harbor…"
-                def harborRegistry = "loma.app.baac.or.th/"
-                def harborProject  = "h2h"
-                def imageName      = "h2h-frontend-application"
-                def imageTag       = "latest"
-                def fullImagePath  = "${harborRegistry}/${harborProject}/${imageName}:${imageTag}"
+                script {
+                    echo "Tagging and pushing Docker image to Harbor…"
+                    def harborRegistry = "loma.app.baac.or.th/"
+                    def harborProject  = "h2h"
+                    def imageName      = "h2h-frontend-application"
+                    def imageTag       = "latest"
+                    def fullImagePath  = "${harborRegistry}/${harborProject}/${imageName}:${imageTag}"
 
-                withCredentials([usernamePassword(credentialsId: 'Harbor_For_H2H',
-                                              usernameVariable: 'HARBOR_USERNAME',
-                                              passwordVariable: 'HARBOR_PASSWORD')]){
+                    withCredentials([usernamePassword(credentialsId: 'Harbor_For_H2H',
+                                                usernameVariable: 'HARBOR_USERNAME',
+                                                passwordVariable: 'HARBOR_PASSWORD')]){
 
-                    sh """
-                        echo "Logging into Harbor…"
-                        docker login ${harborRegistry} -u ${HARBOR_USERNAME} -p ${HARBOR_PASSWORD}
+                        sh """
+                            echo "Logging into Harbor…"
+                            docker login ${harborRegistry} -u ${HARBOR_USERNAME} -p ${HARBOR_PASSWORD}
 
-                        echo "Tagging image…"
-                        docker tag ${imageName}:${imageTag} ${fullImagePath}
+                            echo "Tagging image…"
+                            docker tag ${imageName}:${imageTag} ${fullImagePath}
 
-                        echo "Pushing image..."
-                        docker push ${fullImagePath}
+                            echo "Pushing image..."
+                            docker push ${fullImagePath}
 
-                        docker logout ${harborRegistry}
-                    """
+                            docker logout ${harborRegistry}
+                        """
+                    }
                 }
             }
         }
