@@ -11,6 +11,8 @@ import {
   ICountryMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import { COLORS } from "../../../const/color.const";
+import Dropdown from "../../../component/ui/dropdown.component";
 
 interface IFormData {
   countryCode: string;
@@ -116,38 +118,70 @@ export const CountryMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteCountryMasterById(id)
-      .then(() => {handleGetData();})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
+  const [searchSelected, setSearchSelected] = useState<ICountryMaster | null>(
+    null
+  );
+
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="ประเทศ">
-          <div className="w-[305px]">
-            <InputText
-              placeholder="ระบุชื่อประเทศ"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+      <div className="flex -translate-y-7 ">
+        <div className="w-full">
+          <BaseForm label="ชื่อประเทศภาษาไทย">
+            <Dropdown
+              data={countryMasterData}
+              value={formData.countryTh}
+              onChange={(val, role) => role && setSearchSelected(role)}
+              labelKey="countryTh"
+              valueKey="countryId"
+              placeholder="จังหวัด"
             />
-          </div>
-        </BaseForm>
+          </BaseForm>
+        </div>
 
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
-          </div>
-        </BaseForm>
+        <div className="w-full">
+          <BaseForm label="ชื่อประเทศภาษาอังกฤษ">
+            <Dropdown
+              data={countryMasterData}
+              value={formData.countryEn}
+              onChange={(val, role) => role && setSearchSelected(role)}
+              labelKey="countryEn"
+              valueKey="countryId"
+              placeholder="จังหวัด"
+            />
+          </BaseForm>
+        </div>
       </div>
 
-      <PopupDialog header="เพิ่มข้อมูลประเทศ" ref={popupRef} onClose={() => {}}>
-        <div className="w-[761px]">
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
+          </div>
+        </div>
+      </BaseForm>
+
+      <PopupDialog header="เพิ่มประเทศ" ref={popupRef} onClose={() => {}}>
+        <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             {/* BaseForm แรก */}
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัสประเทศ">
+              <BaseForm label="รหัสประเทศ/สัญชาติ">
                 <InputText
                   placeholder="ระบุรหัสประเทศ"
                   value={formData.countryCode}
@@ -180,39 +214,14 @@ export const CountryMaster: React.FC = () => {
                 />
               </BaseForm>
             </div>
-
-            {/* BaseForm ที่สี่ */}
-            <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ชื่อสัญชาติภาษาอังกฤษ">
-                <InputText
-                  placeholder="ระบุชื่อสัญชาติภาษาอังกฤษ"
-                  value={formData.nationalityEn}
-                  maxLength={11}
-                  onChange={(val: string) => handleChange("nationalityEn", val)}
-                />
-              </BaseForm>
-            </div>
-
-            {/* BaseForm ที่ห้า */}
-            <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ชื่อสัญชาติภาษาไทย">
-                <InputText
-                  placeholder="ระบุชื่อสัญชาติภาษาไทย"
-                  value={formData.nationalityTh}
-                  maxLength={11}
-                  onChange={(val: string) => handleChange("nationalityTh", val)}
-                />
-              </BaseForm>
-            </div>
           </div>
 
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("countryCode", "");

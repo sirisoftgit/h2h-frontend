@@ -9,6 +9,7 @@ interface GenericSelectProps<T> {
   labelKey: keyof T; // key สำหรับ label
   valueKey: keyof T; // key สำหรับ value
   style?: React.CSSProperties;
+  disabled?: boolean;
 }
 
 function Dropdown<T extends Record<string, any>>({
@@ -19,6 +20,7 @@ function Dropdown<T extends Record<string, any>>({
   labelKey,
   valueKey,
   style,
+  disabled
 }: GenericSelectProps<T>) {
   return (
     <div>
@@ -35,6 +37,7 @@ function Dropdown<T extends Record<string, any>>({
         }}
       >
         <Select
+        disabled={disabled}
           showSearch
           placeholder={placeholder}
           value={value || undefined}
@@ -45,6 +48,8 @@ function Dropdown<T extends Record<string, any>>({
           optionFilterProp="children"
           style={style}
           className="w-full h-[42px] text-black cursor-pointer"
+          getPopupContainer={() => document.body} 
+          popupClassName="z-[11000]" 
         >
           {data.map((item) => (
             <Select.Option key={item[valueKey]} value={item[valueKey]}>

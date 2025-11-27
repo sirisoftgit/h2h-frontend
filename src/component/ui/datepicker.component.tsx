@@ -109,6 +109,8 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
             />
           ) : (
             <DatePicker
+              getPopupContainer={() => document.body}
+              popupClassName="z-[11000]"
               value={pickerValue}
               placeholder={placeholderText}
               defaultValue={null}

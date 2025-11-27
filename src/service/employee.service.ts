@@ -42,7 +42,7 @@ const EmployeeService = {
   },
 
   async deleteEmployeePosition(employeePositionId: number): Promise<void> {
-    return api.delete(`/api/employee-position/delete/${employeePositionId}`);
+    return api.delete(`/api/employee-position/${employeePositionId}`);
   },
 
   async deleteEmployee(employeeCode: string): Promise<void>{

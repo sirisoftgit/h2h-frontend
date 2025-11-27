@@ -93,7 +93,7 @@ export default function DataTable<
 
   showNo = true,
   currentPage = 1,
-  itemsPerPage: initialItemsPerPage = 10,
+  itemsPerPage: initialItemsPerPage = 20,
 
   header = "ตารางข้อมูล",
   addButtonText = "เพิ่ม",
@@ -133,9 +133,9 @@ export default function DataTable<
   return (
     /*/className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3  p-4  border-gray-200"*/
     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
-      <div className="w-full sm:w-[95%] bg-white rounded-lg sm:p-6  ">
+      <div className="w-full bg-white rounded-lg mb-8 ">
         <div className="flex flex-row justify-between items-center mb-4 gap-3 bg-white p-4 rounded-t-lg  ">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800 text-left">
+          <h2 className="text-lg sm:text-xl font-semibold text-gray-800 text-left ">
             {header}
           </h2>
 
@@ -146,7 +146,7 @@ export default function DataTable<
                   text={addButtonText}
                   bgColor="GREEN.600"
                   textColor="white"
-                  iconSrc="/icons/add.svg"
+                  iconSrc=""
                   className="!w-auto !h-[40px] px-6"
                   iconSize={16}
                   onClick={addFunction}
@@ -157,7 +157,7 @@ export default function DataTable<
                     text={addButtonText}
                     bgColor="GREEN.600"
                     textColor="white"
-                    iconSrc="/icons/add.svg"
+                    iconSrc=""
                     className="!w-auto !h-[40px] px-6"
                     iconSize={16}
                   />
@@ -171,7 +171,6 @@ export default function DataTable<
           <table className="w-full table-auto border-collapse rounded-lg overflow-hidden text-sm sm:text-base">
             <thead>
               <tr className="bg-white text-gray-700 border-b border-t">
-                {showNo && <th className="text-left py-3 px-4 w-[5%]">#</th>}
                 {columns.map((col, i) => (
                   <th
                     key={i}
@@ -192,11 +191,6 @@ export default function DataTable<
                   key={index}
                   className="border-b bg-white hover:bg-gray-50 transition"
                 >
-                  {showNo && (
-                    <td className="py-3 px-4 text-gray-600">
-                      {indexOfFirstItem + index + 1}
-                    </td>
-                  )}
                   {columns.map((col, i) => (
                     <td
                       key={i}
@@ -216,7 +210,7 @@ export default function DataTable<
                           <ConfigProvider
                             theme={{
                               token: {
-                                colorPrimary: COLORS.GREEN[700]
+                                colorPrimary: COLORS.GREEN[700],
                               },
                             }}
                           >
@@ -391,8 +385,9 @@ export default function DataTable<
                   setPage(1);
                 }}
                 className="border border-gray-300 rounded-md px-2 py-[4px] text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#1659A2]"
+
               >
-                {[10, 20, 50, 100].map((n) => (
+                {[20, 50, 100, 200, 300 ,400].map((n) => (
                   <option key={n} value={n}>
                     {n}
                   </option>

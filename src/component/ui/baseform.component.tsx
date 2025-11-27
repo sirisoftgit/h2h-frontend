@@ -5,13 +5,11 @@ export interface IBaseForm {
 
 const BaseForm: React.FC<IBaseForm> = ({ label = "", children }) => {
   return (
-    <div className="">
+    <div className=" sm:w-full sm:p-2">
       <div className="text-start">
         <label>{label}</label>
       </div>
-      <div className={`${!label ? "mt-6" : ""}`}>
-      {children}
-      </div>
+      <div className={`${!label ? "" : ""}`}>{children}</div>
     </div>
   );
 };

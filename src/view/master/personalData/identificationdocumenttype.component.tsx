@@ -11,6 +11,7 @@ import {
   IIdentificationDocumentTypePaylod,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import Dropdown from "../../../component/ui/dropdown.component";
 
 interface IFormData {
   identificationDocumentTypeEn: string;
@@ -105,31 +106,49 @@ export const IdentificationDocumentType: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteIdentificationDocumentTypeById(id)
-      .then(() => {handleGetData();})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
+    const [searchSelected, setSearchSelected] =
+        useState<IIdentificationDocumentType | null>(null);
+
   return (
     <>
       <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="ประเภทเอกสารยืนยันตัวตน">
-          <div className="w-[305px]">
-            <InputText
-              placeholder="ระบุชื่อประเภทเอกสารยืนยันตัวตน"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+        <div className="w-full">
+          <BaseForm label="ประเภทลูกค้า">
+            <Dropdown
+              data={identificationDocumentTypeData}
+              value={formData.identificationDocumentTypeTh}
+              onChange={(val, role) => role && setSearchSelected(role)}
+              labelKey="identificationDocumentTypeTh"
+              valueKey="identificationDocumentTypeId"
+              placeholder="ประเภทลูกค้า"
+            />
+          </BaseForm>
+        </div>
+      </div>
+
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
             />
           </div>
-        </BaseForm>
 
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
           </div>
-        </BaseForm>
-      </div>
+        </div>
+      </BaseForm>
 
       <PopupDialog
         header="เพิ่มข้อมูลประเภทเอกสารยืนยันตัวตน"

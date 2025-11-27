@@ -20,6 +20,7 @@ import {
 } from "../../../model/employee.model";
 import { IRoleData } from "../../../model/role.model";
 import EmployeeService from "../../../service/employee.service";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   employeeCode: string;
@@ -52,9 +53,16 @@ const UserRoleList: React.FC = () => {
 
   const popupRefUser = useRef<IPopupRef>(null);
   const popupRefPosition = useRef<IPopupRef>(null);
-
+  const [mode, setMode] = useState<"add" | "edit">("add");
 
   useEffect(() => {
+    handleGetData();
+    if (mode === "edit") {
+      popupRefUser.current?.openPopup();
+    }
+  }, [mode]);
+
+  const handleGetData = () => {
     EmployeeService.getEmployeePositionMeta()
       .then((meta: IEmployeePositionMeta) => {
         setEmployeePositions(meta.employeePositions);
@@ -69,12 +77,10 @@ const UserRoleList: React.FC = () => {
         alert("เกิดข้อผิดพลาดในการดึงข้อมูล");
       })
       .finally(() => setLoading(false));
-  }, []);
-
+  };
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
-
 
   const handleEditEmployee = (row: IEmployee) => {
     EmployeeService.getEmployeeById(row.employeeCode)
@@ -84,6 +90,10 @@ const UserRoleList: React.FC = () => {
           "employeeRole",
           res.roleId ? roles.find((r) => r.roleId === res.roleId) || null : null
         );
+        setMode("edit");
+
+        console.log(mode);
+
         popupRefUser.current?.openPopup();
       })
       .catch((err) => {
@@ -92,21 +102,22 @@ const UserRoleList: React.FC = () => {
       });
   };
 
-
   const handleEditPosition = (row: IEmployeePosition) => {
     handleChange("positionName", row);
     handleChange(
       "positionRole",
       row.roleId ? roles.find((r) => r.roleId === row.roleId) || null : null
     );
+    setMode("edit");
     popupRefPosition.current?.openPopup();
   };
 
-
   const handleSaveEmployee = () => {
+    setLoading(true);
     const { employeeCode, employeeRole } = formData;
     if (!employeeCode || !employeeRole) {
       alert("กรุณากรอกรหัสพนักงานและเลือกบทบาท");
+      setLoading(false);
       return;
     }
 
@@ -115,26 +126,49 @@ const UserRoleList: React.FC = () => {
       roleId: employeeRole.roleId,
     };
 
-    console.log("payload: ",payload)
+    console.log("payload: ", payload);
 
-    EmployeeService.postEmployee(payload)
-      .then((res) => {
-        alert("บันทึกข้อมูลเรียบร้อย");
-        popupRefUser.current?.closePopup();
-        handleChange("employeeCode", "");
-        handleChange("employeeRole", null);
-      })
-      .catch((err) => {
-        console.error(err);
-        alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
-      });
+    
+    if (mode === "add") {
+      EmployeeService.postEmployee(payload)
+        .then((res) => {
+          // alert("บันทึกข้อมูลเรียบร้อย");
+          popupRefUser.current?.closePopup();
+          handleChange("employeeCode", "");
+          handleChange("employeeRole", null);
+
+          handleGetData();
+        })
+        .catch((err) => {
+          setLoading(false);
+          console.error(err);
+          handleGetData();
+          alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+        });
+    } else {
+      EmployeeService.postEmployee(payload)
+        .then((res) => {
+          // alert("บันทึกข้อมูลเรียบร้อย");
+          popupRefUser.current?.closePopup();
+          handleChange("employeeCode", "");
+          handleChange("employeeRole", null);
+
+          handleGetData();
+        })
+        .catch((err) => {
+          console.error(err);
+          handleGetData();
+          alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+        });
+    }
   };
 
-
   const handleSavePosition = () => {
+    setLoading(true);
     const { positionName, positionRole } = formData;
     if (!positionName || !positionRole) {
       alert("กรุณาเลือกตำแหน่งและบทบาท");
+      setLoading(false);
       return;
     }
 
@@ -143,42 +177,80 @@ const UserRoleList: React.FC = () => {
       roleId: positionRole.roleId,
     };
 
-    EmployeeService.putEmployeePosition(payload)
-      .then((res) => {
-        alert("บันทึกข้อมูลเรียบร้อย");
-        popupRefPosition.current?.closePopup();
-        handleChange("positionName", null);
-        handleChange("positionRole", null);
-      })
-      .catch((err) => {
-        console.error(err);
-        alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
-      });
+    const isEdit = positionRole.roleId !== 0;
+
+    if (isEdit) {
+      setMode("edit");
+    } else {
+      setMode("add");
+    }
+
+    console.log("mode: ", isEdit);
+    if (!isEdit) {
+      console.log(payload);
+      EmployeeService.postEmployeePosition(payload)
+        .then((res) => {
+          // alert("บันทึกข้อมูลเรียบร้อย");
+          popupRefPosition.current?.closePopup();
+          handleChange("positionName", null);
+          handleChange("positionRole", null);
+          handleGetData();
+        })
+        .catch((err) => {
+          console.error(err);
+          setLoading(false);
+          alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+        });
+    } else {
+      EmployeeService.putEmployeePosition(payload)
+        .then((res) => {
+          // alert("แก้ไขข้อมูลเรียบร้อย");
+          popupRefPosition.current?.closePopup();
+          handleChange("positionName", null);
+          handleChange("positionRole", null);
+          handleGetData();
+        })
+        .catch((err) => {
+          console.error(err);
+          setLoading(false);
+          alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+        });
+    }
   };
 
-
   const handleDeletePosition = (row: IEmployeePosition) => {
+    setLoading(true);
     EmployeeService.deleteEmployeePosition(row.employeePositionId)
       .then((res) => {
-        alert("ลบข้อมูลเรียบร้อย");
+        // alert("ลบข้อมูลเรียบร้อย");
+        handleGetData();
       })
       .catch((err) => {
         console.error(err);
+        setLoading(false);
         alert("เกิดข้อผิดพลาดในการลบข้อมูล");
+      })
+      .finally(() => {
+        setLoading(false);
       });
   };
 
   const handleDeleteEmployee = (row: IEmployee) => {
+    setLoading(true);
     EmployeeService.deleteEmployee(row.employeeCode)
       .then((res) => {
-        alert("ลบข้อมูลเรียบร้อย");
+        // alert("ลบข้อมูลเรียบร้อย");
+        handleGetData();
       })
       .catch((err) => {
         console.error(err);
+        setLoading(false);
         alert("เกิดข้อผิดพลาดในการลบข้อมูล");
+      })
+      .catch(() => {
+        setLoading(false);
       });
   };
-
 
   const handleSearch = () => {
     const employeesWithRole = employeeData.map((emp) => ({
@@ -199,6 +271,18 @@ const UserRoleList: React.FC = () => {
     setFilteredEmployees(filtered);
   };
 
+  const handleClear = () => {
+    setSearchEmployeeAccountCode("");
+    setSearchSelectedRole(null);
+
+    const employeesWithRole = employeeData.map((emp) => ({
+      ...emp,
+      roleName: roles.find((r) => r.roleId === emp.roleId)?.roleName || "-",
+    }));
+
+    setFilteredEmployees(employeesWithRole);
+  };
+
   const employeePositionsWithRole = employeePositions.map((pos) => ({
     ...pos,
     roleName: roles.find((r) => r.roleId === pos.roleId)?.roleName || "-",
@@ -212,20 +296,20 @@ const UserRoleList: React.FC = () => {
           <div className="space-y-8">
             {/* Search Panel */}
             <Panel header="จัดการผู้ใช้งานและบทบาท">
-              <div className="flex flex-col lg:flex-row gap-4 ml-[35px]">
-                <BaseForm label="รหัสพนักงาน">
-                  <div className="w-[352px]">
+              <div className="flex -translate-y-7">
+                <div className="w-full">
+                  <BaseForm label="รหัสพนักงาน">
                     <InputText
                       placeholder="รหัสพนักงาน"
                       value={searchEmployeeAccountCode}
                       maxLength={11}
                       onChange={setSearchEmployeeAccountCode}
                     />
-                  </div>
-                </BaseForm>
+                  </BaseForm>
+                </div>
 
-                <BaseForm label="บทบาท">
-                  <div className="w-[352px]">
+                <div className="w-full">
+                  <BaseForm label="บทบาท">
                     <Dropdown
                       data={roles}
                       value={searchSelectedRole?.roleId}
@@ -236,17 +320,29 @@ const UserRoleList: React.FC = () => {
                       valueKey="roleId"
                       placeholder="บทบาท"
                     />
-                  </div>
-                </BaseForm>
-
-                <BaseForm>
-                  <div className="w-[120px] h-[40px]">
-                    <Button text="ค้นหา" onClick={handleSearch} />
-                  </div>
-                </BaseForm>
+                  </BaseForm>
+                </div>
               </div>
 
+              <BaseForm>
+                <div className="flex justify-end gap-4">
+                  <div className="w-[140px] h-[45px]">
+                    <Button
+                      text="ล้างการค้นหา"
+                      outline
+                      iconSrc={"/icons/cross.svg"}
+                      onClick={handleClear}
+                    />
+                  </div>
+
+                  <div className="w-[120px] h-[45px]">
+                    <Button text="ค้นหา" onClick={handleSearch} />
+                  </div>
+                </div>
+              </BaseForm>
+
               {/* Employee Popup */}
+
               <PopupDialog
                 header="เพิ่มข้อมูลผู้ใช้งาน"
                 ref={popupRefUser}
@@ -255,23 +351,22 @@ const UserRoleList: React.FC = () => {
                   handleChange("employeeRole", null);
                 }}
               >
-                <div className="w-[761px]">
+                <div className="w-full">
                   <div className="flex gap-4 mx-8">
-                    <BaseForm label="รหัสพนักงาน">
-                      <div className="w-[347px]">
+                    <div className="w-full">
+                      <BaseForm label="รหัสพนักงาน">
                         <InputText
                           placeholder="รหัสพนักงาน"
                           value={formData.employeeCode}
                           maxLength={11}
-                          onChange={(e) =>
-                            handleChange("employeeCode", e)
-                          }
+                          disabled={mode === "edit"}
+                          onChange={(e) => handleChange("employeeCode", e)}
                         />
-                      </div>
-                    </BaseForm>
+                      </BaseForm>
+                    </div>
 
-                    <BaseForm label="บทบาท">
-                      <div className="w-[347px]">
+                    <div className="w-full">
+                      <BaseForm label="บทบาท">
                         <Dropdown
                           data={roles}
                           value={formData.employeeRole?.roleId}
@@ -282,18 +377,21 @@ const UserRoleList: React.FC = () => {
                           valueKey="roleId"
                           placeholder="บทบาท"
                         />
-                      </div>
-                    </BaseForm>
+                      </BaseForm>
+                    </div>
                   </div>
 
                   <div className="flex mt-6 space-x-4 mx-8 mb-4">
                     <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
                       <Button
                         text="ยกเลิก"
-                        outline
-                        bgColor="black"
-                        textColor="gray"
-                        onClick={() => popupRefUser.current?.closePopup()}
+                        bgColor={`${COLORS.BLACK[500]}`}
+                        textColor="white"
+                        onClick={() => {
+                          popupRefUser.current?.closePopup();
+                          handleChange("employeeCode", "");
+                          handleChange("employeeRole", null);
+                        }}
                       />
                       <Button text="บันทึก" onClick={handleSaveEmployee} />
                     </div>
@@ -310,7 +408,10 @@ const UserRoleList: React.FC = () => {
                 showEdit
                 showDelete
                 addMode="function"
-                addFunction={() => popupRefUser.current?.openPopup()}
+                addFunction={() => {
+                  setMode("add");
+                  popupRefUser.current?.openPopup();
+                }}
                 editMode="function"
                 editFunction={handleEditEmployee}
                 deleteMode="function"
@@ -349,10 +450,10 @@ const UserRoleList: React.FC = () => {
                   handleChange("positionRole", null);
                 }}
               >
-                <div className="w-[761px]">
+                <div className="w-full">
                   <div className="flex gap-4 mx-8">
-                    <BaseForm label="ตำแหน่ง">
-                      <div className="w-[352px]">
+                    <div className="w-full">
+                      <BaseForm label="ตำแหน่ง">
                         <Dropdown
                           data={employeePositions}
                           value={formData.positionName?.employeePositionId}
@@ -362,12 +463,13 @@ const UserRoleList: React.FC = () => {
                           labelKey="name"
                           valueKey="employeePositionId"
                           placeholder="ตำแหน่ง"
+                          disabled={mode === "edit"}
                         />
-                      </div>
-                    </BaseForm>
+                      </BaseForm>
+                    </div>
 
-                    <BaseForm label="บทบาท">
-                      <div className="w-[352px]">
+                    <div className="w-full">
+                      <BaseForm label="บทบาท">
                         <Dropdown
                           data={roles}
                           value={formData.positionRole?.roleId}
@@ -378,18 +480,21 @@ const UserRoleList: React.FC = () => {
                           valueKey="roleId"
                           placeholder="บทบาท"
                         />
-                      </div>
-                    </BaseForm>
+                      </BaseForm>
+                    </div>
                   </div>
 
                   <div className="flex mt-6 space-x-4 mx-8 mb-4">
                     <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
                       <Button
                         text="ยกเลิก"
-                        outline
-                        bgColor="black"
-                        textColor="gray"
-                        onClick={() => popupRefPosition.current?.closePopup()}
+                        bgColor={`${COLORS.BLACK[500]}`}
+                        textColor="white"
+                        onClick={() => {
+                          popupRefPosition.current?.closePopup();
+                          handleChange("positionName", null);
+                          handleChange("positionRole", null);
+                        }}
                       />
                       <Button text="บันทึก" onClick={handleSavePosition} />
                     </div>
@@ -398,14 +503,18 @@ const UserRoleList: React.FC = () => {
               </PopupDialog>
 
               <DataTable<IEmployeePosition>
-                header="รายการตำแหน่ง"
+                header="รายการตำแหน่ง (มันget isdelete True มาโชว์)"
                 addButtonText="เพิ่ม"
                 showAdd
                 showAction
                 showEdit
                 showDelete
                 addMode="function"
-                addFunction={() => popupRefPosition.current?.openPopup()}
+                addFunction={() => {
+                  setMode("add");
+                  console.log("A");
+                  popupRefPosition.current?.openPopup();
+                }}
                 editMode="function"
                 editFunction={handleEditPosition}
                 deleteMode="function"

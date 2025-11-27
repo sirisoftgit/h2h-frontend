@@ -11,6 +11,7 @@ import {
   IBeastOfBurdenTypeMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   dbdBeastOfBurdenTypeCode: string;
@@ -26,15 +27,15 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
 
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IBeastOfBurdenTypeMaster>({
-  beastOfBurdenTypeId: 0,
-  dbdBeastOfBurdenTypeCode: "",
-  dbdBeastOfBurdenTypeName: "",
-  isActive: false,
-  isDelete: false,
-  createBy: 0,
-  createDate: "",
-  updateBy: 0,
-  updateDate: "",
+    beastOfBurdenTypeId: 0,
+    dbdBeastOfBurdenTypeCode: "",
+    dbdBeastOfBurdenTypeName: "",
+    isActive: false,
+    isDelete: false,
+    createBy: 0,
+    createDate: "",
+    updateBy: 0,
+    updateDate: "",
   });
 
   const [beastOfBurdenTypeMasterData, setBeastOfBurdenTypeMasterData] =
@@ -63,7 +64,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
       beastOfBurdenTypeId: 0,
       dbdBeastOfBurdenTypeCode: "",
       dbdBeastOfBurdenTypeName: "",
-      isActive: false
+      isActive: false,
     };
 
     if (mode === "add") {
@@ -97,38 +98,51 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteBeastOfBurdenTypeMasterById(id)
-      .then(() => {handleGetData();})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="ประเภทสัตว์พาหนะ">
-          <div className="w-[305px]">
+      <div className="flex -translate-y-7 ">
+        <div className="w-full">
+          <BaseForm label="ประเภทสัตว์พาหนะ">
             <InputText
               placeholder="ระบุชื่อประเภทสัตว์พาหนะ"
               value={""}
               maxLength={11}
               onChange={(val: string) => {}}
             />
-          </div>
-        </BaseForm>
-
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
-          </div>
-        </BaseForm>
+          </BaseForm>
+        </div>
       </div>
+
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
+          </div>
+        </div>
+      </BaseForm>
 
       <PopupDialog
         header="เพิ่มข้อมูลประเภทสัตว์พาหนะ"
         ref={popupRef}
         onClose={() => {}}
       >
-        <div className="w-[761px]">
+        <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
               <BaseForm label="รหัสประเภทสัตว์พาหนะ">
@@ -160,9 +174,8 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdBeastOfBurdenTypeCode", "");

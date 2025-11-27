@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import BaseForm from "../../../component/ui/baseform.component";
-import  {
-  IPopupRef,
-} from "../../../component/ui/popupdialog.component";
+import { IPopupRef } from "../../../component/ui/popupdialog.component";
 import { Button } from "../../../component/ui/button.component";
 import {
   IDebtControlMaster,
@@ -35,7 +33,7 @@ export const DebtDescriptionMaster: React.FC = () => {
     updateDate: "",
   });
 
-  const [_, setDebtControlMasterData] = useState<
+  const [debtControlMasterData, setDebtControlMasterData] = useState<
     IDebtControlMaster[]
   >([]);
 
@@ -48,6 +46,13 @@ export const DebtDescriptionMaster: React.FC = () => {
       .then((res) => {
         console.log(res);
         setDebtControlMasterData(res);
+
+        const latest = res[res.length - 1];
+
+        // ถ้ามีข้อมูล ให้ใช้ debtDescription ของตัวล่าสุด
+        setFormData({
+          debtDescription: latest ? latest.debtDescription : "",
+        });
       })
       .catch((err) => {})
       .finally(() => {});
@@ -101,9 +106,7 @@ export const DebtDescriptionMaster: React.FC = () => {
           <div className="w-full">
             <TextArea
               value={formData.debtDescription}
-              onChange={(e) =>
-                handleChange("debtDescription", e.target.value)
-              }
+              onChange={(e) => handleChange("debtDescription", e.target.value)}
               placeholder="กรอกข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ"
               autoSize={{ minRows: 18, maxRows: 18 }}
             />
@@ -121,7 +124,6 @@ export const DebtDescriptionMaster: React.FC = () => {
                 text="บันทึก"
                 onClick={() => {
                   handleSave();
-                  handleChange("debtDescription", "");
                 }}
               />
             </div>

@@ -211,9 +211,9 @@ const RoleForm: React.FC = () => {
         {!loading && (
           <div>
             <div className="bg-white rounded-[20px] overflow-hidden p-5 mb-[50px] shadow-md space-y-4 ">
-              <div className="flex gap-4">
-                <BaseForm label="บทบาท">
-                  <div className="w-[886px]">
+              <div className="flex gap-1">
+                <div className="w-full">
+                  <BaseForm label="บทบาท">
                     <InputText
                       placeholder="Admin IT"
                       disabled={mode === "view"}
@@ -222,11 +222,10 @@ const RoleForm: React.FC = () => {
                         setRoleData({ ...roleData, roleName: value });
                       }}
                     />
-                  </div>
-                </BaseForm>
-
-                <BaseForm label="รายละเอียด">
-                  <div className="w-[886px]">
+                  </BaseForm>
+                </div>
+                <div className="w-full">
+                  <BaseForm label="รายละเอียด">
                     <InputText
                       value={roleData?.description ?? ""}
                       disabled={mode === "view"}
@@ -234,16 +233,16 @@ const RoleForm: React.FC = () => {
                         setRoleData({ ...roleData, description: value });
                       }}
                     />
-                  </div>
-                </BaseForm>
+                  </BaseForm>
+                </div>
               </div>
             </div>
 
             <div className="bg-white rounded rounded-[20px] overflow-hidden p-5 shadow-md">
               <h2>สิทธิ์การใช้งานระบบ</h2>
               <hr className="mb-2"></hr>
-              <div className="flex items-center justify-between select-none px-4 py-3 relative">
-                <div className="flex justify-center items-center absolute left-1/4 top-2/3 transform -translate-x-2/3 -translate-y-2/3">
+              <div className="flex items-center justify-between select-none px-4 py-3 relative mb-2">
+                <div className="flex justify-center items-center absolute">
                   <h2>Menu</h2>
                 </div>
                 <div className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3">
@@ -267,20 +266,20 @@ const RoleForm: React.FC = () => {
 
               <div className="flex mt-6 space-x-4 ">
                 {mode === "view" ? (
-                  <div className="ml-auto w-[80px] h-[30px]">
+                  <div className="ml-auto w-[110px] h-[40px]">
                     <Button
                       text="ย้อนกลับ"
-                      bgColor="white"
-                      textColor="gray"
+                      bgColor={`${COLORS.BLACK[500]}`}
+                      textColor="white"
                       onClick={() => navigate(-1)}
                     />
                   </div>
                 ) : (
-                  <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+                  <div className="ml-auto flex space-x-4 w-[190px] h-[40px]">
                     <Button
-                      text="ยกเลิก"
-                      bgColor="white"
-                      textColor="gray"
+                      text="ย้อนกลับ"
+                      bgColor={`${COLORS.BLACK[500]}`}
+                      textColor="white"
                       onClick={() => navigate(-1)}
                     />
                     <Button text="บันทึก" onClick={handleSave} />

@@ -110,43 +110,55 @@ export const CarTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteCarTypeMasterById(id)
-      .then(() => {handleGetData();})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร">
-          <div className="w-[305px]">
+      <div className="flex -translate-y-7 ">
+        <div className="w-full">
+          <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร">
             <InputText
               placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
               value={""}
               maxLength={11}
               onChange={(val: string) => {}}
             />
-          </div>
-        </BaseForm>
-
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
-          </div>
-        </BaseForm>
+          </BaseForm>
+        </div>
       </div>
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
+          </div>
+        </div>
+      </BaseForm>
 
       <PopupDialog
         header="เพิ่มข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร"
         ref={popupRef}
         onClose={() => {}}
       >
-        <div className="w-[761px]">
+        <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
-            <div className="w-full">
-              <BaseForm label="รหัสประเภทเอกสารอ้างอิงเครื่องจักร">
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="รหัสรถ">
                 <InputText
-                  placeholder="ระบุรหัสประเภทเอกสารอ้างอิงเครื่องจักร"
+                  placeholder="รหัสรถ"
                   value={formData.cbsCarTypeCode}
                   maxLength={11}
                   onChange={(val: string) => {
@@ -156,40 +168,14 @@ export const CarTypeMaster: React.FC = () => {
               </BaseForm>
             </div>
 
-            <div className="w-full">
-              <BaseForm label="ชื่อประเภทเอกสารอ้างอิงเครื่องจักร">
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="ประเภทรถ">
                 <InputText
-                  placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
+                  placeholder="ประเภทรถ"
                   value={formData.cbsCarTypeName}
                   maxLength={11}
                   onChange={(val: string) => {
                     handleChange("cbsCarTypeName", val);
-                  }}
-                />
-              </BaseForm>
-            </div>
-
-            <div className="w-full">
-              <BaseForm label="ชื่อประเภทเอกสารอ้างอิงเครื่องจักร">
-                <InputText
-                  placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
-                  value={formData.dbdCarTypeCode}
-                  maxLength={11}
-                  onChange={(val: string) => {
-                    handleChange("dbdCarTypeCode", val);
-                  }}
-                />
-              </BaseForm>
-            </div>
-
-            <div className="w-full">
-              <BaseForm label="ชื่อประเภทเอกสารอ้างอิงเครื่องจักร">
-                <InputText
-                  placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
-                  value={formData.dbdCarTypeName}
-                  maxLength={11}
-                  onChange={(val: string) => {
-                    handleChange("dbdCarTypeName", val);
                   }}
                 />
               </BaseForm>
@@ -252,23 +238,13 @@ export const CarTypeMaster: React.FC = () => {
         data={carTypeMasterData}
         columns={[
           {
-            header: "รหัสcbs:ประเภทรถ",
+            header: "รหัสรถ",
             key: "cbsCarTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อcbs:ประเภทรถ",
+            header: "ประเภทรถ",
             key: "cbsCarTypeName",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "รหัสdbd:ประเภทรถ",
-            key: "dbdCarTypeCode",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "ชื่อdbd:ประเภทรถ",
-            key: "dbdCarTypeName",
             class: "whitespace-nowrap",
           },
           {

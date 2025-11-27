@@ -33,9 +33,7 @@ export const DebtControlMaster: React.FC = () => {
     updateDate: "",
   });
 
-  const [_, setDebtControlMasterData] = useState<
-    IDebtControlMaster[]
-  >([]);
+  const [_, setDebtControlMasterData] = useState<IDebtControlMaster[]>([]);
 
   useEffect(() => {
     handleGetData();
@@ -46,6 +44,13 @@ export const DebtControlMaster: React.FC = () => {
       .then((res) => {
         console.log(res);
         setDebtControlMasterData(res);
+
+        const latest = res[res.length - 1];
+
+        // ถ้ามีข้อมูล ให้ใช้ debtDescription ของตัวล่าสุด
+        setFormData({
+          controlDescription: latest ? latest.controlDescription : "",
+        });
       })
       .catch((err) => {})
       .finally(() => {});

@@ -11,6 +11,8 @@ import {
   IProvinceMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import Dropdown from "../../../component/ui/dropdown.component";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   dbdProvinceCode: string;
@@ -41,6 +43,9 @@ export const ProvinceMaster: React.FC = () => {
   const [provinceMasterData, setProvinceMasterData] = useState<
     IProvinceMaster[]
   >([]);
+
+  const [searchSelected, setSearchSelected] =
+      useState<IProvinceMaster | null>(null);
 
   useEffect(() => {
     handleGetData();
@@ -100,38 +105,53 @@ export const ProvinceMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteProvinceMasterById(id)
-      .then(() => {handleGetData();})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="จังหวัด">
-          <div className="w-[305px]">
-            <InputText
-              placeholder="ระบุชื่อจังหวัด"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+      <div className="flex -translate-y-7 ">
+        <div className="w-full">
+          <BaseForm label="จังหวัด">
+            <Dropdown
+              data={provinceMasterData}
+              value={formData.dbdProvinceName}
+              onChange={(val, role) => role && setSearchSelected(role)}
+              labelKey="dbdProvinceName"
+              valueKey="provinceId"
+              placeholder="จังหวัด"
+            />
+          </BaseForm>
+        </div>
+      </div>
+
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
             />
           </div>
-        </BaseForm>
 
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
           </div>
-        </BaseForm>
-      </div>
+        </div>
+      </BaseForm>
 
       <PopupDialog
         header="เพิ่มข้อมูลจังหวัด"
         ref={popupRef}
         onClose={() => {}}
       >
-        <div className="w-[761px]">
+        <div className="w-full">
           <div className="flex  gap-4 mx-8">
             <div className="w-full">
               <BaseForm label="รหัสจังหวัด">
@@ -163,9 +183,8 @@ export const ProvinceMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdProvinceCode", "");

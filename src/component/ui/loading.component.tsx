@@ -1,6 +1,6 @@
 import React from "react";
-import { Modal, Spin } from "antd";
-import { LoadingOutlined } from '@ant-design/icons';
+import { Spin } from "antd";
+import { LoadingOutlined } from "@ant-design/icons";
 
 interface ILoadingPopupProps {
   open: boolean;
@@ -8,20 +8,15 @@ interface ILoadingPopupProps {
 }
 
 const LoadingPopup: React.FC<ILoadingPopupProps> = ({ open, text = "กำลังโหลด..." }) => {
+  if (!open) return null;
+
   return (
-    <Modal
-      open={open}
-      footer={null}
-      closable={false}
-      centered
-      maskClosable={false}
-      // maskStyle={{ backdropFilter: "blur(4px)" }}
-    >
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
-       <Spin indicator={<LoadingOutlined style={{ fontSize: 48 }} spin />} />
-        <p style={{ margin: 0 }}>{text}</p>
+    <div className="fixed inset-0 flex justify-center items-center bg-black/30 z-[9999]">
+      <div className="flex flex-col items-center gap-4 p-6 bg-white rounded-lg">
+        <Spin indicator={<LoadingOutlined style={{ fontSize: 48 }} spin />} />
+        <p className="m-0">{text}</p>
       </div>
-    </Modal>
+    </div>
   );
 };
 

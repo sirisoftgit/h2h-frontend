@@ -33,11 +33,11 @@ const InputText: React.FC<IInputTextProps> = ({
   maxLength = 100,
   bgColor = "white",
   textColor = "BLACK.800",
-  borderColor = "",
+  borderColor = "BLACK.300",
   focusColor = "GREEN.500",
   errorColor = "RED.600",
   invalid = false,
-  disabled = false,
+  disabled,
 }) => {
   const [isFocused, setIsFocused] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState("");
@@ -91,7 +91,9 @@ const InputText: React.FC<IInputTextProps> = ({
             disabled={disabled}
             className={`border rounded px-3 py-5 bg-white text-black`}
             style={{
-              backgroundColor: getColorValue(bgColor),
+              backgroundColor: disabled
+                ? getColorValue("BLACK.100") 
+                : getColorValue(bgColor),
               color: getColorValue(textColor),
               border: `1px solid ${currentBorderColor}`,
               boxShadow: isFocused
@@ -103,8 +105,8 @@ const InputText: React.FC<IInputTextProps> = ({
 
               borderRadius: "6px",
               transition: "all 0.2s ease",
-              cursor: disabled ? "not-allowed" : "text",
-              fontFamily: 'IBM Plex Sans Thai, sans-serif'
+              cursor: "text",
+              fontFamily: "IBM Plex Sans Thai, sans-serif",
             }}
           />
         </div>

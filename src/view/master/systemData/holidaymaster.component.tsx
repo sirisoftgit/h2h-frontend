@@ -12,6 +12,7 @@ import {
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import DatePickerComponent from "../../../component/ui/datepicker.component";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   holidayName: string;
@@ -100,16 +101,18 @@ export const HolidayMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteHolidayMaster(id)
-      .then(() => {})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="วันที่">
-          <div className="w-[305px]">
+      <div className="flex -translate-y-7 ">
+        <div className="w-full">
+          <BaseForm label="วันที่">
             <DatePickerComponent
               placeholder="เลือกวันที่"
               value={searchHolidayDate}
@@ -117,50 +120,58 @@ export const HolidayMaster: React.FC = () => {
                 setSearchHolidayDate(date.toISOString());
               }}
             />
-          </div>
-        </BaseForm>
-
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
-          </div>
-        </BaseForm>
+          </BaseForm>
+        </div>
       </div>
+
+
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
+          </div>
+        </div>
+      </BaseForm>
 
       <PopupDialog
         header="เพิ่มข้อมูลประเภทหลักประกัน"
         ref={popupRef}
         onClose={() => {}}
       >
-        <div className="w-[761px]">
+        <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
               <BaseForm label="วันหยุด">
-                <div className="w-[266px]">
-                  <DatePickerComponent
-                    placeholder="เลือกวันที่"
-                    value={formData.holidayDate}
-                    onChange={(date) => {
-                      setFormData({
-                        ...formData,
-                        holidayDate: date.toISOString(),
-                      });
-                    }}
-                  />
-                </div>
+                <DatePickerComponent
+                  placeholder="เลือกวันที่"
+                  value={formData.holidayDate}
+                  onChange={(date) => {
+                    setFormData({
+                      ...formData,
+                      holidayDate: date.toISOString(),
+                    });
+                  }}
+                />
               </BaseForm>
             </div>
 
             <div className="w-full">
               <BaseForm label="ชื่อวันหยุดประจำปี">
-                <div className="w-[429px]">
-                  <InputText
-                    placeholder="ระบุชื่อวันหยุดประจำปี"
-                    value={formData.holidayName}
-                    maxLength={50}
-                    onChange={(e) => handleChange("holidayName", e)}
-                  />
-                </div>
+                <InputText
+                  placeholder="ระบุชื่อวันหยุดประจำปี"
+                  value={formData.holidayName}
+                  maxLength={50}
+                  onChange={(e) => handleChange("holidayName", e)}
+                />
               </BaseForm>
             </div>
           </div>
@@ -168,9 +179,8 @@ export const HolidayMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("holidayName", "");

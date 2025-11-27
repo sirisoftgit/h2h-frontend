@@ -27,7 +27,10 @@ const CardProfile: React.FC = () => {
         </Link>
 
         <Link
-          to="/logout"
+          to="/login"
+          onClick={() => {
+            localStorage.clear(); 
+          }}
           className="flex items-center gap-2 text-gray-800 hover:text-[#009640] transition-all"
         >
           <img

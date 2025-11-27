@@ -4,6 +4,8 @@ import {
   IAircraftDocumentTypeMasterPayload,
   IAssetTypeMaster,
   IAssetTypeMasterPayload,
+  IBaacRegionMaster,
+  IBaacRegionMasterPayload,
   IBeastOfBurdenTypeMaster,
   IBeastOfBurdenTypeMasterPayload,
   ICarDocumentTypeMaster,
@@ -643,11 +645,15 @@ const MasterService = {
     return api.get("/api/master/debt-control-master");
   },
 
-  async postDebtControlMaster(payload: IDebtControlMasterPayload): Promise<unknown> {
+  async postDebtControlMaster(
+    payload: IDebtControlMasterPayload
+  ): Promise<unknown> {
     return api.post("/api/master/debt-control-master", payload);
   },
 
-  async putDebtControlMaster(payload: IDebtControlMasterPayload): Promise<unknown> {
+  async putDebtControlMaster(
+    payload: IDebtControlMasterPayload
+  ): Promise<unknown> {
     return api.put("/api/master/debt-control-masterr", payload);
   },
 
@@ -657,13 +663,14 @@ const MasterService = {
     return api.delete(`/api/master/debt-control-master/${debtControlId}`);
   },
 
-
-    // _________________________________PayerInfoMaster____________________________________
+  // _________________________________PayerInfoMaster____________________________________
   async getPayerInfoMaster(): Promise<IPayerInfoMaster[]> {
     return api.get("/api/master/payer-info-master");
   },
 
-  async postPayerInfoMaster(payload: IPayerInfoMasterPayload): Promise<unknown> {
+  async postPayerInfoMaster(
+    payload: IPayerInfoMasterPayload
+  ): Promise<unknown> {
     return api.post("/api/master/payer-info-master", payload);
   },
 
@@ -675,6 +682,27 @@ const MasterService = {
     payerId: number
   ): Promise<IPayerInfoMasterPayload> {
     return api.delete(`/api/master/payer-info-master/${payerId}`);
+  },
+
+  // _________________________________BaacRegionMaster____________________________________
+  async getBaacRegionMaster(): Promise<IBaacRegionMaster[]> {
+    return api.get("/api/master/baac-region-master");
+  },
+
+  async postBaacRegionMaster(
+    payload: IBaacRegionMasterPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/baac-region-master", payload);
+  },
+
+  async putBaacRegionMaster(payload: IBaacRegionMasterPayload): Promise<unknown> {
+    return api.put("/api/master/baac-region-master", payload);
+  },
+
+  async deleteBaacRegionMasterById(
+    baacRegionId: number
+  ): Promise<IBaacRegionMasterPayload> {
+    return api.delete(`/api/master/baac-region-master/${baacRegionId}`);
   },
 };
 

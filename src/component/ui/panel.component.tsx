@@ -17,7 +17,7 @@ const Panel: React.FC<IPanelProps> = ({ header, children }) => {
     <div className="bg-white border rounded-[12px] overflow-hidden">
       {/* Header */}
       <div
-        className="flex items-center justify-between px-4 py-3 cursor-pointer select-none h-[94px]"
+        className="flex items-center justify-between cursor-pointer select-none h-[94px]"
         onClick={toggleOpen}
       >
         <div className="flex items-center gap-2 ml-[20px]">
@@ -31,7 +31,7 @@ const Panel: React.FC<IPanelProps> = ({ header, children }) => {
       </div>
 
       {/* Content */}
-      {open && <div>{children}</div>}
+      {open && <div className="p-4 overflow-hidden min-w-0">{children}</div>}
     </div>
   );
 };

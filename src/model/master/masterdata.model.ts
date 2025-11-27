@@ -571,7 +571,14 @@ export interface IBaacRegionMaster {
   updateDate: string;
 }
 
-export interface IBaacBranchMasterPayload {}
+export interface IBaacRegionMasterPayload {
+  baacRegionId: number;
+  orgRegionCode: string;
+  regionCode: string;
+  regionName: string;
+  baacProvinceOfficeMaster: [];
+    isActive: boolean;
+}
 
 export interface IBaacProvinceOfficeMaster {
   baacBranchMaster: [];

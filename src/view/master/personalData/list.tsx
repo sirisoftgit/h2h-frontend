@@ -26,7 +26,7 @@ const PersonalData: React.FC = () => {
                 <PrefixMaster />
               </Panel>
 
-              <Panel header="ประเภทเอกสารยืนยันตัวตน">
+              <Panel header="ประเภทเอกสารยืนยันตัวตน***">
                 <IdentificationDocumentType />
               </Panel>
             </div>

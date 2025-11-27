@@ -23,10 +23,7 @@ const bgColorSet: string[] = [
 const RolePanelRecursive: React.FC<IPanelProps> = ({
   data,
   mode,
-  focusColor = "",
   level = 1,
-  contentBgColor = "white",
-  contentTextColor = "black",
   onChange,
 }) => {
   const disabled = mode !== "add" && mode !== "edit";
@@ -133,9 +130,10 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
           >
             <div className="flex items-center gap-2">
               <DownOutlined
-                className={`transition-transform ${
+                className={`transition-transform font-bold ${
                   data.checkOpen ? "rotate-0" : "-rotate-90"
-                } text-[13px] text-black`}
+                } text-[13px]`}
+                style={{ color: colorText[level - 1] }}
               />
               <span>{data.menuCategoryName}</span>
             </div>

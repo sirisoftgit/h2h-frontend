@@ -24,20 +24,17 @@ const RoleList: React.FC = () => {
   }, []);
 
   const handleDelete = async (row: IRoleData, index: number) => {
-    const confirmDelete = window.confirm(
-      `ต้องการลบ "${row.roleName}" ใช่หรือไม่?`
-    );
-
-    if (!confirmDelete) return;
-
-    try {
-      await RoleService.deleteRole(row.roleId); 
-      setDocData((prev) => prev.filter((_, i) => i !== index));
-      alert(`ลบ "${row.roleName}" เรียบร้อยแล้ว`);
-    } catch (err) {
-      console.error(err);
-      alert("เกิดข้อผิดพลาดในการลบ");
-    }
+    setLoading(true);
+    console.log(row.roleId);
+    RoleService.deleteRole(row.roleId)
+      .then((res) => {
+        console.log(res);
+        setLoading(false);
+      })
+      .catch(() => {
+        setLoading(false);
+      })
+      .finally(() => {});
   };
 
   return (
@@ -73,7 +70,7 @@ const RoleList: React.FC = () => {
             data={DocData}
             columns={[
               {
-                header: "ชื่อบทบาท",
+                header: "บทบาท",
                 key: "roleName",
                 class: "whitespace-nowrap",
               },

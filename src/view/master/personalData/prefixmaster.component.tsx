@@ -11,6 +11,8 @@ import {
   IPrefixMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import { COLORS } from "../../../const/color.const";
+import Dropdown from "../../../component/ui/dropdown.component";
 
 interface IFormData {
   cbsPrefixNameTh: string;
@@ -126,43 +128,70 @@ export const PrefixMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deletePrefixMasterById(id)
-      .then(() => {handleGetData();})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
+    const [searchSelected, setSearchSelected] =
+        useState<IPrefixMaster | null>(null);
+
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="ประเภทคำนำหน้าชื่อ">
-          <div className="w-[305px]">
-            <InputText
-              placeholder="ระบุชื่อประเภทคำนำหน้าชื่อ"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+      <div className="flex -translate-y-6 ">
+        <div className="w-full">
+          <BaseForm label="คำนำหน้า(ตัวย่อ)">
+            <Dropdown
+              data={prefixMasterData}
+              value={formData.dbdPrefixNameTh}
+              onChange={(val, role) => role && setSearchSelected(role)}
+              labelKey="dbdPrefixNameTh"
+              valueKey="prefixId"
+              placeholder="คำนำหน้า(ตัวย่อ)"
             />
-          </div>
-        </BaseForm>
+          </BaseForm>
+        </div>
 
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
-          </div>
-        </BaseForm>
+        <div className="w-full">
+          <BaseForm label="คำนำหน้า(เต็ม)">
+            <Dropdown
+              data={prefixMasterData}
+              value={formData.dbdPrefixFullNameTh}
+              onChange={(val, role) => role && setSearchSelected(role)}
+              labelKey="dbdPrefixFullNameTh"
+              valueKey="prefixId"
+              placeholder="คำนำหน้า(เต็ม)"
+            />
+          </BaseForm>
+        </div>
       </div>
 
-      <PopupDialog
-        header="เพิ่มข้อมูลประเภทคำนำหน้าชื่อ"
-        ref={popupRef}
-        onClose={() => {}}
-      >
-        <div className="w-[761px]">
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
+          </div>
+        </div>
+      </BaseForm>
+
+      <PopupDialog header="เพิ่มคำนำหน้าชื่อ" ref={popupRef} onClose={() => {}}>
+        <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
-            <div className="w-full">
-              <BaseForm label="รหัสประเภทคำนำหน้าชื่อ">
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="รหัสคำนำหน้า">
                 <InputText
-                  placeholder="ระบุรหัสประเภทคำนำหน้าชื่อ"
+                  placeholder="ระบุรหัสคำนำหน้า"
                   value={formData.dbdPrefixCode}
                   maxLength={11}
                   onChange={(val: string) => {
@@ -171,80 +200,27 @@ export const PrefixMaster: React.FC = () => {
                 />
               </BaseForm>
             </div>
-
-            <div className="w-full">
-              <BaseForm label="ประเภทคำนำหน้าชื่อภาษาอังกฤษ(CBS)">
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="คำนำหน้า(ตัวย่อ)">
                 <InputText
-                  placeholder="ระบุประเภทคำนำหน้าชื่อภาษาอังกฤษ(CBS)"
-                  value={formData.cbsPrefixNameEn}
-                  maxLength={50}
-                  onChange={(val: string) => {
-                    handleChange("cbsPrefixNameEn", val);
-                  }}
-                />
-              </BaseForm>
-            </div>
-
-            <div className="w-full">
-              <BaseForm label="ประเภทคำนำหน้าชื่อภาษาไทย(CBS)">
-                <InputText
-                  placeholder="ระบุประเภทคำนำหน้าชื่อภาษาไทย(CBS)"
-                  value={formData.cbsPrefixNameTh}
-                  maxLength={50}
-                  onChange={(val: string) => {
-                    handleChange("cbsPrefixNameTh", val);
-                  }}
-                />
-              </BaseForm>
-            </div>
-
-            <div className="w-full">
-              <BaseForm label="ประเภทคำนำหน้าชื่อเต็มภาษาอังกฤษ(DBD)">
-                <InputText
-                  placeholder="ระบุประเภทคำนำหน้าชื่อเต็มภาษาอังกฤษ(DBD)"
-                  value={formData.dbdPrefixFullNameEn}
-                  maxLength={50}
-                  onChange={(val: string) => {
-                    handleChange("dbdPrefixFullNameEn", val);
-                  }}
-                />
-              </BaseForm>
-            </div>
-
-            <div className="w-full">
-              <BaseForm label="ประเภทคำนำหน้าชื่อเต็มภาษาไทย(DBD)">
-                <InputText
-                  placeholder="ระบุประเภทคำนำหน้าชื่อเต็มภาษาไทย(DBD)"
-                  value={formData.dbdPrefixFullNameTh}
-                  maxLength={50}
-                  onChange={(val: string) => {
-                    handleChange("dbdPrefixFullNameTh", val);
-                  }}
-                />
-              </BaseForm>
-            </div>
-
-            <div className="w-full">
-              <BaseForm label="ประเภทคำนำหน้าชื่อภาษาอังกฤษ(DBD)">
-                <InputText
-                  placeholder="ระบุประเภทคำนำหน้าชื่อภาษาอังกฤษ(DBD)"
-                  value={formData.dbdPrefixNameEn}
-                  maxLength={50}
-                  onChange={(val: string) => {
-                    handleChange("dbdPrefixNameEn", val);
-                  }}
-                />
-              </BaseForm>
-            </div>
-
-            <div className="w-full">
-              <BaseForm label="ประเภทคำนำหน้าชื่อภาษาไทย(DBD)">
-                <InputText
-                  placeholder="ระบุประเภทคำนำหน้าชื่อภาษาไทย(DBD)"
+                  placeholder="ระบุคำนำหน้า(ตัวย่อ)"
                   value={formData.dbdPrefixNameTh}
                   maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdPrefixNameTh", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="คำนำหน้า(เต็ม)">
+                <InputText
+                  placeholder="คำนำหน้า(เต็ม)"
+                  value={formData.dbdPrefixFullNameTh}
+                  maxLength={50}
+                  onChange={(val: string) => {
+                    handleChange("dbdPrefixFullNameTh", val);
                   }}
                 />
               </BaseForm>
@@ -254,9 +230,8 @@ export const PrefixMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("cbsPrefixNameEn", "");
@@ -318,12 +293,12 @@ export const PrefixMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "ประเภทคำนำหน้าชื่อภาษาไทย(DBD)",
+            header: "คำนำหน้า(ตัวย่อ)",
             key: "dbdPrefixNameTh",
             class: "whitespace-nowrap",
           },
           {
-            header: "ประเภทคำนำหน้าชื่อเต็มภาษาไทย(DBD)",
+            header: "คำนำหน้า(เต็ม)",
             key: "dbdPrefixFullNameTh",
             class: "whitespace-nowrap",
           },

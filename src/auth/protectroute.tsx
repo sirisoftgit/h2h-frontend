@@ -42,8 +42,9 @@ const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permission }) => {
             width: "100vW",
           }}
         >
-          <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
+
         </div>
+        <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
 
         <main
           className={`flex-grow transition-all duration-300 pt-[70px] pb-[0px] max-w-[100vw]  ${

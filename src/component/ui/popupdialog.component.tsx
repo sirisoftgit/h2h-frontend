@@ -1,4 +1,5 @@
 import { useState, ReactNode, forwardRef, useImperativeHandle } from "react";
+import { COLORS } from "../../const/color.const";
 
 interface IPopupProps {
   header?: string;
@@ -31,20 +32,25 @@ const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
     if (!open) return null;
 
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
-        <div className="bg-white rounded-xl w-[761px]">
-          <div className="bg-[#FFFFFF] p-2 flex justify-between items-center rounded-t-lg">
-            <h2 className="py-2">{header}</h2>
-            <button
-              className="text-gray-600 font-bold mr-3"
-              onClick={handleClose}
-            >
-              ✕
-            </button>
-          </div>
-          <div className="mt-4">{children}</div>
-        </div>
-      </div>
+<div className="fixed inset-0 flex items-start justify-center bg-black/40 z-[10000]">
+  <div className="bg-white rounded-xl w-[1041px] mt-8">
+    {/* Header */}
+    <div   style={{ backgroundColor: COLORS.BLACK[100] }}
+  className="p-2 flex justify-between items-center rounded-t-lg">
+      <h2 className="py-2">{header}</h2>
+      <button
+        className="text-gray-600 font-bold mr-3"
+        onClick={handleClose}
+      >
+        ✕
+      </button>
+    </div>
+
+    {/* Content */}
+    <div className="mt-4 ">{children}</div>
+  </div>
+</div>
+
     );
   }
 );
