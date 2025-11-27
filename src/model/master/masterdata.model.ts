@@ -571,7 +571,15 @@ export interface IBaacRegionMaster {
   updateDate: string;
 }
 
-export interface IBaacBranchMasterPayload {}
+export interface IBaacRegionMasterPayload {
+  baacRegionId: number;
+  regionCode: string;
+  orgRegionCode: string;
+  regionName: string;
+  isActive: boolean,
+}
+
+
 
 export interface IBaacProvinceOfficeMaster {
   baacBranchMaster: [];
@@ -597,12 +605,22 @@ export interface IBaacBranchMaster {
   baacProvinceOfficeMaster: {};
   branchCode: string;
   branchName: string;
+  orgBranchCode: string;
   createBy: number;
   createDate: string;
   isActive: boolean;
   isDelete: boolean;
   updateBy: number;
   updateDate: string;
+}
+
+export interface IBaacBranchMasterPayload {
+  baacBranchId: number;
+  baacProvinceOfficeId: number;
+  branchCode: string;
+  branchName: string;
+  orgBranchCode: string;
+  isActive: boolean;
 }
 
 export interface IBeastOfBurdenTypeMaster {

@@ -4,6 +4,10 @@ import {
   IAircraftDocumentTypeMasterPayload,
   IAssetTypeMaster,
   IAssetTypeMasterPayload,
+  IBaacBranchMaster,
+  IBaacBranchMasterPayload,
+  IBaacRegionMaster,
+  IBaacRegionMasterPayload,
   IBeastOfBurdenTypeMaster,
   IBeastOfBurdenTypeMasterPayload,
   ICarDocumentTypeMaster,
@@ -310,6 +314,7 @@ const MasterService = {
     );
   },
 
+  // region Rental
   // _________________________________BeastOfBurdenTypeMaster____________________________________
   async getRentalAssetTypeMaster(): Promise<IRentalAssetTypeMaster[]> {
     return api.get("/api/master/rental-asset-type-master");
@@ -334,6 +339,7 @@ const MasterService = {
       `/api/master/rental-asset-type-master/${rentalAssetTypeId}`
     );
   },
+  // Endregion Rental
 
   // _________________________________PropertyDocumentTypeMaster____________________________________
   async getPropertyDocumentTypeMaster(): Promise<
@@ -676,6 +682,36 @@ const MasterService = {
   ): Promise<IPayerInfoMasterPayload> {
     return api.delete(`/api/master/payer-info-master/${payerId}`);
   },
+
+  // region BaacRegionMaster
+  async getBaacRegionMaster(): Promise<IBaacRegionMaster[]> {
+    return api.get("/api/master/baac-region-master")
+  },
+  async postBaacRegionMaster(payload: IBaacRegionMasterPayload): Promise<unknown> {
+    return api.post("/api/master/baac-region-master", payload)
+  },
+  async putBaacRegionMaster(payload: IBaacRegionMasterPayload): Promise<unknown> {
+    return api.put("/api/master/baac-region-master", payload)
+  },
+  async deleteBaacRegionMaster(baacId: number): Promise<IBaacRegionMasterPayload> {
+    return api.delete(`/api/master/payer-info-master/${baacId}`)
+  },
+  // Endregion BaacRegionMaster
+
+  // region BaacBranchMaster
+  async getBaacBranchMaster(): Promise<IBaacBranchMaster[]> {
+    return api.get("/api/master/baac-branch-master")
+  },
+  async postBaacBranchMaster(payload: IBaacBranchMasterPayload): Promise<unknown> {
+    return api.post("/api/master/baac-branch-master",payload)
+  },
+  async putBaacBranchMaster(payload: IBaacBranchMasterPayload): Promise<unknown> {
+    return api.put("/api/master/baac-branch-master",payload)
+  },
+  async deleteBaacBranch(baacBranchId: number): Promise<IBaacBranchMasterPayload> {
+    return api.delete(`/api/master/payer-info-master/${baacBranchId}`)
+  }
+  // Endregion BaacBranchMaster
 };
 
 export default MasterService;
