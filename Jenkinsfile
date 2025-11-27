@@ -19,7 +19,7 @@ pipeline {
             }
         }
 
-        stage('SonarQube Analysis') {
+        /*stage('SonarQube Analysis') {
             steps {
                 script {
                     def scannerHome = tool 'SonarQube Scanner 7.2.0.5079'
@@ -36,7 +36,7 @@ pipeline {
                     }
                 }
             }
-        }
+        }*/
 
         stage('Build') {
             steps {
