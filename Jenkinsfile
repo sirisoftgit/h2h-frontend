@@ -106,16 +106,33 @@ pipeline {
             }
         }
 
-        /*stage('Deploy') {
+        stage('Deploy to OpenShift') {
             steps {
-                sh '''
-                    echo "Deploying container..."
-                    docker stop react-app || true
-                    docker rm react-app || true
-                    docker run -d --name react-app -p 4080:80 my-react-app
-                '''
+                script {
+                    withCredentials([usernamePassword(credentialsId: 'OPENSHIFT_CRED',
+                                                    usernameVariable: 'OC_USER',
+                                                    passwordVariable: 'OC_PASS')]) {
+
+                        sh """
+                            echo "Logging into OpenShift..."
+                            oc login https://api.grok.ez.baac.or.th:6443 \
+                                --username=\$OC_USER --password=\$OC_PASS --insecure-skip-tls-verify=true
+
+                            oc project h2h-frontend-application
+
+                            echo "Updating Deployment to pull new image..."
+                            oc set image deployment/h2h-frontend-application h2h-frontend-application=loma.app.baac.or.th/h2h/h2h-frontend-application:latest
+
+                            echo "Forcing rollout..."
+                            oc rollout restart deployment/h2h-frontend-application
+
+                            echo "Checking rollout status..."
+                            oc rollout status deployment/h2h-frontend-application
+                        """
+                    }
+                }
             }
-        }*/
+        }
     }
 
     post {
