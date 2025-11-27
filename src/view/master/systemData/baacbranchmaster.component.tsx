@@ -7,73 +7,74 @@ import PopupDialog, {
 } from "../../../component/ui/popupdialog.component";
 import { Button } from "../../../component/ui/button.component";
 import {
+    IBaacBranchMaster,
+    IBaacBranchMasterPayload,
     IBaacProvinceOfficeMaster,
     IBaacProvinceOfficeMasterPayload,
-    IBaacRegionMaster
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 
 interface IFormData {
+    orgBranchCode: string;
+    branchName: string;
+    branchCode: string;
     baacProvinceOfficeId: number;
-    orgProvinceOfficeCode: string;
-    provinceOfficeName: string;
-    provinceOfficeCode: string;
-    baacRegionId: number;
+    baacBranchId: number;
 }
 
-export const BaacProvinceMaster: React.FC = () => {
+export const BaacBranchMaster: React.FC = () => {
     const popupRef = useRef<IPopupRef>(null);
     const [formData, setFormData] = useState<IFormData>({
+        orgBranchCode: "",
+        branchName: "",
+        branchCode: "",
         baacProvinceOfficeId: 0,
-        orgProvinceOfficeCode: "",
-        provinceOfficeName: "",
-        provinceOfficeCode: "",
-        baacRegionId: 0,
+        baacBranchId: 0,
     });
 
     const [mode, setMode] = useState<"add" | "edit">("add");
-    const [editTarget, setEditTarget] = useState<IBaacProvinceOfficeMaster>({
-        baacBranchMaster: [],
+    const [editTarget, setEditTarget] = useState<IBaacBranchMaster>({
+        orgBranchCode: "",
+        branchName: "",
+        branchCode: "",
+        baacBranchId: 0,
         baacProvinceOfficeId: 0,
-        baacRegionId: 0,
-        baacRegionMaster: {},
+        baacProvinceOfficeMaster: {},
         createBy: 0,
         createDate: "",
         isActive: false,
         isDelete: false,
-        orgProvinceOfficeCode: "",
-        provinceOfficeCode: "",
-        provinceOfficeName: "",
         updateBy: 0,
         updateDate: "",
     });
 
-    const [baacProvinceMasterData, setBaacProvinceMasterData] =
-        useState<IBaacProvinceOfficeMaster[]>([]);
-    const [regionList, setRegionList] = useState<IBaacRegionMaster[]>([]);
+    const [baacBranchMasterData, setBaacBranchMasterData] =
+        useState<IBaacBranchMaster[]>([]);
+    const [provinceOfficeList, setProvinceOfficeList] = useState<IBaacProvinceOfficeMaster[]>([]);
 
     const [searchText, setSearchText] = useState("");
 
     useEffect(() => {
         handleGetData();
-        getRegionMaster();
+        getProvinceOfficeMaster();
     }, []);
 
     const handleGetData = () => {
-        MasterService.getBaacProvinceMaster()
+        MasterService.getBaacBranchMaster()
             .then((res) => {
                 console.log(res);
-                setBaacProvinceMasterData(res);
+                setBaacBranchMasterData(res);
             })
             .catch((err) => { })
             .finally(() => { });
     };
 
-    const getRegionMaster = () => {
-        MasterService.getBaacRegionMaster()
+    const getProvinceOfficeMaster = () => {
+        MasterService.getBaacProvinceMaster()
             .then((res) => {
-                setRegionList(res);
+                console.log(res);
+                setProvinceOfficeList(res);
             })
             .catch((err) => { })
             .finally(() => { });
@@ -94,7 +95,7 @@ export const BaacProvinceMaster: React.FC = () => {
 
         MasterService.postBaacProvinceMasterByName(payload)
             .then((res: any) => {
-                setBaacProvinceMasterData(res);
+                setBaacBranchMasterData(res);
             })
             .catch((err) => { })
             .finally(() => { });
@@ -106,21 +107,23 @@ export const BaacProvinceMaster: React.FC = () => {
     };
 
     const handleSave = () => {
-        const payload: IBaacProvinceOfficeMasterPayload = {
+        const payload: IBaacBranchMasterPayload = {
+            baacBranchId: 0,
+            orgBranchCode: "",
+            branchCode: "",
+            branchName: "",
             baacProvinceOfficeId: 0,
-            orgProvinceOfficeCode: "",
-            provinceOfficeCode: "",
-            provinceOfficeName: "",
-            baacRegionId: 0,
         };
 
         if (mode === "add") {
-            payload.orgProvinceOfficeCode = formData.orgProvinceOfficeCode;
-            payload.provinceOfficeCode = formData.provinceOfficeCode;
-            payload.provinceOfficeName = formData.provinceOfficeName;
-            payload.baacRegionId = formData.baacRegionId;
+            payload.orgBranchCode = formData.orgBranchCode;
+            payload.branchCode = formData.branchCode;
+            payload.branchName = formData.branchName;
+            payload.baacProvinceOfficeId = formData.baacProvinceOfficeId;
 
-            MasterService.postBaacProvinceMaster(payload)
+            console.log("Payload:", payload)
+
+            MasterService.postBaacBranchMaster(payload)
                 .then(() => {
                     popupRef.current?.closePopup();
                     handleGetData();
@@ -131,12 +134,13 @@ export const BaacProvinceMaster: React.FC = () => {
                 .finally(() => { });
         } else {
             payload.baacProvinceOfficeId = editTarget.baacProvinceOfficeId;
-            payload.orgProvinceOfficeCode = formData.orgProvinceOfficeCode;
-            payload.provinceOfficeCode = formData.provinceOfficeCode;
-            payload.provinceOfficeName = formData.provinceOfficeName;
-            payload.baacRegionId = formData.baacRegionId;
+            payload.orgBranchCode = formData.orgBranchCode;
+            payload.branchCode = formData.branchCode;
+            payload.branchName = formData.branchName;
 
-            MasterService.putBaacProvinceMaster(payload)
+            console.log("Payload:", payload)
+
+            MasterService.putBaacBranchMaster(payload)
                 .then(() => {
                     popupRef.current?.closePopup();
                     handleGetData();
@@ -155,10 +159,10 @@ export const BaacProvinceMaster: React.FC = () => {
 
     return (
         <>
-            <div className="flex flex-col gap-4 ml-[35px] mr-[130px]">
+            <div className="flex flex-col gap-4 ml-[35px] mr-[130px] mt-10">
                 <div className="w-full">
                     <div className="text-start font-bold">
-                        <label>ข้อมูล สนจ</label>
+                        <label>ข้อมูล สาขา</label>
                     </div>
                     <div className="mt-2">
                         <InputText
@@ -188,26 +192,26 @@ export const BaacProvinceMaster: React.FC = () => {
                 <div className="w-[761px]">
                     <div className="flex flex-row- gap-4 mx-8">
                         <div className="w-full">
-                            <BaseForm label="รหัสองกรค์ระดับจังหวัด">
+                            <BaseForm label="รหัสองกรค์ระดับสาขา">
                                 <InputText
-                                    placeholder="รหัสองกรค์ระดับจังหวัด"
-                                    value={formData.orgProvinceOfficeCode}
+                                    placeholder="รหัสองกรค์ระดับสาขา"
+                                    value={formData.orgBranchCode}
                                     maxLength={11}
                                     onChange={(val: string) => {
-                                        handleChange("orgProvinceOfficeCode", val);
+                                        handleChange("orgBranchCode", val);
                                     }}
                                 />
                             </BaseForm>
                         </div>
 
                         <div className="w-full">
-                            <BaseForm label="ชื่อสนจ.">
+                            <BaseForm label="ชื่อสาขา">
                                 <InputText
-                                    placeholder="ชื่อสนจ."
-                                    value={formData.provinceOfficeName}
+                                    placeholder="ชื่อสาขา"
+                                    value={formData.branchName}
                                     maxLength={11}
                                     onChange={(val: string) => {
-                                        handleChange("provinceOfficeName", val);
+                                        handleChange("branchName", val);
                                     }}
                                 />
                             </BaseForm>
@@ -216,28 +220,28 @@ export const BaacProvinceMaster: React.FC = () => {
 
                     <div className="flex flex-row- gap-4 mx-8 mt-6">
                         <div className="w-full">
-                            <BaseForm label="รหัสสนจ.">
+                            <BaseForm label="รหัสสาขา">
                                 <InputText
-                                    placeholder="รหัสสนจ."
-                                    value={formData.provinceOfficeCode}
+                                    placeholder="รหัสสาขา"
+                                    value={formData.branchCode}
                                     maxLength={11}
                                     onChange={(val: string) => {
-                                        handleChange("provinceOfficeCode", val);
+                                        handleChange("branchCode", val);
                                     }}
                                 />
                             </BaseForm>
                         </div>
 
                         <div className="w-full">
-                            <BaseForm label="ชื่อภาค">
+                            <BaseForm label="สนจ.">
                                 <Dropdown
-                                    placeholder="เลือกภาค"
-                                    data={regionList}
-                                    value={formData.baacRegionId}
-                                    labelKey="regionName"
-                                    valueKey="baacRegionId"
+                                    placeholder="สนจ."
+                                    data={provinceOfficeList}
+                                    value={formData.baacProvinceOfficeId}
+                                    labelKey="provinceOfficeName"
+                                    valueKey="baacProvinceOfficeId"
                                     onChange={(val) => {
-                                        handleChange("baacRegionId", val);
+                                        handleChange("baacProvinceOfficeId", val);
                                     }}
                                 />
                             </BaseForm>
@@ -253,10 +257,10 @@ export const BaacProvinceMaster: React.FC = () => {
                                 textColor="gray"
                                 onClick={() => {
                                     popupRef.current?.closePopup();
-                                    handleChange("orgProvinceOfficeCode", "");
-                                    handleChange("provinceOfficeName", "");
-                                    handleChange("provinceOfficeCode", "");
-                                    handleChange("baacRegionId", 0);
+                                    handleChange("orgBranchCode", "");
+                                    handleChange("branchName", "");
+                                    handleChange("branchCode", "");
+                                    handleChange("baacProvinceOfficeId", 0);
                                 }}
                             />
                             <Button
@@ -270,8 +274,8 @@ export const BaacProvinceMaster: React.FC = () => {
                 </div>
             </PopupDialog>
 
-            <DataTable<IBaacProvinceOfficeMaster>
-                header="รายการ สนจ."
+            <DataTable<IBaacBranchMaster>
+                header="รายการ สาขา"
                 addButtonText="เพิ่ม"
                 showAdd
                 showAction
@@ -282,45 +286,45 @@ export const BaacProvinceMaster: React.FC = () => {
                     setMode("add");
                     setFormData({
                         baacProvinceOfficeId: 0,
-                        orgProvinceOfficeCode: "",
-                        provinceOfficeName: "",
-                        provinceOfficeCode: "",
-                        baacRegionId: 0,
+                        orgBranchCode: "",
+                        branchName: "",
+                        branchCode: "",
+                        baacBranchId: 0,
                     });
                     popupRef.current?.openPopup();
                 }}
                 editMode="function"
-                editFunction={(data: IBaacProvinceOfficeMaster, index) => {
+                editFunction={(data: IBaacBranchMaster, index) => {
                     setMode("edit");
                     setEditTarget(data);
                     setFormData({
+                        baacBranchId: data.baacBranchId,
+                        orgBranchCode: data.orgBranchCode,
+                        branchName: data.branchName,
+                        branchCode: data.branchCode,
                         baacProvinceOfficeId: data.baacProvinceOfficeId,
-                        orgProvinceOfficeCode: data.orgProvinceOfficeCode,
-                        provinceOfficeName: data.provinceOfficeName,
-                        provinceOfficeCode: data.provinceOfficeCode,
-                        baacRegionId: data.baacRegionId,
                     });
                     popupRef.current?.openPopup();
                 }}
                 deleteMode="function"
-                deleteFunction={(data: IBaacProvinceOfficeMasterPayload, index) => {
-                    handleDelete(data.baacProvinceOfficeId);
+                deleteFunction={(data: IBaacBranchMasterPayload, index) => {
+                    handleDelete(data.baacBranchId);
                 }}
-                data={baacProvinceMasterData}
+                data={baacBranchMasterData}
                 columns={[
                     {
-                        header: "รหัสองค์กรระดับจังหวัด",
-                        key: "orgProvinceOfficeCode",
+                        header: "รหัสองค์กรระดับสาขา",
+                        key: "orgBranchCode",
                         class: "whitespace-nowrap",
                     },
                     {
-                        header: "ชื่อ สนจ.",
-                        key: "provinceOfficeName",
+                        header: "ชื่อสาขา",
+                        key: "branchName",
                         class: "whitespace-nowrap",
                     },
                     {
-                        header: "รหัส สนจ.",
-                        key: "provinceOfficeCode",
+                        header: "รหัสสาขา",
+                        key: "branchCode",
                         class: "whitespace-nowrap",
                     },
                     {

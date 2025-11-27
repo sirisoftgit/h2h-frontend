@@ -603,11 +603,12 @@ export interface IBaacProvinceOfficeMasterPayload {
 }
 
 export interface IBaacBranchMaster {
+  orgBranchCode: string;
+  branchName: string;
+  branchCode: string;
   baacBranchId: number;
   baacProvinceOfficeId: number;
   baacProvinceOfficeMaster: {};
-  branchCode: string;
-  branchName: string;
   createBy: number;
   createDate: string;
   isActive: boolean;
@@ -616,7 +617,13 @@ export interface IBaacBranchMaster {
   updateDate: string;
 }
 
-export interface IBaacBranchMasterPayload { }
+export interface IBaacBranchMasterPayload {
+  orgBranchCode: string;
+  branchName: string;
+  branchCode: string;
+  baacBranchId: number;
+  baacProvinceOfficeId: number;
+}
 
 export interface IBeastOfBurdenTypeMaster {
   beastOfBurdenTypeId: number;
