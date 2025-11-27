@@ -10,7 +10,7 @@ const BaseForm: React.FC<IBaseForm> = ({ label = "", children }) => {
         <label>{label}</label>
       </div>
       <div className={`${!label ? "mt-6" : ""}`}>
-      {children}
+        {children}
       </div>
     </div>
   );
