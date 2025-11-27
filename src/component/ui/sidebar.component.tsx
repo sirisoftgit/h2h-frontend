@@ -111,7 +111,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
           label: "ข้อมูลหลักประกัน",
           href: "/master/collateraldata",
         },
-                {
+        {
           label: "ข้อมูลเอกสารอ้างอิง",
           href: "/master/referencedata",
         },
@@ -145,12 +145,14 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
               <details className="group">
                 <summary
                   onClick={() => handleSubClick(sub.label)}
-                  className={`flex items-center w-full py-2 text-[14px] cursor-pointer transition-all duration-200
-                  ${
-                    activeSubIndex === sub.label
-                      ? "bg-[#EDFFEB] text-[#007A3D] border-r-4 border-[#007A3D]"
-                      : "text-gray-700 hover:bg-gray-100 hover:text-green-700"
-                  }`}
+              className={`flex items-center py-2 text-[14px] cursor-pointer transition-all duration-200
+${
+  activeSubIndex === sub.label
+    ? "text-[#007A3D] font-semibold"
+    : "text-gray-800 hover:text-[#007A3D]"
+}`}
+
+
                   style={{
                     paddingLeft: "3.25rem",
                     paddingRight: "1rem",
@@ -175,12 +177,13 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
               <Link
                 to={sub.href || "#"}
                 onClick={() => handleSubClick(sub.href)}
-                className={`flex items-center w-full text-[14px] py-2 transition-all duration-200
-                ${
-                  activeSubIndex === sub.href
-                    ? "bg-[#EDFFEB] text-[#007A3D] border-r-4 border-[#007A3D]"
-                    : "text-gray-700 hover:bg-gray-100 hover:text-green-700"
-                }`}
+            className={`flex items-center py-2 text-[14px] transition-all duration-200
+${
+  activeSubIndex === sub.href
+    ? "text-[#007A3D] font-semibold"
+    : "text-gray-800 hover:text-[#007A3D]"
+}`}
+
                 style={{
                   paddingLeft: "3.25rem",
                   paddingRight: "1rem",
@@ -250,12 +253,13 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
             <li key={index} className="flex flex-col">
               {/* 🔹 เมนูหลัก */}
               <div
-                className={`flex items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] font-semibold mt-1 cursor-pointer transition-all duration-200
-  ${
-    activeIndex === index
-      ? "bg-[#EDFFEB] text-[#007A3D] border-r-4 border-[#007A3D]"
-      : "text-gray-800 hover:bg-gray-100 hover:text-green-700"
-  }`}
+          className={`flex items-center gap-[8px] py-[10px] text-[14px] font-semibold mt-1 cursor-pointer transition-all duration-200
+${
+  activeIndex === index
+    ? "bg-[#007A3D] text-white rounded-xl ml-3 mr-3 px-4"
+    : "text-gray-800 hover:bg-gray-100 hover:text-green-700 px-4"
+}`}
+
                 onClick={() => handleClick(index)}
               >
                 {item.icon ? (
