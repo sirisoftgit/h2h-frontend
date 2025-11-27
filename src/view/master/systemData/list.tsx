@@ -12,6 +12,7 @@ import { DebtDescriptionMaster } from "./debtdescription.component copy";
 import { PayerInfoMaster } from "./payerinfo.component";
 import { BaacProvinceMaster } from "./baacprovincemaster.component";
 import { BaacBranchMaster } from "./baacbranchmaster.component";
+import { BaacRegionMaster } from "./baacregionmaster.component";
 
 const ManageDataMaster = () => {
   const [loading, setLoading] = useState(true);
@@ -47,6 +48,7 @@ const ManageDataMaster = () => {
               <Panel header="ข้อมูล ฝสข., สนจ., และ สาขา ***">
                 <BaacProvinceMaster />
                 <BaacBranchMaster />
+                <BaacRegionMaster />
               </Panel>
             </div>
           </>

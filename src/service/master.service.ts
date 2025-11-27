@@ -4,6 +4,10 @@ import {
   IAircraftDocumentTypeMasterPayload,
   IAssetTypeMaster,
   IAssetTypeMasterPayload,
+  IBaacBranchMaster,
+  IBaacBranchMasterPayload,
+  IBaacRegionMaster,
+  IBaacRegionMasterPayload,
   IBeastOfBurdenTypeMaster,
   IBeastOfBurdenTypeMasterPayload,
   ICarDocumentTypeMaster,
@@ -316,6 +320,7 @@ const MasterService = {
     );
   },
 
+  // region Rental
   // _________________________________BeastOfBurdenTypeMaster____________________________________
   async getRentalAssetTypeMaster(): Promise<IRentalAssetTypeMaster[]> {
     return api.get("/api/master/rental-asset-type-master");
@@ -340,6 +345,7 @@ const MasterService = {
       `/api/master/rental-asset-type-master/${rentalAssetTypeId}`
     );
   },
+  // Endregion Rental
 
   // _________________________________PropertyDocumentTypeMaster____________________________________
   async getPropertyDocumentTypeMaster(): Promise<

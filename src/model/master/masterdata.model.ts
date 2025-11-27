@@ -618,11 +618,12 @@ export interface IBaacBranchMaster {
 }
 
 export interface IBaacBranchMasterPayload {
-  orgBranchCode: string;
-  branchName: string;
-  branchCode: string;
   baacBranchId: number;
   baacProvinceOfficeId: number;
+  branchCode: string;
+  branchName: string;
+  orgBranchCode: string;
+  isActive: boolean;
 }
 
 export interface IBeastOfBurdenTypeMaster {
