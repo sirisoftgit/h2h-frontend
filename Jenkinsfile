@@ -79,7 +79,7 @@ pipeline {
             steps {
                 script {
                     echo "Tagging and pushing Docker image to Harbor…"
-                    def harborRegistry = "loma.app.baac.or.th/"
+                    def harborRegistry = "loma.app.baac.or.th"
                     def harborProject  = "h2h"
                     def imageName      = "h2h-frontend-application"
                     def imageTag       = "latest"
@@ -91,7 +91,7 @@ pipeline {
 
                         sh """
                             echo "Logging into Harbor…"
-                            docker login ${harborRegistry} -u ${HARBOR_USERNAME} -p ${HARBOR_PASSWORD}
+                            echo \$HARBOR_PASSWORD | docker login ${harborRegistry} -u ${HARBOR_USERNAME} --password-stdin
 
                             echo "Tagging image…"
                             docker tag ${imageName}:${imageTag} ${fullImagePath}
