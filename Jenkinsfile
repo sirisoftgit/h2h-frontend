@@ -116,7 +116,7 @@ pipeline {
                         sh """
                             echo "Logging into OpenShift..."
                             oc login api.grok.ez.baac.or.th:6443 \
-                                --username=\$OC_USER --password=\$OC_PASS --insecure-skip-tls-verify=true
+                                --username=\$OC_USER --password=\$OC_PASS --insecure-skip-tls-verify
 
                             oc project h2h-frontend-application
 
