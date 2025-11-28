@@ -5,12 +5,14 @@ import TooltipCustom from "./tooltipcustom.component";
 import { ConfigProvider, Switch } from "antd";
 import { COLORS } from "../../const/color.const";
 import { SortAscendingOutlined, SortDescendingOutlined } from "@ant-design/icons";
+import DateService from "../../service/date.service";
 
 interface IColumn<T> {
   header: string;
   key: keyof T | string;
   class?: string;
   render?: (row: T, index: number) => React.ReactNode;
+  type?: "date" | "datetime" | "time" | "text" | "number"
 }
 
 interface IRedirectOption<T> {
@@ -60,7 +62,8 @@ interface IDataTableProps<T> {
   header?: string;
   addButtonText?: string;
 
-  onSort?: (sortKey:keyof T | string,sortMode:"asc" | "desc" | null) => void;
+  onSort?: (sortKey: keyof T | string, sortMode: "asc" | "desc" | null) => void;
+  onPageChange?: (newPage:number) => void;
 }
 
 export default function DataTable<
@@ -101,7 +104,8 @@ export default function DataTable<
   header = "ตารางข้อมูล",
   addButtonText = "เพิ่ม",
 
-  onSort = () =>{ },
+  onSort = () => { },
+  onPageChange = () => { },
 }: IDataTableProps<T>) {
   const [page, setPage] = useState(currentPage);
   const [itemsPerPage, setItemsPerPage] = useState(initialItemsPerPage);
@@ -136,7 +140,10 @@ export default function DataTable<
     return url;
   };
 
-  const handlePageChange = (newPage: number) => setPage(newPage);
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage)
+    onPageChange(newPage)
+  };
 
   const handleSortChange = (newSortKey: keyof T | string) => {
     let currentKey = sortKey
@@ -165,7 +172,7 @@ export default function DataTable<
     }
 
     //fire event to out side
-    onSort(currentKey,currentMode);
+    onSort(currentKey, currentMode);
   };
 
   return (
@@ -214,7 +221,7 @@ export default function DataTable<
                     key={i}
                     className={`text-left py-3 px-4 ${col.class || ""}`}
                   >
-                    <div className="flex justify-between" onClick={()=>handleSortChange(col.key)}>
+                    <div className="flex justify-between" onClick={() => handleSortChange(col.key)}>
                       <div>{col.header}</div>
                       <div>{col.key === sortKey ? <>
                         {
@@ -249,7 +256,19 @@ export default function DataTable<
                     >
                       {col.render
                         ? col.render(row, index)
-                        : (row[col.key as keyof T] as React.ReactNode)}
+                        : col.type ? (
+                          col.type === "date" ? <>
+                          {DateService.date(row[col.key as keyof T] as string)}
+                          </> :
+                            col.type === "datetime" ? <>
+                            {DateService.datetime(row[col.key as keyof T] as string)}
+                            </> :
+                              col.type === "time" ? <>
+                              {DateService.time(row[col.key as keyof T] as string)}
+                              </> :
+                                (row[col.key as keyof T] as React.ReactNode))
+                          : (row[col.key as keyof T] as React.ReactNode)
+                      }
                     </td>
                   ))}
 
