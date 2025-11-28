@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { IUser, LoginResponse } from "../model/user.model";
 import { IMenuCategory } from "../model/menu.model";
+import { useToast } from "../component/ui/toastnotify.component";
 
 interface IAuthContextType {
   isAuthenticated: boolean;
@@ -45,6 +46,8 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     localStorage.setItem("isAuthenticated", String(isAuthenticated));
   }, [isAuthenticated]);
 
+  const { success} = useToast();
+
   const login = useCallback((userData: IUser, loginData: LoginResponse) => {
     setIsAuthenticated(true);
     localStorage.setItem("isAuthenticated", "true");
@@ -78,6 +81,7 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     localStorage.setItem("accessItem", JSON.stringify(menuItemIds));
     setAccessibleCategory(menuCategoryIds)
     setAccessibleItem(menuItemIds)
+    success({title:"เข้าสู่ระบบสำเร็จ"})
   }, []);
 
   const logout = useCallback(() => {
@@ -87,6 +91,7 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     localStorage.removeItem("accessItem");
     localStorage.removeItem("authToken");
     setIsAuthenticated(false);
+    success({title:"ออกจากระบบสำเร็จ"})
   }, []);
 
   const getCurrentUser = useCallback(() => {

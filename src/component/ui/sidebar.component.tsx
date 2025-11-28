@@ -532,7 +532,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
   return (
     <>
       {/* Navbar */}
-      <nav className="fixed top-0 left-0 w-full h-[70px] bg-white shadow-md flex justify-between items-center px-4 z-[9999] max-[100vw]:">
+      <nav className="fixed top-0 left-0 w-full h-[70px] bg-white shadow-md flex justify-between items-center px-4 z-[2000] max-[100vw]:">
         <div className="flex items-center">
           <Button
             type="text"

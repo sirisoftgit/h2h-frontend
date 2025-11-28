@@ -5,9 +5,11 @@ import InputPassword from "../../component/ui/inputpassword.component";
 import InputText from "../../component/ui/inputtext.component";
 import { Button } from "../../component/ui/button.component";
 import { useNavigate } from "react-router-dom";
+import { useToast } from "../../component/ui/toastnotify.component";
 
 export default function LoginPage() {
   const { login} = useAuth();
+  const { error} = useToast();
 
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -32,6 +34,7 @@ export default function LoginPage() {
         navigate("/setting/role/list")
       })
       .catch((err) => {
+        error({title:"เข้าสู่ระบบไม่สำเร็จ"})
         console.log("Login error:", err);
       });
   };
