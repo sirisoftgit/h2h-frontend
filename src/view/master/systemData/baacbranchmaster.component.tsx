@@ -15,6 +15,7 @@ import {
 import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
+import { IPaggingSearch } from "../../../model/common.model";
 
 interface IFormData {
   orgBranchCode: string;
@@ -88,23 +89,6 @@ export const BaacBranchMaster: React.FC = () => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSearch = () => {
-    const payload: IBaacProvinceOfficeMasterPayload = {
-      baacProvinceOfficeId: 0,
-      orgProvinceOfficeCode: "",
-      provinceOfficeCode: "",
-      provinceOfficeName: searchText,
-      baacRegionId: 0,
-    };
-
-    MasterService.postBaacProvinceMasterByName(payload)
-      .then((res: any) => {
-        setBaacBranchMasterData(res);
-      })
-      .catch((err) => {})
-      .finally(() => {});
-  };
-
   const handleReset = () => {
     setSearchText("");
     handleGetData();
@@ -161,6 +145,18 @@ export const BaacBranchMaster: React.FC = () => {
       })
       .catch(() => {})
       .finally(() => {});
+  };
+
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      page: p.page,
+      size: p.size,
+    };
   };
 
   return (
@@ -355,6 +351,13 @@ export const BaacBranchMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
         ]}
+        onPageChange={(newPage) => {
+          console.log(newPage);
+          const p = pagging;
+          p.page = newPage;
+          setPagging({ ...pagging, page: newPage });
+          handleSearch(p);
+        }}
       />
     </>
   );

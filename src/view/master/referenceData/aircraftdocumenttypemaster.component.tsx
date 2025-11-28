@@ -12,6 +12,7 @@ import {
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
+import { IPaggingSearch } from "../../../model/common.model";
 
 interface IFormData {
   dbdAircraftDocumentTypeCode: string;
@@ -107,6 +108,18 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
       })
       .catch(() => {})
       .finally(() => {});
+  };
+
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      page: p.page,
+      size: p.size,
+    };
   };
 
   return (
@@ -255,6 +268,13 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
         ]}
+        onPageChange={(newPage) => {
+          console.log(newPage);
+          const p = pagging;
+          p.page = newPage;
+          setPagging({ ...pagging, page: newPage });
+          handleSearch(p);
+        }}
       />
     </>
   );

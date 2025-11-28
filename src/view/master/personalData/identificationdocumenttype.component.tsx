@@ -13,6 +13,7 @@ import {
 import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
+import { IPaggingSearch } from "../../../model/common.model";
 
 interface IFormData {
   identificationDocumentTypeEn: string;
@@ -68,6 +69,7 @@ export const IdentificationDocumentType: React.FC = () => {
       identificationDocumentTypeTh: "",
       isActive: false,
       isExpiredDateRequired: false,
+      identificationDocument:[]
     };
 
     if (mode === "add") {
@@ -95,8 +97,10 @@ export const IdentificationDocumentType: React.FC = () => {
       payload.identificationDocumentTypeTh =
         formData.identificationDocumentTypeTh;
 
+        console.log("payload: ",payload)
       MasterService.putIdentificationDocumentType(payload)
-        .then(() => {
+        .then((res) => {
+          console.log(res)
           popupRef.current?.closePopup();
           handleGetData();
         })
@@ -116,6 +120,18 @@ export const IdentificationDocumentType: React.FC = () => {
 
   const [searchSelected, setSearchSelected] =
     useState<IIdentificationDocumentType | null>(null);
+
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      page: p.page,
+      size: p.size,
+    };
+  };
 
   return (
     <>
@@ -266,6 +282,13 @@ export const IdentificationDocumentType: React.FC = () => {
             class: "whitespace-nowrap",
           },
         ]}
+        onPageChange={(newPage) => {
+          console.log(newPage);
+          const p = pagging;
+          p.page = newPage;
+          setPagging({ ...pagging, page: newPage });
+          handleSearch(p);
+        }}
       />
     </>
   );

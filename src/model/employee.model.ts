@@ -52,7 +52,7 @@ export interface IEmployeePosition {
   roleId: number;
 }
 
-export interface IEmployeePositionMeta {
+export interface IEmployeePositionSearch {
   data: [];
   total: number;
   page: number;

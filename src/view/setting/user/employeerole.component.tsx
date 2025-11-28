@@ -14,6 +14,7 @@ import EmployeeService from "../../../service/employee.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { IRoleData } from "../../../model/role.model";
 import RoleService from "../../../service/role.service";
+import { IPaggingSearch } from "../../../model/common.model";
 
 interface IFormData {
   employeeCode: string;
@@ -49,6 +50,14 @@ export const EmployeeRoleList: React.FC = () => {
     },
   });
 
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
+
   const [employeeData, setEmployeeData] = useState<IEmployee[]>([]);
 
   useEffect(() => {
@@ -64,9 +73,11 @@ export const EmployeeRoleList: React.FC = () => {
       .catch((err) => console.error(err));
   };
   const handleGetData = () => {
-    EmployeeService.getEmployee()
+    EmployeeService.getEmployee(pagging)
       .then((res) => {
         console.log(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
         const employeesWithRoleName = res.data.map((emp) => ({
           ...emp,
           roleName: emp.role?.roleName || "-", // เพิ่ม roleName สำหรับ DataTable
@@ -133,6 +144,26 @@ export const EmployeeRoleList: React.FC = () => {
     setSearchEmployeeAccountCode("");
     setSearchSelectedRole(null);
   };
+
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      employeeCode: searchEmployeeAccountCode || "",
+      roleId: searchSelectedRole?.roleId || 0,
+      page: p.page,
+      size: p.size,
+    };
+
+    EmployeeService.getEmployee(payload)
+      .then((res) => {
+        const employeesWithRoleName = res.data.map((emp) => ({
+          ...emp,
+          roleName: emp.role?.roleName || "-",
+        }));
+        setEmployeeData(employeesWithRoleName);
+      })
+      .catch((err) => console.error(err));
+  };
+
   return (
     <>
       <div className="flex -translate-y-7">
@@ -173,7 +204,15 @@ export const EmployeeRoleList: React.FC = () => {
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                const p = pagging;
+                p.page = 1;
+                setPagging({ ...pagging, page: 1 });
+                handleSearch(p);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -280,6 +319,15 @@ export const EmployeeRoleList: React.FC = () => {
             },
           },
         ]}
+        onPageChange={(newPage) => {
+          console.log(newPage);
+          const p = pagging;
+          p.page = newPage;
+          setPagging({ ...pagging, page: newPage });
+          handleSearch(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

@@ -14,7 +14,6 @@ import {
   IEmployee,
   IEmployeePayload,
   IEmployeePosition,
-  IEmployeePositionMeta,
   IEmployeePositionPayload,
 } from "../../../model/employee.model";
 import { IRoleData } from "../../../model/role.model";
@@ -82,13 +81,20 @@ const UserRoleList: React.FC = () => {
   };
 
   const handleGetPositionData = () => {
-    EmployeeService.getEmployeePositionMeta()
+    EmployeeService.getEmployeePositionSearch()
       .then((res) => {
-        return EmployeeService.getEmployee();
+        console.log("search Position: ", res);
+        console.log(res);
+        // setTotalPage(res.total_pages);
+        // setTotalItem(res.total);
+        const employeesWithRoleName = res.data.map((emp) => ({
+          ...emp,
+          roleName: emp.role?.roleName || "-", // เพิ่ม roleName สำหรับ DataTable
+        }));
+        setEmployeePositions(employeesWithRoleName);
       })
       .catch((err) => {
         console.error("Error fetching data:", err);
-        alert("เกิดข้อผิดพลาดในการดึงข้อมูล");
       })
       .finally(() => setLoading(false));
   };
@@ -324,7 +330,7 @@ const UserRoleList: React.FC = () => {
                 editFunction={handleEditPosition}
                 deleteMode="function"
                 deleteFunction={handleDeletePosition}
-                data={employeePositionsWithRole}
+                data={employeePositions}
                 columns={[
                   { header: "ตำแหน่ง", key: "name" },
                   { header: "บทบาท", key: "roleName" },

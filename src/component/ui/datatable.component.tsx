@@ -64,6 +64,9 @@ interface IDataTableProps<T> {
 
   onSort?: (sortKey: keyof T | string, sortMode: "asc" | "desc" | null) => void;
   onPageChange?: (newPage:number) => void;
+
+  totalItem?: number;
+  totalPage?: number;
 }
 
 export default function DataTable<
@@ -106,14 +109,14 @@ export default function DataTable<
 
   onSort = () => { },
   onPageChange = () => { },
+  totalItem = 0,
+  totalPage= 0,
 }: IDataTableProps<T>) {
   const [page, setPage] = useState(currentPage);
   const [itemsPerPage, setItemsPerPage] = useState(initialItemsPerPage);
 
-  const totalPages = Math.ceil(data.length / itemsPerPage);
   const indexOfLastItem = page * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = data.slice(indexOfFirstItem, indexOfLastItem);
 
   const [sortKey, setSortKey] = useState<keyof T | string | null>(null);
   const [sortMode, setSortMode] = useState<"asc" | "desc" | null>(null);
@@ -244,7 +247,7 @@ export default function DataTable<
             </thead>
 
             <tbody>
-              {currentItems.map((row, index) => (
+              {data.map((row, index) => (
                 <tr
                   key={index}
                   className="border-b bg-white hover:bg-gray-50 transition"
@@ -312,7 +315,7 @@ export default function DataTable<
                           <TooltipCustom title="ดูข้อมูล">
                             <Link
                               to={createURL(
-                                indexOfFirstItem + index,
+                                index,
                                 viewRedirectTo
                               )}
                             >
@@ -344,7 +347,7 @@ export default function DataTable<
                           <TooltipCustom title="แก้ไข">
                             <Link
                               to={createURL(
-                                indexOfFirstItem + index,
+                                index,
                                 editRedirectTo
                               )}
                             >
@@ -376,7 +379,7 @@ export default function DataTable<
                           <TooltipCustom title="ลบข้อมูล">
                             <Link
                               to={createURL(
-                                indexOfFirstItem + index,
+                                index,
                                 deleteRedirectTo
                               )}
                             >
@@ -402,7 +405,7 @@ export default function DataTable<
           <div className="flex flex-col sm:flex-row items-center gap-3 text-sm sm:text-base">
             <span className="text-gray-600">
               Showing {indexOfFirstItem + 1} to{" "}
-              {Math.min(indexOfLastItem, data.length)} of {data.length}
+              {indexOfFirstItem+data.length} of {totalItem}
             </span>
 
             <div className="flex items-center gap-2">
@@ -428,17 +431,17 @@ export default function DataTable<
               </button>
 
               <button
-                onClick={() => handlePageChange(Math.min(page + 1, totalPages))}
-                disabled={page === totalPages}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${page === totalPages ? "opacity-40 cursor-not-allowed" : ""
+                onClick={() => handlePageChange(Math.min(page + 1, totalPage ))}
+                disabled={page === totalPage}
+                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
                   }`}
               >
                 ›
               </button>
               <button
-                onClick={() => handlePageChange(totalPages)}
-                disabled={page === totalPages}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${page === totalPages ? "opacity-40 cursor-not-allowed" : ""
+                onClick={() => handlePageChange(totalPage)}
+                disabled={page === totalPage}
+                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
                   }`}
               >
                 »

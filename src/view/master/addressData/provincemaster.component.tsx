@@ -13,6 +13,7 @@ import {
 import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
+import { IPaggingSearch } from "../../../model/common.model";
 
 interface IFormData {
   dbdProvinceCode: string;
@@ -44,8 +45,9 @@ export const ProvinceMaster: React.FC = () => {
     IProvinceMaster[]
   >([]);
 
-  const [searchSelected, setSearchSelected] =
-      useState<IProvinceMaster | null>(null);
+  const [searchSelected, setSearchSelected] = useState<IProvinceMaster | null>(
+    null
+  );
 
   useEffect(() => {
     handleGetData();
@@ -110,6 +112,18 @@ export const ProvinceMaster: React.FC = () => {
       })
       .catch(() => {})
       .finally(() => {});
+  };
+
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      page: p.page,
+      size: p.size,
+    };
   };
 
   return (
@@ -250,6 +264,7 @@ export const ProvinceMaster: React.FC = () => {
             header: "วันที่สร้าง",
             key: "createDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
           {
             header: "แก้ไขโดย",
@@ -260,8 +275,16 @@ export const ProvinceMaster: React.FC = () => {
             header: "วันที่แก้ไข",
             key: "updateDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
         ]}
+        onPageChange={(newPage) => {
+          console.log(newPage);
+          const p = pagging;
+          p.page = newPage;
+          setPagging({ ...pagging, page: newPage });
+          handleSearch(p);
+        }}
       />
     </>
   );

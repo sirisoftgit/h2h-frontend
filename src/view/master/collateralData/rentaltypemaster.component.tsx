@@ -12,6 +12,7 @@ import {
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
+import { IPaggingSearch } from "../../../model/common.model";
 
 interface IFormData {
   dbdRentalTypeCode: string;
@@ -108,6 +109,17 @@ export const RentalTypeMaster: React.FC = () => {
       .finally(() => {});
   };
 
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      page: p.page,
+      size: p.size,
+    };
+  };
   return (
     <>
       <div className="flex -translate-y-6 ">
@@ -243,6 +255,7 @@ export const RentalTypeMaster: React.FC = () => {
             header: "วันที่สร้าง",
             key: "createDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
           {
             header: "แก้ไขโดย",
@@ -253,8 +266,16 @@ export const RentalTypeMaster: React.FC = () => {
             header: "วันที่แก้ไข",
             key: "updateDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
         ]}
+        onPageChange={(newPage) => {
+          console.log(newPage);
+          const p = pagging;
+          p.page = newPage;
+          setPagging({ ...pagging, page: newPage });
+          handleSearch(p);
+        }}
       />
     </>
   );

@@ -143,6 +143,7 @@ export interface IIdentificationDocumentTypePaylod {
   identificationDocumentTypeTh: string;
   isActive: boolean;
   isExpiredDateRequired: boolean;
+  identificationDocument: [];
 }
 
 export interface IPrefixMaster {

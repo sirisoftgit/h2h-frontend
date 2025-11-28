@@ -18,6 +18,7 @@ import InputText from "../../../component/ui/inputtext.component";
 import { Button } from "../../../component/ui/button.component";
 import RoleService from "../../../service/role.service";
 import BaseForm from "../../../component/ui/baseform.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 type Params = {
   mode?: string;
@@ -40,6 +41,7 @@ const RoleForm: React.FC = () => {
   });
 
   const navigate = useNavigate();
+  const { success, error } = useToast();
 
   useEffect(() => {
     let loadedMenu: IMenuCategoryView[] = [];
@@ -202,7 +204,7 @@ const RoleForm: React.FC = () => {
 
     RoleService.postRole(payload)
       .then((res) => {
-        alert(mode === "edit" ? "แก้ไขสำเร็จ" : "บันทึกสำเร็จ");
+        success({ title: mode === "edit" ? "แก้ไขสำเร็จ" : "บันทึกสำเร็จ" });
         navigate("/setting/role/list");
       })
       .catch((err) => console.error(err));

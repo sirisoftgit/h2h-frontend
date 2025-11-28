@@ -45,7 +45,7 @@ export async function HttpService<T = unknown>(
   };
 
   try {
-    console.log(config);
+    // console.log(config);
     const response = await fetch(`${BASE_URL}${endpoint}`, config);
 
     if (response.ok) {

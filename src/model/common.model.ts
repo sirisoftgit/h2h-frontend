@@ -5,3 +5,10 @@ export interface IResPagging<T> {
   size: number;
   total_pages: number;
 }
+
+export interface IPaggingSearch {
+  order?: string;
+  page: number;
+  size: number;
+  sortBy?: string;
+}

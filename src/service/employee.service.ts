@@ -1,17 +1,16 @@
 // services/RoleService.ts
-import { IResPagging } from "../model/common.model";
+import { IPaggingSearch, IResPagging } from "../model/common.model";
 import {
   IEmployee,
   IEmployeePayload,
   IEmployeePosition,
-  IEmployeePositionMeta,
   IEmployeePositionPayload,
 } from "../model/employee.model";
 import { api } from "./http.service";
 
 const EmployeeService = {
-  async getEmployee(): Promise<IResPagging<IEmployee>> {
-    return api.post("/api/employee-role/getsome",{});
+  async getEmployee(pagging: IPaggingSearch): Promise<IResPagging<IEmployee>> {
+    return api.post("/api/employee-role/getsome",{...pagging,});
   },
 
   async getEmployeeById(employeeAccountCode: string): Promise<IEmployee> {
@@ -41,8 +40,8 @@ const EmployeeService = {
     return api.get("/api/employee-position");
   },
 
-  async getEmployeePositionMeta(): Promise<IResPagging<IEmployeePosition>> {
-    return api.post("/api/employee-position/getsome");
+  async getEmployeePositionSearch(): Promise<IResPagging<IEmployeePosition>> {
+    return api.post("/api/employee-position/getsome",{});
   },
 
   async deleteEmployeePosition(employeePositionId: number): Promise<void> {

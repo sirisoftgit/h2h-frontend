@@ -33,7 +33,7 @@ const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
 
     return (
 <div className="fixed inset-0 flex items-start justify-center bg-black/40 z-[10000]">
-  <div className="bg-white rounded-xl w-[1041px] mt-8">
+  <div className="bg-white rounded-xl w-[1041px] max-w-[90vw] mt-8">
     {/* Header */}
     <div   style={{ backgroundColor: COLORS.BLACK[100] }}
   className="p-2 flex justify-between items-center rounded-t-lg">

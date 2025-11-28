@@ -12,6 +12,7 @@ import {
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
+import { IPaggingSearch } from "../../../model/common.model";
 
 interface IFormData {
   dbdShipDocumentTypeCode: string;
@@ -107,9 +108,20 @@ export const ShipDocumentTypeMaster: React.FC = () => {
       .finally(() => {});
   };
 
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      page: p.page,
+      size: p.size,
+    };
+  };
   return (
     <>
-        <div className="flex -translate-y-6 ">
+      <div className="flex -translate-y-6 ">
         <div className="w-full">
           <BaseForm label="เอกสารประเภทเรือ">
             <InputText
@@ -175,7 +187,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-              bgColor={`${COLORS.BLACK[500]}`}
+                bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
@@ -253,6 +265,13 @@ export const ShipDocumentTypeMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
         ]}
+        onPageChange={(newPage) => {
+          console.log(newPage);
+          const p = pagging;
+          p.page = newPage;
+          setPagging({ ...pagging, page: newPage });
+          handleSearch(p);
+        }}
       />
     </>
   );

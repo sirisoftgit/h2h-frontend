@@ -11,6 +11,7 @@ import {
   IDepositAccountTypePayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import { IPaggingSearch } from "../../../model/common.model";
 
 interface IFormData {
   dbdDepositAccountTypeCode: string;
@@ -104,9 +105,23 @@ export const DepositAccountType: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteDepositAccountTypeById(id)
-      .then(() => {handleGetData();})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
+  };
+
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      page: p.page,
+      size: p.size,
+    };
   };
 
   return (
@@ -245,6 +260,7 @@ export const DepositAccountType: React.FC = () => {
             header: "วันที่สร้าง",
             key: "createDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
           {
             header: "แก้ไขโดย",
@@ -255,8 +271,16 @@ export const DepositAccountType: React.FC = () => {
             header: "วันที่แก้ไข",
             key: "updateDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
         ]}
+        onPageChange={(newPage) => {
+          console.log(newPage);
+          const p = pagging;
+          p.page = newPage;
+          setPagging({ ...pagging, page: newPage });
+          handleSearch(p);
+        }}
       />
     </>
   );

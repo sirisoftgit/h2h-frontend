@@ -13,6 +13,7 @@ import {
 import MasterService from "../../../service/master.service";
 import DatePickerComponent from "../../../component/ui/datepicker.component";
 import { COLORS } from "../../../const/color.const";
+import { IPaggingSearch } from "../../../model/common.model";
 
 interface IFormData {
   holidayName: string;
@@ -108,6 +109,18 @@ export const HolidayMaster: React.FC = () => {
       .finally(() => {});
   };
 
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      page: p.page,
+      size: p.size,
+    };
+  };
+
   return (
     <>
       <div className="flex -translate-y-6 ">
@@ -123,7 +136,6 @@ export const HolidayMaster: React.FC = () => {
           </BaseForm>
         </div>
       </div>
-
 
       <BaseForm>
         <div className="flex justify-end gap-4">
@@ -230,7 +242,7 @@ export const HolidayMaster: React.FC = () => {
             header: "วันที่",
             key: "holidayDate",
             class: "whitespace-nowrap",
-            type:"date",
+            type: "date",
           },
           {
             header: "ชื่อวันหยุดประจำปี",
@@ -246,7 +258,7 @@ export const HolidayMaster: React.FC = () => {
             header: "วันที่สร้าง",
             key: "createDate",
             class: "whitespace-nowrap",
-            type:"datetime",
+            type: "datetime",
           },
           {
             header: "แก้ไขโดย",
@@ -257,13 +269,15 @@ export const HolidayMaster: React.FC = () => {
             header: "วันที่แก้ไข",
             key: "updateDate",
             class: "whitespace-nowrap",
-            type:"datetime",
+            type: "datetime",
           },
         ]}
-        onSort={(sortKey,sortMode)=>{
-          console.log(sortKey)
-          console.log(sortMode)
-          //Do handle sort
+        onPageChange={(newPage) => {
+          console.log(newPage);
+          const p = pagging;
+          p.page = newPage;
+          setPagging({ ...pagging, page: newPage });
+          handleSearch(p);
         }}
       />
     </>

@@ -3,20 +3,31 @@ import Layout from "../../../component/ui/layout.component";
 import DataTable from "../../../component/ui/datatable.component";
 import { IRoleData } from "../../../model/role.model";
 import RoleService from "../../../service/role.service";
+import { IPaggingSearch } from "../../../model/common.model";
 
 const RoleList: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [DocData, setDocData] = useState<IRoleData[]>([]);
 
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
+
   //  สร้างข้อมูลจำลอง
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    RoleService.getRole()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    RoleService.postRoleGetSome(pagging)
       .then((res) => {
-        setDocData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setDocData(res.data);
       })
       .catch((err) => {
         console.log(err);
@@ -33,7 +44,7 @@ const RoleList: React.FC = () => {
       .then((res) => {
         console.log(res);
         setLoading(false);
-        handleGetData();
+        handleGetData(pagging);
       })
       .catch(() => {
         setLoading(false);
@@ -82,6 +93,15 @@ const RoleList: React.FC = () => {
                 class: "whitespace-nowrap",
               },
             ]}
+            onPageChange={(newPage) => {
+              console.log(newPage);
+              const p = pagging;
+              p.page = newPage;
+              setPagging({ ...pagging, page: newPage });
+              handleGetData(p);
+            }}
+            totalItem={totalItem}
+            totalPage={totalPage}
           />
         )}
       </Layout>

@@ -12,6 +12,7 @@ import {
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
+import { IPaggingSearch } from "../../../model/common.model";
 
 interface IFormData {
   dbdPropertyDocumentTypeCode: string;
@@ -109,6 +110,17 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
       .finally(() => {});
   };
 
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      page: p.page,
+      size: p.size,
+    };
+  };
   return (
     <>
       <div className="flex -translate-y-6 ">
@@ -255,6 +267,13 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
         ]}
+        onPageChange={(newPage) => {
+          console.log(newPage);
+          const p = pagging;
+          p.page = newPage;
+          setPagging({ ...pagging, page: newPage });
+          handleSearch(p);
+        }}
       />
     </>
   );
