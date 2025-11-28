@@ -120,6 +120,10 @@ pipeline {
 
                             oc project h2h-frontend-application
 
+                            echo "Checking available deployments..."
+                            oc get deploy
+                            oc get deploymentconfig
+
                             echo "Updating Deployment to pull new image..."
                             oc set image deployment/h2h-frontend-application h2h-frontend-application=loma.app.baac.or.th/h2h/h2h-frontend-application:latest
 
