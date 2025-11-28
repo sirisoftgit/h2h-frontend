@@ -83,8 +83,6 @@ const UserRoleList: React.FC = () => {
   const handleGetPositionData = () => {
     EmployeeService.getEmployeePositionSearch()
       .then((res) => {
-        console.log("search Position: ", res);
-        console.log(res);
         // setTotalPage(res.total_pages);
         // setTotalItem(res.total);
         const employeesWithRoleName = res.data.map((emp) => ({
@@ -134,9 +132,8 @@ const UserRoleList: React.FC = () => {
       setMode("add");
     }
 
-    console.log("mode: ", isEdit);
     if (!isEdit) {
-      console.log(payload);
+    
       EmployeeService.postEmployeePosition(payload)
         .then((res) => {
           // alert("บันทึกข้อมูลเรียบร้อย");
@@ -169,7 +166,6 @@ const UserRoleList: React.FC = () => {
 
   const handleDeletePosition = (row: IEmployeePosition) => {
     setLoading(true);
-    console.log(row.employeePositionId);
     EmployeeService.deleteEmployeePosition(row.employeePositionId)
       .then((res) => {
         // alert("ลบข้อมูลเรียบร้อย");
@@ -323,7 +319,7 @@ const UserRoleList: React.FC = () => {
                 addMode="function"
                 addFunction={() => {
                   setMode("add");
-                  console.log("A");
+               
                   popupRefPosition.current?.openPopup();
                 }}
                 editMode="function"

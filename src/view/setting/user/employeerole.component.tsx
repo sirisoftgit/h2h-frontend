@@ -73,18 +73,19 @@ export const EmployeeRoleList: React.FC = () => {
       .catch((err) => console.error(err));
   };
   const handleGetData = () => {
+    
     EmployeeService.getEmployee(pagging)
       .then((res) => {
-        console.log(res);
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
-        const employeesWithRoleName = res.data.map((emp) => ({
-          ...emp,
-          roleName: emp.role?.roleName || "-", // เพิ่ม roleName สำหรับ DataTable
-        }));
-        setEmployeeData(employeesWithRoleName);
+
+        setEmployeeData(res.data || []);
+        console.log(res.data);
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        console.error(err);
+      
+      });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -155,11 +156,8 @@ export const EmployeeRoleList: React.FC = () => {
 
     EmployeeService.getEmployee(payload)
       .then((res) => {
-        const employeesWithRoleName = res.data.map((emp) => ({
-          ...emp,
-          roleName: emp.role?.roleName || "-",
-        }));
-        setEmployeeData(employeesWithRoleName);
+        console.log("ssss: ", res.data);
+        setEmployeeData(res.data);
       })
       .catch((err) => console.error(err));
   };
@@ -320,7 +318,6 @@ export const EmployeeRoleList: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
