@@ -1,0 +1,249 @@
+import { useEffect, useRef, useState } from "react";
+import BaseForm from "../../../component/ui/baseform.component";
+import DataTable from "../../../component/ui/datatable.component";
+import InputText from "../../../component/ui/inputtext.component";
+import PopupDialog, {
+  IPopupRef,
+} from "../../../component/ui/popupdialog.component";
+import { Button } from "../../../component/ui/button.component";
+import {
+  IBaacRegionMaster,
+  IBaacRegionMasterPayload,
+} from "../../../model/master/masterdata.model";
+import MasterService from "../../../service/master.service";
+
+interface IFormData {
+  regionName: string;
+  orgRegionCode: string;
+  regionCode: string;
+}
+
+export const BaacRegionMaster: React.FC = () => {
+  const popupRef = useRef<IPopupRef>(null);
+  const [formData, setFormData] = useState<IFormData>({
+    regionName: "",
+    orgRegionCode: "",
+    regionCode: "",
+  });
+
+  const [mode, setMode] = useState<"add" | "edit">("add");
+  const [editTarget, setEditTarget] = useState<IBaacRegionMaster>({
+    baacProvinceOfficeMaster: [],
+    baacRegionId: 0,
+    regionCode: "",
+    orgRegionCode: "",
+    regionName: "",
+    isActive: false,
+    isDelete: false,
+    createBy: 0,
+    createDate: "",
+    updateBy: 0,
+    updateDate: "",
+  });
+
+  const [beastOfBurdenTypeMasterData, setBeastOfBurdenTypeMasterData] =
+    useState<IBaacRegionMaster[]>([]);
+
+  useEffect(() => {
+    handleGetData();
+  }, []);
+
+  const handleGetData = () => {
+    MasterService.getBaacRegionMaster()
+      .then((res) => {
+        console.log(res);
+        setBeastOfBurdenTypeMasterData(res);
+      })
+      .catch((err) => { })
+      .finally(() => { });
+  };
+
+  const handleChange = (key: keyof IFormData, value: any) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleSave = () => {
+    const payload: IBaacRegionMasterPayload = {
+      baacRegionId: 0,
+      regionCode: "",
+      orgRegionCode: "",
+      regionName: "",
+    };
+
+    if (mode === "add") {
+      payload.regionCode = formData.regionCode;
+      payload.regionName = formData.regionName;
+      payload.orgRegionCode = formData.orgRegionCode;
+
+      MasterService.postBaacRegionMaster(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => {
+          //alert
+        })
+        .finally(() => { });
+    } else {
+      payload.baacRegionId = editTarget.baacRegionId;
+      payload.regionCode = formData.regionCode;
+      payload.regionName = formData.regionName;
+      payload.orgRegionCode = formData.orgRegionCode;
+
+      MasterService.putBaacRegionMaster(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          handleGetData();
+        })
+        .catch(() => { })
+        .finally(() => { });
+    }
+  };
+
+  const handleDelete = (id: any) => {
+    MasterService.deleteBaacRegionMasterById(id)
+      .then(() => {
+        handleGetData();
+      })
+      .catch(() => { })
+      .finally(() => { });
+  };
+
+  return (
+    <>
+      <PopupDialog header="เพิ่ม ฝสข." ref={popupRef} onClose={() => { }}>
+        <div className="w-[761px]">
+          <div className="flex gap-4 mx-8 flex-wrap">
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="รหัสองค์กร">
+                <InputText
+                  placeholder="รหัสองค์กร"
+                  value={formData.orgRegionCode}
+                  maxLength={11}
+                  onChange={(val: string) => {
+                    handleChange("orgRegionCode", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="ชื่อ ฝสข.">
+                <InputText
+                  placeholder="ชื่อ ฝสข."
+                  value={formData.regionName}
+                  maxLength={11}
+                  onChange={(val: string) => {
+                    handleChange("regionName", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="รหัส ฝสข.">
+                <InputText
+                  placeholder="รหัส ฝสข."
+                  value={formData.regionCode}
+                  maxLength={11}
+                  onChange={(val: string) => {
+                    handleChange("regionCode", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+          </div>
+          <div className="flex mt-6 space-x-4 mx-8 mb-4">
+            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+              <Button
+                text="ยกเลิก"
+                outline={true}
+                bgColor="gray"
+                textColor="white"
+                onClick={() => {
+                  popupRef.current?.closePopup();
+                  handleChange("regionCode", "");
+                  handleChange("regionName", "");
+                  handleChange("orgRegionCode", "");
+                }}
+              />
+              <Button
+                text="บันทึก"
+                onClick={() => {
+                  handleSave();
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </PopupDialog>
+
+      <DataTable
+        header="รายการ ฝสข."
+        addButtonText="เพิ่ม"
+        showAdd
+        showAction
+        showEdit
+        showDelete
+        addMode="function"
+        addFunction={() => {
+          setMode("add");
+          popupRef.current?.openPopup();
+        }}
+        editMode="function"
+        editFunction={(data: IBaacRegionMaster, index) => {
+          setMode("edit");
+          setEditTarget(data);
+          setFormData({
+            regionCode: data.regionCode,
+            regionName: data.regionName,
+            orgRegionCode: data.orgRegionCode,
+          });
+          popupRef.current?.openPopup();
+        }}
+        deleteMode="function"
+        deleteFunction={(data: IBaacRegionMaster, index) => {
+          handleDelete(data.baacRegionId);
+        }}
+        data={beastOfBurdenTypeMasterData}
+        columns={[
+          {
+            header: "รหัสองค์กร",
+            key: "orgRegionCode",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "ชื่อ ฝสข.",
+            key: "regionName",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "รหัส ฝสช.",
+            key: "regionCode",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "สร้างโดย",
+            key: "createBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่สร้าง",
+            key: "createDate",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "แก้ไขโดย",
+            key: "updateBy",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่แก้ไข",
+            key: "updateDate",
+            class: "whitespace-nowrap",
+          },
+        ]}
+      />
+    </>
+  );
+};

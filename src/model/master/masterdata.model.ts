@@ -596,20 +596,35 @@ export interface IBaacProvinceOfficeMaster {
   updateDate: string;
 }
 
-export interface IBaacProvinceOfficeMasterPayload {}
+export interface IBaacProvinceOfficeMasterPayload {
+  baacProvinceOfficeId: number;
+  orgProvinceOfficeCode: string;
+  provinceOfficeCode: string;
+  provinceOfficeName: string;
+  baacRegionId: number;
+}
 
 export interface IBaacBranchMaster {
+  orgBranchCode: string;
+  branchName: string;
+  branchCode: string;
   baacBranchId: number;
   baacProvinceOfficeId: number;
   baacProvinceOfficeMaster: {};
-  branchCode: string;
-  branchName: string;
   createBy: number;
   createDate: string;
   isActive: boolean;
   isDelete: boolean;
   updateBy: number;
   updateDate: string;
+}
+
+export interface IBaacBranchMasterPayload {
+  baacBranchId: number;
+  baacProvinceOfficeId: number;
+  branchCode: string;
+  branchName: string;
+  orgBranchCode: string;
 }
 
 export interface IBeastOfBurdenTypeMaster {

@@ -4,8 +4,6 @@ import {
   IAircraftDocumentTypeMasterPayload,
   IAssetTypeMaster,
   IAssetTypeMasterPayload,
-  IBaacRegionMaster,
-  IBaacRegionMasterPayload,
   IBeastOfBurdenTypeMaster,
   IBeastOfBurdenTypeMasterPayload,
   ICarDocumentTypeMaster,
@@ -42,6 +40,8 @@ import {
   IPropertyDocumentTypeMasterPayload,
   IProvinceMaster,
   IProvinceMasterPayload,
+  IBaacProvinceOfficeMaster,
+  IBaacProvinceOfficeMasterPayload,
   IRentalAssetTypeMaster,
   IRentalAssetTypeMasterPayload,
   IRentalTypeMaster,
@@ -312,6 +312,7 @@ const MasterService = {
     );
   },
 
+  // region Rental
   // _________________________________BeastOfBurdenTypeMaster____________________________________
   async getRentalAssetTypeMaster(): Promise<IRentalAssetTypeMaster[]> {
     return api.get("/api/master/rental-asset-type-master");
@@ -336,6 +337,7 @@ const MasterService = {
       `/api/master/rental-asset-type-master/${rentalAssetTypeId}`
     );
   },
+  // Endregion Rental
 
   // _________________________________PropertyDocumentTypeMaster____________________________________
   async getPropertyDocumentTypeMaster(): Promise<
@@ -682,27 +684,6 @@ const MasterService = {
     payerId: number
   ): Promise<IPayerInfoMasterPayload> {
     return api.delete(`/api/master/payer-info-master/${payerId}`);
-  },
-
-  // _________________________________BaacRegionMaster____________________________________
-  async getBaacRegionMaster(): Promise<IBaacRegionMaster[]> {
-    return api.get("/api/master/baac-region-master");
-  },
-
-  async postBaacRegionMaster(
-    payload: IBaacRegionMasterPayload
-  ): Promise<unknown> {
-    return api.post("/api/master/baac-region-master", payload);
-  },
-
-  async putBaacRegionMaster(payload: IBaacRegionMasterPayload): Promise<unknown> {
-    return api.put("/api/master/baac-region-master", payload);
-  },
-
-  async deleteBaacRegionMasterById(
-    baacRegionId: number
-  ): Promise<IBaacRegionMasterPayload> {
-    return api.delete(`/api/master/baac-region-master/${baacRegionId}`);
   },
 };
 
