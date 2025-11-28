@@ -33,7 +33,7 @@ const ManageDataMaster = () => {
                 <HolidayMaster />
               </Panel>
 
-              <Panel header="ข้อมูลเหตุบังคับคดี***">
+              <Panel header="ข้อมูลเหตุบังคับคดี">
                 <DebtControlMaster />
               </Panel>
 
@@ -41,11 +41,11 @@ const ManageDataMaster = () => {
                 <DebtDescriptionMaster />
               </Panel>
 
-              <Panel header="ข้อมูลในใบเสร็จรับเงิน">
+              {/* <Panel header="ข้อมูลในใบเสร็จรับเงิน">
                 <PayerInfoMaster />
-              </Panel>
+              </Panel> */}
 
-              <Panel header="ข้อมูล ฝสข., สนจ., และ สาขา ***">
+              <Panel header="ข้อมูล ฝสข., สนจ., และ สาขา">
                 <BaacRegionMaster />
                 <BaacProvinceMaster />
                 <BaacBranchMaster />

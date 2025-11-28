@@ -576,7 +576,6 @@ export interface IBaacRegionMasterPayload {
   orgRegionCode: string;
   regionCode: string;
   regionName: string;
-  baacProvinceOfficeMaster: [];
     isActive: boolean;
 }
 

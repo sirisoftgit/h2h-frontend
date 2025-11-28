@@ -11,6 +11,7 @@ import {
   IBaacRegionMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   regionName: string;
@@ -54,8 +55,8 @@ export const BaacRegionMaster: React.FC = () => {
         console.log(res);
         setBeastOfBurdenTypeMasterData(res);
       })
-      .catch((err) => { })
-      .finally(() => { });
+      .catch((err) => {})
+      .finally(() => {});
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -65,9 +66,10 @@ export const BaacRegionMaster: React.FC = () => {
   const handleSave = () => {
     const payload: IBaacRegionMasterPayload = {
       baacRegionId: 0,
-      regionCode: "",
       orgRegionCode: "",
+      regionCode: "",
       regionName: "",
+      isActive: false,
     };
 
     if (mode === "add") {
@@ -83,7 +85,7 @@ export const BaacRegionMaster: React.FC = () => {
         .catch(() => {
           //alert
         })
-        .finally(() => { });
+        .finally(() => {});
     } else {
       payload.baacRegionId = editTarget.baacRegionId;
       payload.regionCode = formData.regionCode;
@@ -95,8 +97,8 @@ export const BaacRegionMaster: React.FC = () => {
           popupRef.current?.closePopup();
           handleGetData();
         })
-        .catch(() => { })
-        .finally(() => { });
+        .catch(() => {})
+        .finally(() => {});
     }
   };
 
@@ -105,14 +107,14 @@ export const BaacRegionMaster: React.FC = () => {
       .then(() => {
         handleGetData();
       })
-      .catch(() => { })
-      .finally(() => { });
+      .catch(() => {})
+      .finally(() => {});
   };
 
   return (
     <>
-      <PopupDialog header="เพิ่ม ฝสข." ref={popupRef} onClose={() => { }}>
-        <div className="w-[761px]">
+      <PopupDialog header="เพิ่ม ฝสข." ref={popupRef} onClose={() => {}}>
+        <div className="w-full">
           <div className="flex gap-4 mx-8 flex-wrap">
             <div className="w-[calc(50%-8px)]">
               <BaseForm label="รหัสองค์กร">
@@ -157,8 +159,7 @@ export const BaacRegionMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
