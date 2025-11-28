@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import Layout from "../../../component/ui/layout.component";
-import LoadingPopup from "../../../component/ui/loading.component";
 import Panel from "../../../component/ui/panel.component";
 import MasterService from "../../../service/master.service";
 import { CountryMaster } from "./countrymaster.component";
@@ -28,7 +27,6 @@ const AddressData: React.FC = () => {
   console.log(formData);
   return (
     <div>
-      <LoadingPopup open={loading} />
       <Layout header="การจัดการ Master Data | ข้อมูลที่อยู่">
         {!loading && (
           <>

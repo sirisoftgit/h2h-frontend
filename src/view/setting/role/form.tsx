@@ -18,7 +18,6 @@ import InputText from "../../../component/ui/inputtext.component";
 import { Button } from "../../../component/ui/button.component";
 import RoleService from "../../../service/role.service";
 import BaseForm from "../../../component/ui/baseform.component";
-import LoadingPopup from "../../../component/ui/loading.component";
 
 type Params = {
   mode?: string;
@@ -211,7 +210,6 @@ const RoleForm: React.FC = () => {
 
   return (
     <div>
-      <LoadingPopup open={loading} />
       <Layout header="เพิ่มบทบาท">
         {!loading && (
           <div>

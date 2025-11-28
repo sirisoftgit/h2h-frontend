@@ -32,12 +32,9 @@ const CardProfile: React.FC = () => {
           <span className="text-[14px]">My Profile</span>
         </Link>
 
-        <Link
-          to="/login"
+        <Button
           className="flex items-center gap-2 text-gray-800 hover:text-[#009640] transition-all"
-          onClick={() => {
-            localStorage.clear(); 
-          }}
+          onClick={() => handleLogout()}
         >
           <img
             src="/icons/logout.svg"
@@ -45,7 +42,7 @@ const CardProfile: React.FC = () => {
             className="w-[18px] h-[18px] opacity-80"
           />
           <span className="text-[14px]">Logout</span>
-        </Link>
+        </Button>
       </div>
     </div>
   );

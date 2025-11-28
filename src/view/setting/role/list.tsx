@@ -3,7 +3,6 @@ import Layout from "../../../component/ui/layout.component";
 import DataTable from "../../../component/ui/datatable.component";
 import { IRoleData } from "../../../model/role.model";
 import RoleService from "../../../service/role.service";
-import LoadingPopup from "../../../component/ui/loading.component";
 
 const RoleList: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -44,7 +43,6 @@ const RoleList: React.FC = () => {
 
   return (
     <div>
-      <LoadingPopup open={loading} />
       <Layout header="การจัดการสิทธิ์">
         {!loading && (
           <DataTable

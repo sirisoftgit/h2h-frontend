@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import Layout from "../../../component/ui/layout.component";
-import LoadingPopup from "../../../component/ui/loading.component";
 import Panel from "../../../component/ui/panel.component";
 
 import { InventoryGoodsTypeMaster } from "./inventorygoodstypemaster.component";
@@ -24,7 +23,6 @@ const CollateralData: React.FC = () => {
 
   return (
     <div>
-      <LoadingPopup open={loading} />
       <Layout header="การจัดการ Master Data | ข้อมูลหลักประกัน">
         {!loading && (
           <>

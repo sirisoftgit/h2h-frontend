@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import Layout from "../../../component/ui/layout.component";
 import DataTable from "../../../component/ui/datatable.component";
-import LoadingPopup from "../../../component/ui/loading.component";
 import Panel from "../../../component/ui/panel.component";
 import InputText from "../../../component/ui/inputtext.component";
 import BaseForm from "../../../component/ui/baseform.component";
@@ -308,7 +307,6 @@ const UserRoleList: React.FC = () => {
 
   return (
     <div>
-      <LoadingPopup open={loading} />
       <Layout header="การจัดการผู้ใช้งาน">
         {!loading && (
           <div className="space-y-8">

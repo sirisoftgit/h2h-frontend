@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
 import Layout from "../../../component/ui/layout.component";
-import LoadingPopup from "../../../component/ui/loading.component";
 import Panel from "../../../component/ui/panel.component";
 import { IPopupRef } from "../../../component/ui/popupdialog.component";
 import { MachineDocumentTypeMaster } from "./machinedocumenttypemaster.component";
@@ -25,7 +24,6 @@ const ReferenceData: React.FC = () => {
   }, []);
   return (
     <div>
-      <LoadingPopup open={loading} />
       <Layout header="การจัดการ Master Data | ประเภทเอกสารสิทธิ">
         {!loading && (
           <>
