@@ -1,4 +1,4 @@
-import { IMenuItem } from "./menu.model";
+import {  IMenuCategory, IMenuCategoryView, IMenuItem } from "./menu.model";
 
 export interface IRoleData {
   roleId: number;
@@ -11,6 +11,10 @@ export interface IRoleData {
   menuItem?: IMenuItem[];
 }
 
+export interface IRoleGetEditResponse {
+  role: IRoleData;
+  menuCategorys: IMenuCategory[]
+}
 export interface IRolePayload {
   menuItems: {
     isDelete: boolean;
@@ -31,3 +35,4 @@ export interface IRolePayload {
     moduleAccessible: null;
   };
 }
+

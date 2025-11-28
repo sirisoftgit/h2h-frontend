@@ -57,6 +57,7 @@ const UserRoleList: React.FC = () => {
 
   useEffect(() => {
     handleGetData();
+    handleGetPositionData();
     if (mode === "edit") {
       popupRefUser.current?.openPopup();
     }
@@ -71,6 +72,20 @@ const UserRoleList: React.FC = () => {
       })
       .then((employees: IEmployee[]) => {
         setEmployeeData(employees);
+      })
+      .catch((err) => {
+        console.error("Error fetching data:", err);
+        alert("เกิดข้อผิดพลาดในการดึงข้อมูล");
+      })
+      .finally(() => setLoading(false));
+  };
+
+  const handleGetPositionData = () => {
+    EmployeeService.getEmployeePositionMeta()
+      .then((meta: IEmployeePositionMeta) => {
+        setEmployeePositions(meta.employeePositions ?? []); // ป้องกัน undefined
+        setRoles(meta.roles ?? []);
+        return EmployeeService.getEmployee();
       })
       .catch((err) => {
         console.error("Error fetching data:", err);
@@ -283,10 +298,13 @@ const UserRoleList: React.FC = () => {
     setFilteredEmployees(employeesWithRole);
   };
 
-  const employeePositionsWithRole = employeePositions.map((pos) => ({
-    ...pos,
-    roleName: roles.find((r) => r.roleId === pos.roleId)?.roleName || "-",
-  }));
+  const employeePositionsWithRole = employeePositions.map((pos) => {
+    const role = roles.find((r) => r.roleId === pos.roleId);
+    return {
+      ...pos,
+      roleName: role?.roleName || "-", // ถ้าไม่เจอ role ให้ "-"
+    };
+  });
 
   return (
     <div>
@@ -424,9 +442,7 @@ const UserRoleList: React.FC = () => {
                   filteredEmployees ??
                   employeeData.map((emp) => ({
                     ...emp,
-                    roleName:
-                      roles.find((r) => r.roleId === emp.roleId)?.roleName ||
-                      "-",
+                    roleName: emp.role?.roleName || "-", // ใช้ roleName จาก emp.role โดยตรง
                   }))
                 }
                 columns={[
@@ -507,7 +523,7 @@ const UserRoleList: React.FC = () => {
               </PopupDialog>
 
               <DataTable<IEmployeePosition>
-                header="รายการตำแหน่ง (มันget isdelete True มาโชว์)"
+                header="รายการตำแหน่ง"
                 addButtonText="เพิ่ม"
                 showAdd
                 showAction

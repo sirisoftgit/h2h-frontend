@@ -29,7 +29,7 @@ const EmployeeService = {
   async putEmployeePosition(
     payload: IEmployeePositionPayload
   ): Promise<IEmployeePosition> {
-    return api.put(`/api/employee-position`, payload);
+    return api.post(`/api/employee-position/edit`, payload);
   },
 
   async getEmployeePosition(): Promise<IEmployeePosition[]> {

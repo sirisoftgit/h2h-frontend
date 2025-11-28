@@ -7,9 +7,13 @@ import {
   IMenuItemPayload,
 } from "../../../model/menu.model";
 import Layout from "../../../component/ui/layout.component";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { COLORS } from "../../../const/color.const";
-import { IRoleData, IRolePayload } from "../../../model/role.model";
+import {
+  IRoleData,
+  IRoleGetEditResponse,
+  IRolePayload,
+} from "../../../model/role.model";
 import InputText from "../../../component/ui/inputtext.component";
 import { Button } from "../../../component/ui/button.component";
 import RoleService from "../../../service/role.service";
@@ -45,7 +49,7 @@ const RoleForm: React.FC = () => {
       setLoading(true);
 
       try {
-        const res = await RoleService.getAccessibleMenu();
+        const res: IRoleGetEditResponse = await RoleService.getAccessibleMenu();
 
         const convertCategory = (
           cat: IMenuCategory,
@@ -77,18 +81,19 @@ const RoleForm: React.FC = () => {
             })),
           };
         };
-
-        console.log("Accessible Menu Response:", res);
-        loadedMenu = res.map((cat) => convertCategory(cat, 1));
+        const menuList = res.menuCategorys ?? [];
+        loadedMenu = menuList.map((cat) => convertCategory(cat, 1));
         setMenuData(loadedMenu);
 
         console.log("loadedMenu:", loadedMenu);
 
         if (mode !== "add") {
           try {
-            const role = await RoleService.getRoleById(Number(id));
-            setRoleData(role);
-            console.log("Role Data:", role);
+            const res: IRoleGetEditResponse = await RoleService.getRoleById(
+              Number(id)
+            );
+            setRoleData(res.role);
+            console.log("Role Data:", res.role);
 
             const markCheckedMenuItems = (
               menuData: IMenuCategoryView[],
@@ -142,7 +147,7 @@ const RoleForm: React.FC = () => {
               return updatedMenuData;
             };
 
-            const updatedMenu = markCheckedMenuItems(loadedMenu, role);
+            const updatedMenu = markCheckedMenuItems(loadedMenu, res.role);
             console.log("Updated Menu:", updatedMenu);
             setMenuData(updatedMenu);
           } catch (err) {
@@ -199,7 +204,7 @@ const RoleForm: React.FC = () => {
     RoleService.postRole(payload)
       .then((res) => {
         alert(mode === "edit" ? "แก้ไขสำเร็จ" : "บันทึกสำเร็จ");
-        navigate("/master/role/list");
+        navigate("/setting/role/list");
       })
       .catch((err) => console.error(err));
   };
