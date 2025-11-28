@@ -257,6 +257,11 @@ export const HolidayMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
         ]}
+        onSort={(sortKey,sortMode)=>{
+          console.log(sortKey)
+          console.log(sortMode)
+          //Do handle sort
+        }}
       />
     </>
   );

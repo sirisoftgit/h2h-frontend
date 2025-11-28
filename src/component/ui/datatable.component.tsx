@@ -4,6 +4,7 @@ import { Button } from "../ui/button.component";
 import TooltipCustom from "./tooltipcustom.component";
 import { ConfigProvider, Switch } from "antd";
 import { COLORS } from "../../const/color.const";
+import { SortAscendingOutlined, SortDescendingOutlined } from "@ant-design/icons";
 
 interface IColumn<T> {
   header: string;
@@ -58,10 +59,12 @@ interface IDataTableProps<T> {
 
   header?: string;
   addButtonText?: string;
+
+  onSort?: (sortKey:keyof T | string,sortMode:"asc" | "desc" | null) => void;
 }
 
 export default function DataTable<
-  T extends { id?: number | string; [key: string]: any }
+  T extends { id?: number | string;[key: string]: any }
 >({
   data,
   columns,
@@ -70,25 +73,25 @@ export default function DataTable<
   showView = false,
   viewMode = "function",
   viewRedirectTo,
-  viewFunction = () => {},
+  viewFunction = () => { },
 
   showEdit = false,
   editMode = "function",
   editRedirectTo,
-  editFunction = () => {},
+  editFunction = () => { },
 
   showDelete = false,
   deleteMode = "function",
   deleteRedirectTo,
-  deleteFunction = () => {},
+  deleteFunction = () => { },
 
   showAdd = false,
   addMode = "function",
   addRedirectTo,
-  addFunction = () => {},
+  addFunction = () => { },
 
   showToggle = false,
-  toggleFunction = () => {},
+  toggleFunction = () => { },
   toggleKey = "isActive",
 
   showNo = true,
@@ -97,6 +100,8 @@ export default function DataTable<
 
   header = "ตารางข้อมูล",
   addButtonText = "เพิ่ม",
+
+  onSort = () =>{ },
 }: IDataTableProps<T>) {
   const [page, setPage] = useState(currentPage);
   const [itemsPerPage, setItemsPerPage] = useState(initialItemsPerPage);
@@ -105,6 +110,9 @@ export default function DataTable<
   const indexOfLastItem = page * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = data.slice(indexOfFirstItem, indexOfLastItem);
+
+  const [sortKey, setSortKey] = useState<keyof T | string | null>(null);
+  const [sortMode, setSortMode] = useState<"asc" | "desc" | null>(null);
 
   const createURL = (rowIndex: number, urlOption?: IRedirectOption<T>) => {
     if (!urlOption) return "#";
@@ -129,6 +137,36 @@ export default function DataTable<
   };
 
   const handlePageChange = (newPage: number) => setPage(newPage);
+
+  const handleSortChange = (newSortKey: keyof T | string) => {
+    let currentKey = sortKey
+    let currentMode = sortMode
+    if (newSortKey !== currentKey) {
+      setSortKey(newSortKey)
+      currentKey = newSortKey
+      setSortMode("asc")
+      currentMode = "asc"
+    }
+    else {
+      switch (currentMode) {
+        case "asc":
+          setSortMode("desc")
+          currentMode = "desc"
+          break;
+        case "desc":
+          setSortMode(null)
+          currentMode = null
+          break;
+        case null:
+          setSortMode("asc")
+          currentMode = "asc"
+          break
+      }
+    }
+
+    //fire event to out side
+    onSort(currentKey,currentMode);
+  };
 
   return (
     /*/className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3  p-4  border-gray-200"*/
@@ -176,7 +214,20 @@ export default function DataTable<
                     key={i}
                     className={`text-left py-3 px-4 ${col.class || ""}`}
                   >
-                    {col.header}
+                    <div className="flex justify-between" onClick={()=>handleSortChange(col.key)}>
+                      <div>{col.header}</div>
+                      <div>{col.key === sortKey ? <>
+                        {
+                          sortMode === "asc" ? <>
+                            <SortAscendingOutlined />
+                          </> :
+                            sortMode === "desc" ? <>
+                              <SortDescendingOutlined />
+                            </> :
+                              <></>
+                        }
+                      </> : <></>}</div>
+                    </div>
                   </th>
                 ))}
                 {showAction && (
@@ -339,18 +390,16 @@ export default function DataTable<
               <button
                 onClick={() => handlePageChange(1)}
                 disabled={page === 1}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${
-                  page === 1 ? "opacity-40 cursor-not-allowed" : ""
-                }`}
+                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${page === 1 ? "opacity-40 cursor-not-allowed" : ""
+                  }`}
               >
                 «
               </button>
               <button
                 onClick={() => handlePageChange(Math.max(page - 1, 1))}
                 disabled={page === 1}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${
-                  page === 1 ? "opacity-40 cursor-not-allowed" : ""
-                }`}
+                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${page === 1 ? "opacity-40 cursor-not-allowed" : ""
+                  }`}
               >
                 ‹
               </button>
@@ -362,18 +411,16 @@ export default function DataTable<
               <button
                 onClick={() => handlePageChange(Math.min(page + 1, totalPages))}
                 disabled={page === totalPages}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${
-                  page === totalPages ? "opacity-40 cursor-not-allowed" : ""
-                }`}
+                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${page === totalPages ? "opacity-40 cursor-not-allowed" : ""
+                  }`}
               >
                 ›
               </button>
               <button
                 onClick={() => handlePageChange(totalPages)}
                 disabled={page === totalPages}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${
-                  page === totalPages ? "opacity-40 cursor-not-allowed" : ""
-                }`}
+                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${page === totalPages ? "opacity-40 cursor-not-allowed" : ""
+                  }`}
               >
                 »
               </button>
@@ -387,7 +434,7 @@ export default function DataTable<
                 className="border border-gray-300 rounded-md px-2 py-[4px] text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#1659A2]"
 
               >
-                {[20, 50, 100, 200, 300 ,400].map((n) => (
+                {[20, 50, 100, 200, 300, 400].map((n) => (
                   <option key={n} value={n}>
                     {n}
                   </option>
