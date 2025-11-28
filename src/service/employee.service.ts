@@ -1,4 +1,5 @@
 // services/RoleService.ts
+import { IResPagging } from "../model/common.model";
 import {
   IEmployee,
   IEmployeePayload,
@@ -9,8 +10,8 @@ import {
 import { api } from "./http.service";
 
 const EmployeeService = {
-  async getEmployee(): Promise<IEmployee[]> {
-    return api.get("/api/employee-role");
+  async getEmployee(): Promise<IResPagging<IEmployee>> {
+    return api.post("/api/employee-role/getsome",{});
   },
 
   async getEmployeeById(employeeAccountCode: string): Promise<IEmployee> {
@@ -19,6 +20,10 @@ const EmployeeService = {
 
   async postEmployee(payload: IEmployeePayload): Promise<IEmployee> {
     return api.post("/api/employee-role", payload);
+  },
+
+  async postEditEmployee(payload: IEmployeePayload): Promise<IEmployee> {
+    return api.post("/api/employee-role/edit", payload);
   },
   async postEmployeePosition(
     payload: IEmployeePositionPayload
@@ -36,16 +41,16 @@ const EmployeeService = {
     return api.get("/api/employee-position");
   },
 
-  async getEmployeePositionMeta(): Promise<IEmployeePositionMeta> {
-    return api.get("/api/employee-position/create");
+  async getEmployeePositionMeta(): Promise<IResPagging<IEmployeePosition>> {
+    return api.post("/api/employee-position/getsome");
   },
 
   async deleteEmployeePosition(employeePositionId: number): Promise<void> {
     return api.delete(`/api/employee-position/${employeePositionId}`);
   },
 
-  async deleteEmployee(employeeCode: string): Promise<void>{
-    return api.delete(`/api/employee-role/${employeeCode}`)
+  async deleteEmployee(employeeCode: string): Promise<void> {
+    return api.delete(`/api/employee-role/${employeeCode}`);
   },
 };
 

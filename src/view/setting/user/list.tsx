@@ -20,6 +20,7 @@ import {
 import { IRoleData } from "../../../model/role.model";
 import EmployeeService from "../../../service/employee.service";
 import { COLORS } from "../../../const/color.const";
+import { EmployeeRoleList } from "./employeerole.component";
 
 interface IFormData {
   employeeCode: string;
@@ -63,27 +64,26 @@ const UserRoleList: React.FC = () => {
   }, [mode]);
 
   const handleGetData = () => {
-    EmployeeService.getEmployeePositionMeta()
-      .then((meta: IEmployeePositionMeta) => {
-        setEmployeePositions(meta.employeePositions ?? []); // ป้องกัน undefined
-        setRoles(meta.roles ?? []);
-        return EmployeeService.getEmployee();
-      })
-      .then((employees: IEmployee[]) => {
-        setEmployeeData(employees);
-      })
-      .catch((err) => {
-        console.error("Error fetching data:", err);
-        alert("เกิดข้อผิดพลาดในการดึงข้อมูล");
-      })
-      .finally(() => setLoading(false));
+    handleGetPositionData();
+    // EmployeeService.getEmployeePositionMeta();
+    // .then((meta: IEmployeePositionMeta) => {
+    //   setEmployeePositions(meta.employeePositions ?? []); // ป้องกัน undefined
+    //   setRoles(meta.roles ?? []);
+    //   return EmployeeService.getEmployee();
+    // })
+    // .then((employees: IEmployee[]) => {
+    //   setEmployeeData(employees);
+    // })
+    // .catch((err) => {
+    //   console.error("Error fetching data:", err);
+    //   alert("เกิดข้อผิดพลาดในการดึงข้อมูล");
+    // })
+    // .finally(() => setLoading(false));
   };
 
   const handleGetPositionData = () => {
     EmployeeService.getEmployeePositionMeta()
-      .then((meta: IEmployeePositionMeta) => {
-        setEmployeePositions(meta.employeePositions ?? []); // ป้องกัน undefined
-        setRoles(meta.roles ?? []);
+      .then((res) => {
         return EmployeeService.getEmployee();
       })
       .catch((err) => {
@@ -96,26 +96,6 @@ const UserRoleList: React.FC = () => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleEditEmployee = (row: IEmployee) => {
-    EmployeeService.getEmployeeById(row.employeeCode)
-      .then((res) => {
-        handleChange("employeeCode", res.employeeCode);
-        handleChange(
-          "employeeRole",
-          res.roleId ? roles.find((r) => r.roleId === res.roleId) || null : null
-        );
-        setMode("edit");
-
-        console.log(mode);
-
-        popupRefUser.current?.openPopup();
-      })
-      .catch((err) => {
-        console.error(err);
-        alert("เกิดข้อผิดพลาดในการดึงข้อมูลผู้ใช้งาน");
-      });
-  };
-
   const handleEditPosition = (row: IEmployeePosition) => {
     handleChange("positionName", row);
     handleChange(
@@ -124,56 +104,6 @@ const UserRoleList: React.FC = () => {
     );
     setMode("edit");
     popupRefPosition.current?.openPopup();
-  };
-
-  const handleSaveEmployee = () => {
-    setLoading(true);
-    const { employeeCode, employeeRole } = formData;
-    if (!employeeCode || !employeeRole) {
-      alert("กรุณากรอกรหัสพนักงานและเลือกบทบาท");
-      setLoading(false);
-      return;
-    }
-
-    const payload: IEmployeePayload = {
-      employeeCode,
-      roleId: employeeRole.roleId,
-    };
-
-    console.log("payload: ", payload);
-
-    if (mode === "add") {
-      EmployeeService.postEmployee(payload)
-        .then((res) => {
-          // alert("บันทึกข้อมูลเรียบร้อย");
-          popupRefUser.current?.closePopup();
-          handleChange("employeeCode", "");
-          handleChange("employeeRole", null);
-
-          handleGetData();
-        })
-        .catch((err) => {
-          setLoading(false);
-          console.error(err);
-          handleGetData();
-          alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
-        });
-    } else {
-      EmployeeService.postEmployee(payload)
-        .then((res) => {
-          // alert("บันทึกข้อมูลเรียบร้อย");
-          popupRefUser.current?.closePopup();
-          handleChange("employeeCode", "");
-          handleChange("employeeRole", null);
-
-          handleGetData();
-        })
-        .catch((err) => {
-          console.error(err);
-          handleGetData();
-          alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
-        });
-    }
   };
 
   const handleSavePosition = () => {
@@ -312,150 +242,7 @@ const UserRoleList: React.FC = () => {
           <div className="space-y-8">
             {/* Search Panel */}
             <Panel header="จัดการผู้ใช้งานและบทบาท">
-              <div className="flex -translate-y-7">
-                <div className="w-full">
-                  <BaseForm label="รหัสพนักงาน">
-                    <InputText
-                      placeholder="รหัสพนักงาน"
-                      value={searchEmployeeAccountCode}
-                      maxLength={11}
-                      onChange={setSearchEmployeeAccountCode}
-                    />
-                  </BaseForm>
-                </div>
-
-                <div className="w-full">
-                  <BaseForm label="บทบาท">
-                    <Dropdown
-                      data={roles}
-                      value={searchSelectedRole?.roleId}
-                      onChange={(val, role) =>
-                        role && setSearchSelectedRole(role)
-                      }
-                      labelKey="roleName"
-                      valueKey="roleId"
-                      placeholder="บทบาท"
-                    />
-                  </BaseForm>
-                </div>
-              </div>
-
-              <BaseForm>
-                <div className="flex justify-end gap-4">
-                  <div className="w-[140px] h-[45px]">
-                    <Button
-                      text="ล้างการค้นหา"
-                      outline
-                      iconSrc={"/icons/cross.svg"}
-                      onClick={handleClear}
-                    />
-                  </div>
-
-                  <div className="w-[120px] h-[45px]">
-                    <Button text="ค้นหา" onClick={handleSearch} />
-                  </div>
-                </div>
-              </BaseForm>
-
-              {/* Employee Popup */}
-
-              <PopupDialog
-                header={
-                  mode === "add"
-                    ? "เพิ่มข้อมูลผู้ใช้งาน"
-                    : "แก้ไขข้อมูลผู้ใช้งาน"
-                }
-                ref={popupRefUser}
-                onClose={() => {
-                  handleChange("employeeCode", "");
-                  handleChange("employeeRole", null);
-                }}
-              >
-                <div className="w-full">
-                  <div className="flex gap-4 mx-8">
-                    <div className="w-full">
-                      <BaseForm label="รหัสพนักงาน">
-                        <InputText
-                          placeholder="รหัสพนักงาน"
-                          value={formData.employeeCode}
-                          maxLength={11}
-                          disabled={mode === "edit"}
-                          onChange={(e) => handleChange("employeeCode", e)}
-                        />
-                      </BaseForm>
-                    </div>
-
-                    <div className="w-full">
-                      <BaseForm label="บทบาท">
-                        <Dropdown
-                          data={roles}
-                          value={formData.employeeRole?.roleId}
-                          onChange={(val, role) =>
-                            role && handleChange("employeeRole", role)
-                          }
-                          labelKey="roleName"
-                          valueKey="roleId"
-                          placeholder="บทบาท"
-                        />
-                      </BaseForm>
-                    </div>
-                  </div>
-
-                  <div className="flex mt-6 space-x-4 mx-8 mb-4">
-                    <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
-                      <Button
-                        text="ยกเลิก"
-                        bgColor={`${COLORS.BLACK[500]}`}
-                        textColor="white"
-                        onClick={() => {
-                          popupRefUser.current?.closePopup();
-                          handleChange("employeeCode", "");
-                          handleChange("employeeRole", null);
-                        }}
-                      />
-                      <Button text="บันทึก" onClick={handleSaveEmployee} />
-                    </div>
-                  </div>
-                </div>
-              </PopupDialog>
-
-              {/* Employee Table */}
-              <DataTable<IEmployee>
-                header="รายการชื่อผู้ใช้งาน"
-                addButtonText="เพิ่ม"
-                showAdd
-                showAction
-                showEdit
-                showDelete
-                addMode="function"
-                addFunction={() => {
-                  setMode("add");
-                  popupRefUser.current?.openPopup();
-                }}
-                editMode="function"
-                editFunction={handleEditEmployee}
-                deleteMode="function"
-                deleteFunction={handleDeleteEmployee}
-                data={
-                  filteredEmployees ??
-                  employeeData.map((emp) => ({
-                    ...emp,
-                    roleName: emp.role?.roleName || "-", // ใช้ roleName จาก emp.role โดยตรง
-                  }))
-                }
-                columns={[
-                  {
-                    header: "ชื่อผู้ใช้",
-                    key: "employeeCode",
-                    class: "whitespace-nowrap",
-                  },
-                  {
-                    header: "บทบาท",
-                    key: "roleName",
-                    class: "whitespace-nowrap",
-                  },
-                ]}
-              />
+              <EmployeeRoleList />
             </Panel>
 
             {/* Position Panel */}

@@ -53,8 +53,11 @@ export interface IEmployeePosition {
 }
 
 export interface IEmployeePositionMeta {
-  employeePositions: IEmployeePosition[];
-  roles: IRoleData[];
+  data: [];
+  total: number;
+  page: number;
+  size: number;
+  total_pages: number;
 }
 
 export interface IEmployeePayload {
