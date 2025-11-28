@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Layout from "../../../component/ui/layout.component";
 import LoadingPopup from "../../../component/ui/loading.component";
 import Panel from "../../../component/ui/panel.component";
@@ -19,8 +19,7 @@ const CollateralData: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    
-    setLoading(false)
+    setLoading(false);
   }, []);
 
   return (
@@ -30,49 +29,42 @@ const CollateralData: React.FC = () => {
         {!loading && (
           <>
             <div className="space-y-8">
-              {/* finished */}
               <Panel header="ประเภทหลักประกัน">
                 <AssetTypeMaster />
               </Panel>
 
-              {/* finished */}
               <Panel header="ประเภทบัญชีเงินฝาก***">
                 <DepositAccountType />
               </Panel>
 
-              {/* finished */}
               <Panel header="ประเภทลัญชีพันธุ์ไม้">
                 <TreeTypeMaster />
               </Panel>
 
-              {/* finished */}
               <Panel header="ประเภทบัญชีสินค้าคงคลัง">
                 <InventoryGoodsTypeMaster />
               </Panel>
 
-              {/* finished */}
               <Panel header="หน่วยนับสินค้าคงคลัง">
                 <InventoryGoodsUnitMaster />
               </Panel>
 
-              {/* don't have */}
               <Panel header="ประเภทสินค้าการเช่า">
-               <RentalTypeMaster />
+                <RentalTypeMaster />
               </Panel>
 
-              {/* finished */}
               <Panel header="ประเภทรถ">
                 <CarTypeMaster />
               </Panel>
 
-              <Panel header="ประเภทสิ่งปลูกสร้าง"><PropertyBuildingTypeMaster /></Panel>
+              <Panel header="ประเภทสิ่งปลูกสร้าง">
+                <PropertyBuildingTypeMaster />
+              </Panel>
 
-              {/* finished */}
               <Panel header="ประเภทสัตว์พาหนะ">
                 <BeastOfBurdenTypeMaster />
               </Panel>
 
-              {/* finished */}
               <Panel header="ประเภททรัพย์สินทางปัญญา">
                 <IntellectualPropertyTypeMaster />
               </Panel>

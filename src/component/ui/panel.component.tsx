@@ -26,6 +26,7 @@ const Panel: React.FC<IPanelProps> = ({ header, children }) => {
               open ? "rotate-0" : "-rotate-90"
             } text-[13px] text-black `}
           />
+          <div className="font-[700]"></div>
           <h1>{header}</h1>
         </div>
       </div>

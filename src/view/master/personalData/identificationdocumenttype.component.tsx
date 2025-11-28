@@ -12,6 +12,7 @@ import {
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   identificationDocumentTypeEn: string;
@@ -113,21 +114,21 @@ export const IdentificationDocumentType: React.FC = () => {
       .finally(() => {});
   };
 
-    const [searchSelected, setSearchSelected] =
-        useState<IIdentificationDocumentType | null>(null);
+  const [searchSelected, setSearchSelected] =
+    useState<IIdentificationDocumentType | null>(null);
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
+      <div className="flex -translate-y-6 ">
         <div className="w-full">
-          <BaseForm label="ประเภทลูกค้า">
+          <BaseForm label="ประเภทเอกสารยืนยันตัวตน">
             <Dropdown
               data={identificationDocumentTypeData}
               value={formData.identificationDocumentTypeTh}
               onChange={(val, role) => role && setSearchSelected(role)}
               labelKey="identificationDocumentTypeTh"
               valueKey="identificationDocumentTypeId"
-              placeholder="ประเภทลูกค้า"
+              placeholder="ประเภทเอกสารยืนยันตัวตน"
             />
           </BaseForm>
         </div>
@@ -155,7 +156,7 @@ export const IdentificationDocumentType: React.FC = () => {
         ref={popupRef}
         onClose={() => {}}
       >
-        <div className="w-[761px]">
+        <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
               <BaseForm label="ประเภทเอกสารยืนยันตัวตนภาษาอังกฤษ">
@@ -187,9 +188,8 @@ export const IdentificationDocumentType: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("identificationDocumentTypeEn", "");

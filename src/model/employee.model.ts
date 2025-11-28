@@ -6,6 +6,10 @@ export interface IEmployee {
   isDelete: boolean;
   role: IRoleData;
   roleId: number;
+  createBy: number;
+  createDate: string;
+  updateBy: number;
+  updateDate: string;
 }
 
 export interface IEmployeePosition {

@@ -5,7 +5,7 @@ import { api } from "./http.service";
 
 const RoleService = {
   async getAccessibleMenu(): Promise<IMenuCategory[]> {
-    return api.get("/api/role/metadata");
+    return api.get("/api/role/create");
   },
 
   async getRole(): Promise<IRoleData[]> {

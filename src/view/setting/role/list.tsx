@@ -11,6 +11,10 @@ const RoleList: React.FC = () => {
 
   //  สร้างข้อมูลจำลอง
   useEffect(() => {
+    handleGetData();
+  }, []);
+
+  const handleGetData = () => {
     RoleService.getRole()
       .then((res) => {
         setDocData(res);
@@ -21,7 +25,7 @@ const RoleList: React.FC = () => {
       .finally(() => {
         setLoading(false);
       });
-  }, []);
+  };
 
   const handleDelete = async (row: IRoleData, index: number) => {
     setLoading(true);
@@ -30,6 +34,7 @@ const RoleList: React.FC = () => {
       .then((res) => {
         console.log(res);
         setLoading(false);
+        handleGetData();
       })
       .catch(() => {
         setLoading(false);
@@ -52,17 +57,16 @@ const RoleList: React.FC = () => {
             showDelete
             addMode="redirect"
             addRedirectTo={{
-              path: "/master/role/form/add",
+              path: "/setting/role/form/add",
             }}
             viewMode="redirect"
             viewRedirectTo={{
-              path: "/master/role/form/view",
+              path: "/setting/role/form/view",
               key: "roleId",
-              queryParam: ["name", "project"],
             }}
             editMode="redirect"
             editRedirectTo={{
-              path: "/master/role/form/edit",
+              path: "/setting/role/form/edit",
               key: "roleId",
             }}
             deleteMode="function"

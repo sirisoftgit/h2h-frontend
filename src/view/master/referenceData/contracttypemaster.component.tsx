@@ -11,6 +11,7 @@ import {
   IContractTypeMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   dbdContractTypeName: string;
@@ -32,8 +33,8 @@ export const ContractTypeMaster: React.FC = () => {
     isDelete: false,
     contractTypeId: 0,
     updateBy: 0,
-    dbdContractTypeCode:"",
-    dbdContractTypeName:"",
+    dbdContractTypeCode: "",
+    dbdContractTypeName: "",
     updateDate: "",
   });
 
@@ -49,7 +50,7 @@ export const ContractTypeMaster: React.FC = () => {
     MasterService.getContractTypeMaster()
       .then((res) => {
         console.log(res);
-        setContractTypeMasterData(res)
+        setContractTypeMasterData(res);
       })
       .catch((err) => {})
       .finally(() => {});
@@ -65,7 +66,7 @@ export const ContractTypeMaster: React.FC = () => {
       dbdContractTypeCode: "",
       dbdContractTypeName: "",
       isActive: false,
-      isDelete: false
+      isDelete: false,
     };
 
     if (mode === "add") {
@@ -99,38 +100,50 @@ export const ContractTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteContractTypeMasterById(id)
-      .then(() => {handleGetData();})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="เอกสารสิทธิ์เรียกร้อง">
-          <div className="w-[305px]">
+      <div className="flex -translate-y-6 ">
+        <div className="w-full">
+          <BaseForm label="เอกสารสิทธิ์เรียกร้อง">
             <InputText
               placeholder="ระบุชื่อเอกสารสิทธิ์เรียกร้อง"
               value={""}
               maxLength={11}
               onChange={(val: string) => {}}
             />
-          </div>
-        </BaseForm>
-
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
-          </div>
-        </BaseForm>
+          </BaseForm>
+        </div>
       </div>
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
+          </div>
+        </div>
+      </BaseForm>
 
       <PopupDialog
         header="เพิ่มข้อมูลเอกสารสิทธิ์เรียกร้อง"
         ref={popupRef}
         onClose={() => {}}
       >
-        <div className="w-[761px]">
+        <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
               <BaseForm label="รหัสเอกสารสิทธิ์เรียกร้อง">
@@ -162,9 +175,8 @@ export const ContractTypeMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdContractTypeCode", "");

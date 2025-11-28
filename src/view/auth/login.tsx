@@ -1,5 +1,4 @@
 import AuthService from "../../service/auth.service";
-import { IUser } from "../../model/user.model";
 import { useAuth } from "../../auth/authcontext";
 import { useState } from "react";
 import InputPassword from "../../component/ui/inputpassword.component";
@@ -8,7 +7,7 @@ import { Button } from "../../component/ui/button.component";
 import { useNavigate } from "react-router-dom";
 
 export default function LoginPage() {
-  const { isAuthenticated, login, logout } = useAuth();
+  const { login} = useAuth();
 
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -30,7 +29,7 @@ export default function LoginPage() {
     AuthService.login(username)
       .then((res) => {
         login({ employeecode: username }, res);
-        navigate("/master/role/list")
+        navigate("/setting/role/list")
       })
       .catch((err) => {
         console.log("Login error:", err);
@@ -108,7 +107,7 @@ export default function LoginPage() {
               </div>
 
               <div className="flex justify-end items-center text-sm font-medium">
-                <a href="#" className="text-[#008000]">
+                <a href="/" className="text-[#008000]">
                   Forgot password?
                 </a>
               </div>

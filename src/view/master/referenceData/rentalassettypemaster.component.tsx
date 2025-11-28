@@ -9,9 +9,9 @@ import { Button } from "../../../component/ui/button.component";
 import {
   IRentalAssetTypeMaster,
   IRentalAssetTypeMasterPayload,
-
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   dbdRentalAssetTypeCode: string;
@@ -50,7 +50,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
     MasterService.getRentalAssetTypeMaster()
       .then((res) => {
         console.log(res);
-        setRentalAssetTypeMasterData(res)
+        setRentalAssetTypeMasterData(res);
       })
       .catch((err) => {})
       .finally(() => {});
@@ -65,7 +65,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
       dbdRentalAssetTypeCode: "",
       dbdRentalAssetTypeName: "",
       isActive: false,
-      rentalAssetTypeId: 0
+      rentalAssetTypeId: 0,
     };
 
     if (mode === "add") {
@@ -99,38 +99,50 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteRentalAssetTypeMasterById(id)
-      .then(() => {handleGetData();})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="เอกสารประเภทสิทธิการเช่า">
-          <div className="w-[305px]">
+      <div className="flex -translate-y-6 ">
+        <div className="w-full">
+          <BaseForm label="เอกสารประเภทสิทธิการเช่า">
             <InputText
               placeholder="ระบุชื่อเอกสารประเภทสิทธิการเช่า"
               value={""}
               maxLength={11}
               onChange={(val: string) => {}}
             />
-          </div>
-        </BaseForm>
-
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
-          </div>
-        </BaseForm>
+          </BaseForm>
+        </div>
       </div>
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
+          </div>
+        </div>
+      </BaseForm>
 
       <PopupDialog
         header="เพิ่มข้อมูลเอกสารประเภทสิทธิการเช่า"
         ref={popupRef}
         onClose={() => {}}
       >
-        <div className="w-[761px]">
+        <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
               <BaseForm label="รหัสเอกสารประเภทสิทธิการเช่า">
@@ -162,9 +174,8 @@ export const RentalAssetTypeMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdRentalAssetTypeCode", "");

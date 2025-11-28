@@ -65,8 +65,8 @@ const UserRoleList: React.FC = () => {
   const handleGetData = () => {
     EmployeeService.getEmployeePositionMeta()
       .then((meta: IEmployeePositionMeta) => {
-        setEmployeePositions(meta.employeePositions);
-        setRoles(meta.roles);
+        setEmployeePositions(meta.employeePositions ?? []); // ป้องกัน undefined
+        setRoles(meta.roles ?? []);
         return EmployeeService.getEmployee();
       })
       .then((employees: IEmployee[]) => {
@@ -128,7 +128,6 @@ const UserRoleList: React.FC = () => {
 
     console.log("payload: ", payload);
 
-    
     if (mode === "add") {
       EmployeeService.postEmployee(payload)
         .then((res) => {
@@ -220,6 +219,7 @@ const UserRoleList: React.FC = () => {
 
   const handleDeletePosition = (row: IEmployeePosition) => {
     setLoading(true);
+    console.log(row.employeePositionId);
     EmployeeService.deleteEmployeePosition(row.employeePositionId)
       .then((res) => {
         // alert("ลบข้อมูลเรียบร้อย");
@@ -344,7 +344,11 @@ const UserRoleList: React.FC = () => {
               {/* Employee Popup */}
 
               <PopupDialog
-                header="เพิ่มข้อมูลผู้ใช้งาน"
+                header={
+                  mode === "add"
+                    ? "เพิ่มข้อมูลผู้ใช้งาน"
+                    : "แก้ไขข้อมูลผู้ใช้งาน"
+                }
                 ref={popupRefUser}
                 onClose={() => {
                   handleChange("employeeCode", "");
@@ -443,7 +447,7 @@ const UserRoleList: React.FC = () => {
             {/* Position Panel */}
             <Panel header="จัดการตำแหน่งและบทบาท">
               <PopupDialog
-                header="เพิ่มตำแหน่ง"
+                header={mode === "add" ? "เพิ่มตำแหน่ง" : "แก้ไขตำแหน่ง"}
                 ref={popupRefPosition}
                 onClose={() => {
                   handleChange("positionName", null);

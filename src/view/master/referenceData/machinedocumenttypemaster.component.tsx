@@ -11,6 +11,7 @@ import {
   IMachineDocumentTypeIdPayload,
 } from "../../../model/master/masterdata.model";
 import MachineDocumentTypeService from "../../../service/machinedocumenttype.service";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   dbdMachineDocumentTypeCode: string;
@@ -49,7 +50,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
     MachineDocumentTypeService.getMachineDocumentTypeServiceList("")
       .then((res) => {
         console.log(res);
-        setMachineDocumentTypeData(res)
+        setMachineDocumentTypeData(res);
       })
       .catch((err) => {})
       .finally(() => {});
@@ -98,38 +99,50 @@ export const MachineDocumentTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MachineDocumentTypeService.deleteMachineDocumentType(id)
-      .then(() => {handleGetData();})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร">
-          <div className="w-[305px]">
+      <div className="flex -translate-y-6 ">
+        <div className="w-full">
+          <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร">
             <InputText
               placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
               value={""}
               maxLength={11}
               onChange={(val: string) => {}}
             />
-          </div>
-        </BaseForm>
-
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
-          </div>
-        </BaseForm>
+          </BaseForm>
+        </div>
       </div>
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
+          </div>
+        </div>
+      </BaseForm>
 
       <PopupDialog
         header="เพิ่มข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร"
         ref={popupRef}
         onClose={() => {}}
       >
-        <div className="w-[761px]">
+        <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
               <BaseForm label="รหัสประเภทเอกสารอ้างอิงเครื่องจักร">
@@ -161,9 +174,8 @@ export const MachineDocumentTypeMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdMachineDocumentTypeCode", "");

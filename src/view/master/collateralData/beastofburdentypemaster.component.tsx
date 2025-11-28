@@ -107,7 +107,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex -translate-y-7 ">
+      <div className="flex -translate-y-6 ">
         <div className="w-full">
           <BaseForm label="ประเภทสัตว์พาหนะ">
             <InputText

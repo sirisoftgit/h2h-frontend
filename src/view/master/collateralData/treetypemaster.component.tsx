@@ -11,6 +11,7 @@ import {
   ITreeTypeMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   cbsTreeTypeCode: string;
@@ -110,44 +111,56 @@ export const TreeTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteTreeTypeMasterById(id)
-      .then(() => {handleGetData();})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร">
-          <div className="w-[305px]">
+      <div className="flex -translate-y-6 ">
+        <div className="w-full">
+          <BaseForm label="ประเภทพันธ์ไม้">
             <InputText
-              placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
+              placeholder="ประเภทพันธ์ไม้"
               value={""}
               maxLength={11}
               onChange={(val: string) => {}}
             />
-          </div>
-        </BaseForm>
-
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
-          </div>
-        </BaseForm>
+          </BaseForm>
+        </div>
       </div>
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
+          </div>
+        </div>
+      </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร"
+        header="เพิ่มข้อมูลประเภทพันธ์ไม้"
         ref={popupRef}
         onClose={() => {}}
       >
-        <div className="w-[761px]">
-          <div className="flex flex-wrap gap-4 mx-8">
+        <div className="w-full">
+          <div className="flex  gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทเอกสารอ้างอิงเครื่องจักร">
+              <BaseForm label="รหัสประเภทพันธ์ไม้">
                 <InputText
-                  placeholder="ระบุรหัสประเภทเอกสารอ้างอิงเครื่องจักร"
-                  value={formData.cbsTreeTypeCode}
+                  placeholder="ระบุรหัสประเภทพันธ์ไม้"
+                  value={formData.dbdTreeTypeCode}
                   maxLength={11}
                   onChange={(val: string) => {
                     handleChange("cbsTreeTypeCode", val);
@@ -157,39 +170,13 @@ export const TreeTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทเอกสารอ้างอิงเครื่องจักร">
+              <BaseForm label="ประเภทพันธ์ไม้">
                 <InputText
-                  placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
-                  value={formData.cbsTreeTypeName}
-                  maxLength={11}
-                  onChange={(val: string) => {
-                    handleChange("cbsTreeTypeName", val);
-                  }}
-                />
-              </BaseForm>
-            </div>
-
-            <div className="w-full">
-              <BaseForm label="ชื่อประเภทเอกสารอ้างอิงเครื่องจักร">
-                <InputText
-                  placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
-                  value={formData.dbdTreeTypeCode}
-                  maxLength={11}
-                  onChange={(val: string) => {
-                    handleChange("dbdTreeTypeCode", val);
-                  }}
-                />
-              </BaseForm>
-            </div>
-
-            <div className="w-full">
-              <BaseForm label="ชื่อประเภทเอกสารอ้างอิงเครื่องจักร">
-                <InputText
-                  placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
+                  placeholder="ประเภทพันธ์ไม้"
                   value={formData.dbdTreeTypeName}
                   maxLength={11}
                   onChange={(val: string) => {
-                    handleChange("dbdTreeTypeName", val);
+                    handleChange("cbsTreeTypeName", val);
                   }}
                 />
               </BaseForm>
@@ -199,13 +186,10 @@ export const TreeTypeMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
-                  handleChange("cbsTreeTypeCode", "");
-                  handleChange("cbsTreeTypeName", "");
                   handleChange("dbdTreeTypeCode", "");
                   handleChange("dbdTreeTypeName", "");
                 }}
@@ -222,7 +206,7 @@ export const TreeTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการประเภทเอกสารอ้างอิงเครื่องจักร"
+        header="รายการประเภทพันธ์ไม้"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -252,22 +236,12 @@ export const TreeTypeMaster: React.FC = () => {
         data={treeTypeMasterData}
         columns={[
           {
-            header: "รหัสTree-cbs",
-            key: "cbsTreeTypeCode",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "ชื่อTree-cbs",
-            key: "cbsTreeTypeName",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "รหัสTree-dbd",
+            header: "รหัส",
             key: "dbdTreeTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อTree-dbd",
+            header: "ประเภทพันธ์ไม้",
             key: "dbdTreeTypeName",
             class: "whitespace-nowrap",
           },

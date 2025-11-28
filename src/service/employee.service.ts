@@ -1,5 +1,4 @@
 // services/RoleService.ts
-import { get } from "http";
 import {
   IEmployee,
   IEmployeePayload,
@@ -38,7 +37,7 @@ const EmployeeService = {
   },
 
   async getEmployeePositionMeta(): Promise<IEmployeePositionMeta> {
-    return api.get("/api/employee-position/metadata");
+    return api.get("/api/employee-position/create");
   },
 
   async deleteEmployeePosition(employeePositionId: number): Promise<void> {

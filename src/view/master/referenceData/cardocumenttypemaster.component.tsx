@@ -11,6 +11,7 @@ import {
   ICarDocumentTypeMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   cbsCarDocumentTypeCode: string;
@@ -110,69 +111,55 @@ export const CarDocumentTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteCarDocumentTypeMasterById(id)
-      .then(() => {handleGetData();})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="เอกสาประเภทรถยนต์">
-          <div className="w-[305px]">
+      <div className="flex -translate-y-6 ">
+        <div className="w-full">
+          <BaseForm label="เอกสาประเภทรถยนต์">
             <InputText
               placeholder="ระบุชื่อเอกสารประเภทรถยนต์"
               value={""}
               maxLength={11}
               onChange={(val: string) => {}}
             />
-          </div>
-        </BaseForm>
-
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
-          </div>
-        </BaseForm>
+          </BaseForm>
+        </div>
       </div>
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
+          </div>
+        </div>
+      </BaseForm>
 
       <PopupDialog
         header="เพิ่มข้อมูลเอกสารประเภทรถยนต์"
         ref={popupRef}
         onClose={() => {}}
       >
-        <div className="w-[761px]">
-          <div className="flex flex-wrap gap-4 mx-8">
+        <div className="w-full">
+          <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารประเภทรถยนต์(CBS)">
+              <BaseForm label="รหัสเอกสารประเภทรถยนต์">
                 <InputText
-                  placeholder="ระบุรหัสเอกสารประเภทรถยนต์(CBS)"
-                  value={formData.cbsCarDocumentTypeCode}
-                  maxLength={11}
-                  onChange={(val: string) => {
-                    handleChange("cbsCarDocumentTypeCode", val);
-                  }}
-                />
-              </BaseForm>
-            </div>
-
-            <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทรถยนต์(CBS)">
-                <InputText
-                  placeholder="ระบุชื่อเอกสารประเภทรถยนต์(CBS)"
-                  value={formData.cbsCarDocumentTypeName}
-                  maxLength={50}
-                  onChange={(val: string) => {
-                    handleChange("cbsCarDocumentTypeName", val);
-                  }}
-                />
-              </BaseForm>
-            </div>
-
-            <div className="w-full">
-              <BaseForm label="รหัสเอกสารประเภทรถยนต์(DBD)">
-                <InputText
-                  placeholder="ระบุรหัสเอกสารประเภทรถยนต์(DBD)"
+                  placeholder="ระบุรหัสเอกสารประเภทรถยนต์"
                   value={formData.dbdCarDocumentTypeCode}
                   maxLength={11}
                   onChange={(val: string) => {
@@ -183,9 +170,9 @@ export const CarDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทรถยนต์(DBD)">
+              <BaseForm label="ชื่อเอกสารประเภทรถยนต์">
                 <InputText
-                  placeholder="ระบุรหัสเอกสารประเภทรถยนต์(DBD)"
+                  placeholder="ระบุรหัสเอกสารประเภทรถยนต์"
                   value={formData.dbdCarDocumentTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -199,13 +186,11 @@ export const CarDocumentTypeMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
-                  handleChange("cbsCarDocumentTypeCode", "");
-                  handleChange("cbsCarDocumentTypeName", "");
+
                   handleChange("dbdCarDocumentTypeCode", "");
                   handleChange("dbdCarDocumentTypeName", "");
                 }}
@@ -222,7 +207,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการเอกสารประเภทเครื่องบิน"
+        header="รายการเอกสารประเภทรถยนตร์"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -252,22 +237,12 @@ export const CarDocumentTypeMaster: React.FC = () => {
         data={carDocumentTypeMasterData}
         columns={[
           {
-            header: "รหัสเอกสารประเภทเครื่องบิน(cbs)",
-            key: "cbsCarDocumentTypeCode",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "ชื่อเอกสารประเภทเครื่องบิน(cbs)",
-            key: "cbsCarDocumentTypeName",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "รหัสเอกสารประเภทเครื่องบิน(dbd)",
+            header: "รหัส",
             key: "dbdCarDocumentTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อเอกสารประเภทเครื่องบิน(dbd)",
+            header: "เอกสารประเภทรถยนตร์",
             key: "dbdCarDocumentTypeName",
             class: "whitespace-nowrap",
           },

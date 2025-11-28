@@ -11,6 +11,7 @@ import {
   ICarTypeMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   cbsCarTypeCode: string;
@@ -119,11 +120,11 @@ export const CarTypeMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex -translate-y-7 ">
+      <div className="flex -translate-y-6 ">
         <div className="w-full">
-          <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร">
+          <BaseForm label="ประเภทรถ">
             <InputText
-              placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
+              placeholder="ประเภทรถ"
               value={""}
               maxLength={11}
               onChange={(val: string) => {}}
@@ -148,11 +149,7 @@ export const CarTypeMaster: React.FC = () => {
         </div>
       </BaseForm>
 
-      <PopupDialog
-        header="เพิ่มข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร"
-        ref={popupRef}
-        onClose={() => {}}
-      >
+      <PopupDialog header="เพิ่มข้อมูลรถ" ref={popupRef} onClose={() => {}}>
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">
@@ -185,9 +182,8 @@ export const CarTypeMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("cbsCarTypeCode", "");
@@ -208,7 +204,7 @@ export const CarTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการประเภทเอกสารอ้างอิงเครื่องจักร"
+        header="รายการประเภทรถ"
         addButtonText="เพิ่ม"
         showAdd
         showAction

@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import RolePanelRecursive from "./rolepanelrecursive.component";
 import {
   IMenuCategory,
   IMenuCategoryView,
   IMenuItemView,
   IMenuItemPayload,
-  IMenuItem,
 } from "../../../model/menu.model";
 import Layout from "../../../component/ui/layout.component";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { COLORS } from "../../../const/color.const";
 import { IRoleData, IRolePayload } from "../../../model/role.model";
 import InputText from "../../../component/ui/inputtext.component";
@@ -79,6 +78,7 @@ const RoleForm: React.FC = () => {
           };
         };
 
+        console.log("Accessible Menu Response:", res);
         loadedMenu = res.map((cat) => convertCategory(cat, 1));
         setMenuData(loadedMenu);
 

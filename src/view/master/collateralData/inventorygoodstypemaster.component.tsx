@@ -11,6 +11,7 @@ import {
   IInventoryGoodsTypeMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   dbdInventoryGoodsTypeCode: string;
@@ -20,26 +21,25 @@ interface IFormData {
 export const InventoryGoodsTypeMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
-  dbdInventoryGoodsTypeCode: "",
-  dbdInventoryGoodsTypeName: "",
+    dbdInventoryGoodsTypeCode: "",
+    dbdInventoryGoodsTypeName: "",
   });
 
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IInventoryGoodsTypeMaster>({
-  createBy: 0,
-  createDate: "",
-  dbdInventoryGoodsTypeCode: "",
-  dbdInventoryGoodsTypeName: "",
-  inventoryGoodsTypeId: 0,
-  isActive: false,
-  isDelete: false,
-  updateBy: 0,
-  updateDate: "",
+    createBy: 0,
+    createDate: "",
+    dbdInventoryGoodsTypeCode: "",
+    dbdInventoryGoodsTypeName: "",
+    inventoryGoodsTypeId: 0,
+    isActive: false,
+    isDelete: false,
+    updateBy: 0,
+    updateDate: "",
   });
 
-  const [inventoryGoodsTypeMasterData, setInventoryGoodsTypeMasterData] = useState<
-    IInventoryGoodsTypeMaster[]
-  >([]);
+  const [inventoryGoodsTypeMasterData, setInventoryGoodsTypeMasterData] =
+    useState<IInventoryGoodsTypeMaster[]>([]);
 
   useEffect(() => {
     handleGetData();
@@ -49,7 +49,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
     MasterService.getInventoryGoodsTypeMaster()
       .then((res) => {
         console.log(res);
-        setInventoryGoodsTypeMasterData(res)
+        setInventoryGoodsTypeMasterData(res);
       })
       .catch((err) => {})
       .finally(() => {});
@@ -64,7 +64,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       dbdInventoryGoodsTypeCode: "",
       dbdInventoryGoodsTypeName: "",
       inventoryGoodsTypeId: 0,
-      isActive: false
+      isActive: false,
     };
 
     if (mode === "add") {
@@ -98,38 +98,51 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
 
   const handleDelete = (id: any) => {
     MasterService.deleteInventoryGoodsTypeMaster(id)
-      .then(() => {handleGetData();})
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="ประเภทสินค้าคงคลัง">
-          <div className="w-[305px]">
+      <div className="flex -translate-y-6 ">
+        <div className="w-full">
+          <BaseForm label="ประเภทสินค้าคงคลัง">
             <InputText
               placeholder="ระบุชื่อประเภทสินค้าคงคลัง"
               value={""}
               maxLength={11}
               onChange={(val: string) => {}}
             />
-          </div>
-        </BaseForm>
-
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
-          </div>
-        </BaseForm>
+          </BaseForm>
+        </div>
       </div>
+
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
+          </div>
+        </div>
+      </BaseForm>
 
       <PopupDialog
         header="เพิ่มข้อมูลประเภทสินค้าคงคลัง"
         ref={popupRef}
         onClose={() => {}}
       >
-        <div className="w-[761px]">
+        <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
               <BaseForm label="รหัสประเภทสินค้าคงคลัง">
@@ -161,9 +174,8 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdInventoryGoodsTypeCode", "");

@@ -6,8 +6,12 @@ import PopupDialog, {
   IPopupRef,
 } from "../../../component/ui/popupdialog.component";
 import { Button } from "../../../component/ui/button.component";
-import { IPropertyBuildingTypeMaster, IPropertyBuildingTypeMasterPayload } from "../../../model/master/masterdata.model";
+import {
+  IPropertyBuildingTypeMaster,
+  IPropertyBuildingTypeMasterPayload,
+} from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
+import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   dbdPropertyBuildingTypeCode: string;
@@ -34,9 +38,8 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
     updateDate: "",
   });
 
-  const [propertyBuildingTypeMasterData, setPropertyBuildingTypeMasterData] = useState<
-    IPropertyBuildingTypeMaster[]
-  >([]);
+  const [propertyBuildingTypeMasterData, setPropertyBuildingTypeMasterData] =
+    useState<IPropertyBuildingTypeMaster[]>([]);
 
   useEffect(() => {
     handleGetData();
@@ -46,7 +49,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
     MasterService.getPropertyBuildingTypeMaster()
       .then((res) => {
         console.log(res);
-        setPropertyBuildingTypeMasterData(res)
+        setPropertyBuildingTypeMasterData(res);
       })
       .catch((err) => {})
       .finally(() => {});
@@ -61,12 +64,14 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
       dbdPropertyBuildingTypeCode: "",
       dbdPropertyBuildingTypeName: "",
       propertyBuildingTypeId: 0,
-      isActive: false
+      isActive: false,
     };
 
     if (mode === "add") {
-      payload.dbdPropertyBuildingTypeCode = formData.dbdPropertyBuildingTypeCode;
-      payload.dbdPropertyBuildingTypeName = formData.dbdPropertyBuildingTypeName;
+      payload.dbdPropertyBuildingTypeCode =
+        formData.dbdPropertyBuildingTypeCode;
+      payload.dbdPropertyBuildingTypeName =
+        formData.dbdPropertyBuildingTypeName;
 
       MasterService.postPropertyBuildingTypeMaster(payload)
         .then(() => {
@@ -80,8 +85,10 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
     } else {
       payload.propertyBuildingTypeId = editTarget.propertyBuildingTypeId;
       payload.isActive = editTarget.isActive;
-      payload.dbdPropertyBuildingTypeCode = formData.dbdPropertyBuildingTypeCode;
-      payload.dbdPropertyBuildingTypeName = formData.dbdPropertyBuildingTypeName;
+      payload.dbdPropertyBuildingTypeCode =
+        formData.dbdPropertyBuildingTypeCode;
+      payload.dbdPropertyBuildingTypeName =
+        formData.dbdPropertyBuildingTypeName;
 
       MasterService.putPropertyBuildingTypeMasterr(payload)
         .then(() => {
@@ -94,39 +101,52 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
   };
 
   const handleDelete = (id: any) => {
-   MasterService.deletePropertyBuildingTypeMasterById(id)
-      .then(() => {handleGetData();})
+    MasterService.deletePropertyBuildingTypeMasterById(id)
+      .then(() => {
+        handleGetData();
+      })
       .catch(() => {})
       .finally(() => {});
   };
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="ประเภทสิ่งปลูกสร้าง">
-          <div className="w-[305px]">
+      <div className="flex -translate-y-6 ">
+        <div className="w-full">
+          <BaseForm label="ประเภทสิ่งปลูกสร้าง">
             <InputText
               placeholder="ระบุชื่อประเภทสิ่งปลูกสร้าง"
               value={""}
               maxLength={11}
               onChange={(val: string) => {}}
             />
-          </div>
-        </BaseForm>
-
-        <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
-          </div>
-        </BaseForm>
+          </BaseForm>
+        </div>
       </div>
+
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {}}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button text="ค้นหา" onClick={() => {}} />
+          </div>
+        </div>
+      </BaseForm>
 
       <PopupDialog
         header="เพิ่มข้อมูลประเภทสิ่งปลูกสร้าง"
         ref={popupRef}
         onClose={() => {}}
       >
-        <div className="w-[761px]">
+        <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
               <BaseForm label="รหัสประเภทสิ่งปลูกสร้าง">
@@ -158,9 +178,8 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
-                outline={true}
-                bgColor="black"
-                textColor="gray"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdPropertyBuildingTypeCode", "");
