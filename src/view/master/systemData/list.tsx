@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import LoadingPopup from "../../../component/ui/loading.component";
 import Layout from "../../../component/ui/layout.component";
 import Panel from "../../../component/ui/panel.component";
 import BaseForm from "../../../component/ui/baseform.component";
@@ -27,7 +26,6 @@ const ManageDataMaster = () => {
 
   return (
     <div>
-      <LoadingPopup open={loading} />
       <Layout header="การจัดการ Master Data | ข้อมูลระบบ">
         {!loading && (
           <>

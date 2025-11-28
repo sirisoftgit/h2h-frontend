@@ -5,7 +5,6 @@ import DataTable from "../../../component/ui/datatable.component";
 import DatePickerComponent from "../../../component/ui/datepicker.component";
 import InputText from "../../../component/ui/inputtext.component";
 import Layout from "../../../component/ui/layout.component";
-import LoadingPopup from "../../../component/ui/loading.component";
 import Panel from "../../../component/ui/panel.component";
 import PopupDialog, {
   IPopupRef,
@@ -23,7 +22,6 @@ const CorporationData: React.FC = () => {
   }, []);
   return (
     <div>
-      <LoadingPopup open={loading} />
       <Layout header="การจัดการ Master Data | ข้อมูลประเภทนิติบุคคล">
         {!loading && (
           <>

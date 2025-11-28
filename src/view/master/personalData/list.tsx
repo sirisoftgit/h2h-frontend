@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 
 import Layout from "../../../component/ui/layout.component";
-import LoadingPopup from "../../../component/ui/loading.component";
 import Panel from "../../../component/ui/panel.component";
 import { PrefixMaster } from "./prefixmaster.component";
 import { IdentificationDocumentType } from "./identificationdocumenttype.component";
@@ -17,7 +16,6 @@ const PersonalData: React.FC = () => {
   }, []);
   return (
     <div>
-      <LoadingPopup open={loading} />
       <Layout header="การจัดการ Master Data | ข้อมูลบุคคลธรรมดา">
         {!loading && (
           <>

@@ -71,7 +71,7 @@ export const ToastProvider: React.FC<IToastNotifyContextProps> = ({ children }) 
 
     const value = useMemo(
         () => ({ success, error, warning, info }),
-        [success, error, warning, info] // now safe
+        [success, error, warning, info]
     );
 
     return (
@@ -85,7 +85,7 @@ export const ToastProvider: React.FC<IToastNotifyContextProps> = ({ children }) 
 export const useToast = (): IToastNotifyContextType => {
     const context = useContext(ToastNotifyContext);
     if (!context) {
-        throw new Error("useAuth must be used within an AuthProvider");
+        throw new Error("useToast must be used within an ToastProvider");
     }
     return context;
 };

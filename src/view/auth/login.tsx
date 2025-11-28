@@ -6,10 +6,12 @@ import InputText from "../../component/ui/inputtext.component";
 import { Button } from "../../component/ui/button.component";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../../component/ui/toastnotify.component";
+import { useLoading } from "../../component/ui/loading.component";
 
 export default function LoginPage() {
   const { login} = useAuth();
   const { error} = useToast();
+  const { showLoading,hideLoading} = useLoading();
 
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -28,14 +30,17 @@ export default function LoginPage() {
   // };
 
   const handleLogin = () => {
+    showLoading()
     AuthService.login(username)
       .then((res) => {
         login({ employeecode: username }, res);
         navigate("/setting/role/list")
+        hideLoading()
       })
       .catch((err) => {
         error({title:"เข้าสู่ระบบไม่สำเร็จ"})
         console.log("Login error:", err);
+        hideLoading()
       });
   };
 

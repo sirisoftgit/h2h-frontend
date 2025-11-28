@@ -1,23 +1,58 @@
-import React from "react";
 import { Spin } from "antd";
+import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
 import { LoadingOutlined } from "@ant-design/icons";
 
-interface ILoadingPopupProps {
-  open: boolean;
-  text?: string;
+
+interface ILoadingContextType {
+  showLoading: () => void;
+  hideLoading: () => void;
 }
 
-const LoadingPopup: React.FC<ILoadingPopupProps> = ({ open, text = "กำลังโหลด..." }) => {
-  if (!open) return null;
+interface ILoadingContextProps {
+  children: ReactNode;
+}
+
+const LoadingContext = createContext<ILoadingContextType | null>(null);
+
+export const LoadingProvider: React.FC<ILoadingContextProps> = ({ children }) => {
+  const [isLoading, setIsLoading] = useState<boolean>(false)
+
+  const showLoading = useCallback(() => {
+    setIsLoading(true)
+  }, []);
+
+  const hideLoading = useCallback(() => {
+    setIsLoading(false)
+  }, []);
+
+  const value = useMemo(
+    () => ({ showLoading, hideLoading }),
+    [showLoading, hideLoading]
+  );
 
   return (
-    <div className="fixed inset-0 flex justify-center items-center bg-black/30 z-[9999]">
-      <div className="flex flex-col items-center gap-4 p-6 bg-white rounded-lg">
-        <Spin indicator={<LoadingOutlined style={{ fontSize: 48 }} spin />} />
-        <p className="m-0">{text}</p>
-      </div>
-    </div>
+    <LoadingContext.Provider value={value}>
+      {children}
+      {
+        isLoading ?
+          <>
+            <div className="fixed inset-0 flex justify-center items-center bg-black/30 z-[9999]">
+              <div className="flex flex-col items-center gap-4 p-6 bg-transparent">
+                <Spin indicator={<LoadingOutlined style={{ fontSize: 48 ,color:"#ffffff"}} spin />} />
+                <p className="m-0 text-[#ffffff] font-bold">กำลังโหลด</p>
+              </div>
+            </div>
+          </>
+          : <></>
+      }
+    </LoadingContext.Provider>
   );
 };
 
-export default LoadingPopup;
+export const useLoading = (): ILoadingContextType => {
+  const context = useContext(LoadingContext);
+  if (!context) {
+    throw new Error("useLoading must be used within an LoadingProvider");
+  }
+  return context;
+};
