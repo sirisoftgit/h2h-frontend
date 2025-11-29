@@ -3,11 +3,10 @@ import RolePanelRecursive from "./rolepanelrecursive.component";
 import {
   IMenuCategory,
   IMenuCategoryView,
-  IMenuItemView,
   IMenuItemPayload,
 } from "../../../model/menu.model";
 import Layout from "../../../component/ui/layout.component";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { COLORS } from "../../../const/color.const";
 import {
   IRoleData,
@@ -45,7 +44,6 @@ const RoleForm: React.FC = () => {
   const { showLoading, hideLoading } = useLoading();
 
   useEffect(() => {
-    let loadedMenu: IMenuCategoryView[] = [];
 
     const fetchData = () => {
       showLoading();
@@ -87,14 +85,13 @@ const RoleForm: React.FC = () => {
           const loadedMenu = menuList.map((cat) => convertCategory(cat, 1));
           setMenuData(loadedMenu);
 
-          console.log("loadedMenu:", loadedMenu);
-
+          hideLoading();
           // ถ้า mode ไม่ใช่ add: ไปดึงข้อมูล role
           if (mode !== "add") {
-            return RoleService.getRoleById(Number(id)).then(
+            showLoading()
+            RoleService.getRoleById(Number(id)).then(
               (res2: IRoleGetEditResponse) => {
                 setRoleData(res2.role);
-                console.log("Role Data:", res2.role);
 
                 const markCheckedMenuItems = (
                   menuData: IMenuCategoryView[],
@@ -136,17 +133,21 @@ const RoleForm: React.FC = () => {
                 };
 
                 const updatedMenu = markCheckedMenuItems(loadedMenu, res2.role);
-                console.log("Updated Menu:", updatedMenu);
                 setMenuData(updatedMenu);
+                hideLoading();
               }
-            );
+            ).catch(err=>{
+              error({ title: err.error })
+              hideLoading();
+            })
           }
         })
         .catch((err) => {
-          console.error("Failed to fetch menu or role:", err);
+          error({ title: err.error })
+          hideLoading();
         })
         .finally(() => {
-          hideLoading();
+          
         });
     };
 
@@ -204,26 +205,30 @@ const RoleForm: React.FC = () => {
       role: roleData,
     };
 
-    console.log("Payload to save:", payload);
-
     if (mode === "add") {
+      showLoading();
       RoleService.postRole(payload)
         .then(() => {
           success({
             title: "บันทึกสำเร็จ",
           });
+          hideLoading()
           navigate("/setting/role/list");
         })
         .catch((err) => {
           error({ title: err.error });
+          hideLoading()
         });
     } else {
+      showLoading();
       RoleService.putRole(payload)
       .then(()=>{
         success({title: "แก้ไขสำเร็จ"})
+        hideLoading()
         navigate("/setting/role/list");
       }).catch((err)=>{
         error({ title: err.error })
+        hideLoading()
       })
     }
   };

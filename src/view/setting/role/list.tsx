@@ -5,6 +5,7 @@ import { IRoleData } from "../../../model/role.model";
 import RoleService from "../../../service/role.service";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 const RoleList: React.FC = () => {
   const [DocData, setDocData] = useState<IRoleData[]>([]);
@@ -18,6 +19,7 @@ const RoleList: React.FC = () => {
   const [totalItem, setTotalItem] = useState<number>(0);
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
 
   //  สร้างข้อมูลจำลอง
   useEffect(() => {
@@ -31,12 +33,13 @@ const RoleList: React.FC = () => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setDocData(res.data);
+        hideLoading();
       })
       .catch((err) => {
-        console.log(err);
+        error({title:err.error})
+        hideLoading();
       })
       .finally(() => {
-        hideLoading();
       });
   };
 
@@ -44,11 +47,15 @@ const RoleList: React.FC = () => {
     showLoading();
     RoleService.deleteRole(row.roleId)
       .then((res) => {
+        hideLoading();
+        success({title:"ลบข้อมูลสำเร็จ"})
         handleGetData(pagging);
       })
-      .catch(() => {})
-      .finally(() => {
+      .catch((err) => {
+        error({title:err.error})
         hideLoading();
+      })
+      .finally(() => {
       });
   };
 
