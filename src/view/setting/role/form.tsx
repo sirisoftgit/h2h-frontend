@@ -68,7 +68,7 @@ const RoleForm: React.FC = () => {
 
             return {
               ...cat,
-              checkOpen: false,
+              checkOpen: (mode === "add" ? true:false),
               bgColor: color,
               isChecked: false,
               subMenuCategorys:
@@ -184,29 +184,23 @@ const RoleForm: React.FC = () => {
 const handleSave = () => {
   const checkedMenuItems = getCheckedMenuItems(menuData);
 
-  // 🔍 Validate: ต้องมี roleData ก่อน
+
   if (!roleData) {
     error({ title: "ไม่พบข้อมูลบทบาท" });
     return;
   }
 
-  // 🔍 Validate: ชื่อบทบาทต้องไม่ว่าง
+
   if (!roleData.roleName || roleData.roleName.trim() === "") {
     error({ title: "กรุณากรอกชื่อบทบาท" });
     return;
   }
 
-  // 🔍 Validate: รายละเอียดต้องไม่ว่าง
   if (!roleData.description || roleData.description.trim() === "") {
     error({ title: "กรุณากรอกรายละเอียด" });
     return;
   }
 
-  // 🔍 Validate: ต้องมีเมนูที่เลือก
-  if (!checkedMenuItems || checkedMenuItems.length === 0) {
-    error({ title: "กรุณาเลือกเมนูอย่างน้อย 1 รายการ" });
-    return;
-  }
 
   const payload: IRolePayload = {
     menuItems: checkedMenuItems,
