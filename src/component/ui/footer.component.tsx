@@ -10,7 +10,7 @@ interface IFooterProps {
 
 const Footer: React.FC<IFooterProps> = ({
   className = "",
-  variant = "full",
+  variant = "bar",
 }) => {
   const socialLinks = [
     { name: "Facebook", href: "https://www.facebook.com/baac" },
@@ -25,13 +25,12 @@ const Footer: React.FC<IFooterProps> = ({
   if (variant === "bar") {
     return (
       <footer
-        className={`w-full bg-[#047857] text-white flex items-center justify-center text-center text-[14px] font-light h-[40px] sm:h-[50px] ${className}`}
+        className={`w-full bg-[#009640] text-white flex items-center justify-center text-center text-[16px] font-normal h-[40px] ${className}`}
       >
         <small>© All Rights Reserved. BAAC Version 1.0.0</small>
       </footer>
     );
   }
-
   return (
     <footer
       className={`w-full bg-[#047857] text-white pt-6 flex items-center justify-center font-light ${className}`}

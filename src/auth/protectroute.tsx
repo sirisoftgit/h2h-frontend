@@ -72,10 +72,10 @@ const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permissionCat , permis
 
         <footer
           className={`flex-grow transition-all duration-300  ${
-            sidebarOpen ? "ml-[270px]" : "ml-0"
+            sidebarOpen ? "lg:ml-[270px]" : "ml-0"
           }`}
         >
-          <Footer variant="full" />
+          <Footer variant="bar" />
         </footer>
       </div>
     </>
