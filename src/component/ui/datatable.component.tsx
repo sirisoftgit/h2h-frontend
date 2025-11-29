@@ -64,6 +64,7 @@ interface IDataTableProps<T> {
 
   onSort?: (sortKey: keyof T | string, sortMode: "asc" | "desc" | null) => void;
   onPageChange?: (newPage:number) => void;
+  onSizeChange?: (newSize:number) => void;
 
   totalItem?: number;
   totalPage?: number;
@@ -109,6 +110,7 @@ export default function DataTable<
 
   onSort = () => { },
   onPageChange = () => { },
+  onSizeChange = () => { },
   totalItem = 0,
   totalPage= 0,
 }: IDataTableProps<T>) {
@@ -147,6 +149,12 @@ export default function DataTable<
     setPage(newPage)
     onPageChange(newPage)
   };
+
+  const handleSizeChange = (newSize:number) =>{
+    setItemsPerPage(Number(newSize));
+    setPage(1);
+    onSizeChange(newSize)
+  }
 
   const handleSortChange = (newSortKey: keyof T | string) => {
     let currentKey = sortKey
@@ -450,8 +458,7 @@ export default function DataTable<
               <select
                 value={itemsPerPage}
                 onChange={(e) => {
-                  setItemsPerPage(Number(e.target.value));
-                  setPage(1);
+                  handleSizeChange(Number(e.target.value))
                 }}
                 className="border border-gray-300 rounded-md px-2 py-[4px] text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#1659A2]"
 
