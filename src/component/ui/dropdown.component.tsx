@@ -10,6 +10,7 @@ interface GenericSelectProps<T> {
   valueKey: keyof T; // key สำหรับ value
   style?: React.CSSProperties;
   disabled?: boolean;
+  onClear?:() => void;
 }
 
 function Dropdown<T extends Record<string, any>>({
@@ -20,7 +21,8 @@ function Dropdown<T extends Record<string, any>>({
   labelKey,
   valueKey,
   style,
-  disabled
+  disabled,
+  onClear = () =>{}
 }: GenericSelectProps<T>) {
   return (
     <div>
@@ -32,6 +34,7 @@ function Dropdown<T extends Record<string, any>>({
               borderRadius: 8,
               hoverBorderColor: "#34D399",
               activeOutlineColor: "rgba(0, 0, 0, 0)",
+              zIndexPopup:3000
             },
           },
         }}
@@ -49,7 +52,8 @@ function Dropdown<T extends Record<string, any>>({
           style={style}
           className="w-full h-[42px] text-black cursor-pointer"
           getPopupContainer={() => document.body} 
-          popupClassName="z-[11000]" 
+          allowClear
+          onClear={()=>onClear()}
         >
           {data.map((item) => (
             <Select.Option key={item[valueKey]} value={item[valueKey]}>

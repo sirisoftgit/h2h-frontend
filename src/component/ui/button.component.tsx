@@ -41,7 +41,7 @@ export const Button: React.FC<IButtonProps> = ({
   outline = false,
   iconSrc,
   iconPosition = "left",
-  iconSize = 18,
+  iconSize = 15,
   type = "button",        // default
   onClick,
   className,
