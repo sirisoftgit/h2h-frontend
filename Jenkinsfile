@@ -119,7 +119,27 @@ pipeline {
 
                             # Add emptyDir volume สำหรับ nginx cache
                             oc set volume deployment/h2h-frontend-application \
-                            --add --name=nginx-cache --type=emptyDir --mount-path=/var/cache/nginx
+                                --add --name=nginx-cache --type=emptyDir --mount-path=/var/cache/nginx
+
+                            # Patch Deployment: เปลี่ยน port nginx เป็น 8080 และตั้ง fsGroup สำหรับ non-root
+                            oc patch deployment h2h-frontend-application --patch '{
+                            "spec": {
+                                "template": {
+                                "spec": {
+                                    "containers": [
+                                    {
+                                        "name": "container",
+                                        "ports": [{"containerPort": 8080}],
+                                        "securityContext": {
+                                        "runAsUser": 1001,
+                                        "fsGroup": 1001
+                                        }
+                                    }
+                                    ]
+                                }
+                                }
+                            }
+                            }' --type=merge
 
                             # Update image และ rollout
                             oc set image deployment/h2h-frontend-application container=loma.app.baac.or.th/h2h/h2h-frontend-application:latest
