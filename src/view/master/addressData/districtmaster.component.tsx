@@ -75,7 +75,6 @@ export const DistrictMaster: React.FC = () => {
   const [provinceList, setProvinceList] = useState<IProvinceMaster[]>([]);
   useEffect(() => {
     handleGetData();
-    handleGetProvince();
   }, []);
 
   const handleGetData = () => {
@@ -88,11 +87,11 @@ export const DistrictMaster: React.FC = () => {
       .finally(() => {});
   };
   const handleGetProvince = () => {
-    MasterService.getProvinceMaster()
+    /*MasterService.getProvinceMaster()
       .then((res) => {
         setProvinceList(res);
       })
-      .catch(() => {});
+      .catch(() => {});*/
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {

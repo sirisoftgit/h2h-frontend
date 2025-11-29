@@ -610,8 +610,8 @@ const MasterService = {
   },
 
   // _________________________________CountryMaster____________________________________
-  async getProvinceMaster(): Promise<IProvinceMaster[]> {
-    return api.get("/api/master/province-master");
+  async getProvinceMaster(payload:IPaggingSearch): Promise<IResPagging<IProvinceMaster>> {
+    return api.post("/api/master/province-master/getsome",payload);
   },
 
   async postProvinceMaster(payload: IProvinceMasterPayload): Promise<unknown> {
