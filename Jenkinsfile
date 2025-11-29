@@ -125,7 +125,7 @@ pipeline {
                             oc get deploymentconfig
 
                             echo "Updating Deployment to pull new image..."
-                            oc set image deployment/h2h-frontend-application h2h-frontend-application=loma.app.baac.or.th/h2h/h2h-frontend-application:latest
+                            oc set image deployment/h2h-frontend-application container=loma.app.baac.or.th/h2h/h2h-frontend-application:latest
 
                             echo "Forcing rollout..."
                             oc rollout restart deployment/h2h-frontend-application
