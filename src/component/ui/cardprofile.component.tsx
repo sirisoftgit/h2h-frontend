@@ -4,25 +4,25 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/authcontext";
 
 const CardProfile: React.FC = () => {
-  const { logout } = useAuth();
+  const { currentUserData,logout } = useAuth();
   const handleLogout = () => {
     logout();
   };
   return (
-    <div className="w-[238px] h-[158px] rounded-lg shadow-md bg-white p-3 border border-gray-100">
+    <div className="rounded-lg shadow-md bg-white p-3 border border-gray-100">
       <div className="text-[14px] text-gray-700 flex flex-col items-start gap-1">
-        <p>
-          <strong>ชื่อ - นามสกุล :</strong> บุญญฤธิ์ นวลชนะ
+        <p className="whitespace-nowrap">
+          <strong>ชื่อ - นามสกุล :</strong> {currentUserData.fullName}
         </p>
-        <p className="mb-4">
-          <strong>บทบาท :</strong> ผู้ดูแลระบบ
+        <p className="mb-4 whitespace-nowrap">
+          <strong>บทบาท :</strong> {currentUserData.role}
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
         <Link
           to="/profile"
-          className="flex items-center gap-2 text-gray-800 hover:text-[#009640] transition-all"
+          className="flex items-center gap-2 text-gray-800 hover:text-[#009640] transition-all hover:bg-[#F5F5F5] p-2 rounded-md"
         >
           <img
             src="/icons/profile.svg"
@@ -32,8 +32,8 @@ const CardProfile: React.FC = () => {
           <span className="text-[14px]">My Profile</span>
         </Link>
 
-        <Button
-          className="flex items-center gap-2 text-gray-800 hover:text-[#009640] transition-all"
+        <button
+          className="flex items-center gap-2 text-gray-800 hover:text-[#009640] transition-all hover:bg-[#F5F5F5] p-2 rounded-md"
           onClick={() => handleLogout()}
         >
           <img
@@ -42,7 +42,7 @@ const CardProfile: React.FC = () => {
             className="w-[18px] h-[18px] opacity-80"
           />
           <span className="text-[14px]">Logout</span>
-        </Button>
+        </button>
       </div>
     </div>
   );

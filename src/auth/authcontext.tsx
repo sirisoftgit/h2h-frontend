@@ -15,9 +15,9 @@ interface IAuthContextType {
   isAuthenticated: boolean;
   accessibleCategory:number[];
   accessibleItem:number[];
+  currentUserData:IUser;
   login: (userData: IUser, loginData: LoginResponse) => void;
   logout: () => void;
-  getCurrentUser: () => IUser | null;
 }
 
 const AuthContext = createContext<IAuthContextType | null>(null);
@@ -42,6 +42,11 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     return JSON.parse(storedItem??"[]");
   });
 
+  const [currentUserData, setCurrentUserData] = useState<IUser>(() => {
+    const storedItem = localStorage.getItem("userData");
+    return JSON.parse(storedItem??"{}");
+  });
+
   useEffect(() => {
     localStorage.setItem("isAuthenticated", String(isAuthenticated));
   }, [isAuthenticated]);
@@ -49,12 +54,13 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
   const { success} = useToast();
 
   const login = useCallback((userData: IUser, loginData: LoginResponse) => {
+    setCurrentUserData(userData);
     setIsAuthenticated(true);
     localStorage.setItem("isAuthenticated", "true");
     localStorage.setItem("userData", JSON.stringify(userData));
 
     if (loginData) {
-      localStorage.setItem("authToken", loginData.Token);
+      localStorage.setItem("authToken", loginData.token);
     }
 
     const menuCategoryIds:number[] = []
@@ -75,8 +81,6 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     }
     filterMenu(loginData.MenuCategorys)
 
-    console.log(menuCategoryIds)
-    console.log(menuItemIds)
     localStorage.setItem("accessCategory", JSON.stringify(menuCategoryIds));
     localStorage.setItem("accessItem", JSON.stringify(menuItemIds));
     setAccessibleCategory(menuCategoryIds)
@@ -94,14 +98,9 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     success({title:"ออกจากระบบสำเร็จ"})
   }, []);
 
-  const getCurrentUser = useCallback(() => {
-    const data = localStorage.getItem("userData");
-    return data ? JSON.parse(data) : null;
-  }, []);
-
   const value = useMemo(
-    () => ({ isAuthenticated,accessibleCategory,accessibleItem, login, logout, getCurrentUser }),
-    [isAuthenticated,accessibleCategory,accessibleItem, login, logout, getCurrentUser] // now safe
+    () => ({ isAuthenticated,accessibleCategory,accessibleItem,currentUserData, login, logout}),
+    [isAuthenticated,accessibleCategory,accessibleItem,currentUserData, login, logout] // now safe
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

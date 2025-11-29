@@ -3,6 +3,10 @@
 @tailwind utilities;
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;700&display=swap");
 
+:root {
+  color-scheme: only light;
+}
+
 /* @media (max-width: 1340px) {
   p {
     font-size: 29px;
