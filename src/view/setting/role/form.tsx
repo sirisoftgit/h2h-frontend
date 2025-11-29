@@ -19,6 +19,7 @@ import { Button } from "../../../component/ui/button.component";
 import RoleService from "../../../service/role.service";
 import BaseForm from "../../../component/ui/baseform.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { useLoading } from "../../../component/ui/loading.component";
 
 type Params = {
   mode?: string;
@@ -27,7 +28,6 @@ type Params = {
 
 const RoleForm: React.FC = () => {
   const { mode, id } = useParams<Params>();
-  const [loading, setLoading] = useState(true);
   const [menuData, setMenuData] = useState<IMenuCategoryView[]>([]);
   const [roleData, setRoleData] = useState<IRoleData>({
     roleId: 0,
@@ -42,124 +42,112 @@ const RoleForm: React.FC = () => {
 
   const navigate = useNavigate();
   const { success, error } = useToast();
+  const { showLoading, hideLoading } = useLoading();
 
   useEffect(() => {
     let loadedMenu: IMenuCategoryView[] = [];
 
-    const fetchData = async () => {
-      setLoading(true);
+    const fetchData = () => {
+      showLoading();
 
-      try {
-        const res: IRoleGetEditResponse = await RoleService.getAccessibleMenu();
+      RoleService.getAccessibleMenu()
+        .then((res: IRoleGetEditResponse) => {
+          const convertCategory = (
+            cat: IMenuCategory,
+            level: number
+          ): IMenuCategoryView => {
+            let color = COLORS.SPECIAL.MINT_BREEZE;
+            switch (level) {
+              case 1:
+                color = COLORS.SPECIAL.EMERALD_GREEN;
+                break;
+              case 2:
+                color = COLORS.SPECIAL.MINT_BREEZE;
+                break;
+            }
 
-        const convertCategory = (
-          cat: IMenuCategory,
-          level: number
-        ): IMenuCategoryView => {
-          let color = COLORS.SPECIAL.MINT_BREEZE;
-          switch (level) {
-            case 1:
-              color = COLORS.SPECIAL.EMERALD_GREEN;
-              break;
-            case 2:
-              color = COLORS.SPECIAL.MINT_BREEZE;
-              break;
-          }
-
-          return {
-            ...cat,
-            checkOpen: false,
-            bgColor: color,
-            isChecked: false,
-            subMenuCategorys:
-              cat.subMenuCategorys?.map((sub) =>
-                convertCategory(sub, level + 1)
-              ) ?? [],
-            menuItem: cat.menuItem.map((item) => ({
-              ...item,
+            return {
+              ...cat,
+              checkOpen: false,
+              bgColor: color,
               isChecked: false,
-              bgColor: COLORS.BLACK[50],
-            })),
-          };
-        };
-        const menuList = res.menuCategorys ?? [];
-        loadedMenu = menuList.map((cat) => convertCategory(cat, 1));
-        setMenuData(loadedMenu);
-
-        console.log("loadedMenu:", loadedMenu);
-
-        if (mode !== "add") {
-          try {
-            const res: IRoleGetEditResponse = await RoleService.getRoleById(
-              Number(id)
-            );
-            setRoleData(res.role);
-            console.log("Role Data:", res.role);
-
-            const markCheckedMenuItems = (
-              menuData: IMenuCategoryView[],
-              role: IRoleData
-            ): IMenuCategoryView[] => {
-              const updatedMenuData: IMenuCategoryView[] = [];
-
-              console.log("updatedMenuData:", updatedMenuData);
-
-              const updateCategory = (
-                category: IMenuCategoryView
-              ): IMenuCategoryView => {
-                const updatedMenuItems: IMenuItemView[] = [];
-                category.menuItem.forEach((item) => {
-                  const isChecked = role.menuItem?.some(
-                    (roleItem) => roleItem.menuItemId === item.menuItemId
-                  );
-
-                  updatedMenuItems.push({
-                    ...item,
-                    isChecked: isChecked ?? false,
-                  });
-                });
-
-                const updatedSub: IMenuCategoryView[] = [];
-                category.subMenuCategorys?.forEach((sub) => {
-                  updatedSub.push(updateCategory(sub));
-                });
-
-                const categoryIsChecked =
-                  updatedMenuItems.length > 0
-                    ? updatedMenuItems.every((item) => item.isChecked)
-                    : false;
-
-                const allSubChecked =
-                  updatedSub.length > 0
-                    ? updatedSub.every((sub) => sub.isChecked)
-                    : true;
-                return {
-                  ...category,
-                  menuItem: updatedMenuItems,
-                  subMenuCategorys: updatedSub,
-                  isChecked: categoryIsChecked && allSubChecked,
-                };
-              };
-
-              menuData.forEach((cat) => {
-                updatedMenuData.push(updateCategory(cat));
-              });
-
-              return updatedMenuData;
+              subMenuCategorys:
+                cat.subMenuCategorys?.map((sub) =>
+                  convertCategory(sub, level + 1)
+                ) ?? [],
+              menuItem: cat.menuItem.map((item) => ({
+                ...item,
+                isChecked: false,
+                bgColor: COLORS.BLACK[50],
+              })),
             };
+          };
 
-            const updatedMenu = markCheckedMenuItems(loadedMenu, res.role);
-            console.log("Updated Menu:", updatedMenu);
-            setMenuData(updatedMenu);
-          } catch (err) {
-            console.error("Failed to fetch role data:", err);
+          const menuList = res.menuCategorys ?? [];
+          const loadedMenu = menuList.map((cat) => convertCategory(cat, 1));
+          setMenuData(loadedMenu);
+
+          console.log("loadedMenu:", loadedMenu);
+
+          // ถ้า mode ไม่ใช่ add: ไปดึงข้อมูล role
+          if (mode !== "add") {
+            return RoleService.getRoleById(Number(id)).then(
+              (res2: IRoleGetEditResponse) => {
+                setRoleData(res2.role);
+                console.log("Role Data:", res2.role);
+
+                const markCheckedMenuItems = (
+                  menuData: IMenuCategoryView[],
+                  role: IRoleData
+                ): IMenuCategoryView[] => {
+                  const updateCategory = (
+                    category: IMenuCategoryView
+                  ): IMenuCategoryView => {
+                    const updatedMenuItems = category.menuItem.map((item) => {
+                      const isChecked = role.menuItem?.some(
+                        (roleItem) => roleItem.menuItemId === item.menuItemId
+                      );
+                      return { ...item, isChecked: isChecked ?? false };
+                    });
+
+                    const updatedSub =
+                      category.subMenuCategorys?.map((sub) =>
+                        updateCategory(sub)
+                      ) ?? [];
+
+                    const categoryIsChecked =
+                      updatedMenuItems.length > 0 &&
+                      updatedMenuItems.every((item) => item.isChecked);
+
+                    const allSubChecked =
+                      updatedSub.length > 0
+                        ? updatedSub.every((sub) => sub.isChecked)
+                        : true;
+
+                    return {
+                      ...category,
+                      menuItem: updatedMenuItems,
+                      subMenuCategorys: updatedSub,
+                      isChecked: categoryIsChecked && allSubChecked,
+                    };
+                  };
+
+                  return menuData.map((cat) => updateCategory(cat));
+                };
+
+                const updatedMenu = markCheckedMenuItems(loadedMenu, res2.role);
+                console.log("Updated Menu:", updatedMenu);
+                setMenuData(updatedMenu);
+              }
+            );
           }
-        }
-      } catch (err) {
-        console.error("Failed to fetch menu:", err);
-      }
-
-      setLoading(false);
+        })
+        .catch((err) => {
+          console.error("Failed to fetch menu or role:", err);
+        })
+        .finally(() => {
+          hideLoading();
+        });
     };
 
     fetchData();
@@ -193,107 +181,133 @@ const RoleForm: React.FC = () => {
     return result;
   };
 
-  const handleSave = () => {
-    const checkedMenuItems = getCheckedMenuItems(menuData);
-    const payload: IRolePayload = {
-      menuItems: checkedMenuItems,
-      role: roleData, // roleData.roleId จะมีค่าเฉพาะตอนแก้ไข
-    };
+const handleSave = () => {
+  const checkedMenuItems = getCheckedMenuItems(menuData);
 
-    console.log("Payload to save:", payload);
+  // 🔍 Validate: ต้องมี roleData ก่อน
+  if (!roleData) {
+    error({ title: "ไม่พบข้อมูลบทบาท" });
+    return;
+  }
 
-    RoleService.postRole(payload)
-      .then((res) => {
-        success({ title: mode === "edit" ? "แก้ไขสำเร็จ" : "บันทึกสำเร็จ" });
-        navigate("/setting/role/list");
-      })
-      .catch((err) => console.error(err));
+  // 🔍 Validate: ชื่อบทบาทต้องไม่ว่าง
+  if (!roleData.roleName || roleData.roleName.trim() === "") {
+    error({ title: "กรุณากรอกชื่อบทบาท" });
+    return;
+  }
+
+  // 🔍 Validate: รายละเอียดต้องไม่ว่าง
+  if (!roleData.description || roleData.description.trim() === "") {
+    error({ title: "กรุณากรอกรายละเอียด" });
+    return;
+  }
+
+  // 🔍 Validate: ต้องมีเมนูที่เลือก
+  if (!checkedMenuItems || checkedMenuItems.length === 0) {
+    error({ title: "กรุณาเลือกเมนูอย่างน้อย 1 รายการ" });
+    return;
+  }
+
+  const payload: IRolePayload = {
+    menuItems: checkedMenuItems,
+    role: roleData,
   };
+
+  console.log("Payload to save:", payload);
+
+  RoleService.postRole(payload)
+    .then(() => {
+      success({
+        title: mode === "edit" ? "แก้ไขสำเร็จ" : "บันทึกสำเร็จ",
+      });
+      navigate("/setting/role/list");
+    })
+    .catch((err) => console.error(err));
+};
+
 
   return (
     <div>
       <Layout header="เพิ่มบทบาท">
-        {!loading && (
-          <div>
-            <div className="bg-white rounded-[20px] overflow-hidden p-5 mb-[50px] shadow-md space-y-4 ">
-              <div className="flex gap-1">
-                <div className="w-full">
-                  <BaseForm label="บทบาท">
-                    <InputText
-                      placeholder="Admin IT"
-                      disabled={mode === "view"}
-                      value={roleData?.roleName ?? ""}
-                      onChange={(value: string) => {
-                        setRoleData({ ...roleData, roleName: value });
-                      }}
-                    />
-                  </BaseForm>
-                </div>
-                <div className="w-full">
-                  <BaseForm label="รายละเอียด">
-                    <InputText
-                      value={roleData?.description ?? ""}
-                      disabled={mode === "view"}
-                      onChange={(value: string) => {
-                        setRoleData({ ...roleData, description: value });
-                      }}
-                    />
-                  </BaseForm>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded rounded-[20px] overflow-hidden p-5 shadow-md">
-              <h2>สิทธิ์การใช้งานระบบ</h2>
-              <hr className="mb-2"></hr>
-              <div className="flex items-center justify-between select-none px-4 py-3 relative mb-2">
-                <div className="flex justify-center items-center absolute">
-                  <h2>Menu</h2>
-                </div>
-                <div className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3">
-                  <h2>Accessible?</h2>
-                </div>
-              </div>
-              {menuData.map((data, index) => {
-                return (
-                  <RolePanelRecursive
-                    key={data.menuCategoryId || index}
-                    data={data}
-                    mode={mode}
-                    onChange={(updated) => {
-                      const newData = [...menuData];
-                      newData[index] = updated;
-                      setMenuData(newData);
+        <div>
+          <div className="bg-white rounded-[20px] overflow-hidden p-5 mb-[50px] shadow-md space-y-4 ">
+            <div className="flex gap-1">
+              <div className="w-full">
+                <BaseForm label="บทบาท">
+                  <InputText
+                    placeholder="Admin IT"
+                    disabled={mode === "view"}
+                    value={roleData?.roleName ?? ""}
+                    onChange={(value: string) => {
+                      setRoleData({ ...roleData, roleName: value });
                     }}
                   />
-                );
-              })}
-
-              <div className="flex mt-6 space-x-4 ">
-                {mode === "view" ? (
-                  <div className="ml-auto w-[110px] h-[40px]">
-                    <Button
-                      text="ย้อนกลับ"
-                      bgColor={`${COLORS.BLACK[500]}`}
-                      textColor="white"
-                      onClick={() => navigate(-1)}
-                    />
-                  </div>
-                ) : (
-                  <div className="ml-auto flex space-x-4 w-[190px] h-[40px]">
-                    <Button
-                      text="ย้อนกลับ"
-                      bgColor={`${COLORS.BLACK[500]}`}
-                      textColor="white"
-                      onClick={() => navigate(-1)}
-                    />
-                    <Button text="บันทึก" onClick={handleSave} />
-                  </div>
-                )}
+                </BaseForm>
+              </div>
+              <div className="w-full">
+                <BaseForm label="รายละเอียด">
+                  <InputText
+                    value={roleData?.description ?? ""}
+                    disabled={mode === "view"}
+                    onChange={(value: string) => {
+                      setRoleData({ ...roleData, description: value });
+                    }}
+                  />
+                </BaseForm>
               </div>
             </div>
           </div>
-        )}
+
+          <div className="bg-white rounded rounded-[20px] overflow-hidden p-5 shadow-md">
+            <h2>สิทธิ์การใช้งานระบบ</h2>
+            <hr className="mb-2"></hr>
+            <div className="flex items-center justify-between select-none px-4 py-3 relative mb-2">
+              <div className="flex justify-center items-center absolute">
+                <h2>Menu</h2>
+              </div>
+              <div className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3">
+                <h2>Accessible?</h2>
+              </div>
+            </div>
+            {menuData.map((data, index) => {
+              return (
+                <RolePanelRecursive
+                  key={data.menuCategoryId || index}
+                  data={data}
+                  mode={mode}
+                  onChange={(updated) => {
+                    const newData = [...menuData];
+                    newData[index] = updated;
+                    setMenuData(newData);
+                  }}
+                />
+              );
+            })}
+
+            <div className="flex mt-6 space-x-4 ">
+              {mode === "view" ? (
+                <div className="ml-auto w-[110px] h-[40px]">
+                  <Button
+                    text="ย้อนกลับ"
+                    bgColor={`${COLORS.BLACK[500]}`}
+                    textColor="white"
+                    onClick={() => navigate(-1)}
+                  />
+                </div>
+              ) : (
+                <div className="ml-auto flex space-x-4 w-[190px] h-[40px]">
+                  <Button
+                    text="ย้อนกลับ"
+                    bgColor={`${COLORS.BLACK[500]}`}
+                    textColor="white"
+                    onClick={() => navigate(-1)}
+                  />
+                  <Button text="บันทึก" onClick={handleSave} />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       </Layout>
     </div>
   );
