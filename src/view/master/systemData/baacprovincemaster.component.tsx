@@ -75,13 +75,18 @@ export const BaacProvinceMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
     MasterService.postGetSomeBaacProvinceMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setBaacProvinceMasterData(res.data);
+        hideLoading()
       })
-      .catch((err) => { })
+      .catch((err) => { 
+        error({title:err.error})
+        hideLoading();
+      })
       .finally(() => { });
   };
 

@@ -16,6 +16,8 @@ import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
   orgBranchCode: string;
@@ -59,6 +61,10 @@ export const BaacBranchMaster: React.FC = () => {
   >([]);
 
   const [searchText, setSearchText] = useState("");
+
+  const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -71,14 +77,19 @@ export const BaacBranchMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
     MasterService.postGetSomeBaacBranchMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setBaacBranchMasterData(res.data);
+        hideLoading()
       })
-      .catch((err) => {})
-      .finally(() => {});
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading();
+      })
+      .finally(() => { });
   };
 
   const getProvinceOfficeMaster = () => {
@@ -87,8 +98,8 @@ export const BaacBranchMaster: React.FC = () => {
         console.log(res);
         // setProvinceOfficeList(res);
       })
-      .catch((err) => {})
-      .finally(() => {});
+      .catch((err) => { })
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -97,7 +108,6 @@ export const BaacBranchMaster: React.FC = () => {
 
   const handleReset = () => {
     setSearchText("");
-    handleGetData(pagging);
   };
 
   const handleSave = () => {
@@ -125,7 +135,7 @@ export const BaacBranchMaster: React.FC = () => {
         .catch(() => {
           //alert
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.baacProvinceOfficeId = editTarget.baacProvinceOfficeId;
       payload.orgBranchCode = formData.orgBranchCode;
@@ -139,8 +149,8 @@ export const BaacBranchMaster: React.FC = () => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
         })
-        .catch(() => {})
-        .finally(() => {});
+        .catch(() => { })
+        .finally(() => { });
     }
   };
 
@@ -149,15 +159,13 @@ export const BaacBranchMaster: React.FC = () => {
       .then(() => {
         handleGetData(pagging);
       })
-      .catch(() => {})
-      .finally(() => {});
+      .catch(() => { })
+      .finally(() => { });
   };
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
-    };
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging(pagging)
+    handleGetData({ ...pagging, filter: { branchName: ((searchText !== "") && (searchText !== null) ? searchText : undefined) } })
   };
 
   return (
@@ -183,17 +191,23 @@ export const BaacBranchMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => { handleReset() }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button text="ค้นหา" onClick={() => {
+              const p = pagging;
+              p.page = 1;
+              p.sortBy = undefined;
+              p.order = undefined
+              handleSearch(p)
+            }} />
           </div>
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่ม สนจ." ref={popupRef} onClose={() => {}}>
+      <PopupDialog header="เพิ่ม สนจ." ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">
@@ -353,19 +367,29 @@ export const BaacBranchMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-          handleGetData(p);
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          setPagging({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          })
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          });
         }}
         totalItem={totalItem}
         totalPage={totalPage}
