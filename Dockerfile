@@ -13,9 +13,15 @@ COPY . .
 RUN npm run build
 
 FROM nginx:alpine
+RUN rm /etc/nginx/conf.d/default.conf
 COPY --from=build /app/build /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
+RUN mkdir -p /var/cache/nginx /var/run \
+    && chmod -R g+w /var/cache/nginx /var/run /var/log/nginx
+
 RUN sed -i 's/listen 80;/listen 8080;/' /etc/nginx/conf.d/default.conf
 EXPOSE 8080
+
+USER 1001
 CMD ["nginx", "-g", "daemon off;"]
