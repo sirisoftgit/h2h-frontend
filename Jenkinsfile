@@ -121,24 +121,19 @@ pipeline {
                             oc set volume deployment/h2h-frontend-application \
                                 --add --name=nginx-cache --type=emptyDir --mount-path=/var/cache/nginx --overwrite
 
-                            # Patch Deployment: เปลี่ยน port nginx เป็น 8080 + ตั้ง fsGroup ที่ระดับ pod
-                            oc patch deployment/h2h-frontend-application --patch '{
-                            "spec": {
-                                "template": {
-                                "spec": {
-                                    "securityContext": {
-                                    "fsGroup": 1001
-                                    },
-                                    "containers": [
-                                    {
-                                        "name": "container",
-                                        "ports": [{"containerPort": 8080}]
-                                    }
-                                    ]
-                                }
-                                }
+                            # Patch Deployment: เพิ่ม fsGroup และเปลี่ยน port nginx โดยไม่แตะ image
+                            oc patch deployment h2h-frontend-application --type=json -p='[
+                            {
+                                "op": "add",
+                                "path": "/spec/template/spec/securityContext",
+                                "value": {"fsGroup":1001}
+                            },
+                            {
+                                "op": "replace",
+                                "path": "/spec/template/spec/containers/0/ports",
+                                "value":[{"containerPort":8080}]
                             }
-                            }' --type=merge
+                            ]'
 
                             # Update image และ rollout
                             oc set image deployment/h2h-frontend-application container=loma.app.baac.or.th/h2h/h2h-frontend-application:latest
