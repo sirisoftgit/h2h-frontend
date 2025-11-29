@@ -13,21 +13,23 @@ import {
 import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
-  regionName: string;
-  orgRegionCode: string;
-  regionCode: string;
+  regionName?: string | null;
+  orgRegionCode?: string | null;
+  regionCode?: string | null;
 }
 
 export const BaacRegionMaster: React.FC = () => {
-  const popupRef = useRef<IPopupRef>(null);
+  //form
   const [formData, setFormData] = useState<IFormData>({
-    regionName: "",
-    orgRegionCode: "",
-    regionCode: "",
-  });
+    regionName: null,
+    orgRegionCode: null,
+    regionCode: null,
 
+  });
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IBaacRegionMaster>({
     baacProvinceOfficeMaster: [],
@@ -43,21 +45,42 @@ export const BaacRegionMaster: React.FC = () => {
     updateDate: "",
   });
 
-  const [beastOfBurdenTypeMasterData, setBeastOfBurdenTypeMasterData] =
-    useState<IBaacRegionMaster[]>([]);
+  //util
+  const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
 
+  //pagging
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
+
+  //<dataName>data
+  const [beastOfBurdenTypeMasterData, setBeastOfBurdenTypeMasterData] = useState<IBaacRegionMaster[]>([]);
+
+  //popup control ref
+  const popupRef = useRef<IPopupRef>(null);
+
+  //init
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getBaacRegionMaster()
+  const handleGetData = (pagging:IPaggingSearch) => {
+    showLoading()
+    MasterService.getBaacRegionMasterSearch(pagging)
       .then((res) => {
+        console.log(55)
         console.log(res);
         setBeastOfBurdenTypeMasterData(res);
+        hideLoading()
       })
-      .catch((err) => {})
-      .finally(() => {});
+      .catch((err) => {
+        error({title:err.error})
+        hideLoading()
+       })
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -74,48 +97,43 @@ export const BaacRegionMaster: React.FC = () => {
     };
 
     if (mode === "add") {
-      payload.regionCode = formData.regionCode;
+      /*payload.regionCode = formData.regionCode;
       payload.regionName = formData.regionName;
-      payload.orgRegionCode = formData.orgRegionCode;
+      payload.orgRegionCode = formData.orgRegionCode;*/
 
       MasterService.postBaacRegionMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {
           //alert
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.baacRegionId = editTarget.baacRegionId;
-      payload.regionCode = formData.regionCode;
+      /*payload.regionCode = formData.regionCode;
       payload.regionName = formData.regionName;
-      payload.orgRegionCode = formData.orgRegionCode;
+      payload.orgRegionCode = formData.orgRegionCode;*/
 
       MasterService.putBaacRegionMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
-        .catch(() => {})
-        .finally(() => {});
+        .catch(() => { })
+        .finally(() => { });
     }
   };
 
   const handleDelete = (id: any) => {
     MasterService.deleteBaacRegionMasterById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
-      .catch(() => {})
-      .finally(() => {});
+      .catch(() => { })
+      .finally(() => { });
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
@@ -126,14 +144,14 @@ export const BaacRegionMaster: React.FC = () => {
 
   return (
     <>
-      <PopupDialog header="เพิ่ม ฝสข." ref={popupRef} onClose={() => {}}>
+      <PopupDialog header="เพิ่ม ฝสข." ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex gap-4 mx-8 flex-wrap">
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัสองค์กร">
+              <BaseForm label="รหัสองค์กร" required>
                 <InputText
                   placeholder="รหัสองค์กร"
-                  value={formData.orgRegionCode}
+                  value={formData.orgRegionCode??undefined}
                   maxLength={11}
                   onChange={(val: string) => {
                     handleChange("orgRegionCode", val);
@@ -143,10 +161,10 @@ export const BaacRegionMaster: React.FC = () => {
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ชื่อ ฝสข.">
+              <BaseForm label="ชื่อ ฝสข." required>
                 <InputText
                   placeholder="ชื่อ ฝสข."
-                  value={formData.regionName}
+                  value={formData.regionName??undefined}
                   maxLength={11}
                   onChange={(val: string) => {
                     handleChange("regionName", val);
@@ -156,10 +174,23 @@ export const BaacRegionMaster: React.FC = () => {
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัส ฝสข.">
+              <BaseForm label="ชื่อย่อ ฝสข.">
+                <InputText
+                  placeholder="ชื่อย่อ ฝสข."
+                  value={formData.regionCode??undefined}
+                  maxLength={11}
+                  onChange={(val: string) => {
+                    handleChange("regionCode", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="รหัส ฝสข." required>
                 <InputText
                   placeholder="รหัส ฝสข."
-                  value={formData.regionCode}
+                  value={formData.regionCode??undefined}
                   maxLength={11}
                   onChange={(val: string) => {
                     handleChange("regionCode", val);
@@ -232,6 +263,11 @@ export const BaacRegionMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
+            header: "ชื่อย่อ ฝสข.",
+            key: "regionName",
+            class: "whitespace-nowrap",
+          },
+          {
             header: "รหัส ฝสช.",
             key: "regionCode",
             class: "whitespace-nowrap",
@@ -258,12 +294,32 @@ export const BaacRegionMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          setPagging({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          })
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          });
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

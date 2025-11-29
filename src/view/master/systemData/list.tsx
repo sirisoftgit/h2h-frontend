@@ -35,7 +35,7 @@ const ManageDataMaster = () => {
                 <DebtControlMaster />
               </Panel>
 
-              <Panel header="ข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ">
+              <Panel header="ข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ***">
                 <DebtDescriptionMaster />
               </Panel>
 
@@ -45,7 +45,9 @@ const ManageDataMaster = () => {
 
               <Panel header="ข้อมูล ฝสข., สนจ., และ สาขา">
                 <BaacRegionMaster />
+                <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูล สนจ.</h3>
                 <BaacProvinceMaster />
+                <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูล สาขา</h3>
                 <BaacBranchMaster />
               </Panel>
             </div>

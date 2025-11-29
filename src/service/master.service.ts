@@ -726,7 +726,11 @@ async getBaacProvinceMaster(): Promise<IBaacBranchMaster[]>{
 
   // _________________________________BaacRegionMaster____________________________________
   async getBaacRegionMaster(): Promise<IBaacRegionMaster[]> {
-    return api.get("/api/master/baac-region-master");
+    return api.get("/master/baac-organization-master/baac-region-master/getsome");
+  },
+
+  async getBaacRegionMasterSearch(pagging:IPaggingSearch): Promise<IBaacRegionMaster[]> {
+    return api.post("/master/baac-organization-master/baac-region-master/getsome",{...pagging});
   },
 
   async postBaacRegionMaster(

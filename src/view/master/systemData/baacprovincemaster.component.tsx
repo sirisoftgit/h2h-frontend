@@ -16,6 +16,7 @@ import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
   baacProvinceOfficeId: number;
@@ -60,6 +61,8 @@ export const BaacProvinceMaster: React.FC = () => {
   const [searchText, setSearchText] = useState("");
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -78,8 +81,8 @@ export const BaacProvinceMaster: React.FC = () => {
         setTotalItem(res.total);
         setBaacProvinceMasterData(res.data);
       })
-      .catch((err) => {})
-      .finally(() => {});
+      .catch((err) => { })
+      .finally(() => { });
   };
 
   const getRegionMaster = () => {
@@ -87,8 +90,8 @@ export const BaacProvinceMaster: React.FC = () => {
       .then((res) => {
         setRegionList(res);
       })
-      .catch((err) => {})
-      .finally(() => {});
+      .catch((err) => { })
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -97,7 +100,6 @@ export const BaacProvinceMaster: React.FC = () => {
 
   const handleReset = () => {
     setSearchText("");
-    handleGetData(pagging);
   };
 
   const handleSave = () => {
@@ -123,7 +125,7 @@ export const BaacProvinceMaster: React.FC = () => {
         .catch(() => {
           //alert
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.baacProvinceOfficeId = editTarget.baacProvinceOfficeId;
       payload.orgProvinceOfficeCode = formData.orgProvinceOfficeCode;
@@ -136,33 +138,39 @@ export const BaacProvinceMaster: React.FC = () => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
         })
-        .catch(() => {})
-        .finally(() => {});
+        .catch(() => { })
+        .finally(() => { });
     }
   };
 
   const handleDelete = (id: any) => {
+    showLoading();
     MasterService.deleteBaacProvinceMasterById(id)
       .then(() => {
+        success({ title: "ลบข้อมูลสำเร็จ" })
+        hideLoading();
         handleGetData(pagging);
       })
-      .catch(() => {})
-      .finally(() => {});
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading();
+      })
+      .finally(() => { });
   };
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
-    };
+  const handleSearch = (paging: IPaggingSearch) => {
+    setPagging({ ...pagging })
 
     showLoading();
-    MasterService.postGetSomeBaacProvinceMaster(payload)
+    MasterService.postGetSomeBaacProvinceMaster({ ...paging, filter: { provinceOfficeName: ((searchText !== "") && (searchText !== null) ? searchText : undefined) } })
       .then((res) => {
         setBaacProvinceMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading()
+      });
   };
 
   return (
@@ -188,17 +196,23 @@ export const BaacProvinceMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => { handleReset() }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button text="ค้นหา" onClick={() => {
+              const p = pagging;
+              p.page = 1;
+              p.sortBy = undefined;
+              p.order = undefined
+              handleSearch(p)
+            }} />
           </div>
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่ม สนจ." ref={popupRef} onClose={() => {}}>
+      <PopupDialog header="เพิ่ม สนจ." ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">
@@ -215,9 +229,9 @@ export const BaacProvinceMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อสนจ.">
+              <BaseForm label="ชื่อ สนจ.">
                 <InputText
-                  placeholder="ชื่อสนจ."
+                  placeholder="ชื่อ สนจ."
                   value={formData.provinceOfficeName}
                   maxLength={11}
                   onChange={(val: string) => {
@@ -230,6 +244,19 @@ export const BaacProvinceMaster: React.FC = () => {
 
           <div className="flex flex-row- gap-4 mx-8 mt-6">
             <div className="w-full">
+              <BaseForm label="ชื่อย่อ สนจ.">
+                <InputText
+                  placeholder="ชื่อย่อ สนจ."
+                  value={formData.provinceOfficeName}
+                  maxLength={11}
+                  onChange={(val: string) => {
+                    handleChange("provinceOfficeName", val);
+                  }}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-full">
               <BaseForm label="รหัสสนจ.">
                 <InputText
                   placeholder="รหัสสนจ."
@@ -241,7 +268,9 @@ export const BaacProvinceMaster: React.FC = () => {
                 />
               </BaseForm>
             </div>
+          </div>
 
+          <div className="flex flex-row- gap-4 mx-8 mt-6">
             <div className="w-full">
               <BaseForm label="ชื่อภาค">
                 <Dropdown
@@ -255,6 +284,9 @@ export const BaacProvinceMaster: React.FC = () => {
                   }}
                 />
               </BaseForm>
+            </div>
+            <div className="w-full">
+
             </div>
           </div>
 
@@ -332,6 +364,11 @@ export const BaacProvinceMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
+            header: "ชื่อย่อ สนจ.",
+            key: "provinceOfficeName",
+            class: "whitespace-nowrap",
+          },
+          {
             header: "รหัส สนจ.",
             key: "provinceOfficeCode",
             class: "whitespace-nowrap",
@@ -358,19 +395,29 @@ export const BaacProvinceMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-          handleGetData(p);
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          setPagging({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          })
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          });
         }}
         totalItem={totalItem}
         totalPage={totalPage}
