@@ -118,19 +118,31 @@ pipeline {
                             oc project h2h-frontend-application
 
                             # Patch Deployment ให้มี emptyDir volume สำหรับ nginx cache
-                            oc patch deployment h2h-frontend-application --patch '
-                            spec:
-                            template:
-                                spec:
-                                containers:
-                                - name: container
-                                    volumeMounts:
-                                    - name: nginx-cache
-                                    mountPath: /var/cache/nginx
-                                volumes:
-                                - name: nginx-cache
-                                    emptyDir: {}
-                            ' --type=merge
+                            oc patch deployment h2h-frontend-application --patch '{
+                            "spec": {
+                                "template": {
+                                "spec": {
+                                    "containers": [
+                                    {
+                                        "name": "container",
+                                        "volumeMounts": [
+                                        {
+                                            "name": "nginx-cache",
+                                            "mountPath": "/var/cache/nginx"
+                                        }
+                                        ]
+                                    }
+                                    ],
+                                    "volumes": [
+                                    {
+                                        "name": "nginx-cache",
+                                        "emptyDir": {}
+                                    }
+                                    ]
+                                }
+                                }
+                            }
+                            }' --type=merge
 
                             # Update image และ rollout
                             oc set image deployment/h2h-frontend-application container=loma.app.baac.or.th/h2h/h2h-frontend-application:latest
