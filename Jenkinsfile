@@ -117,32 +117,9 @@ pipeline {
                             oc login api.grok.ez.baac.or.th:6443 --username=\$OC_USER --password=\$OC_PASS --insecure-skip-tls-verify
                             oc project h2h-frontend-application
 
-                            # Patch Deployment ให้มี emptyDir volume สำหรับ nginx cache
-                            oc patch deployment h2h-frontend-application --patch '{
-                            "spec": {
-                                "template": {
-                                "spec": {
-                                    "containers": [
-                                    {
-                                        "name": "container",
-                                        "volumeMounts": [
-                                        {
-                                            "name": "nginx-cache",
-                                            "mountPath": "/var/cache/nginx"
-                                        }
-                                        ]
-                                    }
-                                    ],
-                                    "volumes": [
-                                    {
-                                        "name": "nginx-cache",
-                                        "emptyDir": {}
-                                    }
-                                    ]
-                                }
-                                }
-                            }
-                            }' --type=merge
+                            # Add emptyDir volume สำหรับ nginx cache
+                            oc set volume deployment/h2h-frontend-application \
+                            --add --name=nginx-cache --type=emptyDir --mount-path=/var/cache/nginx
 
                             # Update image และ rollout
                             oc set image deployment/h2h-frontend-application container=loma.app.baac.or.th/h2h/h2h-frontend-application:latest
