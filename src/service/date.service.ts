@@ -6,7 +6,6 @@ const DateService = {
             month: '2-digit',
             year: 'numeric',
         });
-        console.log(localDateTextTH)
         return localDateTextTH
     },
 

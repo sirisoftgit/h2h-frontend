@@ -291,8 +291,8 @@ export const EmployeeRoleList: React.FC = () => {
                   data={roleDropdown}
                   value={formData.roleId ?? undefined}
                   onChange={(val, role) => {
-                    if (role) { handleSearchChange("roleId", role.roleId) }
-                    else { handleSearchChange("roleId", null) }
+                    if (role) { handleChange("roleId", role.roleId) }
+                    else { handleChange("roleId", null) }
                   }
                   }
                   labelKey="roleName"

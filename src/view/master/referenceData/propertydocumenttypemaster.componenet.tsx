@@ -123,7 +123,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
   };
   return (
     <>
-      <div className="flex -translate-y-6 ">
+      <div className="flex   ">
         <div className="w-full">
           <BaseForm label="ประเภทอสังหาริมทรัพย์ ">
             <InputText

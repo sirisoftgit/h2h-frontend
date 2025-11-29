@@ -13,7 +13,7 @@ interface IColumn<T> {
   class?: string;
   render?: (row: T, index: number) => React.ReactNode;
   type?: "date" | "datetime" | "time" | "text" | "number"
-  sort?:boolean;
+  sort?: boolean;
 }
 
 interface IRedirectOption<T> {
@@ -69,6 +69,8 @@ interface IDataTableProps<T> {
 
   totalItem?: number;
   totalPage?: number;
+
+  customButton?: React.ReactNode;
 }
 
 export default function DataTable<
@@ -114,6 +116,8 @@ export default function DataTable<
   onSizeChange = () => { },
   totalItem = 0,
   totalPage = 0,
+
+  customButton = <></>,
 }: IDataTableProps<T>) {
   const [page, setPage] = useState(currentPage);
   const [itemsPerPage, setItemsPerPage] = useState(initialItemsPerPage);
@@ -196,32 +200,36 @@ export default function DataTable<
             {header}
           </h2>
 
-          {showAdd && (
-            <div className="flex justify-end">
-              {addMode === "function" ? (
-                <Button
-                  text={addButtonText}
-                  bgColor="GREEN.600"
-                  textColor="white"
-                  iconSrc=""
-                  className="!w-auto !h-[40px] px-6"
-                  iconSize={16}
-                  onClick={addFunction}
-                />
-              ) : (
-                <Link to={createURL(0, addRedirectTo)}>
+          <div className="flex gap-3">
+            {showAdd && (
+              <div className="flex justify-end">
+                {addMode === "function" ? (
                   <Button
                     text={addButtonText}
                     bgColor="GREEN.600"
                     textColor="white"
-                    iconSrc=""
-                    className="!w-auto !h-[40px] px-6"
+                    iconSrc="/icons/add.svg"
+                    className="!w-auto !h-[40px] px-4"
                     iconSize={16}
+                    onClick={addFunction}
                   />
-                </Link>
-              )}
-            </div>
-          )}
+                ) : (
+                  <Link to={createURL(0, addRedirectTo)}>
+                    <Button
+                      text={addButtonText}
+                      bgColor="GREEN.600"
+                      textColor="white"
+                      iconSrc="/icons/add.svg"
+                      className="!w-auto !h-[40px] px-6"
+                      iconSize={16}
+                    />
+                  </Link>
+                )}
+              </div>
+            )}
+
+            {customButton}
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -234,7 +242,7 @@ export default function DataTable<
                     className={`text-left py-3 px-4 ${col.class || ""}`}
                   >
                     <div className="flex justify-between" onClick={() => {
-                      if(col.sort){handleSortChange(col.key)}
+                      if (col.sort) { handleSortChange(col.key) }
                     }}>
                       <div>{col.header}</div>
                       <div>{col.key === sortKey ? <>

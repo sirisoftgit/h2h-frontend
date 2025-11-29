@@ -6,7 +6,7 @@ export interface IBaseForm {
 
 const BaseForm: React.FC<IBaseForm> = ({ label = "", required = false, children }) => {
   return (
-    <div className=" sm:w-full sm:p-2">
+    <div className="w-full p-2">
       <div className="text-start">
         <label>
           {label}

@@ -120,7 +120,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex -translate-y-6 ">
+      <div className="flex   ">
         <div className="w-full">
           <BaseForm label="ประเภทสินค้าคงคลัง">
             <InputText

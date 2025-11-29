@@ -261,7 +261,6 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
         });
       }
       if (foundActiveRoute) {
-        console.log(menu.label, "true");
         setActiveIndex(index);
       }
       if (menu.href) {

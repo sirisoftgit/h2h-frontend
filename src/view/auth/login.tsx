@@ -87,7 +87,6 @@ export default function LoginPage() {
                   value={username}
                   placeholder="Enter your username"
                   onChange={(v) => {
-                    console.log("รหัสผ่านที่กรอก:", v);
                     setUsername(v);
                   }}
                 />
@@ -101,7 +100,6 @@ export default function LoginPage() {
                   <InputPassword
                     value={password}
                     onChange={(v) => {
-                      console.log("รหัสผ่านที่กรอก:", v);
                       setPassword(v);
                     }}
                     placeholder="Enter your password"

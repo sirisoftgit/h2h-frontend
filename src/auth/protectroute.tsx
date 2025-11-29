@@ -13,7 +13,6 @@ const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permissionCat , permis
   const Auth = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  console.log(Auth.isAuthenticated);
   if (!Auth.isAuthenticated) {
     return <Navigate to="/login" replace />;
   }

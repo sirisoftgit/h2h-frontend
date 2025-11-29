@@ -11,12 +11,13 @@ import TextArea from "antd/es/input/TextArea";
 
 interface IFormData {
   debtDescription: string;
+  oldDebtDescription: string;
 }
 
 export const DebtDescriptionMaster: React.FC = () => {
-  const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
     debtDescription: "",
+    oldDebtDescription: "",
   });
 
   const [mode] = useState<"add" | "edit">("add");
@@ -52,6 +53,7 @@ export const DebtDescriptionMaster: React.FC = () => {
         // ถ้ามีข้อมูล ให้ใช้ debtDescription ของตัวล่าสุด
         setFormData({
           debtDescription: latest ? latest.debtDescription : "",
+          oldDebtDescription: latest ? latest.debtDescription : "",
         });
       })
       .catch((err) => {})
@@ -76,7 +78,6 @@ export const DebtDescriptionMaster: React.FC = () => {
 
       MasterService.postDebtControlMaster(payload)
         .then(() => {
-          popupRef.current?.closePopup();
           handleGetData();
           alert("บันทึกสำเร็จ");
         })
@@ -91,7 +92,6 @@ export const DebtDescriptionMaster: React.FC = () => {
 
       MasterService.putDebtControlMaster(payload)
         .then(() => {
-          popupRef.current?.closePopup();
           handleGetData();
         })
         .catch(() => {})
