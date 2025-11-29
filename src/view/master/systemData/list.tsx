@@ -7,7 +7,7 @@ import PopupDialog, {
 
 import { HolidayMaster } from "./holidaymaster.component";
 import { DebtControlMaster } from "./debtcontrolmaster.component";
-import { DebtDescriptionMaster } from "./debtdescription.component copy";
+import { DebtDescriptionMaster } from "./debtdescription.component";
 import { PayerInfoMaster } from "./payerinfo.component";
 import { BaacProvinceMaster } from "./baacprovincemaster.component";
 import { BaacBranchMaster } from "./baacbranchmaster.component";

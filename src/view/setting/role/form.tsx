@@ -68,7 +68,7 @@ const RoleForm: React.FC = () => {
 
             return {
               ...cat,
-              checkOpen: (mode === "add" ? true:false),
+              checkOpen: mode === "add" ? true : false,
               bgColor: color,
               isChecked: false,
               subMenuCategorys:
@@ -181,44 +181,52 @@ const RoleForm: React.FC = () => {
     return result;
   };
 
-const handleSave = () => {
-  const checkedMenuItems = getCheckedMenuItems(menuData);
+  const handleSave = () => {
+    const checkedMenuItems = getCheckedMenuItems(menuData);
 
+    if (!roleData) {
+      error({ title: "ไม่พบข้อมูลบทบาท" });
+      return;
+    }
 
-  if (!roleData) {
-    error({ title: "ไม่พบข้อมูลบทบาท" });
-    return;
-  }
+    if (!roleData.roleName || roleData.roleName.trim() === "") {
+      error({ title: "กรุณากรอกชื่อบทบาท" });
+      return;
+    }
 
+    if (!roleData.description || roleData.description.trim() === "") {
+      error({ title: "กรุณากรอกรายละเอียด" });
+      return;
+    }
 
-  if (!roleData.roleName || roleData.roleName.trim() === "") {
-    error({ title: "กรุณากรอกชื่อบทบาท" });
-    return;
-  }
+    const payload: IRolePayload = {
+      menuItems: checkedMenuItems,
+      role: roleData,
+    };
 
-  if (!roleData.description || roleData.description.trim() === "") {
-    error({ title: "กรุณากรอกรายละเอียด" });
-    return;
-  }
+    console.log("Payload to save:", payload);
 
-
-  const payload: IRolePayload = {
-    menuItems: checkedMenuItems,
-    role: roleData,
+    if (mode === "add") {
+      RoleService.postRole(payload)
+        .then(() => {
+          success({
+            title: "บันทึกสำเร็จ",
+          });
+          navigate("/setting/role/list");
+        })
+        .catch((err) => {
+          error({ title: err.error });
+        });
+    } else {
+      RoleService.putRole(payload)
+      .then(()=>{
+        success({title: "แก้ไขสำเร็จ"})
+        navigate("/setting/role/list");
+      }).catch((err)=>{
+        error({ title: err.error })
+      })
+    }
   };
-
-  console.log("Payload to save:", payload);
-
-  RoleService.postRole(payload)
-    .then(() => {
-      success({
-        title: mode === "edit" ? "แก้ไขสำเร็จ" : "บันทึกสำเร็จ",
-      });
-      navigate("/setting/role/list");
-    })
-    .catch((err) => console.error(err));
-};
-
 
   return (
     <div>

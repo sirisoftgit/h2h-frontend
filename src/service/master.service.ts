@@ -59,11 +59,12 @@ import {
 } from "../model/master/masterdata.model";
 import { IDebtControlMaster } from "../model/master/masterdata.model";
 import { IDebtControlMasterPayload } from "../model/master/masterdata.model";
+import { IPaggingSearch, IResPagging } from "../model/common.model";
 
 const MasterService = {
   // _________________________________Holiday____________________________________
-  async getHolidayMaster(): Promise<IHolidayMaster[]> {
-    return api.get("/api/master/holiday-master");
+  async postGetSometHolidayMaster(pagging: IPaggingSearch): Promise<IResPagging<IHolidayMaster>> {
+    return api.post("/api/master/holiday-master/getsome",{...pagging});
   },
 
   async postHolidayMaster(
@@ -691,9 +692,13 @@ const MasterService = {
   },
 
   // _________________________________BaacProvinceMaster____________________________________
-  async getBaacProvinceMaster(): Promise<IBaacProvinceOfficeMaster[]> {
-    return api.get("/api/master/baac-province-office-master");
+  async postGetSomeBaacProvinceMaster(pagging: IPaggingSearch): Promise<IResPagging<IBaacProvinceOfficeMaster>> {
+    return api.post("/api/master/baac-organization-master/baac-province-office-master/getsome",{...pagging});
   },
+
+async getBaacProvinceMaster(): Promise<IBaacBranchMaster[]>{
+  return api.get("/api/master/baac-organization-master/baac-province-office-master");
+},
 
   async postBaacProvinceMasterByName(
     payload: IBaacProvinceOfficeMasterPayload
@@ -743,8 +748,12 @@ const MasterService = {
   },
 
   // _________________________________BaacBranchMaster____________________________________
-  async getBaacBranchMaster(): Promise<IBaacBranchMaster[]> {
-    return api.get("/api/master/baac-branch-master");
+  async postGetSomeBaacBranchMaster(pagging: IPaggingSearch): Promise<IResPagging<IBaacBranchMaster>> {
+    return api.post("/api/master/baac-organization-master/baac-branch-master/getsome",{...pagging});
+  },
+
+  async getBaacBranchMaster():Promise<IBaacBranchMaster>{
+    return api.get("/api/master/baac-organization-master");
   },
 
   async postBaacBranchMasterByName(

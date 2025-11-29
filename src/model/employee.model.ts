@@ -63,6 +63,7 @@ export interface IEmployeePositionSearch {
 export interface IEmployeePayload {
   employeeCode: string;
   roleId: number;
+  employeeRoleId: number;
 }
 
 export interface IEmployeePositionPayload {

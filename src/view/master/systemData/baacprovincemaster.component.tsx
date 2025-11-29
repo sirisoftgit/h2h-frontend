@@ -15,6 +15,7 @@ import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   baacProvinceOfficeId: number;
@@ -58,16 +59,24 @@ export const BaacProvinceMaster: React.FC = () => {
 
   const [searchText, setSearchText] = useState("");
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
     getRegionMaster();
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getBaacProvinceMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    MasterService.postGetSomeBaacProvinceMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setBaacProvinceMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setBaacProvinceMasterData(res.data);
       })
       .catch((err) => {})
       .finally(() => {});
@@ -88,7 +97,7 @@ export const BaacProvinceMaster: React.FC = () => {
 
   const handleReset = () => {
     setSearchText("");
-    handleGetData();
+    handleGetData(pagging);
   };
 
   const handleSave = () => {
@@ -109,7 +118,7 @@ export const BaacProvinceMaster: React.FC = () => {
       MasterService.postBaacProvinceMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {
           //alert
@@ -125,7 +134,7 @@ export const BaacProvinceMaster: React.FC = () => {
       MasterService.putBaacProvinceMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {})
         .finally(() => {});
@@ -135,22 +144,25 @@ export const BaacProvinceMaster: React.FC = () => {
   const handleDelete = (id: any) => {
     MasterService.deleteBaacProvinceMasterById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
       .catch(() => {})
       .finally(() => {});
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomeBaacProvinceMaster(payload)
+      .then((res) => {
+        setBaacProvinceMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -352,6 +364,16 @@ export const BaacProvinceMaster: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

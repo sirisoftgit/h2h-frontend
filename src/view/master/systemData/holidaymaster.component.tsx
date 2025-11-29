@@ -14,6 +14,7 @@ import MasterService from "../../../service/master.service";
 import DatePickerComponent from "../../../component/ui/datepicker.component";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   holidayName: string;
@@ -45,15 +46,24 @@ export const HolidayMaster: React.FC = () => {
     []
   );
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getHolidayMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    MasterService.postGetSometHolidayMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setHolidayMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setHolidayMasterData(res.data);
       })
       .catch((err) => {})
       .finally(() => {});
@@ -78,7 +88,7 @@ export const HolidayMaster: React.FC = () => {
       MasterService.postHolidayMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {
           //alert
@@ -93,7 +103,7 @@ export const HolidayMaster: React.FC = () => {
       MasterService.putHolidayMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {})
         .finally(() => {});
@@ -103,22 +113,26 @@ export const HolidayMaster: React.FC = () => {
   const handleDelete = (id: any) => {
     MasterService.deleteHolidayMaster(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
       .catch(() => {})
       .finally(() => {});
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSometHolidayMaster(payload)
+      .then((res) => {
+        console.log("ssss: ", res.data);
+        setHolidayMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -279,6 +293,16 @@ export const HolidayMaster: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

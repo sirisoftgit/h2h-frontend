@@ -54,7 +54,7 @@ export async function HttpService<T = unknown>(
         return (await response.json()) as T;
       }
     } else {
-      throw response;
+      throw await response.json();
     }
     return (await response.text()) as unknown as T;
   } catch (error) {

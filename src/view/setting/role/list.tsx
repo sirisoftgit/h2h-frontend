@@ -55,53 +55,66 @@ const RoleList: React.FC = () => {
   return (
     <div>
       <Layout header="การจัดการสิทธิ์">
-        <DataTable
-          header="รายการบทบาท"
-          addButtonText="เพิ่ม"
-          showAdd
-          showAction
-          // showView
-          showEdit
-          showDelete
-          addMode="redirect"
-          addRedirectTo={{
-            path: "/setting/role/form/add",
-          }}
-          viewMode="redirect"
-          viewRedirectTo={{
-            path: "/setting/role/form/view",
-            key: "roleId",
-          }}
-          editMode="redirect"
-          editRedirectTo={{
-            path: "/setting/role/form/edit",
-            key: "roleId",
-          }}
-          deleteMode="function"
-          deleteFunction={handleDelete}
-          data={DocData}
-          columns={[
-            {
-              header: "บทบาท",
-              key: "roleName",
-              class: "whitespace-nowrap",
-            },
-            {
-              header: "รายละเอียด",
-              key: "description",
-              class: "whitespace-nowrap",
-            },
-          ]}
-          onPageChange={(newPage) => {
-            console.log(newPage);
-            const p = pagging;
-            p.page = newPage;
-            setPagging({ ...pagging, page: newPage });
-            handleGetData(p);
-          }}
-          totalItem={totalItem}
-          totalPage={totalPage}
-        />
+        <div className="bg-white p-4 rounded-lg"> 
+          <DataTable
+            header="รายการบทบาท"
+            addButtonText="เพิ่ม"
+            showAdd
+            showAction
+            // showView
+            showEdit
+            showDelete
+            addMode="redirect"
+            addRedirectTo={{
+              path: "/setting/role/form/add",
+            }}
+            viewMode="redirect"
+            viewRedirectTo={{
+              path: "/setting/role/form/view",
+              key: "roleId",
+            }}
+            editMode="redirect"
+            editRedirectTo={{
+              path: "/setting/role/form/edit",
+              key: "roleId",
+            }}
+            deleteMode="function"
+            deleteFunction={handleDelete}
+            data={DocData}
+            columns={[
+              {
+                header: "บทบาท",
+                key: "roleName",
+                class: "whitespace-nowrap",
+              },
+              {
+                header: "รายละเอียด",
+                key: "description",
+                class: "whitespace-nowrap",
+              },
+            ]}
+            onPageChange={(newPage) => {
+              const p = pagging;
+              p.page = newPage;
+              setPagging({ ...pagging, page: newPage });
+              handleGetData(p);
+            }}
+            onSizeChange={(newSize) => {
+              console.log(newSize);
+              const p = pagging;
+              p.page = 1;
+              p.size = newSize;
+              setPagging({ ...pagging, page: 1, size: newSize });
+              handleGetData(p);
+            }}
+            onSort={(sortKey, sortMode)=>{
+              setPagging({...pagging,sortBy:sortKey,order:sortMode})
+              handleGetData({...pagging,sortBy:sortKey,order:sortMode});
+            }}
+            totalItem={totalItem}
+            totalPage={totalPage}
+          />
+        </div>
       </Layout>
     </div>
   );

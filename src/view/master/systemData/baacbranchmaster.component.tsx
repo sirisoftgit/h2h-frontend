@@ -59,17 +59,23 @@ export const BaacBranchMaster: React.FC = () => {
   >([]);
 
   const [searchText, setSearchText] = useState("");
-
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
     getProvinceOfficeMaster();
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getBaacBranchMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    MasterService.postGetSomeBaacBranchMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setBaacBranchMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setBaacBranchMasterData(res.data);
       })
       .catch((err) => {})
       .finally(() => {});
@@ -79,7 +85,7 @@ export const BaacBranchMaster: React.FC = () => {
     MasterService.getBaacProvinceMaster()
       .then((res) => {
         console.log(res);
-        setProvinceOfficeList(res);
+        // setProvinceOfficeList(res);
       })
       .catch((err) => {})
       .finally(() => {});
@@ -91,7 +97,7 @@ export const BaacBranchMaster: React.FC = () => {
 
   const handleReset = () => {
     setSearchText("");
-    handleGetData();
+    handleGetData(pagging);
   };
 
   const handleSave = () => {
@@ -114,7 +120,7 @@ export const BaacBranchMaster: React.FC = () => {
       MasterService.postBaacBranchMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {
           //alert
@@ -131,7 +137,7 @@ export const BaacBranchMaster: React.FC = () => {
       MasterService.putBaacBranchMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {})
         .finally(() => {});
@@ -141,16 +147,11 @@ export const BaacBranchMaster: React.FC = () => {
   const handleDelete = (id: any) => {
     MasterService.deleteBaacProvinceMasterById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
       .catch(() => {})
       .finally(() => {});
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
@@ -358,6 +359,16 @@ export const BaacBranchMaster: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

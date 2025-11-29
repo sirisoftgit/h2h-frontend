@@ -22,7 +22,7 @@ const EmployeeService = {
   },
 
   async postEditEmployee(payload: IEmployeePayload): Promise<IEmployee> {
-    return api.post("/api/employee-role/edit", payload);
+    return api.post("/api/employee-role", payload);
   },
   async postEmployeePosition(
     payload: IEmployeePositionPayload
@@ -36,8 +36,8 @@ const EmployeeService = {
     return api.post(`/api/employee-position/edit`, payload);
   },
 
-  async getEmployeePosition(): Promise<IEmployeePosition[]> {
-    return api.get("/api/employee-position");
+  async getEmployeePosition(pagging: IPaggingSearch): Promise<IResPagging<IEmployeePosition>> {
+    return api.post("/api/employee-position/getsome",{...pagging});
   },
 
   async getEmployeePositionSearch(): Promise<IResPagging<IEmployeePosition>> {

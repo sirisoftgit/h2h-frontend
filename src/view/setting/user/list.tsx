@@ -21,16 +21,21 @@ import EmployeeService from "../../../service/employee.service";
 import { COLORS } from "../../../const/color.const";
 import { EmployeeRoleList } from "./employeerole.component";
 import { useLoading } from "../../../component/ui/loading.component";
+import { IPaggingSearch } from "../../../model/common.model";
+import RoleService from "../../../service/role.service";
 
 interface IFormData {
   employeeCode: string;
   employeeRole: IRoleData | null;
   positionName: IEmployeePosition | null;
   positionRole: IRoleData | null;
+  roleId: number;
 }
 
 const UserRoleList: React.FC = () => {
-  const [employeeData, setEmployeeData] = useState<IEmployee[]>([]);
+  const [employeePositionData, setEmployeePositionData] = useState<
+    IEmployeePosition[]
+  >([]);
   const [employeePositions, setEmployeePositions] = useState<
     IEmployeePosition[]
   >([]);
@@ -48,6 +53,7 @@ const UserRoleList: React.FC = () => {
     employeeRole: null,
     positionName: null,
     positionRole: null,
+    roleId: 0,
   });
 
   const popupRefUser = useRef<IPopupRef>(null);
@@ -55,15 +61,32 @@ const UserRoleList: React.FC = () => {
   const [mode, setMode] = useState<"add" | "edit">("add");
 
   const { showLoading, hideLoading } = useLoading();
+
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
     handleGetPositionData();
+    handleGetRole();
     if (mode === "edit") {
       popupRefUser.current?.openPopup();
     }
   }, [mode]);
 
-  const handleGetData = () => {
+  const handleGetRole = () => {
+    RoleService.getRole()
+      .then((res: IRoleData[]) => {
+        setRoles(res);
+      })
+      .catch((err) => console.error(err));
+  };
+
+  const handleGetData = (pagging: IPaggingSearch) => {
     handleGetPositionData();
   };
 
@@ -71,6 +94,8 @@ const UserRoleList: React.FC = () => {
     showLoading();
     EmployeeService.getEmployeePositionSearch()
       .then((res) => {
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
         const employeesWithRoleName = res.data.map((emp) => ({
           ...emp,
           roleName: emp.role?.roleName || "-", // เพิ่ม roleName สำหรับ DataTable
@@ -125,7 +150,7 @@ const UserRoleList: React.FC = () => {
           popupRefPosition.current?.closePopup();
           handleChange("positionName", null);
           handleChange("positionRole", null);
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch((err) => {
           console.error(err);
@@ -142,7 +167,7 @@ const UserRoleList: React.FC = () => {
           popupRefPosition.current?.closePopup();
           handleChange("positionName", null);
           handleChange("positionRole", null);
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch((err) => {
           console.error(err);
@@ -157,7 +182,7 @@ const UserRoleList: React.FC = () => {
     EmployeeService.deleteEmployeePosition(row.employeePositionId)
       .then((res) => {
         // alert("ลบข้อมูลเรียบร้อย");
-        handleGetData();
+        handleGetData(pagging);
       })
       .catch((err) => {
         console.error(err);
@@ -169,12 +194,20 @@ const UserRoleList: React.FC = () => {
       });
   };
 
-
- 
-
-
-
-
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      page: p.page,
+      size: p.size,
+    };
+    showLoading();
+    EmployeeService.getEmployeePosition(payload)
+      .then((res) => {
+        console.log("ssss: ", res.data);
+        setEmployeePositionData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
+  };
 
   return (
     <div>
@@ -217,10 +250,10 @@ const UserRoleList: React.FC = () => {
                     <BaseForm label="บทบาท">
                       <Dropdown
                         data={roles}
-                        value={formData.positionRole?.roleId}
+                        value={formData.roleId}
                         onChange={(val, role) =>
-                          role && handleChange("positionRole", role)
-                        }
+                          role && handleChange("roleId", role.roleId)
+                        } // ต้องใช้ roleId
                         labelKey="roleName"
                         valueKey="roleId"
                         placeholder="บทบาท"
@@ -269,6 +302,22 @@ const UserRoleList: React.FC = () => {
                 { header: "ตำแหน่ง", key: "name" },
                 { header: "บทบาท", key: "roleName" },
               ]}
+              onPageChange={(newPage) => {
+                const p = pagging;
+                p.page = newPage;
+                setPagging({ ...pagging, page: newPage });
+                handleSearch(p);
+              }}
+              onSizeChange={(newSize) => {
+                console.log(newSize);
+                const p = pagging;
+                p.page = 1;
+                p.size = newSize;
+                setPagging({ ...pagging, page: 1, size: newSize });
+                handleGetData(p);
+              }}
+              totalItem={totalItem}
+              totalPage={totalPage}
             />
           </Panel>
         </div>

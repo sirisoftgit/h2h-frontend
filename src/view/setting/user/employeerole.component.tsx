@@ -15,10 +15,12 @@ import Dropdown from "../../../component/ui/dropdown.component";
 import { IRoleData } from "../../../model/role.model";
 import RoleService from "../../../service/role.service";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   employeeCode: string;
   roleId: number;
+  employeeRoleId: number;
 }
 
 export const EmployeeRoleList: React.FC = () => {
@@ -26,6 +28,7 @@ export const EmployeeRoleList: React.FC = () => {
   const [formData, setFormData] = useState<IFormData>({
     employeeCode: "",
     roleId: 0,
+    employeeRoleId: 0,
   });
 
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -50,6 +53,8 @@ export const EmployeeRoleList: React.FC = () => {
     },
   });
 
+  const { showLoading, hideLoading } = useLoading();
+
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -61,7 +66,7 @@ export const EmployeeRoleList: React.FC = () => {
   const [employeeData, setEmployeeData] = useState<IEmployee[]>([]);
 
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
     handleGetRole();
   }, []);
 
@@ -72,8 +77,8 @@ export const EmployeeRoleList: React.FC = () => {
       })
       .catch((err) => console.error(err));
   };
-  const handleGetData = () => {
-    
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading();
     EmployeeService.getEmployee(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
@@ -81,10 +86,10 @@ export const EmployeeRoleList: React.FC = () => {
 
         setEmployeeData(res.data || []);
         console.log(res.data);
+        hideLoading();
       })
       .catch((err) => {
         console.error(err);
-      
       });
   };
 
@@ -96,16 +101,20 @@ export const EmployeeRoleList: React.FC = () => {
     const payload: IEmployeePayload = {
       employeeCode: "",
       roleId: 0,
+      employeeRoleId:0,
+  
     };
 
     if (mode === "add") {
       payload.employeeCode = formData.employeeCode;
       payload.roleId = formData.roleId;
+      payload.employeeRoleId = formData.employeeRoleId
 
+      console.log(payload)
       EmployeeService.postEmployee(payload)
         .then(() => {
           popupRefUser.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {
           //alert
@@ -114,11 +123,13 @@ export const EmployeeRoleList: React.FC = () => {
     } else {
       payload.employeeCode = formData.employeeCode;
       payload.roleId = formData.roleId;
+      payload.employeeRoleId = editTarget.employeeRoleId;
 
+      console.log("payload: ",payload)
       EmployeeService.postEditEmployee(payload)
         .then(() => {
           popupRefUser.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {})
         .finally(() => {});
@@ -128,7 +139,7 @@ export const EmployeeRoleList: React.FC = () => {
   const handleDelete = (id: any) => {
     EmployeeService.deleteEmployee(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
       .catch(() => {})
       .finally(() => {});
@@ -153,11 +164,12 @@ export const EmployeeRoleList: React.FC = () => {
       page: p.page,
       size: p.size,
     };
-
+    showLoading();
     EmployeeService.getEmployee(payload)
       .then((res) => {
         console.log("ssss: ", res.data);
         setEmployeeData(res.data);
+        hideLoading();
       })
       .catch((err) => console.error(err));
   };
@@ -295,6 +307,7 @@ export const EmployeeRoleList: React.FC = () => {
           setFormData({
             employeeCode: data.employeeCode,
             roleId: data.roleId,
+            employeeRoleId: data.employeeRoleId,
           });
           popupRefUser.current?.openPopup();
         }}
@@ -322,6 +335,14 @@ export const EmployeeRoleList: React.FC = () => {
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
+        }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
         }}
         totalItem={totalItem}
         totalPage={totalPage}

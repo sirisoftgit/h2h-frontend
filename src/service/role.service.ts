@@ -32,6 +32,12 @@ const RoleService = {
   async deleteRole(roleid: number): Promise<IRoleData> {
     return api.delete(`/api/role/${roleid}`);
   },
+
+
+  async putRole(payload: IRolePayload):Promise<IRoleData>{
+    return api.put("/api/role", payload)
+
+  }
 };
 
 export default RoleService;
