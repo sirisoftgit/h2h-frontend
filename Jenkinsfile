@@ -117,12 +117,12 @@ pipeline {
                             oc login api.grok.ez.baac.or.th:6443 --username=\$OC_USER --password=\$OC_PASS --insecure-skip-tls-verify
                             oc project h2h-frontend-application
 
-                            # Add emptyDir volume สำหรับ nginx cache
+                            # Add or overwrite emptyDir volume สำหรับ nginx cache
                             oc set volume deployment/h2h-frontend-application \
-                                --add --name=nginx-cache --type=emptyDir --mount-path=/var/cache/nginx
+                                --add --name=nginx-cache --type=emptyDir --mount-path=/var/cache/nginx --overwrite
 
                             # Patch Deployment: เปลี่ยน port nginx เป็น 8080 และตั้ง fsGroup สำหรับ non-root
-                            oc patch deployment h2h-frontend-application --patch '{
+                            oc patch deployment/h2h-frontend-application --patch '{
                             "spec": {
                                 "template": {
                                 "spec": {
