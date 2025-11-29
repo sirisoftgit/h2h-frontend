@@ -8,12 +8,12 @@ interface ILayoutProps {
 
 const Layout = ({ header, children, className = "" }: ILayoutProps) => {
   return (
-    <div className={`min-h-screen w-full bg-[#f4f4f4] py-10 flex justify-center ${className}`}>
+    <div className={`min-h-[calc(100vh-40px-70px)] w-full bg-[#f4f4f4] pt-6 pb-5 flex justify-center ${className}`}>
       <div className="w-full max-w-screen">
         {/* ส่วนหัว */}
-        <div className="px-10">
+        <div className="max-w-[90%] md:max-w-[95%] mx-auto">
         {header && (
-          <h1 className="text-2xl font-semibold text-black mb-6 text-start">
+          <h1 className="text-[28px] font-semibold text-black mb-6 text-start">
             {header}
           </h1>
         )}
