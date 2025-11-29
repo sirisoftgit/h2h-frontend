@@ -3,6 +3,8 @@ import { MenuOutlined } from "@ant-design/icons";
 import { Button } from "antd";
 import { Link, useLocation } from "react-router-dom";
 import CardProfile from "./cardprofile.component";
+import NotifyButton from "./notifybutton.component";
+import UserInfo from "./userinfo.cpmponent";
 
 interface ISidebarProps {
   open: boolean;
@@ -313,9 +315,8 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
           return (
             <li
               key={subindex}
-              className={`${
-                level === 2 ? "ml-[20px]" : level === 3 ? "ml-[40px]" : ""
-              } mr-2`}
+              className={`${level === 2 ? "ml-[20px]" : level === 3 ? "ml-[40px]" : ""
+                } mr-2`}
             >
               {submenu.bypass ? (
                 <>
@@ -323,11 +324,10 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                     <>
                       <div
                         className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                        ${
-                          activeSubIndex === submenu.label
+                        ${activeSubIndex === submenu.label
                             ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent text-[#007A3D]"
                             : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                        }`}
+                          }`}
                         onClick={() => handleSubClick(submenu.label)}
                       >
                         <p
@@ -339,15 +339,13 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                           <img
                             src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
                             alt="expand"
-                            className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${
-                              activeSubIndex === submenu.label
-                                ? "rotate-180"
-                                : ""
-                            } ${
-                              activeSubIndex === submenu.label
+                            className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeSubIndex === submenu.label
+                              ? "rotate-180"
+                              : ""
+                              } ${activeSubIndex === submenu.label
                                 ? /*"filter invert"*/ ""
                                 : ""
-                            }`}
+                              }`}
                           />
                         )}
                       </div>
@@ -365,11 +363,10 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                         to={submenu.href || "#"}
                         onClick={() => handleLinkClick(submenu.href)}
                         className={`flex items-center w-full text-[14px] pl-4 pr-4 py-[10px] transition-all duration-200
-                              ${
-                                activePath === submenu.href
-                                  ? "bg-[#ffffff] text-[#007A3D]"
-                                  : "text-gray-700 hover:bg-gray-200 hover:text-green-700"
-                              }`}
+                              ${activePath === submenu.href
+                            ? "bg-[#ffffff] text-[#007A3D]"
+                            : "text-gray-700 hover:bg-gray-200 hover:text-green-700"
+                          }`}
                       >
                         <p
                           className="text-[14px] font-medium leading-[18px] flex-1 text-left whitespace-break-spaces"
@@ -387,11 +384,10 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                         <>
                           <div
                             className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                        ${
-                          activeSubIndex === submenu.label
-                            ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent text-[#007A3D]"
-                            : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                        }`}
+                        ${activeSubIndex === submenu.label
+                                ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent text-[#007A3D]"
+                                : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                              }`}
                             onClick={() => handleSubClick(submenu.label)}
                           >
                             <p
@@ -405,15 +401,13 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                               <img
                                 src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
                                 alt="expand"
-                                className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${
-                                  activeSubIndex === submenu.label
-                                    ? "rotate-180"
-                                    : ""
-                                } ${
-                                  activeSubIndex === submenu.label
+                                className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeSubIndex === submenu.label
+                                  ? "rotate-180"
+                                  : ""
+                                  } ${activeSubIndex === submenu.label
                                     ? /*"filter invert"*/ ""
                                     : ""
-                                }`}
+                                  }`}
                               />
                             )}
                           </div>
@@ -431,10 +425,9 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                             to={submenu.href || "#"}
                             onClick={() => handleLinkClick(submenu.href)}
                             className={`flex items-center w-full text-[14px] pl-4 pr-4 py-[10px] transition-all duration-200
-                              ${
-                                activePath === submenu.href
-                                  ? "bg-transparent text-[#007A3D]"
-                                  : "text-gray-700 hover:bg-gray-200 hover:text-green-700"
+                              ${activePath === submenu.href
+                                ? "bg-transparent text-[#007A3D]"
+                                : "text-gray-700 hover:bg-gray-200 hover:text-green-700"
                               }`}
                           >
                             <p
@@ -457,11 +450,10 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                         <>
                           <div
                             className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                        ${
-                          activeSubIndex === submenu.label
-                            ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent text-[#007A3D]"
-                            : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                        }`}
+                        ${activeSubIndex === submenu.label
+                                ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent text-[#007A3D]"
+                                : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                              }`}
                             onClick={() => handleSubClick(submenu.label)}
                           >
                             <p
@@ -475,15 +467,13 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                               <img
                                 src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
                                 alt="expand"
-                                className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${
-                                  activeSubIndex === submenu.label
-                                    ? "rotate-180"
-                                    : ""
-                                } ${
-                                  activeSubIndex === submenu.label
+                                className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeSubIndex === submenu.label
+                                  ? "rotate-180"
+                                  : ""
+                                  } ${activeSubIndex === submenu.label
                                     ? /*"filter invert"*/ ""
                                     : ""
-                                }`}
+                                  }`}
                               />
                             )}
                           </div>
@@ -501,10 +491,9 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                             to={submenu.href || "#"}
                             onClick={() => handleLinkClick(submenu.href)}
                             className={`flex items-center w-full text-[14px] pl-4 pr-4 py-[10px] transition-all duration-200
-                              ${
-                                activePath === submenu.href
-                                  ? "bg-[#ffffff] text-[#007A3D]"
-                                  : "text-gray-700 hover:bg-gray-200 hover:text-green-700"
+                              ${activePath === submenu.href
+                                ? "bg-[#ffffff] text-[#007A3D]"
+                                : "text-gray-700 hover:bg-gray-200 hover:text-green-700"
                               }`}
                           >
                             <p
@@ -532,41 +521,60 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
   return (
     <>
       {/* Navbar */}
-      <nav className="fixed top-0 left-0 w-full h-[70px] bg-white shadow-md flex justify-between items-center px-4 z-[2000] max-[100vw]:">
+      <nav className="fixed top-0 left-0 w-[100vw] h-[70px] bg-white shadow-md flex justify-between items-center px-4 z-[2000]">
         <div className="flex items-center">
           <Button
             type="text"
             icon={<MenuOutlined className="text-gray-700 text-lg" />}
             onClick={() => setOpen(!open)}
-            className="mr-3"
+            className="mr-1 md:mr-3"
           />
-          <img
-            src="/images/baac-header-hover.png"
-            alt="BAAC Logo"
-            className="h-[50px] object-contain"
-          />
+          <div className="flex items-center">
+            <img
+              src="/images/BAAC_Logo.png"
+              alt="BAAC Logo"
+              className="h-[36px] md:h-[45px] mx-auto lg:mx-0"
+            />
+            <div className="ml-[10px] hidden md:block">
+              <p className="text-[#40AE49] whitespace-nowrap text-[10px] md:text-[14px] font-medium">ธนาคารเพื่อการเกษตรและสหกรณ์การเกษตร</p>
+              <p className="text-[#8D8D8D] whitespace-nowrap text-[8px] md:text-[10px] font-medium">Bank for Agriculture and Agricultural Cooperatives</p>
+            </div>
+            {
+              /*<img
+                src="/images/baac-header-hover.png"
+                alt="BAAC Logo"
+                className="h-[50px] object-contain"
+              />*/
+            }
+          </div>
         </div>
 
-        <div className="relative flex items-center">
-          <div
-            onClick={() => setShowCard(!showCard)}
-            className="cursor-pointer flex items-center"
-          >
-            <img
-              src="/icons/Container.svg"
-              alt="profile"
-              className="w-[60px] h-[70px] mr-2"
-            />
+        <div className="flex items-center gap-[10px]">
+          <div className="hidden md:block">
+            <UserInfo/>
           </div>
-
-          {showCard && (
+          <NotifyButton/>
+          <div className="relative flex items-center">
             <div
-              ref={cardRef}
-              className="absolute top-[70px] right-0 z-[1000] scale-90 origin-top-right"
+              onClick={() => setShowCard(!showCard)}
+              className="cursor-pointer flex items-center"
             >
-              <CardProfile />
+              <img
+                src="/icons/Container.svg"
+                alt="profile"
+                className="w-[60px] h-[70px]"
+              />
             </div>
-          )}
+
+            {showCard && (
+              <div
+                ref={cardRef}
+                className="absolute top-[70px] right-0 z-[1000] scale-90 origin-top-right"
+              >
+                <CardProfile />
+              </div>
+            )}
+          </div>
         </div>
       </nav>
 
@@ -586,20 +594,18 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                     <>
                       <div
                         className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                  ${
-                    activeIndex === index
-                      ? "bg-[#009640] text-[#FFFFFF]"
-                      : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                  }`}
+                  ${activeIndex === index
+                            ? "bg-[#009640] text-[#FFFFFF]"
+                            : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                          }`}
                         onClick={() => handleClick(index)}
                       >
                         {item.icon ? (
                           <img
                             src={item.icon}
                             alt="icon"
-                            className={`w-5 h-5 mr-3 ${
-                              activeIndex === index ? "filter invert" : ""
-                            }`}
+                            className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
+                              }`}
                           />
                         ) : (
                           <span className="w-5 h-5 mr-3 inline-block"></span>
@@ -614,9 +620,8 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                           <img
                             src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
                             alt="expand"
-                            className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${
-                              activeIndex === index ? "rotate-180" : ""
-                            } ${activeIndex === index ? "filter invert" : ""}`}
+                            className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeIndex === index ? "rotate-180" : ""
+                              } ${activeIndex === index ? "filter invert" : ""}`}
                           />
                         )}
                       </div>
@@ -631,20 +636,18 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                       <Link
                         to={item.href ? item.href : ""}
                         className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                  ${
-                    activeIndex === index
-                      ? "bg-[#009640] text-[#FFFFFF]"
-                      : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                  }`}
+                  ${activeIndex === index
+                            ? "bg-[#009640] text-[#FFFFFF]"
+                            : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                          }`}
                         onClick={() => handleClick(index)}
                       >
                         {item.icon ? (
                           <img
                             src={item.icon}
                             alt="icon"
-                            className={`w-5 h-5 mr-3 ${
-                              activeIndex === index ? "filter invert" : ""
-                            }`}
+                            className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
+                              }`}
                           />
                         ) : (
                           <span className="w-5 h-5 mr-3 inline-block"></span>
@@ -666,20 +669,18 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                         <>
                           <div
                             className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                  ${
-                    activeIndex === index
-                      ? "bg-[#009640] text-[#FFFFFF]"
-                      : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                  }`}
+                  ${activeIndex === index
+                                ? "bg-[#009640] text-[#FFFFFF]"
+                                : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                              }`}
                             onClick={() => handleClick(index)}
                           >
                             {item.icon ? (
                               <img
                                 src={item.icon}
                                 alt="icon"
-                                className={`w-5 h-5 mr-3 ${
-                                  activeIndex === index ? "filter invert" : ""
-                                }`}
+                                className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
+                                  }`}
                               />
                             ) : (
                               <span className="w-5 h-5 mr-3 inline-block"></span>
@@ -694,11 +695,9 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                               <img
                                 src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
                                 alt="expand"
-                                className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${
-                                  activeIndex === index ? "rotate-180" : ""
-                                } ${
-                                  activeIndex === index ? "filter invert" : ""
-                                }`}
+                                className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeIndex === index ? "rotate-180" : ""
+                                  } ${activeIndex === index ? "filter invert" : ""
+                                  }`}
                               />
                             )}
                           </div>
@@ -713,20 +712,18 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                           <Link
                             to={item.href ? item.href : ""}
                             className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                  ${
-                    activeIndex === index
-                      ? "bg-[#009640] text-[#FFFFFF]"
-                      : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                  }`}
+                  ${activeIndex === index
+                                ? "bg-[#009640] text-[#FFFFFF]"
+                                : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                              }`}
                             onClick={() => handleClick(index)}
                           >
                             {item.icon ? (
                               <img
                                 src={item.icon}
                                 alt="icon"
-                                className={`w-5 h-5 mr-3 ${
-                                  activeIndex === index ? "filter invert" : ""
-                                }`}
+                                className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
+                                  }`}
                               />
                             ) : (
                               <span className="w-5 h-5 mr-3 inline-block"></span>
@@ -750,20 +747,18 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                         <>
                           <div
                             className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                  ${
-                    activeIndex === index
-                      ? "bg-[#009640] text-[#FFFFFF]"
-                      : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                  }`}
+                  ${activeIndex === index
+                                ? "bg-[#009640] text-[#FFFFFF]"
+                                : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                              }`}
                             onClick={() => handleClick(index)}
                           >
                             {item.icon ? (
                               <img
                                 src={item.icon}
                                 alt="icon"
-                                className={`w-5 h-5 mr-3 ${
-                                  activeIndex === index ? "filter invert" : ""
-                                }`}
+                                className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
+                                  }`}
                               />
                             ) : (
                               <span className="w-5 h-5 mr-3 inline-block"></span>
@@ -778,11 +773,9 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                               <img
                                 src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
                                 alt="expand"
-                                className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${
-                                  activeIndex === index ? "rotate-180" : ""
-                                } ${
-                                  activeIndex === index ? "filter invert" : ""
-                                }`}
+                                className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeIndex === index ? "rotate-180" : ""
+                                  } ${activeIndex === index ? "filter invert" : ""
+                                  }`}
                               />
                             )}
                           </div>
@@ -797,20 +790,18 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                           <Link
                             to={item.href ? item.href : ""}
                             className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                  ${
-                    activeIndex === index
-                      ? "bg-[#009640] text-[#FFFFFF]"
-                      : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                  }`}
+                  ${activeIndex === index
+                                ? "bg-[#009640] text-[#FFFFFF]"
+                                : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                              }`}
                             onClick={() => handleClick(index)}
                           >
                             {item.icon ? (
                               <img
                                 src={item.icon}
                                 alt="icon"
-                                className={`w-5 h-5 mr-3 ${
-                                  activeIndex === index ? "filter invert" : ""
-                                }`}
+                                className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
+                                  }`}
                               />
                             ) : (
                               <span className="w-5 h-5 mr-3 inline-block"></span>

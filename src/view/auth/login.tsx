@@ -7,6 +7,7 @@ import { Button } from "../../component/ui/button.component";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../../component/ui/toastnotify.component";
 import { useLoading } from "../../component/ui/loading.component";
+import { IUser } from "../../model/user.model";
 
 export default function LoginPage() {
   const { login} = useAuth();
@@ -33,7 +34,13 @@ export default function LoginPage() {
     showLoading()
     AuthService.login(username)
       .then((res) => {
-        login({ employeecode: username }, res);
+        const userData:IUser = {
+          employeecode: username,
+          role: res.role,
+          fullName: res.fullName,
+          position: res.position
+        };
+        login(userData, res);
         navigate("/setting/role/list")
         hideLoading()
       })
