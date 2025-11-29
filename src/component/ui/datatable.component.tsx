@@ -313,7 +313,7 @@ export default function DataTable<
                               iconSrc="/icons/view.svg"
                               outline
                               bgColor="BLUE.500"
-                              className="!w-[40px] !h-[35px]"
+                              className="!w-[42px] !h-[32px]"
                               onClick={() =>
                                 viewFunction(row, indexOfFirstItem + index)
                               }
@@ -331,7 +331,7 @@ export default function DataTable<
                                 iconSrc="/icons/view.svg"
                                 outline
                                 bgColor="BLUE.500"
-                                className="!w-[40px] !h-[35px]"
+                                className="!w-[42px] !h-[32px]"
                               />
                             </Link>
                           </TooltipCustom>
@@ -345,7 +345,7 @@ export default function DataTable<
                               iconSrc="/icons/Edit.svg"
                               outline
                               bgColor="GREEN.500"
-                              className="!w-[40px] !h-[35px]"
+                              className="!w-[42px] !h-[32px]"
                               onClick={() =>
                                 editFunction(row, indexOfFirstItem + index)
                               }
@@ -363,7 +363,7 @@ export default function DataTable<
                                 iconSrc="/icons/Edit.svg"
                                 outline
                                 bgColor="GREEN.500"
-                                className="!w-[40px] !h-[35px]"
+                                className="!w-[42px] !h-[32px]"
                               />
                             </Link>
                           </TooltipCustom>
@@ -377,7 +377,7 @@ export default function DataTable<
                               iconSrc="/icons/delete.svg"
                               outline
                               bgColor="RED.500"
-                              className="!w-[40px] !h-[35px]"
+                              className="!w-[42px] !h-[32px]"
                               onClick={() =>
                                 deleteFunction(row, indexOfFirstItem + index)
                               }
@@ -395,7 +395,7 @@ export default function DataTable<
                                 iconSrc="/icons/delete.svg"
                                 outline
                                 bgColor="RED.500"
-                                className="!w-[40px] !h-[35px]"
+                                className="!w-[42px] !h-[32px]"
                               />
                             </Link>
                           </TooltipCustom>
