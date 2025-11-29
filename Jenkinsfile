@@ -124,11 +124,6 @@ pipeline {
                             # Patch Deployment: เพิ่ม fsGroup และเปลี่ยน port nginx โดยไม่แตะ image
                             oc patch deployment h2h-frontend-application --type=json -p='[
                             {
-                                "op": "add",
-                                "path": "/spec/template/spec/securityContext",
-                                "value": {"fsGroup":1001}
-                            },
-                            {
                                 "op": "replace",
                                 "path": "/spec/template/spec/containers/0/ports",
                                 "value":[{"containerPort":8080}]
