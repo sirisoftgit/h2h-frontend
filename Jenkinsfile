@@ -114,23 +114,27 @@ pipeline {
                                                     passwordVariable: 'OC_PASS')]) {
 
                         sh """
-                            echo "Logging into OpenShift..."
-                            oc login api.grok.ez.baac.or.th:6443 \
-                                --username=\$OC_USER --password=\$OC_PASS --insecure-skip-tls-verify
-
+                            oc login api.grok.ez.baac.or.th:6443 --username=\$OC_USER --password=\$OC_PASS --insecure-skip-tls-verify
                             oc project h2h-frontend-application
 
-                            echo "Checking available deployments..."
-                            oc get deploy
-                            oc get deploymentconfig
+                            # Patch Deployment ให้มี emptyDir volume สำหรับ nginx cache
+                            oc patch deployment h2h-frontend-application --patch '
+                            spec:
+                            template:
+                                spec:
+                                containers:
+                                - name: container
+                                    volumeMounts:
+                                    - name: nginx-cache
+                                    mountPath: /var/cache/nginx
+                                volumes:
+                                - name: nginx-cache
+                                    emptyDir: {}
+                            ' --type=merge
 
-                            echo "Updating Deployment to pull new image..."
+                            # Update image และ rollout
                             oc set image deployment/h2h-frontend-application container=loma.app.baac.or.th/h2h/h2h-frontend-application:latest
-
-                            echo "Forcing rollout..."
                             oc rollout restart deployment/h2h-frontend-application
-
-                            echo "Checking rollout status..."
                             oc rollout status deployment/h2h-frontend-application
                         """
                     }
