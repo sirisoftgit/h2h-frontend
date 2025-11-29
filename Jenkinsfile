@@ -121,19 +121,18 @@ pipeline {
                             oc set volume deployment/h2h-frontend-application \
                                 --add --name=nginx-cache --type=emptyDir --mount-path=/var/cache/nginx --overwrite
 
-                            # Patch Deployment: เปลี่ยน port nginx เป็น 8080 และตั้ง fsGroup สำหรับ non-root
+                            # Patch Deployment: เปลี่ยน port nginx เป็น 8080 + ตั้ง fsGroup ที่ระดับ pod
                             oc patch deployment/h2h-frontend-application --patch '{
                             "spec": {
                                 "template": {
                                 "spec": {
+                                    "securityContext": {
+                                    "fsGroup": 1001
+                                    },
                                     "containers": [
                                     {
                                         "name": "container",
-                                        "ports": [{"containerPort": 8080}],
-                                        "securityContext": {
-                                        "runAsUser": 1001,
-                                        "fsGroup": 1001
-                                        }
+                                        "ports": [{"containerPort": 8080}]
                                     }
                                     ]
                                 }
