@@ -591,8 +591,8 @@ const MasterService = {
   },
 
   // _________________________________CountryMaster____________________________________
-  async getCountryMaster(): Promise<ICountryMaster[]> {
-    return api.get("/api/master/country-master");
+  async getCountryMaster(payload:IPaggingSearch): Promise<IResPagging<ICountryMaster>> {
+    return api.post("/api/master/country-master/getsome",{...payload});
   },
 
   async postCountryMaster(payload: ICountryMasterPayload): Promise<unknown> {

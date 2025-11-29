@@ -14,6 +14,8 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   countryCode: string;
@@ -54,14 +56,15 @@ export const CountryMaster: React.FC = () => {
   );
 
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getCountryMaster()
+  const handleGetData = (pagging:IPaggingSearch) => {
+    MasterService.getCountryMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setCountryMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setCountryMasterData(res.data);
       })
       .catch((err) => {})
       .finally(() => {});
@@ -70,6 +73,16 @@ export const CountryMaster: React.FC = () => {
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
+
+  const { showLoading, hideLoading } = useLoading();
+    const { success, error } = useToast();
+  
+    const [pagging, setPagging] = useState<IPaggingSearch>({
+      page: 1,
+      size: 20,
+    });
+    const [totalPage, setTotalPage] = useState<number>(0);
+    const [totalItem, setTotalItem] = useState<number>(0);
 
   const handleSave = () => {
     const payload: ICountryMasterPayload = {
@@ -92,7 +105,7 @@ export const CountryMaster: React.FC = () => {
       MasterService.postCountryMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleSearch(pagging)
         })
         .catch(() => {
           //alert
@@ -110,7 +123,7 @@ export const CountryMaster: React.FC = () => {
       MasterService.putCountryMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleSearch(pagging)
         })
         .catch(() => {})
         .finally(() => {});
@@ -120,7 +133,7 @@ export const CountryMaster: React.FC = () => {
   const handleDelete = (id: any) => {
     MasterService.deleteCountryMasterById(id)
       .then(() => {
-        handleGetData();
+        handleSearch(pagging)
       })
       .catch(() => {})
       .finally(() => {});
@@ -130,16 +143,9 @@ export const CountryMaster: React.FC = () => {
     null
   );
 
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
-
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
-    };
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging(pagging)
+    handleGetData({...pagging,filter: {}})
   };
   return (
     <>
@@ -329,12 +335,32 @@ export const CountryMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          setPagging({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          })
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          });
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );
