@@ -37,7 +37,7 @@ const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permissionCat , permis
         className="App"
         style={{
           minHeight: "100vh",
-          minWidth: "100vW",
+          width:"100vw",
           backgroundColor: "#DADADA",
           position: "relative",
         }}
@@ -61,14 +61,6 @@ const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permissionCat , permis
         >
           <Outlet />
         </main>
-        <div
-          style={{
-            position: "absolute",
-            bottom: 0,
-            height: "30px",
-            width: "100vW",
-          }}
-        ></div>
 
         <footer
           className={`flex-grow transition-all duration-300  ${

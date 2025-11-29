@@ -36,7 +36,7 @@ const RoleList: React.FC = () => {
         hideLoading();
       })
       .catch((err) => {
-        error({title:err.error})
+        error({ title: err.error })
         hideLoading();
       })
       .finally(() => {
@@ -48,11 +48,11 @@ const RoleList: React.FC = () => {
     RoleService.deleteRole(row.roleId)
       .then((res) => {
         hideLoading();
-        success({title:"ลบข้อมูลสำเร็จ"})
+        success({ title: "ลบข้อมูลสำเร็จ" })
         handleGetData(pagging);
       })
       .catch((err) => {
-        error({title:err.error})
+        error({ title: err.error })
         hideLoading();
       })
       .finally(() => {
@@ -62,7 +62,7 @@ const RoleList: React.FC = () => {
   return (
     <div>
       <Layout header="การจัดการสิทธิ์">
-        <div className="bg-white p-4 rounded-lg"> 
+        <div className="bg-white p-4 rounded-lg">
           <DataTable
             header="รายการบทบาท"
             addButtonText="เพิ่ม"
@@ -93,11 +93,13 @@ const RoleList: React.FC = () => {
                 header: "บทบาท",
                 key: "roleName",
                 class: "whitespace-nowrap",
+                sort:true,
               },
               {
                 header: "รายละเอียด",
                 key: "description",
                 class: "whitespace-nowrap",
+                sort:true,
               },
             ]}
             onPageChange={(newPage) => {
@@ -107,16 +109,23 @@ const RoleList: React.FC = () => {
               handleGetData(p);
             }}
             onSizeChange={(newSize) => {
-              console.log(newSize);
               const p = pagging;
               p.page = 1;
               p.size = newSize;
               setPagging({ ...pagging, page: 1, size: newSize });
               handleGetData(p);
             }}
-            onSort={(sortKey, sortMode)=>{
-              setPagging({...pagging,sortBy:sortKey,order:sortMode})
-              handleGetData({...pagging,sortBy:sortKey,order:sortMode});
+            onSort={(sortKey, sortMode) => {
+              setPagging({
+                ...pagging,
+                sortBy: sortMode ? sortKey : undefined,
+                order: sortMode
+              })
+              handleGetData({
+                ...pagging,
+                sortBy: sortMode ? sortKey : undefined,
+                order: sortMode
+              });
             }}
             totalItem={totalItem}
             totalPage={totalPage}

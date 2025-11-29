@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../ui/button.component";
 import TooltipCustom from "./tooltipcustom.component";
-import { ConfigProvider, Switch } from "antd";
+import { ConfigProvider, Select, Switch } from "antd";
 import { COLORS } from "../../const/color.const";
 import { SortAscendingOutlined, SortDescendingOutlined } from "@ant-design/icons";
 import DateService from "../../service/date.service";
@@ -13,6 +13,7 @@ interface IColumn<T> {
   class?: string;
   render?: (row: T, index: number) => React.ReactNode;
   type?: "date" | "datetime" | "time" | "text" | "number"
+  sort?:boolean;
 }
 
 interface IRedirectOption<T> {
@@ -63,8 +64,8 @@ interface IDataTableProps<T> {
   addButtonText?: string;
 
   onSort?: (sortKey: keyof T | string, sortMode: "asc" | "desc" | null) => void;
-  onPageChange?: (newPage:number) => void;
-  onSizeChange?: (newSize:number) => void;
+  onPageChange?: (newPage: number) => void;
+  onSizeChange?: (newSize: number) => void;
 
   totalItem?: number;
   totalPage?: number;
@@ -112,7 +113,7 @@ export default function DataTable<
   onPageChange = () => { },
   onSizeChange = () => { },
   totalItem = 0,
-  totalPage= 0,
+  totalPage = 0,
 }: IDataTableProps<T>) {
   const [page, setPage] = useState(currentPage);
   const [itemsPerPage, setItemsPerPage] = useState(initialItemsPerPage);
@@ -150,7 +151,7 @@ export default function DataTable<
     onPageChange(newPage)
   };
 
-  const handleSizeChange = (newSize:number) =>{
+  const handleSizeChange = (newSize: number) => {
     setItemsPerPage(Number(newSize));
     setPage(1);
     onSizeChange(newSize)
@@ -232,7 +233,9 @@ export default function DataTable<
                     key={i}
                     className={`text-left py-3 px-4 ${col.class || ""}`}
                   >
-                    <div className="flex justify-between" onClick={() => handleSortChange(col.key)}>
+                    <div className="flex justify-between" onClick={() => {
+                      if(col.sort){handleSortChange(col.key)}
+                    }}>
                       <div>{col.header}</div>
                       <div>{col.key === sortKey ? <>
                         {
@@ -269,13 +272,13 @@ export default function DataTable<
                         ? col.render(row, index)
                         : col.type ? (
                           col.type === "date" ? <>
-                          {DateService.date(row[col.key as keyof T] as string)}
+                            {DateService.date(row[col.key as keyof T] as string)}
                           </> :
                             col.type === "datetime" ? <>
-                            {DateService.datetime(row[col.key as keyof T] as string)}
+                              {DateService.datetime(row[col.key as keyof T] as string)}
                             </> :
                               col.type === "time" ? <>
-                              {DateService.time(row[col.key as keyof T] as string)}
+                                {DateService.time(row[col.key as keyof T] as string)}
                               </> :
                                 (row[col.key as keyof T] as React.ReactNode))
                           : (row[col.key as keyof T] as React.ReactNode)
@@ -413,14 +416,14 @@ export default function DataTable<
           <div className="flex flex-col sm:flex-row items-center gap-3 text-sm sm:text-base">
             <span className="text-gray-600">
               Showing {indexOfFirstItem + 1} to{" "}
-              {indexOfFirstItem+data.length} of {totalItem}
+              {indexOfFirstItem + data.length} of {totalItem}
             </span>
 
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handlePageChange(1)}
                 disabled={page === 1}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${page === 1 ? "opacity-40 cursor-not-allowed" : ""
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === 1 ? "opacity-40 cursor-not-allowed" : ""
                   }`}
               >
                 «
@@ -428,20 +431,20 @@ export default function DataTable<
               <button
                 onClick={() => handlePageChange(Math.max(page - 1, 1))}
                 disabled={page === 1}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${page === 1 ? "opacity-40 cursor-not-allowed" : ""
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === 1 ? "opacity-40 cursor-not-allowed" : ""
                   }`}
               >
                 ‹
               </button>
 
-              <button className="w-8 h-8 border border-[#1659A2] text-[#1659A2] rounded-full flex items-center justify-center font-medium">
+              <button className="w-[42px] h-[42px] border border-[#1659A2] text-[#1659A2] rounded-full flex items-center justify-center font-medium">
                 {page}
               </button>
 
               <button
-                onClick={() => handlePageChange(Math.min(page + 1, totalPage ))}
+                onClick={() => handlePageChange(Math.min(page + 1, totalPage))}
                 disabled={page === totalPage}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
                   }`}
               >
                 ›
@@ -449,26 +452,38 @@ export default function DataTable<
               <button
                 onClick={() => handlePageChange(totalPage)}
                 disabled={page === totalPage}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
                   }`}
               >
                 »
               </button>
 
-              <select
-                value={itemsPerPage}
-                onChange={(e) => {
-                  handleSizeChange(Number(e.target.value))
+              <ConfigProvider
+                theme={{
+                  components: {
+                    Select: {
+                      activeBorderColor: "#00b34e",
+                      borderRadius: 8,
+                      hoverBorderColor: "#00b34e",
+                      activeOutlineColor: "rgba(0, 0, 0, 0)",
+                      zIndexPopup: 3000,
+                    },
+                  },
                 }}
-                className="border border-gray-300 rounded-md px-2 py-[4px] text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#1659A2]"
-
               >
-                {[20, 50, 100, 200, 300, 400].map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
+                <Select
+                  value={itemsPerPage}
+                  onChange={(e) => {
+                    handleSizeChange(Number(e))
+                  }}
+                  style={{ height: 42 }}>
+                  {[20, 50, 100, 200, 300, 400].map((n) => (
+                    <Select.Option key={n} value={n}>
+                      {n}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </ConfigProvider>
             </div>
           </div>
         </div>

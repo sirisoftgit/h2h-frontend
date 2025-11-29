@@ -32,6 +32,8 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
   const [showCard, setShowCard] = useState(false);
 
   const cardRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+
   const location = useLocation();
 
   //  เมนู (มีชั้นที่ 3)
@@ -282,11 +284,22 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
       document.addEventListener("mousedown", handleClickOutside);
     }
 
+    const handleClickOutsideNav = (event: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+
+    if (open) {
+      document.addEventListener("mousedown", handleClickOutsideNav);
+    }
+
     // ลบ listener ตอนปิดหรือ unmount
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutsideNav);
     };
-  }, [showCard, location, menuItems]);
+  }, [showCard,open, location, menuItems]);
 
   const handleClick = (index: number) => {
     setActiveIndex(activeIndex === index ? null : index);
@@ -531,6 +544,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
   return (
     <>
       {/* Navbar */}
+      <div ref={navRef}>
       <nav className="fixed top-0 left-0 w-[100vw] h-[70px] bg-white shadow-md flex justify-between items-center px-4 z-[2000]">
         <div className="flex items-center">
           <Button
@@ -833,6 +847,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
             </li>
           ))}
         </ul>
+      </div>
       </div>
     </>
   );

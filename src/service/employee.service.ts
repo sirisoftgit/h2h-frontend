@@ -6,24 +6,26 @@ import {
   IEmployeePosition,
   IEmployeePositionPayload,
 } from "../model/employee.model";
+import { IRoleData } from "../model/role.model";
 import { api } from "./http.service";
 
 const EmployeeService = {
-  async getEmployee(pagging: IPaggingSearch): Promise<IResPagging<IEmployee>> {
-    return api.post("/api/employee-role/getsome",{...pagging,});
-  },
-
-  async getEmployeeById(employeeAccountCode: string): Promise<IEmployee> {
-    return api.get(`/api/employee-role/${employeeAccountCode}`);
+  async getEmployeeSearch(pagging: IPaggingSearch): Promise<IResPagging<IEmployee>> {
+    return api.post("/api/employee-role/getsome", { ...pagging, });
   },
 
   async postEmployee(payload: IEmployeePayload): Promise<IEmployee> {
     return api.post("/api/employee-role", payload);
   },
 
+  async putEmployee(payload: IEmployeePayload): Promise<IEmployee> {
+    return api.put("/api/employee-role", payload);
+  },
+
   async postEditEmployee(payload: IEmployeePayload): Promise<IEmployee> {
     return api.post("/api/employee-role", payload);
   },
+
   async postEmployeePosition(
     payload: IEmployeePositionPayload
   ): Promise<IEmployeePosition> {
@@ -33,23 +35,36 @@ const EmployeeService = {
   async putEmployeePosition(
     payload: IEmployeePositionPayload
   ): Promise<IEmployeePosition> {
-    return api.post(`/api/employee-position/edit`, payload);
+    return api.put(`/api/employee-position`, payload);
   },
 
-  async getEmployeePosition(pagging: IPaggingSearch): Promise<IResPagging<IEmployeePosition>> {
-    return api.post("/api/employee-position/getsome",{...pagging});
-  },
-
-  async getEmployeePositionSearch(): Promise<IResPagging<IEmployeePosition>> {
-    return api.post("/api/employee-position/getsome",{});
+  async getEmployeePositionSearch(pagging: IPaggingSearch): Promise<IResPagging<IEmployeePosition>> {
+    return api.post("/api/employee-position/getsome", { ...pagging });
   },
 
   async deleteEmployeePosition(employeePositionId: number): Promise<void> {
     return api.delete(`/api/employee-position/${employeePositionId}`);
   },
 
-  async deleteEmployee(employeeCode: string): Promise<void> {
-    return api.delete(`/api/employee-role/${employeeCode}`);
+  async deleteEmployee(employeeRoleId: number): Promise<void> {
+    return api.delete(`/api/employee-role/${employeeRoleId}`);
+  },
+
+  //get Dropdown
+  async getEmployeePositionCreateDropdown(): Promise<{employeePosition:IEmployeePosition[],role:IRoleData[]}> {
+    return api.get(`/api/employee-position/create`);
+  },
+
+  async getEmployeePositionEditDropdown(employeePositionId:number): Promise<{employeePosition:IEmployeePosition,role:IRoleData[]}> {
+    return api.get(`/api/employee-position/edit/${employeePositionId}`);
+  },
+
+  async getEmployeeCreateDropdown(): Promise<{employeePosition:IEmployee[],role:IRoleData[]}> {
+    return api.get(`/api/employee-role/create`);
+  },
+
+  async getEmployeeEditDropdown(employeePositionId:number): Promise<{employeePosition:IEmployee,role:IRoleData[]}> {
+    return api.get(`/api/employee-role/edit/${employeePositionId}`);
   },
 };
 

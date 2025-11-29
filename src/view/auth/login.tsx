@@ -19,17 +19,6 @@ export default function LoginPage() {
 
   const navigate = useNavigate();
 
-  // const handleLogin = () => {
-  //   AuthService.login(username, password)
-  //     .then((res) => {
-  //       console.log(res);
-  //       return
-  //     })
-  //     .catch((err) => {
-  //       console.log(err);
-  //     });
-  // };
-
   const handleLogin = () => {
     showLoading()
     AuthService.login(username)
@@ -46,7 +35,6 @@ export default function LoginPage() {
       })
       .catch((err) => {
         error({title:"เข้าสู่ระบบไม่สำเร็จ"})
-        console.log("Login error:", err);
         hideLoading()
       });
   };

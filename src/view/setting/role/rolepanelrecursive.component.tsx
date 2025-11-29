@@ -28,7 +28,6 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
 }) => {
   const disabled = mode !== "add" && mode !== "edit";
 
-  console.log("data here:", data);
   const toggleCheckParent = (
     node: IMenuCategoryView,
     checked?: boolean
@@ -114,7 +113,6 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
   const isCategory = (d: any): d is IMenuCategoryView =>
     "subMenuCategorys" in d;
 
-  console.log("data: ", data);
   return (
     <div
       className="border"
@@ -153,9 +151,6 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
           {/* แสดง SubCategories */}
           {data.checkOpen &&
             data.subMenuCategorys?.map((cat, idx) => {
-              console.log(data);
-              console.log(data.subMenuCategorys);
-              console.log("Render SubCategory:", cat.menuCategoryName);
               return (
                 <div
                   key={`cat-${cat.menuCategoryId}-${idx}`}

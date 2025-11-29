@@ -25,6 +25,10 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  width: 100vw;
+  padding: 0;
+  overflow-x: hidden;
+  scrollbar-gutter: stable both;
 }
 
 code {
@@ -102,4 +106,8 @@ h2 {
   line-height: 22px; /* สูงกว่า font-size เพื่อ spacing ดีขึ้น */
   letter-spacing: 0.25px;
   vertical-align: middle;
+}
+
+[class*="ant-"][class*="disabled"] * {
+  cursor: default !important;
 }

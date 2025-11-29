@@ -240,7 +240,7 @@ const RoleForm: React.FC = () => {
           <div className="bg-white rounded-[20px] overflow-hidden p-5 mb-[50px] shadow-md space-y-4 ">
             <div className="flex gap-1">
               <div className="w-full">
-                <BaseForm label="บทบาท">
+                <BaseForm label="บทบาท" required>
                   <InputText
                     placeholder="Admin IT"
                     disabled={mode === "view"}
@@ -252,7 +252,7 @@ const RoleForm: React.FC = () => {
                 </BaseForm>
               </div>
               <div className="w-full">
-                <BaseForm label="รายละเอียด">
+                <BaseForm label="รายละเอียด" required>
                   <InputText
                     value={roleData?.description ?? ""}
                     disabled={mode === "view"}
@@ -265,7 +265,7 @@ const RoleForm: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-white rounded rounded-[20px] overflow-hidden p-5 shadow-md">
+          <div className="bg-white rounded-[20px] overflow-hidden p-5 shadow-md">
             <h2>สิทธิ์การใช้งานระบบ</h2>
             <hr className="mb-2"></hr>
             <div className="flex items-center justify-between select-none px-4 py-3 relative mb-2">

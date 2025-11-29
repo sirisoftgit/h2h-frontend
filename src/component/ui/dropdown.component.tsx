@@ -34,7 +34,7 @@ function Dropdown<T extends Record<string, any>>({
               borderRadius: 8,
               hoverBorderColor: "#34D399",
               activeOutlineColor: "rgba(0, 0, 0, 0)",
-              zIndexPopup:3000
+              zIndexPopup:2002
             },
           },
         }}
@@ -49,8 +49,8 @@ function Dropdown<T extends Record<string, any>>({
             onChange(val, selected);
           }}
           optionFilterProp="children"
-          style={style}
-          className="w-full h-[42px] text-black cursor-pointer"
+          style={{...style, cursor:(disabled?"default":"pointer")}}
+          className="w-full h-[42px] text-black"
           getPopupContainer={() => document.body} 
           allowClear
           onClear={()=>onClear()}
