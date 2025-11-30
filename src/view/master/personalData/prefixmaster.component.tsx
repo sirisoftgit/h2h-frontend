@@ -16,6 +16,8 @@ import Dropdown from "../../../component/ui/dropdown.component";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 
+import { useToast } from "../../../component/ui/toastnotify.component";
+
 interface IFormData {
   cbsPrefixNameTh: string;
   cbsPrefixNameEn: string;
@@ -57,8 +59,9 @@ export const PrefixMaster: React.FC = () => {
   });
 
   const [prefixMasterData, setPrefixMasterData] = useState<IPrefixMaster[]>([]);
-
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -71,15 +74,21 @@ export const PrefixMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomePrefixMaster(pagging)
+
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setPrefixMasterData(res.data);
+
         hideLoading();
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {
+        hideLoading();
+        error({ title: err.error });
+      })
+
       .finally(() => {});
   };
 
@@ -100,7 +109,7 @@ export const PrefixMaster: React.FC = () => {
       prefixId: 0,
     };
 
-    showLoading()
+    showLoading();
     if (mode === "add") {
       payload.cbsPrefixNameEn = formData.cbsPrefixNameEn;
       payload.cbsPrefixNameTh = formData.cbsPrefixNameTh;
@@ -114,6 +123,7 @@ export const PrefixMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+
           hideLoading();
         })
         .catch(() => {
@@ -135,21 +145,27 @@ export const PrefixMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MasterService.deletePrefixMasterById(id)
       .then(() => {
         handleGetData(pagging);
+
         hideLoading();
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -162,7 +178,8 @@ export const PrefixMaster: React.FC = () => {
       page: p.page,
       size: p.size,
     };
-
+    setPagging(pagging);
+    handleGetData({ ...pagging, filter: {} });
     showLoading();
     MasterService.postGetSomePrefixMaster(payload)
       .then((res) => {
@@ -174,7 +191,7 @@ export const PrefixMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex -translate-y-6 ">
+      <div className="flex   ">
         <div className="w-full">
           <BaseForm label="คำนำหน้า(ตัวย่อ)">
             <Dropdown
@@ -358,19 +375,32 @@ export const PrefixMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
+
           handleGetData(p);
+
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          setPagging({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode,
+          });
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode,
+          });
         }}
         totalItem={totalItem}
         totalPage={totalPage}

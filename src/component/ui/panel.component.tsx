@@ -32,7 +32,9 @@ const Panel: React.FC<IPanelProps> = ({ header, children }) => {
       </div>
 
       {/* Content */}
-      {open && <div className="p-4 overflow-hidden min-w-0">{children}</div>}
+      <div className={`pl-4 pr-4 pb-4 overflow-hidden min-w-0 ${open?"":"hidden"}`}>
+        {children}
+        </div>
     </div>
   );
 };

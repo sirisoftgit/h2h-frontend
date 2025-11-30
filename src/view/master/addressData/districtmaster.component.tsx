@@ -85,6 +85,7 @@ export const DistrictMaster: React.FC = () => {
   const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
     handleGetData(pagging);
+
     handleGetProvince();
   }, []);
 
@@ -97,17 +98,20 @@ export const DistrictMaster: React.FC = () => {
         setDistrictMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => {hideLoading()})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
+
   const handleGetProvince = () => {
-    showLoading();
-    MasterService.getProvinceMaster()
+    /*MasterService.getProvinceMaster()
+
       .then((res) => {
         setProvinceList(res);
         hideLoading();
       })
-      .catch(() => {});
+      .catch(() => {});*/
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -146,10 +150,11 @@ export const DistrictMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+
           hideLoading();
         })
         .catch(() => {
-          hideLoading()
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -164,6 +169,7 @@ export const DistrictMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+
           hideLoading();
         })
         .catch(() => {
@@ -178,6 +184,7 @@ export const DistrictMaster: React.FC = () => {
     MasterService.deleteDistrictMasterrById(id)
       .then(() => {
         handleGetData(pagging);
+
         hideLoading();
       })
       .catch(() => {
@@ -195,6 +202,8 @@ export const DistrictMaster: React.FC = () => {
       page: p.page,
       size: p.size,
     };
+    setPagging(pagging);
+    handleGetData({ ...pagging, filter: {} });
 
     showLoading();
     MasterService.postGetSomeDistrictMaster(payload)
@@ -207,7 +216,7 @@ export const DistrictMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex -translate-y-6 ">
+      <div className="flex   ">
         <div className="w-full">
           <BaseForm label="อำเภอ/เขต">
             <InputText
@@ -369,19 +378,32 @@ export const DistrictMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
+
           handleGetData(p);
+
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          setPagging({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode,
+          });
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode,
+          });
         }}
         totalItem={totalItem}
         totalPage={totalPage}

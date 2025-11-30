@@ -58,20 +58,25 @@ export const ProvinceMaster: React.FC = () => {
 
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
+
   useEffect(() => {
     handleGetData(pagging);
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomeProvinceMaster(pagging)
+
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setProvinceMasterData(res.data);
-        hideLoading()
+
+        hideLoading();
       })
-      .catch((err) => {hideLoading()})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -88,7 +93,7 @@ export const ProvinceMaster: React.FC = () => {
       districtMaster: [],
     };
 
-    showLoading()
+    showLoading();
     if (mode === "add") {
       payload.dbdProvinceCode = formData.dbdProvinceCode;
       payload.dbdProvinceName = formData.dbdProvinceName;
@@ -96,11 +101,13 @@ export const ProvinceMaster: React.FC = () => {
       MasterService.postProvinceMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
+
           handleGetData(pagging);
-          hideLoading()
+          hideLoading();
+          handleSearch(pagging);
         })
         .catch(() => {
-          hideLoading()
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -112,10 +119,14 @@ export const ProvinceMaster: React.FC = () => {
       MasterService.putProvinceMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
+
           handleGetData(pagging);
-          hideLoading()
+          hideLoading();
+          handleSearch(pagging);
         })
-        .catch(() => {hideLoading()})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
@@ -124,6 +135,7 @@ export const ProvinceMaster: React.FC = () => {
     MasterService.deleteProvinceMasterById(id)
       .then(() => {
         handleGetData(pagging);
+        handleSearch(pagging);
       })
       .catch(() => {})
       .finally(() => {});
@@ -134,7 +146,8 @@ export const ProvinceMaster: React.FC = () => {
       page: p.page,
       size: p.size,
     };
-
+    setPagging(pagging);
+    handleGetData({ ...pagging, filter: {} });
     showLoading();
     MasterService.postGetSomeProvinceMaster(payload)
       .then((res) => {
@@ -146,7 +159,7 @@ export const ProvinceMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex -translate-y-6 ">
+      <div className="flex   ">
         <div className="w-full">
           <BaseForm label="จังหวัด">
             <Dropdown
@@ -173,7 +186,16 @@ export const ProvinceMaster: React.FC = () => {
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                const p = pagging;
+                p.page = 1;
+                p.sortBy = undefined;
+                p.order = undefined;
+                handleSearch(p);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -297,19 +319,32 @@ export const ProvinceMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
+
           handleGetData(p);
+
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          setPagging({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode,
+          });
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode,
+          });
         }}
         totalItem={totalItem}
         totalPage={totalPage}

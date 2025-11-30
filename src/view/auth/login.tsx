@@ -19,17 +19,6 @@ export default function LoginPage() {
 
   const navigate = useNavigate();
 
-  // const handleLogin = () => {
-  //   AuthService.login(username, password)
-  //     .then((res) => {
-  //       console.log(res);
-  //       return
-  //     })
-  //     .catch((err) => {
-  //       console.log(err);
-  //     });
-  // };
-
   const handleLogin = () => {
     showLoading()
     AuthService.login(username)
@@ -46,7 +35,6 @@ export default function LoginPage() {
       })
       .catch((err) => {
         error({title:"เข้าสู่ระบบไม่สำเร็จ"})
-        console.log("Login error:", err);
         hideLoading()
       });
   };
@@ -99,7 +87,6 @@ export default function LoginPage() {
                   value={username}
                   placeholder="Enter your username"
                   onChange={(v) => {
-                    console.log("รหัสผ่านที่กรอก:", v);
                     setUsername(v);
                   }}
                 />
@@ -113,7 +100,6 @@ export default function LoginPage() {
                   <InputPassword
                     value={password}
                     onChange={(v) => {
-                      console.log("รหัสผ่านที่กรอก:", v);
                       setPassword(v);
                     }}
                     placeholder="Enter your password"

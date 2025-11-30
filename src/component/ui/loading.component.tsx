@@ -15,15 +15,16 @@ interface ILoadingContextProps {
 const LoadingContext = createContext<ILoadingContextType | null>(null);
 
 export const LoadingProvider: React.FC<ILoadingContextProps> = ({ children }) => {
-  const [isLoading, setIsLoading] = useState<boolean>(false)
+  const [isLoading, setIsLoading] = useState<number>(0)
 
   const showLoading = useCallback(() => {
-    setIsLoading(true)
+    setIsLoading(isLoading+1)
   }, []);
 
   const hideLoading = useCallback(() => {
-    setIsLoading(false)
+    setIsLoading(isLoading > 0 ? isLoading-1: 0)
   }, []);
+
 
   const value = useMemo(
     () => ({ showLoading, hideLoading }),
@@ -34,7 +35,7 @@ export const LoadingProvider: React.FC<ILoadingContextProps> = ({ children }) =>
     <LoadingContext.Provider value={value}>
       {children}
       {
-        isLoading ?
+        isLoading > 0 ?
           <>
             <div className="fixed inset-0 flex justify-center items-center bg-black/30 z-[9999]">
               <div className="flex flex-col items-center gap-4 p-6 bg-transparent">

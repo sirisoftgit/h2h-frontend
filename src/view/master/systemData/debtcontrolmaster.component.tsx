@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import BaseForm from "../../../component/ui/baseform.component";
-import { IPopupRef } from "../../../component/ui/popupdialog.component";
 import { Button } from "../../../component/ui/button.component";
 import {
   IDebtControlMaster,
@@ -8,16 +7,20 @@ import {
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import TextArea from "antd/es/input/TextArea";
+
+import { useToast } from "../../../component/ui/toastnotify.component";
+
 import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   controlDescription: string;
+  oldControlDescription: string;
 }
 
 export const DebtControlMaster: React.FC = () => {
-  const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
     controlDescription: "",
+    oldControlDescription: "",
   });
 
   const [mode] = useState<"add" | "edit">("add");
@@ -34,30 +37,36 @@ export const DebtControlMaster: React.FC = () => {
     updateDate: "",
   });
 
+
   const [_, setDebtControlMasterData] = useState<IDebtControlMaster[]>([]);
   const { showLoading, hideLoading } = useLoading();
+
+
+  const { success, error } = useToast();
+
+
   useEffect(() => {
     handleGetData();
   }, []);
 
   const handleGetData = () => {
+
     showLoading();
+
     MasterService.getDebtControlMaster()
       .then((res) => {
-        console.log(res);
-        setDebtControlMasterData(res);
-
-        const latest = res[res.length - 1];
-
-        // ถ้ามีข้อมูล ให้ใช้ debtDescription ของตัวล่าสุด
+        const latest = res[0];
         setFormData({
           controlDescription: latest ? latest.controlDescription : "",
+          oldControlDescription: latest ? latest.controlDescription : "",
         });
+
 
         hideLoading();
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {hideLoading();{ title: err.error }})
       .finally(() => {});
+
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -66,6 +75,12 @@ export const DebtControlMaster: React.FC = () => {
 
   const handleSave = () => {
     showLoading();
+
+    if(formData.controlDescription === null || formData.controlDescription ===""){
+      error({title: "กรุณากรอกข้อมูลเหตุบังคับหลักประกัน"})
+      return;
+    }
+
     const payload: IDebtControlMasterPayload = {
       controlDescription: "",
       debtControlId: 0,
@@ -73,18 +88,21 @@ export const DebtControlMaster: React.FC = () => {
       financialInstituteId: 0,
       isActive: false,
     };
-
+    showLoading()
     if (mode === "add") {
       payload.controlDescription = formData.controlDescription;
 
       MasterService.postDebtControlMaster(payload)
         .then(() => {
-          popupRef.current?.closePopup();
+          hideLoading()
+          success({title: "บันทึกข้อมูลสำเร็จ"})
           handleGetData();
+
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+        .catch((err) => {hideLoading();{ title: err.error }})
         .finally(() => {});
+
     } else {
       payload.debtControlId = editTarget.debtControlId;
       payload.isActive = editTarget.isActive;
@@ -92,19 +110,22 @@ export const DebtControlMaster: React.FC = () => {
 
       MasterService.putDebtControlMaster(payload)
         .then(() => {
-          popupRef.current?.closePopup();
+          hideLoading()
+          success({title: "บันทึกข้อมูลสำเร็จ"})
           handleGetData();
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+
+        .catch((err) => {hideLoading();{ title: err.error }})
         .finally(() => {});
+
     }
   };
 
   return (
     <>
       <div className=" lg:flex-row gap-4 mx-[35px] ">
-        <BaseForm label="ข้อมูลเหตุบังคับหลักประกัน">
+        <BaseForm label="ข้อมูลเหตุบังคับหลักประกัน" required>
           <div className="w-full">
             <TextArea
               value={formData.controlDescription}
@@ -121,14 +142,13 @@ export const DebtControlMaster: React.FC = () => {
                 bgColor="black"
                 textColor="white"
                 onClick={() => {
-                  handleChange("controlDescription", "");
+                  handleChange("controlDescription", formData.oldControlDescription);
                 }}
               />
               <Button
                 text="บันทึก"
                 onClick={() => {
                   handleSave();
-                  handleChange("controlDescription", "");
                 }}
               />
             </div>

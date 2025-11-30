@@ -16,6 +16,8 @@ import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 
+import { useToast } from "../../../component/ui/toastnotify.component";
+
 interface IFormData {
   identificationDocumentTypeEn: string;
   identificationDocumentTypeTh: string;
@@ -54,20 +56,27 @@ export const IdentificationDocumentType: React.FC = () => {
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
 
+  const { success, error } = useToast();
+
   useEffect(() => {
     handleGetData(pagging);
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomeIdentificationDocumentType(pagging)
+
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setIdentificationDocumentTypeData(res.data);
+
         hideLoading();
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {
+        hideLoading();
+        error({ title: err.error });
+      })
       .finally(() => {});
   };
 
@@ -85,7 +94,7 @@ export const IdentificationDocumentType: React.FC = () => {
       identificationDocument: [],
     };
 
-    showLoading()
+    showLoading();
     if (mode === "add") {
       payload.identificationDocumentTypeEn =
         formData.identificationDocumentTypeEn;
@@ -112,27 +121,32 @@ export const IdentificationDocumentType: React.FC = () => {
       payload.identificationDocumentTypeTh =
         formData.identificationDocumentTypeTh;
 
-      console.log("payload: ", payload);
       MasterService.putIdentificationDocumentType(payload)
         .then((res) => {
           console.log(res);
           popupRef.current?.closePopup();
           handleGetData(pagging);
+
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MasterService.deleteIdentificationDocumentTypeById(id)
       .then(() => {
         handleGetData(pagging);
+
         hideLoading();
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -144,7 +158,8 @@ export const IdentificationDocumentType: React.FC = () => {
       page: p.page,
       size: p.size,
     };
-
+    setPagging(pagging);
+    handleGetData({ ...pagging, filter: {} });
     showLoading();
     MasterService.postGetSomeIdentificationDocumentType(payload)
       .then((res) => {
@@ -156,7 +171,7 @@ export const IdentificationDocumentType: React.FC = () => {
 
   return (
     <>
-      <div className="flex -translate-y-6 ">
+      <div className="flex   ">
         <div className="w-full">
           <BaseForm label="ประเภทเอกสารยืนยันตัวตน">
             <Dropdown
@@ -304,19 +319,32 @@ export const IdentificationDocumentType: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
+
           handleGetData(p);
+
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          setPagging({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode,
+          });
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode,
+          });
         }}
         totalItem={totalItem}
         totalPage={totalPage}

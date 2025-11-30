@@ -7,7 +7,8 @@ export interface IResPagging<T> {
 }
 
 export interface IPaggingSearch {
-  order?: "asc" | "desc"|null;
+  filter?: any
+  order?: "asc" | "desc" | null;
   page: number;
   size: number;
   sortBy?: string;

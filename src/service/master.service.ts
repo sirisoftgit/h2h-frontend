@@ -56,6 +56,7 @@ import {
   IBaacBranchMaster,
   IBaacRegionMasterPayload,
   IBaacRegionMaster,
+  ISubDistrictMaster,
 } from "../model/master/masterdata.model";
 import { IDebtControlMaster } from "../model/master/masterdata.model";
 import { IDebtControlMasterPayload } from "../model/master/masterdata.model";
@@ -86,8 +87,8 @@ const MasterService = {
   },
 
   // _________________________________Asset____________________________________
-  async getAssetTypeMaster(): Promise<IAssetTypeMaster[]> {
-    return api.get("/api/master/asset-type-master");
+  async getAssetTypeMaster(payload:IPaggingSearch): Promise<IResPagging<IAssetTypeMaster>> {
+    return api.post("/api/master/identification-document-type-master/getsome",payload);
   },
 
   async postGetSomeAssetTypeMaster(
@@ -608,8 +609,8 @@ const MasterService = {
   },
 
   // _________________________________PrefixMaster____________________________________
-  async getPrefixMaster(): Promise<IPrefixMaster[]> {
-    return api.get("/api/master/prefix-master");
+  async getPrefixMaster(payload:IPaggingSearch): Promise<IResPagging<IPrefixMaster>> {
+    return api.post("/api/master/prefix-master/getsome",payload);
   },
 
   async postGetSomePrefixMaster(
@@ -633,10 +634,8 @@ const MasterService = {
   },
 
   // _________________________________IdentificationDocumentType____________________________________
-  async getIdentificationDocumentType(): Promise<
-    IIdentificationDocumentType[]
-  > {
-    return api.get("/api/master/identification-document-type-master");
+  async getIdentificationDocumentType(payload:IPaggingSearch): Promise<IResPagging<IIdentificationDocumentType>> {
+    return api.post("/api/master/identification-document-type-master/getsome",payload);
   },
 
   async postGetSomeIdentificationDocumentType(
@@ -724,8 +723,8 @@ const MasterService = {
   },
 
   // _________________________________CountryMaster____________________________________
-  async getCountryMaster(): Promise<ICountryMaster[]> {
-    return api.get("/api/master/country-master");
+  async getCountryMaster(payload:IPaggingSearch): Promise<IResPagging<ICountryMaster>> {
+    return api.post("/api/master/country-master/getsome",{...payload});
   },
   async postGetSomeCountryMaster(
     pagging: IPaggingSearch
@@ -748,8 +747,8 @@ const MasterService = {
   },
 
   // _________________________________CountryMaster____________________________________
-  async getProvinceMaster(): Promise<IProvinceMaster[]> {
-    return api.get("/api/master/province-master");
+  async getProvinceMaster(payload:IPaggingSearch): Promise<IResPagging<IProvinceMaster>> {
+    return api.post("/api/master/province-master/getsome",payload);
   },
 
     async postGetSomeProvinceMaster(pagging:IPaggingSearch): Promise<IResPagging<IProvinceMaster>> {
@@ -771,8 +770,8 @@ const MasterService = {
   },
 
   // _________________________________DistrictMaster____________________________________
-  async getDistrictMaster(): Promise<IDistrictMaster[]> {
-    return api.get("/api/master/district-master");
+  async getDistrictMaster(payload:IPaggingSearch): Promise<IResPagging<IDistrictMaster>> {
+    return api.post("/api/master/district-master/getsome",{...payload});
   },
 
   async postGetSomeDistrictMaster(
@@ -881,7 +880,11 @@ const MasterService = {
 
   // _________________________________BaacRegionMaster____________________________________
   async getBaacRegionMaster(): Promise<IBaacRegionMaster[]> {
-    return api.get("/api/master/baac-region-master");
+    return api.get("/master/baac-organization-master/baac-region-master/getsome");
+  },
+
+  async getBaacRegionMasterSearch(pagging:IPaggingSearch): Promise<IBaacRegionMaster[]> {
+    return api.post("/master/baac-organization-master/baac-region-master/getsome",{...pagging});
   },
 
   async postGetSomeBaacRegionMaster(

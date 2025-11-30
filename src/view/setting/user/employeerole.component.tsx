@@ -6,30 +6,32 @@ import PopupDialog, {
   IPopupRef,
 } from "../../../component/ui/popupdialog.component";
 import { Button } from "../../../component/ui/button.component";
-import {} from "../../../model/master/masterdata.model";
-import MasterService from "../../../service/master.service";
+import { } from "../../../model/master/masterdata.model";
 import { COLORS } from "../../../const/color.const";
 import { IEmployee, IEmployeePayload } from "../../../model/employee.model";
 import EmployeeService from "../../../service/employee.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { IRoleData } from "../../../model/role.model";
-import RoleService from "../../../service/role.service";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
-  employeeCode: string;
-  roleId: number;
-  employeeRoleId: number;
+  employeeCode: string | null;
+  roleId: number | null;
+}
+
+interface ISearchData {
+  employeeCode?: string;
+  roleId?: number;
 }
 
 export const EmployeeRoleList: React.FC = () => {
-  const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
-    employeeCode: "",
-    roleId: 0,
-    employeeRoleId: 0,
+    employeeCode: null,
+    roleId: null,
   });
+  const [search, setSearch] = useState<ISearchData>({})
 
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IEmployee>({
@@ -54,125 +56,148 @@ export const EmployeeRoleList: React.FC = () => {
   });
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
   });
-
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
 
   const [employeeData, setEmployeeData] = useState<IEmployee[]>([]);
 
+  const popupRef = useRef<IPopupRef>(null);
+
+  const [roleDropdown, setRoleDropdown] = useState<IRoleData[]>([]);
+
   useEffect(() => {
-    handleGetData(pagging);
-    handleGetRole();
+    showLoading()
+    EmployeeService.getEmployeeCreateDropdown().then(res => {
+      setRoleDropdown(res.role)
+      hideLoading()
+    }).catch(err => {
+      error({ title: err.error })
+      hideLoading()
+    }).finally(() => {
+      handleGetData(pagging);
+    })
   }, []);
-
-  const handleGetRole = () => {
-    RoleService.getRole() // ปรับให้เป็น method จริงที่เรียก roles
-      .then((res: IRoleData[]) => {
-        setRoles(res);
-      })
-      .catch((err) => console.error(err));
-  };
-  const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading();
-    EmployeeService.getEmployee(pagging)
-      .then((res) => {
-        setTotalPage(res.total_pages);
-        setTotalItem(res.total);
-
-        setEmployeeData(res.data || []);
-        console.log(res.data);
-        hideLoading();
-      })
-      .catch((err) => {
-        console.error(err);
-      });
-  };
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading();
+    EmployeeService.getEmployeeSearch(pagging).then((res) => {
+      setTotalPage(res.total_pages);
+      setTotalItem(res.total);
+      const employeesWithRoleName = res.data.map((emp) => ({
+        ...emp,
+        roleName: emp.role?.roleName || "-",
+      }));
+      setEmployeeData(employeesWithRoleName);
+      hideLoading()
+    })
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading()
+      })
+  };
+
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging({ ...pagging })
+    handleGetData({ ...pagging, filter: search })
+  }
+
   const handleSave = () => {
+    if (!formData.employeeCode || formData.employeeCode === "") {
+      error({ title: "กรุณาระบุรหัสพนักงาน" });
+      return;
+    }
+
+    if (!formData.roleId) {
+      error({ title: "กรุณาเลือกบทบาท" });
+      return;
+    }
+
     const payload: IEmployeePayload = {
-      employeeCode: "",
-      roleId: 0,
-      employeeRoleId:0,
-  
-    };
-
+      employeeRoleId: 0,
+      employeeCode: formData.employeeCode,
+      roleId: formData.roleId
+    }
+    showLoading()
     if (mode === "add") {
-      payload.employeeCode = formData.employeeCode;
-      payload.roleId = formData.roleId;
-      payload.employeeRoleId = formData.employeeRoleId
-
-      console.log(payload)
-      EmployeeService.postEmployee(payload)
-        .then(() => {
-          popupRefUser.current?.closePopup();
-          handleGetData(pagging);
-        })
-        .catch(() => {
-          //alert
-        })
-        .finally(() => {});
-    } else {
-      payload.employeeCode = formData.employeeCode;
-      payload.roleId = formData.roleId;
-      payload.employeeRoleId = editTarget.employeeRoleId;
-
-      console.log("payload: ",payload)
-      EmployeeService.postEditEmployee(payload)
-        .then(() => {
-          popupRefUser.current?.closePopup();
-          handleGetData(pagging);
-        })
-        .catch(() => {})
-        .finally(() => {});
+      EmployeeService.postEmployee(payload).then(() => {
+        success({ title: "เพิ่มข้อมูลสำเร็จ" })
+        hideLoading()
+        handleSearch(pagging);
+        popupRef.current?.closePopup();
+      }).catch(err => {
+        error({ title: err.error })
+        hideLoading()
+      })
+    }
+    else {
+      payload.employeeRoleId = editTarget.employeeRoleId
+      EmployeeService.putEmployee(payload).then(() => {
+        success({ title: "แก้ไขข้อมูลสำเร็จ" })
+        hideLoading()
+        handleSearch(pagging);
+        popupRef.current?.closePopup();
+      }).catch(err => {
+        error({ title: err.error })
+        hideLoading()
+      })
     }
   };
 
-  const handleDelete = (id: any) => {
-    EmployeeService.deleteEmployee(id)
-      .then(() => {
-        handleGetData(pagging);
-      })
-      .catch(() => {})
-      .finally(() => {});
-  };
-  const [roles, setRoles] = useState<IRoleData[]>([]);
-  const [searchSelectedRole, setSearchSelectedRole] =
-    useState<IRoleData | null>(null);
+  const handleAdd = () => {
+    setFormData({
+      employeeCode: null,
+      roleId: null,
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
 
-  const popupRefUser = useRef<IPopupRef>(null);
-  const [searchEmployeeAccountCode, setSearchEmployeeAccountCode] =
-    useState("");
+  const handleEdit = (data: IEmployee) => {
+    setEditTarget(data)
+    setFormData({
+      employeeCode: data.employeeCode,
+      roleId: data.roleId,
+    })
+    setMode("edit");
+    popupRef.current?.openPopup();
+  }
 
-  const handleClear = () => {
-    setSearchEmployeeAccountCode("");
-    setSearchSelectedRole(null);
-  };
-
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      employeeCode: searchEmployeeAccountCode || "",
-      roleId: searchSelectedRole?.roleId || 0,
-      page: p.page,
-      size: p.size,
-    };
+  const handleDelete = (data: IEmployee) => {
     showLoading();
-    EmployeeService.getEmployee(payload)
-      .then((res) => {
-        console.log("ssss: ", res.data);
-        setEmployeeData(res.data);
+    EmployeeService.deleteEmployee(data.employeeRoleId)
+      .then(() => {
+        handleSearch(pagging)
+        success({ title: "ลบข้อมูลสำเร็จ" })
+        hideLoading()
+      })
+      .catch((err) => {
+        error({ title: err.error })
         hideLoading();
       })
-      .catch((err) => console.error(err));
+  }
+
+  //search method
+  const handleSearchChange = (key: keyof ISearchData, value: any) => {
+    setSearch((prev) => ({ ...prev, [key]: value }));
   };
+
+  const handleSearchClear = () => {
+    setSearch({
+      employeeCode: undefined,
+      roleId: undefined,
+    })
+  }
 
   return (
     <>
@@ -181,9 +206,9 @@ export const EmployeeRoleList: React.FC = () => {
           <BaseForm label="รหัสพนักงาน">
             <InputText
               placeholder="รหัสพนักงาน"
-              value={searchEmployeeAccountCode}
+              value={search.employeeCode ?? undefined}
               maxLength={11}
-              onChange={setSearchEmployeeAccountCode}
+              onChange={(e) => handleSearchChange("employeeCode", e)}
             />
           </BaseForm>
         </div>
@@ -191,12 +216,19 @@ export const EmployeeRoleList: React.FC = () => {
         <div className="w-full">
           <BaseForm label="บทบาท">
             <Dropdown
-              data={roles}
-              value={searchSelectedRole?.roleId}
-              onChange={(val, role) => role && setSearchSelectedRole(role)}
+              data={roleDropdown}
+              value={search.roleId ?? undefined}
+              onChange={(val, role) => {
+                if (role) { handleSearchChange("roleId", role.roleId) }
+                else { handleSearchChange("roleId", undefined) }
+              }
+              }
               labelKey="roleName"
               valueKey="roleId"
               placeholder="บทบาท"
+              onClear={() =>
+                handleSearchChange("roleId", undefined)
+              }
             />
           </BaseForm>
         </div>
@@ -209,7 +241,7 @@ export const EmployeeRoleList: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={handleClear}
+              onClick={handleSearchClear}
             />
           </div>
 
@@ -219,8 +251,9 @@ export const EmployeeRoleList: React.FC = () => {
               onClick={() => {
                 const p = pagging;
                 p.page = 1;
-                setPagging({ ...pagging, page: 1 });
-                handleSearch(p);
+                p.sortBy = undefined;
+                p.order = undefined
+                handleSearch(p)
               }}
             />
           </div>
@@ -228,12 +261,11 @@ export const EmployeeRoleList: React.FC = () => {
       </BaseForm>
 
       {/* Employee Popup */}
-
       <PopupDialog
         header={
           mode === "add" ? "เพิ่มข้อมูลผู้ใช้งาน" : "แก้ไขข้อมูลผู้ใช้งาน"
         }
-        ref={popupRefUser}
+        ref={popupRef}
         onClose={() => {
           handleChange("employeeCode", "");
           handleChange("roleId", null);
@@ -242,10 +274,10 @@ export const EmployeeRoleList: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสพนักงาน">
+              <BaseForm label="รหัสพนักงาน" required>
                 <InputText
                   placeholder="รหัสพนักงาน"
-                  value={formData.employeeCode}
+                  value={formData.employeeCode ?? undefined}
                   maxLength={11}
                   disabled={mode === "edit"}
                   onChange={(e) => handleChange("employeeCode", e)}
@@ -254,16 +286,21 @@ export const EmployeeRoleList: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="บทบาท">
+              <BaseForm label="บทบาท" required>
                 <Dropdown
-                  data={roles}
-                  value={formData.roleId}
-                  onChange={(val, role) =>
-                    role && handleChange("roleId", role.roleId)
-                  } // ต้องใช้ roleId
+                  data={roleDropdown}
+                  value={formData.roleId ?? undefined}
+                  onChange={(val, role) => {
+                    if (role) { handleChange("roleId", role.roleId) }
+                    else { handleChange("roleId", null) }
+                  }
+                  }
                   labelKey="roleName"
                   valueKey="roleId"
                   placeholder="บทบาท"
+                  onClear={() =>
+                    handleChange("roleId", null)
+                  }
                 />
               </BaseForm>
             </div>
@@ -276,7 +313,7 @@ export const EmployeeRoleList: React.FC = () => {
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
                 onClick={() => {
-                  popupRefUser.current?.closePopup();
+                  popupRef.current?.closePopup();
                   handleChange("employeeCode", "");
                   handleChange("roleId", null);
                 }}
@@ -296,21 +333,9 @@ export const EmployeeRoleList: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setMode("add");
-          popupRefUser.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IEmployee, index) => {
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            employeeCode: data.employeeCode,
-            roleId: data.roleId,
-            employeeRoleId: data.employeeRoleId,
-          });
-          popupRefUser.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={handleDelete}
         data={employeeData}
@@ -319,30 +344,31 @@ export const EmployeeRoleList: React.FC = () => {
             header: "ชื่อผู้ใช้",
             key: "employeeCode",
             class: "whitespace-nowrap",
+            sort:true,
           },
           {
             header: "บทบาท",
             key: "roleName",
             class: "whitespace-nowrap",
-            render: (row: IEmployee) => {
-              const role = roles.find((r) => r.roleId === row.roleId);
-              return role?.roleName ?? "-";
-            },
           },
         ]}
         onPageChange={(newPage) => {
           const p = pagging;
           p.page = newPage;
-          setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;
-          setPagging({ ...pagging, page: 1, size: newSize });
-          handleGetData(p);
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          });
         }}
         totalItem={totalItem}
         totalPage={totalPage}

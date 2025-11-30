@@ -135,7 +135,7 @@ export const RentalTypeMaster: React.FC = () => {
   };
   return (
     <>
-      <div className="flex -translate-y-6 ">
+      <div className="flex   ">
         <div className="w-full">
           <BaseForm label="ประเภทสิทธิการเช่า">
             <InputText

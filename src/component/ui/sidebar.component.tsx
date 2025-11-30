@@ -32,6 +32,8 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
   const [showCard, setShowCard] = useState(false);
 
   const cardRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+
   const location = useLocation();
 
   //  เมนู (มีชั้นที่ 3)
@@ -259,7 +261,6 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
         });
       }
       if (foundActiveRoute) {
-        console.log(menu.label, "true");
         setActiveIndex(index);
       }
       if (menu.href) {
@@ -282,11 +283,22 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
       document.addEventListener("mousedown", handleClickOutside);
     }
 
+    const handleClickOutsideNav = (event: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+
+    if (open) {
+      document.addEventListener("mousedown", handleClickOutsideNav);
+    }
+
     // ลบ listener ตอนปิดหรือ unmount
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutsideNav);
     };
-  }, [showCard, location, menuItems]);
+  }, [showCard,open, location, menuItems]);
 
   const handleClick = (index: number) => {
     setActiveIndex(activeIndex === index ? null : index);
@@ -315,7 +327,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
           return (
             <li
               key={subindex}
-              className={`${level === 2 ? "ml-[20px]" : level === 3 ? "ml-[40px]" : ""
+              className={`${level === 2 ? "ml-[20px]" : level === 3 ? "ml-[20px]" : ""
                 } mr-2`}
             >
               {submenu.bypass ? (
@@ -325,13 +337,15 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                       <div
                         className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
                         ${activeSubIndex === submenu.label
-                            ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent text-[#007A3D]"
-                            : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                          }`}
+                            ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent"
+                            : "text-gray-800 hover:bg-gray-200 hover:text-green-700 "
+                          } 
+                          ${level === 2 ? "font-medium" : level === 3 ? "font-normal" : ""}
+                          `}
                         onClick={() => handleSubClick(submenu.label)}
                       >
                         <p
-                          className="text-[14px] font-medium leading-[18px] flex-1 text-left whitespace-break-spaces"
+                          className="text-[14px] leading-[18px] flex-1 text-left whitespace-break-spaces"
                           dangerouslySetInnerHTML={{ __html: submenu.label }}
                         ></p>
 
@@ -351,7 +365,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                       </div>
                       <ul className="m-0 p-0">
                         {activeSubIndex === submenu.label &&
-                          renderSubmenu(submenu.children, 2)}
+                          renderSubmenu(submenu.children, level+1)}
                       </ul>
                     </>
                   ) : (
@@ -366,10 +380,12 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                               ${activePath === submenu.href
                             ? "bg-[#ffffff] text-[#007A3D]"
                             : "text-gray-700 hover:bg-gray-200 hover:text-green-700"
-                          }`}
+                          }
+                          ${level === 2 ? "font-medium" : level === 3 ? "font-normal" : ""}
+                          `}
                       >
                         <p
-                          className="text-[14px] font-medium leading-[18px] flex-1 text-left whitespace-break-spaces"
+                          className="text-[14px] leading-[18px] flex-1 text-left whitespace-break-spaces"
                           dangerouslySetInnerHTML={{ __html: submenu.label }}
                         ></p>
                       </Link>
@@ -385,13 +401,13 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                           <div
                             className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
                         ${activeSubIndex === submenu.label
-                                ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent text-[#007A3D]"
+                                ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent font-medium"
                                 : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
                               }`}
                             onClick={() => handleSubClick(submenu.label)}
                           >
                             <p
-                              className="text-[14px] font-medium leading-[18px] flex-1 text-left whitespace-break-spaces"
+                              className="text-[14px] leading-[18px] flex-1 text-left whitespace-break-spaces"
                               dangerouslySetInnerHTML={{
                                 __html: submenu.label,
                               }}
@@ -413,7 +429,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                           </div>
                           <ul className="m-0 p-0">
                             {activeSubIndex === submenu.label &&
-                              renderSubmenu(submenu.children, 2)}
+                              renderSubmenu(submenu.children, level+1)}
                           </ul>
                         </>
                       ) : (
@@ -428,10 +444,12 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                               ${activePath === submenu.href
                                 ? "bg-transparent text-[#007A3D]"
                                 : "text-gray-700 hover:bg-gray-200 hover:text-green-700"
-                              }`}
+                              }
+                              ${level === 2 ? "font-medium" : level === 3 ? "font-normal" : ""}
+                              `}
                           >
                             <p
-                              className="text-[14px] font-medium leading-[18px] flex-1 text-left whitespace-break-spaces"
+                              className="text-[14px] leading-[18px] flex-1 text-left whitespace-break-spaces"
                               dangerouslySetInnerHTML={{
                                 __html: submenu.label,
                               }}
@@ -451,13 +469,15 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                           <div
                             className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
                         ${activeSubIndex === submenu.label
-                                ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent text-[#007A3D]"
+                                ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent font-medium"
                                 : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                              }`}
+                              }
+                              ${level === 2 ? "font-medium" : level === 3 ? "font-normal" : ""}
+                              `}
                             onClick={() => handleSubClick(submenu.label)}
                           >
                             <p
-                              className="text-[14px] font-medium leading-[18px] flex-1 text-left whitespace-break-spaces"
+                              className="text-[14px] leading-[18px] flex-1 text-left whitespace-break-spaces"
                               dangerouslySetInnerHTML={{
                                 __html: submenu.label,
                               }}
@@ -479,7 +499,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                           </div>
                           <ul className="m-0 p-0">
                             {activeSubIndex === submenu.label &&
-                              renderSubmenu(submenu.children, 2)}
+                              renderSubmenu(submenu.children, level+1)}
                           </ul>
                         </>
                       ) : (
@@ -492,12 +512,14 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                             onClick={() => handleLinkClick(submenu.href)}
                             className={`flex items-center w-full text-[14px] pl-4 pr-4 py-[10px] transition-all duration-200
                               ${activePath === submenu.href
-                                ? "bg-[#ffffff] text-[#007A3D]"
+                                ? "bg-[#ffffff] text-[#007A3D] "
                                 : "text-gray-700 hover:bg-gray-200 hover:text-green-700"
-                              }`}
+                              }
+                              ${level === 2 ? "font-medium" : level === 3 ? "font-normal" : ""}
+                              `}
                           >
                             <p
-                              className="text-[14px] font-medium leading-[18px] flex-1 text-left whitespace-break-spaces"
+                              className="text-[14px] leading-[18px] flex-1 text-left whitespace-break-spaces"
                               dangerouslySetInnerHTML={{
                                 __html: submenu.label,
                               }}
@@ -521,6 +543,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
   return (
     <>
       {/* Navbar */}
+      <div ref={navRef}>
       <nav className="fixed top-0 left-0 w-[100vw] h-[70px] bg-white shadow-md flex justify-between items-center px-4 z-[2000]">
         <div className="flex items-center">
           <Button
@@ -823,6 +846,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
             </li>
           ))}
         </ul>
+      </div>
       </div>
     </>
   );

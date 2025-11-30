@@ -13,10 +13,13 @@ const AddressData: React.FC = () => {
   const [formData, setFormData] = useState<IFormData>({});
 
   useEffect(() => {
-    MasterService.getAssetTypeMaster()
+    MasterService.getAssetTypeMaster({
+      page: 0,
+      size: 0
+    })
       .then((res) => {
         console.log(res);
-        setFormData(res);
+        setFormData(res.data);
       })
       .catch((err) => {})
       .finally(() => {

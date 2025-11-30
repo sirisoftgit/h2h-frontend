@@ -18,7 +18,7 @@ const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
 
     const handleOpen = () => setOpen(true);
     const handleClose = () => {
-      setOpen(false); 
+      setOpen(false);
       if (onClose) onClose();
     };
 
@@ -32,24 +32,24 @@ const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
     if (!open) return null;
 
     return (
-<div className="fixed inset-0 flex items-start justify-center bg-black/40 z-[10000]">
-  <div className="bg-white rounded-xl w-[1041px] max-w-[90vw] mt-8">
-    {/* Header */}
-    <div   style={{ backgroundColor: COLORS.BLACK[100] }}
-  className="p-2 flex justify-between items-center rounded-t-lg">
-      <h2 className="py-2">{header}</h2>
-      <button
-        className="text-gray-600 font-bold mr-3"
-        onClick={handleClose}
-      >
-        ✕
-      </button>
-    </div>
+      <div className="fixed inset-0 flex items-start justify-center bg-black/40 z-[2001]">
+        <div className="bg-white rounded-xl w-[1041px] max-w-[90vw] mt-8">
+          {/* Header */}
+          <div style={{ backgroundColor: COLORS.BLACK[100] }}
+            className="p-2 flex justify-between items-center rounded-t-lg">
+            <h2 className="py-2 px-2 text-[16px]">{header}</h2>
+            <button
+              className="text-gray-600 font-bold mr-3"
+              onClick={handleClose}
+            >
+              ✕
+            </button>
+          </div>
 
-    {/* Content */}
-    <div className="mt-4 ">{children}</div>
-  </div>
-</div>
+          {/* Content */}
+          <div className="mt-4 ">{children}</div>
+        </div>
+      </div>
 
     );
   }

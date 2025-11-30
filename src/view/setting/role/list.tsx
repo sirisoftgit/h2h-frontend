@@ -5,6 +5,7 @@ import { IRoleData } from "../../../model/role.model";
 import RoleService from "../../../service/role.service";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 const RoleList: React.FC = () => {
   const [DocData, setDocData] = useState<IRoleData[]>([]);
@@ -18,6 +19,7 @@ const RoleList: React.FC = () => {
   const [totalItem, setTotalItem] = useState<number>(0);
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
 
   //  สร้างข้อมูลจำลอง
   useEffect(() => {
@@ -31,12 +33,13 @@ const RoleList: React.FC = () => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setDocData(res.data);
+        hideLoading();
       })
       .catch((err) => {
-        console.log(err);
+        error({ title: err.error })
+        hideLoading();
       })
       .finally(() => {
-        hideLoading();
       });
   };
 
@@ -44,18 +47,22 @@ const RoleList: React.FC = () => {
     showLoading();
     RoleService.deleteRole(row.roleId)
       .then((res) => {
+        hideLoading();
+        success({ title: "ลบข้อมูลสำเร็จ" })
         handleGetData(pagging);
       })
-      .catch(() => {})
-      .finally(() => {
+      .catch((err) => {
+        error({ title: err.error })
         hideLoading();
+      })
+      .finally(() => {
       });
   };
 
   return (
     <div>
       <Layout header="การจัดการสิทธิ์">
-        <div className="bg-white p-4 rounded-lg"> 
+        <div className="bg-white p-4 rounded-lg">
           <DataTable
             header="รายการบทบาท"
             addButtonText="เพิ่ม"
@@ -86,11 +93,13 @@ const RoleList: React.FC = () => {
                 header: "บทบาท",
                 key: "roleName",
                 class: "whitespace-nowrap",
+                sort:true,
               },
               {
                 header: "รายละเอียด",
                 key: "description",
                 class: "whitespace-nowrap",
+                sort:true,
               },
             ]}
             onPageChange={(newPage) => {
@@ -100,16 +109,23 @@ const RoleList: React.FC = () => {
               handleGetData(p);
             }}
             onSizeChange={(newSize) => {
-              console.log(newSize);
               const p = pagging;
               p.page = 1;
               p.size = newSize;
               setPagging({ ...pagging, page: 1, size: newSize });
               handleGetData(p);
             }}
-            onSort={(sortKey, sortMode)=>{
-              setPagging({...pagging,sortBy:sortKey,order:sortMode})
-              handleGetData({...pagging,sortBy:sortKey,order:sortMode});
+            onSort={(sortKey, sortMode) => {
+              setPagging({
+                ...pagging,
+                sortBy: sortMode ? sortKey : undefined,
+                order: sortMode
+              })
+              handleGetData({
+                ...pagging,
+                sortBy: sortMode ? sortKey : undefined,
+                order: sortMode
+              });
             }}
             totalItem={totalItem}
             totalPage={totalPage}

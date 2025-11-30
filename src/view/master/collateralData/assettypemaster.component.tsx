@@ -13,6 +13,7 @@ import {
 import MasterService from "../../../service/master.service";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
   cbsAssetCode: string;
@@ -55,12 +56,15 @@ export const AssetTypeMaster: React.FC = () => {
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
 
+  const { success, error } = useToast();
+
   useEffect(() => {
     handleGetData(pagging);
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
+
     MasterService.postGetSomeAssetTypeMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
@@ -68,7 +72,10 @@ export const AssetTypeMaster: React.FC = () => {
         setAssetTypeMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -86,7 +93,7 @@ export const AssetTypeMaster: React.FC = () => {
     payload.cbsAssetName = formData.cbsAssetName;
     payload.displayText = formData.displayText;
 
-    showLoading()
+    showLoading();
     MasterService.putAssetTypeMaster(payload)
       .then(() => {
         handleGetData(pagging);
@@ -104,7 +111,8 @@ export const AssetTypeMaster: React.FC = () => {
       page: p.page,
       size: p.size,
     };
-
+    setPagging(pagging);
+    handleGetData({ ...pagging, filter: {} });
     showLoading();
     MasterService.postGetSomeAssetTypeMaster(payload)
       .then((res) => {
@@ -134,19 +142,32 @@ export const AssetTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
+
           handleGetData(p);
+
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          setPagging({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode,
+          });
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode,
+          });
         }}
         totalItem={totalItem}
         totalPage={totalPage}
