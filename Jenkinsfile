@@ -115,7 +115,7 @@ pipeline {
 
                         sh """
                             oc login api.grok.ez.baac.or.th:6443 --username=\$OC_USER --password=\$OC_PASS --insecure-skip-tls-verify
-                            oc project h2h-frontend-application
+                            oc project h2h
 
                             # Add or overwrite emptyDir volume สำหรับ nginx cache
                             oc set volume deployment/h2h-frontend-application \
