@@ -14,6 +14,8 @@ import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
   identificationDocumentTypeEn: string;
@@ -44,18 +46,30 @@ export const IdentificationDocumentType: React.FC = () => {
   const [identificationDocumentTypeData, setIdentificationDocumentTypeData] =
     useState<IIdentificationDocumentType[]>([]);
 
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
+
+  const { showLoading, hideLoading } = useLoading();
+      const { success, error } = useToast();
+
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getIdentificationDocumentType()
+  const handleGetData = (pagging:IPaggingSearch) => {
+    showLoading()
+    MasterService.getIdentificationDocumentType(pagging)
       .then((res) => {
-        console.log(res);
-        setIdentificationDocumentTypeData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setIdentificationDocumentTypeData(res.data);
+        hideLoading()
       })
-      .catch((err) => {})
-      .finally(() => {});
+      .catch((err) => { 
+        error({title:err.error})
+        hideLoading()
+      })
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -69,7 +83,7 @@ export const IdentificationDocumentType: React.FC = () => {
       identificationDocumentTypeTh: "",
       isActive: false,
       isExpiredDateRequired: false,
-      identificationDocument:[]
+      identificationDocument: []
     };
 
     if (mode === "add") {
@@ -81,12 +95,12 @@ export const IdentificationDocumentType: React.FC = () => {
       MasterService.postIdentificationDocumentType(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {
           //alert
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.identificationDocumentTypeId =
         editTarget.identificationDocumentTypeId;
@@ -97,25 +111,25 @@ export const IdentificationDocumentType: React.FC = () => {
       payload.identificationDocumentTypeTh =
         formData.identificationDocumentTypeTh;
 
-        console.log("payload: ",payload)
+      console.log("payload: ", payload)
       MasterService.putIdentificationDocumentType(payload)
         .then((res) => {
           console.log(res)
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
-        .catch(() => {})
-        .finally(() => {});
+        .catch(() => { })
+        .finally(() => { });
     }
   };
 
   const handleDelete = (id: any) => {
     MasterService.deleteIdentificationDocumentTypeById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
-      .catch(() => {})
-      .finally(() => {});
+      .catch(() => { })
+      .finally(() => { });
   };
 
   const [searchSelected, setSearchSelected] =
@@ -126,11 +140,9 @@ export const IdentificationDocumentType: React.FC = () => {
     size: 20,
   });
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
-    };
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging(pagging)
+    handleGetData({...pagging,filter:{}})
   };
 
   return (
@@ -157,12 +169,12 @@ export const IdentificationDocumentType: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => { }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button text="ค้นหา" onClick={() => { }} />
           </div>
         </div>
       </BaseForm>
@@ -170,7 +182,7 @@ export const IdentificationDocumentType: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลประเภทเอกสารยืนยันตัวตน"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -283,12 +295,32 @@ export const IdentificationDocumentType: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          setPagging({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          })
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          });
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

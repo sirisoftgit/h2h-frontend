@@ -519,10 +519,8 @@ const MasterService = {
   },
 
   // _________________________________IdentificationDocumentType____________________________________
-  async getIdentificationDocumentType(): Promise<
-    IIdentificationDocumentType[]
-  > {
-    return api.get("/api/master/identification-document-type-master");
+  async getIdentificationDocumentType(payload:IPaggingSearch): Promise<IResPagging<IIdentificationDocumentType>> {
+    return api.post("/api/master/identification-document-type-master/getsome",payload);
   },
 
   async postIdentificationDocumentType(
