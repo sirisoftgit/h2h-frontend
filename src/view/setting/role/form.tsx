@@ -104,6 +104,9 @@ const RoleForm: React.FC = () => {
                       const isChecked = role.menuItem?.some(
                         (roleItem) => roleItem.menuItemId === item.menuItemId
                       );
+                      if(isChecked){
+                        category.checkOpen = true
+                      }
                       return { ...item, isChecked: isChecked ?? false };
                     });
 
@@ -111,6 +114,9 @@ const RoleForm: React.FC = () => {
                       category.subMenuCategorys?.map((sub) =>
                         updateCategory(sub)
                       ) ?? [];
+                    category.subMenuCategorys?.forEach((sub)=>{
+                      if(sub.checkOpen){category.checkOpen = true}
+                    })
 
                     const categoryIsChecked =
                       updatedMenuItems.length > 0 &&
