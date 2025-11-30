@@ -289,14 +289,14 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
       }
     };
 
-    if (open) {
+    /*if (open) {
       document.addEventListener("mousedown", handleClickOutsideNav);
-    }
+    }*/
 
     // ลบ listener ตอนปิดหรือ unmount
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("mousedown", handleClickOutsideNav);
+      //document.removeEventListener("mousedown", handleClickOutsideNav);
     };
   }, [showCard,open, location, menuItems]);
 
