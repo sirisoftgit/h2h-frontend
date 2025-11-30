@@ -948,6 +948,11 @@ const MasterService = {
   ): Promise<IBaacBranchMasterPayload> {
     return api.delete(`/api/master/baac-branch-master/${branchId}`);
   },
+
+  //drop down baac province
+  async getBaacProvinceMasterCreate():Promise<{}> {
+    return api.get(`/api/master/baac-organization-master/baac-province-office-master/create`);
+  },
 };
 
 export default MasterService;
