@@ -273,6 +273,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
             header: "วันที่สร้าง",
             key: "createDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
           {
             header: "แก้ไขโดย",
@@ -283,6 +284,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
             header: "วันที่แก้ไข",
             key: "updateDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
         ]}
         onPageChange={(newPage) => {

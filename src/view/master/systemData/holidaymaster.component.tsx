@@ -137,7 +137,7 @@ export const HolidayMaster: React.FC = () => {
           {
             header: "วันที่",
             key: "holidayDate",
-            class: "whitespace-nowrap",
+            class: "whitespace-nowrap min-w-[300px]",
             type: "date",
             sort: true,
           },
@@ -150,12 +150,12 @@ export const HolidayMaster: React.FC = () => {
           {
             header: "สร้างโดย",
             key: "createByName",
-            class: "whitespace-nowrap",
+            class: "whitespace-nowrap min-w-[300px]",
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
-            class: "whitespace-nowrap",
+            class: "whitespace-nowrap min-w-[300px]",
             type: "datetime",
             sort: true,
           }/*,
