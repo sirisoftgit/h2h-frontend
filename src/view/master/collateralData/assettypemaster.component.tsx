@@ -12,6 +12,8 @@ import {
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
   cbsAssetCode: string;
@@ -45,18 +47,31 @@ export const AssetTypeMaster: React.FC = () => {
     IAssetTypeMaster[]
   >([]);
 
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
+
+  const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getAssetTypeMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
+    MasterService.getAssetTypeMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setAssetTypeMasterData(res);
+        console.log(res)
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setAssetTypeMasterData(res.data);
+        hideLoading()
       })
-      .catch((err) => {})
-      .finally(() => {});
+      .catch((err) => {
+        error({title:err.error})
+        hideLoading()
+       })
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -79,12 +94,12 @@ export const AssetTypeMaster: React.FC = () => {
       MasterService.postAssetTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {
           //alert
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.assetTypeId = editTarget.assetTypeId;
       payload.isActive = editTarget.isActive;
@@ -94,20 +109,20 @@ export const AssetTypeMaster: React.FC = () => {
       MasterService.putAssetTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
-        .catch(() => {})
-        .finally(() => {});
+        .catch(() => { })
+        .finally(() => { });
     }
   };
 
   const handleDelete = (id: any) => {
     MasterService.deleteRentalAssetTypeMasterById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
-      .catch(() => {})
-      .finally(() => {});
+      .catch(() => { })
+      .finally(() => { });
   };
 
   const handleActiveToggle = (data: IAssetTypeMaster, checked: boolean) => {
@@ -126,12 +141,12 @@ export const AssetTypeMaster: React.FC = () => {
 
     MasterService.putAssetTypeMaster(payload)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
       .catch(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
@@ -139,11 +154,9 @@ export const AssetTypeMaster: React.FC = () => {
     size: 20,
   });
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
-    };
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging(pagging)
+    handleGetData({...pagging,filter:{}})
   };
   return (
     <>
@@ -166,12 +179,32 @@ export const AssetTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          setPagging({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          })
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          });
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );
