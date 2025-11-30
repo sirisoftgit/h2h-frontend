@@ -68,23 +68,22 @@ export const DistrictMaster: React.FC = () => {
     updateDate: "",
   });
 
-  const [districtMasterData, setDistrictMasterData] = useState<
-    IDistrictMaster[]
-  >([]);
+  const [districtMasterData, setDistrictMasterData] = useState<IDistrictMaster[]>([]);
 
   const [provinceList, setProvinceList] = useState<IProvinceMaster[]>([]);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getDistrictMaster()
+  const handleGetData = (paging: IPaggingSearch) => {
+    MasterService.getDistrictMaster(paging)
       .then((res) => {
-        console.log(res);
-        setDistrictMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setDistrictMasterData(res.data);
       })
-      .catch((err) => {})
-      .finally(() => {});
+      .catch((err) => { })
+      .finally(() => { });
   };
   const handleGetProvince = () => {
     /*MasterService.getProvinceMaster()
@@ -128,12 +127,12 @@ export const DistrictMaster: React.FC = () => {
       MasterService.postDistrictMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {
           //alert
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.districtId = editTarget.districtId;
       payload.provinceId = editTarget.provinceId;
@@ -145,20 +144,20 @@ export const DistrictMaster: React.FC = () => {
       MasterService.putDistrictMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
-        .catch(() => {})
-        .finally(() => {});
+        .catch(() => { })
+        .finally(() => { });
     }
   };
 
   const handleDelete = (id: any) => {
     MasterService.deleteDistrictMasterrById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
-      .catch(() => {})
-      .finally(() => {});
+      .catch(() => { })
+      .finally(() => { });
   };
 
   const [searchSelected, setSearchSelected] = useState<IDistrictMaster | null>(
@@ -169,12 +168,12 @@ export const DistrictMaster: React.FC = () => {
     page: 1,
     size: 20,
   });
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
-    };
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging(pagging)
+    handleGetData({ ...pagging, filter: {} })
   };
 
   return (
@@ -186,7 +185,7 @@ export const DistrictMaster: React.FC = () => {
               placeholder="ระบุชื่ออำเภอ/เขต"
               value={""}
               maxLength={11}
-              onChange={(val: string) => {}}
+              onChange={(val: string) => { }}
             />
           </BaseForm>
         </div>
@@ -198,12 +197,12 @@ export const DistrictMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => { }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button text="ค้นหา" onClick={() => { }} />
           </div>
         </div>
       </BaseForm>
@@ -211,7 +210,7 @@ export const DistrictMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลอำเภอ/เขต"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex  gap-4 mx-8">
@@ -341,12 +340,32 @@ export const DistrictMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          setPagging({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          })
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          });
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

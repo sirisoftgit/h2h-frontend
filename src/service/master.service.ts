@@ -56,6 +56,7 @@ import {
   IBaacBranchMaster,
   IBaacRegionMasterPayload,
   IBaacRegionMaster,
+  ISubDistrictMaster,
 } from "../model/master/masterdata.model";
 import { IDebtControlMaster } from "../model/master/masterdata.model";
 import { IDebtControlMasterPayload } from "../model/master/masterdata.model";
@@ -629,8 +630,8 @@ const MasterService = {
   },
 
   // _________________________________DistrictMaster____________________________________
-  async getDistrictMaster(): Promise<IDistrictMaster[]> {
-    return api.get("/api/master/district-master");
+  async getDistrictMaster(payload:IPaggingSearch): Promise<IResPagging<IDistrictMaster>> {
+    return api.post("/api/master/district-master/getsome",{...payload});
   },
 
   async postDistrictMaster(payload: IDistrictMasterPayload): Promise<unknown> {
