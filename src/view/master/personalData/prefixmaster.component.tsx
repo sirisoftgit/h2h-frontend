@@ -14,6 +14,8 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
   cbsPrefixNameTh: string;
@@ -56,18 +58,26 @@ export const PrefixMaster: React.FC = () => {
   });
 
   const [prefixMasterData, setPrefixMasterData] = useState<IPrefixMaster[]>([]);
+  const { showLoading, hideLoading } = useLoading();
+    const { success, error } = useToast();
 
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getPrefixMaster()
+  const handleGetData = (pagging:IPaggingSearch) => {
+    showLoading()
+    MasterService.getPrefixMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setPrefixMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setPrefixMasterData(res.data);
+        hideLoading()
       })
-      .catch((err) => {})
+      .catch((err) => {
+        error({title:err.error})
+        hideLoading()
+      })
       .finally(() => {});
   };
 
@@ -100,7 +110,7 @@ export const PrefixMaster: React.FC = () => {
       MasterService.postPrefixMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {
           //alert
@@ -120,7 +130,7 @@ export const PrefixMaster: React.FC = () => {
       MasterService.putPrefixMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {})
         .finally(() => {});
@@ -130,7 +140,7 @@ export const PrefixMaster: React.FC = () => {
   const handleDelete = (id: any) => {
     MasterService.deletePrefixMasterById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
       .catch(() => {})
       .finally(() => {});
@@ -144,12 +154,12 @@ export const PrefixMaster: React.FC = () => {
     page: 1,
     size: 20,
   });
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
-    };
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging(pagging)
+    handleGetData({...pagging,filter:{}})
   };
 
   return (
@@ -338,12 +348,32 @@ export const PrefixMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          setPagging({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          })
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode
+          });
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

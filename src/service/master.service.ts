@@ -500,8 +500,8 @@ const MasterService = {
   },
 
   // _________________________________PrefixMaster____________________________________
-  async getPrefixMaster(): Promise<IPrefixMaster[]> {
-    return api.get("/api/master/prefix-master");
+  async getPrefixMaster(payload:IPaggingSearch): Promise<IResPagging<IPrefixMaster>> {
+    return api.post("/api/master/prefix-master/getsome",payload);
   },
 
   async postPrefixMaster(payload: IPrefixMasterPayload): Promise<unknown> {
