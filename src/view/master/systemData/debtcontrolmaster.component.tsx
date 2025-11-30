@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import BaseForm from "../../../component/ui/baseform.component";
 import { Button } from "../../../component/ui/button.component";
 import {
@@ -36,9 +36,6 @@ export const DebtControlMaster: React.FC = () => {
     updateBy: 0,
     updateDate: "",
   });
-
-
-  const [_, setDebtControlMasterData] = useState<IDebtControlMaster[]>([]);
   const { showLoading, hideLoading } = useLoading();
 
 
@@ -50,7 +47,6 @@ export const DebtControlMaster: React.FC = () => {
   }, []);
 
   const handleGetData = () => {
-
     showLoading();
 
     MasterService.getDebtControlMaster()
@@ -60,13 +56,12 @@ export const DebtControlMaster: React.FC = () => {
           controlDescription: latest ? latest.controlDescription : "",
           oldControlDescription: latest ? latest.controlDescription : "",
         });
-
-
         hideLoading();
       })
-      .catch((err) => {hideLoading();{ title: err.error }})
-      .finally(() => {});
-
+      .catch((err) => {
+        hideLoading();
+        error({ title: err.error })
+      })
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -76,8 +71,8 @@ export const DebtControlMaster: React.FC = () => {
   const handleSave = () => {
     showLoading();
 
-    if(formData.controlDescription === null || formData.controlDescription ===""){
-      error({title: "กรุณากรอกข้อมูลเหตุบังคับหลักประกัน"})
+    if (formData.controlDescription === null || formData.controlDescription === "") {
+      error({ title: "กรุณากรอกข้อมูลเหตุบังคับหลักประกัน" })
       return;
     }
 
@@ -95,14 +90,15 @@ export const DebtControlMaster: React.FC = () => {
       MasterService.postDebtControlMaster(payload)
         .then(() => {
           hideLoading()
-          success({title: "บันทึกข้อมูลสำเร็จ"})
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           handleGetData();
 
           hideLoading();
         })
-        .catch((err) => {hideLoading();{ title: err.error }})
-        .finally(() => {});
-
+        .catch((err) => {
+          hideLoading();
+          error({ title: err.error })
+        })
     } else {
       payload.debtControlId = editTarget.debtControlId;
       payload.isActive = editTarget.isActive;
@@ -111,14 +107,14 @@ export const DebtControlMaster: React.FC = () => {
       MasterService.putDebtControlMaster(payload)
         .then(() => {
           hideLoading()
-          success({title: "บันทึกข้อมูลสำเร็จ"})
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           handleGetData();
           hideLoading();
         })
-
-        .catch((err) => {hideLoading();{ title: err.error }})
-        .finally(() => {});
-
+        .catch((err) => {
+          hideLoading();
+          error({ title: err.error })
+        })
     }
   };
 

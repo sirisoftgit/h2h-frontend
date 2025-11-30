@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import BaseForm from "../../../component/ui/baseform.component";
 import DataTable from "../../../component/ui/datatable.component";
 import { Button } from "../../../component/ui/button.component";
 import {
   IHolidayMaster,
-  IHolidayMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import DatePickerComponent from "../../../component/ui/datepicker.component";
@@ -14,9 +13,6 @@ import { useToast } from "../../../component/ui/toastnotify.component";
 import dayjs, { Dayjs } from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
-import PopupDialog, { IPopupRef } from "../../../component/ui/popupdialog.component";
-import InputText from "../../../component/ui/inputtext.component";
-import { COLORS } from "../../../const/color.const";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -34,7 +30,6 @@ export const HolidayMaster: React.FC = () => {
   const [holidayMasterData, setHolidayMasterData] = useState<IHolidayMaster[]>(
     []
   );
-  const popupRef = useRef<IPopupRef>(null);
   const { showLoading, hideLoading } = useLoading();
   const { error } = useToast();
 
@@ -44,23 +39,6 @@ export const HolidayMaster: React.FC = () => {
   });
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
-
-  const [formData, setFormData] = useState<IFormData>({
-    holidayName: "",
-    holidayDate: "",
-  });
-  const [mode, setMode] = useState<"add" | "edit">("add");
-  const [editTarget, setEditTarget] = useState<IHolidayMaster>({
-    holidayId: 0,
-    holidayName: "",
-    holidayDate: "",
-    isActive: false,
-    isDelete: false,
-    createBy: 0,
-    createDate: "",
-    updateBy: 0,
-    updateDate: "",
-  });
 
   useEffect(() => {
     handleGetData(pagging);
@@ -76,65 +54,6 @@ export const HolidayMaster: React.FC = () => {
         hideLoading();
       })
       .catch((err) => {})
-      .finally(() => {});
-  };
-
-  const handleChange = (key: keyof IFormData, value: any) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const handleSave = () => {
-    const payload: IHolidayMasterPayload = {
-      holidayDate: "",
-      holidayId: 0,
-      holidayName: "",
-      isActive: false,
-    };
-
-    showLoading();
-    if (mode === "add") {
-      payload.holidayDate = formData.holidayDate;
-      payload.holidayName = formData.holidayName;
-
-      MasterService.postHolidayMaster(payload)
-        .then(() => {
-          popupRef.current?.closePopup();
-          handleGetData(pagging);
-          hideLoading();
-        })
-        .catch(() => {
-          hideLoading();
-        })
-        .finally(() => {});
-    } else {
-      payload.holidayId = editTarget.holidayId;
-      payload.isActive = editTarget.isActive;
-      payload.holidayName = formData.holidayName;
-      payload.holidayDate = formData.holidayDate;
-
-      MasterService.putHolidayMaster(payload)
-        .then(() => {
-          popupRef.current?.closePopup();
-          handleGetData(pagging);
-          hideLoading();
-        })
-        .catch(() => {
-          hideLoading();
-        })
-        .finally(() => {});
-    }
-  };
-
-  const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteHolidayMaster(id)
-      .then(() => {
-        handleGetData(pagging);
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
       .finally(() => {});
   };
 
@@ -220,88 +139,8 @@ export const HolidayMaster: React.FC = () => {
         </div>
       </BaseForm>
 
-      <PopupDialog
-        header="เพิ่มข้อมูลประเภทหลักประกัน"
-        ref={popupRef}
-        onClose={() => {}}
-      >
-        <div className="w-full">
-          <div className="flex gap-4 mx-8">
-            <div className="w-full">
-              <BaseForm label="วันหยุด">
-                <DatePickerComponent
-                  placeholder="เลือกวันที่"
-                  value={formData.holidayDate}
-                  onChange={(date) => {
-                    setFormData({
-                      ...formData,
-                      holidayDate: date.toISOString(),
-                    });
-                  }}
-                />
-              </BaseForm>
-            </div>
-
-            <div className="w-full">
-              <BaseForm label="ชื่อวันหยุดประจำปี">
-                <InputText
-                  placeholder="ระบุชื่อวันหยุดประจำปี"
-                  value={formData.holidayName}
-                  maxLength={50}
-                  onChange={(e) => handleChange("holidayName", e)}
-                />
-              </BaseForm>
-            </div>
-          </div>
-          <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
-              <Button
-                text="ยกเลิก"
-                bgColor={`${COLORS.BLACK[500]}`}
-                textColor="white"
-                onClick={() => {
-                  popupRef.current?.closePopup();
-                  handleChange("holidayName", "");
-                  handleChange("holidayDate", "");
-                }}
-              />
-              <Button
-                text="บันทึก"
-                onClick={() => {
-                  handleSave();
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      </PopupDialog>
-
       <DataTable
         header="รายการวันหยุดประจำปี"
-        addButtonText="เพิ่ม"
-        showAdd
-        showAction
-        showEdit
-        showDelete
-        addMode="function"
-        addFunction={() => {
-          setMode("add");
-          popupRef.current?.openPopup();
-        }}
-        editMode="function"
-        editFunction={(data: IHolidayMaster, index) => {
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            holidayName: data.holidayName,
-            holidayDate: data.holidayDate,
-          });
-          popupRef.current?.openPopup();
-        }}
-        deleteMode="function"
-        deleteFunction={(data: IHolidayMaster, index) => {
-          handleDelete(data.holidayId);
-        }}
         customButton={
           <>
             <Button
