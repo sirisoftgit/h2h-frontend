@@ -5,6 +5,7 @@ import MasterService from "../../../service/master.service";
 import { CountryMaster } from "./countrymaster.component";
 import { ProvinceMaster } from "./provincemaster.component";
 import { DistrictMaster } from "./districtmaster.component";
+import { SubDistrictMaster } from "./subdistrictmaster.component";
 
 interface IFormData {}
 const AddressData: React.FC = () => {
@@ -34,18 +35,20 @@ const AddressData: React.FC = () => {
         {!loading && (
           <>
             <div className="space-y-8">
-              <Panel header="ตำบล/แขวง และรหัสไปรษณีย์ ***">???</Panel>
-
-              <Panel header="อำเภอ/เขต">
-                <DistrictMaster />
+              <Panel header="ประเทศ">
+                <CountryMaster />
               </Panel>
 
               <Panel header="จังหวัด">
                 <ProvinceMaster />
               </Panel>
 
-              <Panel header="ประเทศ">
-                <CountryMaster />
+              <Panel header="อำเภอ/เขต">
+                <DistrictMaster />
+              </Panel>
+
+              <Panel header="ตำบล/แขวง และรหัสไปรษณีย์ ***">
+                <SubDistrictMaster/>
               </Panel>
             </div>
           </>
