@@ -8,7 +8,12 @@ pipeline {
     /*environment {
         SONARQUBE_ENV = 'SonarQubeServer'
     }*/
-
+    triggers {
+        gitlab(
+            triggerOnPush: true,
+            triggerOnMergeRequest: true
+        )
+    }
     stages {
         stage('Install Dependencies') {
             steps {
