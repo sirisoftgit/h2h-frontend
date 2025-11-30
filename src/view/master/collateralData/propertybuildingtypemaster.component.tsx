@@ -13,6 +13,7 @@ import {
 import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   dbdPropertyBuildingTypeCode: string;
@@ -42,17 +43,28 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
   const [propertyBuildingTypeMasterData, setPropertyBuildingTypeMasterData] =
     useState<IPropertyBuildingTypeMaster[]>([]);
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getPropertyBuildingTypeMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
+    MasterService.postGetSomePropertyBuildingTypeMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setPropertyBuildingTypeMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setPropertyBuildingTypeMasterData(res.data);
+        hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {hideLoading();})
       .finally(() => {});
   };
 
@@ -61,6 +73,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    showLoading()
     const payload: IPropertyBuildingTypeMasterPayload = {
       dbdPropertyBuildingTypeCode: "",
       dbdPropertyBuildingTypeName: "",
@@ -77,10 +90,11 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
       MasterService.postPropertyBuildingTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -94,7 +108,8 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
       MasterService.putPropertyBuildingTypeMasterr(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {})
         .finally(() => {});
@@ -102,24 +117,29 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
   };
 
   const handleDelete = (id: any) => {
+    showLoading()
     MasterService.deletePropertyBuildingTypeMasterById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
+        hideLoading();
       })
-      .catch(() => {})
+      .catch(() => {hideLoading();})
       .finally(() => {});
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomePropertyBuildingTypeMaster(payload)
+      .then((res) => {
+        setPropertyBuildingTypeMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -278,6 +298,16 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

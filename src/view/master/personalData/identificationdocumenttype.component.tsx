@@ -14,6 +14,7 @@ import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   identificationDocumentTypeEn: string;
@@ -44,17 +45,29 @@ export const IdentificationDocumentType: React.FC = () => {
   const [identificationDocumentTypeData, setIdentificationDocumentTypeData] =
     useState<IIdentificationDocumentType[]>([]);
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
+
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getIdentificationDocumentType()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
+    MasterService.postGetSomeIdentificationDocumentType(pagging)
       .then((res) => {
-        console.log(res);
-        setIdentificationDocumentTypeData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setIdentificationDocumentTypeData(res.data);
+        hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {hideLoading();})
       .finally(() => {});
   };
 
@@ -69,9 +82,10 @@ export const IdentificationDocumentType: React.FC = () => {
       identificationDocumentTypeTh: "",
       isActive: false,
       isExpiredDateRequired: false,
-      identificationDocument:[]
+      identificationDocument: [],
     };
 
+    showLoading()
     if (mode === "add") {
       payload.identificationDocumentTypeEn =
         formData.identificationDocumentTypeEn;
@@ -81,10 +95,11 @@ export const IdentificationDocumentType: React.FC = () => {
       MasterService.postIdentificationDocumentType(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -97,40 +112,46 @@ export const IdentificationDocumentType: React.FC = () => {
       payload.identificationDocumentTypeTh =
         formData.identificationDocumentTypeTh;
 
-        console.log("payload: ",payload)
+      console.log("payload: ", payload);
       MasterService.putIdentificationDocumentType(payload)
         .then((res) => {
-          console.log(res)
+          console.log(res);
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
-        .catch(() => {})
+        .catch(() => {hideLoading();})
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
+    showLoading()
     MasterService.deleteIdentificationDocumentTypeById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
+        hideLoading();
       })
-      .catch(() => {})
+      .catch(() => {hideLoading();})
       .finally(() => {});
   };
 
   const [searchSelected, setSearchSelected] =
     useState<IIdentificationDocumentType | null>(null);
 
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
-
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomeIdentificationDocumentType(payload)
+      .then((res) => {
+        setIdentificationDocumentTypeData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -289,6 +310,16 @@ export const IdentificationDocumentType: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

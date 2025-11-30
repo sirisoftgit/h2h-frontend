@@ -13,6 +13,7 @@ import {
 import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   dbdAircraftDocumentTypeCode: string;
@@ -42,17 +43,28 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
   const [aircraftDocumentTypeMasterData, setAircraftDocumentTypeMasterData] =
     useState<IAircraftDocumentTypeMaster[]>([]);
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getAircraftDocumentTypeMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
+    MasterService.postGetSomeAircraftDocumentTypeMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setAircraftDocumentTypeMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setAircraftDocumentTypeMasterData(res.data);
+        hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {hideLoading();})
       .finally(() => {});
   };
 
@@ -68,6 +80,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
       isActive: false,
     };
 
+    showLoading()
     if (mode === "add") {
       payload.dbdAircraftDocumentTypeCode =
         formData.dbdAircraftDocumentTypeCode;
@@ -77,10 +90,11 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
       MasterService.postAircraftDocumentTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -94,9 +108,10 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
       MasterService.putAircraftDocumentTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
-        .catch(() => {})
+        .catch(() => {hideLoading();})
         .finally(() => {});
     }
   };
@@ -104,22 +119,25 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
   const handleDelete = (id: any) => {
     MasterService.deleteAircraftDocumentTypeMasterById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
       .catch(() => {})
       .finally(() => {});
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomeAircraftDocumentTypeMaster(payload)
+      .then((res) => {
+        setAircraftDocumentTypeMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -275,6 +293,16 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

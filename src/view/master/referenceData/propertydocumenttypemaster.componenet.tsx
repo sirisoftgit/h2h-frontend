@@ -13,6 +13,7 @@ import {
 import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   dbdPropertyDocumentTypeCode: string;
@@ -42,17 +43,28 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
   const [propertyDocumentTypeMasterData, setPropertyDocumentTypeMasterData] =
     useState<IPropertyDocumentTypeMaster[]>([]);
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getPropertyDocumentTypeMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
+    MasterService.postGetSomePropertyDocumentTypeMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setPropertyDocumentTypeMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setPropertyDocumentTypeMasterData(res.data);
+        hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {hideLoading();})
       .finally(() => {});
   };
 
@@ -61,13 +73,14 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    
     const payload: IPropertyDocumentTypeMasterPayload = {
       dbdPropertyDocumentTypeCode: "",
       dbdPropertyDocumentTypeName: "",
       isActive: false,
       propertyDocumentTypeId: 0,
     };
-
+    showLoading()
     if (mode === "add") {
       payload.dbdPropertyDocumentTypeCode =
         formData.dbdPropertyDocumentTypeCode;
@@ -77,10 +90,11 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
       MasterService.postPropertyDocumentTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -94,32 +108,37 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
       MasterService.putPropertyDocumentTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
-        .catch(() => {})
+        .catch(() => {hideLoading();})
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
+    showLoading()
     MasterService.deletePropertyDocumentTypeMasterById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
-      .catch(() => {})
+      .catch(() => {hideLoading();})
       .finally(() => {});
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomePropertyDocumentTypeMaster(payload)
+      .then((res) => {
+        setPropertyDocumentTypeMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
   return (
     <>
@@ -274,6 +293,16 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

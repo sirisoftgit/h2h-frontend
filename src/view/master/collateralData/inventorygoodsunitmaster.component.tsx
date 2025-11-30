@@ -13,6 +13,7 @@ import {
 import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   dbdInventoryGoodsUnitCode: string;
@@ -42,17 +43,29 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
   const [inventoryGoodsUnitMasterData, setInventoryGoodsUnitMasterData] =
     useState<IInventoryGoodsUnitMaster[]>([]);
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
+
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getInventoryGoodsUnitMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
+    MasterService.postGetSomeInventoryGoodsUnitMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setInventoryGoodsUnitMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setInventoryGoodsUnitMasterData(res.data);
+        hideLoading()
       })
-      .catch((err) => {})
+      .catch((err) => {hideLoading();})
       .finally(() => {});
   };
 
@@ -68,6 +81,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
       isActive: false,
     };
 
+    showLoading()
     if (mode === "add") {
       payload.dbdInventoryGoodsUnitCode = formData.dbdInventoryGoodsUnitCode;
       payload.dbdInventoryGoodsUnitName = formData.dbdInventoryGoodsUnitName;
@@ -75,10 +89,11 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
       MasterService.postInventoryGoodsUnitMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -90,32 +105,37 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
       MasterService.putInventoryGoodsUnitMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
-        .catch(() => {})
+        .catch(() => {hideLoading();})
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
+    showLoading()
     MasterService.deleteInventoryGoodsUnitMaster(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
+        hideLoading();
       })
-      .catch(() => {})
+      .catch(() => {hideLoading();})
       .finally(() => {});
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
-
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomeInventoryGoodsUnitMaster(payload)
+      .then((res) => {
+        setInventoryGoodsUnitMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -274,6 +294,16 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

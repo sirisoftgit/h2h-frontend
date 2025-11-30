@@ -13,6 +13,7 @@ import {
 import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   regionName: string;
@@ -43,20 +44,34 @@ export const BaacRegionMaster: React.FC = () => {
     updateDate: "",
   });
 
-  const [beastOfBurdenTypeMasterData, setBeastOfBurdenTypeMasterData] =
-    useState<IBaacRegionMaster[]>([]);
+  const [baacRegionMasterData, setBaacRegionMasterData] = useState<
+    IBaacRegionMaster[]
+  >([]);
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getBaacRegionMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading();
+    MasterService.postGetSomeBaacRegionMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setBeastOfBurdenTypeMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setBaacRegionMasterData(res.data);
+        hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -73,6 +88,7 @@ export const BaacRegionMaster: React.FC = () => {
       isActive: false,
     };
 
+    showLoading()
     if (mode === "add") {
       payload.regionCode = formData.regionCode;
       payload.regionName = formData.regionName;
@@ -81,10 +97,11 @@ export const BaacRegionMaster: React.FC = () => {
       MasterService.postBaacRegionMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+         hideLoading();
         })
         .finally(() => {});
     } else {
@@ -96,32 +113,39 @@ export const BaacRegionMaster: React.FC = () => {
       MasterService.putBaacRegionMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
-        .catch(() => {})
+        .catch(() => {hideLoading();})
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
+    showLoading()
     MasterService.deleteBaacRegionMasterById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
+        hideLoading();
       })
-      .catch(() => {})
+      .catch(() => {hideLoading();})
       .finally(() => {});
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomeBaacRegionMaster(payload)
+      .then((res) => {
+
+        setBaacRegionMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -219,7 +243,7 @@ export const BaacRegionMaster: React.FC = () => {
         deleteFunction={(data: IBaacRegionMaster, index) => {
           handleDelete(data.baacRegionId);
         }}
-        data={beastOfBurdenTypeMasterData}
+        data={baacRegionMasterData}
         columns={[
           {
             header: "รหัสองค์กร",
@@ -264,6 +288,16 @@ export const BaacRegionMaster: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

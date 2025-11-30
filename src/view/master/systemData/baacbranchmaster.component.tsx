@@ -16,6 +16,7 @@ import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   orgBranchCode: string;
@@ -58,6 +59,7 @@ export const BaacBranchMaster: React.FC = () => {
     IBaacProvinceOfficeMaster[]
   >([]);
 
+  const { showLoading, hideLoading } = useLoading();
   const [searchText, setSearchText] = useState("");
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
@@ -71,23 +73,27 @@ export const BaacBranchMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
     MasterService.postGetSomeBaacBranchMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setBaacBranchMasterData(res.data);
+        hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {hideLoading();})
       .finally(() => {});
   };
 
   const getProvinceOfficeMaster = () => {
+    showLoading()
     MasterService.getBaacProvinceMaster()
       .then((res) => {
         console.log(res);
-        // setProvinceOfficeList(res);
+        setProvinceOfficeList(res);
+        hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {hideLoading();})
       .finally(() => {});
   };
 
@@ -101,6 +107,7 @@ export const BaacBranchMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    showLoading();
     const payload: IBaacBranchMasterPayload = {
       baacBranchId: 0,
       orgBranchCode: "",
@@ -121,9 +128,10 @@ export const BaacBranchMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+         hideLoading();
         })
         .finally(() => {});
     } else {
@@ -138,18 +146,21 @@ export const BaacBranchMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          hideLoading();
         })
-        .catch(() => {})
+        .catch(() => {hideLoading();})
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
+    showLoading();
     MasterService.deleteBaacProvinceMasterById(id)
       .then(() => {
         handleGetData(pagging);
+        hideLoading();
       })
-      .catch(() => {})
+      .catch(() => {hideLoading();})
       .finally(() => {});
   };
 
@@ -158,6 +169,15 @@ export const BaacBranchMaster: React.FC = () => {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomeBaacBranchMaster(payload)
+      .then((res) => {
+        console.log("ssss: ", res.data);
+        setBaacBranchMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (

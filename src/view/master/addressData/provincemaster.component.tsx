@@ -14,6 +14,7 @@ import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   dbdProvinceCode: string;
@@ -49,17 +50,28 @@ export const ProvinceMaster: React.FC = () => {
     null
   );
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getProvinceMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
+    MasterService.postGetSomeProvinceMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setProvinceMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setProvinceMasterData(res.data);
+        hideLoading()
       })
-      .catch((err) => {})
+      .catch((err) => {hideLoading()})
       .finally(() => {});
   };
 
@@ -76,6 +88,7 @@ export const ProvinceMaster: React.FC = () => {
       districtMaster: [],
     };
 
+    showLoading()
     if (mode === "add") {
       payload.dbdProvinceCode = formData.dbdProvinceCode;
       payload.dbdProvinceName = formData.dbdProvinceName;
@@ -83,10 +96,11 @@ export const ProvinceMaster: React.FC = () => {
       MasterService.postProvinceMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading()
         })
         .catch(() => {
-          //alert
+          hideLoading()
         })
         .finally(() => {});
     } else {
@@ -98,9 +112,10 @@ export const ProvinceMaster: React.FC = () => {
       MasterService.putProvinceMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading()
         })
-        .catch(() => {})
+        .catch(() => {hideLoading()})
         .finally(() => {});
     }
   };
@@ -108,22 +123,25 @@ export const ProvinceMaster: React.FC = () => {
   const handleDelete = (id: any) => {
     MasterService.deleteProvinceMasterById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
       })
       .catch(() => {})
       .finally(() => {});
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomeProvinceMaster(payload)
+      .then((res) => {
+        setProvinceMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -285,6 +303,16 @@ export const ProvinceMaster: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

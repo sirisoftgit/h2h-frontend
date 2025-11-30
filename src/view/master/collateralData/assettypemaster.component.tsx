@@ -12,6 +12,7 @@ import {
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   cbsAssetCode: string;
@@ -45,68 +46,29 @@ export const AssetTypeMaster: React.FC = () => {
     IAssetTypeMaster[]
   >([]);
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
+
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getAssetTypeMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
+    MasterService.postGetSomeAssetTypeMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setAssetTypeMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setAssetTypeMasterData(res.data);
+        hideLoading();
       })
       .catch((err) => {})
-      .finally(() => {});
-  };
-
-  const handleChange = (key: keyof IFormData, value: any) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const handleSave = () => {
-    const payload: IAssetTypeMasterPayload = {
-      assetTypeId: 0,
-      cbsAssetCode: "",
-      cbsAssetName: "",
-      displayText: "",
-      isActive: false,
-    };
-
-    if (mode === "add") {
-      payload.cbsAssetCode = formData.cbsAssetCode;
-      payload.cbsAssetName = formData.cbsAssetName;
-
-      MasterService.postAssetTypeMaster(payload)
-        .then(() => {
-          popupRef.current?.closePopup();
-          handleGetData();
-        })
-        .catch(() => {
-          //alert
-        })
-        .finally(() => {});
-    } else {
-      payload.assetTypeId = editTarget.assetTypeId;
-      payload.isActive = editTarget.isActive;
-      payload.cbsAssetCode = formData.cbsAssetCode;
-      payload.cbsAssetName = formData.cbsAssetName;
-
-      MasterService.putAssetTypeMaster(payload)
-        .then(() => {
-          popupRef.current?.closePopup();
-          handleGetData();
-        })
-        .catch(() => {})
-        .finally(() => {});
-    }
-  };
-
-  const handleDelete = (id: any) => {
-    MasterService.deleteRentalAssetTypeMasterById(id)
-      .then(() => {
-        handleGetData();
-      })
-      .catch(() => {})
       .finally(() => {});
   };
 
@@ -124,26 +86,32 @@ export const AssetTypeMaster: React.FC = () => {
     payload.cbsAssetName = formData.cbsAssetName;
     payload.displayText = formData.displayText;
 
+    showLoading()
     MasterService.putAssetTypeMaster(payload)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
+        hideLoading();
       })
       .catch(() => {
-        handleGetData();
+        handleGetData(pagging);
+        hideLoading();
       })
       .finally(() => {});
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomeAssetTypeMaster(payload)
+      .then((res) => {
+        setAssetTypeMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
   return (
     <>
@@ -172,6 +140,16 @@ export const AssetTypeMaster: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

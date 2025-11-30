@@ -8,6 +8,7 @@ import {
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import TextArea from "antd/es/input/TextArea";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   debtDescription: string;
@@ -37,11 +38,13 @@ export const DebtDescriptionMaster: React.FC = () => {
     IDebtControlMaster[]
   >([]);
 
+  const { showLoading, hideLoading } = useLoading();
   useEffect(() => {
     handleGetData();
   }, []);
 
   const handleGetData = () => {
+    showLoading();
     MasterService.getDebtControlMaster()
       .then((res) => {
         console.log(res);
@@ -53,8 +56,9 @@ export const DebtDescriptionMaster: React.FC = () => {
         setFormData({
           debtDescription: latest ? latest.debtDescription : "",
         });
+        hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {hideLoading();})
       .finally(() => {});
   };
 
@@ -63,6 +67,7 @@ export const DebtDescriptionMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    showLoading();
     const payload: IDebtControlMasterPayload = {
       controlDescription: "",
       debtControlId: 0,
@@ -78,11 +83,9 @@ export const DebtDescriptionMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData();
-          alert("บันทึกสำเร็จ");
+          hideLoading();
         })
-        .catch(() => {
-          alert("ผิดพลาด");
-        })
+        .catch(() => {hideLoading();})
         .finally(() => {});
     } else {
       payload.controlDescription = editTarget.controlDescription;
@@ -93,8 +96,9 @@ export const DebtDescriptionMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData();
+          hideLoading();
         })
-        .catch(() => {})
+        .catch(() => {hideLoading();})
         .finally(() => {});
     }
   };

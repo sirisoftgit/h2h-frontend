@@ -72,22 +72,26 @@ export const BaacProvinceMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
     MasterService.postGetSomeBaacProvinceMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setBaacProvinceMasterData(res.data);
+        hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {hideLoading();})
       .finally(() => {});
   };
 
   const getRegionMaster = () => {
+    showLoading()
     MasterService.getBaacRegionMaster()
       .then((res) => {
         setRegionList(res);
+        hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {hideLoading();})
       .finally(() => {});
   };
 
@@ -109,6 +113,7 @@ export const BaacProvinceMaster: React.FC = () => {
       baacRegionId: 0,
     };
 
+    showLoading()
     if (mode === "add") {
       payload.orgProvinceOfficeCode = formData.orgProvinceOfficeCode;
       payload.provinceOfficeCode = formData.provinceOfficeCode;
@@ -119,9 +124,10 @@ export const BaacProvinceMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -135,18 +141,23 @@ export const BaacProvinceMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          hideLoading();
         })
-        .catch(() => {})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
+    showLoading()
     MasterService.deleteBaacProvinceMasterById(id)
       .then(() => {
         handleGetData(pagging);
+        hideLoading();
       })
-      .catch(() => {})
+      .catch(() => {hideLoading();})
       .finally(() => {});
   };
 

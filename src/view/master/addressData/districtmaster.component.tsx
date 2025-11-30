@@ -15,6 +15,7 @@ import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   dbaDistrictCode: string;
@@ -73,24 +74,38 @@ export const DistrictMaster: React.FC = () => {
   >([]);
 
   const [provinceList, setProvinceList] = useState<IProvinceMaster[]>([]);
+
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
     handleGetProvince();
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getDistrictMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading();
+    MasterService.postGetSomeDistrictMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setDistrictMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setDistrictMasterData(res.data);
+        hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {hideLoading()})
       .finally(() => {});
   };
   const handleGetProvince = () => {
+    showLoading();
     MasterService.getProvinceMaster()
       .then((res) => {
         setProvinceList(res);
+        hideLoading();
       })
       .catch(() => {});
   };
@@ -121,6 +136,7 @@ export const DistrictMaster: React.FC = () => {
       isActive: false,
     };
 
+    showLoading();
     if (mode === "add") {
       payload.dbaDistrictCode = formData.dbaDistrictCode;
       payload.dbaDistrictName = formData.dbaDistrictName;
@@ -129,10 +145,11 @@ export const DistrictMaster: React.FC = () => {
       MasterService.postDistrictMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading()
         })
         .finally(() => {});
     } else {
@@ -146,19 +163,26 @@ export const DistrictMaster: React.FC = () => {
       MasterService.putDistrictMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
-        .catch(() => {})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
+    showLoading();
     MasterService.deleteDistrictMasterrById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
+        hideLoading();
       })
-      .catch(() => {})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -166,16 +190,19 @@ export const DistrictMaster: React.FC = () => {
     null
   );
 
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
-
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomeDistrictMaster(payload)
+      .then((res) => {
+        setDistrictMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -348,6 +375,16 @@ export const DistrictMaster: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

@@ -81,6 +81,7 @@ export const HolidayMaster: React.FC = () => {
       isActive: false,
     };
 
+    showLoading()
     if (mode === "add") {
       payload.holidayDate = formData.holidayDate;
       payload.holidayName = formData.holidayName;
@@ -89,9 +90,10 @@ export const HolidayMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -104,18 +106,21 @@ export const HolidayMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          hideLoading();
         })
-        .catch(() => {})
+        .catch(() => {hideLoading();})
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
+    showLoading()
     MasterService.deleteHolidayMaster(id)
       .then(() => {
         handleGetData(pagging);
+        hideLoading();
       })
-      .catch(() => {})
+      .catch(() => {hideLoading();})
       .finally(() => {});
   };
 
@@ -132,7 +137,7 @@ export const HolidayMaster: React.FC = () => {
         setHolidayMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {hideLoading();});
   };
 
   return (
