@@ -15,6 +15,7 @@ import { COLORS } from "../../../const/color.const";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+
 import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
@@ -59,25 +60,35 @@ export const PrefixMaster: React.FC = () => {
 
   const [prefixMasterData, setPrefixMasterData] = useState<IPrefixMaster[]>([]);
   const { showLoading, hideLoading } = useLoading();
-    const { success, error } = useToast();
+  const { success, error } = useToast();
 
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
     handleGetData(pagging);
   }, []);
 
-  const handleGetData = (pagging:IPaggingSearch) => {
-    showLoading()
-    MasterService.getPrefixMaster(pagging)
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading();
+    MasterService.postGetSomePrefixMaster(pagging)
+
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setPrefixMasterData(res.data);
-        hideLoading()
+
+        hideLoading();
       })
       .catch((err) => {
-        error({title:err.error})
-        hideLoading()
+        hideLoading();
+        error({ title: err.error });
       })
+
       .finally(() => {});
   };
 
@@ -98,6 +109,7 @@ export const PrefixMaster: React.FC = () => {
       prefixId: 0,
     };
 
+    showLoading();
     if (mode === "add") {
       payload.cbsPrefixNameEn = formData.cbsPrefixNameEn;
       payload.cbsPrefixNameTh = formData.cbsPrefixNameTh;
@@ -111,9 +123,11 @@ export const PrefixMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -131,18 +145,27 @@ export const PrefixMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+
+          hideLoading();
         })
-        .catch(() => {})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
+    showLoading();
     MasterService.deletePrefixMasterById(id)
       .then(() => {
         handleGetData(pagging);
+
+        hideLoading();
       })
-      .catch(() => {})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -150,16 +173,20 @@ export const PrefixMaster: React.FC = () => {
     null
   );
 
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
-  const [totalPage, setTotalPage] = useState<number>(0);
-  const [totalItem, setTotalItem] = useState<number>(0);
-
-  const handleSearch = (pagging: IPaggingSearch) => {
-    setPagging(pagging)
-    handleGetData({...pagging,filter:{}})
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      page: p.page,
+      size: p.size,
+    };
+    setPagging(pagging);
+    handleGetData({ ...pagging, filter: {} });
+    showLoading();
+    MasterService.postGetSomePrefixMaster(payload)
+      .then((res) => {
+        setPrefixMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -328,23 +355,25 @@ export const PrefixMaster: React.FC = () => {
           },
           {
             header: "สร้างโดย",
-            key: "createBy",
+            key: "createByName",
             class: "whitespace-nowrap",
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
           {
             header: "แก้ไขโดย",
-            key: "updateBy",
+            key: "updateByName",
             class: "whitespace-nowrap",
           },
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
         ]}
         onPageChange={(newPage) => {
@@ -358,18 +387,21 @@ export const PrefixMaster: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
+
+          handleGetData(p);
+
           handleSearch(p);
         }}
         onSort={(sortKey, sortMode) => {
           setPagging({
             ...pagging,
             sortBy: sortMode ? sortKey : undefined,
-            order: sortMode
-          })
+            order: sortMode,
+          });
           handleSearch({
             ...pagging,
             sortBy: sortMode ? sortKey : undefined,
-            order: sortMode
+            order: sortMode,
           });
         }}
         totalItem={totalItem}

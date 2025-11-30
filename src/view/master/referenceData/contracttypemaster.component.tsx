@@ -13,6 +13,7 @@ import {
 import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   dbdContractTypeName: string;
@@ -43,17 +44,28 @@ export const ContractTypeMaster: React.FC = () => {
     IContractTypeMaster[]
   >([]);
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getContractTypeMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
+    MasterService.postGetSomeContractTypeMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setContractTypeMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setContractTypeMasterData(res.data);
+        hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {hideLoading();})
       .finally(() => {});
   };
 
@@ -70,6 +82,7 @@ export const ContractTypeMaster: React.FC = () => {
       isDelete: false,
     };
 
+    showLoading()
     if (mode === "add") {
       payload.dbdContractTypeCode = formData.dbdContractTypeCode;
       payload.dbdContractTypeName = formData.dbdContractTypeName;
@@ -77,10 +90,11 @@ export const ContractTypeMaster: React.FC = () => {
       MasterService.postContractTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -92,32 +106,38 @@ export const ContractTypeMaster: React.FC = () => {
       MasterService.putContractTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
-        .catch(() => {})
+        .catch(() => {hideLoading();})
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
+    showLoading()
     MasterService.deleteContractTypeMasterById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
+        hideLoading();
       })
-      .catch(() => {})
+      .catch(() => {hideLoading();})
       .finally(() => {});
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomeContractTypeMaster(payload)
+      .then((res) => {
+        setContractTypeMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -247,23 +267,25 @@ export const ContractTypeMaster: React.FC = () => {
           },
           {
             header: "สร้างโดย",
-            key: "createBy",
+            key: "createByName",
             class: "whitespace-nowrap",
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
           {
             header: "แก้ไขโดย",
-            key: "updateBy",
+            key: "updateByName",
             class: "whitespace-nowrap",
           },
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
         ]}
         onPageChange={(newPage) => {
@@ -273,6 +295,16 @@ export const ContractTypeMaster: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

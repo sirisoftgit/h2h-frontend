@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import BaseForm from "../../../component/ui/baseform.component";
 import DataTable from "../../../component/ui/datatable.component";
 import { Button } from "../../../component/ui/button.component";
-import {IHolidayMaster} from "../../../model/master/masterdata.model";
+import { IHolidayMaster } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import DatePickerComponent from "../../../component/ui/datepicker.component";
 import { IPaggingSearch } from "../../../model/common.model";
@@ -46,8 +46,8 @@ export const HolidayMaster: React.FC = () => {
         setHolidayMasterData(res.data);
         hideLoading()
       })
-      .catch((err) => { 
-        error({title:err.error})
+      .catch((err) => {
+        error({ title: err.error })
         hideLoading()
       })
   };
@@ -56,7 +56,7 @@ export const HolidayMaster: React.FC = () => {
     const dateBuffer: Dayjs | undefined = search.holidayDate
     const formatted = dayjs(dateBuffer).tz("Asia/Bangkok").format("YYYY-MM-DD");
     setPagging({ ...p })
-    handleGetData({ ...p, filter: {holidayDate: dateBuffer? formatted:undefined} })
+    handleGetData({ ...p, filter: { holidayDate: dateBuffer ? formatted : undefined } })
   };
 
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
@@ -82,10 +82,10 @@ export const HolidayMaster: React.FC = () => {
               placeholder="เลือกวันที่"
               value={search.holidayDate}
               onChange={(date) => {
-                handleSearchChange("holidayDate",date);
+                handleSearchChange("holidayDate", date);
               }}
-              onClear={()=>{
-                handleSearchChange("holidayDate",undefined);
+              onClear={() => {
+                handleSearchChange("holidayDate", undefined);
               }}
             />
           </BaseForm>
@@ -137,28 +137,28 @@ export const HolidayMaster: React.FC = () => {
           {
             header: "วันที่",
             key: "holidayDate",
-            class: "whitespace-nowrap",
+            class: "whitespace-nowrap min-w-[300px]",
             type: "date",
-            sort:true,
+            sort: true,
           },
-          {
+          /*{
             header: "ชื่อวันหยุดประจำปี",
             key: "holidayName",
             class: "whitespace-nowrap",
             sort:true,
-          },
+          }*/
           {
             header: "สร้างโดย",
-            key: "createBy",
-            class: "whitespace-nowrap",
+            key: "createByName",
+            class: "whitespace-nowrap min-w-[300px]",
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
-            class: "whitespace-nowrap",
+            class: "whitespace-nowrap min-w-[300px]",
             type: "datetime",
-            sort:true,
-          },
+            sort: true,
+          }/*,
           {
             header: "แก้ไขโดย",
             key: "updateBy",
@@ -170,7 +170,7 @@ export const HolidayMaster: React.FC = () => {
             class: "whitespace-nowrap",
             type: "datetime",
             sort:true,
-          },
+          },*/
         ]}
         onPageChange={(newPage) => {
           const p = pagging;

@@ -14,7 +14,9 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { IPaggingSearch } from "../../../model/common.model";
+
 import { useToast } from "../../../component/ui/toastnotify.component";
+
 import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
@@ -55,16 +57,28 @@ export const CountryMaster: React.FC = () => {
     []
   );
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
+
   useEffect(() => {
     handleGetData(pagging);
   }, []);
 
-  const handleGetData = (pagging:IPaggingSearch) => {
-    MasterService.getCountryMaster(pagging)
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading();
+    MasterService.postGetSomeCountryMaster(pagging)
+
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setCountryMasterData(res.data);
+        hideLoading();
       })
       .catch((err) => {})
       .finally(() => {});
@@ -74,15 +88,7 @@ export const CountryMaster: React.FC = () => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
-  const { showLoading, hideLoading } = useLoading();
-    const { success, error } = useToast();
-  
-    const [pagging, setPagging] = useState<IPaggingSearch>({
-      page: 1,
-      size: 20,
-    });
-    const [totalPage, setTotalPage] = useState<number>(0);
-    const [totalItem, setTotalItem] = useState<number>(0);
+  const { success, error } = useToast();
 
   const handleSave = () => {
     const payload: ICountryMasterPayload = {
@@ -95,6 +101,7 @@ export const CountryMaster: React.FC = () => {
       isActive: false,
     };
 
+    showLoading();
     if (mode === "add") {
       payload.countryCode = formData.countryCode;
       payload.countryEn = formData.countryEn;
@@ -105,10 +112,14 @@ export const CountryMaster: React.FC = () => {
       MasterService.postCountryMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleSearch(pagging)
+
+          handleGetData(pagging);
+          hideLoading();
+
+          handleSearch(pagging);
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -123,17 +134,26 @@ export const CountryMaster: React.FC = () => {
       MasterService.putCountryMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleSearch(pagging)
+
+          handleGetData(pagging);
         })
-        .catch(() => {})
+        .catch(() => {
+          hideLoading();
+
+          handleSearch(pagging);
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
+    showLoading();
     MasterService.deleteCountryMasterById(id)
       .then(() => {
-        handleSearch(pagging)
+        handleGetData(pagging);
+        hideLoading();
+
+        handleSearch(pagging);
       })
       .catch(() => {})
       .finally(() => {});
@@ -143,9 +163,20 @@ export const CountryMaster: React.FC = () => {
     null
   );
 
-  const handleSearch = (pagging: IPaggingSearch) => {
-    setPagging(pagging)
-    handleGetData({...pagging,filter: {}})
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      page: p.page,
+      size: p.size,
+    };
+    setPagging(pagging);
+    handleGetData({ ...pagging, filter: {} });
+    showLoading();
+    MasterService.postGetSomeCountryMaster(payload)
+      .then((res) => {
+        setCountryMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
   return (
     <>
@@ -313,7 +344,7 @@ export const CountryMaster: React.FC = () => {
           },
           {
             header: "สร้างโดย",
-            key: "createBy",
+            key: "createByName",
             class: "whitespace-nowrap",
           },
           {
@@ -324,7 +355,7 @@ export const CountryMaster: React.FC = () => {
           },
           {
             header: "แก้ไขโดย",
-            key: "updateBy",
+            key: "updateByName",
             class: "whitespace-nowrap",
           },
           {
@@ -345,18 +376,21 @@ export const CountryMaster: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
+
+          handleGetData(p);
+
           handleSearch(p);
         }}
         onSort={(sortKey, sortMode) => {
           setPagging({
             ...pagging,
             sortBy: sortMode ? sortKey : undefined,
-            order: sortMode
-          })
+            order: sortMode,
+          });
           handleSearch({
             ...pagging,
             sortBy: sortMode ? sortKey : undefined,
-            order: sortMode
+            order: sortMode,
           });
         }}
         totalItem={totalItem}

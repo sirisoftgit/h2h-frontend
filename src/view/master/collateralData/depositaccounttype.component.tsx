@@ -12,6 +12,7 @@ import {
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   dbdDepositAccountTypeCode: string;
@@ -45,17 +46,29 @@ export const DepositAccountType: React.FC = () => {
     IDepositAccountType[]
   >([]);
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getDepositAccountType()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading();
+    MasterService.postGetSomeDepositAccountType(pagging)
       .then((res) => {
-        console.log(res);
-        setDepositAccountTypeData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setDepositAccountTypeData(res.data);
       })
-      .catch((err) => {})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -72,6 +85,7 @@ export const DepositAccountType: React.FC = () => {
       isActive: false,
     };
 
+    showLoading();
     if (mode === "add") {
       payload.cbsAccountType = formData.cbsAccountType;
       payload.dbdDepositAccountTypeCode = formData.dbdDepositAccountTypeCode;
@@ -80,10 +94,11 @@ export const DepositAccountType: React.FC = () => {
       MasterService.postDepositAccountType(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -96,7 +111,7 @@ export const DepositAccountType: React.FC = () => {
       MasterService.putDepositAccountType(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {})
         .finally(() => {});
@@ -104,24 +119,31 @@ export const DepositAccountType: React.FC = () => {
   };
 
   const handleDelete = (id: any) => {
+    showLoading();
     MasterService.deleteDepositAccountTypeById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
+        hideLoading();
       })
-      .catch(() => {})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomeDepositAccountType(payload)
+      .then((res) => {
+        setDepositAccountTypeData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -253,7 +275,7 @@ export const DepositAccountType: React.FC = () => {
 
           {
             header: "สร้างโดย",
-            key: "createBy",
+            key: "createByName",
             class: "whitespace-nowrap",
           },
           {
@@ -264,7 +286,7 @@ export const DepositAccountType: React.FC = () => {
           },
           {
             header: "แก้ไขโดย",
-            key: "updateBy",
+            key: "updateByName",
             class: "whitespace-nowrap",
           },
           {
@@ -281,6 +303,16 @@ export const DepositAccountType: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );

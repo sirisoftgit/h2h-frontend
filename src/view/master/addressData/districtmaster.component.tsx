@@ -15,6 +15,7 @@ import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   dbaDistrictCode: string;
@@ -68,27 +69,47 @@ export const DistrictMaster: React.FC = () => {
     updateDate: "",
   });
 
-  const [districtMasterData, setDistrictMasterData] = useState<IDistrictMaster[]>([]);
+  const [districtMasterData, setDistrictMasterData] = useState<
+    IDistrictMaster[]
+  >([]);
 
   const [provinceList, setProvinceList] = useState<IProvinceMaster[]>([]);
+
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
     handleGetData(pagging);
+
+    handleGetProvince();
   }, []);
 
-  const handleGetData = (paging: IPaggingSearch) => {
-    MasterService.getDistrictMaster(paging)
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading();
+    MasterService.postGetSomeDistrictMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setDistrictMasterData(res.data);
+        hideLoading();
       })
-      .catch((err) => { })
-      .finally(() => { });
+      .catch((err) => {
+        hideLoading();
+      })
+      .finally(() => {});
   };
+
   const handleGetProvince = () => {
     /*MasterService.getProvinceMaster()
+
       .then((res) => {
         setProvinceList(res);
+        hideLoading();
       })
       .catch(() => {});*/
   };
@@ -119,6 +140,7 @@ export const DistrictMaster: React.FC = () => {
       isActive: false,
     };
 
+    showLoading();
     if (mode === "add") {
       payload.dbaDistrictCode = formData.dbaDistrictCode;
       payload.dbaDistrictName = formData.dbaDistrictName;
@@ -128,11 +150,13 @@ export const DistrictMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
-        .finally(() => { });
+        .finally(() => {});
     } else {
       payload.districtId = editTarget.districtId;
       payload.provinceId = editTarget.provinceId;
@@ -145,35 +169,49 @@ export const DistrictMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+
+          hideLoading();
         })
-        .catch(() => { })
-        .finally(() => { });
+        .catch(() => {
+          hideLoading();
+        })
+        .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
+    showLoading();
     MasterService.deleteDistrictMasterrById(id)
       .then(() => {
         handleGetData(pagging);
+
+        hideLoading();
       })
-      .catch(() => { })
-      .finally(() => { });
+      .catch(() => {
+        hideLoading();
+      })
+      .finally(() => {});
   };
 
   const [searchSelected, setSearchSelected] = useState<IDistrictMaster | null>(
     null
   );
 
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
-  const [totalPage, setTotalPage] = useState<number>(0);
-  const [totalItem, setTotalItem] = useState<number>(0);
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload = {
+      page: p.page,
+      size: p.size,
+    };
+    setPagging(pagging);
+    handleGetData({ ...pagging, filter: {} });
 
-  const handleSearch = (pagging: IPaggingSearch) => {
-    setPagging(pagging)
-    handleGetData({ ...pagging, filter: {} })
+    showLoading();
+    MasterService.postGetSomeDistrictMaster(payload)
+      .then((res) => {
+        setDistrictMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -185,7 +223,7 @@ export const DistrictMaster: React.FC = () => {
               placeholder="ระบุชื่ออำเภอ/เขต"
               value={""}
               maxLength={11}
-              onChange={(val: string) => { }}
+              onChange={(val: string) => {}}
             />
           </BaseForm>
         </div>
@@ -197,12 +235,12 @@ export const DistrictMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => { }}
+              onClick={() => {}}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => { }} />
+            <Button text="ค้นหา" onClick={() => {}} />
           </div>
         </div>
       </BaseForm>
@@ -210,7 +248,7 @@ export const DistrictMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลอำเภอ/เขต"
         ref={popupRef}
-        onClose={() => { }}
+        onClose={() => {}}
       >
         <div className="w-full">
           <div className="flex  gap-4 mx-8">
@@ -318,7 +356,7 @@ export const DistrictMaster: React.FC = () => {
 
           {
             header: "สร้างโดย",
-            key: "createBy",
+            key: "createByName",
             class: "whitespace-nowrap",
           },
           {
@@ -329,7 +367,7 @@ export const DistrictMaster: React.FC = () => {
           },
           {
             header: "แก้ไขโดย",
-            key: "updateBy",
+            key: "updateByName",
             class: "whitespace-nowrap",
           },
           {
@@ -350,18 +388,21 @@ export const DistrictMaster: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
+
+          handleGetData(p);
+
           handleSearch(p);
         }}
         onSort={(sortKey, sortMode) => {
           setPagging({
             ...pagging,
             sortBy: sortMode ? sortKey : undefined,
-            order: sortMode
-          })
+            order: sortMode,
+          });
           handleSearch({
             ...pagging,
             sortBy: sortMode ? sortKey : undefined,
-            order: sortMode
+            order: sortMode,
           });
         }}
         totalItem={totalItem}

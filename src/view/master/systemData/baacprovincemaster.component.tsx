@@ -71,7 +71,6 @@ export const BaacProvinceMaster: React.FC = () => {
   const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
     handleGetData(pagging);
-    getRegionMaster();
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
@@ -81,22 +80,12 @@ export const BaacProvinceMaster: React.FC = () => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setBaacProvinceMasterData(res.data);
-        hideLoading()
-      })
-      .catch((err) => { 
-        error({title:err.error})
+
         hideLoading();
       })
+      .catch((err) => { hideLoading(); error({ title: err.error }) })
       .finally(() => { });
-  };
 
-  const getRegionMaster = () => {
-    MasterService.getBaacRegionMaster()
-      .then((res) => {
-        setRegionList(res);
-      })
-      .catch((err) => { })
-      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -116,6 +105,7 @@ export const BaacProvinceMaster: React.FC = () => {
       baacRegionId: 0,
     };
 
+    showLoading()
     if (mode === "add") {
       payload.orgProvinceOfficeCode = formData.orgProvinceOfficeCode;
       payload.provinceOfficeCode = formData.provinceOfficeCode;
@@ -126,9 +116,10 @@ export const BaacProvinceMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
         .finally(() => { });
     } else {
@@ -142,25 +133,32 @@ export const BaacProvinceMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          hideLoading();
+        })
+        .catch(() => {
+          hideLoading();
         })
         .catch(() => { })
         .finally(() => { });
+
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading();
+
+    showLoading()
+
     MasterService.deleteBaacProvinceMasterById(id)
       .then(() => {
         success({ title: "ลบข้อมูลสำเร็จ" })
         hideLoading();
         handleGetData(pagging);
-      })
-      .catch((err) => {
-        error({ title: err.error })
         hideLoading();
       })
+
+      .catch((err) => { hideLoading(); error({ title: err.error }) })
       .finally(() => { });
+
   };
 
   const handleSearch = (paging: IPaggingSearch) => {
@@ -177,6 +175,30 @@ export const BaacProvinceMaster: React.FC = () => {
         hideLoading()
       });
   };
+
+  const handleAdd = () => {
+    setMode("add");
+    setFormData({
+      baacProvinceOfficeId: 0,
+      orgProvinceOfficeCode: "",
+      provinceOfficeName: "",
+      provinceOfficeCode: "",
+      baacRegionId: 0,
+    });
+    //get dropdown
+    showLoading()
+    MasterService.getBaacProvinceMasterCreate().then((res)=>{
+      console.log(res)
+      setRegionList([])
+      hideLoading()
+    }).catch(err=>{
+      error({title:err.error})
+      hideLoading()
+    }).finally(()=>{
+      popupRef.current?.openPopup();
+    })
+    
+  }
 
   return (
     <>
@@ -328,17 +350,7 @@ export const BaacProvinceMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setMode("add");
-          setFormData({
-            baacProvinceOfficeId: 0,
-            orgProvinceOfficeCode: "",
-            provinceOfficeName: "",
-            provinceOfficeCode: "",
-            baacRegionId: 0,
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
         editFunction={(data: IBaacProvinceOfficeMaster, index) => {
           setMode("edit");
@@ -380,23 +392,25 @@ export const BaacProvinceMaster: React.FC = () => {
           },
           {
             header: "สร้างโดย",
-            key: "createBy",
+            key: "createByName",
             class: "whitespace-nowrap",
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
           {
             header: "แก้ไขโดย",
-            key: "updateBy",
+            key: "updateByName",
             class: "whitespace-nowrap",
           },
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
             class: "whitespace-nowrap",
+            type: "datetime",
           },
         ]}
         onPageChange={(newPage) => {

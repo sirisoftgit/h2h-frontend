@@ -13,6 +13,7 @@ import {
 import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
   dbdIntellectualPropertyTypeCode: string;
@@ -46,17 +47,30 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
     setIntellectualPropertyTypeMasterData,
   ] = useState<IIntellectualPropertyTypeMaster[]>([]);
 
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
-    handleGetData();
+    handleGetData(pagging);
   }, []);
 
-  const handleGetData = () => {
-    MasterService.getIntellectualPropertyTypeMaster()
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading();
+    MasterService.postGetSomeIntellectualPropertyTypeMaster(pagging)
       .then((res) => {
-        console.log(res);
-        setIntellectualPropertyTypeMasterData(res);
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setIntellectualPropertyTypeMasterData(res.data);
+        hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -72,6 +86,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
       isActive: false,
     };
 
+    showLoading();
     if (mode === "add") {
       payload.dbdIntellectualPropertyTypeCode =
         formData.dbdIntellectualPropertyTypeCode;
@@ -81,10 +96,11 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
       MasterService.postIntellectualPropertyTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
+          hideLoading();
         })
         .catch(() => {
-          //alert
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -99,7 +115,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
       MasterService.putIntellectualPropertyTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData();
+          handleGetData(pagging);
         })
         .catch(() => {})
         .finally(() => {});
@@ -107,24 +123,30 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
   };
 
   const handleDelete = (id: any) => {
+    showLoading();
     MasterService.deleteIntellectualPropertyTypeMasterById(id)
       .then(() => {
-        handleGetData();
+        handleGetData(pagging);
+        hideLoading();
       })
-      .catch(() => {})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
-
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
-
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
       page: p.page,
       size: p.size,
     };
+
+    showLoading();
+    MasterService.postGetSomeIntellectualPropertyTypeMaster(payload)
+      .then((res) => {
+        setIntellectualPropertyTypeMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => console.error(err));
   };
 
   return (
@@ -257,7 +279,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
           },
           {
             header: "สร้างโดย",
-            key: "createBy",
+            key: "createByName",
             class: "whitespace-nowrap",
           },
           {
@@ -268,7 +290,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
           },
           {
             header: "แก้ไขโดย",
-            key: "updateBy",
+            key: "updateByName",
             class: "whitespace-nowrap",
           },
           {
@@ -285,6 +307,16 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
+        onSizeChange={(newSize) => {
+          console.log(newSize);
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          setPagging({ ...pagging, page: 1, size: newSize });
+          handleGetData(p);
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
       />
     </>
   );
