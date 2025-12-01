@@ -170,6 +170,7 @@ export const EmployeeRoleList: React.FC = () => {
       roleId: data.roleId,
     })
     setMode("edit");
+
     popupRef.current?.openPopup();
   }
 
@@ -341,7 +342,7 @@ export const EmployeeRoleList: React.FC = () => {
         data={employeeData}
         columns={[
           {
-            header: "ชื่อผู้ใช้",
+            header: "รหัสพนักงาน",
             key: "employeeCode",
             class: "whitespace-nowrap",
             sort:true,
@@ -372,6 +373,8 @@ export const EmployeeRoleList: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

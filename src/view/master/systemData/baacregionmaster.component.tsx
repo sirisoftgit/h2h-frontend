@@ -60,10 +60,6 @@ export const BaacRegionMaster: React.FC = () => {
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
 
-  //<dataName>data
-  const [beastOfBurdenTypeMasterData, setBeastOfBurdenTypeMasterData] =
-    useState<IBaacRegionMaster[]>([]);
-
   //popup control ref
   const popupRef = useRef<IPopupRef>(null);
 
@@ -282,7 +278,7 @@ export const BaacRegionMaster: React.FC = () => {
           },
           {
             header: "ชื่อ ฝสข.",
-            key: "regionName",
+            key: "branchName",
             class: "whitespace-nowrap",
           },
           {
@@ -292,7 +288,7 @@ export const BaacRegionMaster: React.FC = () => {
           },
           {
             header: "รหัส ฝสช.",
-            key: "regionCode",
+            key: "branchCode",
             class: "whitespace-nowrap",
           },
           {

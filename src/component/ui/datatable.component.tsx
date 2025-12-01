@@ -4,7 +4,10 @@ import { Button } from "../ui/button.component";
 import TooltipCustom from "./tooltipcustom.component";
 import { ConfigProvider, Select, Switch } from "antd";
 import { COLORS } from "../../const/color.const";
-import { SortAscendingOutlined, SortDescendingOutlined } from "@ant-design/icons";
+import {
+  SortAscendingOutlined,
+  SortDescendingOutlined,
+} from "@ant-design/icons";
 import DateService from "../../service/date.service";
 
 interface IColumn<T> {
@@ -12,7 +15,7 @@ interface IColumn<T> {
   key: keyof T | string;
   class?: string;
   render?: (row: T, index: number) => React.ReactNode;
-  type?: "date" | "datetime" | "time" | "text" | "number"
+  type?: "date" | "datetime" | "time" | "text" | "number";
   sort?: boolean;
 }
 
@@ -57,7 +60,7 @@ interface IDataTableProps<T> {
   toggleKey?: string;
 
   showNo?: boolean;
-  currentPage?: number;
+  page?: number;
   itemsPerPage?: number;
 
   header?: string;
@@ -74,7 +77,7 @@ interface IDataTableProps<T> {
 }
 
 export default function DataTable<
-  T extends { id?: number | string;[key: string]: any }
+  T extends { id?: number | string; [key: string]: any }
 >({
   data,
   columns,
@@ -83,44 +86,42 @@ export default function DataTable<
   showView = false,
   viewMode = "function",
   viewRedirectTo,
-  viewFunction = () => { },
+  viewFunction = () => {},
 
   showEdit = false,
   editMode = "function",
   editRedirectTo,
-  editFunction = () => { },
+  editFunction = () => {},
 
   showDelete = false,
   deleteMode = "function",
   deleteRedirectTo,
-  deleteFunction = () => { },
+  deleteFunction = () => {},
 
   showAdd = false,
   addMode = "function",
   addRedirectTo,
-  addFunction = () => { },
+  addFunction = () => {},
 
   showToggle = false,
-  toggleFunction = () => { },
+  toggleFunction = () => {},
   toggleKey = "isActive",
 
   showNo = true,
-  currentPage = 1,
-  itemsPerPage: initialItemsPerPage = 20,
 
   header = "ตารางข้อมูล",
   addButtonText = "เพิ่ม",
 
-  onSort = () => { },
-  onPageChange = () => { },
-  onSizeChange = () => { },
+  onSort = () => {},
+  onPageChange = () => {},
+  onSizeChange = () => {},
   totalItem = 0,
   totalPage = 0,
+  page = 1,
+  itemsPerPage = 20,
 
   customButton = <></>,
 }: IDataTableProps<T>) {
-  const [page, setPage] = useState(currentPage);
-  const [itemsPerPage, setItemsPerPage] = useState(initialItemsPerPage);
 
   const indexOfLastItem = page * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
@@ -151,39 +152,35 @@ export default function DataTable<
   };
 
   const handlePageChange = (newPage: number) => {
-    setPage(newPage)
-    onPageChange(newPage)
+    onPageChange(newPage);
   };
 
   const handleSizeChange = (newSize: number) => {
-    setItemsPerPage(Number(newSize));
-    setPage(1);
-    onSizeChange(newSize)
-  }
+    onSizeChange(newSize);
+  };
 
   const handleSortChange = (newSortKey: keyof T | string) => {
-    let currentKey = sortKey
-    let currentMode = sortMode
+    let currentKey = sortKey;
+    let currentMode = sortMode;
     if (newSortKey !== currentKey) {
-      setSortKey(newSortKey)
-      currentKey = newSortKey
-      setSortMode("asc")
-      currentMode = "asc"
-    }
-    else {
+      setSortKey(newSortKey);
+      currentKey = newSortKey;
+      setSortMode("asc");
+      currentMode = "asc";
+    } else {
       switch (currentMode) {
         case "asc":
-          setSortMode("desc")
-          currentMode = "desc"
+          setSortMode("desc");
+          currentMode = "desc";
           break;
         case "desc":
-          setSortMode(null)
-          currentMode = null
+          setSortMode(null);
+          currentMode = null;
           break;
         case null:
-          setSortMode("asc")
-          currentMode = "asc"
-          break
+          setSortMode("asc");
+          currentMode = "asc";
+          break;
       }
     }
 
@@ -208,7 +205,6 @@ export default function DataTable<
                     text={addButtonText}
                     bgColor="GREEN.600"
                     textColor="white"
-                    iconSrc="/icons/add.svg"
                     className="!w-auto !h-[40px] px-4"
                     iconSize={16}
                     onClick={addFunction}
@@ -219,7 +215,6 @@ export default function DataTable<
                       text={addButtonText}
                       bgColor="GREEN.600"
                       textColor="white"
-                      iconSrc="/icons/add.svg"
                       className="!w-auto !h-[40px] px-6"
                       iconSize={16}
                     />
@@ -241,21 +236,34 @@ export default function DataTable<
                     key={i}
                     className={`text-left py-3 px-4 ${col.class || ""}`}
                   >
-                    <div className="flex justify-between" onClick={() => {
-                      if (col.sort) { handleSortChange(col.key) }
-                    }}>
-                      <div>{col.header}</div>
-                      <div>{col.key === sortKey ? <>
-                        {
-                          sortMode === "asc" ? <>
-                            <SortAscendingOutlined />
-                          </> :
-                            sortMode === "desc" ? <>
-                              <SortDescendingOutlined />
-                            </> :
-                              <></>
+                    <div
+                      className="flex justify-between"
+                      onClick={() => {
+                        if (col.sort) {
+                          handleSortChange(col.key);
                         }
-                      </> : <></>}</div>
+                      }}
+                    >
+                      <div>{col.header}</div>
+                      <div>
+                        {col.key === sortKey ? (
+                          <>
+                            {sortMode === "asc" ? (
+                              <>
+                                <SortAscendingOutlined />
+                              </>
+                            ) : sortMode === "desc" ? (
+                              <>
+                                <SortDescendingOutlined />
+                              </>
+                            ) : (
+                              <></>
+                            )}
+                          </>
+                        ) : (
+                          <></>
+                        )}
+                      </div>
                     </div>
                   </th>
                 ))}
@@ -276,21 +284,33 @@ export default function DataTable<
                       key={i}
                       className={`py-3 px-4 text-gray-800 ${col.class || ""}`}
                     >
-                      {col.render
-                        ? col.render(row, index)
-                        : col.type ? (
-                          col.type === "date" ? <>
-                            {DateService.date(row[col.key as keyof T] as string)}
-                          </> :
-                            col.type === "datetime" ? <>
-                              {DateService.datetime(row[col.key as keyof T] as string)}
-                            </> :
-                              col.type === "time" ? <>
-                                {DateService.time(row[col.key as keyof T] as string)}
-                              </> :
-                                (row[col.key as keyof T] as React.ReactNode))
-                          : (row[col.key as keyof T] as React.ReactNode)
-                      }
+                      {col.render ? (
+                        col.render(row, index)
+                      ) : col.type ? (
+                        col.type === "date" ? (
+                          <>
+                            {DateService.date(
+                              row[col.key as keyof T] as string
+                            )}
+                          </>
+                        ) : col.type === "datetime" ? (
+                          <>
+                            {DateService.datetime(
+                              row[col.key as keyof T] as string
+                            )}
+                          </>
+                        ) : col.type === "time" ? (
+                          <>
+                            {DateService.time(
+                              row[col.key as keyof T] as string
+                            )}
+                          </>
+                        ) : (
+                          (row[col.key as keyof T] as React.ReactNode)
+                        )
+                      ) : (
+                        (row[col.key as keyof T] as React.ReactNode)
+                      )}
                     </td>
                   ))}
 
@@ -332,12 +352,7 @@ export default function DataTable<
                           </TooltipCustom>
                         ) : (
                           <TooltipCustom title="ดูข้อมูล">
-                            <Link
-                              to={createURL(
-                                index,
-                                viewRedirectTo
-                              )}
-                            >
+                            <Link to={createURL(index, viewRedirectTo)}>
                               <Button
                                 iconSrc="/icons/view.svg"
                                 outline
@@ -364,12 +379,7 @@ export default function DataTable<
                           </TooltipCustom>
                         ) : (
                           <TooltipCustom title="แก้ไข">
-                            <Link
-                              to={createURL(
-                                index,
-                                editRedirectTo
-                              )}
-                            >
+                            <Link to={createURL(index, editRedirectTo)}>
                               <Button
                                 iconSrc="/icons/Edit.svg"
                                 outline
@@ -396,12 +406,7 @@ export default function DataTable<
                           </TooltipCustom>
                         ) : (
                           <TooltipCustom title="ลบข้อมูล">
-                            <Link
-                              to={createURL(
-                                index,
-                                deleteRedirectTo
-                              )}
-                            >
+                            <Link to={createURL(index, deleteRedirectTo)}>
                               <Button
                                 iconSrc="/icons/delete.svg"
                                 outline
@@ -423,24 +428,26 @@ export default function DataTable<
         <div className="w-full flex justify-center sm:justify-end mt-4 pr-2 sm:pr-4">
           <div className="flex flex-col sm:flex-row items-center gap-3 text-sm sm:text-base">
             <span className="text-gray-600">
-              Showing {indexOfFirstItem + 1} to{" "}
-              {indexOfFirstItem + data.length} of {totalItem}
+              Showing {indexOfFirstItem + 1} to {indexOfFirstItem + data.length}{" "}
+              of {totalItem}
             </span>
 
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handlePageChange(1)}
                 disabled={page === 1}
-                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === 1 ? "opacity-40 cursor-not-allowed" : ""
-                  }`}
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${
+                  page === 1 ? "opacity-40 cursor-not-allowed" : ""
+                }`}
               >
                 «
               </button>
               <button
                 onClick={() => handlePageChange(Math.max(page - 1, 1))}
                 disabled={page === 1}
-                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === 1 ? "opacity-40 cursor-not-allowed" : ""
-                  }`}
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${
+                  page === 1 ? "opacity-40 cursor-not-allowed" : ""
+                }`}
               >
                 ‹
               </button>
@@ -452,16 +459,18 @@ export default function DataTable<
               <button
                 onClick={() => handlePageChange(Math.min(page + 1, totalPage))}
                 disabled={page === totalPage}
-                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
-                  }`}
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${
+                  page === totalPage ? "opacity-40 cursor-not-allowed" : ""
+                }`}
               >
                 ›
               </button>
               <button
                 onClick={() => handlePageChange(totalPage)}
                 disabled={page === totalPage}
-                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
-                  }`}
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${
+                  page === totalPage ? "opacity-40 cursor-not-allowed" : ""
+                }`}
               >
                 »
               </button>
@@ -482,9 +491,10 @@ export default function DataTable<
                 <Select
                   value={itemsPerPage}
                   onChange={(e) => {
-                    handleSizeChange(Number(e))
+                    handleSizeChange(Number(e));
                   }}
-                  style={{ height: 42 }}>
+                  style={{ height: 42 }}
+                >
                   {[20, 50, 100, 200, 300, 400].map((n) => (
                     <Select.Option key={n} value={n}>
                       {n}

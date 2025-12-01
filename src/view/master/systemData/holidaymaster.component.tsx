@@ -141,12 +141,7 @@ export const HolidayMaster: React.FC = () => {
             type: "date",
             sort: true,
           },
-          /*{
-            header: "ชื่อวันหยุดประจำปี",
-            key: "holidayName",
-            class: "whitespace-nowrap",
-            sort:true,
-          }*/
+
           {
             header: "สร้างโดย",
             key: "createByName",
@@ -157,20 +152,9 @@ export const HolidayMaster: React.FC = () => {
             key: "createDate",
             class: "whitespace-nowrap min-w-[300px]",
             type: "datetime",
-            sort: true,
-          }/*,
-          {
-            header: "แก้ไขโดย",
-            key: "updateBy",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "วันที่แก้ไข",
-            key: "updateDate",
-            class: "whitespace-nowrap",
-            type: "datetime",
             sort:true,
-          },*/
+          },
+        
         ]}
         onPageChange={(newPage) => {
           const p = pagging;
