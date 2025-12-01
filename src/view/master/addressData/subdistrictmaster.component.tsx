@@ -498,6 +498,11 @@ export const SubDistrictMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
+            header: "ตำบล/แขวง",
+            key: "dbdSubDistrictName",
+            class: "whitespace-nowrap",
+          },
+          {
             header: "รหัสไปรษณีย์",
             key: "postalCode",
             class: "whitespace-nowrap",
