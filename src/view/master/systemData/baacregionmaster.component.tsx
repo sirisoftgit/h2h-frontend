@@ -16,11 +16,12 @@ import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   regionName: string;
   orgRegionCode: string;
-  regionCode: string ;
+  regionCode: string;
   regionShortName: string;
 }
 
@@ -54,6 +55,7 @@ export const BaacRegionMaster: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
@@ -139,17 +141,24 @@ export const BaacRegionMaster: React.FC = () => {
   };
 
   const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteBaacRegionMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteBaacRegionMasterById(id)
+          .then(() => {
+            handleGetData(pagging);
 
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => {});
+            hideLoading();
+          })
+          .catch(() => {
+            hideLoading();
+          })
+          .finally(() => {});
+      },
+      onClose: () => {},
+    });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
@@ -228,6 +237,7 @@ export const BaacRegionMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
+                className="p-[12px] w-[70px] text-[16px]"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
                 onClick={() => {
@@ -240,6 +250,7 @@ export const BaacRegionMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
+                  
                 onClick={() => {
                   handleSave();
                 }}
@@ -269,7 +280,7 @@ export const BaacRegionMaster: React.FC = () => {
             regionCode: data.regionCode,
             regionName: data.regionName,
             orgRegionCode: data.orgRegionCode,
-            regionShortName:data.regionShortName,
+            regionShortName: data.regionShortName,
           });
           popupRef.current?.openPopup();
         }}

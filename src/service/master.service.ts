@@ -934,19 +934,19 @@ const MasterService = {
   async postBaacBranchMaster(
     payload: IBaacBranchMasterPayload
   ): Promise<unknown> {
-    return api.post("/api/master/baac-branch-master", payload);
+    return api.post("/api/master/baac-organization-master/baac-branch-master", payload);
   },
 
   async putBaacBranchMaster(
     payload: IBaacBranchMasterPayload
   ): Promise<unknown> {
-    return api.put("/api/master/baac-branch-master", payload);
+    return api.put("/api/master/baac-organization-master/baac-branch-master", payload);
   },
 
   async deleteBaacBranchMasterById(
     branchId: number
   ): Promise<IBaacBranchMasterPayload> {
-    return api.delete(`/api/master/baac-branch-master/${branchId}`);
+    return api.delete(`/api/master/baac-organization-master/baac-branch-master/${branchId}`);
   },
 
   //drop down baac province
