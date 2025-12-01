@@ -27,6 +27,8 @@ export const MachineDocumentTypeMaster: React.FC = () => {
     dbdMachineDocumentTypeName: "",
   });
 
+  const [searchText, setSearchText] = useState<string>("");
+
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IMachineDocumentTypeId>({
@@ -71,7 +73,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -100,7 +102,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.machineDocumentTypeId = editTarget.machineDocumentTypeId;
       payload.isActive = editTarget.isActive;
@@ -116,7 +118,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -130,24 +132,18 @@ export const MachineDocumentTypeMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdMachineDocumentTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MachineDocumentTypeService.postGetSomeMachineDocumentTypeServiceList(
-      payload
-    )
-      .then((res) => {
-        setMachineDocumentTypeData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
 
   return (
@@ -157,9 +153,11 @@ export const MachineDocumentTypeMaster: React.FC = () => {
           <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร">
             <InputText
               placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </BaseForm>
         </div>
@@ -171,12 +169,22 @@ export const MachineDocumentTypeMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -184,7 +192,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -254,6 +262,10 @@ export const MachineDocumentTypeMaster: React.FC = () => {
         addFunction={() => {
           setSubmited(false);
           setMode("add");
+          setFormData({
+            dbdMachineDocumentTypeCode: "",
+            dbdMachineDocumentTypeName: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"

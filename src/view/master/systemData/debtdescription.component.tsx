@@ -3,7 +3,7 @@ import BaseForm from "../../../component/ui/baseform.component";
 import { Button } from "../../../component/ui/button.component";
 import {
   IDebtControlMaster,
-  IDebtControlMasterPayload,
+  IDebtDescriptionMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import TextArea from "antd/es/input/TextArea";
@@ -34,7 +34,7 @@ export const DebtDescriptionMaster: React.FC = () => {
     updateDate: "",
   });
 
-  const [debtControlMasterData, setDebtControlMasterData] = useState<
+  const [debtDescriptionMasterData, setDebtDescriptionMasterData] = useState<
     IDebtControlMaster[]
   >([]);
 
@@ -45,22 +45,22 @@ export const DebtDescriptionMaster: React.FC = () => {
 
   const handleGetData = () => {
     showLoading();
-    MasterService.getDebtControlMaster()
+    MasterService.getDebtDescriptionMaster()
       .then((res) => {
         console.log(res);
-        setDebtControlMasterData(res);
+        setDebtDescriptionMasterData(res);
 
-        const latest = res[res.length - 1];
-
+        const latest = res[0];
         // ถ้ามีข้อมูล ให้ใช้ debtDescription ของตัวล่าสุด
         setFormData({
           debtDescription: latest ? latest.debtDescription : "",
           oldDebtDescription: latest ? latest.debtDescription : "",
         });
+
         hideLoading();
       })
-      .catch((err) => {hideLoading();})
-      .finally(() => {});
+      .catch((err) => { hideLoading(); })
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -69,8 +69,7 @@ export const DebtDescriptionMaster: React.FC = () => {
 
   const handleSave = () => {
     showLoading();
-    const payload: IDebtControlMasterPayload = {
-      controlDescription: "",
+    const payload: IDebtDescriptionMasterPayload = {
       debtControlId: 0,
       debtDescription: "",
       financialInstituteId: 0,
@@ -80,25 +79,25 @@ export const DebtDescriptionMaster: React.FC = () => {
     if (mode === "add") {
       payload.debtDescription = formData.debtDescription;
 
-      MasterService.postDebtControlMaster(payload)
+      MasterService.postDebtDescriptionMaster(payload)
         .then(() => {
           handleGetData();
           hideLoading();
         })
-        .catch(() => {hideLoading();})
-        .finally(() => {});
+        .catch(() => { hideLoading(); })
+        .finally(() => { });
     } else {
-      payload.controlDescription = editTarget.controlDescription;
+      payload.debtControlId = editTarget.debtControlId;
       payload.isActive = editTarget.isActive;
       payload.debtDescription = formData.debtDescription;
 
-      MasterService.putDebtControlMaster(payload)
+      MasterService.putDebtDescriptionMaster(payload)
         .then(() => {
           handleGetData();
           hideLoading();
         })
-        .catch(() => {hideLoading();})
-        .finally(() => {});
+        .catch(() => { hideLoading(); })
+        .finally(() => { });
     }
   };
 
@@ -119,14 +118,14 @@ export const DebtDescriptionMaster: React.FC = () => {
                 text="ยกเลิก"
                 bgColor="#6C757E"
                 textColor="white"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] w-[70px] text-[16px]"
                 onClick={() => {
                   handleChange("debtDescription", "");
                 }}
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] w-[100px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}

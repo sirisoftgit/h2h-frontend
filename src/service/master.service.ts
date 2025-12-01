@@ -58,6 +58,7 @@ import {
   IBaacRegionMaster,
   ISubDistrictMaster,
   ISubDistrictMasterPayload,
+  IDebtDescriptionMasterPayload,
   IJuristicTypePayload,
   IJuristicType,
 } from "../model/master/masterdata.model";
@@ -848,6 +849,29 @@ const MasterService = {
     return api.delete(`/api/master/debt-control-master/${debtControlId}`);
   },
 
+  // _________________________________DebtDescriptionMaster____________________________________
+  async getDebtDescriptionMaster(): Promise<IDebtControlMaster[]> {
+    return api.get("/api/master/debt-description-master");
+  },
+
+  async postDebtDescriptionMaster(
+    payload: IDebtDescriptionMasterPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/debt-description-master", payload);
+  },
+
+  async putDebtDescriptionMaster(
+    payload: IDebtDescriptionMasterPayload
+  ): Promise<unknown> {
+    return api.put("/api/master/debt-description-master", payload);
+  },
+
+  async deleteDebtDescriptionMasterById(
+    debtDescriptionId: number
+  ): Promise<IDebtDescriptionMasterPayload> {
+    return api.delete(`/api/master/debt-description-master/${debtDescriptionId}`);
+  },
+
   // _________________________________PayerInfoMaster____________________________________
   async getPayerInfoMaster(): Promise<IPayerInfoMaster[]> {
     return api.get("/api/master/payer-info-master");
@@ -888,26 +912,31 @@ const MasterService = {
   async postBaacProvinceMasterByName(
     payload: IBaacProvinceOfficeMasterPayload
   ): Promise<unknown> {
-    return api.post("/api/master/baac-province-office-master/getsome", payload);
+    return api.post("/api/master/baac-organization-master/baac-province-office-master/getsome", payload);
   },
 
   async postBaacProvinceMaster(
     payload: IBaacProvinceOfficeMasterPayload
   ): Promise<unknown> {
-    return api.post("/api/master/baac-province-office-master", payload);
+    return api.post("/api/master/baac-organization-master/baac-province-office-master", payload);
   },
 
   async putBaacProvinceMaster(
     payload: IBaacProvinceOfficeMasterPayload
   ): Promise<unknown> {
-    return api.put("/api/master/baac-province-office-master", payload);
+    return api.put("/api/master/baac-organization-master/baac-province-office-master", payload);
   },
 
   async deleteBaacProvinceMasterById(
     provinceId: number
   ): Promise<IBaacProvinceOfficeMasterPayload> {
-    return api.delete(`/api/master/baac-province-office-master/${provinceId}`);
+    return api.delete(`/api/master/baac-organization-master/baac-province-office-master/${provinceId}`);
   },
+
+  // //drop down baac province
+  // async getBaacRegionMasterCreate(): Promise<{}> {
+  //   return api.get(`/api/master/baac-organization-master/baac-province-office-master/create`);
+  // },
 
   // _________________________________BaacRegionMaster____________________________________
   async getBaacRegionMaster(): Promise<IBaacRegionMaster[]> {
@@ -937,19 +966,19 @@ const MasterService = {
   async postBaacRegionMaster(
     payload: IBaacRegionMasterPayload
   ): Promise<unknown> {
-    return api.post("/api/master/baac-region-master", payload);
+    return api.post("/api/master/baac-organization-master/baac-region-master", payload);
   },
 
   async putBaacRegionMaster(
     payload: IBaacRegionMasterPayload
   ): Promise<unknown> {
-    return api.put("/api/master/baac-region-master", payload);
+    return api.put("/api/master/baac-organization-master/baac-region-master", payload);
   },
 
   async deleteBaacRegionMasterById(
     regionId: number
   ): Promise<IBaacRegionMasterPayload> {
-    return api.delete(`/api/master/baac-region-master/${regionId}`);
+    return api.delete(`/api/master/baac-organization-master/baac-region-master/${regionId}`);
   },
 
   // _________________________________BaacBranchMaster____________________________________
@@ -963,31 +992,31 @@ const MasterService = {
   },
 
   async getBaacBranchMaster(): Promise<IBaacBranchMaster> {
-    return api.get("/api/master/baac-organization-master");
+    return api.get("/api/master/baac-organization-master/baac-organization-master");
   },
 
   async postBaacBranchMasterByName(
     payload: IBaacBranchMasterPayload
   ): Promise<unknown> {
-    return api.post("/api/master/baac-branch-master/getsome", payload);
+    return api.post("/api/master/baac-organization-master/baac-branch-master/getsome", payload);
   },
 
   async postBaacBranchMaster(
     payload: IBaacBranchMasterPayload
   ): Promise<unknown> {
-    return api.post("/api/master/baac-branch-master", payload);
+    return api.post("/api/master/baac-organization-master/baac-branch-master", payload);
   },
 
   async putBaacBranchMaster(
     payload: IBaacBranchMasterPayload
   ): Promise<unknown> {
-    return api.put("/api/master/baac-branch-master", payload);
+    return api.put("/api/master/baac-organization-master/baac-branch-master", payload);
   },
 
   async deleteBaacBranchMasterById(
     branchId: number
   ): Promise<IBaacBranchMasterPayload> {
-    return api.delete(`/api/master/baac-branch-master/${branchId}`);
+    return api.delete(`/api/master/baac-organization-master/baac-branch-master/${branchId}`);
   },
 
   //drop down baac province

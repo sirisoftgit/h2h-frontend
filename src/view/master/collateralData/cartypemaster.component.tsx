@@ -31,6 +31,8 @@ export const CarTypeMaster: React.FC = () => {
     dbdCarTypeName: "",
   });
 
+  const [searchText, setSearchText] = useState<string>("");
+
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<ICarTypeMaster>({
@@ -76,7 +78,7 @@ export const CarTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -111,7 +113,7 @@ export const CarTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.carTypeId = editTarget.carTypeId;
       payload.isActive = editTarget.isActive;
@@ -129,7 +131,7 @@ export const CarTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -143,22 +145,18 @@ export const CarTypeMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        cbsCarTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomeCarTypeMaster(payload)
-      .then((res) => {
-        setCarTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
   return (
     <>
@@ -167,9 +165,11 @@ export const CarTypeMaster: React.FC = () => {
           <BaseForm label="ประเภทรถ">
             <InputText
               placeholder="ประเภทรถ"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </BaseForm>
         </div>
@@ -181,17 +181,27 @@ export const CarTypeMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่มข้อมูลรถ" ref={popupRef} onClose={() => {}}>
+      <PopupDialog header="เพิ่มข้อมูลรถ" ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">
@@ -262,6 +272,12 @@ export const CarTypeMaster: React.FC = () => {
         addFunction={() => {
           setSubmited(false);
           setMode("add");
+          setFormData({
+            cbsCarTypeCode: "",
+            cbsCarTypeName: "",
+            dbdCarTypeCode: "",
+            dbdCarTypeName: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"

@@ -27,6 +27,8 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
     dbdPropertyBuildingTypeName: "",
   });
 
+  const [searchText, setSearchText] = useState<string>("");
+
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IPropertyBuildingTypeMaster>({
@@ -68,7 +70,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -100,7 +102,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.propertyBuildingTypeId = editTarget.propertyBuildingTypeId;
       payload.isActive = editTarget.isActive;
@@ -115,8 +117,8 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {})
-        .finally(() => {});
+        .catch(() => { })
+        .finally(() => { });
     }
   };
 
@@ -130,22 +132,18 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdPropertyBuildingTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomePropertyBuildingTypeMaster(payload)
-      .then((res) => {
-        setPropertyBuildingTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
 
   return (
@@ -155,9 +153,11 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
           <BaseForm label="ประเภทสิ่งปลูกสร้าง">
             <InputText
               placeholder="ระบุชื่อประเภทสิ่งปลูกสร้าง"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </BaseForm>
         </div>
@@ -170,12 +170,22 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -183,7 +193,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลประเภทสิ่งปลูกสร้าง"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -253,6 +263,10 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         addFunction={() => {
           setSubmited(false);
           setMode("add");
+          setFormData({
+            dbdPropertyBuildingTypeCode: "",
+            dbdPropertyBuildingTypeName: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"

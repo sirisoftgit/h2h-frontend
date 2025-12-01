@@ -37,6 +37,8 @@ export const DepositAccountType: React.FC = () => {
     cbsAccountType: "",
   });
 
+  const [searchText, setSearchText] = useState<string>("");
+
   const [formDataArray, setFormDataArray] = useState<IFormDataArray[]>([]);
 
   const [submited, setSubmited] = useState<boolean>(false)
@@ -174,18 +176,14 @@ export const DepositAccountType: React.FC = () => {
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdDepositAccountTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomeDepositAccountType(payload)
-      .then((res) => {
-        setDepositAccountTypeData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
 
   return (
@@ -196,14 +194,30 @@ export const DepositAccountType: React.FC = () => {
             <InputText
               placeholder="ระบุชื่อประเภทบัญชีเงินฝาก"
               value={""}
-              onChange={(val: string) => { }}
+              maxLength={11}
+              onChange={(val: string) => {}}
             />
           </div>
         </BaseForm>
 
         <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
+          <div className="w-[120px] h-[40px] flex gap-2">
+            <Button
+              text="ล้าง"
+              outline
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
+            />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </BaseForm>
       </div>
@@ -320,7 +334,10 @@ export const DepositAccountType: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={handleAdd}
+        addFunction={() => {
+          setMode("add");
+          popupRef.current?.openPopup();
+        }}
         editMode="function"
         editFunction={(data: IDepositAccountType, index) => {
           setMode("edit");

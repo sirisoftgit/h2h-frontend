@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
+import BaseForm from "../../../component/ui/baseform.component";
 import DataTable from "../../../component/ui/datatable.component";
+import InputText from "../../../component/ui/inputtext.component";
+import { Button } from "../../../component/ui/button.component";
 
 import {
   IAssetTypeMaster,
@@ -15,6 +18,8 @@ export const AssetTypeMaster: React.FC = () => {
   const [assetTypeMasterrData, setAssetTypeMasterData] = useState<
     IAssetTypeMaster[]
   >([]);
+
+  const [searchText, setSearchText] = useState<string>("");
 
   const { showLoading, hideLoading } = useLoading();
   const [pagging, setPagging] = useState<IPaggingSearch>({
@@ -45,7 +50,7 @@ export const AssetTypeMaster: React.FC = () => {
         error({ title: err.error });
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleActiveToggle = (data: IAssetTypeMaster, checked: boolean) => {
@@ -69,23 +74,18 @@ export const AssetTypeMaster: React.FC = () => {
         handleGetData(pagging);
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        cbsAssetName: searchText || undefined,
+      },
     };
-    setPagging(pagging);
-    handleGetData({ ...pagging, filter: {} });
-    showLoading();
-    MasterService.postGetSomeAssetTypeMaster(payload)
-      .then((res) => {
-        setAssetTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
   return (
     <>
@@ -108,19 +108,11 @@ export const AssetTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          const p = pagging;
-          p.page = newPage;
-          setPagging({ ...pagging, page: newPage });
+          const p = { ...pagging, page: newPage };
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          const p = pagging;
-          p.page = 1;
-          p.size = newSize;
-          setPagging({ ...pagging, page: 1, size: newSize });
-
-          handleGetData(p);
-
+          const p = { ...pagging, page: 1, size: newSize };
           handleSearch(p);
         }}
         onSort={(sortKey, sortMode) => {

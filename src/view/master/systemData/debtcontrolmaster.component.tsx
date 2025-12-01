@@ -51,6 +51,7 @@ export const DebtControlMaster: React.FC = () => {
 
     MasterService.getDebtControlMaster()
       .then((res) => {
+        console.log(res);
         const latest = res[0];
         setFormData({
           controlDescription: latest ? latest.controlDescription : "",
@@ -77,10 +78,10 @@ export const DebtControlMaster: React.FC = () => {
     const payload: IDebtControlMasterPayload = {
       controlDescription: "",
       debtControlId: 0,
-      debtDescription: "",
       financialInstituteId: 0,
       isActive: false,
     };
+
     showLoading()
     if (mode === "add") {
       payload.controlDescription = formData.controlDescription;
@@ -133,14 +134,14 @@ export const DebtControlMaster: React.FC = () => {
                 text="ยกเลิก"
                 bgColor="#6C757E"
                 textColor="white"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] w-[70px] text-[16px]"
                 onClick={() => {
                   handleChange("controlDescription", formData.oldControlDescription);
                 }}
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] w-[100px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}

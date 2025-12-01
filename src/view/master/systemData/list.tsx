@@ -30,7 +30,7 @@ const ManageDataMaster = () => {
                 <DebtControlMaster />
               </Panel>
 
-              <Panel header="ข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ***">
+              <Panel header="ข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ">
                 <DebtDescriptionMaster />
               </Panel>
 

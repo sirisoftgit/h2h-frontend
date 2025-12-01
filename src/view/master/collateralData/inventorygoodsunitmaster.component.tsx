@@ -26,6 +26,8 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
     dbdInventoryGoodsUnitCode: "",
     dbdInventoryGoodsUnitName: "",
   });
+
+  const [searchText, setSearchText] = useState<string>("");
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IInventoryGoodsUnitMaster>({
@@ -68,7 +70,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -98,7 +100,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.inventoryGoodsUnitId = editTarget.inventoryGoodsUnitId;
       payload.isActive = editTarget.isActive;
@@ -114,7 +116,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -128,21 +130,17 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdInventoryGoodsUnitName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomeInventoryGoodsUnitMaster(payload)
-      .then((res) => {
-        setInventoryGoodsUnitMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
 
   return (
@@ -152,9 +150,11 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
           <BaseForm label="ประเภทหน่วยนับสินค้าคงคลัง">
             <InputText
               placeholder="ระบุชื่อหน่วยนับสินค้าคงคลัง"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </BaseForm>
         </div>
@@ -167,12 +167,22 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -180,7 +190,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลหน่วยนับสินค้าคงคลัง"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -250,6 +260,10 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         addFunction={() => {
           setSubmited(false);
           setMode("add");
+          setFormData({
+            dbdInventoryGoodsUnitCode: "",
+            dbdInventoryGoodsUnitName: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"
