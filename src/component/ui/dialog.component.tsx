@@ -119,20 +119,24 @@ export const DialogProvider: React.FC<IDialogContextProps> = ({ children }) => {
                 <p className="text-[14px] text-[#515254]" dangerouslySetInnerHTML={{ __html: dialog.message ?? "" }}></p>
               </div>
               <div className="p-[16px] flex justify-end gap-3">
+                <div className="w-[70px]">
                 <Button
                   text="ยกเลิก"
                   bgColor="#6C757E"
                   textColor="white"
-                  className="p-[12px] w-[70px] text-[16px]"
+                  className="p-[12px] text-[16px]"
                   onClick={closeDialog}
                 />
+                </div>
                 {
                   dialog.type === "confirm" &&
+                  <div className="w-[90px]">
                   <Button
                     text="ยืนยัน"
-                    className="p-[12px] w-[100px] text-[16px]"
+                    className="p-[12px] text-[16px]"
                     onClick={confirmDialog}
                   />
+                  </div>
                 }
               </div>
             </div>

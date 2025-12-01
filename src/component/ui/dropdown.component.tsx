@@ -1,5 +1,6 @@
 import React from "react";
 import { ConfigProvider, Select } from "antd";
+import { COLORS } from "../../const/color.const";
 
 interface GenericSelectProps<T> {
   data: T[]; // ข้อมูล array อะไรก็ได้
@@ -10,7 +11,13 @@ interface GenericSelectProps<T> {
   valueKey: keyof T; // key สำหรับ value
   style?: React.CSSProperties;
   disabled?: boolean;
-  onClear?:() => void;
+  onClear?: () => void;
+  required?: boolean,
+  requiredError?: boolean,
+  errorColor?: string,
+  submited?: boolean,
+  borderColor?: string;
+  focusColor?: string;
 }
 
 function Dropdown<T extends Record<string, any>>({
@@ -22,38 +29,68 @@ function Dropdown<T extends Record<string, any>>({
   valueKey,
   style,
   disabled,
-  onClear = () =>{}
+  onClear = () => { },
+  required = false,
+  submited = false,
+  errorColor = "RED.600",
+  borderColor = "BLACK.300",
+  focusColor = "GREEN.500",
 }: GenericSelectProps<T>) {
+  const [isFocused, setIsFocused] = React.useState(false);
+  const [isDirty, setIsDirty] = React.useState(false);
+
+  const getColorValue = (colorKey?: string): string | undefined => {
+    if (!colorKey) return undefined;
+    const [group, shade] = colorKey.split(".");
+    const colorGroup = (COLORS as any)[group];
+    if (!colorGroup) return colorKey;
+    return colorGroup[shade] || colorGroup;
+  };
+
+  const currentBorderColor = ((required && isDirty && !(value)) || (required && !(value) && submited))
+    ? getColorValue(errorColor)
+    : isFocused
+      ? getColorValue(focusColor)
+      : getColorValue(borderColor);
+
   return (
     <div>
       <ConfigProvider
         theme={{
           components: {
             Select: {
-              activeBorderColor: "#34D399",
-              borderRadius: 8,
-              hoverBorderColor: "#34D399",
+              colorBorder: currentBorderColor,
+              activeBorderColor: currentBorderColor,
+              hoverBorderColor: currentBorderColor,
+              borderRadius: 6,
               activeOutlineColor: "rgba(0, 0, 0, 0)",
-              zIndexPopup:2010
+              zIndexPopup: 2010
             },
           },
         }}
       >
         <Select
-        disabled={disabled}
+          disabled={disabled}
           showSearch
           placeholder={placeholder}
           value={value || undefined}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
           onChange={(val) => {
+            setIsDirty(true)
             const selected = data.find((item) => item[valueKey] === val);
             onChange(val, selected);
           }}
           optionFilterProp="children"
-          style={{...style, cursor:(disabled?"default":"pointer")}}
+          style={{
+            ...style, cursor: (disabled ? "default" : "pointer"),}}
           className="w-full h-[42px] text-black"
-          getPopupContainer={() => document.body} 
+          getPopupContainer={() => document.body}
           allowClear
-          onClear={()=>onClear()}
+          onClear={() => {
+            setIsDirty(true)
+            onClear()
+          }}
         >
           {data.map((item) => (
             <Select.Option key={item[valueKey]} value={item[valueKey]}>
@@ -62,6 +99,15 @@ function Dropdown<T extends Record<string, any>>({
           ))}
         </Select>
       </ConfigProvider>
+
+      {((required && isDirty && !(value)) || (required && !(value) && submited)) && (
+        <div
+          className="mt-[5px] text-[10px] font-normal"
+          style={{ color: getColorValue(errorColor) }}
+        >
+          กรุณากรอกข้อมูล
+        </div>
+      )}
     </div>
   );
 }
