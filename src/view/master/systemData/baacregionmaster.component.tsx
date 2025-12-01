@@ -18,23 +18,26 @@ import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
-  regionName?: string | null;
-  orgRegionCode?: string | null;
-  regionCode?: string | null;
+  regionName: string;
+  orgRegionCode: string;
+  regionCode: string ;
+  regionShortName: string;
 }
 
 export const BaacRegionMaster: React.FC = () => {
   //form
   const [formData, setFormData] = useState<IFormData>({
-    regionName: null,
-    orgRegionCode: null,
-    regionCode: null,
+    regionName: "",
+    orgRegionCode: "",
+    regionCode: "",
+    regionShortName: "",
   });
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IBaacRegionMaster>({
     baacProvinceOfficeMaster: [],
     baacRegionId: 0,
     regionCode: "",
+    regionShortName: "",
     orgRegionCode: "",
     regionName: "",
     isActive: false,
@@ -92,14 +95,16 @@ export const BaacRegionMaster: React.FC = () => {
       orgRegionCode: "",
       regionCode: "",
       regionName: "",
+      regionShortName: "",
       isActive: false,
     };
 
     showLoading();
     if (mode === "add") {
-      /*payload.regionCode = formData.regionCode;
+      payload.regionCode = formData.regionCode;
       payload.regionName = formData.regionName;
-      payload.orgRegionCode = formData.orgRegionCode;*/
+      payload.regionShortName = formData.regionShortName;
+      payload.orgRegionCode = formData.orgRegionCode;
 
       MasterService.postBaacRegionMaster(payload)
         .then(() => {
@@ -114,9 +119,10 @@ export const BaacRegionMaster: React.FC = () => {
         .finally(() => {});
     } else {
       payload.baacRegionId = editTarget.baacRegionId;
-      /*payload.regionCode = formData.regionCode;
+      payload.regionCode = formData.regionCode;
       payload.regionName = formData.regionName;
-      payload.orgRegionCode = formData.orgRegionCode;*/
+      payload.orgRegionCode = formData.orgRegionCode;
+      payload.regionShortName = formData.regionShortName;
 
       MasterService.putBaacRegionMaster(payload)
         .then(() => {
@@ -196,10 +202,10 @@ export const BaacRegionMaster: React.FC = () => {
               <BaseForm label="ชื่อย่อ ฝสข.">
                 <InputText
                   placeholder="ชื่อย่อ ฝสข."
-                  value={formData.regionCode ?? undefined}
+                  value={formData.regionShortName ?? undefined}
                   maxLength={11}
                   onChange={(val: string) => {
-                    handleChange("regionCode", val);
+                    handleChange("regionShortName", val);
                   }}
                 />
               </BaseForm>
@@ -229,6 +235,7 @@ export const BaacRegionMaster: React.FC = () => {
                   handleChange("regionCode", "");
                   handleChange("regionName", "");
                   handleChange("orgRegionCode", "");
+                  handleChange("regionShortName", "");
                 }}
               />
               <Button
@@ -262,6 +269,7 @@ export const BaacRegionMaster: React.FC = () => {
             regionCode: data.regionCode,
             regionName: data.regionName,
             orgRegionCode: data.orgRegionCode,
+            regionShortName:data.regionShortName,
           });
           popupRef.current?.openPopup();
         }}
@@ -278,17 +286,17 @@ export const BaacRegionMaster: React.FC = () => {
           },
           {
             header: "ชื่อ ฝสข.",
-            key: "branchName",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "ชื่อย่อ ฝสข.",
             key: "regionName",
             class: "whitespace-nowrap",
           },
           {
+            header: "ชื่อย่อ ฝสข.",
+            key: "regionShortName",
+            class: "whitespace-nowrap",
+          },
+          {
             header: "รหัส ฝสช.",
-            key: "branchCode",
+            key: "regionCode",
             class: "whitespace-nowrap",
           },
           {
@@ -308,6 +316,7 @@ export const BaacRegionMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
+            // region วันที่แก้ไขตอนสร้างยังไม่แสดงเป็น - ที่ต้องแก้
             header: "วันที่แก้ไข",
             key: "updateDate",
             class: "whitespace-nowrap",
