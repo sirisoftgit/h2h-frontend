@@ -26,6 +26,10 @@ interface IFormData {
   nationalityEn: string;
   nationalityTh: string;
 }
+interface ISearchData {
+  countryEn?: string;
+  countryTh?: string;
+}
 
 export const CountryMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
@@ -36,6 +40,7 @@ export const CountryMaster: React.FC = () => {
     nationalityEn: "",
     nationalityTh: "",
   });
+  const [search, setSearch] = useState<ISearchData>({})
 
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<ICountryMaster>({
@@ -72,9 +77,7 @@ export const CountryMaster: React.FC = () => {
 
   const handleGetData = (pagging: IPaggingSearch) => {
     showLoading();
-    MasterService.postGetSomeCountryMaster(pagging)
-
-      .then((res) => {
+    MasterService.postGetSomeCountryMaster(pagging).then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setCountryMasterData(res.data);
@@ -165,9 +168,9 @@ export const CountryMaster: React.FC = () => {
       .finally(() => {});
   };
 
-  const [searchSelected, setSearchSelected] = useState<ICountryMaster | null>(
-    null
-  );
+  const handleSearchChange = (key: keyof ISearchData, value: any) => {
+    setSearch((prev) => ({ ...prev, [key]: value }));
+  };
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload = {
@@ -175,7 +178,7 @@ export const CountryMaster: React.FC = () => {
       size: p.size,
     };
     setPagging(pagging);
-    handleGetData({ ...pagging, filter: {} });
+    handleGetData({ ...pagging, filter: search });
     showLoading();
     MasterService.postGetSomeCountryMaster(payload)
       .then((res) => {
@@ -195,7 +198,11 @@ export const CountryMaster: React.FC = () => {
             <Dropdown
               data={countryMasterData}
               value={formData.countryTh}
-              onChange={(val, role) => role && setSearchSelected(role)}
+              onChange={(val, country) => {
+                if (country) { handleSearchChange("countryTh", country.countryTh) }
+                else { handleSearchChange("countryTh", undefined) }
+              }
+              }
               labelKey="countryTh"
               valueKey="countryId"
               placeholder="จังหวัด"
@@ -208,7 +215,10 @@ export const CountryMaster: React.FC = () => {
             <Dropdown
               data={countryMasterData}
               value={formData.countryEn}
-              onChange={(val, role) => role && setSearchSelected(role)}
+              onChange={(val, country) => {
+                if (country) { handleSearchChange("countryEn", country.countryEn) }
+                else { handleSearchChange("countryEn", undefined) }
+              }}
               labelKey="countryEn"
               valueKey="countryId"
               placeholder="จังหวัด"
@@ -229,7 +239,13 @@ export const CountryMaster: React.FC = () => {
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button text="ค้นหา" onClick={() => {
+                const p = pagging;
+                p.page = 1;
+                p.sortBy = undefined;
+                p.order = undefined
+                handleSearch(p)
+            }} />
           </div>
         </div>
       </BaseForm>
