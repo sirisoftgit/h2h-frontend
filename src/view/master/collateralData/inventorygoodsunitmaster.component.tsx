@@ -26,7 +26,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
     dbdInventoryGoodsUnitCode: "",
     dbdInventoryGoodsUnitName: "",
   });
-
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IInventoryGoodsUnitMaster>({
     createBy: 0,
@@ -57,15 +57,17 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomeInventoryGoodsUnitMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setInventoryGoodsUnitMasterData(res.data);
-        hideLoading()
+        hideLoading();
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -74,6 +76,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
     const payload: IInventoryGoodsUnitMasterPayload = {
       inventoryGoodsUnitId: 0,
       dbdInventoryGoodsUnitCode: "",
@@ -81,7 +84,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
       isActive: false,
     };
 
-    showLoading()
+    showLoading();
     if (mode === "add") {
       payload.dbdInventoryGoodsUnitCode = formData.dbdInventoryGoodsUnitCode;
       payload.dbdInventoryGoodsUnitName = formData.dbdInventoryGoodsUnitName;
@@ -108,19 +111,23 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MasterService.deleteInventoryGoodsUnitMaster(id)
       .then(() => {
         handleGetData(pagging);
         hideLoading();
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
   const handleSearch = (p: IPaggingSearch) => {
@@ -178,7 +185,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสหน่วยนับสินค้าคงคลัง">
+              <BaseForm label="รหัสหน่วยนับสินค้าคงคลัง" required>
                 <InputText
                   placeholder="ระบุรหัสหน่วยนับสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsUnitCode}
@@ -186,12 +193,14 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdInventoryGoodsUnitCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อหน่วยนับสินค้าคงคลัง">
+              <BaseForm label="ชื่อหน่วยนับสินค้าคงคลัง" required>
                 <InputText
                   placeholder="ระบุชื่อหน่วยนับสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsUnitName}
@@ -199,16 +208,19 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdInventoryGoodsUnitName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
           </div>
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+            <div className="ml-auto flex space-x-4">
               <Button
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdInventoryGoodsUnitCode", "");
@@ -217,6 +229,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -235,11 +248,13 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IInventoryGoodsUnitMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({

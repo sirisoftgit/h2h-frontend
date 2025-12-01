@@ -28,6 +28,7 @@ export const ProvinceMaster: React.FC = () => {
     dbdProvinceName: "",
   });
 
+      const [submited, setSubmited] = useState<boolean>(false)
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IProvinceMaster>({
     provinceId: 0,
@@ -85,6 +86,7 @@ export const ProvinceMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
     const payload: IProvinceMasterPayload = {
       provinceId: 0,
       dbdProvinceCode: "",
@@ -208,7 +210,7 @@ export const ProvinceMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex  gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสจังหวัด">
+              <BaseForm label="รหัสจังหวัด" required={true}>
                 <InputText
                   placeholder="ระบุรหัสจังหวัด"
                   value={formData.dbdProvinceCode}
@@ -216,12 +218,14 @@ export const ProvinceMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdProvinceCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อจังหวัด">
+              <BaseForm label="ชื่อจังหวัด" required={true}>
                 <InputText
                   placeholder="ระบุชื่อจังหวัด"
                   value={formData.dbdProvinceName}
@@ -229,16 +233,19 @@ export const ProvinceMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdProvinceName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
           </div>
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+            <div className="ml-auto flex space-x-4">
               <Button
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdProvinceCode", "");
@@ -247,6 +254,7 @@ export const ProvinceMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -265,11 +273,13 @@ export const ProvinceMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IProvinceMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({

@@ -27,6 +27,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
     dbdIntellectualPropertyTypeName: "",
   });
 
+  const [submited, setSubmited] = useState<boolean>(false)
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IIntellectualPropertyTypeMaster>(
     {
@@ -79,6 +80,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
     const payload: IIntellectualPropertyTypeMasterPayload = {
       dbdIntellectualPropertyTypeCode: "",
       dbdIntellectualPropertyTypeName: "",
@@ -189,7 +191,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภททรัพย์สินทางปัญญา">
+              <BaseForm label="รหัสประเภททรัพย์สินทางปัญญา" required>
                 <InputText
                   placeholder="ระบุรหัสประเภททรัพย์สินทางปัญญา"
                   value={formData.dbdIntellectualPropertyTypeCode}
@@ -197,12 +199,14 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdIntellectualPropertyTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อทรัพย์สินทางปัญญา">
+              <BaseForm label="ชื่อทรัพย์สินทางปัญญา" required>
                 <InputText
                   placeholder="ระบุชื่อทรัพย์สินทางปัญญา"
                   value={formData.dbdIntellectualPropertyTypeName}
@@ -210,16 +214,19 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdIntellectualPropertyTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
           </div>
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+            <div className="ml-auto flex space-x-4">
               <Button
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdIntellectualPropertyTypeCode", "");
@@ -228,6 +235,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -246,11 +254,13 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IIntellectualPropertyTypeMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({

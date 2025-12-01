@@ -27,6 +27,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
     dbdPropertyDocumentTypeName: "",
   });
 
+    const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IPropertyDocumentTypeMaster>({
     createBy: 0,
@@ -56,7 +57,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomePropertyDocumentTypeMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
@@ -64,7 +65,9 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         setPropertyDocumentTypeMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -73,14 +76,14 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    
+    setSubmited(true)
     const payload: IPropertyDocumentTypeMasterPayload = {
       dbdPropertyDocumentTypeCode: "",
       dbdPropertyDocumentTypeName: "",
       isActive: false,
       propertyDocumentTypeId: 0,
     };
-    showLoading()
+    showLoading();
     if (mode === "add") {
       payload.dbdPropertyDocumentTypeCode =
         formData.dbdPropertyDocumentTypeCode;
@@ -111,18 +114,22 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MasterService.deletePropertyDocumentTypeMasterById(id)
       .then(() => {
         handleGetData(pagging);
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -187,6 +194,8 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdPropertyDocumentTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -200,16 +209,19 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdPropertyDocumentTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
           </div>
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+            <div className="ml-auto flex space-x-4">
               <Button
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdPropertyDocumentTypeCode", "");
@@ -218,6 +230,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -236,11 +249,13 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IPropertyDocumentTypeMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({

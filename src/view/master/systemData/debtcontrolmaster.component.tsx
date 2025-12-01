@@ -133,12 +133,14 @@ export const DebtControlMaster: React.FC = () => {
                 text="ยกเลิก"
                 bgColor="#6C757E"
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleChange("controlDescription", formData.oldControlDescription);
                 }}
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}

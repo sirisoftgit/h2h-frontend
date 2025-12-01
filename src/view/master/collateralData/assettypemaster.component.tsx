@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import BaseForm from "../../../component/ui/baseform.component";
+
 import DataTable from "../../../component/ui/datatable.component";
-import InputText from "../../../component/ui/inputtext.component";
-import PopupDialog, {
-  IPopupRef,
-} from "../../../component/ui/popupdialog.component";
-import { Button } from "../../../component/ui/button.component";
+
 import {
   IAssetTypeMaster,
   IAssetTypeMasterPayload,
@@ -15,34 +11,7 @@ import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
 
-interface IFormData {
-  cbsAssetCode: string;
-  cbsAssetName: string;
-  displayText: string;
-}
-
 export const AssetTypeMaster: React.FC = () => {
-  const popupRef = useRef<IPopupRef>(null);
-  const [formData, setFormData] = useState<IFormData>({
-    cbsAssetCode: "",
-    cbsAssetName: "",
-    displayText: "",
-  });
-
-  const [mode, setMode] = useState<"add" | "edit">("add");
-  const [editTarget, setEditTarget] = useState<IAssetTypeMaster>({
-    assetTypeId: 0,
-    cbsAssetCode: "",
-    cbsAssetName: "",
-    displayText: "",
-    isActive: false,
-    isDelete: false,
-    createBy: 0,
-    createDate: "",
-    updateBy: 0,
-    updateDate: "",
-  });
-
   const [assetTypeMasterrData, setAssetTypeMasterData] = useState<
     IAssetTypeMaster[]
   >([]);
@@ -89,9 +58,6 @@ export const AssetTypeMaster: React.FC = () => {
     };
     payload.assetTypeId = data.assetTypeId;
     payload.isActive = checked;
-    payload.cbsAssetCode = formData.cbsAssetCode;
-    payload.cbsAssetName = formData.cbsAssetName;
-    payload.displayText = formData.displayText;
 
     showLoading();
     MasterService.putAssetTypeMaster(payload)

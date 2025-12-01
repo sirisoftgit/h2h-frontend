@@ -1,15 +1,558 @@
-import { useRef, useState } from "react";
-import { IPopupRef } from "../../../component/ui/popupdialog.component";
+import { useEffect, useRef, useState } from "react";
+import PopupDialog, {
+  IPopupRef,
+} from "../../../component/ui/popupdialog.component";
+import {
+  IDistrictMaster,
+  IProvinceMaster,
+  ISubDistrictMaster,
+  ISubDistrictMasterPayload,
+} from "../../../model/master/masterdata.model";
+import { useLoading } from "../../../component/ui/loading.component";
+import { IPaggingSearch } from "../../../model/common.model";
+import MasterService from "../../../service/master.service";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import DataTable from "../../../component/ui/datatable.component";
+import { Button } from "../../../component/ui/button.component";
+import { COLORS } from "../../../const/color.const";
+import BaseForm from "../../../component/ui/baseform.component";
+import InputText from "../../../component/ui/inputtext.component";
+import Dropdown from "../../../component/ui/dropdown.component";
 
 interface IFormData {
-  
+  dbdSubDistrictCode: string;
+  dbdSubDistrictName: string;
+  postalCode: string;
+  districtId: number;
+  provinceName: string;
+}
+
+interface ISearchData {
+  dbdSubDistrictCode?: string;
+  dbdSubDistrictName?: string;
+  districtId?: number;
+  subDistrictId?: number;
+  provinceName?: string;
 }
 
 export const SubDistrictMaster: React.FC = () => {
-    const popupRef = useRef<IPopupRef>(null);
-    
-    const [formData, setFormData] = useState<IFormData>({});
-    const [mode, setMode] = useState<"add" | "edit">("add");
-    return(<>
-    </>)
-}
+  const popupRef = useRef<IPopupRef>(null);
+
+  const [formData, setFormData] = useState<IFormData>({
+    dbdSubDistrictCode: "",
+    dbdSubDistrictName: "",
+    postalCode: "",
+    districtId: 0,
+    provinceName: "",
+  });
+
+  const [submited, setSubmited] = useState<boolean>(false);
+  const [mode, setMode] = useState<"add" | "edit">("add");
+  const [editTarget, setEditTarget] = useState<ISubDistrictMaster>({
+    subDistrictId: 0,
+    districtId: 0,
+    dbdSubDistrictCode: "",
+    dbdSubDistrictName: "",
+    postalCode: "",
+    provinceName: "",
+    districtName: "",
+    districtMaster: null,
+    isActive: false,
+    isDelete: false,
+    createBy: 0,
+    createDate: "",
+    updateBy: 0,
+    updateDate: "",
+  });
+
+  const [subdistrictMasterData, setSubdistrictMasterData] = useState<
+    ISubDistrictMaster[]
+  >([]);
+
+  const [search, setSearch] = useState<ISearchData>({});
+
+  const { showLoading, hideLoading } = useLoading();
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
+
+  const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
+    []
+  );
+
+  const [districtDropDown, setDistrictDropDown] = useState<IDistrictMaster[]>(
+    []
+  );
+
+  const [subDistrictDropDown, setSubDistrictDropDown] = useState<
+    ISubDistrictMaster[]
+  >([]);
+  useEffect(() => {
+    handleGetData(pagging);
+  }, []);
+
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading();
+    MasterService.postGetSomeSubDistrictMaster(pagging)
+      .then((res) => {
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setSubdistrictMasterData(res.data);
+
+        MasterService.getProvinceMaster()
+          .then((res) => {
+            setProvinceDropDown(res);
+          })
+          .catch(() => {});
+
+        MasterService.getDistrictMaster()
+          .then((res) => {
+            setDistrictDropDown(res);
+          })
+          .catch(() => {});
+
+        MasterService.getSubDistrictMaster()
+          .then((res) => {
+            setSubDistrictDropDown(res);
+          })
+          .catch(() => {});
+        hideLoading();
+      })
+      .catch((err) => {})
+      .finally(() => {});
+  };
+
+  const handleChange = (key: keyof IFormData, value: any) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+  const { success, error } = useToast();
+
+  const handleAdd = () => {
+    setSubmited(false);
+    setFormData({
+      dbdSubDistrictCode: "",
+      dbdSubDistrictName: "",
+      postalCode: "",
+      districtId: 0,
+      provinceName: "",
+    });
+    setMode("add");
+    //getDropdown
+    showLoading();
+    MasterService.getProvinceMaster()
+      .then((res) => {
+        setProvinceDropDown(res);
+      })
+      .catch(() => {});
+
+    MasterService.getDistrictMaster()
+      .then((res) => {
+        setDistrictDropDown(res);
+      })
+      .catch(() => {});
+
+    MasterService.getSubDistrictMaster()
+      .then((res) => {
+        setSubDistrictDropDown(res);
+      })
+      .catch(() => {});
+    hideLoading();
+    popupRef.current?.openPopup();
+  };
+
+  const handleEdit = (data: ISubDistrictMaster) => {
+    setSubmited(false);
+    setEditTarget(data);
+    setFormData({
+      dbdSubDistrictCode: data.dbdSubDistrictCode,
+      dbdSubDistrictName: data.dbdSubDistrictName,
+      postalCode: data.postalCode,
+      districtId: data.districtId,
+      provinceName: data.provinceName,
+    });
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  };
+  const handleSave = () => {
+    setSubmited(true);
+    const payload: ISubDistrictMasterPayload = {
+      subDistrictId: 0,
+      districtId: 0,
+      dbdSubDistrictCode: "",
+      dbdSubDistrictName: "",
+      postalCode: "",
+      isActive: false,
+      districtMaster: null,
+      provinceName: "",
+      districtName: "",
+    };
+
+    showLoading();
+    if (mode === "add") {
+      payload.dbdSubDistrictCode = formData.dbdSubDistrictCode;
+      payload.dbdSubDistrictName = formData.dbdSubDistrictName;
+      payload.postalCode = formData.postalCode;
+      payload.districtId = formData.districtId;
+      payload.provinceName = formData.provinceName;
+
+      console.log(payload);
+      MasterService.postSubDistrictMaster(payload)
+        .then((res) => {
+          popupRef.current?.closePopup();
+
+          handleGetData(pagging);
+
+          success({ title: "บันทึกสำเร็จ" });
+          handleSearch(pagging);
+          hideLoading();
+        })
+        .catch((err) => {
+          hideLoading();
+        })
+        .finally(() => {});
+    } else {
+      payload.subDistrictId = editTarget.subDistrictId;
+      payload.isActive = editTarget.isActive;
+      payload.dbdSubDistrictCode = formData.dbdSubDistrictCode;
+      payload.dbdSubDistrictName = formData.dbdSubDistrictName;
+      payload.postalCode = formData.postalCode;
+      payload.districtId = formData.districtId;
+
+      MasterService.putSubDistrictMaster(payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+
+          handleGetData(pagging);
+          hideLoading();
+          success({ title: "แก้ไขสำเร็จ" });
+        })
+        .catch((err) => {
+          hideLoading();
+
+          handleSearch(pagging);
+        })
+        .finally(() => {});
+    }
+  };
+
+  const handleDelete = (id: any) => {};
+
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging({ ...pagging });
+    handleGetData({ ...pagging, filter: search });
+  };
+
+  const handleSearchChange = (key: keyof ISearchData, value: any) => {
+    setSearch((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleSearchClear = () => {
+    setSearch({
+      dbdSubDistrictCode: undefined,
+      dbdSubDistrictName: undefined,
+      subDistrictId: undefined,
+      districtId: undefined,
+      provinceName: undefined,
+    });
+    handleGetData(pagging);
+  };
+  return (
+    <>
+      <div className="flex flex-wrap -translate-y-1">
+        <div className="w-[calc(50%-8px)]">
+          <BaseForm label="จังหวัด">
+            <Dropdown
+              data={provinceDropDown}
+              value={formData.provinceName ?? undefined}
+              onChange={(val, data) => {
+                if (data) {
+                  handleSearchChange("provinceName", data.dbdProvinceName);
+                } else {
+                  handleSearchChange("provinceName", undefined);
+                }
+              }}
+              labelKey="dbdProvinceName"
+              valueKey="provinceId"
+              placeholder="จังหวัด"
+              onClear={() => handleSearchChange("provinceName", undefined)}
+            />
+          </BaseForm>
+        </div>
+        <div className="w-[calc(50%-8px)]">
+          <BaseForm label="อำเภอ/เขต">
+            <Dropdown
+              data={districtDropDown}
+              value={search.districtId ?? undefined}
+              onChange={(val, data) => {
+                if (data) {
+                  handleSearchChange("districtId", data.districtId);
+                } else {
+                  handleSearchChange("districtId", undefined);
+                }
+              }}
+              labelKey="dbaDistrictName"
+              valueKey="districtId"
+              placeholder="อำเภอ/เขต"
+              onClear={() => handleSearchChange("districtId", undefined)}
+            />
+          </BaseForm>
+        </div>
+
+        <div className="w-[calc(50%-8px)]">
+          <BaseForm label="ตำบล/แขวง">
+            <Dropdown
+              data={subDistrictDropDown}
+              value={search.subDistrictId ?? undefined}
+              onChange={(val, data) => {
+                if (data) {
+                  handleSearchChange("subDistrictId", data.subDistrictId);
+                } else {
+                  handleSearchChange("subDistrictId", undefined);
+                }
+              }}
+              labelKey="dbdSubDistrictName"
+              valueKey="subDistrictId"
+              placeholder="ตำบล/แขวง"
+              onClear={() => handleSearchChange("subDistrictId", undefined)}
+            />
+          </BaseForm>
+        </div>
+      </div>
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={handleSearchClear}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                const p = pagging;
+                p.page = 1;
+                p.sortBy = undefined;
+                p.order = undefined;
+                handleSearch(p);
+              }}
+            />
+          </div>
+        </div>
+      </BaseForm>
+
+      <PopupDialog
+        header={
+          mode === "add" ? "เพิ่มข้อมูลผู้ใช้งาน" : "แก้ไขข้อมูลผู้ใช้งาน"
+        }
+        ref={popupRef}
+        onClose={() => {
+          handleChange("dbdSubDistrictCode", "");
+          handleChange("dbdSubDistrictName", null);
+        }}
+      >
+        <div className="w-full">
+          <div className="flex flex-wrap gap-4 mx-8">
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="จังหวัด" required>
+                <Dropdown
+                  data={provinceDropDown}
+                  value={formData.provinceName ?? undefined}
+                  onChange={(val, data) => {
+                    if (data) {
+                      handleChange("provinceName", data.dbdProvinceName);
+                    } else {
+                      handleChange("provinceName", undefined);
+                    }
+                  }}
+                  labelKey="dbdProvinceName"
+                  valueKey="provinceId"
+                  placeholder="จังหวัด"
+                  onClear={() => handleChange("provinceName", undefined)}
+                  required
+                  submited={submited}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="อำเภอ/เขต" required>
+                <Dropdown
+                  data={districtDropDown}
+                  value={formData.districtId ?? undefined}
+                  onChange={(val, data) => {
+                    if (data) {
+                      handleChange("districtId", data.districtId);
+                    } else {
+                      handleChange("districtId", undefined);
+                    }
+                  }}
+                  labelKey="dbaDistrictName"
+                  valueKey="districtId"
+                  placeholder="อำเภอ/เขต"
+                  onClear={() => handleChange("districtId", undefined)}
+                  required
+                  submited={submited}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="ตำบล/แขวงบน DBD" required>
+                <InputText
+                  placeholder="ตำบล/แขวงบน DBD"
+                  value={formData.dbdSubDistrictName ?? undefined}
+                  maxLength={51}
+                  disabled={mode === "edit"}
+                  onChange={(e) => handleChange("dbdSubDistrictName", e)}
+                  required
+                  submited={submited}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="รหัสตำบล/แขวงบน DBD" required>
+                <InputText
+                  placeholder="รหัสตำบล/แขวงบน DBD"
+                  value={formData.dbdSubDistrictCode ?? undefined}
+                  maxLength={10}
+                  disabled={mode === "edit"}
+                  onChange={(e) => handleChange("dbdSubDistrictCode", e)}
+                  required
+                  submited={submited}
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="รหัสไปรษณีย์" required>
+                <InputText
+                  placeholder="รหัสไปรษณีย์"
+                  value={formData.postalCode ?? undefined}
+                  maxLength={6}
+                  disabled={mode === "edit"}
+                  onChange={(e) => handleChange("postalCode", e)}
+                  required
+                  submited={submited}
+                />
+              </BaseForm>
+            </div>
+          </div>
+
+          <div className="flex mt-6 space-x-4 mx-8 mb-4">
+            <div className="ml-auto flex space-x-4">
+              <Button
+                text="ยกเลิก"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
+                className="p-[12px] text-[16px]"
+                onClick={() => {
+                  popupRef.current?.closePopup();
+                  handleChange("dbdSubDistrictCode", null);
+                  handleChange("dbdSubDistrictName", "");
+                }}
+              />
+              <Button
+                text="บันทึก"
+                className="p-[12px] text-[16px]"
+                onClick={handleSave}
+              />
+            </div>
+          </div>
+        </div>
+      </PopupDialog>
+
+      <DataTable
+        header="รายการตำบล/แขวงและรหัสไปรษณีย์"
+        addButtonText="เพิ่ม"
+        showAdd
+        showAction
+        showEdit
+        showDelete
+        addMode="function"
+        addFunction={handleAdd}
+        editMode="function"
+        editFunction={handleEdit}
+        deleteMode="function"
+        deleteFunction={handleDelete}
+        data={subdistrictMasterData}
+        columns={[
+          {
+            header: "จังหวัด",
+            key: "provinceName",
+            class: "whitespace-nowrap",
+            sort: true,
+          },
+          {
+            header: "อำเภอ/เขต",
+            key: "districtName",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "รหัสไปรษณีย์",
+            key: "postalCode",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "รหัสตำบล/แขวงบน DBD",
+            key: "dbdSubDistrictCode",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "สร้างโดย",
+            key: "createByName",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่สร้าง",
+            key: "createDate",
+            class: "whitespace-nowrap",
+            type: "datetime",
+          },
+          {
+            header: "แก้ไขโดย",
+            key: "updateByName",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "วันที่แก้ไข",
+            key: "updateDate",
+            class: "whitespace-nowrap",
+            type: "datetime",
+          },
+        ]}
+        onPageChange={(newPage) => {
+          const p = pagging;
+          p.page = newPage;
+          handleSearch(p);
+        }}
+        onSizeChange={(newSize) => {
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode,
+          });
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
+      />
+    </>
+  );
+};
