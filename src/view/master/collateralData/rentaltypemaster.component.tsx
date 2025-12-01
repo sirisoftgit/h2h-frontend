@@ -27,7 +27,9 @@ export const RentalTypeMaster: React.FC = () => {
     dbdRentalTypeName: "",
   });
 
-    const [submited, setSubmited] = useState<boolean>(false)
+  const [searchText, setSearchText] = useState<string>("");
+
+  const [submited, setSubmited] = useState<boolean>(false)
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IRentalTypeMaster>({
     rentalTypeId: 0,
@@ -65,8 +67,8 @@ export const RentalTypeMaster: React.FC = () => {
         setTotalItem(res.total);
         setRentalTypeMasterrData(res.data);
       })
-      .catch((err) => {})
-      .finally(() => {});
+      .catch((err) => { })
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -95,7 +97,7 @@ export const RentalTypeMaster: React.FC = () => {
         .catch(() => {
           //alert
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.rentalTypeId = editTarget.rentalTypeId;
       payload.isActive = editTarget.isActive;
@@ -107,8 +109,8 @@ export const RentalTypeMaster: React.FC = () => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
         })
-        .catch(() => {})
-        .finally(() => {});
+        .catch(() => { })
+        .finally(() => { });
     }
   };
 
@@ -117,23 +119,19 @@ export const RentalTypeMaster: React.FC = () => {
       .then(() => {
         handleGetData(pagging);
       })
-      .catch(() => {})
-      .finally(() => {});
+      .catch(() => { })
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdRentalTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomeRentalTypeMaster(payload)
-      .then((res) => {
-        setRentalTypeMasterrData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
   return (
     <>
@@ -142,9 +140,11 @@ export const RentalTypeMaster: React.FC = () => {
           <BaseForm label="ประเภทสิทธิการเช่า">
             <InputText
               placeholder="ระบุชื่อประเภทสิทธิการเช่า"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </BaseForm>
         </div>
@@ -157,12 +157,22 @@ export const RentalTypeMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -170,7 +180,7 @@ export const RentalTypeMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลประเภทสิทธิการเช่า"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -238,8 +248,12 @@ export const RentalTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
+          setFormData({
+            dbdRentalTypeCode: "",
+            dbdRentalTypeName: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"

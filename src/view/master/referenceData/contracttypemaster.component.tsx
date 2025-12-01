@@ -27,7 +27,9 @@ export const ContractTypeMaster: React.FC = () => {
     dbdContractTypeName: "",
   });
 
-    const [submited, setSubmited] = useState<boolean>(false);
+  const [searchText, setSearchText] = useState<string>("");
+
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IContractTypeMaster>({
     createBy: 0,
@@ -69,7 +71,7 @@ export const ContractTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -100,7 +102,7 @@ export const ContractTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.contractTypeId = editTarget.contractTypeId;
       payload.isActive = editTarget.isActive;
@@ -116,7 +118,7 @@ export const ContractTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -130,22 +132,18 @@ export const ContractTypeMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdContractTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomeContractTypeMaster(payload)
-      .then((res) => {
-        setContractTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
 
   return (
@@ -155,9 +153,11 @@ export const ContractTypeMaster: React.FC = () => {
           <BaseForm label="เอกสารสิทธิ์เรียกร้อง">
             <InputText
               placeholder="ระบุชื่อเอกสารสิทธิ์เรียกร้อง"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </BaseForm>
         </div>
@@ -169,12 +169,22 @@ export const ContractTypeMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -182,7 +192,7 @@ export const ContractTypeMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลเอกสารสิทธิ์เรียกร้อง"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -250,8 +260,12 @@ export const ContractTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
+          setFormData({
+            dbdContractTypeCode: "",
+            dbdContractTypeName: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"

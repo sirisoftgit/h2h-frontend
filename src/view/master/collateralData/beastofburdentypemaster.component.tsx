@@ -27,6 +27,8 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
     dbdBeastOfBurdenTypeName: "",
   });
 
+  const [searchText, setSearchText] = useState<string>("");
+
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IBeastOfBurdenTypeMaster>({
@@ -65,8 +67,8 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         setBeastOfBurdenTypeMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => {})
-      .finally(() => {});
+      .catch((err) => { })
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -96,7 +98,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.beastOfBurdenTypeId = editTarget.beastOfBurdenTypeId;
       payload.isActive = editTarget.isActive;
@@ -112,7 +114,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -125,22 +127,18 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdBeastOfBurdenTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomeBeastOfBurdenTypeMaster(payload)
-      .then((res) => {
-        setBeastOfBurdenTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
 
   return (
@@ -150,9 +148,11 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
           <BaseForm label="ประเภทสัตว์พาหนะ">
             <InputText
               placeholder="ระบุชื่อประเภทสัตว์พาหนะ"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </BaseForm>
         </div>
@@ -165,12 +165,22 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -178,7 +188,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลประเภทสัตว์พาหนะ"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -248,6 +258,10 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         addFunction={() => {
           setSubmited(false);
           setMode("add");
+          setFormData({
+            dbdBeastOfBurdenTypeCode: "",
+            dbdBeastOfBurdenTypeName: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"

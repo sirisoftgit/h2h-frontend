@@ -29,6 +29,8 @@ export const DepositAccountType: React.FC = () => {
     cbsAccountType: "",
   });
 
+  const [searchText, setSearchText] = useState<string>("");
+
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IDepositAccountType>({
     dbdDepositAccountTypeCode: "",
@@ -70,7 +72,7 @@ export const DepositAccountType: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -101,7 +103,7 @@ export const DepositAccountType: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.depositAccountTypeId = editTarget.depositAccountTypeId;
       payload.isActive = editTarget.isActive;
@@ -114,8 +116,8 @@ export const DepositAccountType: React.FC = () => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
         })
-        .catch(() => {})
-        .finally(() => {});
+        .catch(() => { })
+        .finally(() => { });
     }
   };
 
@@ -129,22 +131,18 @@ export const DepositAccountType: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdDepositAccountTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomeDepositAccountType(payload)
-      .then((res) => {
-        setDepositAccountTypeData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
 
   return (
@@ -154,16 +152,33 @@ export const DepositAccountType: React.FC = () => {
           <div className="w-[305px]">
             <InputText
               placeholder="ระบุชื่อประเภทบัญชีเงินฝาก"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </div>
         </BaseForm>
 
         <BaseForm>
-          <div className="w-[120px] h-[40px]">
-            <Button text="ค้นหา" />
+          <div className="w-[120px] h-[40px] flex gap-2">
+            <Button
+              text="ล้าง"
+              outline
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
+            />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </BaseForm>
       </div>
@@ -171,7 +186,7 @@ export const DepositAccountType: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลประเภทบัญชีเงินฝาก"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-[761px]">
           <div className="flex gap-4 mx-8">
@@ -250,6 +265,11 @@ export const DepositAccountType: React.FC = () => {
         addMode="function"
         addFunction={() => {
           setMode("add");
+          setFormData({
+            dbdDepositAccountTypeCode: "",
+            dbdDepositAccountTypeName: "",
+            cbsAccountType: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"

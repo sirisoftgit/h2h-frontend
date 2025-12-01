@@ -27,7 +27,9 @@ export const RentalAssetTypeMaster: React.FC = () => {
     dbdRentalAssetTypeName: "",
   });
 
-    const [submited, setSubmited] = useState<boolean>(false);
+  const [searchText, setSearchText] = useState<string>("");
+
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IRentalAssetTypeMaster>({
     createBy: 0,
@@ -64,11 +66,12 @@ export const RentalAssetTypeMaster: React.FC = () => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setRentalAssetTypeMasterData(res.data);
+        hideLoading();
       })
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -98,7 +101,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.rentalAssetTypeId = editTarget.rentalAssetTypeId;
       payload.isActive = editTarget.isActive;
@@ -114,7 +117,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -128,22 +131,18 @@ export const RentalAssetTypeMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdRentalAssetTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomeRentalAssetTypeMaster(payload)
-      .then((res) => {
-        setRentalAssetTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
 
   return (
@@ -153,9 +152,11 @@ export const RentalAssetTypeMaster: React.FC = () => {
           <BaseForm label="เอกสารประเภทสิทธิการเช่า">
             <InputText
               placeholder="ระบุชื่อเอกสารประเภทสิทธิการเช่า"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </BaseForm>
         </div>
@@ -167,12 +168,22 @@ export const RentalAssetTypeMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -180,7 +191,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลเอกสารประเภทสิทธิการเช่า"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -248,8 +259,12 @@ export const RentalAssetTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
+          setFormData({
+            dbdRentalAssetTypeCode: "",
+            dbdRentalAssetTypeName: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"

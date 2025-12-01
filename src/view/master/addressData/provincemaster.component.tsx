@@ -28,7 +28,7 @@ export const ProvinceMaster: React.FC = () => {
     dbdProvinceName: "",
   });
 
-      const [submited, setSubmited] = useState<boolean>(false)
+  const [submited, setSubmited] = useState<boolean>(false)
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IProvinceMaster>({
     provinceId: 0,
@@ -78,7 +78,7 @@ export const ProvinceMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -111,7 +111,7 @@ export const ProvinceMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.provinceId = editTarget.provinceId;
       payload.isActive = editTarget.isActive;
@@ -129,7 +129,7 @@ export const ProvinceMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -139,8 +139,8 @@ export const ProvinceMaster: React.FC = () => {
         handleGetData(pagging);
         handleSearch(pagging);
       })
-      .catch(() => {})
-      .finally(() => {});
+      .catch(() => { })
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
@@ -183,7 +183,7 @@ export const ProvinceMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => { }}
             />
           </div>
 
@@ -205,7 +205,7 @@ export const ProvinceMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลจังหวัด"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex  gap-4 mx-8">

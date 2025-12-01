@@ -35,7 +35,7 @@ const CollateralData: React.FC = () => {
                 <DepositAccountType />
               </Panel>
 
-              <Panel header="ประเภทลัญชีพันธุ์ไม้">
+              <Panel header="ประเภทบัญชีพันธุ์ไม้">
                 <TreeTypeMaster />
               </Panel>
 

@@ -27,7 +27,9 @@ export const ShipDocumentTypeMaster: React.FC = () => {
     dbdShipDocumentTypeName: "",
   });
 
-    const [submited, setSubmited] = useState<boolean>(false);
+  const [searchText, setSearchText] = useState<string>("");
+
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IShipDocumentTypeMaster>({
     createBy: 0,
@@ -69,7 +71,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -100,7 +102,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.shipDocumentTypeId = editTarget.shipDocumentTypeId;
       payload.isActive = editTarget.isActive;
@@ -116,7 +118,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -130,22 +132,18 @@ export const ShipDocumentTypeMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdShipDocumentTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomeShipDocumentTypeMaster(payload)
-      .then((res) => {
-        setShipDocumentTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
   return (
     <>
@@ -154,9 +152,11 @@ export const ShipDocumentTypeMaster: React.FC = () => {
           <BaseForm label="เอกสารประเภทเรือ">
             <InputText
               placeholder="ระบุชื่อเอกสารประเภทเรือ"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </BaseForm>
         </div>
@@ -168,12 +168,22 @@ export const ShipDocumentTypeMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -181,7 +191,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลเอกสารประเภทเรือ"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -249,8 +259,12 @@ export const ShipDocumentTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
+          setFormData({
+            dbdShipDocumentTypeCode: "",
+            dbdShipDocumentTypeName: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"

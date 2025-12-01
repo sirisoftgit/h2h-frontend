@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
+import BaseForm from "../../../component/ui/baseform.component";
 import DataTable from "../../../component/ui/datatable.component";
+import InputText from "../../../component/ui/inputtext.component";
+import { Button } from "../../../component/ui/button.component";
 
 import {
   IAssetTypeMaster,
@@ -15,6 +18,8 @@ export const AssetTypeMaster: React.FC = () => {
   const [assetTypeMasterrData, setAssetTypeMasterData] = useState<
     IAssetTypeMaster[]
   >([]);
+
+  const [searchText, setSearchText] = useState<string>("");
 
   const { showLoading, hideLoading } = useLoading();
   const [pagging, setPagging] = useState<IPaggingSearch>({
@@ -45,7 +50,7 @@ export const AssetTypeMaster: React.FC = () => {
         error({ title: err.error });
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleActiveToggle = (data: IAssetTypeMaster, checked: boolean) => {
@@ -69,26 +74,63 @@ export const AssetTypeMaster: React.FC = () => {
         handleGetData(pagging);
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        cbsAssetName: searchText || undefined,
+      },
     };
-    setPagging(pagging);
-    handleGetData({ ...pagging, filter: {} });
-    showLoading();
-    MasterService.postGetSomeAssetTypeMaster(payload)
-      .then((res) => {
-        setAssetTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
   return (
     <>
+      <div className="flex   ">
+        <div className="w-full">
+          <BaseForm label="ประเภทหลักประกัน">
+            <InputText
+              placeholder="ระบุชื่อประเภทหลักประกัน"
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
+            />
+          </BaseForm>
+        </div>
+      </div>
+
+      <BaseForm>
+        <div className="flex justify-end gap-4">
+          <div className="w-[140px] h-[45px]">
+            <Button
+              text="ล้างการค้นหา"
+              outline
+              iconSrc={"/icons/cross.svg"}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
+            />
+          </div>
+
+          <div className="w-[120px] h-[45px]">
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
+          </div>
+        </div>
+      </BaseForm>
+
       <DataTable
         header="รายการประเภทหลักประกัน"
         showAction

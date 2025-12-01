@@ -31,6 +31,8 @@ export const CarDocumentTypeMaster: React.FC = () => {
     dbdCarDocumentTypeName: "",
   });
 
+  const [searchText, setSearchText] = useState<string>("");
+
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<ICarDocumentTypeMaster>({
@@ -75,7 +77,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -109,7 +111,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.carDocumentTypeId = editTarget.carDocumentTypeId;
       payload.isActive = editTarget.isActive;
@@ -127,7 +129,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -141,22 +143,18 @@ export const CarDocumentTypeMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdCarDocumentTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomeCarDocumentTypeMaster(payload)
-      .then((res) => {
-        setCarDocumentTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
 
   return (
@@ -166,9 +164,11 @@ export const CarDocumentTypeMaster: React.FC = () => {
           <BaseForm label="เอกสาประเภทรถยนต์">
             <InputText
               placeholder="ระบุชื่อเอกสารประเภทรถยนต์"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </BaseForm>
         </div>
@@ -180,12 +180,22 @@ export const CarDocumentTypeMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -193,7 +203,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลเอกสารประเภทรถยนต์"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -262,8 +272,14 @@ export const CarDocumentTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
+          setFormData({
+            cbsCarDocumentTypeCode: "",
+            cbsCarDocumentTypeName: "",
+            dbdCarDocumentTypeCode: "",
+            dbdCarDocumentTypeName: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"

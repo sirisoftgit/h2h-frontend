@@ -78,7 +78,7 @@ export const IdentificationDocumentType: React.FC = () => {
         hideLoading();
         error({ title: err.error });
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -112,7 +112,7 @@ export const IdentificationDocumentType: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.identificationDocumentTypeId =
         editTarget.identificationDocumentTypeId;
@@ -134,7 +134,7 @@ export const IdentificationDocumentType: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -149,26 +149,22 @@ export const IdentificationDocumentType: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const [searchSelected, setSearchSelected] =
     useState<IIdentificationDocumentType | null>(null);
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        identificationDocumentTypeTh:
+          formData.identificationDocumentTypeTh || undefined,
+      },
     };
-    setPagging(pagging);
-    handleGetData({ ...pagging, filter: {} });
-    showLoading();
-    MasterService.postGetSomeIdentificationDocumentType(payload)
-      .then((res) => {
-        setIdentificationDocumentTypeData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
 
   return (
@@ -179,7 +175,21 @@ export const IdentificationDocumentType: React.FC = () => {
             <Dropdown
               data={identificationDocumentTypeData}
               value={formData.identificationDocumentTypeTh}
-              onChange={(val, role) => role && setSearchSelected(role)}
+              onChange={(val, role) => {
+                if (role) {
+                  setSearchSelected(role);
+                  setFormData((prev) => ({
+                    ...prev,
+                    identificationDocumentTypeTh: role.identificationDocumentTypeTh,
+                  }));
+                } else {
+                  setSearchSelected(null);
+                  setFormData((prev) => ({
+                    ...prev,
+                    identificationDocumentTypeTh: "",
+                  }));
+                }
+              }}
               labelKey="identificationDocumentTypeTh"
               valueKey="identificationDocumentTypeId"
               placeholder="ประเภทเอกสารยืนยันตัวตน"
@@ -195,12 +205,24 @@ export const IdentificationDocumentType: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchSelected(null);
+                setFormData((prev) => ({
+                  ...prev,
+                  identificationDocumentTypeTh: "",
+                }));
+                handleGetData(pagging);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -208,7 +230,7 @@ export const IdentificationDocumentType: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลประเภทเอกสารยืนยันตัวตน"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -276,8 +298,12 @@ export const IdentificationDocumentType: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
+          setFormData({
+            identificationDocumentTypeEn: "",
+            identificationDocumentTypeTh: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"
