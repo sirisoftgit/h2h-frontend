@@ -322,8 +322,9 @@ const RoleForm: React.FC = () => {
                     bgColor={`${COLORS.BLACK[500]}`}
                     textColor="white"
                     onClick={() => navigate(-1)}
+                    className="p-[12px] text-[16px]"
                   />
-                  <Button text="บันทึก" onClick={handleSave} />
+                  <Button text="บันทึก"  className="p-[12px] text-[16px]" onClick={handleSave} />
                 </div>
               )}
             </div>
