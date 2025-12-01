@@ -40,6 +40,7 @@ export const PrefixMaster: React.FC = () => {
     dbdPrefixNameTh: "",
   });
 
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IPrefixMaster>({
     prefixId: 0,
@@ -97,6 +98,7 @@ export const PrefixMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true);
     const payload: IPrefixMasterPayload = {
       cbsPrefixNameEn: "",
       cbsPrefixNameTh: "",
@@ -240,7 +242,7 @@ export const PrefixMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัสคำนำหน้า">
+              <BaseForm label="รหัสคำนำหน้า" required>
                 <InputText
                   placeholder="ระบุรหัสคำนำหน้า"
                   value={formData.dbdPrefixCode}
@@ -248,11 +250,13 @@ export const PrefixMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdPrefixCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="คำนำหน้า(ตัวย่อ)">
+              <BaseForm label="คำนำหน้า(ตัวย่อ)" required>
                 <InputText
                   placeholder="ระบุคำนำหน้า(ตัวย่อ)"
                   value={formData.dbdPrefixNameTh}
@@ -260,12 +264,14 @@ export const PrefixMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdPrefixNameTh", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="คำนำหน้า(เต็ม)">
+              <BaseForm label="คำนำหน้า(เต็ม)" required>
                 <InputText
                   placeholder="คำนำหน้า(เต็ม)"
                   value={formData.dbdPrefixFullNameTh}
@@ -273,6 +279,8 @@ export const PrefixMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdPrefixFullNameTh", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -316,11 +324,13 @@ export const PrefixMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false);
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IPrefixMaster, index) => {
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({

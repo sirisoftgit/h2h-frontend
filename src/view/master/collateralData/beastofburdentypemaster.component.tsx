@@ -27,6 +27,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
     dbdBeastOfBurdenTypeName: "",
   });
 
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IBeastOfBurdenTypeMaster>({
     beastOfBurdenTypeId: 0,
@@ -73,6 +74,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true);
     const payload: IBeastOfBurdenTypeMasterPayload = {
       beastOfBurdenTypeId: 0,
       dbdBeastOfBurdenTypeCode: "",
@@ -115,12 +117,14 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MasterService.deleteBeastOfBurdenTypeMasterById(id)
       .then(() => {
         handleGetData(pagging);
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -179,7 +183,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทสัตว์พาหนะ">
+              <BaseForm label="รหัสประเภทสัตว์พาหนะ" required>
                 <InputText
                   placeholder="ระบุรหัสประเภทสัตว์พาหนะ"
                   value={formData.dbdBeastOfBurdenTypeCode}
@@ -187,12 +191,14 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdBeastOfBurdenTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อสัตว์พาหนะ">
+              <BaseForm label="ชื่อสัตว์พาหนะ" required>
                 <InputText
                   placeholder="ระบุชื่อสัตว์พาหนะ"
                   value={formData.dbdBeastOfBurdenTypeName}
@@ -200,6 +206,8 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdBeastOfBurdenTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -238,11 +246,13 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false);
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IBeastOfBurdenTypeMaster, index) => {
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({

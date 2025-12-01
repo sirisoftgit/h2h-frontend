@@ -27,6 +27,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
     dbdTitleDeedTypeName: "",
   });
 
+    const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<ITitleDeedTypeMaster>({
     createBy: 0,
@@ -58,7 +59,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomeTitleDeedTypeMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
@@ -66,7 +67,9 @@ export const TitleDeedTypeMaster: React.FC = () => {
         setTitleDeedTypeMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -75,6 +78,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
     const payload: ITitleDeedTypeMasterPayload = {
       dbdTitleDeedTypeCode: "",
       dbdTitleDeedTypeName: "",
@@ -82,7 +86,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
       isActive: false,
     };
 
-    showLoading()
+    showLoading();
     if (mode === "add") {
       payload.dbdTitleDeedTypeCode = formData.dbdTitleDeedTypeCode;
       payload.dbdTitleDeedTypeName = formData.dbdTitleDeedTypeName;
@@ -109,19 +113,23 @@ export const TitleDeedTypeMaster: React.FC = () => {
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MasterService.deleteTitleDeedTypeMasterById(id)
       .then(() => {
         handleGetData(pagging);
         hideLoading();
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -180,7 +188,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทเอกสารสิทธิที่ดิน">
+              <BaseForm label="รหัสประเภทเอกสารสิทธิที่ดิน" required>
                 <InputText
                   placeholder="ระบุรหัสประเภทเอกสารสิทธิที่ดิน"
                   value={formData.dbdTitleDeedTypeCode}
@@ -188,12 +196,14 @@ export const TitleDeedTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdTitleDeedTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทเอกสารสิทธิที่ดิน">
+              <BaseForm label="ชื่อประเภทเอกสารสิทธิที่ดิน" required>
                 <InputText
                   placeholder="ระบุชื่อประเภทเอกสารสิทธิที่ดิน"
                   value={formData.dbdTitleDeedTypeName}
@@ -201,6 +211,8 @@ export const TitleDeedTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdTitleDeedTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -239,11 +251,13 @@ export const TitleDeedTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: ITitleDeedTypeMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({

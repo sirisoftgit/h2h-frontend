@@ -27,6 +27,7 @@ export const RentalTypeMaster: React.FC = () => {
     dbdRentalTypeName: "",
   });
 
+    const [submited, setSubmited] = useState<boolean>(false)
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IRentalTypeMaster>({
     rentalTypeId: 0,
@@ -73,6 +74,7 @@ export const RentalTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
     const payload: IRentalTypeMasterPayload = {
       dbdRentalTypeCode: "",
       dbdRentalTypeName: "",
@@ -173,7 +175,7 @@ export const RentalTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทสิทธิการเช่า">
+              <BaseForm label="รหัสประเภทสิทธิการเช่า" required>
                 <InputText
                   placeholder="ระบุรหัสประเภทสิทธิการเช่า"
                   value={formData.dbdRentalTypeCode}
@@ -181,12 +183,14 @@ export const RentalTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdRentalTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทสิทธิการเช่า">
+              <BaseForm label="ชื่อประเภทสิทธิการเช่า" required>
                 <InputText
                   placeholder="ระบุชื่อประเภทสิทธิการเช่า"
                   value={formData.dbdRentalTypeName}
@@ -194,6 +198,8 @@ export const RentalTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdRentalTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -232,11 +238,13 @@ export const RentalTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IRentalTypeMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({

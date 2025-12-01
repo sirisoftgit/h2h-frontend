@@ -27,6 +27,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
     dbdPropertyBuildingTypeName: "",
   });
 
+    const [submited, setSubmited] = useState<boolean>(false)
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IPropertyBuildingTypeMaster>({
     createBy: 0,
@@ -56,7 +57,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomePropertyBuildingTypeMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
@@ -64,7 +65,9 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         setPropertyBuildingTypeMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -73,7 +76,8 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    showLoading()
+    setSubmited(true)
+    showLoading();
     const payload: IPropertyBuildingTypeMasterPayload = {
       dbdPropertyBuildingTypeCode: "",
       dbdPropertyBuildingTypeName: "",
@@ -117,13 +121,15 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MasterService.deletePropertyBuildingTypeMasterById(id)
       .then(() => {
         handleGetData(pagging);
         hideLoading();
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -182,7 +188,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทสิ่งปลูกสร้าง">
+              <BaseForm label="รหัสประเภทสิ่งปลูกสร้าง" required>
                 <InputText
                   placeholder="ระบุรหัสประเภทสิ่งปลูกสร้าง"
                   value={formData.dbdPropertyBuildingTypeCode}
@@ -190,12 +196,14 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdPropertyBuildingTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทสิ่งปลูกสร้าง">
+              <BaseForm label="ชื่อประเภทสิ่งปลูกสร้าง" required>
                 <InputText
                   placeholder="ระบุชื่อประเภทสิ่งปลูกสร้าง"
                   value={formData.dbdPropertyBuildingTypeName}
@@ -203,6 +211,8 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdPropertyBuildingTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -241,11 +251,13 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IPropertyBuildingTypeMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({

@@ -27,6 +27,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
     dbdShipDocumentTypeName: "",
   });
 
+    const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IShipDocumentTypeMaster>({
     createBy: 0,
@@ -57,7 +58,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomeShipDocumentTypeMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
@@ -65,7 +66,9 @@ export const ShipDocumentTypeMaster: React.FC = () => {
         setShipDocumentTypeMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -74,6 +77,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
     const payload: IShipDocumentTypeMasterPayload = {
       dbdShipDocumentTypeCode: "",
       dbdShipDocumentTypeName: "",
@@ -82,7 +86,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
       shipDocumentTypeId: 0,
     };
 
-    showLoading()
+    showLoading();
     if (mode === "add") {
       payload.dbdShipDocumentTypeCode = formData.dbdShipDocumentTypeCode;
       payload.dbdShipDocumentTypeName = formData.dbdShipDocumentTypeName;
@@ -109,19 +113,23 @@ export const ShipDocumentTypeMaster: React.FC = () => {
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MasterService.deleteShipDocumentTypeMasterById(id)
       .then(() => {
         handleGetData(pagging);
         hideLoading();
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -178,7 +186,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารประเภทเรือ">
+              <BaseForm label="รหัสเอกสารประเภทเรือ" required>
                 <InputText
                   placeholder="ระบุรหัสเอกสารประเภทเรือ"
                   value={formData.dbdShipDocumentTypeCode}
@@ -186,12 +194,14 @@ export const ShipDocumentTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdShipDocumentTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทเรือ">
+              <BaseForm label="ชื่อเอกสารประเภทเรือ" required>
                 <InputText
                   placeholder="ระบุชื่อเอกสารประเภทเรือ"
                   value={formData.dbdShipDocumentTypeName}
@@ -199,6 +209,8 @@ export const ShipDocumentTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdShipDocumentTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -237,11 +249,13 @@ export const ShipDocumentTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IShipDocumentTypeMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({

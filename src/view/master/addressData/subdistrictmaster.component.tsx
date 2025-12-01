@@ -45,6 +45,8 @@ export const SubDistrictMaster: React.FC = () => {
     districtId: 0,
     provinceName: "",
   });
+
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<ISubDistrictMaster>({
     subDistrictId: 0,
@@ -130,6 +132,7 @@ export const SubDistrictMaster: React.FC = () => {
   const { success, error } = useToast();
 
   const handleAdd = () => {
+    setSubmited(false);
     setFormData({
       dbdSubDistrictCode: "",
       dbdSubDistrictName: "",
@@ -162,6 +165,7 @@ export const SubDistrictMaster: React.FC = () => {
   };
 
   const handleEdit = (data: ISubDistrictMaster) => {
+    setSubmited(false);
     setEditTarget(data);
     setFormData({
       dbdSubDistrictCode: data.dbdSubDistrictCode,
@@ -175,6 +179,7 @@ export const SubDistrictMaster: React.FC = () => {
     popupRef.current?.openPopup();
   };
   const handleSave = () => {
+    setSubmited(true);
     const payload: ISubDistrictMasterPayload = {
       subDistrictId: 0,
       districtId: 0,
@@ -208,7 +213,6 @@ export const SubDistrictMaster: React.FC = () => {
         })
         .catch((err) => {
           hideLoading();
-          error({ title: err.error });
         })
         .finally(() => {});
     } else {
@@ -229,7 +233,7 @@ export const SubDistrictMaster: React.FC = () => {
         })
         .catch((err) => {
           hideLoading();
-          error({ title: err.error });
+
           handleSearch(pagging);
         })
         .finally(() => {});
@@ -358,7 +362,7 @@ export const SubDistrictMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="จังหวัด">
+              <BaseForm label="จังหวัด" required>
                 <Dropdown
                   data={provinceDropDown}
                   value={formData.provinceName ?? undefined}
@@ -373,12 +377,14 @@ export const SubDistrictMaster: React.FC = () => {
                   valueKey="provinceId"
                   placeholder="จังหวัด"
                   onClear={() => handleChange("provinceName", undefined)}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="อำเภอ/เขต">
+              <BaseForm label="อำเภอ/เขต" required>
                 <Dropdown
                   data={districtDropDown}
                   value={formData.districtId ?? undefined}
@@ -393,6 +399,8 @@ export const SubDistrictMaster: React.FC = () => {
                   valueKey="districtId"
                   placeholder="อำเภอ/เขต"
                   onClear={() => handleChange("districtId", undefined)}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -405,6 +413,8 @@ export const SubDistrictMaster: React.FC = () => {
                   maxLength={51}
                   disabled={mode === "edit"}
                   onChange={(e) => handleChange("dbdSubDistrictName", e)}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -417,6 +427,8 @@ export const SubDistrictMaster: React.FC = () => {
                   maxLength={10}
                   disabled={mode === "edit"}
                   onChange={(e) => handleChange("dbdSubDistrictCode", e)}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -429,6 +441,8 @@ export const SubDistrictMaster: React.FC = () => {
                   maxLength={6}
                   disabled={mode === "edit"}
                   onChange={(e) => handleChange("postalCode", e)}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -447,7 +461,11 @@ export const SubDistrictMaster: React.FC = () => {
                   handleChange("dbdSubDistrictName", "");
                 }}
               />
-              <Button text="บันทึก" className="p-[12px] text-[16px]" onClick={handleSave} />
+              <Button
+                text="บันทึก"
+                className="p-[12px] text-[16px]"
+                onClick={handleSave}
+              />
             </div>
           </div>
         </div>

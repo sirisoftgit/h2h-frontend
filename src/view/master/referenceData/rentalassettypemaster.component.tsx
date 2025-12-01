@@ -27,6 +27,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
     dbdRentalAssetTypeName: "",
   });
 
+    const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IRentalAssetTypeMaster>({
     createBy: 0,
@@ -57,14 +58,16 @@ export const RentalAssetTypeMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomeRentalAssetTypeMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setRentalAssetTypeMasterData(res.data);
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -73,13 +76,14 @@ export const RentalAssetTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
     const payload: IRentalAssetTypeMasterPayload = {
       dbdRentalAssetTypeCode: "",
       dbdRentalAssetTypeName: "",
       isActive: false,
       rentalAssetTypeId: 0,
     };
-    showLoading()
+    showLoading();
 
     if (mode === "add") {
       payload.dbdRentalAssetTypeCode = formData.dbdRentalAssetTypeCode;
@@ -107,19 +111,23 @@ export const RentalAssetTypeMaster: React.FC = () => {
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MasterService.deleteRentalAssetTypeMasterById(id)
       .then(() => {
         handleGetData(pagging);
         hideLoading();
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -177,7 +185,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารประเภทสิทธิการเช่า">
+              <BaseForm label="รหัสเอกสารประเภทสิทธิการเช่า" required>
                 <InputText
                   placeholder="ระบุรหัสเอกสารประเภทสิทธิการเช่า"
                   value={formData.dbdRentalAssetTypeCode}
@@ -185,12 +193,14 @@ export const RentalAssetTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdRentalAssetTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทสิทธิการเช่า">
+              <BaseForm label="ชื่อเอกสารประเภทสิทธิการเช่า" required>
                 <InputText
                   placeholder="ระบุชื่อเอกสารประเภทสิทธิการเช่า"
                   value={formData.dbdRentalAssetTypeName}
@@ -198,6 +208,8 @@ export const RentalAssetTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdRentalAssetTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -236,11 +248,13 @@ export const RentalAssetTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IRentalAssetTypeMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({

@@ -27,6 +27,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
     dbdInventoryGoodsTypeName: "",
   });
 
+    const [submited, setSubmited] = useState<boolean>(false)
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IInventoryGoodsTypeMaster>({
     createBy: 0,
@@ -75,6 +76,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
     const payload: IInventoryGoodsTypeMasterPayload = {
       dbdInventoryGoodsTypeCode: "",
       dbdInventoryGoodsTypeName: "",
@@ -118,13 +120,15 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MasterService.deleteInventoryGoodsTypeMaster(id)
       .then(() => {
         handleGetData(pagging);
         hideLoading();
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -183,7 +187,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทสินค้าคงคลัง">
+              <BaseForm label="รหัสประเภทสินค้าคงคลัง" required>
                 <InputText
                   placeholder="ระบุรหัสประเภทสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsTypeCode}
@@ -191,12 +195,14 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdInventoryGoodsTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทสินค้าคงคลัง">
+              <BaseForm label="ชื่อประเภทสินค้าคงคลัง" required>
                 <InputText
                   placeholder="ระบุชื่อประเภทสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsTypeName}
@@ -204,6 +210,8 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdInventoryGoodsTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -242,11 +250,13 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IInventoryGoodsTypeMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({

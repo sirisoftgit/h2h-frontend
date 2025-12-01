@@ -27,6 +27,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
     dbdMachineDocumentTypeName: "",
   });
 
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IMachineDocumentTypeId>({
     createBy: 0,
@@ -57,7 +58,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MachineDocumentTypeService.postGetSomeMachineDocumentTypeServiceList(
       pagging
     )
@@ -67,7 +68,9 @@ export const MachineDocumentTypeMaster: React.FC = () => {
         setMachineDocumentTypeData(res.data);
         hideLoading();
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -76,6 +79,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
     const payload: IMachineDocumentTypeIdPayload = {
       dbdMachineDocumentTypeCode: "",
       dbdMachineDocumentTypeName: "",
@@ -109,19 +113,23 @@ export const MachineDocumentTypeMaster: React.FC = () => {
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MachineDocumentTypeService.deleteMachineDocumentType(id)
       .then(() => {
         handleGetData(pagging);
         hideLoading();
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -181,7 +189,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทเอกสารอ้างอิงเครื่องจักร">
+              <BaseForm label="รหัสประเภทเอกสารอ้างอิงเครื่องจักร" required>
                 <InputText
                   placeholder="ระบุรหัสประเภทเอกสารอ้างอิงเครื่องจักร"
                   value={formData.dbdMachineDocumentTypeCode}
@@ -189,12 +197,14 @@ export const MachineDocumentTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdMachineDocumentTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทเอกสารอ้างอิงเครื่องจักร">
+              <BaseForm label="ชื่อประเภทเอกสารอ้างอิงเครื่องจักร" required>
                 <InputText
                   placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
                   value={formData.dbdMachineDocumentTypeName}
@@ -202,6 +212,8 @@ export const MachineDocumentTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdMachineDocumentTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -240,11 +252,13 @@ export const MachineDocumentTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IMachineDocumentTypeId, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({

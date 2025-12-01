@@ -30,6 +30,7 @@ export const IdentificationDocumentType: React.FC = () => {
     identificationDocumentTypeTh: "",
   });
 
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IIdentificationDocumentType>({
     identificationDocumentTypeId: 0,
@@ -85,6 +86,7 @@ export const IdentificationDocumentType: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true);
     const payload: IIdentificationDocumentTypePaylod = {
       identificationDocumentTypeEn: "",
       identificationDocumentTypeId: 0,
@@ -211,7 +213,7 @@ export const IdentificationDocumentType: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="ประเภทเอกสารยืนยันตัวตนภาษาอังกฤษ">
+              <BaseForm label="ประเภทเอกสารยืนยันตัวตนภาษาอังกฤษ" required>
                 <InputText
                   placeholder="ระบุประเภทเอกสารยืนยันตัวตนภาษาอังกฤษ"
                   value={formData.identificationDocumentTypeEn}
@@ -219,12 +221,14 @@ export const IdentificationDocumentType: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("identificationDocumentTypeEn", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ประเภทเอกสารยืนยันตัวตนภาษาไทย">
+              <BaseForm label="ประเภทเอกสารยืนยันตัวตนภาษาไทย" required>
                 <InputText
                   placeholder="ประเภทเอกสารยืนยันตัวตนภาษาไทย"
                   value={formData.identificationDocumentTypeTh}
@@ -232,6 +236,8 @@ export const IdentificationDocumentType: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("identificationDocumentTypeTh", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -270,11 +276,13 @@ export const IdentificationDocumentType: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IIdentificationDocumentType, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({
