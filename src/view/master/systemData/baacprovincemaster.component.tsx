@@ -61,6 +61,8 @@ export const BaacProvinceMaster: React.FC = () => {
   >([]);
   const [regionList, setRegionList] = useState<IBaacRegionMaster[]>([]);
 
+  const [submited, setSubmited] = useState<boolean>(false)
+
   const [searchText, setSearchText] = useState("");
 
   const { showLoading, hideLoading } = useLoading();
@@ -100,6 +102,28 @@ export const BaacProvinceMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
+
+    if (!formData.orgProvinceOfficeCode) {
+      return;
+    }
+
+    if (!formData.provinceOfficeCode) {
+      return;
+    }
+
+    if (!formData.provinceOfficeName) {
+      return;
+    }
+
+    if (!formData.provinceName) {
+      return;
+    }
+
+    if (!formData.baacRegionId) {
+      return;
+    }
+
     const payload: IBaacProvinceOfficeMasterPayload = {
       baacProvinceOfficeId: 0,
       orgProvinceOfficeCode: "",
@@ -183,6 +207,7 @@ export const BaacProvinceMaster: React.FC = () => {
   };
 
   const handleAdd = () => {
+    setSubmited(false)
     setMode("add");
     setFormData({
       baacProvinceOfficeId: 0,
@@ -211,7 +236,7 @@ export const BaacProvinceMaster: React.FC = () => {
     <>
       <div className="flex  ">
         <div className="w-full">
-          <BaseForm label="ข้อมูล สนจ">
+          <BaseForm label="ข้อมูล สนจ" >
             <InputText
               placeholder="ระบุชื่อ"
               value={searchText}
@@ -219,11 +244,12 @@ export const BaacProvinceMaster: React.FC = () => {
               onChange={(val: string) => {
                 setSearchText(val);
               }}
+
             />
           </BaseForm>
         </div>
       </div>
-      <BaseForm>
+      <BaseForm >
         <div className="flex justify-end gap-4">
           <div className="w-[140px] h-[45px]">
             <Button
@@ -250,7 +276,7 @@ export const BaacProvinceMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสองกรค์ระดับจังหวัด">
+              <BaseForm label="รหัสองกรค์ระดับจังหวัด" required={true}>
                 <InputText
                   placeholder="รหัสองกรค์ระดับจังหวัด"
                   value={formData.orgProvinceOfficeCode}
@@ -258,12 +284,14 @@ export const BaacProvinceMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("orgProvinceOfficeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อ สนจ.">
+              <BaseForm label="ชื่อ สนจ." required={true}>
                 <InputText
                   placeholder="ชื่อ สนจ."
                   value={formData.provinceOfficeName}
@@ -271,6 +299,8 @@ export const BaacProvinceMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("provinceOfficeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -278,7 +308,7 @@ export const BaacProvinceMaster: React.FC = () => {
 
           <div className="flex flex-row- gap-4 mx-8 mt-6">
             <div className="w-full">
-              <BaseForm label="ชื่อย่อ สนจ.">
+              <BaseForm label="ชื่อย่อ สนจ." required={true}>
                 <InputText
                   placeholder="ชื่อย่อ สนจ."
                   value={formData.provinceName}
@@ -286,12 +316,14 @@ export const BaacProvinceMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("provinceName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="รหัสสนจ.">
+              <BaseForm label="รหัสสนจ." required={true}>
                 <InputText
                   placeholder="รหัสสนจ."
                   value={formData.provinceOfficeCode}
@@ -299,6 +331,8 @@ export const BaacProvinceMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("provinceOfficeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -306,7 +340,7 @@ export const BaacProvinceMaster: React.FC = () => {
 
           <div className="flex flex-row- gap-4 mx-8 mt-6">
             <div className="w-full">
-              <BaseForm label="ฝสข">
+              <BaseForm label="ฝสข" required={true}>
                 <Dropdown
                   placeholder="ฝสข"
                   data={regionList}
@@ -316,6 +350,8 @@ export const BaacProvinceMaster: React.FC = () => {
                   onChange={(val) => {
                     handleChange("baacRegionId", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -360,6 +396,7 @@ export const BaacProvinceMaster: React.FC = () => {
         addFunction={handleAdd}
         editMode="function"
         editFunction={(data: IBaacProvinceOfficeMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({
