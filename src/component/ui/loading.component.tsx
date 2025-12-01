@@ -37,7 +37,7 @@ export const LoadingProvider: React.FC<ILoadingContextProps> = ({ children }) =>
       {
         isLoading > 0 ?
           <>
-            <div className="fixed inset-0 flex justify-center items-center bg-black/30 z-[9999]">
+            <div className="fixed inset-0 flex justify-center items-center bg-black/30 z-[2020]">
               <div className="flex flex-col items-center gap-4 p-6 bg-transparent">
                 <Spin indicator={<LoadingOutlined style={{ fontSize: 48 ,color:"#ffffff"}} spin />} />
                 <p className="m-0 text-[#ffffff] font-bold">กำลังโหลด</p>
