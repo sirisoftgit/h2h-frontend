@@ -361,11 +361,12 @@ export const BaacProvinceMaster: React.FC = () => {
           </div>
 
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+            <div className="ml-auto flex space-x-4">
               <Button
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("orgProvinceOfficeCode", "");
@@ -376,6 +377,7 @@ export const BaacProvinceMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}

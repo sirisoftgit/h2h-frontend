@@ -215,7 +215,7 @@ export default function DataTable<
                       text={addButtonText}
                       bgColor="GREEN.600"
                       textColor="white"
-                      className="!w-auto !h-[40px] px-6"
+                      className="!w-auto !h-[40px] px-4"
                       iconSize={16}
                     />
                   </Link>

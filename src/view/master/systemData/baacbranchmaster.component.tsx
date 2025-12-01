@@ -38,6 +38,7 @@ export const BaacBranchMaster: React.FC = () => {
     baacBranchId: 0,
   });
 
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IBaacBranchMaster>({
     orgBranchCode: "",
@@ -64,7 +65,6 @@ export const BaacBranchMaster: React.FC = () => {
   const { showLoading, hideLoading } = useLoading();
   const [searchText, setSearchText] = useState("");
 
-  const [submited, setSubmited] = useState<boolean>(false)
   const { success, error } = useToast();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
@@ -147,6 +147,7 @@ export const BaacBranchMaster: React.FC = () => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
           hideLoading();
+          success({ title: "บันทึกสำเร็จ" });
         })
         .catch(() => {
           hideLoading();
@@ -317,11 +318,12 @@ export const BaacBranchMaster: React.FC = () => {
           </div>
 
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+            <div className="ml-auto flex space-x-4">
               <Button
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("orgBranchCode", "");
@@ -332,6 +334,7 @@ export const BaacBranchMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}

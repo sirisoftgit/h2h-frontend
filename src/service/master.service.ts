@@ -57,6 +57,7 @@ import {
   IBaacRegionMasterPayload,
   IBaacRegionMaster,
   ISubDistrictMaster,
+  ISubDistrictMasterPayload,
   IDebtDescriptionMasterPayload,
 } from "../model/master/masterdata.model";
 import { IDebtControlMaster } from "../model/master/masterdata.model";
@@ -748,8 +749,8 @@ const MasterService = {
   },
 
   // _________________________________CountryMaster____________________________________
-  async getProvinceMaster(payload: IPaggingSearch): Promise<IResPagging<IProvinceMaster>> {
-    return api.post("/api/master/province-master/getsome", payload);
+  async getProvinceMaster(): Promise<IProvinceMaster[]> {
+    return api.get("/api/master/province-master");
   },
 
   async postGetSomeProvinceMaster(pagging: IPaggingSearch): Promise<IResPagging<IProvinceMaster>> {
@@ -771,8 +772,8 @@ const MasterService = {
   },
 
   // _________________________________DistrictMaster____________________________________
-  async getDistrictMaster(payload: IPaggingSearch): Promise<IResPagging<IDistrictMaster>> {
-    return api.post("/api/master/district-master/getsome", { ...payload });
+  async getDistrictMaster(): Promise<IDistrictMaster[]> {
+    return api.get("/api/master/district-master");
   },
 
   async postGetSomeDistrictMaster(
@@ -913,7 +914,7 @@ const MasterService = {
   },
 
   async getBaacRegionMasterSearch(pagging: IPaggingSearch): Promise<IBaacRegionMaster[]> {
-    return api.post("/master/baac-organization-master/baac-region-master/getsome", { ...pagging });
+    return api.post("/api/master/baac-organization-master/baac-region-master/getsome", { ...pagging });
   },
 
   async postGetSomeBaacRegionMaster(
@@ -982,6 +983,41 @@ const MasterService = {
   async getBaacProvinceMasterCreate(): Promise<{ baacRegion: IBaacRegionMaster[] }> {
     return api.get(`/api/master/baac-organization-master/baac-province-office-master/create`);
   },
+
+
+  // _________________________________SubDistrictMaster____________________________________
+  async postGetSomeSubDistrictMaster(
+    pagging: IPaggingSearch
+  ): Promise<IResPagging<ISubDistrictMaster>> {
+    return api.post(
+      "/api/master/sub-district-master/getsome",
+      { ...pagging }
+    );
+  },
+
+  async getSubDistrictMaster(): Promise<ISubDistrictMaster[]> {
+    return api.get("/api/master/sub-district-master");
+  },
+
+
+  async postSubDistrictMaster(
+    payload: ISubDistrictMasterPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/sub-district-master", payload);
+  },
+
+  async putSubDistrictMaster(
+    payload: ISubDistrictMasterPayload
+  ): Promise<unknown> {
+    return api.put("/api/master/sub-district-master", payload);
+  },
+
+  async deleteSubDistrictMasterById(
+    branchId: number
+  ): Promise<ISubDistrictMasterPayload> {
+    return api.delete(`/api/master/sub-district-master/${branchId}`);
+  },
+
 };
 
 export default MasterService;

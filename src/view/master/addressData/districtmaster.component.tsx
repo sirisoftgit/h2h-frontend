@@ -21,6 +21,7 @@ interface IFormData {
   dbaDistrictCode: string;
   dbaDistrictName: string;
   provinceMaster: IProvinceMaster;
+  provinceId: number;
 }
 
 export const DistrictMaster: React.FC = () => {
@@ -40,8 +41,10 @@ export const DistrictMaster: React.FC = () => {
       updateBy: 0,
       updateDate: "",
     },
+    provinceId: 0,
   });
 
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IDistrictMaster>({
     districtId: 0,
@@ -105,13 +108,13 @@ export const DistrictMaster: React.FC = () => {
   };
 
   const handleGetProvince = () => {
-    /*MasterService.getProvinceMaster()
+    MasterService.getProvinceMaster()
 
       .then((res) => {
         setProvinceList(res);
         hideLoading();
       })
-      .catch(() => {});*/
+      .catch(() => {});
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -119,6 +122,7 @@ export const DistrictMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true);
     const payload: IDistrictMasterPayload = {
       dbaDistrictCode: "",
       dbaDistrictName: "",
@@ -251,22 +255,31 @@ export const DistrictMaster: React.FC = () => {
         onClose={() => {}}
       >
         <div className="w-full">
-          <div className="flex  gap-4 mx-8">
+          <div className="flex flex-wrap  gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="จังหวัด">
+              <BaseForm label="จังหวัด" required={true}>
                 <Dropdown
-                  data={districtMasterData}
-                  value={formData.dbaDistrictName}
-                  onChange={(val, role) => role && setSearchSelected(role)}
-                  labelKey="dbaDistrictName"
+                  data={provinceList}
+                  value={formData.provinceId ?? undefined}
+                  onChange={(val, data) => {
+                    if (data) {
+                      handleChange("provinceId", data.provinceId);
+                    } else {
+                      handleChange("provinceId", undefined);
+                    }
+                  }}
+                  labelKey="dbdProvinceName"
                   valueKey="provinceId"
                   placeholder="จังหวัด"
+                  onClear={() => handleChange("provinceId", undefined)}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัสอำเภอ/เขต">
+              <BaseForm label="รหัสอำเภอ/เขต" required={true}>
                 <InputText
                   placeholder="ระบุรหัสอำเภอ/เขต"
                   value={formData.dbaDistrictCode}
@@ -274,12 +287,14 @@ export const DistrictMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbaDistrictCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ชื่ออำเภอ/เขต">
+              <BaseForm label="ชื่ออำเภอ/เขต" required={true}>
                 <InputText
                   placeholder="ระบุชื่ออำเภอ/เขต"
                   value={formData.dbaDistrictName}
@@ -287,16 +302,19 @@ export const DistrictMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbaDistrictName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
           </div>
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+            <div className="ml-auto flex space-x-4">
               <Button
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbaDistrictCode", "");
@@ -305,6 +323,7 @@ export const DistrictMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -323,17 +342,20 @@ export const DistrictMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false);
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IDistrictMaster, index) => {
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({
             dbaDistrictCode: data.dbaDistrictCode,
             dbaDistrictName: data.dbaDistrictName,
             provinceMaster: data.provinceMaster,
+            provinceId: data.provinceId,
           });
           popupRef.current?.openPopup();
         }}
@@ -353,7 +375,6 @@ export const DistrictMaster: React.FC = () => {
             key: "dbaDistrictName",
             class: "whitespace-nowrap",
           },
-
           {
             header: "สร้างโดย",
             key: "createByName",

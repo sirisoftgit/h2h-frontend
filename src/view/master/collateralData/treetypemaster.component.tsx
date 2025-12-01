@@ -31,6 +31,7 @@ export const TreeTypeMaster: React.FC = () => {
     dbdTreeTypeName: "",
   });
 
+    const [submited, setSubmited] = useState<boolean>(false)
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<ITreeTypeMaster>({
     cbsTreeTypeCode: "",
@@ -64,7 +65,7 @@ export const TreeTypeMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomeTreeTypeMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
@@ -72,7 +73,9 @@ export const TreeTypeMaster: React.FC = () => {
         setTreeTypeMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -81,6 +84,7 @@ export const TreeTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
     const payload: ITreeTypeMasterPayload = {
       cbsTreeTypeCode: "",
       cbsTreeTypeName: "",
@@ -90,7 +94,7 @@ export const TreeTypeMaster: React.FC = () => {
       treeTypeId: 0,
     };
 
-    showLoading()
+    showLoading();
     if (mode === "add") {
       payload.cbsTreeTypeCode = formData.cbsTreeTypeCode;
       payload.cbsTreeTypeName = formData.cbsTreeTypeName;
@@ -98,14 +102,14 @@ export const TreeTypeMaster: React.FC = () => {
       payload.dbdTreeTypeName = formData.dbdTreeTypeName;
 
       MasterService.postTreeTypeMaster(payload)
-      
+
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
           hideLoading();
         })
         .catch(() => {
-         hideLoading();
+          hideLoading();
         })
         .finally(() => {});
     } else {
@@ -122,18 +126,22 @@ export const TreeTypeMaster: React.FC = () => {
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MasterService.deleteTreeTypeMasterById(id)
       .then(() => {
         handleGetData(pagging);
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -190,7 +198,7 @@ export const TreeTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex  gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทพันธ์ไม้">
+              <BaseForm label="รหัสประเภทพันธ์ไม้" required>
                 <InputText
                   placeholder="ระบุรหัสประเภทพันธ์ไม้"
                   value={formData.dbdTreeTypeCode}
@@ -198,12 +206,14 @@ export const TreeTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("cbsTreeTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ประเภทพันธ์ไม้">
+              <BaseForm label="ประเภทพันธ์ไม้" required>
                 <InputText
                   placeholder="ประเภทพันธ์ไม้"
                   value={formData.dbdTreeTypeName}
@@ -211,16 +221,19 @@ export const TreeTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("cbsTreeTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
           </div>
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+            <div className="ml-auto flex space-x-4">
               <Button
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdTreeTypeCode", "");
@@ -229,6 +242,7 @@ export const TreeTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -247,11 +261,13 @@ export const TreeTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: ITreeTypeMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({
