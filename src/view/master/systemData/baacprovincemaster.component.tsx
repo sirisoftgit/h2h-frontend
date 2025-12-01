@@ -74,7 +74,7 @@ export const BaacProvinceMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomeBaacProvinceMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
@@ -83,9 +83,11 @@ export const BaacProvinceMaster: React.FC = () => {
 
         hideLoading();
       })
-      .catch((err) => { hideLoading(); error({ title: err.error }) })
-      .finally(() => { });
-
+      .catch((err) => {
+        hideLoading();
+        error({ title: err.error });
+      })
+      .finally(() => {});
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -105,7 +107,7 @@ export const BaacProvinceMaster: React.FC = () => {
       baacRegionId: 0,
     };
 
-    showLoading()
+    showLoading();
     if (mode === "add") {
       payload.orgProvinceOfficeCode = formData.orgProvinceOfficeCode;
       payload.provinceOfficeCode = formData.provinceOfficeCode;
@@ -121,7 +123,7 @@ export const BaacProvinceMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => { });
+        .finally(() => {});
     } else {
       payload.baacProvinceOfficeId = editTarget.baacProvinceOfficeId;
       payload.orgProvinceOfficeCode = formData.orgProvinceOfficeCode;
@@ -138,41 +140,47 @@ export const BaacProvinceMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .catch(() => { })
-        .finally(() => { });
-
+        .catch(() => {})
+        .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
-
-    showLoading()
+    showLoading();
 
     MasterService.deleteBaacProvinceMasterById(id)
       .then(() => {
-        success({ title: "ลบข้อมูลสำเร็จ" })
+        success({ title: "ลบข้อมูลสำเร็จ" });
         hideLoading();
         handleGetData(pagging);
         hideLoading();
       })
 
-      .catch((err) => { hideLoading(); error({ title: err.error }) })
-      .finally(() => { });
-
+      .catch((err) => {
+        hideLoading();
+        error({ title: err.error });
+      })
+      .finally(() => {});
   };
 
   const handleSearch = (paging: IPaggingSearch) => {
-    setPagging({ ...pagging })
+    setPagging({ ...pagging });
 
     showLoading();
-    MasterService.postGetSomeBaacProvinceMaster({ ...paging, filter: { provinceOfficeName: ((searchText !== "") && (searchText !== null) ? searchText : undefined) } })
+    MasterService.postGetSomeBaacProvinceMaster({
+      ...paging,
+      filter: {
+        provinceOfficeName:
+          searchText !== "" && searchText !== null ? searchText : undefined,
+      },
+    })
       .then((res) => {
         setBaacProvinceMasterData(res.data);
         hideLoading();
       })
       .catch((err) => {
-        error({ title: err.error })
-        hideLoading()
+        error({ title: err.error });
+        hideLoading();
       });
   };
 
@@ -186,19 +194,21 @@ export const BaacProvinceMaster: React.FC = () => {
       baacRegionId: 0,
     });
     //get dropdown
-    showLoading()
-    MasterService.getBaacProvinceMasterCreate().then((res)=>{
-      console.log(res)
-      setRegionList([])
-      hideLoading()
-    }).catch(err=>{
-      error({title:err.error})
-      hideLoading()
-    }).finally(()=>{
-      popupRef.current?.openPopup();
-    })
-    
-  }
+    showLoading();
+    MasterService.getBaacProvinceMasterCreate()
+      .then((res) => {
+        console.log(res);
+        setRegionList([]);
+        hideLoading();
+      })
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      })
+      .finally(() => {
+        popupRef.current?.openPopup();
+      });
+  };
 
   return (
     <>
@@ -223,23 +233,28 @@ export const BaacProvinceMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => { handleReset() }}
+              onClick={() => {
+                handleReset();
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {
-              const p = pagging;
-              p.page = 1;
-              p.sortBy = undefined;
-              p.order = undefined
-              handleSearch(p)
-            }} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                const p = pagging;
+                p.page = 1;
+                p.sortBy = undefined;
+                p.order = undefined;
+                handleSearch(p);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่ม สนจ." ref={popupRef} onClose={() => { }}>
+      <PopupDialog header="เพิ่ม สนจ." ref={popupRef} onClose={() => {}}>
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">
@@ -312,9 +327,7 @@ export const BaacProvinceMaster: React.FC = () => {
                 />
               </BaseForm>
             </div>
-            <div className="w-full">
-
-            </div>
+            <div className="w-full"></div>
           </div>
 
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
@@ -432,16 +445,18 @@ export const BaacProvinceMaster: React.FC = () => {
           setPagging({
             ...pagging,
             sortBy: sortMode ? sortKey : undefined,
-            order: sortMode
-          })
+            order: sortMode,
+          });
           handleSearch({
             ...pagging,
             sortBy: sortMode ? sortKey : undefined,
-            order: sortMode
+            order: sortMode,
           });
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

@@ -27,7 +27,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
     dbdTitleDeedTypeName: "",
   });
 
-    const [submited, setSubmited] = useState<boolean>(false);
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<ITitleDeedTypeMaster>({
     createBy: 0,
@@ -78,7 +78,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    setSubmited(true)
+    setSubmited(true);
     const payload: ITitleDeedTypeMasterPayload = {
       dbdTitleDeedTypeCode: "",
       dbdTitleDeedTypeName: "",
@@ -251,13 +251,13 @@ export const TitleDeedTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: ITitleDeedTypeMaster, index) => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({
@@ -322,6 +322,8 @@ export const TitleDeedTypeMaster: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

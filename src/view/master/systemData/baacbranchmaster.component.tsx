@@ -119,7 +119,7 @@ export const BaacBranchMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    setSubmited(true)
+    setSubmited(true);
     showLoading();
     const payload: IBaacBranchMasterPayload = {
       baacBranchId: 0,
@@ -440,6 +440,8 @@ export const BaacBranchMaster: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

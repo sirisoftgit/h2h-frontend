@@ -79,7 +79,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    setSubmited(true)
+    setSubmited(true);
     const payload: IMachineDocumentTypeIdPayload = {
       dbdMachineDocumentTypeCode: "",
       dbdMachineDocumentTypeName: "",
@@ -252,13 +252,13 @@ export const MachineDocumentTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IMachineDocumentTypeId, index) => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({
@@ -323,6 +323,8 @@ export const MachineDocumentTypeMaster: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

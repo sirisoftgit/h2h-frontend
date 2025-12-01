@@ -185,7 +185,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารประเภทเครื่องบิน"required>
+              <BaseForm label="รหัสเอกสารประเภทเครื่องบิน" required>
                 <InputText
                   placeholder="ระบุรหัสเอกสารประเภทเครื่องบิน"
                   value={formData.dbdAircraftDocumentTypeCode}
@@ -200,7 +200,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทเครื่องบิน"required>
+              <BaseForm label="ชื่อเอกสารประเภทเครื่องบิน" required>
                 <InputText
                   placeholder="ระบุชื่อเอกสารประเภทเครื่องบิน"
                   value={formData.dbdAircraftDocumentTypeName}
@@ -319,6 +319,8 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

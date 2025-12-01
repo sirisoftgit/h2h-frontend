@@ -27,7 +27,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
     dbdPropertyDocumentTypeName: "",
   });
 
-    const [submited, setSubmited] = useState<boolean>(false);
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IPropertyDocumentTypeMaster>({
     createBy: 0,
@@ -76,7 +76,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    setSubmited(true)
+    setSubmited(true);
     const payload: IPropertyDocumentTypeMasterPayload = {
       dbdPropertyDocumentTypeCode: "",
       dbdPropertyDocumentTypeName: "",
@@ -249,13 +249,13 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IPropertyDocumentTypeMaster, index) => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({
@@ -320,6 +320,8 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

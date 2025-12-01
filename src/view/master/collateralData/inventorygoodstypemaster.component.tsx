@@ -27,7 +27,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
     dbdInventoryGoodsTypeName: "",
   });
 
-    const [submited, setSubmited] = useState<boolean>(false)
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IInventoryGoodsTypeMaster>({
     createBy: 0,
@@ -76,7 +76,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    setSubmited(true)
+    setSubmited(true);
     const payload: IInventoryGoodsTypeMasterPayload = {
       dbdInventoryGoodsTypeCode: "",
       dbdInventoryGoodsTypeName: "",
@@ -250,13 +250,13 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IInventoryGoodsTypeMaster, index) => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({
@@ -321,6 +321,8 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

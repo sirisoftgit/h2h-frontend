@@ -27,7 +27,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
     dbdRentalAssetTypeName: "",
   });
 
-    const [submited, setSubmited] = useState<boolean>(false);
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IRentalAssetTypeMaster>({
     createBy: 0,
@@ -76,7 +76,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    setSubmited(true)
+    setSubmited(true);
     const payload: IRentalAssetTypeMasterPayload = {
       dbdRentalAssetTypeCode: "",
       dbdRentalAssetTypeName: "",
@@ -248,13 +248,13 @@ export const RentalAssetTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IRentalAssetTypeMaster, index) => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({
@@ -319,6 +319,8 @@ export const RentalAssetTypeMaster: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

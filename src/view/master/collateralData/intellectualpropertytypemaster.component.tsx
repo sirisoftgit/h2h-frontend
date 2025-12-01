@@ -27,7 +27,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
     dbdIntellectualPropertyTypeName: "",
   });
 
-  const [submited, setSubmited] = useState<boolean>(false)
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IIntellectualPropertyTypeMaster>(
     {
@@ -80,7 +80,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    setSubmited(true)
+    setSubmited(true);
     const payload: IIntellectualPropertyTypeMasterPayload = {
       dbdIntellectualPropertyTypeCode: "",
       dbdIntellectualPropertyTypeName: "",
@@ -254,13 +254,13 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IIntellectualPropertyTypeMaster, index) => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({
@@ -327,6 +327,8 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );
