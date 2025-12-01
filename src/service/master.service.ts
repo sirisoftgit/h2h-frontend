@@ -979,7 +979,7 @@ const MasterService = {
   },
 
   //drop down baac province
-  async getBaacProvinceMasterCreate(): Promise<{}> {
+  async getBaacProvinceMasterCreate(): Promise<{ baacRegion: IBaacRegionMaster[] }> {
     return api.get(`/api/master/baac-organization-master/baac-province-office-master/create`);
   },
 };

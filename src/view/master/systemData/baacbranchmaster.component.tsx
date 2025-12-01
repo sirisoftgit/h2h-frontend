@@ -153,6 +153,7 @@ export const BaacBranchMaster: React.FC = () => {
         })
         .finally(() => { });
     } else {
+      payload.baacBranchId = editTarget.baacBranchId;
       payload.baacProvinceOfficeId = editTarget.baacProvinceOfficeId;
       payload.orgBranchCode = formData.orgBranchCode;
       payload.branchCode = formData.branchCode;
@@ -372,6 +373,7 @@ export const BaacBranchMaster: React.FC = () => {
             branchCode: data.branchCode,
             baacProvinceOfficeId: data.baacProvinceOfficeId,
           });
+          console.log(data);
           popupRef.current?.openPopup();
         }}
         deleteMode="function"
