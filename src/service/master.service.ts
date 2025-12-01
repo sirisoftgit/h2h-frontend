@@ -885,11 +885,11 @@ const MasterService = {
 
   // _________________________________BaacRegionMaster____________________________________
   async getBaacRegionMaster(): Promise<IBaacRegionMaster[]> {
-    return api.get("/master/baac-organization-master/baac-region-master/getsome");
+    return api.get("/api/master/baac-organization-master/baac-region-master/getsome");
   },
 
-  async getBaacRegionMasterSearch(pagging: IPaggingSearch): Promise<IBaacRegionMaster[]> {
-    return api.post("/master/baac-organization-master/baac-region-master/getsome", { ...pagging });
+  async getBaacRegionMasterSearch(pagging:IPaggingSearch): Promise<IBaacRegionMaster[]> {
+    return api.post("/api/master/baac-organization-master/baac-region-master/getsome",{...pagging});
   },
 
   async postGetSomeBaacRegionMaster(

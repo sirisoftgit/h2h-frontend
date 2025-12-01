@@ -6,6 +6,7 @@ import RoleService from "../../../service/role.service";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 const RoleList: React.FC = () => {
   const [DocData, setDocData] = useState<IRoleData[]>([]);
@@ -20,6 +21,7 @@ const RoleList: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
 
   //  สร้างข้อมูลจำลอง
   useEffect(() => {
@@ -44,19 +46,24 @@ const RoleList: React.FC = () => {
   };
 
   const handleDelete = async (row: IRoleData, index: number) => {
-    showLoading();
-    RoleService.deleteRole(row.roleId)
-      .then((res) => {
-        hideLoading();
-        success({ title: "ลบข้อมูลสำเร็จ" })
-        handleGetData(pagging);
-      })
-      .catch((err) => {
-        error({ title: err.error })
-        hideLoading();
-      })
-      .finally(() => {
-      });
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        RoleService.deleteRole(row.roleId)
+          .then((res) => {
+            hideLoading();
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            handleGetData(pagging);
+          })
+          .catch((err) => {
+            error({ title: err.error })
+            hideLoading();
+          })
+      },
+      onClose: () => { }
+    })
   };
 
   return (
@@ -93,13 +100,13 @@ const RoleList: React.FC = () => {
                 header: "บทบาท",
                 key: "roleName",
                 class: "whitespace-nowrap",
-                sort:true,
+                sort: true,
               },
               {
                 header: "รายละเอียด",
                 key: "description",
                 class: "whitespace-nowrap",
-                sort:true,
+                sort: true,
               },
             ]}
             onPageChange={(newPage) => {
@@ -129,6 +136,8 @@ const RoleList: React.FC = () => {
             }}
             totalItem={totalItem}
             totalPage={totalPage}
+            page={pagging.page}
+            itemsPerPage={pagging.size}
           />
         </div>
       </Layout>

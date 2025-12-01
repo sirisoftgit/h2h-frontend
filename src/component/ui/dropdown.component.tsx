@@ -34,7 +34,7 @@ function Dropdown<T extends Record<string, any>>({
               borderRadius: 8,
               hoverBorderColor: "#34D399",
               activeOutlineColor: "rgba(0, 0, 0, 0)",
-              zIndexPopup:2002
+              zIndexPopup:2010
             },
           },
         }}
