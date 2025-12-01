@@ -7,7 +7,6 @@ import PopupDialog, {
 } from "../../../component/ui/popupdialog.component";
 import { Button } from "../../../component/ui/button.component";
 import {
-  
   IJuristicType,
   IJuristicTypePayload,
 } from "../../../model/master/masterdata.model";
@@ -22,7 +21,6 @@ import { useDialog } from "../../../component/ui/dialog.component";
 interface IFormData {
   dbdJuristicTypeCode: string;
   dbdJuristicTypeName: string;
-  
 }
 
 export const JuristicType: React.FC = () => {
@@ -45,9 +43,7 @@ export const JuristicType: React.FC = () => {
     updateDate: "",
   });
 
-  const [juristicTypeData, setJuristicTypeData] = useState<
-    IJuristicType[]
-  >([]);
+  const [juristicTypeData, setJuristicTypeData] = useState<IJuristicType[]>([]);
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
@@ -90,7 +86,7 @@ export const JuristicType: React.FC = () => {
   const handleSave = () => {
     setSubmit(true);
 
-    if (!formData.dbdJuristicTypeCode || !formData.dbdJuristicTypeName ) {
+    if (!formData.dbdJuristicTypeCode || !formData.dbdJuristicTypeName) {
       return;
     }
     const payload: IJuristicTypePayload = {
@@ -104,7 +100,6 @@ export const JuristicType: React.FC = () => {
     if (mode === "add") {
       payload.dbdJuristicTypeCode = formData.dbdJuristicTypeCode;
       payload.dbdJuristicTypeName = formData.dbdJuristicTypeName;
-      
 
       MasterService.postJuristicTypeMaster(payload)
         .then(() => {
@@ -118,9 +113,10 @@ export const JuristicType: React.FC = () => {
         })
         .finally(() => {});
     } else {
+      payload.juristicTypeId = editTarget.juristicTypeId;
       payload.dbdJuristicTypeCode = formData.dbdJuristicTypeCode;
       payload.dbdJuristicTypeName = formData.dbdJuristicTypeName;
-      
+
       MasterService.putJuristicTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
@@ -173,38 +169,42 @@ export const JuristicType: React.FC = () => {
 
   return (
     <>
-      <PopupDialog header="เพิ่มประเภทนิติบุคคล" ref={popupRef} onClose={() => {}}>
+      <PopupDialog
+        header="เพิ่มประเภทนิติบุคคล"
+        ref={popupRef}
+        onClose={() => {}}
+      >
         <div className="w-full">
           <div className="flex gap-4 mx-8 flex-wrap">
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัสประเภทนิติบุคคล" required = {true}>
+              <BaseForm label="รหัสประเภทนิติบุคคล" required={true}>
                 <InputText
                   placeholder="รหัสประเภทนิติบุคคล"
                   value={formData.dbdJuristicTypeCode ?? undefined}
-                  maxLength={11}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdJuristicTypeCode", val);
                   }}
                   required
-                  
+                  submited={submit}
                 />
               </BaseForm>
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ประเภทนิติบุคคล" required = {true}>
+              <BaseForm label="ประเภทนิติบุคคล" required={true}>
                 <InputText
                   placeholder="ประเภทนิติบุคคล"
                   value={formData.dbdJuristicTypeName ?? undefined}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdJuristicTypeName", val);
                   }}
                   required
+                  submited={submit}
                 />
               </BaseForm>
             </div>
-            
           </div>
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
@@ -221,7 +221,7 @@ export const JuristicType: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] w-[70px] text-[16px]" 
+                className="p-[12px] w-[70px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
