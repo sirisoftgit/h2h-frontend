@@ -16,25 +16,29 @@ import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
-  regionName?: string | null;
-  orgRegionCode?: string | null;
-  regionCode?: string | null;
+  regionName: string;
+  orgRegionCode: string;
+  regionCode: string;
+  regionShortName: string;
 }
 
 export const BaacRegionMaster: React.FC = () => {
   //form
   const [formData, setFormData] = useState<IFormData>({
-    regionName: null,
-    orgRegionCode: null,
-    regionCode: null,
+    regionName: "",
+    orgRegionCode: "",
+    regionCode: "",
+    regionShortName: "",
   });
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IBaacRegionMaster>({
     baacProvinceOfficeMaster: [],
     baacRegionId: 0,
     regionCode: "",
+    regionShortName: "",
     orgRegionCode: "",
     regionName: "",
     isActive: false,
@@ -51,6 +55,8 @@ export const BaacRegionMaster: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
+  const [submited, setSubmited] = useState<boolean>(false)
+  const { openConfirmDialog } = useDialog();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
@@ -79,7 +85,7 @@ export const BaacRegionMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -87,19 +93,39 @@ export const BaacRegionMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
+
+    if (!formData.orgRegionCode) {
+      return;
+    }
+
+    if (!formData.regionCode) {
+      return;
+    }
+
+    if (!formData.regionName) {
+      return;
+    }
+
+    if (!formData.regionShortName) {
+      return;
+    }
+
     const payload: IBaacRegionMasterPayload = {
       baacRegionId: 0,
       orgRegionCode: "",
       regionCode: "",
       regionName: "",
+      regionShortName: "",
       isActive: false,
     };
 
     showLoading();
     if (mode === "add") {
-      /*payload.regionCode = formData.regionCode;
+      payload.regionCode = formData.regionCode;
       payload.regionName = formData.regionName;
-      payload.orgRegionCode = formData.orgRegionCode;*/
+      payload.regionShortName = formData.regionShortName;
+      payload.orgRegionCode = formData.orgRegionCode;
 
       MasterService.postBaacRegionMaster(payload)
         .then(() => {
@@ -111,12 +137,13 @@ export const BaacRegionMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.baacRegionId = editTarget.baacRegionId;
-      /*payload.regionCode = formData.regionCode;
+      payload.regionCode = formData.regionCode;
       payload.regionName = formData.regionName;
-      payload.orgRegionCode = formData.orgRegionCode;*/
+      payload.orgRegionCode = formData.orgRegionCode;
+      payload.regionShortName = formData.regionShortName;
 
       MasterService.putBaacRegionMaster(payload)
         .then(() => {
@@ -128,22 +155,29 @@ export const BaacRegionMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteBaacRegionMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteBaacRegionMasterById(id)
+          .then(() => {
+            handleGetData(pagging);
 
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => {});
+            hideLoading();
+          })
+          .catch(() => {
+            hideLoading();
+          })
+          .finally(() => { });
+      },
+      onClose: () => { },
+    });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
@@ -163,11 +197,11 @@ export const BaacRegionMaster: React.FC = () => {
 
   return (
     <>
-      <PopupDialog header="เพิ่ม ฝสข." ref={popupRef} onClose={() => {}}>
+      <PopupDialog header="เพิ่ม ฝสข." ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex gap-4 mx-8 flex-wrap">
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัสองค์กร" required>
+              <BaseForm label="รหัสองค์กร" required={true}>
                 <InputText
                   placeholder="รหัสองค์กร"
                   value={formData.orgRegionCode ?? undefined}
@@ -175,12 +209,14 @@ export const BaacRegionMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("orgRegionCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ชื่อ ฝสข." required>
+              <BaseForm label="ชื่อ ฝสข." required={true}>
                 <InputText
                   placeholder="ชื่อ ฝสข."
                   value={formData.regionName ?? undefined}
@@ -188,25 +224,29 @@ export const BaacRegionMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("regionName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ชื่อย่อ ฝสข.">
+              <BaseForm label="ชื่อย่อ ฝสข." required={true}>
                 <InputText
                   placeholder="ชื่อย่อ ฝสข."
-                  value={formData.regionCode ?? undefined}
+                  value={formData.regionShortName ?? undefined}
                   maxLength={11}
                   onChange={(val: string) => {
-                    handleChange("regionCode", val);
+                    handleChange("regionShortName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัส ฝสข." required>
+              <BaseForm label="รหัส ฝสข." required={true}>
                 <InputText
                   placeholder="รหัส ฝสข."
                   value={formData.regionCode ?? undefined}
@@ -214,6 +254,8 @@ export const BaacRegionMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("regionCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -222,6 +264,7 @@ export const BaacRegionMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
               <Button
                 text="ยกเลิก"
+                className="p-[12px] w-[70px] text-[16px]"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
                 onClick={() => {
@@ -229,10 +272,12 @@ export const BaacRegionMaster: React.FC = () => {
                   handleChange("regionCode", "");
                   handleChange("regionName", "");
                   handleChange("orgRegionCode", "");
+                  handleChange("regionShortName", "");
                 }}
               />
               <Button
                 text="บันทึก"
+
                 onClick={() => {
                   handleSave();
                 }}
@@ -251,17 +296,20 @@ export const BaacRegionMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IBaacRegionMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({
             regionCode: data.regionCode,
             regionName: data.regionName,
             orgRegionCode: data.orgRegionCode,
+            regionShortName: data.regionShortName,
           });
           popupRef.current?.openPopup();
         }}
@@ -278,17 +326,17 @@ export const BaacRegionMaster: React.FC = () => {
           },
           {
             header: "ชื่อ ฝสข.",
-            key: "branchName",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "ชื่อย่อ ฝสข.",
             key: "regionName",
             class: "whitespace-nowrap",
           },
           {
+            header: "ชื่อย่อ ฝสข.",
+            key: "regionShortName",
+            class: "whitespace-nowrap",
+          },
+          {
             header: "รหัส ฝสช.",
-            key: "branchCode",
+            key: "regionCode",
             class: "whitespace-nowrap",
           },
           {
@@ -308,6 +356,7 @@ export const BaacRegionMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
+            // region วันที่แก้ไขตอนสร้างยังไม่แสดงเป็น - ที่ต้องแก้
             header: "วันที่แก้ไข",
             key: "updateDate",
             class: "whitespace-nowrap",

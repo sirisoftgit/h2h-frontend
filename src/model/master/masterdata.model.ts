@@ -567,6 +567,7 @@ export interface IDebtDescriptionMasterPayload {
 export interface IBaacRegionMaster {
   baacProvinceOfficeMaster: [];
   baacRegionId: number;
+  regionShortName: string;
   createBy: number;
   createDate: string;
   isActive: boolean;
@@ -583,6 +584,7 @@ export interface IBaacRegionMasterPayload {
   orgRegionCode: string;
   regionCode: string;
   regionName: string;
+  regionShortName: string;
   isActive: boolean;
 }
 
@@ -600,6 +602,7 @@ export interface IBaacProvinceOfficeMaster {
   provinceOfficeName: string;
   updateBy: number;
   updateDate: string;
+  provinceName: string;
 }
 
 export interface IBaacProvinceOfficeMasterPayload {
@@ -608,6 +611,7 @@ export interface IBaacProvinceOfficeMasterPayload {
   provinceOfficeCode: string;
   provinceOfficeName: string;
   baacRegionId: number;
+  provinceName: string;
 }
 
 export interface IBaacBranchMaster {
