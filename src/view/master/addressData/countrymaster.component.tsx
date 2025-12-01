@@ -393,6 +393,8 @@ export const CountryMaster: React.FC = () => {
           });
         }}
         totalItem={totalItem}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
         totalPage={totalPage}
       />
     </>
