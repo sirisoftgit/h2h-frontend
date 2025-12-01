@@ -64,6 +64,7 @@ export const BaacBranchMaster: React.FC = () => {
   const { showLoading, hideLoading } = useLoading();
   const [searchText, setSearchText] = useState("");
 
+  const [submited, setSubmited] = useState<boolean>(false)
   const { success, error } = useToast();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
@@ -91,7 +92,7 @@ export const BaacBranchMaster: React.FC = () => {
         hideLoading();
         error({ title: err.error });
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const getProvinceOfficeMaster = () => {
@@ -106,7 +107,7 @@ export const BaacBranchMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -118,6 +119,12 @@ export const BaacBranchMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
+
+    if (!formData.orgBranchCode || !formData.branchCode || !formData.branchName || !formData.baacProvinceOfficeId) {
+      return
+    }
+
     showLoading();
     const payload: IBaacBranchMasterPayload = {
       baacBranchId: 0,
@@ -144,7 +151,7 @@ export const BaacBranchMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.baacProvinceOfficeId = editTarget.baacProvinceOfficeId;
       payload.orgBranchCode = formData.orgBranchCode;
@@ -163,7 +170,7 @@ export const BaacBranchMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -178,34 +185,27 @@ export const BaacBranchMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
-    };
-    setPagging(pagging);
-    handleGetData({
-      ...pagging,
-      filter: {
-        branchName:
-          searchText !== "" && searchText !== null ? searchText : undefined,
-      },
-    });
+  const handleSearch = (paging: IPaggingSearch) => {
+    setPagging({ ...pagging })
+
     showLoading();
-    MasterService.postGetSomeBaacBranchMaster(payload)
+    MasterService.postGetSomeBaacBranchMaster({ ...paging, filter: { branchName: ((searchText !== "") && (searchText !== null) ? searchText : undefined) } })
       .then((res) => {
         setBaacBranchMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading()
+      });
   };
 
   return (
     <>
-      <div className="flex  ">
+      <div className="flex">
         <div className="w-full">
           <BaseForm label="ข้อมูล สาขา">
             <InputText
@@ -247,11 +247,11 @@ export const BaacBranchMaster: React.FC = () => {
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่ม สนจ." ref={popupRef} onClose={() => {}}>
+      <PopupDialog header="เพิ่ม สนจ." ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสองกรค์ระดับสาขา">
+              <BaseForm label="รหัสองกรค์ระดับสาขา" required={true}>
                 <InputText
                   placeholder="รหัสองกรค์ระดับสาขา"
                   value={formData.orgBranchCode}
@@ -259,12 +259,14 @@ export const BaacBranchMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("orgBranchCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อสาขา">
+              <BaseForm label="ชื่อสาขา" required={true}>
                 <InputText
                   placeholder="ชื่อสาขา"
                   value={formData.branchName}
@@ -272,6 +274,8 @@ export const BaacBranchMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("branchName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -279,7 +283,7 @@ export const BaacBranchMaster: React.FC = () => {
 
           <div className="flex flex-row- gap-4 mx-8 mt-6">
             <div className="w-full">
-              <BaseForm label="รหัสสาขา">
+              <BaseForm label="รหัสสาขา" required={true}>
                 <InputText
                   placeholder="รหัสสาขา"
                   value={formData.branchCode}
@@ -287,12 +291,14 @@ export const BaacBranchMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("branchCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="สนจ.">
+              <BaseForm label="สนจ." required={true}>
                 <Dropdown
                   placeholder="สนจ."
                   data={provinceOfficeList}
@@ -302,6 +308,8 @@ export const BaacBranchMaster: React.FC = () => {
                   onChange={(val) => {
                     handleChange("baacProvinceOfficeId", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -341,6 +349,7 @@ export const BaacBranchMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           setFormData({
             baacProvinceOfficeId: 0,
@@ -353,6 +362,7 @@ export const BaacBranchMaster: React.FC = () => {
         }}
         editMode="function"
         editFunction={(data: IBaacBranchMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({
