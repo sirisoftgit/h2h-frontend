@@ -163,6 +163,33 @@ export const BaacRegionMaster: React.FC = () => {
     }
   };
 
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      regionName: "",
+      orgRegionCode: "",
+      regionCode: "",
+      regionShortName: "",
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (data: IBaacRegionMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      regionCode: data.regionCode,
+      regionName: data.regionName,
+      orgRegionCode: data.orgRegionCode,
+      regionShortName: data.regionShortName,
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
+
   const handleDelete = (id: any) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
@@ -171,12 +198,14 @@ export const BaacRegionMaster: React.FC = () => {
         showLoading();
         MasterService.deleteBaacRegionMasterById(id)
           .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" })
             handleGetData(pagging);
 
             hideLoading();
           })
-          .catch(() => {
-            hideLoading();
+          .catch(err => {
+            error({ title: err.error })
+            hideLoading()
           })
           .finally(() => { });
       },
@@ -299,24 +328,9 @@ export const BaacRegionMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false)
-          setMode("add");
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IBaacRegionMaster, index) => {
-          setSubmited(false)
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            regionCode: data.regionCode,
-            regionName: data.regionName,
-            orgRegionCode: data.orgRegionCode,
-            regionShortName: data.regionShortName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: IBaacRegionMaster, index) => {
           handleDelete(data.baacRegionId);

@@ -182,6 +182,35 @@ export const BaacBranchMaster: React.FC = () => {
     }
   };
 
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      orgBranchCode: "",
+      branchName: "",
+      branchCode: "",
+      baacProvinceOfficeId: 0,
+      baacBranchId: 0,
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (data: IBaacBranchMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      baacBranchId: data.baacBranchId,
+      orgBranchCode: data.orgBranchCode,
+      branchName: data.branchName,
+      branchCode: data.branchCode,
+      baacProvinceOfficeId: data.baacProvinceOfficeId,
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
+
   const handleDelete = (id: any) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
@@ -190,12 +219,14 @@ export const BaacBranchMaster: React.FC = () => {
         showLoading();
         MasterService.deleteBaacBranchMasterById(id)
           .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" })
             handleGetData(pagging);
             hideLoading();
           })
 
-          .catch(() => {
-            hideLoading();
+          .catch(err => {
+            error({ title: err.error })
+            hideLoading()
           })
           .finally(() => { });
       },
@@ -365,33 +396,9 @@ export const BaacBranchMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false)
-          setMode("add");
-          setFormData({
-            baacProvinceOfficeId: 0,
-            orgBranchCode: "",
-            branchName: "",
-            branchCode: "",
-            baacBranchId: 0,
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IBaacBranchMaster, index) => {
-          setSubmited(false)
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            baacBranchId: data.baacBranchId,
-            orgBranchCode: data.orgBranchCode,
-            branchName: data.branchName,
-            branchCode: data.branchCode,
-            baacProvinceOfficeId: data.baacProvinceOfficeId,
-          });
-          console.log(data);
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: IBaacBranchMasterPayload, index) => {
           handleDelete(data.baacBranchId);

@@ -181,6 +181,8 @@ export const BaacProvinceMaster: React.FC = () => {
     }
   };
 
+
+
   const handleDelete = (id: any) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
@@ -251,6 +253,23 @@ export const BaacProvinceMaster: React.FC = () => {
       popupRef.current?.openPopup();
     })
 
+  }
+
+
+  const handleEdit = (data: IBaacProvinceOfficeMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      baacProvinceOfficeId: data.baacProvinceOfficeId,
+      orgProvinceOfficeCode: data.orgProvinceOfficeCode,
+      provinceOfficeName: data.provinceOfficeName,
+      provinceOfficeCode: data.provinceOfficeCode,
+      baacRegionId: data.baacRegionId,
+      provinceName: data.provinceName
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
   }
 
   return (
@@ -421,20 +440,7 @@ export const BaacProvinceMaster: React.FC = () => {
         addMode="function"
         addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IBaacProvinceOfficeMaster, index) => {
-          setSubmited(false)
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            baacProvinceOfficeId: data.baacProvinceOfficeId,
-            orgProvinceOfficeCode: data.orgProvinceOfficeCode,
-            provinceOfficeName: data.provinceOfficeName,
-            provinceOfficeCode: data.provinceOfficeCode,
-            baacRegionId: data.baacRegionId,
-            provinceName: data.provinceName
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: IBaacProvinceOfficeMasterPayload, index) => {
           handleDelete(data.baacProvinceOfficeId);
