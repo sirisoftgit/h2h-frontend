@@ -826,6 +826,10 @@ const MasterService = {
     return api.get("/api/master/debt-control-master");
   },
 
+    async postGetSomeDebtControlMaster(pagging:IPaggingSearch): Promise<IResPagging<IDebtControlMaster>> {
+    return api.post("/api/master/debt-control-master/getsome",{...pagging});
+  },
+
   async postDebtControlMaster(
     payload: IDebtControlMasterPayload
   ): Promise<unknown> {
