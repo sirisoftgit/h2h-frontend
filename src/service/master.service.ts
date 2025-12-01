@@ -57,6 +57,8 @@ import {
   IBaacRegionMasterPayload,
   IBaacRegionMaster,
   ISubDistrictMaster,
+  IJuristicType,
+  IJuristicTypePayload,
 } from "../model/master/masterdata.model";
 import { IDebtControlMaster } from "../model/master/masterdata.model";
 import { IDebtControlMasterPayload } from "../model/master/masterdata.model";
@@ -953,6 +955,33 @@ const MasterService = {
   async getBaacProvinceMasterCreate():Promise<{}> {
     return api.get(`/api/master/baac-organization-master/baac-province-office-master/create`);
   },
+
+  // _________________________________JuristicTypeMaster____________________________________
+  async postGetSomeJuristicTypeMaster(
+    pagging: IPaggingSearch
+  ): Promise<IResPagging<IJuristicType>> {
+    return api.post(
+      "/api/master/juristic-type-master/getsome",
+      { ...pagging }
+    );
+  },
+
+  async postJuristicTypeMaster(payload: IJuristicTypePayload): Promise<unknown> {
+    return api.post("/api/master/juristic-type-master", payload);
+  },
+
+  async putJuristicTypeMaster(
+    payload: IJuristicTypePayload
+  ): Promise<unknown> {
+    return api.put("/api/master/juristic-type-master", payload);
+  },
+
+  async deleteJuristicTypeMasterById(
+    juristicTypeId: number
+  ): Promise<IJuristicTypePayload> {
+    return api.delete(`/api/master/juristic-type-master/${juristicTypeId}`);
+  },
+
 };
 
 export default MasterService;

@@ -119,8 +119,22 @@ export interface ISubDistrictMasterPayload {
 }
 
 export interface IJuristicType {
+  juristicTypeId: number;
+  dbdJuristicTypeCode: string;
+  dbdJuristicTypeName: string;
+  createBy: number;
+  updateBy: number;
   isActive: boolean;
-  isDeleted: boolean;
+  isDelete: boolean;
+  createDate: string;
+  updateDate: string;
+}
+
+export interface IJuristicTypePayload {
+  juristicTypeId: number;
+  dbdJuristicTypeCode: string;
+  dbdJuristicTypeName: string;
+  isActive: boolean;
 }
 
 export interface IPersonType {
