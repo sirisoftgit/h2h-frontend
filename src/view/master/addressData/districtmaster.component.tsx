@@ -16,11 +16,13 @@ import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
+  districtId: number;
   dbaDistrictCode: string;
   dbaDistrictName: string;
-  provinceMaster: IProvinceMaster;
   provinceId: number;
 }
 interface ISearchData {
@@ -30,20 +32,9 @@ interface ISearchData {
 export const DistrictMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
+    districtId: 0,
     dbaDistrictCode: "",
     dbaDistrictName: "",
-    provinceMaster: {
-      provinceId: 0,
-      dbdProvinceCode: "",
-      dbdProvinceName: "",
-      districtMaster: [],
-      isActive: false,
-      isDelete: false,
-      createBy: 0,
-      createDate: "",
-      updateBy: 0,
-      updateDate: "",
-    },
     provinceId: 0,
   });
   const [search, setSearch] = useState<ISearchData>({})
@@ -83,6 +74,8 @@ export const DistrictMaster: React.FC = () => {
   const [provinceList, setProvinceList] = useState<IProvinceMaster[]>([]);
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -133,24 +126,20 @@ export const DistrictMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+
+    //validate start
+
+    if(!formData.dbaDistrictCode || !formData.dbaDistrictName || !formData.provinceId){
+      return;
+    }
+
+    //validate end
+
     const payload: IDistrictMasterPayload = {
       dbaDistrictCode: "",
       dbaDistrictName: "",
       districtId: 0,
       provinceId: 0,
-      provinceMaster: {
-        provinceId: 0,
-        dbdProvinceCode: "",
-        dbdProvinceName: "",
-        districtMaster: [],
-        isActive: false,
-        isDelete: false,
-        createBy: 0,
-        createDate: "",
-        updateBy: 0,
-        updateDate: "",
-      },
-      subDistrictMaster: [],
       isActive: false,
     };
 
@@ -158,53 +147,86 @@ export const DistrictMaster: React.FC = () => {
     if (mode === "add") {
       payload.dbaDistrictCode = formData.dbaDistrictCode;
       payload.dbaDistrictName = formData.dbaDistrictName;
-      payload.provinceId = formData.provinceMaster.provinceId;
+      payload.provinceId = formData.provinceId;
 
       MasterService.postDistrictMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData(pagging);
-
+          success({ title: "เพิ่มข้อมูลสำเร็จ" })
           hideLoading();
+          handleSearch(pagging);
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error })
           hideLoading();
         })
         .finally(() => {});
     } else {
       payload.districtId = editTarget.districtId;
       payload.provinceId = editTarget.provinceId;
-      payload.isActive = editTarget.isActive;
-      payload.dbaDistrictCode = formData.dbaDistrictCode;
-      payload.dbaDistrictName = formData.dbaDistrictName;
-      payload.provinceId = formData.provinceMaster.provinceId;
+      payload.dbaDistrictCode = editTarget.dbaDistrictCode;
+      payload.dbaDistrictName = editTarget.dbaDistrictName;
 
       MasterService.putDistrictMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData(pagging);
-
+          success({ title: "บันทึกสำเร็จ" });
           hideLoading();
+          handleSearch(pagging);
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error })
           hideLoading();
-        })
-        .finally(() => {});
+        });
     }
   };
 
-  const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteDistrictMasterrById(id)
-      .then(() => {
-        handleGetData(pagging);
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      districtId: 0,
+      dbaDistrictCode: "",
+      dbaDistrictName: "",
+      provinceId: 0
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
 
+  const handleEdit = (data: IDistrictMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      districtId: 0,
+      dbaDistrictCode: data.dbaDistrictCode,
+      dbaDistrictName: data.dbaDistrictName,
+      provinceId: data.provinceId
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
+
+  const handleDelete = (data: IDistrictMaster) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+    MasterService.deleteDistrictMasterrById(data.districtId)
+      .then(() => {
+        handleSearch(pagging)
+        success({ title: "ลบข้อมูลสำเร็จ" })
+        hideLoading()
+      })
+      .catch((err) => {
+        error({ title: err.error })
         hideLoading();
       })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => {});
+      },
+      onClose: () => { }
+    })
   };
 
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
@@ -312,7 +334,7 @@ export const DistrictMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุชื่ออำเภอ/เขต"
                   value={formData.dbaDistrictName}
-                  maxLength={10}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbaDistrictName", val);
                   }}
@@ -355,28 +377,11 @@ export const DistrictMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IDistrictMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbaDistrictCode: data.dbaDistrictCode,
-            dbaDistrictName: data.dbaDistrictName,
-            provinceMaster: data.provinceMaster,
-            provinceId: data.provinceId,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: IDistrictMaster, index) => {
-          handleDelete(data.districtId);
-        }}
+        deleteFunction={handleDelete}
         data={districtMasterData}
         columns={[
           {

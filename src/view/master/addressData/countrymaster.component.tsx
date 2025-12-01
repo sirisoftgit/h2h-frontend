@@ -18,8 +18,10 @@ import { IPaggingSearch } from "../../../model/common.model";
 import { useToast } from "../../../component/ui/toastnotify.component";
 
 import { useLoading } from "../../../component/ui/loading.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
+  countryId: number;
   countryCode: string;
   countryEn: string;
   countryTh: string;
@@ -34,6 +36,7 @@ interface ISearchData {
 export const CountryMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
+    countryId: 0,
     countryCode: "",
     countryEn: "",
     countryTh: "",
@@ -59,11 +62,18 @@ export const CountryMaster: React.FC = () => {
     updateDate: "",
   });
 
+  const isThai = (text: string) => /^[\u0E00-\u0E7F\s]+$/.test(text);
+
+  const isEnglish = (text: string) => /^[A-Za-z\s]+$/.test(text);
+
   const [countryMasterData, setCountryMasterData] = useState<ICountryMaster[]>(
     []
   );
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
+  
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -84,7 +94,10 @@ export const CountryMaster: React.FC = () => {
         setCountryMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => {})
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -99,10 +112,35 @@ export const CountryMaster: React.FC = () => {
     })
   }
 
-  const { success, error } = useToast();
-
   const handleSave = () => {
     setSubmited(true);
+    //validate start
+
+    if(!formData.countryCode || !formData.countryEn || !formData.countryTh || !formData.nationalityEn || !formData.nationalityTh){
+      return;
+    }
+
+    if (!isThai(formData.countryTh)) {
+      error({ title: "countryTh must be Thai" })
+      return;
+    }
+
+    if (!isEnglish(formData.countryEn)) {
+      error({ title: "countryEn must be English" })
+      return;
+    }
+
+    if (!isThai(formData.nationalityTh)) {
+      error({ title: "nationalityTh must be Thai" })
+      return;
+    }
+
+    if (!isEnglish(formData.nationalityEn)) {
+      error({ title: "nationalityEn must be English" })
+      return;
+    }
+
+    //validate end
     const payload: ICountryMasterPayload = {
       countryCode: "",
       countryEn: "",
@@ -124,56 +162,87 @@ export const CountryMaster: React.FC = () => {
       MasterService.postCountryMaster(payload)
         .then((res) => {
           popupRef.current?.closePopup();
-
-          handleGetData(pagging);
-          hideLoading();
           success({ title: "บันทึกสำเร็จ" });
+          hideLoading();
           handleSearch(pagging);
         })
         .catch((err) => {
+          error({ title: err.error })
           hideLoading();
-        })
-        .finally(() => {});
+        });
     } else {
-      payload.countryId = editTarget.countryId;
-      payload.isActive = editTarget.isActive;
-      payload.countryCode = formData.countryCode;
-      payload.countryEn = formData.countryEn;
-      payload.countryTh = formData.countryTh;
-      payload.nationalityEn = formData.nationalityEn;
-      payload.nationalityTh = formData.nationalityTh;
+      payload.countryId = editTarget.countryId
+      payload.countryCode = editTarget.countryCode;
+      payload.countryEn = editTarget.countryEn;
+      payload.countryTh = editTarget.countryTh;
+      payload.nationalityEn = editTarget.nationalityEn;
+      payload.nationalityTh = editTarget.nationalityTh;
 
       MasterService.putCountryMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-
-          handleGetData(pagging);
+          success({ title: "บันทึกสำเร็จ" });
           hideLoading();
-          success({ title: "แก้ไขสำเร็จ" });
+          handleSearch(pagging);
         })
         .catch((err) => {
+          error({ title: err.error })
           hideLoading();
-
-          handleSearch(pagging);
         })
         .finally(() => {});
     }
   };
 
-  const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteCountryMasterById(id)
-      .then((res) => {
-        handleGetData(pagging);
-        hideLoading();
-        success({ title: "ลบสำเร็จ" });
-        handleSearch(pagging);
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      countryId: 0,
+      countryCode: "",
+      countryEn: "",
+      countryTh: "",
+      nationalityEn: "",
+      nationalityTh: ""
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (data: ICountryMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      countryId: data.countryId,
+      countryCode: data.countryCode,
+      countryEn: data.countryEn,
+      countryTh: data.countryTh,
+      nationalityEn: data.nationalityEn,
+      nationalityTh: data.nationalityTh
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
+
+  const handleDelete = (data: ICountryMaster) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+    MasterService.deleteCountryMasterById(data.countryId)
+      .then(() => {
+        handleSearch(pagging)
+        success({ title: "ลบข้อมูลสำเร็จ" })
+        hideLoading()
       })
       .catch((err) => {
-        error({ title: err.error });
+        error({ title: err.error })
         hideLoading();
       })
-      .finally(() => {});
+      },
+      onClose: () => { }
+    })
   };
 
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
@@ -275,7 +344,7 @@ export const CountryMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุชื่อประเทศภาษาอังกฤษ"
                   value={formData.countryEn}
-                  maxLength={10}
+                  maxLength={50}
                   onChange={(val: string) => handleChange("countryEn", val)}
                   required
                   submited={submited}
@@ -289,7 +358,7 @@ export const CountryMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุชื่อประเทศภาษาไทย"
                   value={formData.countryTh}
-                  maxLength={10}
+                  maxLength={50}
                   onChange={(val: string) => handleChange("countryTh", val)}
                   required
                   submited={submited}
@@ -305,6 +374,8 @@ export const CountryMaster: React.FC = () => {
                   value={formData.nationalityTh ?? undefined}
                   maxLength={2}
                   onChange={(val: string) => handleChange("nationalityTh", val)}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -317,6 +388,8 @@ export const CountryMaster: React.FC = () => {
                   value={formData.nationalityEn ?? undefined}
                   maxLength={2}
                   onChange={(val: string) => handleChange("nationalityEn", val)}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -356,29 +429,11 @@ export const CountryMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: ICountryMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            countryCode: data.countryCode,
-            countryEn: data.countryEn,
-            countryTh: data.countryTh,
-            nationalityEn: data.nationalityEn,
-            nationalityTh: data.nationalityTh,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: ICountryMaster, index) => {
-          handleDelete(data.countryId);
-        }}
+        deleteFunction={handleDelete}
         data={countryMasterData}
         columns={[
           {
