@@ -597,6 +597,7 @@ export interface IBaacProvinceOfficeMaster {
   provinceOfficeName: string;
   updateBy: number;
   updateDate: string;
+  provinceName: string;
 }
 
 export interface IBaacProvinceOfficeMasterPayload {
@@ -605,6 +606,7 @@ export interface IBaacProvinceOfficeMasterPayload {
   provinceOfficeCode: string;
   provinceOfficeName: string;
   baacRegionId: number;
+  provinceName: string;
 }
 
 export interface IBaacBranchMaster {

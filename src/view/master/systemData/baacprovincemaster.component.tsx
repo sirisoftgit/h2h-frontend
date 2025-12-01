@@ -24,6 +24,7 @@ interface IFormData {
   provinceOfficeName: string;
   provinceOfficeCode: string;
   baacRegionId: number;
+  provinceName: string;
 }
 
 export const BaacProvinceMaster: React.FC = () => {
@@ -34,6 +35,7 @@ export const BaacProvinceMaster: React.FC = () => {
     provinceOfficeName: "",
     provinceOfficeCode: "",
     baacRegionId: 0,
+    provinceName: ""
   });
 
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -51,6 +53,7 @@ export const BaacProvinceMaster: React.FC = () => {
     provinceOfficeName: "",
     updateBy: 0,
     updateDate: "",
+    provinceName: "",
   });
 
   const [baacProvinceMasterData, setBaacProvinceMasterData] = useState<
@@ -103,6 +106,7 @@ export const BaacProvinceMaster: React.FC = () => {
       provinceOfficeCode: "",
       provinceOfficeName: "",
       baacRegionId: 0,
+      provinceName: "",
     };
 
     showLoading()
@@ -111,6 +115,7 @@ export const BaacProvinceMaster: React.FC = () => {
       payload.provinceOfficeCode = formData.provinceOfficeCode;
       payload.provinceOfficeName = formData.provinceOfficeName;
       payload.baacRegionId = formData.baacRegionId;
+      payload.provinceName = formData.provinceName;
 
       MasterService.postBaacProvinceMaster(payload)
         .then(() => {
@@ -128,6 +133,7 @@ export const BaacProvinceMaster: React.FC = () => {
       payload.provinceOfficeCode = formData.provinceOfficeCode;
       payload.provinceOfficeName = formData.provinceOfficeName;
       payload.baacRegionId = formData.baacRegionId;
+      payload.provinceName = formData.provinceName;
 
       MasterService.putBaacProvinceMaster(payload)
         .then(() => {
@@ -184,20 +190,21 @@ export const BaacProvinceMaster: React.FC = () => {
       provinceOfficeName: "",
       provinceOfficeCode: "",
       baacRegionId: 0,
+      provinceName: ""
     });
     //get dropdown
     showLoading()
-    MasterService.getBaacProvinceMasterCreate().then((res)=>{
+    MasterService.getBaacProvinceMasterCreate().then((res) => {
       console.log(res)
-      setRegionList([])
+      setRegionList(res.baacRegion)
       hideLoading()
-    }).catch(err=>{
-      error({title:err.error})
+    }).catch(err => {
+      error({ title: err.error })
       hideLoading()
-    }).finally(()=>{
+    }).finally(() => {
       popupRef.current?.openPopup();
     })
-    
+
   }
 
   return (
@@ -274,10 +281,10 @@ export const BaacProvinceMaster: React.FC = () => {
               <BaseForm label="ชื่อย่อ สนจ.">
                 <InputText
                   placeholder="ชื่อย่อ สนจ."
-                  value={formData.provinceOfficeName}
+                  value={formData.provinceName}
                   maxLength={11}
                   onChange={(val: string) => {
-                    handleChange("provinceOfficeName", val);
+                    handleChange("provinceName", val);
                   }}
                 />
               </BaseForm>
@@ -299,9 +306,9 @@ export const BaacProvinceMaster: React.FC = () => {
 
           <div className="flex flex-row- gap-4 mx-8 mt-6">
             <div className="w-full">
-              <BaseForm label="ชื่อภาค">
+              <BaseForm label="ฝสข">
                 <Dropdown
-                  placeholder="เลือกภาค"
+                  placeholder="ฝสข"
                   data={regionList}
                   value={formData.baacRegionId}
                   labelKey="regionName"
@@ -361,6 +368,7 @@ export const BaacProvinceMaster: React.FC = () => {
             provinceOfficeName: data.provinceOfficeName,
             provinceOfficeCode: data.provinceOfficeCode,
             baacRegionId: data.baacRegionId,
+            provinceName: data.provinceName
           });
           popupRef.current?.openPopup();
         }}
@@ -382,7 +390,7 @@ export const BaacProvinceMaster: React.FC = () => {
           },
           {
             header: "ชื่อย่อ สนจ.",
-            key: "provinceOfficeName",
+            key: "provinceName",
             class: "whitespace-nowrap",
           },
           {
