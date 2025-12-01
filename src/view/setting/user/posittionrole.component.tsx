@@ -11,6 +11,7 @@ import { COLORS } from "../../../const/color.const";
 import Dropdown from "../../../component/ui/dropdown.component";
 import DataTable from "../../../component/ui/datatable.component";
 import EmployeeService from "../../../service/employee.service";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
     employeePositionId: number | null;
@@ -23,6 +24,7 @@ export const PosittionRoleList: React.FC = () => {
         employeePositionId: null,
         roleId: null,
     });
+    const [submited, setSubmited] = useState<boolean>(false)
     const [mode, setMode] = useState<"add" | "edit">("add");
     /*const [editTarget, setEditTarget] = useState<IEmployeePosition>({
         employee: [],
@@ -36,6 +38,7 @@ export const PosittionRoleList: React.FC = () => {
     //util
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
+    const { openConfirmDialog } = useDialog();
 
     //pagging
     const [pagging, setPagging] = useState<IPaggingSearch>({
@@ -89,15 +92,16 @@ export const PosittionRoleList: React.FC = () => {
     }
 
     const handleSave = () => {
+        setSubmited(true)
+        //validate start
         if (!formData.employeePositionId) {
-            error({ title: "กรุณาเลือกตำแหน่ง" });
             return;
         }
 
         if (!formData.roleId) {
-            error({ title: "กรุณาเลือกบทบาท" });
             return;
         }
+        //validate end
 
         const payload: IEmployeePositionPayload = {
             employeePositionId: formData.employeePositionId,
@@ -129,6 +133,7 @@ export const PosittionRoleList: React.FC = () => {
     }
 
     const handleAdd = () => {
+        setSubmited(false)
         setFormData({
             employeePositionId: null,
             roleId: null,
@@ -150,6 +155,7 @@ export const PosittionRoleList: React.FC = () => {
 
     const handleEdit = (data: IEmployeePosition) => {
         //setEditTarget(data)
+        setSubmited(false)
         setFormData({
             employeePositionId: data.employeePositionId,
             roleId: data.roleId,
@@ -170,17 +176,24 @@ export const PosittionRoleList: React.FC = () => {
     }
 
     const handleDelete = (data: IEmployeePosition) => {
-        showLoading();
-        EmployeeService.deleteEmployeePosition(data.employeePositionId)
-            .then(() => {
-                handleSearch(pagging)
-                success({ title: "ลบข้อมูลสำเร็จ" })
-                hideLoading()
-            })
-            .catch((err) => {
-                error({ title: err.error })
-                hideLoading();
-            })
+        openConfirmDialog({
+            title: "ยืนยันการลบข้อมูล",
+            message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+            onConfirm: () => {
+                showLoading();
+                EmployeeService.deleteEmployeePosition(data.employeePositionId)
+                    .then(() => {
+                        handleSearch(pagging)
+                        success({ title: "ลบข้อมูลสำเร็จ" })
+                        hideLoading()
+                    })
+                    .catch((err) => {
+                        error({ title: err.error })
+                        hideLoading();
+                    })
+            },
+            onClose: () => { }
+        })
     }
 
     return (
@@ -212,6 +225,8 @@ export const PosittionRoleList: React.FC = () => {
                                     onClear={() => {
                                         handleChange("employeePositionId", null)
                                     }}
+                                    required
+                                    submited={submited}
                                 />
                             </BaseForm>
                         </div>
@@ -232,6 +247,8 @@ export const PosittionRoleList: React.FC = () => {
                                     onClear={() => {
                                         handleChange("roleId", null)
                                     }}
+                                    required
+                                    submited={submited}
                                 />
                             </BaseForm>
                         </div>
@@ -268,8 +285,8 @@ export const PosittionRoleList: React.FC = () => {
                 deleteFunction={handleDelete}
                 data={positionData}
                 columns={[
-                    { header: "ตำแหน่ง", key: "name",class: "whitespace-nowrap" ,sort:true,},
-                    { header: "บทบาท", key: "roleName",class: "whitespace-nowrap" },
+                    { header: "ตำแหน่ง", key: "name", class: "whitespace-nowrap", sort: true, },
+                    { header: "บทบาท", key: "roleName", class: "whitespace-nowrap" },
                 ]}
                 onPageChange={(newPage) => {
                     const p = pagging;
@@ -298,6 +315,8 @@ export const PosittionRoleList: React.FC = () => {
                 }}
                 totalItem={totalItem}
                 totalPage={totalPage}
+                page={pagging.page}
+                itemsPerPage={pagging.size}
             />
         </>
     )
