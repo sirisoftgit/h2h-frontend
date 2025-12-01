@@ -27,6 +27,7 @@ type Params = {
 
 const RoleForm: React.FC = () => {
   const { mode, id } = useParams<Params>();
+  const [submited,setSubmited] = useState<boolean>(false)
   const [menuData, setMenuData] = useState<IMenuCategoryView[]>([]);
   const [roleData, setRoleData] = useState<IRoleData>({
     roleId: 0,
@@ -189,22 +190,25 @@ const RoleForm: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
     const checkedMenuItems = getCheckedMenuItems(menuData);
 
+    //validate start
     if (!roleData) {
-      error({ title: "ไม่พบข้อมูลบทบาท" });
+      //error({ title: "ไม่พบข้อมูลบทบาท" });
       return;
     }
 
     if (!roleData.roleName || roleData.roleName.trim() === "") {
-      error({ title: "กรุณากรอกชื่อบทบาท" });
+      //error({ title: "กรุณากรอกชื่อบทบาท" });
       return;
     }
 
     if (!roleData.description || roleData.description.trim() === "") {
-      error({ title: "กรุณากรอกรายละเอียด" });
+      //error({ title: "กรุณากรอกรายละเอียด" });
       return;
     }
+    //validate end
 
     const payload: IRolePayload = {
       menuItems: checkedMenuItems,
@@ -254,6 +258,8 @@ const RoleForm: React.FC = () => {
                     onChange={(value: string) => {
                       setRoleData({ ...roleData, roleName: value });
                     }}
+                    required
+                    submited={submited}
                   />
                 </BaseForm>
               </div>
@@ -265,6 +271,8 @@ const RoleForm: React.FC = () => {
                     onChange={(value: string) => {
                       setRoleData({ ...roleData, description: value });
                     }}
+                    required
+                    submited={submited}
                   />
                 </BaseForm>
               </div>
