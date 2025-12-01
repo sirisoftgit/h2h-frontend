@@ -42,6 +42,7 @@ export const CountryMaster: React.FC = () => {
   });
   const [search, setSearch] = useState<ISearchData>({})
 
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<ICountryMaster>({
     countryId: 0,
@@ -101,6 +102,7 @@ export const CountryMaster: React.FC = () => {
   const { success, error } = useToast();
 
   const handleSave = () => {
+    setSubmited(true);
     const payload: ICountryMasterPayload = {
       countryCode: "",
       countryEn: "",
@@ -130,7 +132,6 @@ export const CountryMaster: React.FC = () => {
         })
         .catch((err) => {
           hideLoading();
-          error({ title: err.error });
         })
         .finally(() => {});
     } else {
@@ -152,7 +153,7 @@ export const CountryMaster: React.FC = () => {
         })
         .catch((err) => {
           hideLoading();
-          error({ title: err.error });
+
           handleSearch(pagging);
         })
         .finally(() => {});
@@ -270,36 +271,42 @@ export const CountryMaster: React.FC = () => {
           <div className="flex flex-wrap gap-4 mx-8">
             {/* BaseForm แรก */}
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัสประเทศ/สัญชาติ">
+              <BaseForm label="รหัสประเทศ/สัญชาติ" required={true}>
                 <InputText
                   placeholder="ระบุรหัสประเทศ"
                   value={formData.countryCode ?? undefined}
                   maxLength={3}
                   onChange={(val: string) => handleChange("countryCode", val)}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             {/* BaseForm ที่สอง */}
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ชื่อประเทศภาษาอังกฤษ">
+              <BaseForm label="ชื่อประเทศภาษาอังกฤษ" required={true}>
                 <InputText
                   placeholder="ระบุชื่อประเทศภาษาอังกฤษ"
                   value={formData.countryEn}
                   maxLength={11}
                   onChange={(val: string) => handleChange("countryEn", val)}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             {/* BaseForm ที่สาม */}
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ชื่อประเทศภาษาไทย">
+              <BaseForm label="ชื่อประเทศภาษาไทย" required={true}>
                 <InputText
                   placeholder="ระบุชื่อประเทศภาษาไทย"
                   value={formData.countryTh}
                   maxLength={11}
                   onChange={(val: string) => handleChange("countryTh", val)}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -330,11 +337,12 @@ export const CountryMaster: React.FC = () => {
           </div>
 
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+            <div className="ml-auto flex space-x-4">
               <Button
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("countryCode", "");
@@ -344,7 +352,11 @@ export const CountryMaster: React.FC = () => {
                   handleChange("nationalityTh", "");
                 }}
               />
-              <Button text="บันทึก" onClick={() => handleSave()} />
+              <Button
+                text="บันทึก"
+                className="p-[12px] text-[16px]"
+                onClick={() => handleSave()}
+              />
             </div>
           </div>
         </div>
@@ -359,11 +371,13 @@ export const CountryMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false);
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: ICountryMaster, index) => {
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({

@@ -27,6 +27,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
     dbdAircraftDocumentTypeName: "",
   });
 
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IAircraftDocumentTypeMaster>({
     createBy: 0,
@@ -56,7 +57,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomeAircraftDocumentTypeMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
@@ -64,7 +65,9 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
         setAircraftDocumentTypeMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -73,6 +76,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true);
     const payload: IAircraftDocumentTypeMasterPayload = {
       aircraftDocumentTypeId: 0,
       dbdAircraftDocumentTypeCode: "",
@@ -80,7 +84,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
       isActive: false,
     };
 
-    showLoading()
+    showLoading();
     if (mode === "add") {
       payload.dbdAircraftDocumentTypeCode =
         formData.dbdAircraftDocumentTypeCode;
@@ -111,7 +115,9 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
@@ -179,7 +185,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารประเภทเครื่องบิน">
+              <BaseForm label="รหัสเอกสารประเภทเครื่องบิน"required>
                 <InputText
                   placeholder="ระบุรหัสเอกสารประเภทเครื่องบิน"
                   value={formData.dbdAircraftDocumentTypeCode}
@@ -187,12 +193,14 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdAircraftDocumentTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทเครื่องบิน">
+              <BaseForm label="ชื่อเอกสารประเภทเครื่องบิน"required>
                 <InputText
                   placeholder="ระบุชื่อเอกสารประเภทเครื่องบิน"
                   value={formData.dbdAircraftDocumentTypeName}
@@ -200,16 +208,19 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdAircraftDocumentTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
           </div>
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+            <div className="ml-auto flex space-x-4">
               <Button
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdAircraftDocumentTypeCode", "");
@@ -218,6 +229,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -236,11 +248,13 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false);
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IAircraftDocumentTypeMaster, index) => {
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({

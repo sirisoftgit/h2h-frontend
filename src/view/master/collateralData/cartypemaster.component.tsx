@@ -31,6 +31,7 @@ export const CarTypeMaster: React.FC = () => {
     dbdCarTypeName: "",
   });
 
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<ICarTypeMaster>({
     carTypeId: 0,
@@ -64,7 +65,7 @@ export const CarTypeMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomeCarTypeMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
@@ -72,7 +73,9 @@ export const CarTypeMaster: React.FC = () => {
         setCarTypeMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -81,6 +84,7 @@ export const CarTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
     const payload: ICarTypeMasterPayload = {
       carTypeId: 0,
       cbsCarTypeCode: "",
@@ -90,14 +94,14 @@ export const CarTypeMaster: React.FC = () => {
       isActive: false,
     };
 
-    showLoading()
+    showLoading();
     if (mode === "add") {
       payload.cbsCarTypeCode = formData.cbsCarTypeCode;
       payload.cbsCarTypeName = formData.cbsCarTypeName;
       payload.dbdCarTypeCode = formData.dbdCarTypeCode;
       payload.dbdCarTypeName = formData.dbdCarTypeName;
 
-      console.log(payload)
+      console.log(payload);
       MasterService.postCarTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
@@ -122,19 +126,23 @@ export const CarTypeMaster: React.FC = () => {
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MasterService.deleteCarTypeMasterById(id)
       .then(() => {
         handleGetData(pagging);
         hideLoading();
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -187,7 +195,7 @@ export const CarTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัสรถ">
+              <BaseForm label="รหัสรถ" required>
                 <InputText
                   placeholder="รหัสรถ"
                   value={formData.cbsCarTypeCode}
@@ -195,12 +203,14 @@ export const CarTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("cbsCarTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ประเภทรถ">
+              <BaseForm label="ประเภทรถ" required>
                 <InputText
                   placeholder="ประเภทรถ"
                   value={formData.cbsCarTypeName}
@@ -208,16 +218,19 @@ export const CarTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("cbsCarTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
           </div>
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+            <div className="ml-auto flex space-x-4">
               <Button
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("cbsCarTypeCode", "");
@@ -228,6 +241,7 @@ export const CarTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -246,11 +260,13 @@ export const CarTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: ICarTypeMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({

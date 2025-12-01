@@ -27,6 +27,7 @@ export const ContractTypeMaster: React.FC = () => {
     dbdContractTypeName: "",
   });
 
+    const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IContractTypeMaster>({
     createBy: 0,
@@ -57,7 +58,7 @@ export const ContractTypeMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSomeContractTypeMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
@@ -65,7 +66,9 @@ export const ContractTypeMaster: React.FC = () => {
         setContractTypeMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => {hideLoading();})
+      .catch((err) => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -74,6 +77,7 @@ export const ContractTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
     const payload: IContractTypeMasterPayload = {
       contractTypeId: 0,
       dbdContractTypeCode: "",
@@ -82,7 +86,7 @@ export const ContractTypeMaster: React.FC = () => {
       isDelete: false,
     };
 
-    showLoading()
+    showLoading();
     if (mode === "add") {
       payload.dbdContractTypeCode = formData.dbdContractTypeCode;
       payload.dbdContractTypeName = formData.dbdContractTypeName;
@@ -109,19 +113,23 @@ export const ContractTypeMaster: React.FC = () => {
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {hideLoading();})
+        .catch(() => {
+          hideLoading();
+        })
         .finally(() => {});
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading()
+    showLoading();
     MasterService.deleteContractTypeMasterById(id)
       .then(() => {
         handleGetData(pagging);
         hideLoading();
       })
-      .catch(() => {hideLoading();})
+      .catch(() => {
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -179,7 +187,7 @@ export const ContractTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารสิทธิ์เรียกร้อง">
+              <BaseForm label="รหัสเอกสารสิทธิ์เรียกร้อง" required>
                 <InputText
                   placeholder="ระบุรหัสเอกสารสิทธิ์เรียกร้อง"
                   value={formData.dbdContractTypeCode}
@@ -187,12 +195,14 @@ export const ContractTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdContractTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารสิทธิ์เรียกร้อง">
+              <BaseForm label="ชื่อเอกสารสิทธิ์เรียกร้อง" required>
                 <InputText
                   placeholder="ระบุชื่อเอกสารสิทธิ์เรียกร้อง"
                   value={formData.dbdContractTypeName}
@@ -200,16 +210,19 @@ export const ContractTypeMaster: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdContractTypeName", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
           </div>
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4 w-[150px] h-[30px]">
+            <div className="ml-auto flex space-x-4">
               <Button
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdContractTypeCode", "");
@@ -218,6 +231,7 @@ export const ContractTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -236,11 +250,13 @@ export const ContractTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
+          setSubmited(false)
           setMode("add");
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IContractTypeMaster, index) => {
+          setSubmited(false)
           setMode("edit");
           setEditTarget(data);
           setFormData({
