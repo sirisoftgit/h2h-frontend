@@ -15,6 +15,7 @@ import { IRoleData } from "../../../model/role.model";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   employeeCode: string | null;
@@ -33,6 +34,7 @@ export const EmployeeRoleList: React.FC = () => {
   });
   const [search, setSearch] = useState<ISearchData>({})
 
+  const [submited, setSubmited] = useState<boolean>(false)
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IEmployee>({
     employeeRoleId: 0,
@@ -57,6 +59,7 @@ export const EmployeeRoleList: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
@@ -112,15 +115,16 @@ export const EmployeeRoleList: React.FC = () => {
   }
 
   const handleSave = () => {
+    setSubmited(true)
+    //validate start
     if (!formData.employeeCode || formData.employeeCode === "") {
-      error({ title: "กรุณาระบุรหัสพนักงาน" });
       return;
     }
 
     if (!formData.roleId) {
-      error({ title: "กรุณาเลือกบทบาท" });
       return;
     }
+    //validate end
 
     const payload: IEmployeePayload = {
       employeeRoleId: 0,
@@ -154,6 +158,7 @@ export const EmployeeRoleList: React.FC = () => {
   };
 
   const handleAdd = () => {
+    setSubmited(false)
     setFormData({
       employeeCode: null,
       roleId: null,
@@ -164,6 +169,7 @@ export const EmployeeRoleList: React.FC = () => {
   }
 
   const handleEdit = (data: IEmployee) => {
+    setSubmited(false)
     setEditTarget(data)
     setFormData({
       employeeCode: data.employeeCode,
@@ -175,7 +181,11 @@ export const EmployeeRoleList: React.FC = () => {
   }
 
   const handleDelete = (data: IEmployee) => {
-    showLoading();
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
     EmployeeService.deleteEmployee(data.employeeRoleId)
       .then(() => {
         handleSearch(pagging)
@@ -186,6 +196,9 @@ export const EmployeeRoleList: React.FC = () => {
         error({ title: err.error })
         hideLoading();
       })
+      },
+      onClose: () => { }
+    })
   }
 
   //search method
@@ -282,6 +295,8 @@ export const EmployeeRoleList: React.FC = () => {
                   maxLength={11}
                   disabled={mode === "edit"}
                   onChange={(e) => handleChange("employeeCode", e)}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -302,6 +317,8 @@ export const EmployeeRoleList: React.FC = () => {
                   onClear={() =>
                     handleChange("roleId", null)
                   }
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -345,7 +362,7 @@ export const EmployeeRoleList: React.FC = () => {
             header: "รหัสพนักงาน",
             key: "employeeCode",
             class: "whitespace-nowrap",
-            sort:true,
+            sort: true,
           },
           {
             header: "บทบาท",
