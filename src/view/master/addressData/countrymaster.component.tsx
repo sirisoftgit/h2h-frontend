@@ -91,6 +91,13 @@ export const CountryMaster: React.FC = () => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
+  const handleSearchClear = () => {
+    setSearch({
+      countryEn: undefined,
+      countryTh: undefined,
+    })
+  }
+
   const { success, error } = useToast();
 
   const handleSave = () => {
@@ -197,7 +204,7 @@ export const CountryMaster: React.FC = () => {
           <BaseForm label="ชื่อประเทศภาษาไทย">
             <Dropdown
               data={countryMasterData}
-              value={formData.countryTh}
+              value={search.countryTh}
               onChange={(val, country) => {
                 if (country) { handleSearchChange("countryTh", country.countryTh) }
                 else { handleSearchChange("countryTh", undefined) }
@@ -206,6 +213,10 @@ export const CountryMaster: React.FC = () => {
               labelKey="countryTh"
               valueKey="countryId"
               placeholder="จังหวัด"
+              onClear={() => { 
+                  handleSearchChange("countryTh", undefined) 
+                }
+              }
             />
           </BaseForm>
         </div>
@@ -214,7 +225,7 @@ export const CountryMaster: React.FC = () => {
           <BaseForm label="ชื่อประเทศภาษาอังกฤษ">
             <Dropdown
               data={countryMasterData}
-              value={formData.countryEn}
+              value={search.countryEn}
               onChange={(val, country) => {
                 if (country) { handleSearchChange("countryEn", country.countryEn) }
                 else { handleSearchChange("countryEn", undefined) }
@@ -222,6 +233,10 @@ export const CountryMaster: React.FC = () => {
               labelKey="countryEn"
               valueKey="countryId"
               placeholder="จังหวัด"
+              onClear={() => { 
+                  handleSearchChange("countryEn", undefined) 
+                }
+              }
             />
           </BaseForm>
         </div>
@@ -234,7 +249,7 @@ export const CountryMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={handleSearchClear}
             />
           </div>
 
@@ -258,7 +273,7 @@ export const CountryMaster: React.FC = () => {
               <BaseForm label="รหัสประเทศ/สัญชาติ">
                 <InputText
                   placeholder="ระบุรหัสประเทศ"
-                  value={formData.countryCode}
+                  value={formData.countryCode ?? undefined}
                   maxLength={3}
                   onChange={(val: string) => handleChange("countryCode", val)}
                 />
@@ -285,6 +300,30 @@ export const CountryMaster: React.FC = () => {
                   value={formData.countryTh}
                   maxLength={11}
                   onChange={(val: string) => handleChange("countryTh", val)}
+                />
+              </BaseForm>
+            </div>
+
+            {/* BaseForm ที่สี่ */}
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="สัญชาติภาษาไทย">
+                <InputText
+                  placeholder="สัญชาติภาษาไทย"
+                  value={formData.nationalityTh ?? undefined}
+                  maxLength={3}
+                  onChange={(val: string) => handleChange("nationalityTh", val)}
+                />
+              </BaseForm>
+            </div>
+
+            {/* BaseForm ที่ห้า */}
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="สัญชาติภาษาอังกฤษ">
+                <InputText
+                  placeholder="สัญชาติภาษาอังกฤษ"
+                  value={formData.nationalityEn ?? undefined}
+                  maxLength={3}
+                  onChange={(val: string) => handleChange("nationalityEn", val)}
                 />
               </BaseForm>
             </div>
