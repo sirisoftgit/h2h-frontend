@@ -110,16 +110,17 @@ export const CountryMaster: React.FC = () => {
       payload.nationalityTh = formData.nationalityTh;
 
       MasterService.postCountryMaster(payload)
-        .then(() => {
+        .then((res) => {
           popupRef.current?.closePopup();
 
           handleGetData(pagging);
           hideLoading();
-
+          success({ title: "บันทึกสำเร็จ" });
           handleSearch(pagging);
         })
-        .catch(() => {
+        .catch((err) => {
           hideLoading();
+          error({ title: err.error });
         })
         .finally(() => {});
     } else {
@@ -136,10 +137,12 @@ export const CountryMaster: React.FC = () => {
           popupRef.current?.closePopup();
 
           handleGetData(pagging);
-        })
-        .catch(() => {
           hideLoading();
-
+          success({ title: "แก้ไขสำเร็จ" });
+        })
+        .catch((err) => {
+          hideLoading();
+          error({ title: err.error });
           handleSearch(pagging);
         })
         .finally(() => {});
@@ -149,13 +152,16 @@ export const CountryMaster: React.FC = () => {
   const handleDelete = (id: any) => {
     showLoading();
     MasterService.deleteCountryMasterById(id)
-      .then(() => {
+      .then((res) => {
         handleGetData(pagging);
         hideLoading();
-
+        success({ title: "ลบสำเร็จ" });
         handleSearch(pagging);
       })
-      .catch(() => {})
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      })
       .finally(() => {});
   };
 
@@ -176,7 +182,10 @@ export const CountryMaster: React.FC = () => {
         setCountryMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        hideLoading();
+        error({ title: err.error });
+      });
   };
   return (
     <>
@@ -234,7 +243,7 @@ export const CountryMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุรหัสประเทศ"
                   value={formData.countryCode}
-                  maxLength={2}
+                  maxLength={3}
                   onChange={(val: string) => handleChange("countryCode", val)}
                 />
               </BaseForm>
@@ -330,16 +339,6 @@ export const CountryMaster: React.FC = () => {
           {
             header: "ชื่อประเทศภาษาไทย",
             key: "countryTh",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "ชื่อสัญชาติภาษาอังกฤษ",
-            key: "nationalityEn",
-            class: "whitespace-nowrap",
-          },
-          {
-            header: "ชื่อสัญชาติภาษาไทย",
-            key: "nationalityTh",
             class: "whitespace-nowrap",
           },
           {

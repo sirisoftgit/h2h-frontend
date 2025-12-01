@@ -95,13 +95,14 @@ export interface ISubDistrictMaster {
   dbdSubDistrictCode: string;
   dbdSubDistrictName: string;
   postalCode: string;
-  districtMaster: IDistrictMaster | string; // JSON ตัวอย่างมีเป็น string บางอัน
-  subDistrictMaster?: ISubDistrictMaster[]; // optional ถ้า recursive
-  isActive: boolean;
   isDelete: boolean;
+  isActive: boolean;
   createBy: number;
-  createDate: string;
   updateBy: number;
+  districtMaster: null;
+  provinceName: string;
+  districtName: string;
+  createDate: string;
   updateDate: string;
 }
 
@@ -112,7 +113,9 @@ export interface ISubDistrictMasterPayload {
   dbdSubDistrictName: string;
   postalCode: string;
   isActive: boolean;
-  districtMaster: IDistrictMaster;
+  districtMaster: null;
+  provinceName: string;
+  districtName: string;
 }
 
 export interface IJuristicType {
@@ -577,7 +580,7 @@ export interface IBaacRegionMasterPayload {
   orgRegionCode: string;
   regionCode: string;
   regionName: string;
-    isActive: boolean;
+  isActive: boolean;
 }
 
 export interface IBaacProvinceOfficeMaster {
