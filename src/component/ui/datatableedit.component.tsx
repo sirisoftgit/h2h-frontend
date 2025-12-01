@@ -27,6 +27,7 @@ interface IDataTableEditProps<T> {
     showDelete?: boolean;
     deleteFunction?: (data: T, index: number) => void;
     submited?: boolean,
+    disabled?:boolean,
 }
 
 export default function DataTableEdit<
@@ -44,6 +45,7 @@ export default function DataTableEdit<
     showDelete = false,
     deleteFunction = () => { },
     submited = false,
+    disabled=false,
 }: IDataTableEditProps<T>) {
     return (
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
@@ -122,6 +124,7 @@ export default function DataTableEdit<
                                                             }}
                                                             required={col.required}
                                                             submited={submited}
+                                                            disabled={disabled}
                                                         />
                                                     </>
                                             }
@@ -140,6 +143,7 @@ export default function DataTableEdit<
                                                         onClick={() =>
                                                             deleteFunction(row, index)
                                                         }
+
                                                     />
                                                 </TooltipCustom>
                                             }
