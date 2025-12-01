@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import BaseForm from "../../../component/ui/baseform.component";
-import { IPopupRef } from "../../../component/ui/popupdialog.component";
 import { Button } from "../../../component/ui/button.component";
 import {
   IDebtControlMaster,
@@ -120,12 +119,14 @@ export const DebtDescriptionMaster: React.FC = () => {
                 text="ยกเลิก"
                 bgColor="#6C757E"
                 textColor="white"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleChange("debtDescription", "");
                 }}
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
