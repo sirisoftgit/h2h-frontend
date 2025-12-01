@@ -28,11 +28,9 @@ interface IFormData {
 }
 
 interface ISearchData {
-  dbdSubDistrictCode?: string;
-  dbdSubDistrictName?: string;
   districtId?: number;
   subDistrictId?: number;
-  provinceName?: string;
+  provinceId?: string;
 }
 
 export const SubDistrictMaster: React.FC = () => {
@@ -92,7 +90,29 @@ export const SubDistrictMaster: React.FC = () => {
     ISubDistrictMaster[]
   >([]);
   useEffect(() => {
-    handleGetData(pagging);
+    MasterService.getProvinceMaster()
+    .then((res) => {
+      setProvinceDropDown(res);
+
+      console.log("The Master Services getProvinceMaster has triggered",provinceDropDown)
+      
+      return MasterService.getDistrictMaster()
+    }).then((districtRes) => {
+      setDistrictDropDown(districtRes);
+      console.log("The Master Services getDistrictMaster has triggered",districtDropDown)
+      return MasterService.getSubDistrictMaster();
+    })
+    .then((subDistrictRes) => {
+      setSubDistrictDropDown(subDistrictRes);
+      console.log("The Master Services getSubDistrictMaster has triggered",subDistrictDropDown)
+      hideLoading()
+    })
+    .catch((err) => {
+      error({ title: err.error })
+      hideLoading()
+    }).finally( () => {
+      handleGetData(pagging);
+    })   
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
@@ -102,24 +122,6 @@ export const SubDistrictMaster: React.FC = () => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setSubdistrictMasterData(res.data);
-
-        MasterService.getProvinceMaster()
-          .then((res) => {
-            setProvinceDropDown(res);
-          })
-          .catch(() => {});
-
-        MasterService.getDistrictMaster()
-          .then((res) => {
-            setDistrictDropDown(res);
-          })
-          .catch(() => {});
-
-        MasterService.getSubDistrictMaster()
-          .then((res) => {
-            setSubDistrictDropDown(res);
-          })
-          .catch(() => {});
         hideLoading();
       })
       .catch((err) => {})
@@ -253,14 +255,13 @@ export const SubDistrictMaster: React.FC = () => {
 
   const handleSearchClear = () => {
     setSearch({
-      dbdSubDistrictCode: undefined,
-      dbdSubDistrictName: undefined,
       subDistrictId: undefined,
       districtId: undefined,
-      provinceName: undefined,
+      provinceId: undefined,
     });
-    handleGetData(pagging);
   };
+  console.log("For getProvinceMaster",provinceDropDown)
+  console.log("For getProvinceMaster",districtDropDown)
   return (
     <>
       <div className="flex flex-wrap -translate-y-1">
@@ -268,18 +269,18 @@ export const SubDistrictMaster: React.FC = () => {
           <BaseForm label="จังหวัด">
             <Dropdown
               data={provinceDropDown}
-              value={formData.provinceName ?? undefined}
+              value={search.provinceId ?? undefined}
               onChange={(val, data) => {
                 if (data) {
-                  handleSearchChange("provinceName", data.dbdProvinceName);
+                  handleSearchChange("provinceId", data.provinceId);
                 } else {
-                  handleSearchChange("provinceName", undefined);
+                  handleSearchChange("provinceId", undefined);
                 }
               }}
               labelKey="dbdProvinceName"
               valueKey="provinceId"
               placeholder="จังหวัด"
-              onClear={() => handleSearchChange("provinceName", undefined)}
+              onClear={() => handleSearchChange("provinceId", undefined)}
             />
           </BaseForm>
         </div>

@@ -15,6 +15,7 @@ import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
   dbdProvinceCode: string;
@@ -33,7 +34,7 @@ export const ProvinceMaster: React.FC = () => {
   });
   const [search, setSearch] = useState<ISearchData>({})
 
-      const [submited, setSubmited] = useState<boolean>(false)
+  const [submited, setSubmited] = useState<boolean>(false)
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IProvinceMaster>({
     provinceId: 0,
@@ -55,7 +56,6 @@ export const ProvinceMaster: React.FC = () => {
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
     setSearch((prev) => ({ ...prev, [key]: value }));
   };
-
 
   const { showLoading, hideLoading } = useLoading();
   const [pagging, setPagging] = useState<IPaggingSearch>({
@@ -91,6 +91,14 @@ export const ProvinceMaster: React.FC = () => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
+  const handleSearchClear = () => {
+    setSearch({
+      provinceId: undefined,
+    })
+  }
+
+  const { success, error } = useToast();
+
   const handleSave = () => {
     setSubmited(true)
     const payload: IProvinceMasterPayload = {
@@ -112,6 +120,7 @@ export const ProvinceMaster: React.FC = () => {
 
           handleGetData(pagging);
           hideLoading();
+          success({ title: "บันทึกสำเร็จ" });
           handleSearch(pagging);
         })
         .catch(() => {
@@ -130,10 +139,11 @@ export const ProvinceMaster: React.FC = () => {
 
           handleGetData(pagging);
           hideLoading();
-          handleSearch(pagging);
+          success({ title: "แก้ไขสำเร็จ" });
         })
         .catch(() => {
           hideLoading();
+          handleSearch(pagging);
         })
         .finally(() => {});
     }
@@ -150,19 +160,8 @@ export const ProvinceMaster: React.FC = () => {
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
-    };
     setPagging(pagging);
     handleGetData({ ...pagging, filter: search });
-    showLoading();
-    MasterService.postGetSomeProvinceMaster(payload)
-      .then((res) => {
-        setProvinceMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
   };
 
   return (
@@ -172,7 +171,7 @@ export const ProvinceMaster: React.FC = () => {
           <BaseForm label="จังหวัด">
             <Dropdown
               data={provinceMasterData}
-              value={formData.dbdProvinceName}
+              value={search.provinceId ?? undefined}
               onChange={(val, province) => {
                 if (province) { handleSearchChange("provinceId", province.provinceId) }
                 else { handleSearchChange("provinceId", undefined) }
@@ -181,6 +180,10 @@ export const ProvinceMaster: React.FC = () => {
               labelKey="dbdProvinceName"
               valueKey="provinceId"
               placeholder="จังหวัด"
+              onClear={() => { 
+                  handleSearchChange("provinceId", undefined) 
+                }
+              }
             />
           </BaseForm>
         </div>
@@ -193,7 +196,7 @@ export const ProvinceMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={handleSearchClear}
             />
           </div>
 
@@ -366,9 +369,9 @@ export const ProvinceMaster: React.FC = () => {
             order: sortMode,
           });
         }}
-        totalItem={totalItem}
         page={pagging.page}
         itemsPerPage={pagging.size}
+        totalItem={totalItem}
         totalPage={totalPage}
       />
     </>

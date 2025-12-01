@@ -181,22 +181,8 @@ export const CountryMaster: React.FC = () => {
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
-    };
     setPagging(pagging);
     handleGetData({ ...pagging, filter: search });
-    showLoading();
-    MasterService.postGetSomeCountryMaster(payload)
-      .then((res) => {
-        setCountryMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => {
-        hideLoading();
-        error({ title: err.error });
-      });
   };
   return (
     <>
@@ -275,7 +261,7 @@ export const CountryMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุรหัสประเทศ"
                   value={formData.countryCode ?? undefined}
-                  maxLength={3}
+                  maxLength={2}
                   onChange={(val: string) => handleChange("countryCode", val)}
                   required
                   submited={submited}
@@ -289,7 +275,7 @@ export const CountryMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุชื่อประเทศภาษาอังกฤษ"
                   value={formData.countryEn}
-                  maxLength={11}
+                  maxLength={10}
                   onChange={(val: string) => handleChange("countryEn", val)}
                   required
                   submited={submited}
@@ -303,7 +289,7 @@ export const CountryMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุชื่อประเทศภาษาไทย"
                   value={formData.countryTh}
-                  maxLength={11}
+                  maxLength={10}
                   onChange={(val: string) => handleChange("countryTh", val)}
                   required
                   submited={submited}
@@ -313,11 +299,11 @@ export const CountryMaster: React.FC = () => {
 
             {/* BaseForm ที่สี่ */}
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="สัญชาติภาษาไทย">
+              <BaseForm label="สัญชาติภาษาไทย" required={true}>
                 <InputText
                   placeholder="สัญชาติภาษาไทย"
                   value={formData.nationalityTh ?? undefined}
-                  maxLength={3}
+                  maxLength={2}
                   onChange={(val: string) => handleChange("nationalityTh", val)}
                 />
               </BaseForm>
@@ -325,11 +311,11 @@ export const CountryMaster: React.FC = () => {
 
             {/* BaseForm ที่ห้า */}
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="สัญชาติภาษาอังกฤษ">
+              <BaseForm label="สัญชาติภาษาอังกฤษ" required={true}>
                 <InputText
                   placeholder="สัญชาติภาษาอังกฤษ"
                   value={formData.nationalityEn ?? undefined}
-                  maxLength={3}
+                  maxLength={2}
                   onChange={(val: string) => handleChange("nationalityEn", val)}
                 />
               </BaseForm>
@@ -461,9 +447,9 @@ export const CountryMaster: React.FC = () => {
             order: sortMode,
           });
         }}
-        totalItem={totalItem}
         page={pagging.page}
         itemsPerPage={pagging.size}
+        totalItem={totalItem}
         totalPage={totalPage}
       />
     </>
