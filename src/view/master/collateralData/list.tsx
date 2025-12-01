@@ -31,7 +31,7 @@ const CollateralData: React.FC = () => {
                 <AssetTypeMaster />
               </Panel>
 
-              <Panel header="ประเภทบัญชีเงินฝาก***">
+              <Panel header="ประเภทบัญชีเงินฝาก**Tables**">
                 <DepositAccountType />
               </Panel>
 
