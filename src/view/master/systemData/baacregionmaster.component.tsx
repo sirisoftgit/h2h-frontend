@@ -129,13 +129,15 @@ export const BaacRegionMaster: React.FC = () => {
 
       MasterService.postBaacRegionMaster(payload)
         .then(() => {
+          success({ title: "บันทึกสำเร็จ" })
           popupRef.current?.closePopup();
           handleGetData(pagging);
 
           hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -147,13 +149,15 @@ export const BaacRegionMaster: React.FC = () => {
 
       MasterService.putBaacRegionMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
           handleGetData(pagging);
 
           hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }

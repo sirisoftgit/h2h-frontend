@@ -68,7 +68,7 @@ export const BaacProvinceMaster: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
-    const { openConfirmDialog } = useDialog();
+  const { openConfirmDialog } = useDialog();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
@@ -147,12 +147,14 @@ export const BaacProvinceMaster: React.FC = () => {
 
       MasterService.postBaacProvinceMaster(payload)
         .then(() => {
+          success({ title: "บันทึกสำเร็จ" })
           popupRef.current?.closePopup();
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -165,12 +167,14 @@ export const BaacProvinceMaster: React.FC = () => {
 
       MasterService.putBaacProvinceMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .catch(() => { })
         .finally(() => { });

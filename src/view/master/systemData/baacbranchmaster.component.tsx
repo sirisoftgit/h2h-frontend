@@ -65,7 +65,7 @@ export const BaacBranchMaster: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const [searchText, setSearchText] = useState("");
- const { openConfirmDialog } = useDialog();
+  const { openConfirmDialog } = useDialog();
   const { success, error } = useToast();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
@@ -125,6 +125,7 @@ export const BaacBranchMaster: React.FC = () => {
     if (!formData.orgBranchCode || !formData.branchCode || !formData.branchName || !formData.baacProvinceOfficeId) {
       return
     }
+    console.log("DA")
 
     showLoading();
     const payload: IBaacBranchMasterPayload = {
@@ -145,13 +146,15 @@ export const BaacBranchMaster: React.FC = () => {
 
       MasterService.postBaacBranchMaster(payload)
         .then(() => {
+
+          success({ title: "บันทึกสำเร็จ" })
+          hideLoading();
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          hideLoading();
-          success({ title: "บันทึกสำเร็จ" });
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -165,13 +168,15 @@ export const BaacBranchMaster: React.FC = () => {
 
       MasterService.putBaacBranchMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
+          hideLoading();
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          hideLoading();
         })
 
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }
