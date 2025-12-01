@@ -343,7 +343,7 @@ export const CountryMaster: React.FC = () => {
           },
           {
             header: "สร้างโดย",
-            key: "createBy",
+            key: "createByName",
             class: "whitespace-nowrap",
           },
           {
@@ -354,7 +354,7 @@ export const CountryMaster: React.FC = () => {
           },
           {
             header: "แก้ไขโดย",
-            key: "updateBy",
+            key: "updateByName",
             class: "whitespace-nowrap",
           },
           {

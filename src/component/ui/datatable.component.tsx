@@ -193,7 +193,7 @@ export default function DataTable<
     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
       <div className="w-full bg-white rounded-lg">
         <div className="flex flex-row justify-between items-center mb-4 gap-3 bg-white p-4 rounded-t-lg  ">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800 text-left ">
+          <h2 className="text-[16px] font-bold text-gray-800 text-left ">
             {header}
           </h2>
 

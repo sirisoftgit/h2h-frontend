@@ -69,8 +69,6 @@ export const DebtControlMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    showLoading();
-
     if (formData.controlDescription === null || formData.controlDescription === "") {
       error({ title: "กรุณากรอกข้อมูลเหตุบังคับหลักประกัน" })
       return;
@@ -89,7 +87,6 @@ export const DebtControlMaster: React.FC = () => {
 
       MasterService.postDebtControlMaster(payload)
         .then(() => {
-          hideLoading()
           success({ title: "บันทึกข้อมูลสำเร็จ" })
           handleGetData();
 
@@ -106,7 +103,6 @@ export const DebtControlMaster: React.FC = () => {
 
       MasterService.putDebtControlMaster(payload)
         .then(() => {
-          hideLoading()
           success({ title: "บันทึกข้อมูลสำเร็จ" })
           handleGetData();
           hideLoading();
@@ -135,7 +131,7 @@ export const DebtControlMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[200px] h-[40px] mt-5 mb-5">
               <Button
                 text="ยกเลิก"
-                bgColor="black"
+                bgColor="#6C757E"
                 textColor="white"
                 onClick={() => {
                   handleChange("controlDescription", formData.oldControlDescription);
