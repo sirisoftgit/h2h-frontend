@@ -289,21 +289,22 @@ export default function DataTable<
                       ) : col.type ? (
                         col.type === "date" ? (
                           <>
-                            {DateService.date(
+                            {
+                            row[col.key as keyof T] ? DateService.date(
                               row[col.key as keyof T] as string
-                            )}
+                            ):"-"}
                           </>
                         ) : col.type === "datetime" ? (
                           <>
-                            {DateService.datetime(
+                            {row[col.key as keyof T] ? DateService.datetime(
                               row[col.key as keyof T] as string
-                            )}
+                            ):"-"}
                           </>
                         ) : col.type === "time" ? (
                           <>
-                            {DateService.time(
+                            {row[col.key as keyof T] ? DateService.time(
                               row[col.key as keyof T] as string
-                            )}
+                            ):"-"}
                           </>
                         ) : (
                           (row[col.key as keyof T] as React.ReactNode)

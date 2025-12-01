@@ -1,10 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-
-import BaseForm from "../../../component/ui/baseform.component";
+import { useEffect,  useState } from "react";
 import DataTable from "../../../component/ui/datatable.component";
-import InputText from "../../../component/ui/inputtext.component";
-import { Button } from "../../../component/ui/button.component";
-
 import {
   IAssetTypeMaster,
   IAssetTypeMasterPayload,
