@@ -89,48 +89,6 @@ export const AssetTypeMaster: React.FC = () => {
   };
   return (
     <>
-      <div className="flex   ">
-        <div className="w-full">
-          <BaseForm label="ประเภทหลักประกัน">
-            <InputText
-              placeholder="ระบุชื่อประเภทหลักประกัน"
-              value={searchText}
-              maxLength={50}
-              onChange={(val: string) => {
-                setSearchText(val);
-              }}
-            />
-          </BaseForm>
-        </div>
-      </div>
-
-      <BaseForm>
-        <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
-            <Button
-              text="ล้างการค้นหา"
-              outline
-              iconSrc={"/icons/cross.svg"}
-              onClick={() => {
-                setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
-              }}
-            />
-          </div>
-
-          <div className="w-[120px] h-[45px]">
-            <Button
-              text="ค้นหา"
-              onClick={() => {
-                handleSearch(pagging);
-              }}
-            />
-          </div>
-        </div>
-      </BaseForm>
-
       <DataTable
         header="รายการประเภทหลักประกัน"
         showAction
@@ -150,19 +108,11 @@ export const AssetTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          const p = pagging;
-          p.page = newPage;
-          setPagging({ ...pagging, page: newPage });
+          const p = { ...pagging, page: newPage };
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          const p = pagging;
-          p.page = 1;
-          p.size = newSize;
-          setPagging({ ...pagging, page: 1, size: newSize });
-
-          handleGetData(p);
-
+          const p = { ...pagging, page: 1, size: newSize };
           handleSearch(p);
         }}
         onSort={(sortKey, sortMode) => {
