@@ -117,14 +117,16 @@ export const DebtDescriptionMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[200px] h-[40px] mt-5 mb-5">
               <Button
                 text="ยกเลิก"
-                bgColor="black"
+                bgColor="#6C757E"
                 textColor="white"
+                className="p-[12px] w-[70px] text-[16px]"
                 onClick={() => {
                   handleChange("debtDescription", "");
                 }}
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] w-[100px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
