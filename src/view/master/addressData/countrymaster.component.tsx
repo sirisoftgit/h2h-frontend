@@ -62,9 +62,10 @@ export const CountryMaster: React.FC = () => {
     updateDate: "",
   });
 
-  const isThai = (text: string) => /^[\u0E00-\u0E7F\s]+$/.test(text);
+  const isThai = (t: string) => /^[\u0E00-\u0E7F0-9\s]+$/.test(t);
 
-  const isEnglish = (text: string) => /^[A-Za-z\s]+$/.test(text);
+  const isEnglish = (t: string) => /^[A-Za-z0-9\s]+$/.test(t);
+
 
   const [countryMasterData, setCountryMasterData] = useState<ICountryMaster[]>(
     []
