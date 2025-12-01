@@ -93,18 +93,13 @@ export const SubDistrictMaster: React.FC = () => {
     MasterService.getProvinceMaster()
     .then((res) => {
       setProvinceDropDown(res);
-
-      console.log("The Master Services getProvinceMaster has triggered",provinceDropDown)
-      
       return MasterService.getDistrictMaster()
     }).then((districtRes) => {
       setDistrictDropDown(districtRes);
-      console.log("The Master Services getDistrictMaster has triggered",districtDropDown)
       return MasterService.getSubDistrictMaster();
     })
     .then((subDistrictRes) => {
       setSubDistrictDropDown(subDistrictRes);
-      console.log("The Master Services getSubDistrictMaster has triggered",subDistrictDropDown)
       hideLoading()
     })
     .catch((err) => {
@@ -260,8 +255,6 @@ export const SubDistrictMaster: React.FC = () => {
       provinceId: undefined,
     });
   };
-  console.log("For getProvinceMaster",provinceDropDown)
-  console.log("For getProvinceMaster",districtDropDown)
   return (
     <>
       <div className="flex flex-wrap -translate-y-1">
