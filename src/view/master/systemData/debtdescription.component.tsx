@@ -118,7 +118,7 @@ export const DebtDescriptionMaster: React.FC = () => {
             <div className="ml-auto flex space-x-4 w-[200px] h-[40px] mt-5 mb-5">
               <Button
                 text="ยกเลิก"
-                bgColor="black"
+                bgColor="#6C757E"
                 textColor="white"
                 onClick={() => {
                   handleChange("debtDescription", "");
