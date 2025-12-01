@@ -15,6 +15,7 @@ interface IInputTextProps {
   errorColor?: string;
   invalid?: boolean;
   disabled?: boolean;
+  submited?: boolean;
 }
 
 const getColorValue = (colorKey?: string): string | undefined => {
@@ -30,22 +31,24 @@ const InputText: React.FC<IInputTextProps> = ({
   placeholder = "",
   onChange,
   required = false,
-  maxLength = 100,
+  maxLength = undefined,
   bgColor = "white",
   textColor = "BLACK.800",
   borderColor = "BLACK.300",
   focusColor = "GREEN.500",
   errorColor = "RED.600",
-  invalid = false,
   disabled,
+  submited = false,
 }) => {
   const [isFocused, setIsFocused] = React.useState(false);
-  const [errorMsg, setErrorMsg] = React.useState("");
+  //const [errorMsg, setErrorMsg] = React.useState("");
+  const [isDirty, setIsDirty] = React.useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setIsDirty(true)
     let val = e.target.value;
 
-    if (val.length >= maxLength) {
+    /*if (val.length >= maxLength) {
       val = val.slice(0, maxLength);
     }
 
@@ -56,18 +59,16 @@ const InputText: React.FC<IInputTextProps> = ({
       setErrorMsg(`ห้ามกรอกเกิน ${maxLength - 1} ตัวอักษร`);
     } else {
       setErrorMsg("");
-    }
+    }*/
 
     onChange?.(val);
   };
 
-  const isError = errorMsg !== "" || invalid;
-
-  const currentBorderColor = isError
+  const currentBorderColor = ((required && isDirty && !(value)) || (required && !(value) && submited))
     ? getColorValue(errorColor)
     : isFocused
-    ? getColorValue(focusColor)
-    : getColorValue(borderColor);
+      ? getColorValue(focusColor)
+      : getColorValue(borderColor);
 
   return (
     <div>
@@ -85,6 +86,7 @@ const InputText: React.FC<IInputTextProps> = ({
           <Input
             value={value}
             placeholder={placeholder}
+            maxLength={maxLength}
             onChange={handleChange}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
@@ -92,15 +94,11 @@ const InputText: React.FC<IInputTextProps> = ({
             className={`border rounded px-3 py-5 bg-white text-black`}
             style={{
               backgroundColor: disabled
-                ? getColorValue("BLACK.100") 
+                ? getColorValue("BLACK.100")
                 : getColorValue(bgColor),
               color: getColorValue(textColor),
               border: `1px solid ${currentBorderColor}`,
-              boxShadow: isFocused
-                ? `0 0 0 2px ${getColorValue(focusColor)}33`
-                : isError
-                ? `0 0 0 2px ${getColorValue(errorColor)}33`
-                : "none",
+              boxShadow: "none",
               height: "38px",
 
               borderRadius: "6px",
@@ -112,12 +110,12 @@ const InputText: React.FC<IInputTextProps> = ({
         </div>
       </ConfigProvider>
 
-      {isError && (
+      {((required && isDirty && !(value)) || (required && !(value) && submited)) && (
         <div
-          className="mt-1 text-sm"
+          className="mt-[5px] text-[10px] font-normal"
           style={{ color: getColorValue(errorColor) }}
         >
-          {errorMsg}
+          กรุณากรอกข้อมูล
         </div>
       )}
     </div>
