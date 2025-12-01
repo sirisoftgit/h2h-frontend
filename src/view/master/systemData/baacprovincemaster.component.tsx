@@ -17,6 +17,7 @@ import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   baacProvinceOfficeId: number;
@@ -67,6 +68,7 @@ export const BaacProvinceMaster: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
+    const { openConfirmDialog } = useDialog();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
@@ -92,7 +94,7 @@ export const BaacProvinceMaster: React.FC = () => {
         hideLoading();
         error({ title: err.error });
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -152,7 +154,7 @@ export const BaacProvinceMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.baacProvinceOfficeId = editTarget.baacProvinceOfficeId;
       payload.orgProvinceOfficeCode = formData.orgProvinceOfficeCode;
@@ -170,28 +172,35 @@ export const BaacProvinceMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .catch(() => {})
-        .finally(() => {});
+        .catch(() => { })
+        .finally(() => { });
     }
   };
 
   const handleDelete = (id: any) => {
-    showLoading();
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
 
-    MasterService.deleteBaacProvinceMasterById(id)
-      .then(() => {
-        success({ title: "ลบข้อมูลสำเร็จ" });
-        hideLoading();
-        handleGetData(pagging);
-        hideLoading();
-      })
+        MasterService.deleteBaacProvinceMasterById(id)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" });
+            hideLoading();
+            handleGetData(pagging);
+            hideLoading();
+          })
 
-      .catch((err) => {
-        hideLoading();
-        error({ title: err.error });
-      })
-      .finally(() => {});
-  };
+          .catch((err) => {
+            hideLoading();
+            error({ title: err.error });
+          })
+          .finally(() => { });
+      },
+      onClose: () => { },
+    });
+  }
 
   const handleSearch = (paging: IPaggingSearch) => {
     setPagging({ ...pagging });
@@ -285,7 +294,7 @@ export const BaacProvinceMaster: React.FC = () => {
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่ม สนจ." ref={popupRef} onClose={() => {}}>
+      <PopupDialog header="เพิ่ม สนจ." ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">

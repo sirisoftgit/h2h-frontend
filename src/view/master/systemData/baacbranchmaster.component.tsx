@@ -19,6 +19,7 @@ import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   orgBranchCode: string;
@@ -64,7 +65,7 @@ export const BaacBranchMaster: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const [searchText, setSearchText] = useState("");
-
+ const { openConfirmDialog } = useDialog();
   const { success, error } = useToast();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
@@ -177,18 +178,25 @@ export const BaacBranchMaster: React.FC = () => {
   };
 
   const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteBaacProvinceMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
-        hideLoading();
-      })
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteBaacBranchMasterById(id)
+          .then(() => {
+            handleGetData(pagging);
+            hideLoading();
+          })
 
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
-  };
+          .catch(() => {
+            hideLoading();
+          })
+          .finally(() => { });
+      },
+      onClose: () => { },
+    })
+  }
 
   const handleSearch = (paging: IPaggingSearch) => {
     setPagging({ ...pagging })
