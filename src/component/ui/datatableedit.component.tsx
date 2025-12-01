@@ -1,0 +1,156 @@
+import { Button } from "./button.component";
+import InputText from "./inputtext.component";
+import TooltipCustom from "./tooltipcustom.component";
+
+interface IColumn<T> {
+    header: string;
+    key: keyof T | string;
+    placeHolder?:string
+    required?: boolean;
+    class?: string;
+    type?: "date" | "datetime" | "time" | "text" | "number";
+}
+
+interface IDataTableEditProps<T> {
+    data: T[];
+    columns: IColumn<T>[];
+    showAction?: boolean;
+    onChange?: (newValue: T, index: number) => void;
+
+    header?: string;
+    addButtonText?: string;
+    customButton?: React.ReactNode;
+
+    showAdd?: boolean;
+    addFunction?: () => void;
+
+    showDelete?: boolean;
+    deleteFunction?: (data: T, index: number) => void;
+    submited?: boolean,
+}
+
+export default function DataTableEdit<
+    T extends { id?: number | string;[key: string]: any }
+>({
+    data,
+    columns,
+    showAction = false,
+    onChange = () => { },
+    header = "",
+    addButtonText = "เพิ่ม",
+    customButton = <></>,
+    showAdd = false,
+    addFunction = () => { },
+    showDelete = false,
+    deleteFunction = () => { },
+    submited = false,
+}: IDataTableEditProps<T>) {
+    return (
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
+            <div className="w-full bg-white rounded-lg">
+                <div className="flex flex-row justify-between items-center mb-4 gap-3 bg-white p-4 rounded-t-lg  ">
+                    <h2 className="text-[16px] font-medium text-gray-800 text-left ">
+                        {header}
+                    </h2>
+
+                    <div className="flex gap-3">
+                        {showAdd && (
+                            <div className="flex justify-end">
+                                <Button
+                                    iconSrc="/icons/add.svg"
+                                    text={addButtonText}
+                                    bgColor="GREEN.600"
+                                    textColor="white"
+                                    className="!w-auto !h-[40px] px-4"
+                                    iconSize={16}
+                                    onClick={addFunction}
+                                />
+                            </div>
+                        )}
+
+                        {customButton}
+                    </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                    <table className="w-full table-auto border-collapse rounded-lg overflow-hidden text-sm sm:text-base">
+                        <thead>
+                            <tr className="bg-white text-gray-700 border-b border-t">
+                                {columns.map((col, i) => (
+                                    <th
+                                        key={i}
+                                        className={`text-left py-3 px-4 ${col.class || ""}`}
+                                    >
+                                        <div
+                                            className="flex"
+                                        >
+                                            <div>{col.header}{
+                                                col.required && <span className="text-red-500 pl-1">*</span>
+                                            }</div>
+                                        </div>
+                                    </th>
+                                ))}
+                                {showAction && (
+                                    <th className="text-center py-3 px-4">จัดการ</th>
+                                )}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {data.map((row, index) => (
+                                <tr
+                                    key={index}
+                                    className="border-b bg-white hover:bg-gray-50 transition"
+                                >
+                                    {columns.map((col, i) => (
+                                        <td
+                                            key={i}
+                                            className={`py-3 px-4 text-gray-800 ${col.class || ""}`}
+                                            valign="top"
+                                        >
+                                            {
+                                                col.type && (col.type !== "text") ?
+                                                    <>{/*other type add it here*/}</>
+                                                    :
+                                                    <>
+                                                        <InputText
+                                                            placeholder={col.placeHolder}
+                                                            value={row[col.key as keyof T]}
+                                                            onChange={(val: string) => { 
+                                                                const newRow = { ...row, [col.key]: val };
+                                                                onChange(newRow,index);
+                                                            }}
+                                                            required={col.required}
+                                                            submited={submited}
+                                                        />
+                                                    </>
+                                            }
+                                        </td>
+                                    ))}
+
+                                    {showAction && (
+                                        <td className="py-3 px-4 flex gap-2 justify-center items-center">
+                                            {showDelete &&
+                                                <TooltipCustom title="ลบข้อมูล">
+                                                    <Button
+                                                        iconSrc="/icons/delete.svg"
+                                                        outline
+                                                        bgColor="RED.500"
+                                                        className="!w-[42px] !h-[32px]"
+                                                        onClick={() =>
+                                                            deleteFunction(row, index)
+                                                        }
+                                                    />
+                                                </TooltipCustom>
+                                            }
+                                        </td>
+                                    )}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    )
+}

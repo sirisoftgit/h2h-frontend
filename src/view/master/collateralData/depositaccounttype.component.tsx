@@ -13,12 +13,20 @@ import {
 import MasterService from "../../../service/master.service";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import DataTableEdit from "../../../component/ui/datatableedit.component";
 import { COLORS } from "../../../const/color.const";
 
 interface IFormData {
   dbdDepositAccountTypeCode: string;
   dbdDepositAccountTypeName: string;
   cbsAccountType: string;
+}
+
+interface IFormDataArray {
+  a: string;
+  b: string;
+  c: string;
+  d: string;
 }
 
 export const DepositAccountType: React.FC = () => {
@@ -29,6 +37,9 @@ export const DepositAccountType: React.FC = () => {
     cbsAccountType: "",
   });
 
+  const [formDataArray, setFormDataArray] = useState<IFormDataArray[]>([]);
+
+  const [submited, setSubmited] = useState<boolean>(false)
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IDepositAccountType>({
     dbdDepositAccountTypeCode: "",
@@ -70,7 +81,7 @@ export const DepositAccountType: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -78,6 +89,9 @@ export const DepositAccountType: React.FC = () => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
+    //validate
+    return
     const payload: IDepositAccountTypePayload = {
       cbsAccountType: "",
       dbdDepositAccountTypeCode: "",
@@ -101,7 +115,7 @@ export const DepositAccountType: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.depositAccountTypeId = editTarget.depositAccountTypeId;
       payload.isActive = editTarget.isActive;
@@ -114,10 +128,37 @@ export const DepositAccountType: React.FC = () => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
         })
-        .catch(() => {})
-        .finally(() => {});
+        .catch(() => { })
+        .finally(() => { });
     }
   };
+
+  const handleAdd = () => {
+    setMode("add");
+    setSubmited(false)
+    setFormData({
+      dbdDepositAccountTypeCode: "",
+      dbdDepositAccountTypeName: "",
+      cbsAccountType: "",
+    })
+    setFormDataArray([])
+    //get dropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = () => {
+    setMode("edit");
+    setSubmited(false)
+    //load+set ข้อมูลเก่า
+    setFormData({
+      dbdDepositAccountTypeCode: "",
+      dbdDepositAccountTypeName: "",
+      cbsAccountType: "",
+    })
+    setFormDataArray([])
+    //get dropdown
+    popupRef.current?.openPopup();
+  }
 
   const handleDelete = (id: any) => {
     showLoading();
@@ -129,7 +170,7 @@ export const DepositAccountType: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
@@ -155,8 +196,7 @@ export const DepositAccountType: React.FC = () => {
             <InputText
               placeholder="ระบุชื่อประเภทบัญชีเงินฝาก"
               value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              onChange={(val: string) => { }}
             />
           </div>
         </BaseForm>
@@ -171,12 +211,12 @@ export const DepositAccountType: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลประเภทบัญชีเงินฝาก"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
-        <div className="w-[761px]">
-          <div className="flex gap-4 mx-8">
-            <div className="w-full">
-              <BaseForm label="รหัสประเภทบัญชีเงินฝาก">
+        <div className="w-full px-4 pb-4">
+          <div>
+            <div className="max-w-[500px]">
+              <BaseForm label="รหัสประเภทบัญชีเงินฝาก" required>
                 <InputText
                   placeholder="ระบุรหัสประเภทบัญชีเงินฝาก"
                   value={formData.dbdDepositAccountTypeCode}
@@ -184,34 +224,69 @@ export const DepositAccountType: React.FC = () => {
                   onChange={(val: string) => {
                     handleChange("dbdDepositAccountTypeCode", val);
                   }}
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
 
             <div className="w-full">
-              <BaseForm label="ประเภทบัญชีเงินฝาก">
-                <InputText
-                  placeholder="ระบุประเภทบัญชีเงินฝาก"
-                  value={formData.cbsAccountType}
-                  maxLength={11}
-                  onChange={(val: string) => {
-                    handleChange("cbsAccountType", val);
-                  }}
-                />
-              </BaseForm>
-            </div>
-
-            <div className="w-full">
-              <BaseForm label="ชื่อบัญชีเงินฝาก">
-                <InputText
-                  placeholder="ระบุชื่อบัญชีเงินฝาก"
-                  value={formData.dbdDepositAccountTypeName}
-                  maxLength={11}
-                  onChange={(val: string) => {
-                    handleChange("dbdDepositAccountTypeName", val);
-                  }}
-                />
-              </BaseForm>
+              <DataTableEdit
+                header="ความสัมพันธ์ข้อมูลจาก CBS และ DBD"
+                addButtonText="เพิ่ม"
+                showAdd
+                showAction
+                addFunction={() => {
+                  setFormDataArray([...formDataArray, {
+                    a: "",
+                    b: "",
+                    c: "",
+                    d: ""
+                  }])
+                }}
+                showDelete
+                deleteFunction={(data: IFormDataArray, index) => {
+                  setFormDataArray(prevItems => {
+                    const newItems = prevItems.slice();
+                    newItems.splice(index, 1);
+                    return newItems;
+                  })
+                }}
+                onChange={(newRow, index) => {
+                  setFormDataArray(prev => {
+                    const Buffer = prev
+                    Buffer[index] = newRow
+                    return [...Buffer]
+                  })
+                }}
+                data={formDataArray}
+                columns={[{
+                  header: "รหัสประเภทผลิตภัณฑ์",
+                  key: "a",
+                  required: true,
+                  class: "font-medium whitespace-nowrap",
+                  placeHolder: "ระบุรหัสประเภทผลิตภัณฑ์",
+                }, {
+                  header: "ประเภทผลิตภัณฑ์",
+                  key: "b",
+                  required: true,
+                  class: "font-medium whitespace-nowrap",
+                  placeHolder: "ระบุประเภทผลิตภัณฑ์",
+                }, {
+                  header: "รหัสประเภทบัญชีเงินฝาก (DBD)",
+                  key: "c",
+                  required: true,
+                  class: "font-medium whitespace-nowrap",
+                  placeHolder: "ระบุรหัสประเภทบัญชีเงินฝาก (DBD)",
+                }, {
+                  header: "ประเภทบัญชีเงินฝาก (DBD)",
+                  key: "d",
+                  required: true,
+                  class: "font-medium whitespace-nowrap",
+                  placeHolder: "ระบุประเภทบัญชีเงินฝาก (DBD)",
+                }]}
+                submited={submited}
+              />
             </div>
           </div>
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
@@ -223,9 +298,6 @@ export const DepositAccountType: React.FC = () => {
                 className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
-                  handleChange("dbdDepositAccountTypeCode", "");
-                  handleChange("cbsAccountType", "");
-                  handleChange("dbdDepositAccountTypeName", "");
                 }}
               />
               <Button
@@ -248,10 +320,7 @@ export const DepositAccountType: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setMode("add");
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
         editFunction={(data: IDepositAccountType, index) => {
           setMode("edit");
