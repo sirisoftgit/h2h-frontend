@@ -68,11 +68,9 @@ export const HolidayMaster: React.FC = () => {
       holidayDate: undefined,
     })
   }
-
   const handleUpdateData = () => {
 
   }
-
   return (
     <>
       <div className="flex   ">
@@ -141,7 +139,6 @@ export const HolidayMaster: React.FC = () => {
             type: "date",
             sort: true,
           },
-
           {
             header: "สร้างโดย",
             key: "createByName",
@@ -153,8 +150,7 @@ export const HolidayMaster: React.FC = () => {
             class: "whitespace-nowrap min-w-[300px]",
             type: "datetime",
             sort:true,
-          },
-        
+          },     
         ]}
         onPageChange={(newPage) => {
           const p = pagging;
