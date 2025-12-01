@@ -21,12 +21,17 @@ interface IFormData {
   dbdProvinceName: string;
 }
 
+interface ISearchData {
+  provinceId?: number;
+}
+
 export const ProvinceMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
     dbdProvinceCode: "",
     dbdProvinceName: "",
   });
+  const [search, setSearch] = useState<ISearchData>({})
 
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IProvinceMaster>({
@@ -46,9 +51,10 @@ export const ProvinceMaster: React.FC = () => {
     IProvinceMaster[]
   >([]);
 
-  const [searchSelected, setSearchSelected] = useState<IProvinceMaster | null>(
-    null
-  );
+  const handleSearchChange = (key: keyof ISearchData, value: any) => {
+    setSearch((prev) => ({ ...prev, [key]: value }));
+  };
+
 
   const { showLoading, hideLoading } = useLoading();
   const [pagging, setPagging] = useState<IPaggingSearch>({
@@ -147,7 +153,7 @@ export const ProvinceMaster: React.FC = () => {
       size: p.size,
     };
     setPagging(pagging);
-    handleGetData({ ...pagging, filter: {} });
+    handleGetData({ ...pagging, filter: search });
     showLoading();
     MasterService.postGetSomeProvinceMaster(payload)
       .then((res) => {
@@ -165,7 +171,11 @@ export const ProvinceMaster: React.FC = () => {
             <Dropdown
               data={provinceMasterData}
               value={formData.dbdProvinceName}
-              onChange={(val, role) => role && setSearchSelected(role)}
+              onChange={(val, province) => {
+                if (province) { handleSearchChange("provinceId", province.provinceId) }
+                else { handleSearchChange("provinceId", undefined) }
+              }
+              }
               labelKey="dbdProvinceName"
               valueKey="provinceId"
               placeholder="จังหวัด"
@@ -347,6 +357,8 @@ export const ProvinceMaster: React.FC = () => {
           });
         }}
         totalItem={totalItem}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
         totalPage={totalPage}
       />
     </>
