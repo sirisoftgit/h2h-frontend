@@ -451,8 +451,7 @@ export const CountryMaster: React.FC = () => {
         itemsPerPage={pagging.size}
         totalItem={totalItem}
         totalPage={totalPage}
-        page={pagging.page}
-        itemsPerPage={pagging.size}
+
       />
     </>
   );

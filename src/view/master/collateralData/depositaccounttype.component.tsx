@@ -194,8 +194,7 @@ export const DepositAccountType: React.FC = () => {
             <InputText
               placeholder="ระบุชื่อประเภทบัญชีเงินฝาก"
               value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              onChange={(val: string) => { }}
             />
           </div>
         </BaseForm>
@@ -234,7 +233,7 @@ export const DepositAccountType: React.FC = () => {
                 <InputText
                   placeholder="ระบุรหัสประเภทบัญชีเงินฝาก"
                   value={formData.dbdDepositAccountTypeCode}
-                  maxLength={11}
+               
                   onChange={(val: string) => {
                     handleChange("dbdDepositAccountTypeCode", val);
                   }}
@@ -334,10 +333,7 @@ export const DepositAccountType: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setMode("add");
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
         editFunction={(data: IDepositAccountType, index) => {
           setMode("edit");
