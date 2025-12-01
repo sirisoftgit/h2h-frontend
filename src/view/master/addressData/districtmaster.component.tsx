@@ -353,7 +353,6 @@ export const DistrictMaster: React.FC = () => {
             key: "dbaDistrictName",
             class: "whitespace-nowrap",
           },
-
           {
             header: "สร้างโดย",
             key: "createByName",

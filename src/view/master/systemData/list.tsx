@@ -1,21 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect,  useState } from "react";
 import Layout from "../../../component/ui/layout.component";
 import Panel from "../../../component/ui/panel.component";
-import PopupDialog, {
-  IPopupRef,
-} from "../../../component/ui/popupdialog.component";
 
 import { HolidayMaster } from "./holidaymaster.component";
 import { DebtControlMaster } from "./debtcontrolmaster.component";
 import { DebtDescriptionMaster } from "./debtdescription.component";
-import { PayerInfoMaster } from "./payerinfo.component";
 import { BaacProvinceMaster } from "./baacprovincemaster.component";
 import { BaacBranchMaster } from "./baacbranchmaster.component";
 import { BaacRegionMaster } from "./baacregionmaster.component";
 
 const ManageDataMaster = () => {
   const [loading, setLoading] = useState(true);
-  const popupRefUser = useRef<IPopupRef>(null);
 
   useEffect(() => {
     setLoading(false);
