@@ -23,6 +23,9 @@ interface IFormData {
   provinceMaster: IProvinceMaster;
   provinceId: number;
 }
+interface ISearchData {
+  districtId?: number;
+}
 
 export const DistrictMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
@@ -43,6 +46,7 @@ export const DistrictMaster: React.FC = () => {
     },
     provinceId: 0,
   });
+  const [search, setSearch] = useState<ISearchData>({})
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -121,6 +125,12 @@ export const DistrictMaster: React.FC = () => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
+  const handleSearchClear = () => {
+    setSearch({
+      districtId: undefined,
+    })
+  }
+
   const handleSave = () => {
     setSubmited(true);
     const payload: IDistrictMasterPayload = {
@@ -197,25 +207,13 @@ export const DistrictMaster: React.FC = () => {
       .finally(() => {});
   };
 
-  const [searchSelected, setSearchSelected] = useState<IDistrictMaster | null>(
-    null
-  );
+  const handleSearchChange = (key: keyof ISearchData, value: any) => {
+    setSearch((prev) => ({ ...prev, [key]: value }));
+  };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
-    };
     setPagging(pagging);
-    handleGetData({ ...pagging, filter: {} });
-
-    showLoading();
-    MasterService.postGetSomeDistrictMaster(payload)
-      .then((res) => {
-        setDistrictMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    handleGetData({ ...pagging, filter: search });
   };
 
   return (
@@ -223,11 +221,18 @@ export const DistrictMaster: React.FC = () => {
       <div className="flex   ">
         <div className="w-full">
           <BaseForm label="อำเภอ/เขต">
-            <InputText
+            <Dropdown
+              data={districtMasterData}
               placeholder="ระบุชื่ออำเภอ/เขต"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={search.districtId ?? undefined}
+              onChange={(val, district) => {
+                if (district) { handleSearchChange("districtId", district.districtId) }
+                else { handleSearchChange("districtId", undefined) }
+                }
+              }
+              labelKey="dbaDistrictName"
+              valueKey="districtId"
+              onClear={() => handleSearchChange("districtId", undefined)}
             />
           </BaseForm>
         </div>
@@ -239,12 +244,21 @@ export const DistrictMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={handleSearchClear}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button 
+              text="ค้นหา" 
+              onClick={() => {
+                const p = pagging;
+                p.page = 1;
+                p.sortBy = undefined;
+                p.order = undefined;
+                handleSearch(p);
+              }} 
+            />
           </div>
         </div>
       </BaseForm>
@@ -298,7 +312,7 @@ export const DistrictMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุชื่ออำเภอ/เขต"
                   value={formData.dbaDistrictName}
-                  maxLength={11}
+                  maxLength={10}
                   onChange={(val: string) => {
                     handleChange("dbaDistrictName", val);
                   }}
@@ -426,6 +440,8 @@ export const DistrictMaster: React.FC = () => {
             order: sortMode,
           });
         }}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
         totalItem={totalItem}
         totalPage={totalPage}
         page={pagging.page}

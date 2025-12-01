@@ -28,11 +28,9 @@ interface IFormData {
 }
 
 interface ISearchData {
-  dbdSubDistrictCode?: string;
-  dbdSubDistrictName?: string;
   districtId?: number;
   subDistrictId?: number;
-  provinceName?: string;
+  provinceId?: string;
 }
 
 export const SubDistrictMaster: React.FC = () => {
@@ -92,7 +90,24 @@ export const SubDistrictMaster: React.FC = () => {
     ISubDistrictMaster[]
   >([]);
   useEffect(() => {
-    handleGetData(pagging);
+    MasterService.getProvinceMaster()
+    .then((res) => {
+      setProvinceDropDown(res);
+      return MasterService.getDistrictMaster()
+    }).then((districtRes) => {
+      setDistrictDropDown(districtRes);
+      return MasterService.getSubDistrictMaster();
+    })
+    .then((subDistrictRes) => {
+      setSubDistrictDropDown(subDistrictRes);
+      hideLoading()
+    })
+    .catch((err) => {
+      error({ title: err.error })
+      hideLoading()
+    }).finally( () => {
+      handleGetData(pagging);
+    })   
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
@@ -253,13 +268,10 @@ export const SubDistrictMaster: React.FC = () => {
 
   const handleSearchClear = () => {
     setSearch({
-      dbdSubDistrictCode: undefined,
-      dbdSubDistrictName: undefined,
       subDistrictId: undefined,
       districtId: undefined,
-      provinceName: undefined,
+      provinceId: undefined,
     });
-    handleGetData(pagging);
   };
   return (
     <>
@@ -268,18 +280,18 @@ export const SubDistrictMaster: React.FC = () => {
           <BaseForm label="จังหวัด">
             <Dropdown
               data={provinceDropDown}
-              value={formData.provinceName ?? undefined}
+              value={search.provinceId ?? undefined}
               onChange={(val, data) => {
                 if (data) {
-                  handleSearchChange("provinceName", data.dbdProvinceName);
+                  handleSearchChange("provinceId", data.provinceId);
                 } else {
-                  handleSearchChange("provinceName", undefined);
+                  handleSearchChange("provinceId", undefined);
                 }
               }}
               labelKey="dbdProvinceName"
               valueKey="provinceId"
               placeholder="จังหวัด"
-              onClear={() => handleSearchChange("provinceName", undefined)}
+              onClear={() => handleSearchChange("provinceId", undefined)}
             />
           </BaseForm>
         </div>

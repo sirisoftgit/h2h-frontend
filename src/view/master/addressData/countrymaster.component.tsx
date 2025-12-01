@@ -26,6 +26,10 @@ interface IFormData {
   nationalityEn: string;
   nationalityTh: string;
 }
+interface ISearchData {
+  countryEn?: string;
+  countryTh?: string;
+}
 
 export const CountryMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
@@ -36,6 +40,7 @@ export const CountryMaster: React.FC = () => {
     nationalityEn: "",
     nationalityTh: "",
   });
+  const [search, setSearch] = useState<ISearchData>({})
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -73,9 +78,7 @@ export const CountryMaster: React.FC = () => {
 
   const handleGetData = (pagging: IPaggingSearch) => {
     showLoading();
-    MasterService.postGetSomeCountryMaster(pagging)
-
-      .then((res) => {
+    MasterService.postGetSomeCountryMaster(pagging).then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setCountryMasterData(res.data);
@@ -88,6 +91,13 @@ export const CountryMaster: React.FC = () => {
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
+
+  const handleSearchClear = () => {
+    setSearch({
+      countryEn: undefined,
+      countryTh: undefined,
+    })
+  }
 
   const { success, error } = useToast();
 
@@ -166,27 +176,13 @@ export const CountryMaster: React.FC = () => {
       .finally(() => {});
   };
 
-  const [searchSelected, setSearchSelected] = useState<ICountryMaster | null>(
-    null
-  );
+  const handleSearchChange = (key: keyof ISearchData, value: any) => {
+    setSearch((prev) => ({ ...prev, [key]: value }));
+  };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
-    };
     setPagging(pagging);
-    handleGetData({ ...pagging, filter: {} });
-    showLoading();
-    MasterService.postGetSomeCountryMaster(payload)
-      .then((res) => {
-        setCountryMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => {
-        hideLoading();
-        error({ title: err.error });
-      });
+    handleGetData({ ...pagging, filter: search });
   };
   return (
     <>
@@ -195,11 +191,19 @@ export const CountryMaster: React.FC = () => {
           <BaseForm label="ชื่อประเทศภาษาไทย">
             <Dropdown
               data={countryMasterData}
-              value={formData.countryTh}
-              onChange={(val, role) => role && setSearchSelected(role)}
+              value={search.countryTh}
+              onChange={(val, country) => {
+                if (country) { handleSearchChange("countryTh", country.countryTh) }
+                else { handleSearchChange("countryTh", undefined) }
+              }
+              }
               labelKey="countryTh"
               valueKey="countryId"
               placeholder="จังหวัด"
+              onClear={() => { 
+                  handleSearchChange("countryTh", undefined) 
+                }
+              }
             />
           </BaseForm>
         </div>
@@ -208,11 +212,18 @@ export const CountryMaster: React.FC = () => {
           <BaseForm label="ชื่อประเทศภาษาอังกฤษ">
             <Dropdown
               data={countryMasterData}
-              value={formData.countryEn}
-              onChange={(val, role) => role && setSearchSelected(role)}
+              value={search.countryEn}
+              onChange={(val, country) => {
+                if (country) { handleSearchChange("countryEn", country.countryEn) }
+                else { handleSearchChange("countryEn", undefined) }
+              }}
               labelKey="countryEn"
               valueKey="countryId"
               placeholder="จังหวัด"
+              onClear={() => { 
+                  handleSearchChange("countryEn", undefined) 
+                }
+              }
             />
           </BaseForm>
         </div>
@@ -225,12 +236,18 @@ export const CountryMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={handleSearchClear}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button text="ค้นหา" onClick={() => {
+                const p = pagging;
+                p.page = 1;
+                p.sortBy = undefined;
+                p.order = undefined
+                handleSearch(p)
+            }} />
           </div>
         </div>
       </BaseForm>
@@ -243,8 +260,8 @@ export const CountryMaster: React.FC = () => {
               <BaseForm label="รหัสประเทศ/สัญชาติ" required={true}>
                 <InputText
                   placeholder="ระบุรหัสประเทศ"
-                  value={formData.countryCode}
-                  maxLength={3}
+                  value={formData.countryCode ?? undefined}
+                  maxLength={2}
                   onChange={(val: string) => handleChange("countryCode", val)}
                   required
                   submited={submited}
@@ -258,7 +275,7 @@ export const CountryMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุชื่อประเทศภาษาอังกฤษ"
                   value={formData.countryEn}
-                  maxLength={11}
+                  maxLength={10}
                   onChange={(val: string) => handleChange("countryEn", val)}
                   required
                   submited={submited}
@@ -272,10 +289,34 @@ export const CountryMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุชื่อประเทศภาษาไทย"
                   value={formData.countryTh}
-                  maxLength={11}
+                  maxLength={10}
                   onChange={(val: string) => handleChange("countryTh", val)}
                   required
                   submited={submited}
+                />
+              </BaseForm>
+            </div>
+
+            {/* BaseForm ที่สี่ */}
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="สัญชาติภาษาไทย" required={true}>
+                <InputText
+                  placeholder="สัญชาติภาษาไทย"
+                  value={formData.nationalityTh ?? undefined}
+                  maxLength={2}
+                  onChange={(val: string) => handleChange("nationalityTh", val)}
+                />
+              </BaseForm>
+            </div>
+
+            {/* BaseForm ที่ห้า */}
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="สัญชาติภาษาอังกฤษ" required={true}>
+                <InputText
+                  placeholder="สัญชาติภาษาอังกฤษ"
+                  value={formData.nationalityEn ?? undefined}
+                  maxLength={2}
+                  onChange={(val: string) => handleChange("nationalityEn", val)}
                 />
               </BaseForm>
             </div>
@@ -406,6 +447,8 @@ export const CountryMaster: React.FC = () => {
             order: sortMode,
           });
         }}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
         totalItem={totalItem}
         totalPage={totalPage}
         page={pagging.page}
