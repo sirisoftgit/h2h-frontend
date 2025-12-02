@@ -14,10 +14,16 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   dbdInventoryGoodsTypeCode: string;
   dbdInventoryGoodsTypeName: string;
+}
+
+interface ISearchData {
+  dbdInventoryGoodsTypeName?: string;
 }
 
 export const InventoryGoodsTypeMaster: React.FC = () => {
@@ -27,7 +33,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
     dbdInventoryGoodsTypeName: "",
   });
 
-  const [searchText, setSearchText] = useState<string>("");
+  const [searchText, setSearchText] = useState<ISearchData>({});
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -47,11 +53,12 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
     useState<IInventoryGoodsTypeMaster[]>([]);
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
   });
-
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
@@ -70,7 +77,49 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => { });
+      .finally(() => {});
+  };
+
+  const handleAdd = () => {
+    setSubmited(false);
+    setMode("add");
+    setFormData({
+      dbdInventoryGoodsTypeCode: "",
+      dbdInventoryGoodsTypeName: "",
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleEdit = (data: IInventoryGoodsTypeMaster) => {
+    setSubmited(false);
+    setMode("edit");
+    setEditTarget(data);
+    setFormData({
+      dbdInventoryGoodsTypeCode: data.dbdInventoryGoodsTypeCode,
+      dbdInventoryGoodsTypeName: data.dbdInventoryGoodsTypeName,
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleDelete = (data: IInventoryGoodsTypeMaster) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteInventoryGoodsTypeMaster(data.inventoryGoodsTypeId)
+          .then(() => {
+            handleSearch(pagging);
+            success({ title: "ลบข้อมูลสำเร็จ" });
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+      },
+      onClose: () => {},
+    });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -96,12 +145,14 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
-        .finally(() => { });
+        .finally(() => {});
     } else {
       payload.inventoryGoodsTypeId = editTarget.inventoryGoodsTypeId;
       payload.isActive = editTarget.isActive;
@@ -112,37 +163,26 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
-        .finally(() => { });
+        .finally(() => {});
     }
   };
 
-  const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteInventoryGoodsTypeMaster(id)
-      .then(() => {
-        handleGetData(pagging);
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
+  const handleSearchClear = () => {
+    setSearchText({
+      dbdInventoryGoodsTypeName: undefined,
+    });
   };
-
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload: IPaggingSearch = {
-      ...p,
-      filter: {
-        dbdInventoryGoodsTypeName: searchText || undefined,
-      },
-    };
-    setPagging(payload);
-    handleGetData(payload);
+  
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging(pagging);
+    handleGetData({ ...pagging, filter: searchText });
   };
 
   return (
@@ -152,10 +192,10 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
           <BaseForm label="ประเภทสินค้าคงคลัง">
             <InputText
               placeholder="ระบุชื่อประเภทสินค้าคงคลัง"
-              value={searchText}
+              value={searchText.dbdInventoryGoodsTypeName}
               maxLength={50}
               onChange={(val: string) => {
-                setSearchText(val);
+                setSearchText({dbdInventoryGoodsTypeName:val});
               }}
             />
           </BaseForm>
@@ -169,12 +209,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {
-                setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
-              }}
+              onClick={handleSearchClear}
             />
           </div>
 
@@ -192,7 +227,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลประเภทสินค้าคงคลัง"
         ref={popupRef}
-        onClose={() => { }}
+        onClose={() => {}}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -201,7 +236,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุรหัสประเภทสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsTypeCode}
-                  maxLength={11}
+                  maxLength={3}
                   onChange={(val: string) => {
                     handleChange("dbdInventoryGoodsTypeCode", val);
                   }}
@@ -216,7 +251,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุชื่อประเภทสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsTypeName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdInventoryGoodsTypeName", val);
                   }}
@@ -259,30 +294,11 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            dbdInventoryGoodsTypeCode: "",
-            dbdInventoryGoodsTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IInventoryGoodsTypeMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbdInventoryGoodsTypeCode: data.dbdInventoryGoodsTypeCode,
-            dbdInventoryGoodsTypeName: data.dbdInventoryGoodsTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: IInventoryGoodsTypeMaster, index) => {
-          handleDelete(data.inventoryGoodsTypeId);
-        }}
+        deleteFunction={handleDelete}
         data={inventoryGoodsTypeMasterData}
         columns={[
           {
