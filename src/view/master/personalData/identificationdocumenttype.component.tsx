@@ -17,10 +17,15 @@ import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   identificationDocumentTypeEn: string;
   identificationDocumentTypeTh: string;
+}
+
+interface ISearchData {
+  identificationDocumentTypeTh?: string;
 }
 
 export const IdentificationDocumentType: React.FC = () => {
@@ -49,17 +54,25 @@ export const IdentificationDocumentType: React.FC = () => {
     useState<IIdentificationDocumentType[]>([]);
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
   });
-
+  const [search, setSearch] = useState<ISearchData>({});
+  const [dropdown, setDropdown] = useState<IIdentificationDocumentType[]>([]);
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
 
-  const { success, error } = useToast();
-
   useEffect(() => {
+    showLoading();
+    MasterService.getIdentificationDocumentType()
+      .then((res) => {
+        setDropdown(res);
+        hideLoading();
+      })
+      .catch(() => {});
     handleGetData(pagging);
   }, []);
 
@@ -71,14 +84,57 @@ export const IdentificationDocumentType: React.FC = () => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setIdentificationDocumentTypeData(res.data);
-
         hideLoading();
       })
       .catch((err) => {
         hideLoading();
         error({ title: err.error });
       })
-      .finally(() => { });
+      .finally(() => {});
+  };
+
+  const handleAdd = () => {
+    setSubmited(false);
+    setMode("add");
+    setFormData({
+      identificationDocumentTypeEn: "",
+      identificationDocumentTypeTh: "",
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleEdit = (data: IIdentificationDocumentType) => {
+    setSubmited(false);
+    setMode("edit");
+    setEditTarget(data);
+    setFormData({
+      identificationDocumentTypeEn: data.identificationDocumentTypeEn,
+      identificationDocumentTypeTh: data.identificationDocumentTypeTh,
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleDelete = (data: IIdentificationDocumentType) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteIdentificationDocumentTypeById(
+          data.identificationDocumentTypeId
+        )
+          .then(() => {
+            handleSearch(pagging);
+            success({ title: "ลบข้อมูลสำเร็จ" });
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+      },
+      onClose: () => {},
+    });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -107,12 +163,13 @@ export const IdentificationDocumentType: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
         .catch(() => {
           hideLoading();
         })
-        .finally(() => { });
+        .finally(() => {});
     } else {
       payload.identificationDocumentTypeId =
         editTarget.identificationDocumentTypeId;
@@ -128,43 +185,28 @@ export const IdentificationDocumentType: React.FC = () => {
           console.log(res);
           popupRef.current?.closePopup();
           handleGetData(pagging);
-
+          success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
         })
         .catch(() => {
           hideLoading();
         })
-        .finally(() => { });
+        .finally(() => {});
     }
   };
 
-  const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteIdentificationDocumentTypeById(id)
-      .then(() => {
-        handleGetData(pagging);
-
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
+  const handleSearchClear = () => {
+    setSearch({
+      identificationDocumentTypeTh: undefined,
+    });
+  };
+  const handleSearchChange = (key: keyof ISearchData, value: any) => {
+    setSearch((prev) => ({ ...prev, [key]: value }));
   };
 
-  const [searchSelected, setSearchSelected] =
-    useState<IIdentificationDocumentType | null>(null);
-
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload: IPaggingSearch = {
-      ...p,
-      filter: {
-        identificationDocumentTypeTh:
-          formData.identificationDocumentTypeTh || undefined,
-      },
-    };
-    setPagging(payload);
-    handleGetData(payload);
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging(pagging);
+    handleGetData({ ...pagging, filter: search });
   };
 
   return (
@@ -173,21 +215,16 @@ export const IdentificationDocumentType: React.FC = () => {
         <div className="w-full">
           <BaseForm label="ประเภทเอกสารยืนยันตัวตน">
             <Dropdown
-              data={identificationDocumentTypeData}
-              value={formData.identificationDocumentTypeTh}
-              onChange={(val, role) => {
-                if (role) {
-                  setSearchSelected(role);
-                  setFormData((prev) => ({
-                    ...prev,
-                    identificationDocumentTypeTh: role.identificationDocumentTypeTh,
-                  }));
+              data={dropdown}
+              value={search.identificationDocumentTypeTh}
+              onChange={(val, search) => {
+                if (search) {
+                  handleSearchChange(
+                    "identificationDocumentTypeTh",
+                    search.identificationDocumentTypeTh
+                  );
                 } else {
-                  setSearchSelected(null);
-                  setFormData((prev) => ({
-                    ...prev,
-                    identificationDocumentTypeTh: "",
-                  }));
+                  handleSearchChange("identificationDocumentTypeTh", undefined);
                 }
               }}
               labelKey="identificationDocumentTypeTh"
@@ -205,14 +242,7 @@ export const IdentificationDocumentType: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {
-                setSearchSelected(null);
-                setFormData((prev) => ({
-                  ...prev,
-                  identificationDocumentTypeTh: "",
-                }));
-                handleGetData(pagging);
-              }}
+              onClick={handleSearchClear}
             />
           </div>
 
@@ -220,6 +250,10 @@ export const IdentificationDocumentType: React.FC = () => {
             <Button
               text="ค้นหา"
               onClick={() => {
+                const p = pagging;
+                p.page = 1;
+                p.sortBy = undefined;
+                p.order = undefined;
                 handleSearch(pagging);
               }}
             />
@@ -230,7 +264,7 @@ export const IdentificationDocumentType: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลประเภทเอกสารยืนยันตัวตน"
         ref={popupRef}
-        onClose={() => { }}
+        onClose={() => {}}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -297,30 +331,11 @@ export const IdentificationDocumentType: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            identificationDocumentTypeEn: "",
-            identificationDocumentTypeTh: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IIdentificationDocumentType, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            identificationDocumentTypeEn: data.identificationDocumentTypeEn,
-            identificationDocumentTypeTh: data.identificationDocumentTypeTh,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: IIdentificationDocumentType, index) => {
-          handleDelete(data.identificationDocumentTypeId);
-        }}
+        deleteFunction={handleDelete}
         data={identificationDocumentTypeData}
         columns={[
           {
