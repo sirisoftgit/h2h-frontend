@@ -17,6 +17,7 @@ import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   cbsPrefixNameTh: string;
@@ -26,6 +27,11 @@ interface IFormData {
   dbdPrefixFullNameTh: string;
   dbdPrefixNameEn: string;
   dbdPrefixNameTh: string;
+}
+
+interface ISearchData {
+  dbdPrefixNameTh?: string;
+  dbdPrefixFullNameTh?: string;
 }
 
 export const PrefixMaster: React.FC = () => {
@@ -62,6 +68,7 @@ export const PrefixMaster: React.FC = () => {
   const [prefixMasterData, setPrefixMasterData] = useState<IPrefixMaster[]>([]);
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
@@ -70,27 +77,85 @@ export const PrefixMaster: React.FC = () => {
 
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
+
+  const [prefixDropdown, setPrefixDropdown] = useState<IPrefixMaster[]>([]);
   useEffect(() => {
+    showLoading();
+    MasterService.getPrefixMaster()
+      .then((res) => {
+        console.log(res);
+        setPrefixDropdown(res);
+        hideLoading();
+      })
+      .catch(() => {});
     handleGetData(pagging);
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
     showLoading();
     MasterService.postGetSomePrefixMaster(pagging)
-
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setPrefixMasterData(res.data);
-
         hideLoading();
       })
       .catch((err) => {
         hideLoading();
         error({ title: err.error });
-      })
+      });
+  };
 
-      .finally(() => { });
+  const handleAdd = () => {
+    setSubmited(false);
+    setMode("add");
+    setFormData({
+      cbsPrefixNameTh: "",
+      cbsPrefixNameEn: "",
+      dbdPrefixCode: "",
+      dbdPrefixFullNameEn: "",
+      dbdPrefixFullNameTh: "",
+      dbdPrefixNameEn: "",
+      dbdPrefixNameTh: "",
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleEdit = (data: IPrefixMaster) => {
+    setSubmited(false);
+    setMode("edit");
+    setEditTarget(data);
+    setFormData({
+      cbsPrefixNameEn: data.cbsPrefixNameEn,
+      cbsPrefixNameTh: data.cbsPrefixNameTh,
+      dbdPrefixCode: data.dbdPrefixCode,
+      dbdPrefixFullNameEn: data.dbdPrefixFullNameEn,
+      dbdPrefixFullNameTh: data.dbdPrefixFullNameTh,
+      dbdPrefixNameEn: data.dbdPrefixNameEn,
+      dbdPrefixNameTh: data.dbdPrefixNameTh,
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleDelete = (data: IPrefixMaster) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deletePrefixMasterById(data.prefixId)
+          .then(() => {
+            handleSearch(pagging);
+            success({ title: "ลบข้อมูลสำเร็จ" });
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+      },
+      onClose: () => {},
+    });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -125,13 +190,13 @@ export const PrefixMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
-
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
         .catch(() => {
           hideLoading();
         })
-        .finally(() => { });
+        .finally(() => {});
     } else {
       payload.prefixId = editTarget.prefixId;
       payload.isActive = editTarget.isActive;
@@ -147,44 +212,31 @@ export const PrefixMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
-
+          success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
         })
         .catch(() => {
           hideLoading();
         })
-        .finally(() => { });
+        .finally(() => {});
     }
   };
 
-  const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deletePrefixMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
+  const [search, setSearch] = useState<ISearchData>({});
 
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
+  const handleSearchClear = () => {
+    setSearch({
+      dbdPrefixNameTh: undefined,
+      dbdPrefixFullNameTh: undefined,
+    });
+  };
+  const handleSearchChange = (key: keyof ISearchData, value: any) => {
+    setSearch((prev) => ({ ...prev, [key]: value }));
   };
 
-  const [searchSelected, setSearchSelected] = useState<IPrefixMaster | null>(
-    null
-  );
-
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload: IPaggingSearch = {
-      ...p,
-      filter: {
-        dbdPrefixNameTh: formData.dbdPrefixNameTh || undefined,
-        dbdPrefixFullNameTh: formData.dbdPrefixFullNameTh || undefined,
-      },
-    };
-    setPagging(payload);
-    handleGetData(payload);
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging(pagging);
+    handleGetData({ ...pagging, filter: search });
   };
 
   return (
@@ -193,23 +245,13 @@ export const PrefixMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="คำนำหน้า(ตัวย่อ)">
             <Dropdown
-              data={prefixMasterData}
-              value={formData.dbdPrefixNameTh}
-              onChange={(val, role) => {
-                if (role) {
-                  setSearchSelected(role);
-                  setFormData((prev) => ({
-                    ...prev,
-                    dbdPrefixNameTh: role.dbdPrefixNameTh,
-                    dbdPrefixFullNameTh: role.dbdPrefixFullNameTh,
-                  }));
+              data={prefixDropdown}
+              value={search.dbdPrefixNameTh}
+              onChange={(val, search) => {
+                if (search) {
+                  handleSearchChange("dbdPrefixNameTh", search.dbdPrefixNameTh);
                 } else {
-                  setSearchSelected(null);
-                  setFormData((prev) => ({
-                    ...prev,
-                    dbdPrefixNameTh: "",
-                    dbdPrefixFullNameTh: "",
-                  }));
+                  handleSearchChange("dbdPrefixNameTh", undefined);
                 }
               }}
               labelKey="dbdPrefixNameTh"
@@ -222,23 +264,16 @@ export const PrefixMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="คำนำหน้า(เต็ม)">
             <Dropdown
-              data={prefixMasterData}
-              value={formData.dbdPrefixFullNameTh}
-              onChange={(val, role) => {
-                if (role) {
-                  setSearchSelected(role);
-                  setFormData((prev) => ({
-                    ...prev,
-                    dbdPrefixNameTh: role.dbdPrefixNameTh,
-                    dbdPrefixFullNameTh: role.dbdPrefixFullNameTh,
-                  }));
+              data={prefixDropdown}
+              value={search.dbdPrefixFullNameTh}
+              onChange={(val, search) => {
+                if (search) {
+                  handleSearchChange(
+                    "dbdPrefixFullNameTh",
+                    search.dbdPrefixFullNameTh
+                  );
                 } else {
-                  setSearchSelected(null);
-                  setFormData((prev) => ({
-                    ...prev,
-                    dbdPrefixNameTh: "",
-                    dbdPrefixFullNameTh: "",
-                  }));
+                  handleSearchChange("dbdPrefixFullNameTh", undefined);
                 }
               }}
               labelKey="dbdPrefixFullNameTh"
@@ -256,15 +291,7 @@ export const PrefixMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {
-                setSearchSelected(null);
-                setFormData((prev) => ({
-                  ...prev,
-                  dbdPrefixNameTh: "",
-                  dbdPrefixFullNameTh: "",
-                }));
-                handleGetData(pagging);
-              }}
+              onClick={handleSearchClear}
             />
           </div>
 
@@ -272,6 +299,10 @@ export const PrefixMaster: React.FC = () => {
             <Button
               text="ค้นหา"
               onClick={() => {
+                const p = pagging;
+                p.page = 1;
+                p.sortBy = undefined;
+                p.order = undefined;
                 handleSearch(pagging);
               }}
             />
@@ -279,7 +310,7 @@ export const PrefixMaster: React.FC = () => {
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่มคำนำหน้าชื่อ" ref={popupRef} onClose={() => { }}>
+      <PopupDialog header="เพิ่มคำนำหน้าชื่อ" ref={popupRef} onClose={() => {}}>
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">
@@ -301,7 +332,7 @@ export const PrefixMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุคำนำหน้า(ตัวย่อ)"
                   value={formData.dbdPrefixNameTh}
-                  maxLength={50}
+                  maxLength={51}
                   onChange={(val: string) => {
                     handleChange("dbdPrefixNameTh", val);
                   }}
@@ -316,7 +347,7 @@ export const PrefixMaster: React.FC = () => {
                 <InputText
                   placeholder="คำนำหน้า(เต็ม)"
                   value={formData.dbdPrefixFullNameTh}
-                  maxLength={50}
+                  maxLength={51}
                   onChange={(val: string) => {
                     handleChange("dbdPrefixFullNameTh", val);
                   }}
@@ -364,40 +395,11 @@ export const PrefixMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            cbsPrefixNameTh: "",
-            cbsPrefixNameEn: "",
-            dbdPrefixCode: "",
-            dbdPrefixFullNameEn: "",
-            dbdPrefixFullNameTh: "",
-            dbdPrefixNameEn: "",
-            dbdPrefixNameTh: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IPrefixMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            cbsPrefixNameEn: data.cbsPrefixNameEn,
-            cbsPrefixNameTh: data.cbsPrefixNameTh,
-            dbdPrefixCode: data.dbdPrefixCode,
-            dbdPrefixFullNameEn: data.dbdPrefixFullNameEn,
-            dbdPrefixFullNameTh: data.dbdPrefixFullNameTh,
-            dbdPrefixNameEn: data.dbdPrefixNameEn,
-            dbdPrefixNameTh: data.dbdPrefixNameTh,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: IPrefixMaster, index) => {
-          handleDelete(data.prefixId);
-        }}
+        deleteFunction={handleDelete}
         data={prefixMasterData}
         columns={[
           {
