@@ -63,6 +63,7 @@ import {
   IJuristicType,
   IClaimSpecificDebtorMaster,
   IClaimSpecificDebtorMasterPayload,
+  ISubDistrictMasterRespone,
 } from "../model/master/masterdata.model";
 import { IDebtControlMaster } from "../model/master/masterdata.model";
 import { IDebtControlMasterPayload } from "../model/master/masterdata.model";
@@ -778,10 +779,6 @@ const MasterService = {
     return api.get("/api/master/province-master");
   },
 
-  async getProvinceMasterCreateDropdown(provinceId: number): Promise<any> {
-    return api.get(`/api/master/sub-district-master/create?proviceId=${provinceId}`);
-  },
-
   async postGetSomeProvinceMaster(
     pagging: IPaggingSearch
   ): Promise<IResPagging<IProvinceMaster>> {
@@ -1074,6 +1071,19 @@ const MasterService = {
     pagging: IPaggingSearch
   ): Promise<IResPagging<ISubDistrictMaster>> {
     return api.post("/api/master/sub-district-master/getsome", { ...pagging });
+  },
+
+  async getSubDistrictMasterCreateDropdown(provinceId?: number): Promise<ISubDistrictMasterRespone> {
+    let url = "/api/master/sub-district-master/create";
+    if (provinceId !== undefined) {
+      url += `?provinceId=${provinceId}`;
+    }
+    return api.get(url);
+  },
+
+  async getSubDistrictMasterEditDropdown(subDistrictId: string|number,provinceId?: number): Promise<ISubDistrictMasterRespone> {
+    return api.get("/api/master/sub-district-master/edit/"+subDistrictId);
+
   },
 
   async getSubDistrictMaster(): Promise<ISubDistrictMaster[]> {

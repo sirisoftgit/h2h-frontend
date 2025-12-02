@@ -96,27 +96,7 @@ export const SubDistrictMaster: React.FC = () => {
     ISubDistrictMaster[]
   >([]);
   useEffect(() => {
-    MasterService.getProvinceMaster()
-      .then((res) => {
-        setProvinceDropDown(res);
-        return MasterService.getDistrictMaster();
-      })
-      .then((districtRes) => {
-        setDistrictDropDown(districtRes);
-        return MasterService.getSubDistrictMaster();
-      })
-      .then((subDistrictRes) => {
-        setSubDistrictDropDown(subDistrictRes);
-        hideLoading();
-      })
-      .catch((err) => {
-        error({ title: err.error });
-        hideLoading();
-      })
-      .finally(() => {
-        handleGetData(pagging);
-      });
-
+    handleGetData(pagging);
     if (!districtDropDownCreate || districtDropDownCreate.length === 0) {
       handleChange("districtId", undefined);
     }
@@ -124,33 +104,32 @@ export const SubDistrictMaster: React.FC = () => {
 
   const handleGetData = (pagging: IPaggingSearch) => {
     showLoading();
+
     MasterService.postGetSomeSubDistrictMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setSubdistrictMasterData(res.data);
-
-        MasterService.getProvinceMaster()
-          .then((res) => {
-            setProvinceDropDown(res);
-          })
-          .catch(() => { });
-
-        MasterService.getDistrictMaster()
-          .then((res) => {
-            setDistrictDropDown(res);
-          })
-          .catch(() => { });
-
-        MasterService.getSubDistrictMaster()
-          .then((res) => {
-            setSubDistrictDropDown(res);
-          })
-          .catch(() => { });
-        hideLoading();
       })
-      .catch((err) => { })
-      .finally(() => { });
+      .catch(() => {});
+    MasterService.getProvinceMaster()
+      .then((res) => {
+        setProvinceDropDown(res);
+      })
+      .catch(() => {});
+
+    MasterService.getDistrictMaster()
+      .then((res) => {
+        setDistrictDropDown(res);
+      })
+      .catch(() => {});
+
+    MasterService.getSubDistrictMaster()
+      .then((res) => {
+        setSubDistrictDropDown(res);
+      })
+      .catch(() => {});
+    hideLoading();
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -169,23 +148,16 @@ export const SubDistrictMaster: React.FC = () => {
     setMode("add");
     //getDropdown
     showLoading();
-    MasterService.getProvinceMaster()
+    MasterService.getSubDistrictMasterCreateDropdown()
       .then((res) => {
-        setProvinceDropDown(res);
+        console.log("AA: ", res);
+        setDistrictDropDownCreateDropDown(res.districts);
       })
-      .catch(() => { });
+      .catch((err) => {
+        hideLoading();
+        error({ title: err.error });
+      });
 
-    MasterService.getDistrictMaster()
-      .then((res) => {
-        setDistrictDropDown(res);
-      })
-      .catch(() => { });
-
-    MasterService.getSubDistrictMaster()
-      .then((res) => {
-        setSubDistrictDropDown(res);
-      })
-      .catch(() => { });
     hideLoading();
     popupRef.current?.openPopup();
   };
@@ -201,7 +173,17 @@ export const SubDistrictMaster: React.FC = () => {
       provinceName: data.provinceName,
     });
     setMode("edit");
-
+    showLoading();
+    console.log(data.subDistrictId);
+    MasterService.getSubDistrictMasterEditDropdown(data.subDistrictId)
+      .then((res) => {
+        console.log(res);
+        setDistrictDropDownCreateDropDown(res.districts);
+      })
+      .catch((err) => {
+        hideLoading();
+        error({ title: err.error });
+      });
     popupRef.current?.openPopup();
   };
 
@@ -307,14 +289,10 @@ export const SubDistrictMaster: React.FC = () => {
   const handleProvinceChange = (data?: IProvinceMaster) => {
     setIsUseCreateDropdown(true);
 
-    if (!data) {
-      setDistrictDropDownCreateDropDown([]);
-
-      return;
-    }
-    MasterService.getProvinceMasterCreateDropdown(data.provinceId)
+    console.log(data?.provinceId);
+    MasterService.getSubDistrictMasterCreateDropdown(data?.provinceId)
       .then((res) => {
-        console.log(res);
+        console.log("AAA: ", res);
         setDistrictDropDownCreateDropDown(res.districts);
       })
       .catch((err) => {
@@ -477,7 +455,6 @@ export const SubDistrictMaster: React.FC = () => {
                   placeholder="ตำบล/แขวงบน DBD"
                   value={formData.dbdSubDistrictName ?? undefined}
                   maxLength={51}
-                  disabled={mode === "edit"}
                   onChange={(e) => handleChange("dbdSubDistrictName", e)}
                   required
                   submited={submited}
@@ -491,7 +468,6 @@ export const SubDistrictMaster: React.FC = () => {
                   placeholder="รหัสตำบล/แขวงบน DBD"
                   value={formData.dbdSubDistrictCode ?? undefined}
                   maxLength={10}
-                  disabled={mode === "edit"}
                   onChange={(e) => handleChange("dbdSubDistrictCode", e)}
                   required
                   submited={submited}
@@ -505,7 +481,6 @@ export const SubDistrictMaster: React.FC = () => {
                   placeholder="รหัสไปรษณีย์"
                   value={formData.postalCode ?? undefined}
                   maxLength={6}
-                  disabled={mode === "edit"}
                   onChange={(e) => handleChange("postalCode", e)}
                   required
                   submited={submited}

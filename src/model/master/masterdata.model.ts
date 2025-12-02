@@ -761,3 +761,10 @@ export interface IPayerInfoMasterPayload {
   phoneNumber: string;
   postalCode: string;
 }
+
+
+export interface ISubDistrictMasterRespone{
+    provinces: IProvinceMaster[],
+    districts: IDistrictMaster[],
+    subDistrict: ISubDistrictMaster 
+}
