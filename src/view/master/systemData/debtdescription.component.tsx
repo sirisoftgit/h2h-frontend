@@ -10,17 +10,19 @@ import TextArea from "antd/es/input/TextArea";
 import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
+  debtControlId: number;
   debtDescription: string;
   oldDebtDescription: string;
 }
 
 export const DebtDescriptionMaster: React.FC = () => {
   const [formData, setFormData] = useState<IFormData>({
+    debtControlId: 0,
     debtDescription: "",
     oldDebtDescription: "",
   });
 
-  const [mode] = useState<"add" | "edit">("add");
+  const [mode] = useState<"add" | "edit">("edit");
   const [editTarget] = useState<IDebtControlMaster>({
     debtControlId: 0,
     controlDescription: "",
@@ -53,6 +55,7 @@ export const DebtDescriptionMaster: React.FC = () => {
         const latest = res[0];
         // ถ้ามีข้อมูล ให้ใช้ debtDescription ของตัวล่าสุด
         setFormData({
+          debtControlId: latest ? latest.debtControlId : 0,
           debtDescription: latest ? latest.debtDescription : "",
           oldDebtDescription: latest ? latest.debtDescription : "",
         });
@@ -87,9 +90,11 @@ export const DebtDescriptionMaster: React.FC = () => {
         .catch(() => { hideLoading(); })
         .finally(() => { });
     } else {
-      payload.debtControlId = editTarget.debtControlId;
+      payload.debtControlId = formData.debtControlId;
       payload.isActive = editTarget.isActive;
       payload.debtDescription = formData.debtDescription;
+
+      console.log(payload);
 
       MasterService.putDebtDescriptionMaster(payload)
         .then(() => {

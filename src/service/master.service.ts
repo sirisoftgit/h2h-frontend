@@ -607,7 +607,7 @@ const MasterService = {
     return api.post("/api/master/property-building-type-master", payload);
   },
 
-  async putPropertyBuildingTypeMasterr(
+  async putPropertyBuildingTypeMaster(
     payload: IPropertyBuildingTypeMasterPayload
   ): Promise<unknown> {
     return api.put("/api/master/property-building-type-master", payload);
@@ -816,7 +816,7 @@ const MasterService = {
     return api.put("/api/master/district-master", payload);
   },
 
-  async deleteDistrictMasterrById(
+  async deleteDistrictMasterById(
     districtId: number
   ): Promise<IDistrictMasterPayload> {
     return api.delete(`/api/master/district-master/${districtId}`);
@@ -827,8 +827,8 @@ const MasterService = {
     return api.get("/api/master/debt-control-master");
   },
 
-    async postGetSomeDebtControlMaster(pagging:IPaggingSearch): Promise<IResPagging<IDebtControlMaster>> {
-    return api.post("/api/master/debt-control-master/getsome",{...pagging});
+  async postGetSomeDebtControlMaster(pagging: IPaggingSearch): Promise<IResPagging<IDebtControlMaster>> {
+    return api.post("/api/master/debt-control-master/getsome", { ...pagging });
   },
 
   async postDebtControlMaster(
@@ -840,7 +840,7 @@ const MasterService = {
   async putDebtControlMaster(
     payload: IDebtControlMasterPayload
   ): Promise<unknown> {
-    return api.put("/api/master/debt-control-masterr", payload);
+    return api.put("/api/master/debt-control-master", payload);
   },
 
   async deleteDebtControlMasterById(
@@ -1020,7 +1020,7 @@ const MasterService = {
   },
 
   //drop down baac province
-  async getBaacProvinceMasterCreate(): Promise<{baacRegion:IBaacRegionMaster[]}> {
+  async getBaacProvinceMasterCreate(): Promise<{ baacRegion: IBaacRegionMaster[] }> {
     return api.get(
       `/api/master/baac-organization-master/baac-province-office-master/create`
     );
@@ -1056,15 +1056,15 @@ const MasterService = {
   },
 
 
-    // _________________________________JuristicType____________________________________
+  // _________________________________JuristicType____________________________________
   async postJuristicTypeMaster(
     payload: IJuristicTypePayload
   ): Promise<unknown> {
     return api.post("/api/master/juristic-type-master", payload);
   },
 
-  async postGetSomeJuristicTypeMaster(pagging: IPaggingSearch): Promise<IResPagging<IJuristicType>>{
-    return api.post("/api/master/juristic-type-master/getsome",{...pagging})
+  async postGetSomeJuristicTypeMaster(pagging: IPaggingSearch): Promise<IResPagging<IJuristicType>> {
+    return api.post("/api/master/juristic-type-master/getsome", { ...pagging })
   },
 
   async putJuristicTypeMaster(payload: IJuristicTypePayload): Promise<unknown> {

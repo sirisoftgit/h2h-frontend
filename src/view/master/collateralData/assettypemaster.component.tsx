@@ -1,4 +1,4 @@
-import { useEffect,  useState } from "react";
+import { useEffect, useState } from "react";
 import DataTable from "../../../component/ui/datatable.component";
 import {
   IAssetTypeMaster,
@@ -10,7 +10,7 @@ import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
 
 export const AssetTypeMaster: React.FC = () => {
-  const [assetTypeMasterrData, setAssetTypeMasterData] = useState<
+  const [assetTypeMasterData, setAssetTypeMasterData] = useState<
     IAssetTypeMaster[]
   >([]);
 
@@ -94,7 +94,7 @@ export const AssetTypeMaster: React.FC = () => {
           console.log("New Active:", checked);
           handleActiveToggle(data, checked);
         }}
-        data={assetTypeMasterrData}
+        data={assetTypeMasterData}
         columns={[
           {
             header: "ประเภทหลักประกัน",

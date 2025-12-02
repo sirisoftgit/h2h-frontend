@@ -108,7 +108,7 @@ export const DistrictMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleGetProvince = () => {
@@ -118,7 +118,7 @@ export const DistrictMaster: React.FC = () => {
         setProvinceList(res);
         hideLoading();
       })
-      .catch(() => {});
+      .catch(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -170,7 +170,7 @@ export const DistrictMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.districtId = editTarget.districtId;
       payload.provinceId = editTarget.provinceId;
@@ -189,13 +189,13 @@ export const DistrictMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
   const handleDelete = (id: any) => {
     showLoading();
-    MasterService.deleteDistrictMasterrById(id)
+    MasterService.deleteDistrictMasterById(id)
       .then(() => {
         handleGetData(pagging);
 
@@ -204,7 +204,7 @@ export const DistrictMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
@@ -228,7 +228,7 @@ export const DistrictMaster: React.FC = () => {
               onChange={(val, district) => {
                 if (district) { handleSearchChange("districtId", district.districtId) }
                 else { handleSearchChange("districtId", undefined) }
-                }
+              }
               }
               labelKey="dbaDistrictName"
               valueKey="districtId"
@@ -249,15 +249,15 @@ export const DistrictMaster: React.FC = () => {
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button 
-              text="ค้นหา" 
+            <Button
+              text="ค้นหา"
               onClick={() => {
                 const p = pagging;
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
                 handleSearch(p);
-              }} 
+              }}
             />
           </div>
         </div>
@@ -266,7 +266,7 @@ export const DistrictMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลอำเภอ/เขต"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex flex-wrap  gap-4 mx-8">

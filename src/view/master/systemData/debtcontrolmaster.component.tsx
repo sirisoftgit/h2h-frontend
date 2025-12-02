@@ -13,17 +13,19 @@ import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
+  debtControlId: number;
   controlDescription: string;
   oldControlDescription: string;
 }
 
 export const DebtControlMaster: React.FC = () => {
   const [formData, setFormData] = useState<IFormData>({
+    debtControlId: 0,
     controlDescription: "",
     oldControlDescription: "",
   });
 
-  const [mode] = useState<"add" | "edit">("add");
+  const [mode, setMode] = useState<"add" | "edit">("edit");
   const [editTarget] = useState<IDebtControlMaster>({
     debtControlId: 0,
     controlDescription: "",
@@ -53,7 +55,14 @@ export const DebtControlMaster: React.FC = () => {
       .then((res) => {
         console.log(res);
         const latest = res[0];
+        if (latest) {
+          setMode("edit");
+        }
+        else {
+          setMode("add");
+        }
         setFormData({
+          debtControlId: latest ? latest.debtControlId : 0,
           controlDescription: latest ? latest.controlDescription : "",
           oldControlDescription: latest ? latest.controlDescription : "",
         });
@@ -98,9 +107,11 @@ export const DebtControlMaster: React.FC = () => {
           error({ title: err.error })
         })
     } else {
-      payload.debtControlId = editTarget.debtControlId;
+      payload.debtControlId = formData.debtControlId;
       payload.isActive = editTarget.isActive;
       payload.controlDescription = formData.controlDescription;
+
+      console.log(payload);
 
       MasterService.putDebtControlMaster(payload)
         .then(() => {
