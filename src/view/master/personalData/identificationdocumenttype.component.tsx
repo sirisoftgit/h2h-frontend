@@ -211,7 +211,7 @@ export const IdentificationDocumentType: React.FC = () => {
 
   return (
     <>
-      <div className="flex   ">
+      {/* <div className="flex   ">
         <div className="w-full">
           <BaseForm label="ประเภทเอกสารยืนยันตัวตน">
             <Dropdown
@@ -259,7 +259,7 @@ export const IdentificationDocumentType: React.FC = () => {
             />
           </div>
         </div>
-      </BaseForm>
+      </BaseForm> */}
 
       <PopupDialog
         header="เพิ่มข้อมูลประเภทเอกสารยืนยันตัวตน"
@@ -269,9 +269,9 @@ export const IdentificationDocumentType: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="ประเภทเอกสารยืนยันตัวตนภาษาอังกฤษ" required>
+              <BaseForm label="รหัสหลักฐานแสดงตัวตน" required>
                 <InputText
-                  placeholder="ระบุประเภทเอกสารยืนยันตัวตนภาษาอังกฤษ"
+                  placeholder="รหัสหลักฐานแสดงตัวตน"
                   value={formData.identificationDocumentTypeEn}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -284,9 +284,9 @@ export const IdentificationDocumentType: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ประเภทเอกสารยืนยันตัวตนภาษาไทย" required>
+              <BaseForm label="ประเภทหลักฐานแสดงตัวตน" required>
                 <InputText
-                  placeholder="ประเภทเอกสารยืนยันตัวตนภาษาไทย"
+                  placeholder="ประเภทหลักฐานแสดงตัวตน"
                   value={formData.identificationDocumentTypeTh}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -339,12 +339,12 @@ export const IdentificationDocumentType: React.FC = () => {
         data={identificationDocumentTypeData}
         columns={[
           {
-            header: "ประเภทเอกสารยืนยันตัวตนภาษาอังกฤษ",
+            header: "รหัสหลักฐานแสดงตัวตน",
             key: "identificationDocumentTypeEn",
             class: "whitespace-nowrap",
           },
           {
-            header: "ประเภทเอกสารยืนยันตัวตนภาษาไทย",
+            header: "ประเภทหลักฐานแสดงตัวตน",
             key: "identificationDocumentTypeTh",
             class: "whitespace-nowrap",
           },

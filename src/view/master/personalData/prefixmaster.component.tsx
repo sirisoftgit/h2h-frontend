@@ -319,7 +319,7 @@ export const PrefixMaster: React.FC = () => {
             <div className="w-[calc(50%-8px)]">
               <BaseForm label="รหัสคำนำหน้า" required>
                 <InputText
-                  placeholder="ระบุรหัสคำนำหน้า"
+                  placeholder="รหัสคำนำหน้า"
                   value={formData.dbdPrefixCode}
                   maxLength={11}
                   onChange={(val: string) => {
@@ -333,7 +333,7 @@ export const PrefixMaster: React.FC = () => {
             <div className="w-[calc(50%-8px)]">
               <BaseForm label="คำนำหน้า(ตัวย่อ)" required>
                 <InputText
-                  placeholder="ระบุคำนำหน้า(ตัวย่อ)"
+                  placeholder="คำนำหน้า(ตัวย่อ)"
                   value={formData.dbdPrefixNameTh}
                   maxLength={51}
                   onChange={(val: string) => {
@@ -406,7 +406,7 @@ export const PrefixMaster: React.FC = () => {
         data={prefixMasterData}
         columns={[
           {
-            header: "รหัสประเภทคำนำหน้าชื่อ",
+            header: "รหัสคำนำหน้า",
             key: "dbdPrefixCode",
             class: "whitespace-nowrap",
           },

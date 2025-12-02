@@ -16,15 +16,15 @@ const PersonalData: React.FC = () => {
   }, []);
   return (
     <div>
-      <Layout header="การจัดการ Master Data | ข้อมูลบุคคลธรรมดา">
+      <Layout header="ข้อมูลบุคคลธรรมดา">
         {!loading && (
           <>
             <div className="space-y-8">
-              <Panel header="คำนำหน้าชื่อ">
+              <Panel header="ข้อมูลคำนำหน้าชื่อ">
                 <PrefixMaster />
               </Panel>
 
-              <Panel header="ประเภทเอกสารยืนยันตัวตน">
+              <Panel header="ข้อมูลประเภทเอกสารยืนยันตัวตน">
                 <IdentificationDocumentType />
               </Panel>
             </div>
