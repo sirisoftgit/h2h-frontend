@@ -222,6 +222,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
               onClick={() => {
                 setSearchText("");
               }}
+              iconSize={13}
             />
           </div>
 

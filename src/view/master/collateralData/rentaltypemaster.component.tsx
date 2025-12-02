@@ -216,6 +216,7 @@ export const RentalTypeMaster: React.FC = () => {
                 setPagging(p);
                 handleGetData(p);
               }}
+              iconSize={13}
             />
           </div>
 

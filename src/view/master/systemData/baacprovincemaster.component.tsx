@@ -299,6 +299,7 @@ export const BaacProvinceMaster: React.FC = () => {
               onClick={() => {
                 handleReset();
               }}
+              iconSize={13}
             />
           </div>
 

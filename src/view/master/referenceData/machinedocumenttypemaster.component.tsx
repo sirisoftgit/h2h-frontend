@@ -221,6 +221,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
               onClick={() => {
                 setSearchText("");
               }}
+              iconSize={13}
             />
           </div>
 

@@ -219,6 +219,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
               onClick={() => {
                 setSearchText("");
               }}
+              iconSize={13}
             />
           </div>
 

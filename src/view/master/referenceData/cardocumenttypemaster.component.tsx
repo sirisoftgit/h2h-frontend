@@ -238,6 +238,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
                 setSearchText("");
 
               }}
+              iconSize={13}
             />
           </div>
 

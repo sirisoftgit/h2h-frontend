@@ -227,6 +227,7 @@ export const CarTypeMaster: React.FC = () => {
               outline
               iconSrc={"/icons/cross.svg"}
               onClick={handleSearchClear}
+              iconSize={13}
             />
           </div>
 

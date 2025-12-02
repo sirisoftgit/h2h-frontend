@@ -221,6 +221,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
                 setSearchText("");
 
               }}
+              iconSize={13}
             />
           </div>
 

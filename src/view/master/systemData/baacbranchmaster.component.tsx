@@ -275,6 +275,7 @@ export const BaacBranchMaster: React.FC = () => {
               onClick={() => {
                 handleReset();
               }}
+              iconSize={13}
             />
           </div>
 

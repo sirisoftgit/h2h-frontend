@@ -236,6 +236,7 @@ export const TreeTypeMaster: React.FC = () => {
               onClick={() => {
                 setSearchText("")
               }}
+              iconSize={13}
             />
           </div>
 

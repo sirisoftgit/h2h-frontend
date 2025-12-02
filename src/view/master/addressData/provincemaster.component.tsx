@@ -180,9 +180,9 @@ export const ProvinceMaster: React.FC = () => {
               labelKey="dbdProvinceName"
               valueKey="provinceId"
               placeholder="จังหวัด"
-              onClear={() => { 
-                  handleSearchChange("provinceId", undefined) 
-                }
+              onClear={() => {
+                handleSearchChange("provinceId", undefined)
+              }
               }
             />
           </BaseForm>
@@ -197,6 +197,7 @@ export const ProvinceMaster: React.FC = () => {
               outline
               iconSrc={"/icons/cross.svg"}
               onClick={handleSearchClear}
+              iconSize={13}
             />
           </div>
 

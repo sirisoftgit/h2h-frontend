@@ -79,13 +79,13 @@ export const CountryMaster: React.FC = () => {
   const handleGetData = (pagging: IPaggingSearch) => {
     showLoading();
     MasterService.postGetSomeCountryMaster(pagging).then((res) => {
-        setTotalPage(res.total_pages);
-        setTotalItem(res.total);
-        setCountryMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => {})
-      .finally(() => {});
+      setTotalPage(res.total_pages);
+      setTotalItem(res.total);
+      setCountryMasterData(res.data);
+      hideLoading();
+    })
+      .catch((err) => { })
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -133,7 +133,7 @@ export const CountryMaster: React.FC = () => {
         .catch((err) => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.countryId = editTarget.countryId;
       payload.isActive = editTarget.isActive;
@@ -156,7 +156,7 @@ export const CountryMaster: React.FC = () => {
 
           handleSearch(pagging);
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -173,7 +173,7 @@ export const CountryMaster: React.FC = () => {
         error({ title: err.error });
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
@@ -200,9 +200,9 @@ export const CountryMaster: React.FC = () => {
               labelKey="countryTh"
               valueKey="countryId"
               placeholder="จังหวัด"
-              onClear={() => { 
-                  handleSearchChange("countryTh", undefined) 
-                }
+              onClear={() => {
+                handleSearchChange("countryTh", undefined)
+              }
               }
             />
           </BaseForm>
@@ -220,9 +220,9 @@ export const CountryMaster: React.FC = () => {
               labelKey="countryEn"
               valueKey="countryId"
               placeholder="จังหวัด"
-              onClear={() => { 
-                  handleSearchChange("countryEn", undefined) 
-                }
+              onClear={() => {
+                handleSearchChange("countryEn", undefined)
+              }
               }
             />
           </BaseForm>
@@ -237,22 +237,23 @@ export const CountryMaster: React.FC = () => {
               outline
               iconSrc={"/icons/cross.svg"}
               onClick={handleSearchClear}
+              iconSize={13}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
             <Button text="ค้นหา" onClick={() => {
-                const p = pagging;
-                p.page = 1;
-                p.sortBy = undefined;
-                p.order = undefined
-                handleSearch(p)
+              const p = pagging;
+              p.page = 1;
+              p.sortBy = undefined;
+              p.order = undefined
+              handleSearch(p)
             }} />
           </div>
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่มประเทศ" ref={popupRef} onClose={() => {}}>
+      <PopupDialog header="เพิ่มประเทศ" ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             {/* BaseForm แรก */}

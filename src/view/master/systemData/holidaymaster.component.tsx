@@ -73,7 +73,7 @@ export const HolidayMaster: React.FC = () => {
       holidayDate: undefined,
     });
   };
-  const handleUpdateData = () => {};
+  const handleUpdateData = () => { };
   return (
     <>
       <div className="flex -translate-y-2">
@@ -101,6 +101,7 @@ export const HolidayMaster: React.FC = () => {
               outline
               iconSrc={"/icons/cross.svg"}
               onClick={handleSearchClear}
+              iconSize={13}
             />
           </div>
 

@@ -222,6 +222,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
               onClick={() => {
                 setSearchText("");
               }}
+              iconSize={13}
             />
           </div>
 

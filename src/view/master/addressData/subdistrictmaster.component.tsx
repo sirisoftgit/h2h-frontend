@@ -134,23 +134,23 @@ export const SubDistrictMaster: React.FC = () => {
           .then((res) => {
             setProvinceDropDown(res);
           })
-          .catch(() => {});
+          .catch(() => { });
 
         MasterService.getDistrictMaster()
           .then((res) => {
             setDistrictDropDown(res);
           })
-          .catch(() => {});
+          .catch(() => { });
 
         MasterService.getSubDistrictMaster()
           .then((res) => {
             setSubDistrictDropDown(res);
           })
-          .catch(() => {});
+          .catch(() => { });
         hideLoading();
       })
-      .catch((err) => {})
-      .finally(() => {});
+      .catch((err) => { })
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -173,19 +173,19 @@ export const SubDistrictMaster: React.FC = () => {
       .then((res) => {
         setProvinceDropDown(res);
       })
-      .catch(() => {});
+      .catch(() => { });
 
     MasterService.getDistrictMaster()
       .then((res) => {
         setDistrictDropDown(res);
       })
-      .catch(() => {});
+      .catch(() => { });
 
     MasterService.getSubDistrictMaster()
       .then((res) => {
         setSubDistrictDropDown(res);
       })
-      .catch(() => {});
+      .catch(() => { });
     hideLoading();
     popupRef.current?.openPopup();
   };
@@ -222,7 +222,7 @@ export const SubDistrictMaster: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
   const handleSave = () => {
@@ -261,7 +261,7 @@ export const SubDistrictMaster: React.FC = () => {
         .catch((err) => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.subDistrictId = editTarget.subDistrictId;
       payload.isActive = editTarget.isActive;
@@ -283,7 +283,7 @@ export const SubDistrictMaster: React.FC = () => {
           hideLoading();
           error({ title: err.error });
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -392,6 +392,7 @@ export const SubDistrictMaster: React.FC = () => {
               outline
               iconSrc={"/icons/cross.svg"}
               onClick={handleSearchClear}
+              iconSize={13}
             />
           </div>
 

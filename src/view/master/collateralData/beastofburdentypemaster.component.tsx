@@ -171,6 +171,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
                 setPagging(p);
                 handleGetData(p);
               }}
+              iconSize={13}
             />
           </div>
 
