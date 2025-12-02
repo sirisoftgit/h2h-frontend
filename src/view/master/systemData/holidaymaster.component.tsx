@@ -76,7 +76,7 @@ export const HolidayMaster: React.FC = () => {
   const handleUpdateData = () => {};
   return (
     <>
-      <div className="flex   ">
+      <div className="flex -translate-y-2">
         <div className="w-full">
           <BaseForm label="วันที่">
             <DatePickerComponent
