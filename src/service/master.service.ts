@@ -778,8 +778,8 @@ const MasterService = {
     return api.get("/api/master/province-master");
   },
 
-  async getProvinceMasterCreateDropdown(provinceId: string): Promise<{province:IProvinceMaster[],district:IDistrictMaster[]}> {
-    return api.get(`/api/master/sub-district-master/create/${provinceId}`);
+  async getProvinceMasterCreateDropdown(provinceId: number): Promise<any> {
+    return api.get(`/api/master/sub-district-master/create?proviceId=${provinceId}`);
   },
 
   async postGetSomeProvinceMaster(

@@ -116,7 +116,11 @@ export const SubDistrictMaster: React.FC = () => {
       .finally(() => {
         handleGetData(pagging);
       });
-  }, []);
+
+    if (!districtDropDownCreate || districtDropDownCreate.length === 0) {
+      handleChange("districtId", undefined);
+    }
+  }, [districtDropDownCreate]);
 
   const handleGetData = (pagging: IPaggingSearch) => {
     showLoading();
@@ -300,14 +304,18 @@ export const SubDistrictMaster: React.FC = () => {
     });
   };
 
-  const handleMap = (data: IProvinceMaster) => {
-    const provineId = data.provinceId.toString();
+  const handleProvinceChange = (data?: IProvinceMaster) => {
     setIsUseCreateDropdown(true);
-    setDistrictDropDownCreateDropDown([]);
-    MasterService.getProvinceMasterCreateDropdown(provineId)
+
+    if (!data) {
+      setDistrictDropDownCreateDropDown([]);
+
+      return;
+    }
+    MasterService.getProvinceMasterCreateDropdown(data.provinceId)
       .then((res) => {
         console.log(res);
-        setDistrictDropDownCreateDropDown(res.district);
+        setDistrictDropDownCreateDropDown(res.districts);
       })
       .catch((err) => {
         hideLoading();
@@ -422,15 +430,18 @@ export const SubDistrictMaster: React.FC = () => {
                   onChange={(val, data) => {
                     if (data) {
                       handleChange("provinceName", data.dbdProvinceName);
-                      handleMap(data);
+                      handleProvinceChange(data);
                     } else {
                       handleChange("provinceName", undefined);
+                      handleProvinceChange(undefined);
                     }
                   }}
                   labelKey="dbdProvinceName"
                   valueKey="provinceId"
                   placeholder="จังหวัด"
-                  onClear={() => handleChange("provinceName", undefined)}
+                  onClear={() => {
+                    handleChange("provinceName", undefined);
+                  }}
                   required
                   submited={submited}
                 />
@@ -440,11 +451,7 @@ export const SubDistrictMaster: React.FC = () => {
             <div className="w-[calc(50%-8px)]">
               <BaseForm label="อำเภอ/เขต" required>
                 <Dropdown
-                  data={
-                    isUseCreateDropdown
-                      ? districtDropDownCreate
-                      : districtDropDown
-                  }
+                  data={districtDropDownCreate}
                   value={formData.districtId ?? undefined}
                   onChange={(val, data) => {
                     if (data) {
