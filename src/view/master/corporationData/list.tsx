@@ -23,11 +23,11 @@ const CorporationData: React.FC = () => {
   }, []);
   return (
     <div>
-      <Layout header="การจัดการ Master Data | ข้อมูลประเภทนิติบุคคล">
+      <Layout header="ข้อมูลประเภทนิติบุคคล">
         {!loading && (
           <>
             <div className="space-y-8">
-              <Panel header="ประเภทนิติบุคคล">
+              <Panel header="ข้อมูลประเภทนิติบุคคล">
                 <JuristicType />
               </Panel>
             </div>
