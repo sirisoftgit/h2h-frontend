@@ -91,7 +91,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         error({ title: err.error });
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -101,7 +101,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
   const handleSave = () => {
     setSubmited(true);
     showLoading();
-    if (!formData.dbdPropertyBuildingTypeCode ||formData.dbdPropertyBuildingTypeName === "") {
+    if (!formData.dbdPropertyBuildingTypeCode || formData.dbdPropertyBuildingTypeName === "") {
       hideLoading();
       return;
     }
@@ -129,7 +129,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.propertyBuildingTypeId = editTarget.propertyBuildingTypeId;
       payload.isActive = editTarget.isActive;
@@ -149,7 +149,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
           hideLoading();
           error({ title: err.error });
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -193,7 +193,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
 
@@ -264,9 +264,11 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทสิ่งปลูกสร้าง"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลประเภทสิ่งปลูกสร้าง" : "แก้ไขข้อมูลประเภทสิ่งปลูกสร้าง"
+        }
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">

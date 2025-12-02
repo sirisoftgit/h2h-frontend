@@ -317,7 +317,9 @@ export const BaacProvinceMaster: React.FC = () => {
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่ม สนจ." ref={popupRef} onClose={() => { }}>
+      <PopupDialog header={
+        mode === "add" ? "เพิ่ม สนจ." : "แก้ไข สนจ."
+      } ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">

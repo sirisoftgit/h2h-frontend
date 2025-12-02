@@ -231,7 +231,9 @@ export const RentalTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทสิทธิการเช่า"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลประเภทสิทธิการเช่า" : "แก้ไขข้อมูลประเภทสิทธิการเช่า"
+        }
         ref={popupRef}
         onClose={() => { }}
       >

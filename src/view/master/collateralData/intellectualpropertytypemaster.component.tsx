@@ -78,7 +78,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleAdd = () => {
@@ -121,7 +121,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
 
@@ -156,7 +156,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.intellectualPropertyTypeId =
         editTarget.intellectualPropertyTypeId;
@@ -177,7 +177,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -189,9 +189,11 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
   return (
     <>
       <PopupDialog
-        header="เพิ่มข้อมูลประเภททรัพย์สินทางปัญญา"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลประเภททรัพย์สินทางปัญญา" : "แก้ไขข้อมูลประเภททรัพย์สินทางปัญญา"
+        }
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">

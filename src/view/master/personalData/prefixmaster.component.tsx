@@ -87,7 +87,7 @@ export const PrefixMaster: React.FC = () => {
         setPrefixDropdown(res);
         hideLoading();
       })
-      .catch(() => {});
+      .catch(() => { });
     handleGetData(pagging);
   }, []);
 
@@ -154,7 +154,7 @@ export const PrefixMaster: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
 
@@ -196,7 +196,7 @@ export const PrefixMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.prefixId = editTarget.prefixId;
       payload.isActive = editTarget.isActive;
@@ -218,7 +218,7 @@ export const PrefixMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -279,8 +279,8 @@ export const PrefixMaster: React.FC = () => {
               labelKey="dbdPrefixFullNameTh"
               valueKey="prefixId"
               placeholder="คำนำหน้า(เต็ม)"
-              onClear={()=>{
-                 handleSearchChange("dbdPrefixFullNameTh", undefined);
+              onClear={() => {
+                handleSearchChange("dbdPrefixFullNameTh", undefined);
               }}
             />
           </BaseForm>
@@ -313,7 +313,9 @@ export const PrefixMaster: React.FC = () => {
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่มคำนำหน้าชื่อ" ref={popupRef} onClose={() => {}}>
+      <PopupDialog header={
+        mode === "add" ? "เพิ่มคำนำหน้าชื่อ" : "แก้ไขคำนำหน้าชื่อ"
+      } ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">

@@ -186,7 +186,9 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทสัตว์พาหนะ"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลประเภทสัตว์พาหนะ" : "แก้ไขข้อมูลประเภทสัตว์พาหนะ"
+        }
         ref={popupRef}
         onClose={() => { }}
       >

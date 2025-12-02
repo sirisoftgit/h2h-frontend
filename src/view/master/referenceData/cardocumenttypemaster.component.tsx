@@ -253,7 +253,9 @@ export const CarDocumentTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลเอกสารประเภทรถยนต์"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลเอกสารประเภทรถยนต์" : "แก้ไขข้อมูลเอกสารประเภทรถยนต์"
+        }
         ref={popupRef}
         onClose={() => { }}
       >

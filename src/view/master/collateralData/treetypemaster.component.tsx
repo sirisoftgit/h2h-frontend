@@ -251,7 +251,9 @@ export const TreeTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทพันธ์ไม้"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลประเภทพันธ์ไม้" : "แก้ไขข้อมูลประเภทพันธ์ไม้"
+        }
         ref={popupRef}
         onClose={() => { }}
       >
