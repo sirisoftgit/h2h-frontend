@@ -150,7 +150,6 @@ export const SubDistrictMaster: React.FC = () => {
     showLoading();
     MasterService.getSubDistrictMasterCreateDropdown()
       .then((res) => {
-        console.log("AA: ", res);
         setDistrictDropDownCreateDropDown(res.districts);
       })
       .catch((err) => {
@@ -174,10 +173,8 @@ export const SubDistrictMaster: React.FC = () => {
     });
     setMode("edit");
     showLoading();
-    console.log(data.subDistrictId);
     MasterService.getSubDistrictMasterEditDropdown(data.subDistrictId)
       .then((res) => {
-        console.log(res);
         setDistrictDropDownCreateDropDown(res.districts);
       })
       .catch((err) => {
@@ -229,18 +226,16 @@ export const SubDistrictMaster: React.FC = () => {
       payload.districtId = formData.districtId;
       payload.provinceName = formData.provinceName;
 
-      console.log(payload);
       MasterService.postSubDistrictMaster(payload)
         .then((res) => {
           popupRef.current?.closePopup();
-
           handleGetData(pagging);
-
           success({ title: "บันทึกข้อมูลสำเร็จ" });
           handleSearch(pagging);
           hideLoading();
         })
         .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
         .finally(() => { });
@@ -288,11 +283,8 @@ export const SubDistrictMaster: React.FC = () => {
 
   const handleProvinceChange = (data?: IProvinceMaster) => {
     setIsUseCreateDropdown(true);
-
-    console.log(data?.provinceId);
     MasterService.getSubDistrictMasterCreateDropdown(data?.provinceId)
       .then((res) => {
-        console.log("AAA: ", res);
         setDistrictDropDownCreateDropDown(res.districts);
       })
       .catch((err) => {
