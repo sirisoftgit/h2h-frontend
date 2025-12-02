@@ -16,7 +16,7 @@ const AddressData: React.FC = () => {
   useEffect(() => {
     MasterService.getAssetTypeMaster({
       page: 0,
-      size: 0
+      size: 0,
     })
       .then((res) => {
         console.log(res);
@@ -31,24 +31,24 @@ const AddressData: React.FC = () => {
   console.log(formData);
   return (
     <div>
-      <Layout header="การจัดการ Master Data | ข้อมูลที่อยู่">
+      <Layout header="ข้อมูลที่อยู่">
         {!loading && (
           <>
             <div className="space-y-8">
-              <Panel header="ประเทศ">
-                <CountryMaster />
-              </Panel>
-
-              <Panel header="จังหวัด">
+              <Panel header="ข้อมูลจังหวัด">
                 <ProvinceMaster />
               </Panel>
 
-              <Panel header="อำเภอ/เขต">
+              <Panel header="ข้อมูลอำเภอ/เขต">
                 <DistrictMaster />
               </Panel>
 
-              <Panel header="ตำบล/แขวง และรหัสไปรษณีย์ ***">
-                <SubDistrictMaster/>
+              <Panel header="ข้อมูลตำบล/แขวงและรหัสไปรษณีย์">
+                <SubDistrictMaster />
+              </Panel>
+
+              <Panel header="ข้อมูลประเทศ">
+                <CountryMaster />
               </Panel>
             </div>
           </>
