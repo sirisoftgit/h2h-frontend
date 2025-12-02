@@ -159,13 +159,14 @@ export const DistrictMaster: React.FC = () => {
         .catch((err) => {
           error({ title: err.error })
           hideLoading();
+          handleSearch(pagging);
         })
         .finally(() => {});
     } else {
       payload.districtId = editTarget.districtId;
-      payload.provinceId = editTarget.provinceId;
-      payload.dbaDistrictCode = editTarget.dbaDistrictCode;
-      payload.dbaDistrictName = editTarget.dbaDistrictName;
+      payload.provinceId = formData.provinceId;
+      payload.dbaDistrictCode = formData.dbaDistrictCode;
+      payload.dbaDistrictName = formData.dbaDistrictName;
 
       MasterService.putDistrictMaster(payload)
         .then(() => {
@@ -177,6 +178,7 @@ export const DistrictMaster: React.FC = () => {
         .catch((err) => {
           error({ title: err.error })
           hideLoading();
+          handleSearch(pagging);
         });
     }
   };

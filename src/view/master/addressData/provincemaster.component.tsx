@@ -119,6 +119,7 @@ export const ProvinceMaster: React.FC = () => {
   const handleEdit = (data: IProvinceMaster) => {
     setSubmited(false)
     setEditTarget(data)
+    console.log("data",data)
     setFormData({
       provinceId: data.provinceId,
       dbdProvinceCode: data.dbdProvinceCode,
@@ -131,6 +132,7 @@ export const ProvinceMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    console.log("editTarget",editTarget)
     //validate start
 
     if(!formData.dbdProvinceCode || !formData.dbdProvinceName){
@@ -150,13 +152,12 @@ export const ProvinceMaster: React.FC = () => {
     if (mode === "add") {
       payload.dbdProvinceCode = formData.dbdProvinceCode;
       payload.dbdProvinceName = formData.dbdProvinceName;
-
       MasterService.postProvinceMaster(payload)
         .then(() => {
-          popupRef.current?.closePopup();
           success({ title: "บันทึกสำเร็จ" });
           hideLoading();
           handleSearch(pagging);
+          popupRef.current?.closePopup();
         })
         .catch((err) => {
           error({ title: err.error })
@@ -166,16 +167,17 @@ export const ProvinceMaster: React.FC = () => {
       payload.provinceId = editTarget.provinceId;
       payload.dbdProvinceCode = formData.dbdProvinceCode;
       payload.dbdProvinceName = formData.dbdProvinceName;
-
       MasterService.putProvinceMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
           success({ title: "บันทึกสำเร็จ" });
           hideLoading();
+          handleSearch(pagging);
         })
         .catch((err) => {
           error({ title: err.error })
           hideLoading();
+          handleSearch(pagging);
         })
         .finally(() => { });
     }
@@ -273,6 +275,7 @@ export const ProvinceMaster: React.FC = () => {
                   maxLength={2}
                   onChange={(val: string) => {
                     handleChange("dbdProvinceCode", val);
+                    console.log("handleChange",val)
                   }}
                   required
                   submited={submited}
@@ -311,9 +314,7 @@ export const ProvinceMaster: React.FC = () => {
               <Button
                 text="บันทึก"
                 className="p-[12px] text-[16px]"
-                onClick={() => {
-                  handleSave();
-                }}
+                onClick={handleSave}
               />
             </div>
           </div>

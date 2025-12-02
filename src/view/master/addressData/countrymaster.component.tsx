@@ -173,11 +173,11 @@ export const CountryMaster: React.FC = () => {
         });
     } else {
       payload.countryId = editTarget.countryId
-      payload.countryCode = editTarget.countryCode;
-      payload.countryEn = editTarget.countryEn;
-      payload.countryTh = editTarget.countryTh;
-      payload.nationalityEn = editTarget.nationalityEn;
-      payload.nationalityTh = editTarget.nationalityTh;
+      payload.countryCode = formData.countryCode;
+      payload.countryEn = formData.countryEn;
+      payload.countryTh = formData.countryTh;
+      payload.nationalityEn = formData.nationalityEn;
+      payload.nationalityTh = formData.nationalityTh;
 
       MasterService.putCountryMaster(payload)
         .then(() => {
