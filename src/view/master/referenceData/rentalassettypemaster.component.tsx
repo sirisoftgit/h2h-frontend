@@ -100,12 +100,14 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
       MasterService.postRentalAssetTypeMaster(payload)
         .then(() => {
+          success({ title: "บันทึกสำเร็จ" })
+          hideLoading();
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -116,29 +118,66 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
       MasterService.putRentalAssetTypeMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
+          hideLoading();
           handleGetData(pagging);
-          hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }
   };
 
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      dbdRentalAssetTypeCode: "",
+      dbdRentalAssetTypeName: "",
+
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (data: IRentalAssetTypeMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      dbdRentalAssetTypeCode: data.dbdRentalAssetTypeCode,
+      dbdRentalAssetTypeName: data.dbdRentalAssetTypeCode,
+
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
+
   const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteRentalAssetTypeMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
-  };
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteRentalAssetTypeMasterById(id)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            handleGetData(pagging);
+            hideLoading();
+          })
+
+          .catch(err => {
+            error({ title: err.error })
+            hideLoading()
+          })
+          .finally(() => { });
+      },
+      onClose: () => { },
+    })
+  }
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload: IPaggingSearch = {
@@ -187,7 +226,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
             <Button
               text="ค้นหา"
               onClick={() => {
-                handleSearch(pagging);
+                handleSearch({ ...pagging, page: 1, sortBy: undefined, order: undefined });
               }}
             />
           </div>
