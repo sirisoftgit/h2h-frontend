@@ -14,6 +14,8 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   dbdShipDocumentTypeCode: string;
@@ -52,6 +54,8 @@ export const ShipDocumentTypeMaster: React.FC = () => {
     page: 1,
     size: 20,
   });
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
 
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
@@ -95,12 +99,14 @@ export const ShipDocumentTypeMaster: React.FC = () => {
 
       MasterService.postShipDocumentTypeMaster(payload)
         .then(() => {
+          success({ title: "บันทึกสำเร็จ" })
+          hideLoading();
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -111,29 +117,67 @@ export const ShipDocumentTypeMaster: React.FC = () => {
 
       MasterService.putShipDocumentTypeMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
+          hideLoading();
           handleGetData(pagging);
-          hideLoading();
+
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }
   };
 
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      dbdShipDocumentTypeCode: "",
+      dbdShipDocumentTypeName: "",
+
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (data: IShipDocumentTypeMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      dbdShipDocumentTypeCode: data.dbdShipDocumentTypeCode,
+      dbdShipDocumentTypeName: data.dbdShipDocumentTypeName,
+
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
+  
   const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteShipDocumentTypeMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
-  };
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteShipDocumentTypeMasterById(id)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            handleGetData(pagging);
+            hideLoading();
+          })
+
+          .catch(err => {
+            error({ title: err.error })
+            hideLoading()
+          })
+          .finally(() => { });
+      },
+      onClose: () => { },
+    })
+  }
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload: IPaggingSearch = {
@@ -170,9 +214,6 @@ export const ShipDocumentTypeMaster: React.FC = () => {
               iconSrc={"/icons/cross.svg"}
               onClick={() => {
                 setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
               }}
             />
           </div>
@@ -181,7 +222,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
             <Button
               text="ค้นหา"
               onClick={() => {
-                handleSearch(pagging);
+                handleSearch({ ...pagging, page: 1, sortBy: undefined, order: undefined });
               }}
             />
           </div>
@@ -200,7 +241,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุรหัสเอกสารประเภทเรือ"
                   value={formData.dbdShipDocumentTypeCode}
-                  maxLength={11}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdShipDocumentTypeCode", val);
                   }}
@@ -258,26 +299,9 @@ export const ShipDocumentTypeMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            dbdShipDocumentTypeCode: "",
-            dbdShipDocumentTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IShipDocumentTypeMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbdShipDocumentTypeCode: data.dbdShipDocumentTypeCode,
-            dbdShipDocumentTypeName: data.dbdShipDocumentTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: IShipDocumentTypeMaster, index) => {
           handleDelete(data.shipDocumentTypeId);
