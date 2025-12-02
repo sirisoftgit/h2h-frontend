@@ -186,16 +186,16 @@ export const EmployeeRoleList: React.FC = () => {
       message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
       onConfirm: () => {
         showLoading();
-    EmployeeService.deleteEmployee(data.employeeRoleId)
-      .then(() => {
-        handleSearch(pagging)
-        success({ title: "ลบข้อมูลสำเร็จ" })
-        hideLoading()
-      })
-      .catch((err) => {
-        error({ title: err.error })
-        hideLoading();
-      })
+        EmployeeService.deleteEmployee(data.employeeRoleId)
+          .then(() => {
+            handleSearch(pagging)
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            hideLoading()
+          })
+          .catch((err) => {
+            error({ title: err.error })
+            hideLoading();
+          })
       },
       onClose: () => { }
     })
