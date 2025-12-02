@@ -128,6 +128,11 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+
+    if (!formData.dbdInventoryGoodsTypeCode || !formData.dbdInventoryGoodsTypeName) {
+      return;
+    }
+
     const payload: IInventoryGoodsTypeMasterPayload = {
       dbdInventoryGoodsTypeCode: "",
       dbdInventoryGoodsTypeName: "",
@@ -239,7 +244,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทสินค้าคงคลัง" required>
+              <BaseForm label="รหัสประเภทสินค้าคงคลัง" required={true}>
                 <InputText
                   placeholder="ระบุรหัสประเภทสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsTypeCode}

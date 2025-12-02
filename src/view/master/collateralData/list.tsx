@@ -40,7 +40,10 @@ const CollateralData: React.FC = () => {
               </Panel>
 
               <Panel header="ข้อมูลประเภทสินค้าคงคลัง">
+                <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูลประเภทสินค้าคงคลัง</h3>
                 <InventoryGoodsTypeMaster />
+                <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูลหน่วยนับสินค้าคงคลัง</h3>
+                <InventoryGoodsUnitMaster />
               </Panel>
 
               <Panel header="ข้อมูลประเภทสิทธิการเช่า">
