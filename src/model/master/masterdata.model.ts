@@ -137,6 +137,25 @@ export interface IJuristicTypePayload {
   isActive: boolean;
 }
 
+export interface ICbsCustomerType {
+  cbsCustomerTypeId: number;
+  customerTypeCode: string;
+  customerTypeName: string;
+  createBy: number;
+  updateBy: number;
+  isActive: boolean;
+  isDelete: boolean;
+  createDate: string;
+  updateDate: string;
+}
+
+export interface ICbsCustomerTypePayload {
+  cbsCustomerTypeId: number;
+  customerTypeCode: string;
+  customerTypeName: string;
+  isActive: boolean;
+}
+
 export interface IPersonType {
   isDeleted: boolean;
 }
@@ -763,8 +782,8 @@ export interface IPayerInfoMasterPayload {
 }
 
 
-export interface ISubDistrictMasterRespone{
-    provinces: IProvinceMaster[],
-    districts: IDistrictMaster[],
-    subDistrict: ISubDistrictMaster 
+export interface ISubDistrictMasterRespone {
+  provinces: IProvinceMaster[],
+  districts: IDistrictMaster[],
+  subDistrict: ISubDistrictMaster
 }
