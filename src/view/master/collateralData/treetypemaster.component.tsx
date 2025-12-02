@@ -92,6 +92,9 @@ export const TreeTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.dbdTreeTypeCode || !formData.dbdTreeTypeName) {
+      return
+    }
     const payload: ITreeTypeMasterPayload = {
       cbsTreeTypeCode: "",
       cbsTreeTypeName: "",
@@ -173,7 +176,7 @@ export const TreeTypeMaster: React.FC = () => {
 
     popupRef.current?.openPopup();
   }
-  
+
   const handleDelete = (id: any) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
@@ -240,7 +243,7 @@ export const TreeTypeMaster: React.FC = () => {
             <Button
               text="ค้นหา"
               onClick={() => {
-                 handleSearch({ ...pagging, page: 1, sortBy: undefined, order: undefined });
+                handleSearch({ ...pagging, page: 1, sortBy: undefined, order: undefined });
               }}
             />
           </div>
