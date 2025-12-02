@@ -47,7 +47,7 @@ const CollateralData: React.FC = () => {
                 <InventoryGoodsUnitMaster />
               </Panel>
 
-              <Panel header="ประเภทสินค้าการเช่า">
+              <Panel header="ประเภทสิทธิการเช่า">
                 <RentalTypeMaster />
               </Panel>
 
