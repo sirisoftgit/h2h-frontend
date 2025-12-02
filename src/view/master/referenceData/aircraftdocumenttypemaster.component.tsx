@@ -84,6 +84,9 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.dbdAircraftDocumentTypeCode || !formData.dbdAircraftDocumentTypeName) {
+      return
+    }
     const payload: IAircraftDocumentTypeMasterPayload = {
       aircraftDocumentTypeId: 0,
       dbdAircraftDocumentTypeCode: "",

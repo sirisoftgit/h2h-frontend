@@ -86,6 +86,10 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.dbdRentalAssetTypeCode || !formData.dbdRentalAssetTypeName) {
+      return
+    }
+
     const payload: IRentalAssetTypeMasterPayload = {
       dbdRentalAssetTypeCode: "",
       dbdRentalAssetTypeName: "",
@@ -215,7 +219,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
               iconSrc={"/icons/cross.svg"}
               onClick={() => {
                 setSearchText("");
-               
+
               }}
             />
           </div>

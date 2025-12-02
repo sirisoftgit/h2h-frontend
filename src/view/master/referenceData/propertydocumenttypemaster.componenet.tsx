@@ -84,6 +84,9 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.dbdPropertyDocumentTypeCode || !formData.dbdPropertyDocumentTypeName) {
+      return
+    }
     const payload: IPropertyDocumentTypeMasterPayload = {
       dbdPropertyDocumentTypeCode: "",
       dbdPropertyDocumentTypeName: "",
@@ -157,7 +160,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
 
     popupRef.current?.openPopup();
   }
-  
+
   const handleDelete = (id: any) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
@@ -239,7 +242,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทอสังหาริมทรัพย์">
+              <BaseForm label="รหัสประเภทอสังหาริมทรัพย์" required>
                 <InputText
                   placeholder="ระบุรหัสประเภทอสังหาริมทรัพย์"
                   value={formData.dbdPropertyDocumentTypeCode}
@@ -254,7 +257,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทอสังหาริมทรัพย์">
+              <BaseForm label="ชื่อประเภทอสังหาริมทรัพย์" required>
                 <InputText
                   placeholder="ระบุชื่อประเภทอสังหาริมทรัพย์"
                   value={formData.dbdPropertyDocumentTypeName}

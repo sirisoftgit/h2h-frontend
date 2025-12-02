@@ -84,6 +84,10 @@ export const ShipDocumentTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.dbdShipDocumentTypeCode || !formData.dbdShipDocumentTypeName) {
+      return
+    }
+
     const payload: IShipDocumentTypeMasterPayload = {
       dbdShipDocumentTypeCode: "",
       dbdShipDocumentTypeName: "",
@@ -155,7 +159,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
 
     popupRef.current?.openPopup();
   }
-  
+
   const handleDelete = (id: any) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
