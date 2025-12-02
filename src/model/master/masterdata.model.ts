@@ -385,6 +385,13 @@ export interface IClaimSpecificDebtorMaster {
   updateDate: string;
 }
 
+export interface IClaimSpecificDebtorMasterPayload {
+  claimSpecificDebtorId: number;
+  dbdClaimSpecificDebtorCode: string;
+  dbdClaimSpecificDebtorName: string;
+  isActive: boolean;
+}
+
 export interface ILetterOfConsentMaster {
   createBy: number;
   createDate: string;
@@ -750,4 +757,11 @@ export interface IPayerInfoMasterPayload {
   juristicRegistrationNumber: string;
   phoneNumber: string;
   postalCode: string;
+}
+
+
+export interface ISubDistrictMasterRespone{
+    provinces: IProvinceMaster[],
+    districts: IDistrictMaster[],
+    subDistrict: ISubDistrictMaster 
 }

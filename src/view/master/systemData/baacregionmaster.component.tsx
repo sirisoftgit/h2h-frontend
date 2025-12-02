@@ -27,6 +27,7 @@ interface IFormData {
 
 export const BaacRegionMaster: React.FC = () => {
   //form
+  const [submited, setSubmited] = useState<boolean>(false)
   const [formData, setFormData] = useState<IFormData>({
     regionName: "",
     orgRegionCode: "",
@@ -55,7 +56,6 @@ export const BaacRegionMaster: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
-  const [submited, setSubmited] = useState<boolean>(false)
   const { openConfirmDialog } = useDialog();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
@@ -129,13 +129,15 @@ export const BaacRegionMaster: React.FC = () => {
 
       MasterService.postBaacRegionMaster(payload)
         .then(() => {
+          success({ title: "บันทึกสำเร็จ" })
           popupRef.current?.closePopup();
           handleGetData(pagging);
 
           hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -147,17 +149,46 @@ export const BaacRegionMaster: React.FC = () => {
 
       MasterService.putBaacRegionMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
           handleGetData(pagging);
 
           hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }
   };
+
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      regionName: "",
+      orgRegionCode: "",
+      regionCode: "",
+      regionShortName: "",
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (data: IBaacRegionMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      regionCode: data.regionCode,
+      regionName: data.regionName,
+      orgRegionCode: data.orgRegionCode,
+      regionShortName: data.regionShortName,
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
 
   const handleDelete = (id: any) => {
     openConfirmDialog({
@@ -167,12 +198,14 @@ export const BaacRegionMaster: React.FC = () => {
         showLoading();
         MasterService.deleteBaacRegionMasterById(id)
           .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" })
             handleGetData(pagging);
 
             hideLoading();
           })
-          .catch(() => {
-            hideLoading();
+          .catch(err => {
+            error({ title: err.error })
+            hideLoading()
           })
           .finally(() => { });
       },
@@ -197,7 +230,9 @@ export const BaacRegionMaster: React.FC = () => {
 
   return (
     <>
-      <PopupDialog header="เพิ่ม ฝสข." ref={popupRef} onClose={() => { }}>
+      <PopupDialog header={
+        mode === "add" ? "เพิ่ม ฝสข." : "แก้ไข ฝสข."
+      } ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex gap-4 mx-8 flex-wrap">
             <div className="w-[calc(50%-8px)]">
@@ -205,7 +240,7 @@ export const BaacRegionMaster: React.FC = () => {
                 <InputText
                   placeholder="รหัสองค์กร"
                   value={formData.orgRegionCode ?? undefined}
-                  maxLength={11}
+                  maxLength={9}
                   onChange={(val: string) => {
                     handleChange("orgRegionCode", val);
                   }}
@@ -250,7 +285,7 @@ export const BaacRegionMaster: React.FC = () => {
                 <InputText
                   placeholder="รหัส ฝสข."
                   value={formData.regionCode ?? undefined}
-                  maxLength={11}
+                  maxLength={4}
                   onChange={(val: string) => {
                     handleChange("regionCode", val);
                   }}
@@ -295,24 +330,9 @@ export const BaacRegionMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false)
-          setMode("add");
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IBaacRegionMaster, index) => {
-          setSubmited(false)
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            regionCode: data.regionCode,
-            regionName: data.regionName,
-            orgRegionCode: data.orgRegionCode,
-            regionShortName: data.regionShortName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: IBaacRegionMaster, index) => {
           handleDelete(data.baacRegionId);

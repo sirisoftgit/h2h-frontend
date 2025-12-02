@@ -14,6 +14,8 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   dbdAircraftDocumentTypeCode: string;
@@ -52,6 +54,9 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
     size: 20,
   });
 
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
+
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
@@ -79,6 +84,9 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.dbdAircraftDocumentTypeCode || !formData.dbdAircraftDocumentTypeName) {
+      return
+    }
     const payload: IAircraftDocumentTypeMasterPayload = {
       aircraftDocumentTypeId: 0,
       dbdAircraftDocumentTypeCode: "",
@@ -95,12 +103,14 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
 
       MasterService.postAircraftDocumentTypeMaster(payload)
         .then(() => {
+          success({ title: "บันทึกสำเร็จ" })
+          hideLoading();
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -113,25 +123,67 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
 
       MasterService.putAircraftDocumentTypeMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
+          hideLoading();
           handleGetData(pagging);
-          hideLoading();
+
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }
   };
 
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      dbdAircraftDocumentTypeCode: "",
+      dbdAircraftDocumentTypeName: "",
+
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (data: IAircraftDocumentTypeMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      dbdAircraftDocumentTypeCode: data.dbdAircraftDocumentTypeCode,
+      dbdAircraftDocumentTypeName: data.dbdAircraftDocumentTypeName,
+
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
+
   const handleDelete = (id: any) => {
-    MasterService.deleteAircraftDocumentTypeMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
-      })
-      .catch(() => { })
-      .finally(() => { });
-  };
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteAircraftDocumentTypeMasterById(id)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            handleGetData(pagging);
+            hideLoading();
+          })
+
+          .catch(err => {
+            error({ title: err.error })
+            hideLoading()
+          })
+          .finally(() => { });
+      },
+      onClose: () => { },
+    })
+  }
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload: IPaggingSearch = {
@@ -162,25 +214,23 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
       </div>
       <BaseForm>
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
               onClick={() => {
                 setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
               }}
+              iconSize={13}
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
+          <div className="w-[120px] h-[40px]">
             <Button
               text="ค้นหา"
               onClick={() => {
-                handleSearch(pagging);
+                handleSearch({ ...pagging, page: 1, sortBy: undefined, order: undefined });
               }}
             />
           </div>
@@ -188,7 +238,9 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลเอกสารประเภทเครื่องบิน"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลเอกสารประเภทเครื่องบิน" : "แก้ไขข้อมูลเอกสารประเภทเครื่องบิน"
+        }
         ref={popupRef}
         onClose={() => { }}
       >
@@ -199,7 +251,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุรหัสเอกสารประเภทเครื่องบิน"
                   value={formData.dbdAircraftDocumentTypeCode}
-                  maxLength={11}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdAircraftDocumentTypeCode", val);
                   }}
@@ -257,26 +309,9 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            dbdAircraftDocumentTypeCode: "",
-            dbdAircraftDocumentTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IAircraftDocumentTypeMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbdAircraftDocumentTypeCode: data.dbdAircraftDocumentTypeCode,
-            dbdAircraftDocumentTypeName: data.dbdAircraftDocumentTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: IAircraftDocumentTypeMaster, index) => {
           handleDelete(data.aircraftDocumentTypeId);

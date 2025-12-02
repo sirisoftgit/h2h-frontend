@@ -18,6 +18,7 @@ import { COLORS } from "../../../const/color.const";
 import BaseForm from "../../../component/ui/baseform.component";
 import InputText from "../../../component/ui/inputtext.component";
 import Dropdown from "../../../component/ui/dropdown.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   dbdSubDistrictCode: string;
@@ -68,8 +69,9 @@ export const SubDistrictMaster: React.FC = () => {
   >([]);
 
   const [search, setSearch] = useState<ISearchData>({});
-
+  const { success, error } = useToast();
   const { showLoading, hideLoading } = useLoading();
+  const { openConfirmDialog } = useDialog();
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -77,10 +79,14 @@ export const SubDistrictMaster: React.FC = () => {
 
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
-
+  const [isUseCreateDropdown, setIsUseCreateDropdown] = useState(false);
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
     []
   );
+
+  const [districtDropDownCreate, setDistrictDropDownCreateDropDown] = useState<
+    IDistrictMaster[]
+  >([]);
 
   const [districtDropDown, setDistrictDropDown] = useState<IDistrictMaster[]>(
     []
@@ -90,61 +96,45 @@ export const SubDistrictMaster: React.FC = () => {
     ISubDistrictMaster[]
   >([]);
   useEffect(() => {
-    MasterService.getProvinceMaster()
-    .then((res) => {
-      setProvinceDropDown(res);
-      return MasterService.getDistrictMaster()
-    }).then((districtRes) => {
-      setDistrictDropDown(districtRes);
-      return MasterService.getSubDistrictMaster();
-    })
-    .then((subDistrictRes) => {
-      setSubDistrictDropDown(subDistrictRes);
-      hideLoading()
-    })
-    .catch((err) => {
-      error({ title: err.error })
-      hideLoading()
-    }).finally( () => {
-      handleGetData(pagging);
-    })   
-  }, []);
+    handleGetData(pagging);
+    if (!districtDropDownCreate || districtDropDownCreate.length === 0) {
+      handleChange("districtId", undefined);
+    }
+  }, [districtDropDownCreate]);
 
   const handleGetData = (pagging: IPaggingSearch) => {
     showLoading();
+
     MasterService.postGetSomeSubDistrictMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setSubdistrictMasterData(res.data);
-
-        MasterService.getProvinceMaster()
-          .then((res) => {
-            setProvinceDropDown(res);
-          })
-          .catch(() => { });
-
-        MasterService.getDistrictMaster()
-          .then((res) => {
-            setDistrictDropDown(res);
-          })
-          .catch(() => { });
-
-        MasterService.getSubDistrictMaster()
-          .then((res) => {
-            setSubDistrictDropDown(res);
-          })
-          .catch(() => { });
-        hideLoading();
       })
-      .catch((err) => { })
-      .finally(() => { });
+      .catch(() => {});
+    MasterService.getProvinceMaster()
+      .then((res) => {
+        setProvinceDropDown(res);
+      })
+      .catch(() => {});
+
+    MasterService.getDistrictMaster()
+      .then((res) => {
+        setDistrictDropDown(res);
+      })
+      .catch(() => {});
+
+    MasterService.getSubDistrictMaster()
+      .then((res) => {
+        setSubDistrictDropDown(res);
+      })
+      .catch(() => {});
+    hideLoading();
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
-  const { success, error } = useToast();
 
   const handleAdd = () => {
     setSubmited(false);
@@ -158,23 +148,15 @@ export const SubDistrictMaster: React.FC = () => {
     setMode("add");
     //getDropdown
     showLoading();
-    MasterService.getProvinceMaster()
+    MasterService.getSubDistrictMasterCreateDropdown()
       .then((res) => {
-        setProvinceDropDown(res);
+        setDistrictDropDownCreateDropDown(res.districts);
       })
-      .catch(() => { });
+      .catch((err) => {
+        hideLoading();
+        error({ title: err.error });
+      });
 
-    MasterService.getDistrictMaster()
-      .then((res) => {
-        setDistrictDropDown(res);
-      })
-      .catch(() => { });
-
-    MasterService.getSubDistrictMaster()
-      .then((res) => {
-        setSubDistrictDropDown(res);
-      })
-      .catch(() => { });
     hideLoading();
     popupRef.current?.openPopup();
   };
@@ -190,8 +172,37 @@ export const SubDistrictMaster: React.FC = () => {
       provinceName: data.provinceName,
     });
     setMode("edit");
-
+    showLoading();
+    MasterService.getSubDistrictMasterEditDropdown(data.subDistrictId)
+      .then((res) => {
+        setDistrictDropDownCreateDropDown(res.districts);
+      })
+      .catch((err) => {
+        hideLoading();
+        error({ title: err.error });
+      });
     popupRef.current?.openPopup();
+  };
+
+  const handleDelete = (data: ISubDistrictMaster) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteSubDistrictMasterById(data.subDistrictId)
+          .then(() => {
+            handleSearch(pagging);
+            success({ title: "ลบข้อมูลสำเร็จ" });
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+      },
+      onClose: () => { },
+    });
   };
   const handleSave = () => {
     setSubmited(true);
@@ -215,18 +226,16 @@ export const SubDistrictMaster: React.FC = () => {
       payload.districtId = formData.districtId;
       payload.provinceName = formData.provinceName;
 
-      console.log(payload);
       MasterService.postSubDistrictMaster(payload)
         .then((res) => {
           popupRef.current?.closePopup();
-
           handleGetData(pagging);
-
-          success({ title: "บันทึกสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           handleSearch(pagging);
           hideLoading();
         })
         .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
         .finally(() => { });
@@ -244,18 +253,16 @@ export const SubDistrictMaster: React.FC = () => {
 
           handleGetData(pagging);
           hideLoading();
-          success({ title: "แก้ไขสำเร็จ" });
+          success({ title: "แก้ไขข้อมูลสำเร็จ" });
         })
         .catch((err) => {
           hideLoading();
-
-          handleSearch(pagging);
+          hideLoading();
+          error({ title: err.error });
         })
         .finally(() => { });
     }
   };
-
-  const handleDelete = (id: any) => { };
 
   const handleSearch = (pagging: IPaggingSearch) => {
     setPagging({ ...pagging });
@@ -272,6 +279,18 @@ export const SubDistrictMaster: React.FC = () => {
       districtId: undefined,
       provinceId: undefined,
     });
+  };
+
+  const handleProvinceChange = (data?: IProvinceMaster) => {
+    setIsUseCreateDropdown(true);
+    MasterService.getSubDistrictMasterCreateDropdown(data?.provinceId)
+      .then((res) => {
+        setDistrictDropDownCreateDropDown(res.districts);
+      })
+      .catch((err) => {
+        hideLoading();
+        error({ title: err.error });
+      });
   };
   return (
     <>
@@ -337,16 +356,17 @@ export const SubDistrictMaster: React.FC = () => {
       </div>
       <BaseForm>
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
               onClick={handleSearchClear}
+              iconSize={13}
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
+          <div className="w-[120px] h-[40px]">
             <Button
               text="ค้นหา"
               onClick={() => {
@@ -381,14 +401,18 @@ export const SubDistrictMaster: React.FC = () => {
                   onChange={(val, data) => {
                     if (data) {
                       handleChange("provinceName", data.dbdProvinceName);
+                      handleProvinceChange(data);
                     } else {
                       handleChange("provinceName", undefined);
+                      handleProvinceChange(undefined);
                     }
                   }}
                   labelKey="dbdProvinceName"
                   valueKey="provinceId"
                   placeholder="จังหวัด"
-                  onClear={() => handleChange("provinceName", undefined)}
+                  onClear={() => {
+                    handleChange("provinceName", undefined);
+                  }}
                   required
                   submited={submited}
                 />
@@ -398,7 +422,7 @@ export const SubDistrictMaster: React.FC = () => {
             <div className="w-[calc(50%-8px)]">
               <BaseForm label="อำเภอ/เขต" required>
                 <Dropdown
-                  data={districtDropDown}
+                  data={districtDropDownCreate}
                   value={formData.districtId ?? undefined}
                   onChange={(val, data) => {
                     if (data) {
@@ -423,7 +447,6 @@ export const SubDistrictMaster: React.FC = () => {
                   placeholder="ตำบล/แขวงบน DBD"
                   value={formData.dbdSubDistrictName ?? undefined}
                   maxLength={51}
-                  disabled={mode === "edit"}
                   onChange={(e) => handleChange("dbdSubDistrictName", e)}
                   required
                   submited={submited}
@@ -437,7 +460,6 @@ export const SubDistrictMaster: React.FC = () => {
                   placeholder="รหัสตำบล/แขวงบน DBD"
                   value={formData.dbdSubDistrictCode ?? undefined}
                   maxLength={10}
-                  disabled={mode === "edit"}
                   onChange={(e) => handleChange("dbdSubDistrictCode", e)}
                   required
                   submited={submited}
@@ -451,7 +473,6 @@ export const SubDistrictMaster: React.FC = () => {
                   placeholder="รหัสไปรษณีย์"
                   value={formData.postalCode ?? undefined}
                   maxLength={6}
-                  disabled={mode === "edit"}
                   onChange={(e) => handleChange("postalCode", e)}
                   required
                   submited={submited}

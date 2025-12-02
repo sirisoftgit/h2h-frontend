@@ -14,6 +14,8 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   dbdPropertyDocumentTypeCode: string;
@@ -52,6 +54,9 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
     size: 20,
   });
 
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
+
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
@@ -79,6 +84,9 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.dbdPropertyDocumentTypeCode || !formData.dbdPropertyDocumentTypeName) {
+      return
+    }
     const payload: IPropertyDocumentTypeMasterPayload = {
       dbdPropertyDocumentTypeCode: "",
       dbdPropertyDocumentTypeName: "",
@@ -94,12 +102,14 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
 
       MasterService.postPropertyDocumentTypeMaster(payload)
         .then(() => {
+          success({ title: "บันทึกสำเร็จ" })
+          hideLoading();
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -112,28 +122,67 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
 
       MasterService.putPropertyDocumentTypeMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
+          hideLoading();
           handleGetData(pagging);
-          hideLoading();
+
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }
   };
 
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      dbdPropertyDocumentTypeCode: "",
+      dbdPropertyDocumentTypeName: "",
+
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (data: IPropertyDocumentTypeMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      dbdPropertyDocumentTypeCode: data.dbdPropertyDocumentTypeCode,
+      dbdPropertyDocumentTypeName: data.dbdPropertyDocumentTypeName,
+
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
+
   const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deletePropertyDocumentTypeMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
-  };
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deletePropertyDocumentTypeMasterById(id)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            handleGetData(pagging);
+            hideLoading();
+          })
+
+          .catch(err => {
+            error({ title: err.error })
+            hideLoading()
+          })
+          .finally(() => { });
+      },
+      onClose: () => { },
+    })
+  }
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload: IPaggingSearch = {
@@ -163,25 +212,23 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
       </div>
       <BaseForm>
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
               onClick={() => {
                 setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
               }}
+              iconSize={13}
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
+          <div className="w-[120px] h-[40px]">
             <Button
               text="ค้นหา"
               onClick={() => {
-                handleSearch(pagging);
+                handleSearch({ ...pagging, page: 1, sortBy: undefined, order: undefined });
               }}
             />
           </div>
@@ -189,18 +236,20 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทอสังหาริมทรัพย์"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลประเภทอสังหาริมทรัพย์" : "แก้ไขข้อมูลประเภทอสังหาริมทรัพย์"
+        }
         ref={popupRef}
         onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทอสังหาริมทรัพย์">
+              <BaseForm label="รหัสประเภทอสังหาริมทรัพย์" required>
                 <InputText
                   placeholder="ระบุรหัสประเภทอสังหาริมทรัพย์"
                   value={formData.dbdPropertyDocumentTypeCode}
-                  maxLength={11}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdPropertyDocumentTypeCode", val);
                   }}
@@ -211,7 +260,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทอสังหาริมทรัพย์">
+              <BaseForm label="ชื่อประเภทอสังหาริมทรัพย์" required>
                 <InputText
                   placeholder="ระบุชื่อประเภทอสังหาริมทรัพย์"
                   value={formData.dbdPropertyDocumentTypeName}
@@ -258,26 +307,9 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            dbdPropertyDocumentTypeCode: "",
-            dbdPropertyDocumentTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IPropertyDocumentTypeMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbdPropertyDocumentTypeCode: data.dbdPropertyDocumentTypeCode,
-            dbdPropertyDocumentTypeName: data.dbdPropertyDocumentTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: IPropertyDocumentTypeMaster, index) => {
           handleDelete(data.propertyDocumentTypeId);

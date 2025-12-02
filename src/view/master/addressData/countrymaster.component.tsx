@@ -170,7 +170,8 @@ export const CountryMaster: React.FC = () => {
         .catch((err) => {
           error({ title: err.error })
           hideLoading();
-        });
+        })
+        .finally(() => { });
     } else {
       payload.countryId = editTarget.countryId
       payload.countryCode = formData.countryCode;
@@ -190,7 +191,7 @@ export const CountryMaster: React.FC = () => {
           error({ title: err.error })
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -240,7 +241,7 @@ export const CountryMaster: React.FC = () => {
       .catch((err) => {
         error({ title: err.error })
         hideLoading();
-      })
+      }).finally(() => { })
       },
       onClose: () => { }
     })
@@ -270,9 +271,9 @@ export const CountryMaster: React.FC = () => {
               labelKey="countryTh"
               valueKey="countryId"
               placeholder="จังหวัด"
-              onClear={() => { 
-                  handleSearchChange("countryTh", undefined) 
-                }
+              onClear={() => {
+                handleSearchChange("countryTh", undefined)
+              }
               }
             />
           </BaseForm>
@@ -290,9 +291,9 @@ export const CountryMaster: React.FC = () => {
               labelKey="countryEn"
               valueKey="countryId"
               placeholder="จังหวัด"
-              onClear={() => { 
-                  handleSearchChange("countryEn", undefined) 
-                }
+              onClear={() => {
+                handleSearchChange("countryEn", undefined)
+              }
               }
             />
           </BaseForm>
@@ -301,28 +302,29 @@ export const CountryMaster: React.FC = () => {
 
       <BaseForm>
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
               onClick={handleSearchClear}
+              iconSize={13}
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
+          <div className="w-[120px] h-[40px]">
             <Button text="ค้นหา" onClick={() => {
-                const p = pagging;
-                p.page = 1;
-                p.sortBy = undefined;
-                p.order = undefined
-                handleSearch(p)
+              const p = pagging;
+              p.page = 1;
+              p.sortBy = undefined;
+              p.order = undefined
+              handleSearch(p)
             }} />
           </div>
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่มประเทศ" ref={popupRef} onClose={() => {}}>
+      <PopupDialog header="เพิ่มประเทศ" ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             {/* BaseForm แรก */}

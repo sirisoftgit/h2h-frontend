@@ -17,6 +17,7 @@ import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   baacProvinceOfficeId: number;
@@ -67,6 +68,7 @@ export const BaacProvinceMaster: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
@@ -92,7 +94,7 @@ export const BaacProvinceMaster: React.FC = () => {
         hideLoading();
         error({ title: err.error });
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -145,14 +147,16 @@ export const BaacProvinceMaster: React.FC = () => {
 
       MasterService.postBaacProvinceMaster(payload)
         .then(() => {
+          success({ title: "บันทึกสำเร็จ" })
           popupRef.current?.closePopup();
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.baacProvinceOfficeId = editTarget.baacProvinceOfficeId;
       payload.orgProvinceOfficeCode = formData.orgProvinceOfficeCode;
@@ -163,35 +167,46 @@ export const BaacProvinceMaster: React.FC = () => {
 
       MasterService.putBaacProvinceMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
           handleGetData(pagging);
           hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
-        .catch(() => {})
-        .finally(() => {});
+        .catch(() => { })
+        .finally(() => { });
     }
   };
 
+
+
   const handleDelete = (id: any) => {
-    showLoading();
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
 
-    MasterService.deleteBaacProvinceMasterById(id)
-      .then(() => {
-        success({ title: "ลบข้อมูลสำเร็จ" });
-        hideLoading();
-        handleGetData(pagging);
-        hideLoading();
-      })
+        MasterService.deleteBaacProvinceMasterById(id)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" });
+            hideLoading();
+            handleGetData(pagging);
+            hideLoading();
+          })
 
-      .catch((err) => {
-        hideLoading();
-        error({ title: err.error });
-      })
-      .finally(() => {});
-  };
+          .catch((err) => {
+            hideLoading();
+            error({ title: err.error });
+          })
+          .finally(() => { });
+      },
+      onClose: () => { },
+    });
+  }
 
   const handleSearch = (paging: IPaggingSearch) => {
     setPagging({ ...pagging });
@@ -240,6 +255,23 @@ export const BaacProvinceMaster: React.FC = () => {
 
   }
 
+
+  const handleEdit = (data: IBaacProvinceOfficeMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      baacProvinceOfficeId: data.baacProvinceOfficeId,
+      orgProvinceOfficeCode: data.orgProvinceOfficeCode,
+      provinceOfficeName: data.provinceOfficeName,
+      provinceOfficeCode: data.provinceOfficeCode,
+      baacRegionId: data.baacRegionId,
+      provinceName: data.provinceName
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
+
   return (
     <>
       <div className="flex  ">
@@ -259,7 +291,7 @@ export const BaacProvinceMaster: React.FC = () => {
       </div>
       <BaseForm >
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
@@ -267,10 +299,11 @@ export const BaacProvinceMaster: React.FC = () => {
               onClick={() => {
                 handleReset();
               }}
+              iconSize={13}
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
+          <div className="w-[120px] h-[40px]">
             <Button
               text="ค้นหา"
               onClick={() => {
@@ -278,14 +311,16 @@ export const BaacProvinceMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(p);
+                handleSearch({ ...p, page: 1, sortBy: undefined, order: undefined });
               }}
             />
           </div>
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่ม สนจ." ref={popupRef} onClose={() => {}}>
+      <PopupDialog header={
+        mode === "add" ? "เพิ่ม สนจ." : "แก้ไข สนจ."
+      } ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">
@@ -293,7 +328,7 @@ export const BaacProvinceMaster: React.FC = () => {
                 <InputText
                   placeholder="รหัสองกรค์ระดับจังหวัด"
                   value={formData.orgProvinceOfficeCode}
-                  maxLength={11}
+                  maxLength={9}
                   onChange={(val: string) => {
                     handleChange("orgProvinceOfficeCode", val);
                   }}
@@ -340,7 +375,7 @@ export const BaacProvinceMaster: React.FC = () => {
                 <InputText
                   placeholder="รหัสสนจ."
                   value={formData.provinceOfficeCode}
-                  maxLength={11}
+                  maxLength={4}
                   onChange={(val: string) => {
                     handleChange("provinceOfficeCode", val);
                   }}
@@ -408,20 +443,7 @@ export const BaacProvinceMaster: React.FC = () => {
         addMode="function"
         addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IBaacProvinceOfficeMaster, index) => {
-          setSubmited(false)
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            baacProvinceOfficeId: data.baacProvinceOfficeId,
-            orgProvinceOfficeCode: data.orgProvinceOfficeCode,
-            provinceOfficeName: data.provinceOfficeName,
-            provinceOfficeCode: data.provinceOfficeCode,
-            baacRegionId: data.baacRegionId,
-            provinceName: data.provinceName
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: IBaacProvinceOfficeMasterPayload, index) => {
           handleDelete(data.baacProvinceOfficeId);

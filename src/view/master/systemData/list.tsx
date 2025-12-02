@@ -1,4 +1,4 @@
-import { useEffect,  useState } from "react";
+import { useEffect, useState } from "react";
 import Layout from "../../../component/ui/layout.component";
 import Panel from "../../../component/ui/panel.component";
 
@@ -18,7 +18,7 @@ const ManageDataMaster = () => {
 
   return (
     <div>
-      <Layout header="การจัดการ Master Data | ข้อมูลระบบ">
+      <Layout header="ข้อมูลระบบ">
         {!loading && (
           <>
             <div className="space-y-8">
@@ -33,10 +33,6 @@ const ManageDataMaster = () => {
               <Panel header="ข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ">
                 <DebtDescriptionMaster />
               </Panel>
-
-              {/* <Panel header="ข้อมูลในใบเสร็จรับเงิน">
-                <PayerInfoMaster />
-              </Panel> */}
 
               <Panel header="ข้อมูล ฝสข., สนจ., และ สาขา">
                 <BaacRegionMaster />

@@ -14,12 +14,18 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   cbsCarTypeCode: string;
   cbsCarTypeName: string;
   dbdCarTypeCode: string;
   dbdCarTypeName: string;
+}
+
+interface ISearchData {
+  dbdCarTypeName?: string;
 }
 
 export const CarTypeMaster: React.FC = () => {
@@ -31,7 +37,7 @@ export const CarTypeMaster: React.FC = () => {
     dbdCarTypeName: "",
   });
 
-  const [searchText, setSearchText] = useState<string>("");
+  const [searchText, setSearchText] = useState<ISearchData>({});
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -54,6 +60,8 @@ export const CarTypeMaster: React.FC = () => {
   );
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -79,6 +87,52 @@ export const CarTypeMaster: React.FC = () => {
         hideLoading();
       })
       .finally(() => { });
+  };
+
+  const handleAdd = () => {
+    setSubmited(false);
+    setMode("add");
+    setFormData({
+      cbsCarTypeCode: "",
+      cbsCarTypeName: "",
+      dbdCarTypeCode: "",
+      dbdCarTypeName: "",
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleEdit = (data: ICarTypeMaster) => {
+    setSubmited(false);
+    setMode("edit");
+    setEditTarget(data);
+    setFormData({
+      cbsCarTypeCode: data.cbsCarTypeCode,
+      cbsCarTypeName: data.cbsCarTypeName,
+      dbdCarTypeCode: data.dbdCarTypeCode,
+      dbdCarTypeName: data.dbdCarTypeName,
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleDelete = (data: ICarTypeMaster) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteCarTypeMasterById(data.carTypeId)
+          .then(() => {
+            handleSearch(pagging);
+            success({ title: "ลบข้อมูลสำเร็จ" });
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+      },
+      onClose: () => { },
+    });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -108,9 +162,11 @@ export const CarTypeMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
         .finally(() => { });
@@ -126,37 +182,26 @@ export const CarTypeMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
         .finally(() => { });
     }
   };
 
-  const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteCarTypeMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
+  const handleSearchClear = () => {
+    setSearchText({
+      dbdCarTypeName: undefined,
+    });
   };
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload: IPaggingSearch = {
-      ...p,
-      filter: {
-        cbsCarTypeName: searchText || undefined,
-      },
-    };
-    setPagging(payload);
-    handleGetData(payload);
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging(pagging);
+    handleGetData({ ...pagging, filter: searchText });
   };
   return (
     <>
@@ -165,10 +210,10 @@ export const CarTypeMaster: React.FC = () => {
           <BaseForm label="ประเภทรถ">
             <InputText
               placeholder="ประเภทรถ"
-              value={searchText}
+              value={searchText.dbdCarTypeName}
               maxLength={50}
               onChange={(val: string) => {
-                setSearchText(val);
+                setSearchText({ dbdCarTypeName: val });
               }}
             />
           </BaseForm>
@@ -176,24 +221,24 @@ export const CarTypeMaster: React.FC = () => {
       </div>
       <BaseForm>
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {
-                setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
-              }}
+              onClick={handleSearchClear}
+              iconSize={13}
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
+          <div className="w-[120px] h-[40px]">
             <Button
               text="ค้นหา"
               onClick={() => {
+                const p = pagging;
+                p.page = 1;
+                p.sortBy = undefined;
+                p.order = undefined;
                 handleSearch(pagging);
               }}
             />
@@ -201,7 +246,9 @@ export const CarTypeMaster: React.FC = () => {
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่มข้อมูลรถ" ref={popupRef} onClose={() => { }}>
+      <PopupDialog header={
+        mode === "add" ? "เพิ่มข้อมูลประเภทรถ" : "แก้ไขข้อมูลประเภทรถ"
+      } ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">
@@ -269,34 +316,11 @@ export const CarTypeMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            cbsCarTypeCode: "",
-            cbsCarTypeName: "",
-            dbdCarTypeCode: "",
-            dbdCarTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: ICarTypeMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            cbsCarTypeCode: data.cbsCarTypeCode,
-            cbsCarTypeName: data.cbsCarTypeName,
-            dbdCarTypeCode: data.dbdCarTypeCode,
-            dbdCarTypeName: data.dbdCarTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: ICarTypeMaster, index) => {
-          handleDelete(data.carTypeId);
-        }}
+        deleteFunction={handleDelete}
         data={carTypeMasterData}
         columns={[
           {

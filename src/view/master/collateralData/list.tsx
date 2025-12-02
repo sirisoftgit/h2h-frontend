@@ -23,45 +23,45 @@ const CollateralData: React.FC = () => {
 
   return (
     <div>
-      <Layout header="การจัดการ Master Data | ข้อมูลหลักประกัน">
+      <Layout header="ข้อมูลหลักประกัน">
         {!loading && (
           <>
             <div className="space-y-8">
-              <Panel header="ประเภทหลักประกัน">
+              <Panel header="ข้อมูลประเภทหลักประกัน">
                 <AssetTypeMaster />
               </Panel>
 
-              <Panel header="ประเภทบัญชีเงินฝาก**Tables**">
+              <Panel header="ข้อมูลประเภทบัญชีเงินฝาก**Tables**">
                 <DepositAccountType />
               </Panel>
 
-              <Panel header="ประเภทบัญชีพันธุ์ไม้">
+              <Panel header="ข้อมูลประเภทพันธุ์ไม้">
                 <TreeTypeMaster />
               </Panel>
 
-              <Panel header="ประเภทบัญชีสินค้าคงคลัง">
+              <Panel header="ข้อมูลประเภทสินค้าคงคลัง">
                 <InventoryGoodsTypeMaster />
               </Panel>
 
-              <Panel header="หน่วยนับสินค้าคงคลัง">
-                <InventoryGoodsUnitMaster />
-              </Panel>
-
-              <Panel header="ประเภทสินค้าการเช่า">
+              <Panel header="ข้อมูลประเภทสิทธิการเช่า">
                 <RentalTypeMaster />
               </Panel>
 
-              <Panel header="ประเภทรถ">
+              <Panel header="ข้อมูลประเภทรถ">
                 <CarTypeMaster />
               </Panel>
 
-              <Panel header="ประเภทสิ่งปลูกสร้าง">
+              <Panel header="ข้อมูลประเภทสิ่งปลูกสร้าง">
                 <PropertyBuildingTypeMaster />
               </Panel>
 
-              <Panel header="ประเภทสัตว์พาหนะ">
+              <Panel header="ข้อมูลประเภทสัตว์พาหนะ">
                 <BeastOfBurdenTypeMaster />
               </Panel>
+
+              {/* <Panel header="ข้อมูลหน่วยนับสินค้าคงคลัง">
+                <InventoryGoodsUnitMaster />
+              </Panel> */}
 
               <Panel header="ประเภททรัพย์สินทางปัญญา">
                 <IntellectualPropertyTypeMaster />

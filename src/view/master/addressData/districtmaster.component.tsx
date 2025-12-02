@@ -101,7 +101,7 @@ export const DistrictMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleGetProvince = () => {
@@ -111,7 +111,7 @@ export const DistrictMaster: React.FC = () => {
         setProvinceList(res);
         hideLoading();
       })
-      .catch(() => {});
+      .catch(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -161,7 +161,7 @@ export const DistrictMaster: React.FC = () => {
           hideLoading();
           handleSearch(pagging);
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.districtId = editTarget.districtId;
       payload.provinceId = formData.provinceId;
@@ -216,7 +216,7 @@ export const DistrictMaster: React.FC = () => {
       message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
       onConfirm: () => {
         showLoading();
-    MasterService.deleteDistrictMasterrById(data.districtId)
+    MasterService.deleteDistrictMasterById(data.districtId)
       .then(() => {
         handleSearch(pagging)
         success({ title: "ลบข้อมูลสำเร็จ" })
@@ -252,7 +252,7 @@ export const DistrictMaster: React.FC = () => {
               onChange={(val, district) => {
                 if (district) { handleSearchChange("districtId", district.districtId) }
                 else { handleSearchChange("districtId", undefined) }
-                }
+              }
               }
               labelKey="dbaDistrictName"
               valueKey="districtId"
@@ -263,25 +263,26 @@ export const DistrictMaster: React.FC = () => {
       </div>
       <BaseForm>
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
               onClick={handleSearchClear}
+              iconSize={13}
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
-            <Button 
-              text="ค้นหา" 
+          <div className="w-[120px] h-[40px]">
+            <Button
+              text="ค้นหา"
               onClick={() => {
                 const p = pagging;
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
                 handleSearch(p);
-              }} 
+              }}
             />
           </div>
         </div>
@@ -290,7 +291,7 @@ export const DistrictMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลอำเภอ/เขต"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex flex-wrap  gap-4 mx-8">

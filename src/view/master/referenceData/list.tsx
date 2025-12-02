@@ -8,47 +8,45 @@ import { AircraftDocumentTypeMaster } from "./aircraftdocumenttypemaster.compone
 import { CarDocumentTypeMaster } from "./cardocumenttypemaster.component";
 import { ShipDocumentTypeMaster } from "./shipdocumenttypemaster.component";
 import { RentalAssetTypeMaster } from "./rentalassettypemaster.component";
-import { ContractTypeMaster } from "./contracttypemaster.component";
+import { ClaimSpecificDebtorMaster } from "./claimspecificdebtormaster.component";
 import { TitleDeedTypeMaster } from "./titledeedtypemaster.component";
 
 const ReferenceData: React.FC = () => {
   useEffect(() => {}, []);
   return (
     <div>
-      <Layout header="การจัดการ Master Data | ประเภทเอกสารสิทธิ">
+      <Layout header="ข้อมูลประเภทเอกสารอ้างอิง">
         <>
           <div className="space-y-8">
-            <Panel header="ประเภทเอกสารสิทธิที่ดิน">
+            <Panel header="ข้อมูลประเภทเอกสารสิทธิที่ดิน">
               <TitleDeedTypeMaster />
             </Panel>
 
-            <Panel header="ประเภทเอกสารสิทธิเรียกร้อง">
-              <ContractTypeMaster />
+            <Panel header="ข้อมูลประเภทเอกสารสิทธิเรียกร้อง">
+              <ClaimSpecificDebtorMaster />
             </Panel>
 
-            <Panel header="ประเภทเอกสารสิทธิการเช่า">
-              <RentalAssetTypeMaster />
-            </Panel>
-
-            <Panel header="ประเภทเอกสารอ้างอิงเรือ">
+            <Panel header="ข้อมูลประเภทเอกสารอ้างอิงเรือ">
               <ShipDocumentTypeMaster />
             </Panel>
 
-            <Panel header="ประเภทเอกสารอ้างอิงรถ">
+            <Panel header="ข้อมูลประเภทเอกสารอ้างอิงรถ">
               <CarDocumentTypeMaster />
             </Panel>
 
-            <Panel header="ประเภทเอกสารอ้างอิงเครื่องบิน">
+            <Panel header="ข้อมูลประเภทเอกสารอ้างอิงเครื่องบิน">
               <AircraftDocumentTypeMaster />
             </Panel>
 
-            {/* api failed */}
-            <Panel header="ประเภทเอกสารอ้างอิงอสังหาริมทรัพย์">
+            {/* <Panel header="ข้อมูลประเภทเอกสารสิทธิการเช่า">
+              <RentalAssetTypeMaster />
+            </Panel> */}
+
+            <Panel header="ข้อมูลประเภทเอกสารอ้างอิงอสังหาริมทรัพย์">
               <PropertyDocumentTypeMaster />
             </Panel>
 
-            {/* finished */}
-            <Panel header="ประเภทเอกสารอ้างอิงเครื่องจักร">
+            <Panel header="ข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร">
               <MachineDocumentTypeMaster />
             </Panel>
           </div>
