@@ -126,7 +126,6 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
           success({ title: "บันทึกข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
         .catch((err) => {
@@ -145,7 +144,6 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
           success({ title: "แก้ไขข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
         })
         .catch((err) => {

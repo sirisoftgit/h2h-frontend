@@ -14,7 +14,8 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
-
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 interface IFormData {
   dbdRentalTypeCode: string;
   dbdRentalTypeName: string;
@@ -28,6 +29,8 @@ export const RentalTypeMaster: React.FC = () => {
   });
 
   const [searchText, setSearchText] = useState<string>("");
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -77,6 +80,11 @@ export const RentalTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+
+    if (!formData.dbdRentalTypeCode || !formData.dbdRentalTypeName) {
+      return;
+    }
+
     const payload: IRentalTypeMasterPayload = {
       dbdRentalTypeCode: "",
       dbdRentalTypeName: "",
@@ -85,17 +93,21 @@ export const RentalTypeMaster: React.FC = () => {
       rentalTypeId: 0,
     };
 
+    showLoading();
     if (mode === "add") {
       payload.dbdRentalTypeCode = formData.dbdRentalTypeCode;
       payload.dbdRentalTypeName = formData.dbdRentalTypeName;
 
       MasterService.postRentalTypeMaster(payload)
         .then(() => {
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          hideLoading();
         })
-        .catch(() => {
-          //alert
+        .catch((err) => {
+          error({ title: err.error });
+          hideLoading();
         })
         .finally(() => { });
     } else {
@@ -106,26 +118,46 @@ export const RentalTypeMaster: React.FC = () => {
 
       MasterService.putRentalTypeMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          hideLoading();
         })
-        .catch(() => { })
+        .catch((err) => {
+          error({ title: err.error });
+          hideLoading();
+        })
         .finally(() => { });
     }
   };
 
   const handleDelete = (id: any) => {
-    MasterService.deleteRentalTypeMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
-      })
-      .catch(() => { })
-      .finally(() => { });
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "คุณต้องการลบข้อมูลนี้หรือไม่?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteRentalTypeMasterById(id)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" });
+            handleGetData(pagging);
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          })
+          .finally(() => { }
+          );
+      },
+      onClose: () => { },
+    })
   };
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload: IPaggingSearch = {
       ...p,
+      page: 1,
       filter: {
         dbdRentalTypeName: searchText || undefined,
       },
