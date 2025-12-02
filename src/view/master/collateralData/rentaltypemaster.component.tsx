@@ -74,6 +74,27 @@ export const RentalTypeMaster: React.FC = () => {
       .finally(() => { });
   };
 
+  const handleAdd = () => {
+    setSubmited(false);
+    setMode("add");
+    setFormData({
+      dbdRentalTypeCode: "",
+      dbdRentalTypeName: "",
+    });
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (item: IRentalTypeMaster) => {
+    setSubmited(false);
+    setMode("edit");
+    setEditTarget(item);
+    setFormData({
+      dbdRentalTypeCode: item.dbdRentalTypeCode,
+      dbdRentalTypeName: item.dbdRentalTypeName,
+    });
+    popupRef.current?.openPopup();
+  }
+
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
@@ -184,7 +205,7 @@ export const RentalTypeMaster: React.FC = () => {
 
       <BaseForm>
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
@@ -198,7 +219,7 @@ export const RentalTypeMaster: React.FC = () => {
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
+          <div className="w-[120px] h-[40px]">
             <Button
               text="ค้นหา"
               onClick={() => {
@@ -252,7 +273,7 @@ export const RentalTypeMaster: React.FC = () => {
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] w-[100px] h-[40px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdRentalTypeCode", "");
@@ -261,7 +282,7 @@ export const RentalTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] w-[100px] h-[40px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -279,26 +300,9 @@ export const RentalTypeMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            dbdRentalTypeCode: "",
-            dbdRentalTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IRentalTypeMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbdRentalTypeCode: data.dbdRentalTypeCode,
-            dbdRentalTypeName: data.dbdRentalTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: IRentalTypeMaster, index) => {
           handleDelete(data.rentalTypeId);

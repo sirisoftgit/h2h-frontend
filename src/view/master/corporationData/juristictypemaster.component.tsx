@@ -76,7 +76,28 @@ export const JuristicType: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
+  };
+
+  const handleAdd = () => {
+    setSubmit(false);
+    setMode("add");
+    setFormData({
+      dbdJuristicTypeCode: "",
+      dbdJuristicTypeName: "",
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleEdit = (data: IJuristicType) => {
+    setSubmit(false);
+    setMode("edit");
+    setEditTarget(data);
+    setFormData({
+      dbdJuristicTypeCode: data.dbdJuristicTypeCode,
+      dbdJuristicTypeName: data.dbdJuristicTypeName,
+    });
+    popupRef.current?.openPopup();
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -103,15 +124,16 @@ export const JuristicType: React.FC = () => {
 
       MasterService.postJuristicTypeMaster(payload)
         .then(() => {
+          success({ title: "เพิ่มข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
           handleGetData(pagging);
-
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.juristicTypeId = editTarget.juristicTypeId;
       payload.dbdJuristicTypeCode = formData.dbdJuristicTypeCode;
@@ -119,15 +141,16 @@ export const JuristicType: React.FC = () => {
 
       MasterService.putJuristicTypeMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
           handleGetData(pagging);
-
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -137,18 +160,19 @@ export const JuristicType: React.FC = () => {
       message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
       onConfirm: () => {
         showLoading();
-        MasterService.deleteBaacRegionMasterById(id)
+        MasterService.deleteJuristicTypeMasterById(id)
           .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" });
             handleGetData(pagging);
-
             hideLoading();
           })
-          .catch(() => {
+          .catch((err) => {
+            error({ title: err.error });
             hideLoading();
           })
-          .finally(() => {});
+          .finally(() => { });
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
 
@@ -172,7 +196,7 @@ export const JuristicType: React.FC = () => {
       <PopupDialog
         header="เพิ่มประเภทนิติบุคคล"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8 flex-wrap">
@@ -180,7 +204,7 @@ export const JuristicType: React.FC = () => {
               <BaseForm label="รหัสประเภทนิติบุคคล" required={true}>
                 <InputText
                   placeholder="รหัสประเภทนิติบุคคล"
-                  value={formData.dbdJuristicTypeCode ?? undefined}
+                  value={formData.dbdJuristicTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdJuristicTypeCode", val);
@@ -195,7 +219,7 @@ export const JuristicType: React.FC = () => {
               <BaseForm label="ประเภทนิติบุคคล" required={true}>
                 <InputText
                   placeholder="ประเภทนิติบุคคล"
-                  value={formData.dbdJuristicTypeName ?? undefined}
+                  value={formData.dbdJuristicTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdJuristicTypeName", val);
@@ -210,7 +234,7 @@ export const JuristicType: React.FC = () => {
             <div className="ml-auto flex space-x-4">
               <Button
                 text="ยกเลิก"
-                className="p-[12px] w-[70px] text-[16px]"
+                className="p-[12px] w-[100px] h-[40px] text-[16px]"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
                 onClick={() => {
@@ -221,7 +245,7 @@ export const JuristicType: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] w-[70px] text-[16px]"
+                className="p-[12px] w-[100px] h-[40px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -239,22 +263,9 @@ export const JuristicType: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setMode("add");
-          setSubmit(false);
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IJuristicType, index) => {
-          setMode("edit");
-          setSubmit(false);
-          setEditTarget(data);
-          setFormData({
-            dbdJuristicTypeCode: data.dbdJuristicTypeCode,
-            dbdJuristicTypeName: data.dbdJuristicTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: IJuristicType, index) => {
           handleDelete(data.juristicTypeId);
