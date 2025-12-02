@@ -14,6 +14,8 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   cbsTreeTypeCode: string;
@@ -58,6 +60,9 @@ export const TreeTypeMaster: React.FC = () => {
     page: 1,
     size: 20,
   });
+
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
 
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
@@ -106,12 +111,14 @@ export const TreeTypeMaster: React.FC = () => {
       MasterService.postTreeTypeMaster(payload)
 
         .then(() => {
+          success({ title: "บันทึกสำเร็จ" })
+          hideLoading();
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -124,28 +131,71 @@ export const TreeTypeMaster: React.FC = () => {
 
       MasterService.putTreeTypeMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
+          hideLoading();
           handleGetData(pagging);
-          hideLoading();
+
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }
   };
 
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      cbsTreeTypeCode: "",
+      cbsTreeTypeName: "",
+      dbdTreeTypeCode: "",
+      dbdTreeTypeName: "",
+
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (data: ITreeTypeMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      cbsTreeTypeCode: data.cbsTreeTypeCode,
+      cbsTreeTypeName: data.cbsTreeTypeName,
+      dbdTreeTypeCode: data.dbdTreeTypeCode,
+      dbdTreeTypeName: data.dbdTreeTypeName,
+
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
+  
   const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteTreeTypeMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
-  };
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteTreeTypeMasterById(id)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            handleGetData(pagging);
+            hideLoading();
+          })
+
+          .catch(err => {
+            error({ title: err.error })
+            hideLoading()
+          })
+          .finally(() => { });
+      },
+      onClose: () => { },
+    })
+  }
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload: IPaggingSearch = {
@@ -190,7 +240,7 @@ export const TreeTypeMaster: React.FC = () => {
             <Button
               text="ค้นหา"
               onClick={() => {
-                handleSearch(pagging);
+                 handleSearch({ ...pagging, page: 1, sortBy: undefined, order: undefined });
               }}
             />
           </div>
@@ -209,9 +259,9 @@ export const TreeTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุรหัสประเภทพันธ์ไม้"
                   value={formData.dbdTreeTypeCode}
-                  maxLength={11}
+                  maxLength={4}
                   onChange={(val: string) => {
-                    handleChange("cbsTreeTypeCode", val);
+                    handleChange("dbdTreeTypeCode", val);
                   }}
                   required
                   submited={submited}
@@ -224,9 +274,9 @@ export const TreeTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="ประเภทพันธ์ไม้"
                   value={formData.dbdTreeTypeName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
-                    handleChange("cbsTreeTypeName", val);
+                    handleChange("dbdTreeTypeName", val);
                   }}
                   required
                   submited={submited}
@@ -267,30 +317,9 @@ export const TreeTypeMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            cbsTreeTypeCode: "",
-            cbsTreeTypeName: "",
-            dbdTreeTypeCode: "",
-            dbdTreeTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: ITreeTypeMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            cbsTreeTypeCode: data.cbsTreeTypeCode,
-            cbsTreeTypeName: data.cbsTreeTypeName,
-            dbdTreeTypeCode: data.dbdTreeTypeCode,
-            dbdTreeTypeName: data.dbdTreeTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: ITreeTypeMaster, index) => {
           handleDelete(data.treeTypeId);

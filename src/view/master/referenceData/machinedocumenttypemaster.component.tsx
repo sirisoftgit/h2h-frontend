@@ -14,6 +14,8 @@ import MachineDocumentTypeService from "../../../service/machinedocumenttype.ser
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   dbdMachineDocumentTypeCode: string;
@@ -52,6 +54,9 @@ export const MachineDocumentTypeMaster: React.FC = () => {
     page: 1,
     size: 20,
   });
+
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
 
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
@@ -95,12 +100,14 @@ export const MachineDocumentTypeMaster: React.FC = () => {
 
       MachineDocumentTypeService.postMachineDocumentType(payload)
         .then(() => {
+          success({ title: "บันทึกสำเร็จ" })
+          hideLoading();
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -111,29 +118,68 @@ export const MachineDocumentTypeMaster: React.FC = () => {
 
       MachineDocumentTypeService.putMachineDocumentType(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
+          hideLoading();
           handleGetData(pagging);
-          hideLoading();
+
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }
   };
 
+
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      dbdMachineDocumentTypeCode: "",
+      dbdMachineDocumentTypeName: "",
+
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (data: IMachineDocumentTypeId) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      dbdMachineDocumentTypeCode: data.dbdMachineDocumentTypeCode,
+      dbdMachineDocumentTypeName: data.dbdMachineDocumentTypeName,
+
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
+  
   const handleDelete = (id: any) => {
-    showLoading();
-    MachineDocumentTypeService.deleteMachineDocumentType(id)
-      .then(() => {
-        handleGetData(pagging);
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
-  };
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MachineDocumentTypeService.deleteMachineDocumentType(id)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            handleGetData(pagging);
+            hideLoading();
+          })
+
+          .catch(err => {
+            error({ title: err.error })
+            hideLoading()
+          })
+          .finally(() => { });
+      },
+      onClose: () => { },
+    })
+  }
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload: IPaggingSearch = {
@@ -171,9 +217,6 @@ export const MachineDocumentTypeMaster: React.FC = () => {
               iconSrc={"/icons/cross.svg"}
               onClick={() => {
                 setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
               }}
             />
           </div>
@@ -182,7 +225,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
             <Button
               text="ค้นหา"
               onClick={() => {
-                handleSearch(pagging);
+                handleSearch({ ...pagging, page: 1, sortBy: undefined, order: undefined });
               }}
             />
           </div>
@@ -201,7 +244,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุรหัสประเภทเอกสารอ้างอิงเครื่องจักร"
                   value={formData.dbdMachineDocumentTypeCode}
-                  maxLength={11}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdMachineDocumentTypeCode", val);
                   }}
@@ -259,26 +302,9 @@ export const MachineDocumentTypeMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            dbdMachineDocumentTypeCode: "",
-            dbdMachineDocumentTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IMachineDocumentTypeId, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbdMachineDocumentTypeCode: data.dbdMachineDocumentTypeCode,
-            dbdMachineDocumentTypeName: data.dbdMachineDocumentTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: IMachineDocumentTypeId, index) => {
           handleDelete(data.machineDocumentTypeId);
