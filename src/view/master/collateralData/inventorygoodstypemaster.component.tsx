@@ -179,7 +179,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       dbdInventoryGoodsTypeName: undefined,
     });
   };
-  
+
   const handleSearch = (pagging: IPaggingSearch) => {
     setPagging(pagging);
     handleGetData({ ...pagging, filter: searchText });
@@ -195,7 +195,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
               value={searchText.dbdInventoryGoodsTypeName}
               maxLength={50}
               onChange={(val: string) => {
-                setSearchText({dbdInventoryGoodsTypeName:val});
+                setSearchText({ dbdInventoryGoodsTypeName: val });
               }}
             />
           </BaseForm>
@@ -217,6 +217,10 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
             <Button
               text="ค้นหา"
               onClick={() => {
+                const p = pagging;
+                p.page = 1;
+                p.sortBy = undefined;
+                p.order = undefined;
                 handleSearch(pagging);
               }}
             />
