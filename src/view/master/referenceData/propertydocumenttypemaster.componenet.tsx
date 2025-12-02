@@ -27,7 +27,9 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
     dbdPropertyDocumentTypeName: "",
   });
 
-    const [submited, setSubmited] = useState<boolean>(false);
+  const [searchText, setSearchText] = useState<string>("");
+
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IPropertyDocumentTypeMaster>({
     createBy: 0,
@@ -68,7 +70,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -76,7 +78,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    setSubmited(true)
+    setSubmited(true);
     const payload: IPropertyDocumentTypeMasterPayload = {
       dbdPropertyDocumentTypeCode: "",
       dbdPropertyDocumentTypeName: "",
@@ -99,7 +101,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.propertyDocumentTypeId = editTarget.propertyDocumentTypeId;
       payload.isActive = editTarget.isActive;
@@ -117,7 +119,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -130,22 +132,18 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdPropertyDocumentTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomePropertyDocumentTypeMaster(payload)
-      .then((res) => {
-        setPropertyDocumentTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
   return (
     <>
@@ -154,9 +152,11 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
           <BaseForm label="ประเภทอสังหาริมทรัพย์ ">
             <InputText
               placeholder="ระบุชื่อประเภทอสังหาริมทรัพย์"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </BaseForm>
         </div>
@@ -168,12 +168,22 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -181,7 +191,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลประเภทอสังหาริมทรัพย์"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -249,13 +259,17 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
+          setFormData({
+            dbdPropertyDocumentTypeCode: "",
+            dbdPropertyDocumentTypeName: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IPropertyDocumentTypeMaster, index) => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({
@@ -320,6 +334,8 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

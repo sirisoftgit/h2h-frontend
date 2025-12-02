@@ -27,7 +27,9 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
     dbdInventoryGoodsTypeName: "",
   });
 
-    const [submited, setSubmited] = useState<boolean>(false)
+  const [searchText, setSearchText] = useState<string>("");
+
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IInventoryGoodsTypeMaster>({
     createBy: 0,
@@ -68,7 +70,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -76,7 +78,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    setSubmited(true)
+    setSubmited(true);
     const payload: IInventoryGoodsTypeMasterPayload = {
       dbdInventoryGoodsTypeCode: "",
       dbdInventoryGoodsTypeName: "",
@@ -99,7 +101,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.inventoryGoodsTypeId = editTarget.inventoryGoodsTypeId;
       payload.isActive = editTarget.isActive;
@@ -115,7 +117,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -129,22 +131,18 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdInventoryGoodsTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomeInventoryGoodsTypeMaster(payload)
-      .then((res) => {
-        setInventoryGoodsTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
 
   return (
@@ -154,9 +152,11 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
           <BaseForm label="ประเภทสินค้าคงคลัง">
             <InputText
               placeholder="ระบุชื่อประเภทสินค้าคงคลัง"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </BaseForm>
         </div>
@@ -169,12 +169,22 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -182,7 +192,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลประเภทสินค้าคงคลัง"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -250,13 +260,17 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
+          setFormData({
+            dbdInventoryGoodsTypeCode: "",
+            dbdInventoryGoodsTypeName: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IInventoryGoodsTypeMaster, index) => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({
@@ -321,6 +335,8 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

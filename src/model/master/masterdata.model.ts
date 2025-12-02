@@ -570,6 +570,12 @@ export interface IDebtControlMaster {
 export interface IDebtControlMasterPayload {
   controlDescription: string;
   debtControlId: number;
+  financialInstituteId: number;
+  isActive: boolean;
+}
+
+export interface IDebtDescriptionMasterPayload {
+  debtControlId: number;
   debtDescription: string;
   financialInstituteId: number;
   isActive: boolean;
@@ -613,6 +619,7 @@ export interface IBaacProvinceOfficeMaster {
   provinceOfficeName: string;
   updateBy: number;
   updateDate: string;
+  provinceName: string;
 }
 
 export interface IBaacProvinceOfficeMasterPayload {
@@ -621,6 +628,7 @@ export interface IBaacProvinceOfficeMasterPayload {
   provinceOfficeCode: string;
   provinceOfficeName: string;
   baacRegionId: number;
+  provinceName: string;
 }
 
 export interface IBaacBranchMaster {

@@ -27,7 +27,10 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
     dbdIntellectualPropertyTypeName: "",
   });
 
-  const [submited, setSubmited] = useState<boolean>(false)
+  const [searchText, setSearchText] = useState<string>("");
+
+
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IIntellectualPropertyTypeMaster>(
     {
@@ -72,7 +75,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -80,7 +83,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    setSubmited(true)
+    setSubmited(true);
     const payload: IIntellectualPropertyTypeMasterPayload = {
       dbdIntellectualPropertyTypeCode: "",
       dbdIntellectualPropertyTypeName: "",
@@ -104,7 +107,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.intellectualPropertyTypeId =
         editTarget.intellectualPropertyTypeId;
@@ -119,8 +122,8 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
         })
-        .catch(() => {})
-        .finally(() => {});
+        .catch(() => { })
+        .finally(() => { });
     }
   };
 
@@ -134,21 +137,17 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
       .catch(() => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        dbdIntellectualPropertyTypeName: searchText || undefined,
+      },
     };
-
-    showLoading();
-    MasterService.postGetSomeIntellectualPropertyTypeMaster(payload)
-      .then((res) => {
-        setIntellectualPropertyTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
 
   return (
@@ -158,9 +157,11 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
           <BaseForm label="ประเภททรัพย์สินทางปัญญา">
             <InputText
               placeholder="ระบุชื่อประเภททรัพย์สินทางปัญญา"
-              value={""}
-              maxLength={11}
-              onChange={(val: string) => {}}
+              value={searchText}
+              maxLength={50}
+              onChange={(val: string) => {
+                setSearchText(val);
+              }}
             />
           </BaseForm>
         </div>
@@ -173,12 +174,22 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {}}
+              onClick={() => {
+                setSearchText("");
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
+              }}
             />
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา" onClick={() => {}} />
+            <Button
+              text="ค้นหา"
+              onClick={() => {
+                handleSearch(pagging);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -186,7 +197,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลประเภททรัพย์สินทางปัญญา"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -254,13 +265,17 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={() => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("add");
+          setFormData({
+            dbdIntellectualPropertyTypeCode: "",
+            dbdIntellectualPropertyTypeName: "",
+          });
           popupRef.current?.openPopup();
         }}
         editMode="function"
         editFunction={(data: IIntellectualPropertyTypeMaster, index) => {
-          setSubmited(false)
+          setSubmited(false);
           setMode("edit");
           setEditTarget(data);
           setFormData({
@@ -327,6 +342,8 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

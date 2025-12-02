@@ -9,8 +9,8 @@ import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import dayjs, { Dayjs } from "dayjs";
-import utc from 'dayjs/plugin/utc';
-import timezone from 'dayjs/plugin/timezone';
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -20,8 +20,10 @@ interface ISearchData {
 }
 
 export const HolidayMaster: React.FC = () => {
-  const [search, setSearch] = useState<ISearchData>({})
-  const [holidayMasterData, setHolidayMasterData] = useState<IHolidayMaster[]>([]);
+  const [search, setSearch] = useState<ISearchData>({});
+  const [holidayMasterData, setHolidayMasterData] = useState<IHolidayMaster[]>(
+    []
+  );
 
   const { showLoading, hideLoading } = useLoading();
   const { error } = useToast();
@@ -38,25 +40,28 @@ export const HolidayMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
-    showLoading()
+    showLoading();
     MasterService.postGetSometHolidayMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setHolidayMasterData(res.data);
-        hideLoading()
+        hideLoading();
       })
       .catch((err) => {
-        error({ title: err.error })
-        hideLoading()
-      })
+        error({ title: err.error });
+        hideLoading();
+      });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const dateBuffer: Dayjs | undefined = search.holidayDate
+    const dateBuffer: Dayjs | undefined = search.holidayDate;
     const formatted = dayjs(dateBuffer).tz("Asia/Bangkok").format("YYYY-MM-DD");
-    setPagging({ ...p })
-    handleGetData({ ...p, filter: { holidayDate: dateBuffer ? formatted : undefined } })
+    setPagging({ ...p });
+    handleGetData({
+      ...p,
+      filter: { holidayDate: dateBuffer ? formatted : undefined },
+    });
   };
 
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
@@ -66,11 +71,9 @@ export const HolidayMaster: React.FC = () => {
   const handleSearchClear = () => {
     setSearch({
       holidayDate: undefined,
-    })
-  }
-  const handleUpdateData = () => {
-
-  }
+    });
+  };
+  const handleUpdateData = () => {};
   return (
     <>
       <div className="flex   ">
@@ -102,14 +105,16 @@ export const HolidayMaster: React.FC = () => {
           </div>
 
           <div className="w-[120px] h-[45px]">
-            <Button text="ค้นหา"
+            <Button
+              text="ค้นหา"
               onClick={() => {
                 const p = pagging;
                 p.page = 1;
                 p.sortBy = undefined;
-                p.order = undefined
-                handleSearch(p)
-              }} />
+                p.order = undefined;
+                handleSearch(p);
+              }}
+            />
           </div>
         </div>
       </BaseForm>
@@ -125,7 +130,7 @@ export const HolidayMaster: React.FC = () => {
               className="!w-auto !h-[40px] px-4"
               iconSize={16}
               onClick={() => {
-                handleUpdateData()
+                handleUpdateData();
               }}
             />
           </>
@@ -149,8 +154,8 @@ export const HolidayMaster: React.FC = () => {
             key: "createDate",
             class: "whitespace-nowrap min-w-[300px]",
             type: "datetime",
-            sort:true,
-          },     
+            sort: true,
+          },
         ]}
         onPageChange={(newPage) => {
           const p = pagging;
@@ -167,11 +172,13 @@ export const HolidayMaster: React.FC = () => {
           handleSearch({
             ...pagging,
             sortBy: sortMode ? sortKey : undefined,
-            order: sortMode
+            order: sortMode,
           });
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

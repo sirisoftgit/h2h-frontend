@@ -1,7 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-
+import { useEffect,  useState } from "react";
 import DataTable from "../../../component/ui/datatable.component";
-
 import {
   IAssetTypeMaster,
   IAssetTypeMasterPayload,
@@ -15,6 +13,8 @@ export const AssetTypeMaster: React.FC = () => {
   const [assetTypeMasterrData, setAssetTypeMasterData] = useState<
     IAssetTypeMaster[]
   >([]);
+
+  const [searchText, setSearchText] = useState<string>("");
 
   const { showLoading, hideLoading } = useLoading();
   const [pagging, setPagging] = useState<IPaggingSearch>({
@@ -45,7 +45,7 @@ export const AssetTypeMaster: React.FC = () => {
         error({ title: err.error });
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleActiveToggle = (data: IAssetTypeMaster, checked: boolean) => {
@@ -69,23 +69,18 @@ export const AssetTypeMaster: React.FC = () => {
         handleGetData(pagging);
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
+    const payload: IPaggingSearch = {
+      ...p,
+      filter: {
+        cbsAssetName: searchText || undefined,
+      },
     };
-    setPagging(pagging);
-    handleGetData({ ...pagging, filter: {} });
-    showLoading();
-    MasterService.postGetSomeAssetTypeMaster(payload)
-      .then((res) => {
-        setAssetTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => console.error(err));
+    setPagging(payload);
+    handleGetData(payload);
   };
   return (
     <>
@@ -108,19 +103,11 @@ export const AssetTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          const p = pagging;
-          p.page = newPage;
-          setPagging({ ...pagging, page: newPage });
+          const p = { ...pagging, page: newPage };
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          const p = pagging;
-          p.page = 1;
-          p.size = newSize;
-          setPagging({ ...pagging, page: 1, size: newSize });
-
-          handleGetData(p);
-
+          const p = { ...pagging, page: 1, size: newSize };
           handleSearch(p);
         }}
         onSort={(sortKey, sortMode) => {
@@ -137,6 +124,8 @@ export const AssetTypeMaster: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

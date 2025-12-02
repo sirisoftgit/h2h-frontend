@@ -4,13 +4,14 @@ import ProtectedRoute from "../auth/protectroute";
 import ErrorController from "./error.controller";
 import SystemData from "../view/master/systemData/list";
 import AddressData from "../view/master/addressData/list";
-import CorporationData from "../view/master/corporationData/list";
 import CollateralData from "../view/master/collateralData/list";
 import PersonalData from "../view/master/personalData/list";
 import ReferenceData from "../view/master/referenceData/list";
 import UserRoleList from "../view/setting/user/list";
 import RoleList from "../view/setting/role/list";
 import RoleForm from "../view/setting/role/form";
+import CorporationData from "../view/master/corporationData/list";
+
 
 const MasterController = (
   <>
