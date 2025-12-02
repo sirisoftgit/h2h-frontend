@@ -279,6 +279,9 @@ export const PrefixMaster: React.FC = () => {
               labelKey="dbdPrefixFullNameTh"
               valueKey="prefixId"
               placeholder="คำนำหน้า(เต็ม)"
+              onClear={()=>{
+                 handleSearchChange("dbdPrefixFullNameTh", undefined);
+              }}
             />
           </BaseForm>
         </div>
