@@ -48,12 +48,13 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
     updateDate: "",
   });
 
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
+
   const [inventoryGoodsUnitMasterData, setInventoryGoodsUnitMasterData] =
     useState<IInventoryGoodsUnitMaster[]>([]);
 
   const { showLoading, hideLoading } = useLoading();
-  const { success, error } = useToast();
-  const { openConfirmDialog } = useDialog();
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -78,11 +79,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
-  };
-
-  const handleChange = (key: keyof IFormData, value: any) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
+      .finally(() => { });
   };
 
   const handleAdd = () => {
@@ -93,7 +90,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
       dbdInventoryGoodsUnitName: "",
     });
     popupRef.current?.openPopup();
-  };
+  }
 
   const handleEdit = (data: IInventoryGoodsUnitMaster) => {
     setSubmited(false);
@@ -104,27 +101,10 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
       dbdInventoryGoodsUnitName: data.dbdInventoryGoodsUnitName,
     });
     popupRef.current?.openPopup();
-  };
+  }
 
-  const handleDelete = (data: IInventoryGoodsUnitMaster) => {
-    openConfirmDialog({
-      title: "ยืนยันการลบข้อมูล",
-      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
-      onConfirm: () => {
-        showLoading();
-        MasterService.deleteInventoryGoodsUnitMaster(data.inventoryGoodsUnitId)
-          .then(() => {
-            handleSearch(pagging);
-            success({ title: "ลบข้อมูลสำเร็จ" });
-            hideLoading();
-          })
-          .catch((err) => {
-            error({ title: err.error });
-            hideLoading();
-          });
-      },
-      onClose: () => {},
-    });
+  const handleChange = (key: keyof IFormData, value: any) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleSave = () => {
@@ -143,15 +123,17 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
 
       MasterService.postInventoryGoodsUnitMaster(payload)
         .then(() => {
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
           handleGetData(pagging);
           success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.inventoryGoodsUnitId = editTarget.inventoryGoodsUnitId;
       payload.isActive = editTarget.isActive;
@@ -160,27 +142,59 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
 
       MasterService.putInventoryGoodsUnitMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
           handleGetData(pagging);
           success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
+  };
+
+  const handleDelete = (id: any) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "คุณต้องการลบข้อมูลนี้หรือไม่?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteInventoryGoodsUnitMaster(id)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" });
+            handleGetData(pagging);
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          })
+          .finally(() => { }
+          );
+      },
+      onClose: () => { },
+    })
+  };
+
+  const handleSearch = (p: IPaggingSearch) => {
+    const payload: IPaggingSearch = {
+      ...p,
+      page: 1,
+      filter: {
+        dbdInventoryGoodsUnitName: searchText || undefined,
+      },
+    };
+    setPagging(payload);
+    handleGetData(payload);
   };
 
   const handleSearchClear = () => {
     setSearchText({
       dbdInventoryGoodsUnitName: undefined,
     });
-  };
-
-  const handleSearch = (p: IPaggingSearch) => {
-    setPagging(pagging);
-    handleGetData({ ...pagging, filter: searchText });
   };
 
   return (
@@ -202,7 +216,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
 
       <BaseForm>
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
@@ -211,7 +225,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
+          <div className="w-[120px] h-[40px]">
             <Button
               text="ค้นหา"
               onClick={() => {
@@ -229,7 +243,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
       <PopupDialog
         header="เพิ่มข้อมูลหน่วยนับสินค้าคงคลัง"
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -238,7 +252,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุรหัสหน่วยนับสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsUnitCode}
-                  maxLength={11}
+                  maxLength={3}
                   onChange={(val: string) => {
                     handleChange("dbdInventoryGoodsUnitCode", val);
                   }}
