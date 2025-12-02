@@ -218,9 +218,6 @@ export const TitleDeedTypeMaster: React.FC = () => {
               iconSrc={"/icons/cross.svg"}
               onClick={() => {
                 setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
               }}
             />
           </div>
