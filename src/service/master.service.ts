@@ -778,6 +778,10 @@ const MasterService = {
     return api.get("/api/master/province-master");
   },
 
+  async getProvinceMasterCreateDropdown(provinceId: string): Promise<{province:IProvinceMaster[],district:IDistrictMaster[]}> {
+    return api.get(`/api/master/sub-district-master/create/${provinceId}`);
+  },
+
   async postGetSomeProvinceMaster(
     pagging: IPaggingSearch
   ): Promise<IResPagging<IProvinceMaster>> {
@@ -1125,21 +1129,29 @@ const MasterService = {
   async postGetSomeClaimSpecificDebtorMaster(
     pagging: IPaggingSearch
   ): Promise<IResPagging<IClaimSpecificDebtorMaster>> {
-    return api.post("/api/master/claim-specific-debtor-master/getsome", { ...pagging });
+    return api.post("/api/master/claim-specific-debtor-master/getsome", {
+      ...pagging,
+    });
   },
 
-  async postClaimSpecificDebtorMaster(payload: IClaimSpecificDebtorMasterPayload): Promise<unknown> {
+  async postClaimSpecificDebtorMaster(
+    payload: IClaimSpecificDebtorMasterPayload
+  ): Promise<unknown> {
     return api.post("/api/master/claim-specific-debtor-master", payload);
   },
 
-  async putClaimSpecificDebtorMaster(payload: IClaimSpecificDebtorMasterPayload): Promise<unknown> {
+  async putClaimSpecificDebtorMaster(
+    payload: IClaimSpecificDebtorMasterPayload
+  ): Promise<unknown> {
     return api.put("/api/master/claim-specific-debtor-master", payload);
   },
 
   async deleteClaimSpecificDebtorMasterById(
     claimSpecificDebtorId: number
   ): Promise<IClaimSpecificDebtorMasterPayload> {
-    return api.delete(`/api/master/claim-specific-debtor-master/${claimSpecificDebtorId}`);
+    return api.delete(
+      `/api/master/claim-specific-debtor-master/${claimSpecificDebtorId}`
+    );
   },
 };
 
