@@ -281,7 +281,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
                 text="ยกเลิก"
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] w-[100px] h-[40px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
                   handleChange("dbdInventoryGoodsUnitCode", "");
@@ -290,7 +290,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] w-[100px] h-[40px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}
