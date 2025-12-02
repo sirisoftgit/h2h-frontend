@@ -239,7 +239,9 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลหน่วยนับสินค้าคงคลัง"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลหน่วยนับสินค้าคงคลัง" : "แก้ไขข้อมูลหน่วยนับสินค้าคงคลัง"
+        }
         ref={popupRef}
         onClose={() => { }}
       >

@@ -234,7 +234,9 @@ export const ShipDocumentTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลเอกสารประเภทเรือ"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลเอกสารประเภทเรือ" : "แก้ไขข้อมูลเอกสารประเภทเรือ"
+        }
         ref={popupRef}
         onClose={() => { }}
       >

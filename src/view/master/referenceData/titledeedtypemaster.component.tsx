@@ -237,7 +237,9 @@ export const TitleDeedTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทเอกสารสิทธิที่ดิน"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลประเภทเอกสารสิทธิที่ดิน" : "แก้ไขข้อมูลประเภทเอกสารสิทธิที่ดิน"
+        }
         ref={popupRef}
         onClose={() => { }}
       >

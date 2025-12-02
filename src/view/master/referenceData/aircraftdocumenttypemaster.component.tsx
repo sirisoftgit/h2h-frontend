@@ -237,7 +237,9 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลเอกสารประเภทเครื่องบิน"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลเอกสารประเภทเครื่องบิน" : "แก้ไขข้อมูลเอกสารประเภทเครื่องบิน"
+        }
         ref={popupRef}
         onClose={() => { }}
       >
