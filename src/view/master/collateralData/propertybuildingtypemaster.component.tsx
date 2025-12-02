@@ -111,7 +111,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
       payload.dbdPropertyBuildingTypeName =
         formData.dbdPropertyBuildingTypeName;
 
-      MasterService.putPropertyBuildingTypeMasterr(payload)
+      MasterService.putPropertyBuildingTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);

@@ -44,7 +44,7 @@ export const RentalTypeMaster: React.FC = () => {
     updateDate: "",
   });
 
-  const [rentalTypeMasterData, setRentalTypeMasterrData] = useState<
+  const [rentalTypeMasterData, setRentalTypeMasterData] = useState<
     IRentalTypeMaster[]
   >([]);
 
@@ -65,7 +65,7 @@ export const RentalTypeMaster: React.FC = () => {
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
-        setRentalTypeMasterrData(res.data);
+        setRentalTypeMasterData(res.data);
       })
       .catch((err) => { })
       .finally(() => { });
