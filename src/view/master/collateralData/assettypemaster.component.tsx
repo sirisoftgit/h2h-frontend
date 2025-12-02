@@ -126,6 +126,7 @@ export const AssetTypeMaster: React.FC = () => {
         totalPage={totalPage}
         page={pagging.page}
         itemsPerPage={pagging.size}
+        showPagging={false}
       />
     </>
   );

@@ -59,6 +59,7 @@ interface IDataTableProps<T> {
   toggleFunction?: (data: T, index: number, checked: boolean) => void;
   toggleKey?: string;
 
+  showPagging?: boolean;
   showNo?: boolean;
   page?: number;
   itemsPerPage?: number;
@@ -107,6 +108,8 @@ export default function DataTable<
   toggleFunction = () => { },
   toggleKey = "isActive",
 
+
+  showPagging = true,
   showNo = true,
 
   header = "ตารางข้อมูล",
@@ -426,7 +429,7 @@ export default function DataTable<
         </div>
 
         {/* Pagination */}
-        <div className="w-full flex justify-center sm:justify-end mt-4 pr-2 sm:pr-4">
+        {showPagging &&<div className="w-full flex justify-center sm:justify-end mt-4 pr-2 sm:pr-4">
           <div className="flex flex-col sm:flex-row items-center gap-3 text-sm sm:text-base">
             <span className="text-gray-600">
               Showing {indexOfFirstItem + 1} to {indexOfFirstItem + data.length}{" "}
@@ -501,7 +504,7 @@ export default function DataTable<
               </ConfigProvider>
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );
