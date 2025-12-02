@@ -310,7 +310,7 @@ export const BaacProvinceMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(p);
+                handleSearch({ ...p, page: 1, sortBy: undefined, order: undefined });
               }}
             />
           </div>

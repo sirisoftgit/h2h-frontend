@@ -14,6 +14,8 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   dbdRentalAssetTypeCode: string;
@@ -47,11 +49,15 @@ export const RentalAssetTypeMaster: React.FC = () => {
     IRentalAssetTypeMaster[]
   >([]);
 
-  const { showLoading, hideLoading } = useLoading();
+
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
   });
+
+  const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
 
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);

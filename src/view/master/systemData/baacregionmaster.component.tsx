@@ -27,6 +27,7 @@ interface IFormData {
 
 export const BaacRegionMaster: React.FC = () => {
   //form
+  const [submited, setSubmited] = useState<boolean>(false)
   const [formData, setFormData] = useState<IFormData>({
     regionName: "",
     orgRegionCode: "",
@@ -55,7 +56,6 @@ export const BaacRegionMaster: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
-  const [submited, setSubmited] = useState<boolean>(false)
   const { openConfirmDialog } = useDialog();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
