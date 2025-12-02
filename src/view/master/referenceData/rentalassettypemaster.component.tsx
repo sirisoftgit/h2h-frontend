@@ -243,7 +243,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุรหัสเอกสารประเภทสิทธิการเช่า"
                   value={formData.dbdRentalAssetTypeCode}
-                  maxLength={11}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdRentalAssetTypeCode", val);
                   }}

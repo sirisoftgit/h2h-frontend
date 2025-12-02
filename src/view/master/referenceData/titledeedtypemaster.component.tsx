@@ -245,7 +245,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="ระบุรหัสประเภทเอกสารสิทธิที่ดิน"
                   value={formData.dbdTitleDeedTypeCode}
-                  maxLength={11}
+                  maxLength={4}
                   onChange={(val: string) => {
                     handleChange("dbdTitleDeedTypeCode", val);
                   }}

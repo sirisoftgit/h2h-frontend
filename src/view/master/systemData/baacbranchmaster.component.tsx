@@ -301,7 +301,7 @@ export const BaacBranchMaster: React.FC = () => {
                 <InputText
                   placeholder="รหัสองกรค์ระดับสาขา"
                   value={formData.orgBranchCode}
-                  maxLength={11}
+                  maxLength={9}
                   onChange={(val: string) => {
                     handleChange("orgBranchCode", val);
                   }}
@@ -333,7 +333,7 @@ export const BaacBranchMaster: React.FC = () => {
                 <InputText
                   placeholder="รหัสสาขา"
                   value={formData.branchCode}
-                  maxLength={11}
+                  maxLength={4}
                   onChange={(val: string) => {
                     handleChange("branchCode", val);
                   }}

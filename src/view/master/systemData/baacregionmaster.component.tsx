@@ -238,7 +238,7 @@ export const BaacRegionMaster: React.FC = () => {
                 <InputText
                   placeholder="รหัสองค์กร"
                   value={formData.orgRegionCode ?? undefined}
-                  maxLength={11}
+                  maxLength={9}
                   onChange={(val: string) => {
                     handleChange("orgRegionCode", val);
                   }}
@@ -283,7 +283,7 @@ export const BaacRegionMaster: React.FC = () => {
                 <InputText
                   placeholder="รหัส ฝสข."
                   value={formData.regionCode ?? undefined}
-                  maxLength={11}
+                  maxLength={4}
                   onChange={(val: string) => {
                     handleChange("regionCode", val);
                   }}
