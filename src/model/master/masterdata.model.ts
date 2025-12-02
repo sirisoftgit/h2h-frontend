@@ -388,6 +388,13 @@ export interface IClaimSpecificDebtorMaster {
   updateDate: string;
 }
 
+export interface IClaimSpecificDebtorMasterPayload {
+  claimSpecificDebtorId: number;
+  dbdClaimSpecificDebtorCode: string;
+  dbdClaimSpecificDebtorName: string;
+  isActive: boolean;
+}
+
 export interface ILetterOfConsentMaster {
   createBy: number;
   createDate: string;

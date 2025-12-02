@@ -8,7 +8,7 @@ import { AircraftDocumentTypeMaster } from "./aircraftdocumenttypemaster.compone
 import { CarDocumentTypeMaster } from "./cardocumenttypemaster.component";
 import { ShipDocumentTypeMaster } from "./shipdocumenttypemaster.component";
 import { RentalAssetTypeMaster } from "./rentalassettypemaster.component";
-import { ContractTypeMaster } from "./contracttypemaster.component";
+import { ClaimSpecificDebtorMaster } from "./claimspecificdebtormaster.component";
 import { TitleDeedTypeMaster } from "./titledeedtypemaster.component";
 
 const ReferenceData: React.FC = () => {
@@ -23,7 +23,7 @@ const ReferenceData: React.FC = () => {
             </Panel>
 
             <Panel header="ประเภทเอกสารสิทธิเรียกร้อง">
-              <ContractTypeMaster />
+              <ClaimSpecificDebtorMaster />
             </Panel>
 
             <Panel header="ประเภทเอกสารสิทธิการเช่า">
