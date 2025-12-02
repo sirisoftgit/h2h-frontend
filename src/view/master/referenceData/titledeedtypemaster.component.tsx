@@ -87,6 +87,9 @@ export const TitleDeedTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.dbdTitleDeedTypeCode || !formData.dbdTitleDeedTypeName) {
+      return
+    }
     const payload: ITitleDeedTypeMasterPayload = {
       dbdTitleDeedTypeCode: "",
       dbdTitleDeedTypeName: "",
@@ -157,7 +160,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
 
     popupRef.current?.openPopup();
   }
-  
+
   const handleDelete = (id: any) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",

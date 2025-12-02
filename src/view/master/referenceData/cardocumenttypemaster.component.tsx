@@ -93,6 +93,9 @@ export const CarDocumentTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.dbdCarDocumentTypeCode || !formData.dbdCarDocumentTypeName) {
+      return
+    }
     const payload: ICarDocumentTypeMasterPayload = {
       carDocumentTypeId: 0,
       cbsCarDocumentTypeCode: "",

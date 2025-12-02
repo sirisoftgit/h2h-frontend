@@ -87,6 +87,9 @@ export const MachineDocumentTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.dbdMachineDocumentTypeCode || !formData.dbdMachineDocumentTypeName) {
+      return
+    }
     const payload: IMachineDocumentTypeIdPayload = {
       dbdMachineDocumentTypeCode: "",
       dbdMachineDocumentTypeName: "",
@@ -157,7 +160,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
 
     popupRef.current?.openPopup();
   }
-  
+
   const handleDelete = (id: any) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
