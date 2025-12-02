@@ -61,6 +61,8 @@ import {
   IDebtDescriptionMasterPayload,
   IJuristicTypePayload,
   IJuristicType,
+  IClaimSpecificDebtorMaster,
+  IClaimSpecificDebtorMasterPayload,
 } from "../model/master/masterdata.model";
 import { IDebtControlMaster } from "../model/master/masterdata.model";
 import { IDebtControlMasterPayload } from "../model/master/masterdata.model";
@@ -651,7 +653,9 @@ const MasterService = {
   },
 
   // _________________________________IdentificationDocumentType____________________________________
-  async getIdentificationDocumentType(): Promise<IIdentificationDocumentType[]> {
+  async getIdentificationDocumentType(): Promise<
+    IIdentificationDocumentType[]
+  > {
     return api.get("/api/master/identification-document-type-master");
   },
 
@@ -1111,6 +1115,31 @@ const MasterService = {
     juristicTypeId: number
   ): Promise<IJuristicTypePayload> {
     return api.delete(`/api/master/juristic-type-master/${juristicTypeId}`);
+  },
+
+  // _________________________________ClaimSpecificDebtorMaster____________________________________
+  async getClaimSpecificDebtorMaster(): Promise<IClaimSpecificDebtorMaster[]> {
+    return api.get("/api/master/claim-specific-debtor-master");
+  },
+
+  async postGetSomeClaimSpecificDebtorMaster(
+    pagging: IPaggingSearch
+  ): Promise<IResPagging<IClaimSpecificDebtorMaster>> {
+    return api.post("/api/master/claim-specific-debtor-master/getsome", { ...pagging });
+  },
+
+  async postClaimSpecificDebtorMaster(payload: IClaimSpecificDebtorMasterPayload): Promise<unknown> {
+    return api.post("/api/master/claim-specific-debtor-master", payload);
+  },
+
+  async putClaimSpecificDebtorMaster(payload: IClaimSpecificDebtorMasterPayload): Promise<unknown> {
+    return api.put("/api/master/claim-specific-debtor-master", payload);
+  },
+
+  async deleteClaimSpecificDebtorMasterById(
+    claimSpecificDebtorId: number
+  ): Promise<IClaimSpecificDebtorMasterPayload> {
+    return api.delete(`/api/master/claim-specific-debtor-master/${claimSpecificDebtorId}`);
   },
 };
 
