@@ -77,7 +77,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleAdd = () => {
@@ -118,7 +118,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
 
@@ -152,7 +152,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.inventoryGoodsTypeId = editTarget.inventoryGoodsTypeId;
       payload.isActive = editTarget.isActive;
@@ -170,7 +170,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -229,9 +229,11 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทสินค้าคงคลัง"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลประเภทสินค้าคงคลัง" : "แก้ไขข้อมูลประเภทสินค้าคงคลัง"
+        }
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">

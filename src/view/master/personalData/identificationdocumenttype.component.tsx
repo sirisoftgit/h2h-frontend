@@ -72,7 +72,7 @@ export const IdentificationDocumentType: React.FC = () => {
         setDropdown(res);
         hideLoading();
       })
-      .catch(() => {});
+      .catch(() => { });
     handleGetData(pagging);
   }, []);
 
@@ -90,7 +90,7 @@ export const IdentificationDocumentType: React.FC = () => {
         hideLoading();
         error({ title: err.error });
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleAdd = () => {
@@ -133,7 +133,7 @@ export const IdentificationDocumentType: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
 
@@ -169,7 +169,7 @@ export const IdentificationDocumentType: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.identificationDocumentTypeId =
         editTarget.identificationDocumentTypeId;
@@ -191,7 +191,7 @@ export const IdentificationDocumentType: React.FC = () => {
         .catch(() => {
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -262,9 +262,11 @@ export const IdentificationDocumentType: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทเอกสารยืนยันตัวตน"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลประเภทเอกสารยืนยันตัวตน" : "แก้ไขข้อมูลประเภทเอกสารยืนยันตัวตน"
+        }
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">

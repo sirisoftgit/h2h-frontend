@@ -236,7 +236,9 @@ export const MachineDocumentTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร" : "แก้ไขข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร"
+        }
         ref={popupRef}
         onClose={() => { }}
       >

@@ -80,7 +80,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleAdd = () => {
@@ -123,7 +123,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
 
@@ -156,7 +156,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.claimSpecificDebtorId = editTarget.claimSpecificDebtorId;
       payload.isActive = editTarget.isActive;
@@ -174,7 +174,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -232,9 +232,11 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลเอกสารสิทธิ์เรียกร้อง"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลเอกสารสิทธิ์เรียกร้อง" : "แก้ไขข้อมูลเอกสารสิทธิ์เรียกร้อง"
+        }
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">

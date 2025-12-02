@@ -230,7 +230,9 @@ export const BaacRegionMaster: React.FC = () => {
 
   return (
     <>
-      <PopupDialog header="เพิ่ม ฝสข." ref={popupRef} onClose={() => { }}>
+      <PopupDialog header={
+        mode === "add" ? "เพิ่ม ฝสข." : "แก้ไข ฝสข."
+      } ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex gap-4 mx-8 flex-wrap">
             <div className="w-[calc(50%-8px)]">

@@ -86,7 +86,7 @@ export const CarTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleAdd = () => {
@@ -131,7 +131,7 @@ export const CarTypeMaster: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
 
@@ -169,7 +169,7 @@ export const CarTypeMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.carTypeId = editTarget.carTypeId;
       payload.isActive = editTarget.isActive;
@@ -189,7 +189,7 @@ export const CarTypeMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -213,7 +213,7 @@ export const CarTypeMaster: React.FC = () => {
               value={searchText.dbdCarTypeName}
               maxLength={50}
               onChange={(val: string) => {
-                setSearchText({dbdCarTypeName: val});
+                setSearchText({ dbdCarTypeName: val });
               }}
             />
           </BaseForm>
@@ -245,7 +245,9 @@ export const CarTypeMaster: React.FC = () => {
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่มข้อมูลรถ" ref={popupRef} onClose={() => {}}>
+      <PopupDialog header={
+        mode === "add" ? "เพิ่มข้อมูลประเภทรถ" : "แก้ไขข้อมูลประเภทรถ"
+      } ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">
