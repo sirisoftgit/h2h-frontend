@@ -191,6 +191,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
 
   return (
     <>
+      {false && <>
       <div className="flex   ">
         <div className="w-full">
           <BaseForm label="เอกสารสิทธิ์เรียกร้อง">
@@ -231,6 +232,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
           </div>
         </div>
       </BaseForm>
+      </>}
 
       <PopupDialog
         header={

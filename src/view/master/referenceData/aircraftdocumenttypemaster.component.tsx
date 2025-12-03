@@ -198,6 +198,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
 
   return (
     <>
+    {false && <>
       <div className="flex   ">
         <div className="w-full">
           <BaseForm label="เอกสารประเภทเครื่องบิน">
@@ -236,6 +237,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
           </div>
         </div>
       </BaseForm>
+      </>}
 
       <PopupDialog
         header={
