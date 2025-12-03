@@ -13,6 +13,7 @@ import { BeastOfBurdenTypeMaster } from "./beastofburdentypemaster.component";
 import { AssetTypeMaster } from "./assettypemaster.component";
 import { PropertyBuildingTypeMaster } from "./propertybuildingtypemaster.component";
 import { RentalTypeMaster } from "./rentaltypemaster.component";
+import { RentalAssetTypeMaster } from "./rentalassettypemaster.component";
 
 const CollateralData: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -40,11 +41,17 @@ const CollateralData: React.FC = () => {
               </Panel>
 
               <Panel header="ข้อมูลประเภทสินค้าคงคลัง">
+                <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูลประเภทสินค้าคงคลัง</h3>
                 <InventoryGoodsTypeMaster />
+                <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูลหน่วยนับสินค้าคงคลัง</h3>
+                <InventoryGoodsUnitMaster />
               </Panel>
 
               <Panel header="ข้อมูลประเภทสิทธิการเช่า">
+                <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูลประเภทสิทธิการเช่า</h3>
                 <RentalTypeMaster />
+                <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูลประเภททรัพย์การเช่า</h3>
+                <RentalAssetTypeMaster />
               </Panel>
 
               <Panel header="ข้อมูลประเภทรถ">

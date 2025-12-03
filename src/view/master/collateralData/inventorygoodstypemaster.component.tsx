@@ -34,6 +34,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
   });
 
   const [searchText, setSearchText] = useState<ISearchData>({});
+  const [currentSearchText, setCurrentSearchText] = useState<ISearchData>({});
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -128,6 +129,11 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+
+    if (!formData.dbdInventoryGoodsTypeCode || !formData.dbdInventoryGoodsTypeName) {
+      return;
+    }
+
     const payload: IInventoryGoodsTypeMasterPayload = {
       dbdInventoryGoodsTypeCode: "",
       dbdInventoryGoodsTypeName: "",
@@ -180,9 +186,10 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
     });
   };
 
-  const handleSearch = (pagging: IPaggingSearch) => {
+  const handleSearch = (pagging: IPaggingSearch, searchText?: ISearchData) => {
     setPagging(pagging);
-    handleGetData({ ...pagging, filter: searchText });
+    if (searchText) setCurrentSearchText(searchText);
+    handleGetData({ ...pagging, filter: searchText ? searchText : currentSearchText });
   };
 
   return (
@@ -222,7 +229,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(pagging);
+                handleSearch(pagging, searchText);
               }}
             />
           </div>
@@ -239,7 +246,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทสินค้าคงคลัง" required>
+              <BaseForm label="รหัสประเภทสินค้าคงคลัง" required={true}>
                 <InputText
                   placeholder="ระบุรหัสประเภทสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsTypeCode}

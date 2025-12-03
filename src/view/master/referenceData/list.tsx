@@ -7,12 +7,12 @@ import { PropertyDocumentTypeMaster } from "./propertydocumenttypemaster.compone
 import { AircraftDocumentTypeMaster } from "./aircraftdocumenttypemaster.component";
 import { CarDocumentTypeMaster } from "./cardocumenttypemaster.component";
 import { ShipDocumentTypeMaster } from "./shipdocumenttypemaster.component";
-import { RentalAssetTypeMaster } from "./rentalassettypemaster.component";
+import { RentalAssetTypeMaster } from "../collateralData/rentalassettypemaster.component";
 import { ClaimSpecificDebtorMaster } from "./claimspecificdebtormaster.component";
 import { TitleDeedTypeMaster } from "./titledeedtypemaster.component";
 
 const ReferenceData: React.FC = () => {
-  useEffect(() => {}, []);
+  useEffect(() => { }, []);
   return (
     <div>
       <Layout header="ข้อมูลประเภทเอกสารอ้างอิง">

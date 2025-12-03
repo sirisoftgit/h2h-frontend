@@ -64,6 +64,10 @@ import {
   IClaimSpecificDebtorMaster,
   IClaimSpecificDebtorMasterPayload,
   ISubDistrictMasterRespone,
+  ICbsCustomerTypePayload,
+  ICbsCustomerType,
+  ICustomerJuristicTypeMappingPayload,
+  ICustomerJuristicTypeMapping,
 } from "../model/master/masterdata.model";
 import { IDebtControlMaster } from "../model/master/masterdata.model";
 import { IDebtControlMasterPayload } from "../model/master/masterdata.model";
@@ -1081,8 +1085,8 @@ const MasterService = {
     return api.get(url);
   },
 
-  async getSubDistrictMasterEditDropdown(subDistrictId: string|number,provinceId?: number): Promise<ISubDistrictMasterRespone> {
-    return api.get("/api/master/sub-district-master/edit/"+subDistrictId);
+  async getSubDistrictMasterEditDropdown(subDistrictId: string | number, provinceId?: number): Promise<ISubDistrictMasterRespone> {
+    return api.get("/api/master/sub-district-master/edit/" + subDistrictId);
 
   },
 
@@ -1109,6 +1113,10 @@ const MasterService = {
   },
 
   // _________________________________JuristicType____________________________________
+  async getJuristicTypeMaster(): Promise<IJuristicType[]> {
+    return api.get("/api/master/juristic-type-master");
+  },
+
   async postJuristicTypeMaster(
     payload: IJuristicTypePayload
   ): Promise<unknown> {
@@ -1129,6 +1137,56 @@ const MasterService = {
     juristicTypeId: number
   ): Promise<IJuristicTypePayload> {
     return api.delete(`/api/master/juristic-type-master/${juristicTypeId}`);
+  },
+
+  // _________________________________CbsCustomerTypeMaster____________________________________
+  async getCbsCustomerTypeMaster(): Promise<ICbsCustomerType[]> {
+    return api.get("/api/master/cbs-customer-type-master");
+  },
+
+  async postCbsCustomerTypeMaster(
+    payload: ICbsCustomerTypePayload
+  ): Promise<unknown> {
+    return api.post("/api/master/cbs-customer-type-master", payload);
+  },
+
+  async postGetSomeCbsCustomerTypeMaster(
+    pagging: IPaggingSearch
+  ): Promise<IResPagging<ICbsCustomerType>> {
+    return api.post("/api/master/cbs-customer-type-master/getsome", { ...pagging });
+  },
+
+  async putCbsCustomerTypeMaster(payload: ICbsCustomerTypePayload): Promise<unknown> {
+    return api.put("/api/master/cbs-customer-type-master", payload);
+  },
+
+  async deleteCbsCustomerTypeMasterById(
+    cbsCustomerTypeId: number
+  ): Promise<ICbsCustomerTypePayload> {
+    return api.delete(`/api/master/cbs-customer-type-master/${cbsCustomerTypeId}`);
+  },
+
+  // _________________________________CustomerJuristicTypeMapping____________________________________
+  async postCustomerJuristicTypeMapping(
+    payload: ICustomerJuristicTypeMappingPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/customer-juristic-type-mapping", payload);
+  },
+
+  async postGetSomeCustomerJuristicTypeMapping(
+    pagging: IPaggingSearch
+  ): Promise<IResPagging<ICustomerJuristicTypeMapping>> {
+    return api.post("/api/master/customer-juristic-type-mapping/getsome", { ...pagging });
+  },
+
+  async putCustomerJuristicTypeMapping(payload: ICustomerJuristicTypeMappingPayload): Promise<unknown> {
+    return api.put("/api/master/customer-juristic-type-mapping", payload);
+  },
+
+  async deleteCustomerJuristicTypeMappingById(
+    customerJuristicTypeMappingId: number
+  ): Promise<ICustomerJuristicTypeMappingPayload> {
+    return api.delete(`/api/master/customer-juristic-type-mapping/${customerJuristicTypeMappingId}`);
   },
 
   // _________________________________ClaimSpecificDebtorMaster____________________________________

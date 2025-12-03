@@ -188,7 +188,7 @@ export const RentalTypeMaster: React.FC = () => {
   };
   return (
     <>
-      <div className="flex   ">
+      {false && <><div className="flex   ">
         <div className="w-full">
           <BaseForm label="ประเภทสิทธิการเช่า">
             <InputText
@@ -203,33 +203,33 @@ export const RentalTypeMaster: React.FC = () => {
         </div>
       </div>
 
-      <BaseForm>
-        <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[40px]">
-            <Button
-              text="ล้างการค้นหา"
-              outline
-              iconSrc={"/icons/cross.svg"}
-              onClick={() => {
-                setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
-              }}
-              iconSize={13}
-            />
-          </div>
+        <BaseForm>
+          <div className="flex justify-end gap-4">
+            <div className="w-[140px] h-[40px]">
+              <Button
+                text="ล้างการค้นหา"
+                outline
+                iconSrc={"/icons/cross.svg"}
+                onClick={() => {
+                  setSearchText("");
+                  const p = { ...pagging, page: 1 };
+                  setPagging(p);
+                  handleGetData(p);
+                }}
+                iconSize={13}
+              />
+            </div>
 
-          <div className="w-[120px] h-[40px]">
-            <Button
-              text="ค้นหา"
-              onClick={() => {
-                handleSearch(pagging);
-              }}
-            />
+            <div className="w-[120px] h-[40px]">
+              <Button
+                text="ค้นหา"
+                onClick={() => {
+                  handleSearch(pagging);
+                }}
+              />
+            </div>
           </div>
-        </div>
-      </BaseForm>
+        </BaseForm></>}
 
       <PopupDialog
         header={
