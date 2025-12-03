@@ -10,30 +10,38 @@ import { BaacBranchMaster } from "./baacbranchmaster.component";
 import { BaacRegionMaster } from "./baacregionmaster.component";
 
 const ManageDataMaster = () => {
-  const [loading, setLoading] = useState(true);
+  const [accessItem, setAccessItem] = useState<number[]>([]);
 
   useEffect(() => {
-    setLoading(false);
-  }, []);
+    const accessibleItem = localStorage.getItem("accessItem");
+    const accessibleItemArray: number[] = JSON.parse(accessibleItem ?? "[]");
+    setAccessItem(accessibleItemArray);
+  }, [])
 
   return (
     <div>
       <Layout header="ข้อมูลระบบ">
-        {!loading && (
-          <>
-            <div className="space-y-8">
+        <>
+          <div className="space-y-8">
+            {accessItem.includes(3) &&
               <Panel header="ข้อมูลวันหยุดประจำปี">
                 <HolidayMaster />
               </Panel>
+            }
 
+            {accessItem.includes(4) &&
               <Panel header="ข้อมูลเหตุบังคับหลักประกัน">
                 <DebtControlMaster />
               </Panel>
+            }
 
+            {accessItem.includes(5) &&
               <Panel header="ข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ">
-                <DebtDescriptionMaster />
-              </Panel>
+              <DebtDescriptionMaster />
+            </Panel>
+            }
 
+            {accessItem.includes(7) &&
               <Panel header="ข้อมูล ฝสข., สนจ., และ สาขา">
                 <BaacRegionMaster />
                 <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูล สนจ.</h3>
@@ -41,9 +49,9 @@ const ManageDataMaster = () => {
                 <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูล สาขา</h3>
                 <BaacBranchMaster />
               </Panel>
-            </div>
-          </>
-        )}
+            }
+          </div>
+        </>
       </Layout>
     </div>
   );

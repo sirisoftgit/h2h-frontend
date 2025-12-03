@@ -14,35 +14,35 @@ import { CbsCustomerType } from "./cbscustomertypemaster.component";
 import { CustomerJuristicMapping } from "./customerjuristictypemapping.component";
 
 const CorporationData: React.FC = () => {
-  const [loading, setLoading] = useState(true);
-  const popupRefUser = useRef<IPopupRef>(null);
+  const [accessItem, setAccessItem] = useState<number[]>([]);
 
   useEffect(() => {
-    setLoading(true);
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 0);
-  }, []);
+    const accessibleItem = localStorage.getItem("accessItem");
+    const accessibleItemArray: number[] = JSON.parse(accessibleItem ?? "[]");
+    setAccessItem(accessibleItemArray);
+  }, [])
   return (
     <div>
       <Layout header="ข้อมูลประเภทนิติบุคคล">
-        {!loading && (
-          <>
-            <div className="space-y-8">
+        <>
+          <div className="space-y-8">
+            {accessItem.includes(14) &&
               <Panel header="ข้อมูลประเภทนิติบุคคล (DBD)">
                 <JuristicType />
               </Panel>
-
+            }
+            {accessItem.includes(14) &&
               <Panel header="ข้อมูลประเภทนิติบุคคล (CBS)">
                 <CbsCustomerType />
               </Panel>
-
+            }
+            {accessItem.includes(14) &&
               <Panel header="ข้อมูลประเภทนิติบุคคล (Mapping)">
                 <CustomerJuristicMapping />
               </Panel>
-            </div>
-          </>
-        )}
+            }
+          </div>
+        </>
       </Layout>
     </div>
   );
