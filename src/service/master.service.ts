@@ -98,13 +98,8 @@ const MasterService = {
   },
 
   // _________________________________Asset____________________________________
-  async getAssetTypeMaster(
-    payload: IPaggingSearch
-  ): Promise<IResPagging<IAssetTypeMaster>> {
-    return api.post(
-      "/api/master/identification-document-type-master/getsome",
-      payload
-    );
+  async getAssetTypeMaster(): Promise<IResPagging<IAssetTypeMaster>> {
+    return api.get("/api/master/asset-type-master");
   },
 
   async postGetSomeAssetTypeMaster(
