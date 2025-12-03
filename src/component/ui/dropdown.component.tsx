@@ -18,6 +18,7 @@ interface GenericSelectProps<T> {
   submited?: boolean,
   borderColor?: string;
   focusColor?: string;
+  onOpen?:()=>void;
   render?: (data: T, index: number) => React.ReactNode;
 }
 
@@ -30,13 +31,14 @@ function Dropdown<T extends Record<string, any>>({
   valueKey,
   style,
   disabled,
-  onClear = () => { },
+  onClear = () => {},
   required = false,
   submited = false,
   errorColor = "RED.600",
   borderColor = "BLACK.300",
   focusColor = "GREEN.500",
-  render = undefined
+  render = undefined,
+  onOpen = () =>{},
 }: GenericSelectProps<T>) {
   const [isFocused, setIsFocused] = React.useState(false);
   const [isDirty, setIsDirty] = React.useState(false);
@@ -94,6 +96,7 @@ function Dropdown<T extends Record<string, any>>({
             setIsDirty(true)
             onClear()
           }}
+          onOpenChange={onOpen}
         >
           {data.map((item, index) => (
             <Select.Option key={item[valueKey]} value={item[valueKey]}>
