@@ -161,6 +161,7 @@ export const SubDistrictMaster: React.FC = () => {
       provinceId: undefined,
     });
     setMode("add");
+    setDistrictDropDownCreateDropDown([])
     //getDropdown
     popupRef.current?.openPopup();
   };
@@ -458,12 +459,12 @@ export const SubDistrictMaster: React.FC = () => {
                       handleChange("provinceId", data.provinceId);
                       if (data.provinceId !== formData.provinceId) {
                         handleChange("districtId", undefined)
+                        setDistrictDropDownCreateDropDown([])
                       }
-                      handleProvinceChange(data);
                     } else {
                       handleChange("provinceId", undefined);
                       handleChange("districtId", undefined)
-                      handleProvinceChange(undefined);
+                      setDistrictDropDownCreateDropDown([])
                     }
                   }}
                   labelKey="dbdProvinceName"
@@ -497,6 +498,18 @@ export const SubDistrictMaster: React.FC = () => {
                   onClear={() => handleChange("districtId", undefined)}
                   required
                   submited={submited}
+                  onOpen={
+                    ()=>{
+                      if (!formData.provinceId) { setDistrictDropDownCreateDropDown([]) }
+                else {
+                  AddressService.getDistrictMasterByProvinceId(formData.provinceId).then((res) => {
+                    setDistrictDropDownCreateDropDown(res.district)
+                  }).catch((err) => {
+                    error({ title: err.error })
+                  })
+                }
+                    }
+                  }
                 />
               </BaseForm>
             </div>
