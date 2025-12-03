@@ -8,6 +8,7 @@ import {
 import MasterService from "../../../service/master.service";
 import TextArea from "antd/es/input/TextArea";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
   debtControlId: number;
@@ -41,6 +42,7 @@ export const DebtDescriptionMaster: React.FC = () => {
   >([]);
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
   useEffect(() => {
     handleGetData();
   }, []);
@@ -70,6 +72,11 @@ export const DebtDescriptionMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    if (formData.debtDescription === null || formData.debtDescription === "") {
+      error({ title: "กรุณากรอกข้อมูลเหตุบังคับหลักประกัน" })
+      return;
+    }
+
     showLoading();
     const payload: IDebtDescriptionMasterPayload = {
       debtControlId: 0,
@@ -83,11 +90,14 @@ export const DebtDescriptionMaster: React.FC = () => {
 
       MasterService.postDebtDescriptionMaster(payload)
         .then(() => {
-          handleGetData();
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           hideLoading();
+          handleGetData();
         })
-        .catch(() => { hideLoading(); })
-        .finally(() => { });
+        .catch((err) => {
+          hideLoading();
+          error({ title: err.error })
+        })
     } else {
       payload.debtControlId = formData.debtControlId;
       payload.isActive = editTarget.isActive;
@@ -95,18 +105,21 @@ export const DebtDescriptionMaster: React.FC = () => {
 
       MasterService.putDebtDescriptionMaster(payload)
         .then(() => {
-          handleGetData();
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           hideLoading();
+          handleGetData();
         })
-        .catch(() => { hideLoading(); })
-        .finally(() => { });
+        .catch((err) => {
+          hideLoading();
+          error({ title: err.error })
+        })
     }
   };
 
   return (
     <>
       <div className=" lg:flex-row gap-4 mx-[35px] ">
-        <BaseForm label="ข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ">
+        <BaseForm label="ข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ" required>
           <div className="w-full">
             <TextArea
               value={formData.debtDescription}
