@@ -9,6 +9,7 @@ import {
   SortDescendingOutlined,
 } from "@ant-design/icons";
 import DateService from "../../service/date.service";
+import TruncatedTextWithTooltip from "./truncate.component";
 
 interface IColumn<T> {
   header: string;
@@ -17,6 +18,7 @@ interface IColumn<T> {
   render?: (row: T, index: number) => React.ReactNode;
   type?: "date" | "datetime" | "time" | "text" | "number";
   sort?: boolean;
+  truncate?: boolean;
 }
 
 interface IRedirectOption<T> {
@@ -59,6 +61,7 @@ interface IDataTableProps<T> {
   toggleFunction?: (data: T, index: number, checked: boolean) => void;
   toggleKey?: string;
 
+  showPagging?: boolean;
   showNo?: boolean;
   page?: number;
   itemsPerPage?: number;
@@ -77,7 +80,7 @@ interface IDataTableProps<T> {
 }
 
 export default function DataTable<
-  T extends { id?: number | string; [key: string]: any }
+  T extends { id?: number | string;[key: string]: any }
 >({
   data,
   columns,
@@ -86,35 +89,37 @@ export default function DataTable<
   showView = false,
   viewMode = "function",
   viewRedirectTo,
-  viewFunction = () => {},
+  viewFunction = () => { },
 
   showEdit = false,
   editMode = "function",
   editRedirectTo,
-  editFunction = () => {},
+  editFunction = () => { },
 
   showDelete = false,
   deleteMode = "function",
   deleteRedirectTo,
-  deleteFunction = () => {},
+  deleteFunction = () => { },
 
   showAdd = false,
   addMode = "function",
   addRedirectTo,
-  addFunction = () => {},
+  addFunction = () => { },
 
   showToggle = false,
-  toggleFunction = () => {},
+  toggleFunction = () => { },
   toggleKey = "isActive",
 
+
+  showPagging = true,
   showNo = true,
 
   header = "ตารางข้อมูล",
   addButtonText = "เพิ่ม",
 
-  onSort = () => {},
-  onPageChange = () => {},
-  onSizeChange = () => {},
+  onSort = () => { },
+  onPageChange = () => { },
+  onSizeChange = () => { },
   totalItem = 0,
   totalPage = 0,
   page = 1,
@@ -205,7 +210,7 @@ export default function DataTable<
                     text={addButtonText}
                     bgColor="GREEN.600"
                     textColor="white"
-                    className="!w-auto !h-[40px] px-4"
+                    className="!w-auto !h-[34px] px-4"
                     iconSize={16}
                     onClick={addFunction}
                   />
@@ -290,27 +295,29 @@ export default function DataTable<
                         col.type === "date" ? (
                           <>
                             {
-                            row[col.key as keyof T] ? DateService.date(
-                              row[col.key as keyof T] as string
-                            ):"-"}
+                              row[col.key as keyof T] ? 
+                              <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.date(
+                                row[col.key as keyof T] as string
+                              )}/>
+                               : "-"}
                           </>
                         ) : col.type === "datetime" ? (
                           <>
-                            {row[col.key as keyof T] ? DateService.datetime(
-                              row[col.key as keyof T] as string
-                            ):"-"}
+                            {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.datetime(
+                                row[col.key as keyof T] as string
+                              )}/> : "-"}
                           </>
                         ) : col.type === "time" ? (
                           <>
-                            {row[col.key as keyof T] ? DateService.time(
-                              row[col.key as keyof T] as string
-                            ):"-"}
+                            {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.time(
+                                row[col.key as keyof T] as string
+                              )}/> : "-"}
                           </>
                         ) : (
-                          (row[col.key as keyof T] as React.ReactNode)
+                          <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])}/>
                         )
                       ) : (
-                        (row[col.key as keyof T] as React.ReactNode)
+                        <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])}/>
                       )}
                     </td>
                   ))}
@@ -426,7 +433,7 @@ export default function DataTable<
         </div>
 
         {/* Pagination */}
-        <div className="w-full flex justify-center sm:justify-end mt-4 pr-2 sm:pr-4">
+        {showPagging &&<div className="w-full flex justify-center sm:justify-end mt-4 pr-2 sm:pr-4">
           <div className="flex flex-col sm:flex-row items-center gap-3 text-sm sm:text-base">
             <span className="text-gray-600">
               Showing {indexOfFirstItem + 1} to {indexOfFirstItem + data.length}{" "}
@@ -437,18 +444,16 @@ export default function DataTable<
               <button
                 onClick={() => handlePageChange(1)}
                 disabled={page === 1}
-                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${
-                  page === 1 ? "opacity-40 cursor-not-allowed" : ""
-                }`}
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === 1 ? "opacity-40 cursor-not-allowed" : ""
+                  }`}
               >
                 «
               </button>
               <button
                 onClick={() => handlePageChange(Math.max(page - 1, 1))}
                 disabled={page === 1}
-                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${
-                  page === 1 ? "opacity-40 cursor-not-allowed" : ""
-                }`}
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === 1 ? "opacity-40 cursor-not-allowed" : ""
+                  }`}
               >
                 ‹
               </button>
@@ -460,18 +465,16 @@ export default function DataTable<
               <button
                 onClick={() => handlePageChange(Math.min(page + 1, totalPage))}
                 disabled={page === totalPage}
-                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${
-                  page === totalPage ? "opacity-40 cursor-not-allowed" : ""
-                }`}
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
+                  }`}
               >
                 ›
               </button>
               <button
                 onClick={() => handlePageChange(totalPage)}
                 disabled={page === totalPage}
-                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${
-                  page === totalPage ? "opacity-40 cursor-not-allowed" : ""
-                }`}
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
+                  }`}
               >
                 »
               </button>
@@ -496,7 +499,7 @@ export default function DataTable<
                   }}
                   style={{ height: 42 }}
                 >
-                  {[20, 50, 100, 200, 300, 400].map((n) => (
+                  {[20, 30, 50].map((n) => (
                     <Select.Option key={n} value={n}>
                       {n}
                     </Select.Option>
@@ -505,7 +508,7 @@ export default function DataTable<
               </ConfigProvider>
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

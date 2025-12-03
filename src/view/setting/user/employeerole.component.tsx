@@ -186,16 +186,16 @@ export const EmployeeRoleList: React.FC = () => {
       message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
       onConfirm: () => {
         showLoading();
-    EmployeeService.deleteEmployee(data.employeeRoleId)
-      .then(() => {
-        handleSearch(pagging)
-        success({ title: "ลบข้อมูลสำเร็จ" })
-        hideLoading()
-      })
-      .catch((err) => {
-        error({ title: err.error })
-        hideLoading();
-      })
+        EmployeeService.deleteEmployee(data.employeeRoleId)
+          .then(() => {
+            handleSearch(pagging)
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            hideLoading()
+          })
+          .catch((err) => {
+            error({ title: err.error })
+            hideLoading();
+          })
       },
       onClose: () => { }
     })
@@ -250,16 +250,17 @@ export const EmployeeRoleList: React.FC = () => {
 
       <BaseForm>
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
               onClick={handleSearchClear}
+              iconSize={13}
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
+          <div className="w-[120px] h-[40px]">
             <Button
               text="ค้นหา"
               onClick={() => {

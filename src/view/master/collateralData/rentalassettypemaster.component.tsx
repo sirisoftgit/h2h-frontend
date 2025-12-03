@@ -14,6 +14,8 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   dbdRentalAssetTypeCode: string;
@@ -47,11 +49,15 @@ export const RentalAssetTypeMaster: React.FC = () => {
     IRentalAssetTypeMaster[]
   >([]);
 
-  const { showLoading, hideLoading } = useLoading();
+
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
   });
+
+  const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
 
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
@@ -80,6 +86,10 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.dbdRentalAssetTypeCode || !formData.dbdRentalAssetTypeName) {
+      return
+    }
+
     const payload: IRentalAssetTypeMasterPayload = {
       dbdRentalAssetTypeCode: "",
       dbdRentalAssetTypeName: "",
@@ -94,12 +104,14 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
       MasterService.postRentalAssetTypeMaster(payload)
         .then(() => {
+          success({ title: "บันทึกสำเร็จ" })
+          hideLoading();
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -110,29 +122,66 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
       MasterService.putRentalAssetTypeMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
+          hideLoading();
           handleGetData(pagging);
-          hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }
   };
 
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      dbdRentalAssetTypeCode: "",
+      dbdRentalAssetTypeName: "",
+
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (data: IRentalAssetTypeMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      dbdRentalAssetTypeCode: data.dbdRentalAssetTypeCode,
+      dbdRentalAssetTypeName: data.dbdRentalAssetTypeCode,
+
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
+
   const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteRentalAssetTypeMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
-  };
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteRentalAssetTypeMasterById(id)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            handleGetData(pagging);
+            hideLoading();
+          })
+
+          .catch(err => {
+            error({ title: err.error })
+            hideLoading()
+          })
+          .finally(() => { });
+      },
+      onClose: () => { },
+    })
+  }
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload: IPaggingSearch = {
@@ -147,11 +196,11 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex   ">
+      {false && <><div className="flex   ">
         <div className="w-full">
           <BaseForm label="เอกสารประเภทสิทธิการเช่า">
             <InputText
-              placeholder="ระบุชื่อเอกสารประเภทสิทธิการเช่า"
+              placeholder="เอกสารประเภทสิทธิการเช่า"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -161,35 +210,36 @@ export const RentalAssetTypeMaster: React.FC = () => {
           </BaseForm>
         </div>
       </div>
-      <BaseForm>
-        <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
-            <Button
-              text="ล้างการค้นหา"
-              outline
-              iconSrc={"/icons/cross.svg"}
-              onClick={() => {
-                setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
-              }}
-            />
-          </div>
+        <BaseForm>
+          <div className="flex justify-end gap-4">
+            <div className="w-[140px] h-[40px]">
+              <Button
+                text="ล้างการค้นหา"
+                outline
+                iconSrc={"/icons/cross.svg"}
+                onClick={() => {
+                  setSearchText("");
 
-          <div className="w-[120px] h-[45px]">
-            <Button
-              text="ค้นหา"
-              onClick={() => {
-                handleSearch(pagging);
-              }}
-            />
+                }}
+                iconSize={13}
+              />
+            </div>
+
+            <div className="w-[120px] h-[40px]">
+              <Button
+                text="ค้นหา"
+                onClick={() => {
+                  handleSearch({ ...pagging, page: 1, sortBy: undefined, order: undefined });
+                }}
+              />
+            </div>
           </div>
-        </div>
-      </BaseForm>
+        </BaseForm></>}
 
       <PopupDialog
-        header="เพิ่มข้อมูลเอกสารประเภทสิทธิการเช่า"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลเอกสารประเภทสิทธิการเช่า" : "แก้ไขข้อมูลเอกสารประเภทสิทธิการเช่า"
+        }
         ref={popupRef}
         onClose={() => { }}
       >
@@ -198,9 +248,9 @@ export const RentalAssetTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสเอกสารประเภทสิทธิการเช่า" required>
                 <InputText
-                  placeholder="ระบุรหัสเอกสารประเภทสิทธิการเช่า"
+                  placeholder="รหัสเอกสารประเภทสิทธิการเช่า"
                   value={formData.dbdRentalAssetTypeCode}
-                  maxLength={11}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdRentalAssetTypeCode", val);
                   }}
@@ -211,9 +261,9 @@ export const RentalAssetTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทสิทธิการเช่า" required>
+              <BaseForm label="เอกสารประเภทสิทธิการเช่า" required>
                 <InputText
-                  placeholder="ระบุชื่อเอกสารประเภทสิทธิการเช่า"
+                  placeholder="เอกสารประเภทสิทธิการเช่า"
                   value={formData.dbdRentalAssetTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -251,7 +301,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการเอกสารประเภทสิทธิการเช่า"
+        header="รายการประเภททรัพย์การเช่า"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -318,14 +368,12 @@ export const RentalAssetTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

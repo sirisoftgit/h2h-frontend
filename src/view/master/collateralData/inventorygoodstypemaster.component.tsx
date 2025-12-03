@@ -14,10 +14,16 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   dbdInventoryGoodsTypeCode: string;
   dbdInventoryGoodsTypeName: string;
+}
+
+interface ISearchData {
+  dbdInventoryGoodsTypeName?: string;
 }
 
 export const InventoryGoodsTypeMaster: React.FC = () => {
@@ -27,7 +33,8 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
     dbdInventoryGoodsTypeName: "",
   });
 
-  const [searchText, setSearchText] = useState<string>("");
+  const [searchText, setSearchText] = useState<ISearchData>({});
+  const [currentSearchText, setCurrentSearchText] = useState<ISearchData>({});
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -47,11 +54,12 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
     useState<IInventoryGoodsTypeMaster[]>([]);
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
   });
-
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
@@ -73,12 +81,59 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       .finally(() => { });
   };
 
+  const handleAdd = () => {
+    setSubmited(false);
+    setMode("add");
+    setFormData({
+      dbdInventoryGoodsTypeCode: "",
+      dbdInventoryGoodsTypeName: "",
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleEdit = (data: IInventoryGoodsTypeMaster) => {
+    setSubmited(false);
+    setMode("edit");
+    setEditTarget(data);
+    setFormData({
+      dbdInventoryGoodsTypeCode: data.dbdInventoryGoodsTypeCode,
+      dbdInventoryGoodsTypeName: data.dbdInventoryGoodsTypeName,
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleDelete = (data: IInventoryGoodsTypeMaster) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteInventoryGoodsTypeMaster(data.inventoryGoodsTypeId)
+          .then(() => {
+            handleSearch(pagging);
+            success({ title: "ลบข้อมูลสำเร็จ" });
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+      },
+      onClose: () => { },
+    });
+  };
+
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleSave = () => {
     setSubmited(true);
+
+    if (!formData.dbdInventoryGoodsTypeCode || !formData.dbdInventoryGoodsTypeName) {
+      return;
+    }
+
     const payload: IInventoryGoodsTypeMasterPayload = {
       dbdInventoryGoodsTypeCode: "",
       dbdInventoryGoodsTypeName: "",
@@ -96,9 +151,11 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
         .finally(() => { });
@@ -112,37 +169,27 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
         .finally(() => { });
     }
   };
 
-  const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteInventoryGoodsTypeMaster(id)
-      .then(() => {
-        handleGetData(pagging);
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
+  const handleSearchClear = () => {
+    setSearchText({
+      dbdInventoryGoodsTypeName: undefined,
+    });
   };
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload: IPaggingSearch = {
-      ...p,
-      filter: {
-        dbdInventoryGoodsTypeName: searchText || undefined,
-      },
-    };
-    setPagging(payload);
-    handleGetData(payload);
+  const handleSearch = (pagging: IPaggingSearch, searchText?: ISearchData) => {
+    setPagging(pagging);
+    if (searchText) setCurrentSearchText(searchText);
+    handleGetData({ ...pagging, filter: searchText ? searchText : currentSearchText });
   };
 
   return (
@@ -151,11 +198,11 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="ประเภทสินค้าคงคลัง">
             <InputText
-              placeholder="ระบุชื่อประเภทสินค้าคงคลัง"
-              value={searchText}
+              placeholder="ประเภทสินค้าคงคลัง"
+              value={searchText.dbdInventoryGoodsTypeName}
               maxLength={50}
               onChange={(val: string) => {
-                setSearchText(val);
+                setSearchText({ dbdInventoryGoodsTypeName: val });
               }}
             />
           </BaseForm>
@@ -164,25 +211,25 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
 
       <BaseForm>
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {
-                setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
-              }}
+              onClick={handleSearchClear}
+              iconSize={13}
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
+          <div className="w-[120px] h-[40px]">
             <Button
               text="ค้นหา"
               onClick={() => {
-                handleSearch(pagging);
+                const p = pagging;
+                p.page = 1;
+                p.sortBy = undefined;
+                p.order = undefined;
+                handleSearch(pagging, searchText);
               }}
             />
           </div>
@@ -190,18 +237,20 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทสินค้าคงคลัง"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลประเภทสินค้าคงคลัง" : "แก้ไขข้อมูลประเภทสินค้าคงคลัง"
+        }
         ref={popupRef}
         onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทสินค้าคงคลัง" required>
+              <BaseForm label="รหัสประเภทสินค้าคงคลัง" required={true}>
                 <InputText
-                  placeholder="ระบุรหัสประเภทสินค้าคงคลัง"
+                  placeholder="รหัสประเภทสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsTypeCode}
-                  maxLength={11}
+                  maxLength={3}
                   onChange={(val: string) => {
                     handleChange("dbdInventoryGoodsTypeCode", val);
                   }}
@@ -212,11 +261,11 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทสินค้าคงคลัง" required>
+              <BaseForm label="ประเภทสินค้าคงคลัง" required>
                 <InputText
-                  placeholder="ระบุชื่อประเภทสินค้าคงคลัง"
+                  placeholder="ประเภทสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsTypeName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdInventoryGoodsTypeName", val);
                   }}
@@ -259,30 +308,11 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            dbdInventoryGoodsTypeCode: "",
-            dbdInventoryGoodsTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IInventoryGoodsTypeMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbdInventoryGoodsTypeCode: data.dbdInventoryGoodsTypeCode,
-            dbdInventoryGoodsTypeName: data.dbdInventoryGoodsTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: IInventoryGoodsTypeMaster, index) => {
-          handleDelete(data.inventoryGoodsTypeId);
-        }}
+        deleteFunction={handleDelete}
         data={inventoryGoodsTypeMasterData}
         columns={[
           {
@@ -319,14 +349,12 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

@@ -5,10 +5,11 @@ import TooltipCustom from "./tooltipcustom.component";
 interface IColumn<T> {
     header: string;
     key: keyof T | string;
-    placeHolder?:string
+    placeHolder?: string
     required?: boolean;
     class?: string;
     type?: "date" | "datetime" | "time" | "text" | "number";
+    maxLength?:number
 }
 
 interface IDataTableEditProps<T> {
@@ -27,7 +28,7 @@ interface IDataTableEditProps<T> {
     showDelete?: boolean;
     deleteFunction?: (data: T, index: number) => void;
     submited?: boolean,
-    disabled?:boolean,
+    disabled?: boolean,
 }
 
 export default function DataTableEdit<
@@ -45,7 +46,7 @@ export default function DataTableEdit<
     showDelete = false,
     deleteFunction = () => { },
     submited = false,
-    disabled=false,
+    disabled = false,
 }: IDataTableEditProps<T>) {
     return (
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
@@ -63,7 +64,7 @@ export default function DataTableEdit<
                                     text={addButtonText}
                                     bgColor="GREEN.600"
                                     textColor="white"
-                                    className="!w-auto !h-[40px] px-4"
+                                    className="!w-auto !h-[34px] px-4"
                                     iconSize={16}
                                     onClick={addFunction}
                                 />
@@ -118,13 +119,14 @@ export default function DataTableEdit<
                                                         <InputText
                                                             placeholder={col.placeHolder}
                                                             value={row[col.key as keyof T]}
-                                                            onChange={(val: string) => { 
+                                                            onChange={(val: string) => {
                                                                 const newRow = { ...row, [col.key]: val };
-                                                                onChange(newRow,index);
+                                                                onChange(newRow, index);
                                                             }}
                                                             required={col.required}
                                                             submited={submited}
                                                             disabled={disabled}
+                                                            maxLength={col.maxLength}
                                                         />
                                                     </>
                                             }

@@ -61,14 +61,13 @@ export interface IProvinceMasterPayload {
   dbdProvinceCode: string;
   dbdProvinceName: string;
   isActive: boolean;
-  districtMaster: IDistrictMaster[];
 }
 
 export interface IDistrictMaster {
   districtId: number;
   provinceId: number;
-  dbaDistrictCode: string;
-  dbaDistrictName: string;
+  dbdDistrictCode: string;
+  dbdDistrictName: string;
   isActive: boolean;
   isDelete: boolean;
   createBy: number;
@@ -80,12 +79,10 @@ export interface IDistrictMaster {
 }
 
 export interface IDistrictMasterPayload {
-  dbaDistrictCode: string;
-  dbaDistrictName: string;
+  dbdDistrictCode: string;
+  dbdDistrictName: string;
   districtId: number;
   provinceId: number;
-  provinceMaster: IProvinceMaster;
-  subDistrictMaster: ISubDistrictMaster[];
   isActive: boolean;
 }
 
@@ -99,7 +96,7 @@ export interface ISubDistrictMaster {
   isActive: boolean;
   createBy: number;
   updateBy: number;
-  districtMaster: null;
+  districtMaster: IDistrictMaster;
   provinceName: string;
   districtName: string;
   createDate: string;
@@ -135,6 +132,48 @@ export interface IJuristicTypePayload {
   dbdJuristicTypeCode: string;
   dbdJuristicTypeName: string;
   isActive: boolean;
+}
+
+export interface ICbsCustomerType {
+  cbsCustomerTypeId: number;
+  customerTypeCode: string;
+  customerTypeName: string;
+  createBy: number;
+  updateBy: number;
+  isActive: boolean;
+  isDelete: boolean;
+  createDate: string;
+  updateDate: string;
+}
+
+export interface ICbsCustomerTypePayload {
+  cbsCustomerTypeId: number;
+  customerTypeCode: string;
+  customerTypeName: string;
+  isActive: boolean;
+}
+
+export interface ICustomerJuristicTypeMapping {
+  customerJuristicTypeMappingId: number;
+  juristicTypeId: number;
+  cbsCustomerTypeId: number;
+  prefix: string;
+  suffix: string;
+  createBy: number;
+  updateBy: number;
+  isDelete: boolean;
+  createDate: string;
+  updateDate: string;
+  cbsCustomerName: string;
+  juristicName: string;
+}
+
+export interface ICustomerJuristicTypeMappingPayload {
+  customerJuristicTypeMappingId: number;
+  juristicTypeId: number;
+  cbsCustomerTypeId: number;
+  prefix: string;
+  suffix: string;
 }
 
 export interface IPersonType {
@@ -386,6 +425,13 @@ export interface IClaimSpecificDebtorMaster {
   isDelete: boolean;
   updateBy: number;
   updateDate: string;
+}
+
+export interface IClaimSpecificDebtorMasterPayload {
+  claimSpecificDebtorId: number;
+  dbdClaimSpecificDebtorCode: string;
+  dbdClaimSpecificDebtorName: string;
+  isActive: boolean;
 }
 
 export interface ILetterOfConsentMaster {
@@ -753,4 +799,11 @@ export interface IPayerInfoMasterPayload {
   juristicRegistrationNumber: string;
   phoneNumber: string;
   postalCode: string;
+}
+
+
+export interface ISubDistrictMasterRespone {
+  provinces: IProvinceMaster[],
+  districts: IDistrictMaster[],
+  subDistrict: ISubDistrictMaster
 }

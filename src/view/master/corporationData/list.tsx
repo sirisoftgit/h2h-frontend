@@ -10,6 +10,8 @@ import PopupDialog, {
   IPopupRef,
 } from "../../../component/ui/popupdialog.component";
 import { JuristicType } from "./juristictypemaster.component";
+import { CbsCustomerType } from "./cbscustomertypemaster.component";
+import { CustomerJuristicMapping } from "./customerjuristictypemapping.component";
 
 const CorporationData: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -23,12 +25,20 @@ const CorporationData: React.FC = () => {
   }, []);
   return (
     <div>
-      <Layout header="การจัดการ Master Data | ข้อมูลประเภทนิติบุคคล">
+      <Layout header="ข้อมูลประเภทนิติบุคคล">
         {!loading && (
           <>
             <div className="space-y-8">
-              <Panel header="ประเภทนิติบุคคล">
+              <Panel header="ข้อมูลประเภทนิติบุคคล (DBD)">
                 <JuristicType />
+              </Panel>
+
+              <Panel header="ข้อมูลประเภทนิติบุคคล (CBS)">
+                <CbsCustomerType />
+              </Panel>
+
+              <Panel header="ข้อมูลประเภทนิติบุคคล (Mapping)">
+                <CustomerJuristicMapping />
               </Panel>
             </div>
           </>

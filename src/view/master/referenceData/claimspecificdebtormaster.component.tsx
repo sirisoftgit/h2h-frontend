@@ -7,6 +7,8 @@ import PopupDialog, {
 } from "../../../component/ui/popupdialog.component";
 import { Button } from "../../../component/ui/button.component";
 import {
+  IClaimSpecificDebtorMaster,
+  IClaimSpecificDebtorMasterPayload,
   IContractTypeMaster,
   IContractTypeMasterPayload,
 } from "../../../model/master/masterdata.model";
@@ -14,40 +16,47 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
-  dbdContractTypeName: string;
-  dbdContractTypeCode: string;
+  dbdClaimSpecificDebtorCode: string;
+  dbdClaimSpecificDebtorName: string;
 }
 
-export const ContractTypeMaster: React.FC = () => {
+interface ISearchData {
+  dbdClaimSpecificDebtorName?: string;
+}
+
+export const ClaimSpecificDebtorMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
-    dbdContractTypeCode: "",
-    dbdContractTypeName: "",
+    dbdClaimSpecificDebtorCode: "",
+    dbdClaimSpecificDebtorName: "",
   });
 
-  const [searchText, setSearchText] = useState<string>("");
+  const [searchText, setSearchText] = useState<ISearchData>({});
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
-  const [editTarget, setEditTarget] = useState<IContractTypeMaster>({
+  const [editTarget, setEditTarget] = useState<IClaimSpecificDebtorMaster>({
     createBy: 0,
     createDate: "",
     isActive: false,
     isDelete: false,
-    contractTypeId: 0,
+    claimSpecificDebtorId: 0,
     updateBy: 0,
-    dbdContractTypeCode: "",
-    dbdContractTypeName: "",
+    dbdClaimSpecificDebtorCode: "",
+    dbdClaimSpecificDebtorName: "",
     updateDate: "",
   });
 
-  const [contractTypeMasterData, setContractTypeMasterData] = useState<
-    IContractTypeMaster[]
-  >([]);
+  const [claimSpecificDebtorMasterData, setClaimSpecificDebtorMasterData] =
+    useState<IClaimSpecificDebtorMaster[]>([]);
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -61,11 +70,11 @@ export const ContractTypeMaster: React.FC = () => {
 
   const handleGetData = (pagging: IPaggingSearch) => {
     showLoading();
-    MasterService.postGetSomeContractTypeMaster(pagging)
+    MasterService.postGetSomeClaimSpecificDebtorMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
-        setContractTypeMasterData(res.data);
+        setClaimSpecificDebtorMasterData(res.data);
         hideLoading();
       })
       .catch((err) => {
@@ -74,89 +83,124 @@ export const ContractTypeMaster: React.FC = () => {
       .finally(() => { });
   };
 
+  const handleAdd = () => {
+    setSubmited(false);
+    setMode("add");
+    setFormData({
+      dbdClaimSpecificDebtorCode: "",
+      dbdClaimSpecificDebtorName: "",
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleEdit = (data: IClaimSpecificDebtorMaster) => {
+    setSubmited(false);
+    setMode("edit");
+    setEditTarget(data);
+    setFormData({
+      dbdClaimSpecificDebtorCode: data.dbdClaimSpecificDebtorCode,
+      dbdClaimSpecificDebtorName: data.dbdClaimSpecificDebtorName,
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleDelete = (data: IClaimSpecificDebtorMaster) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteClaimSpecificDebtorMasterById(
+          data.claimSpecificDebtorId
+        )
+          .then(() => {
+            handleSearch(pagging);
+            success({ title: "ลบข้อมูลสำเร็จ" });
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+      },
+      onClose: () => { },
+    });
+  };
+
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleSave = () => {
     setSubmited(true);
-    const payload: IContractTypeMasterPayload = {
-      contractTypeId: 0,
-      dbdContractTypeCode: "",
-      dbdContractTypeName: "",
+    const payload: IClaimSpecificDebtorMasterPayload = {
+      claimSpecificDebtorId: 0,
+      dbdClaimSpecificDebtorCode: "",
+      dbdClaimSpecificDebtorName: "",
       isActive: false,
-      isDelete: false,
     };
 
     showLoading();
     if (mode === "add") {
-      payload.dbdContractTypeCode = formData.dbdContractTypeCode;
-      payload.dbdContractTypeName = formData.dbdContractTypeName;
+      payload.dbdClaimSpecificDebtorCode = formData.dbdClaimSpecificDebtorCode;
+      payload.dbdClaimSpecificDebtorName = formData.dbdClaimSpecificDebtorName;
 
-      MasterService.postContractTypeMaster(payload)
+      MasterService.postClaimSpecificDebtorMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
         .finally(() => { });
     } else {
-      payload.contractTypeId = editTarget.contractTypeId;
+      payload.claimSpecificDebtorId = editTarget.claimSpecificDebtorId;
       payload.isActive = editTarget.isActive;
-      payload.dbdContractTypeCode = formData.dbdContractTypeCode;
-      payload.dbdContractTypeName = formData.dbdContractTypeName;
+      payload.dbdClaimSpecificDebtorCode = formData.dbdClaimSpecificDebtorCode;
+      payload.dbdClaimSpecificDebtorName = formData.dbdClaimSpecificDebtorName;
 
-      MasterService.putContractTypeMaster(payload)
+      MasterService.putClaimSpecificDebtorMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
         .finally(() => { });
     }
   };
 
-  const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteContractTypeMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
+  const handleSearchClear = () => {
+    setSearchText({
+      dbdClaimSpecificDebtorName: undefined,
+    });
   };
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload: IPaggingSearch = {
-      ...p,
-      filter: {
-        dbdContractTypeName: searchText || undefined,
-      },
-    };
-    setPagging(payload);
-    handleGetData(payload);
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging(pagging);
+    handleGetData({ ...pagging, filter: searchText });
   };
 
   return (
     <>
+      {false && <>
       <div className="flex   ">
         <div className="w-full">
-          <BaseForm label="เอกสารสิทธิ์เรียกร้อง">
+          <BaseForm label="เอกสารสิทธิเรียกร้อง">
             <InputText
-              placeholder="ระบุชื่อเอกสารสิทธิ์เรียกร้อง"
-              value={searchText}
+              placeholder="เอกสารสิทธิเรียกร้อง"
+              value={searchText.dbdClaimSpecificDebtorName}
               maxLength={50}
               onChange={(val: string) => {
-                setSearchText(val);
+                setSearchText({ dbdClaimSpecificDebtorName: val });
               }}
             />
           </BaseForm>
@@ -164,46 +208,49 @@ export const ContractTypeMaster: React.FC = () => {
       </div>
       <BaseForm>
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
-              onClick={() => {
-                setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
-              }}
+              onClick={handleSearchClear}
+              iconSize={13}
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
+          <div className="w-[120px] h-[40px]">
             <Button
               text="ค้นหา"
               onClick={() => {
+                const p = pagging;
+                p.page = 1;
+                p.sortBy = undefined;
+                p.order = undefined;
                 handleSearch(pagging);
               }}
             />
           </div>
         </div>
       </BaseForm>
+      </>}
 
       <PopupDialog
-        header="เพิ่มข้อมูลเอกสารสิทธิ์เรียกร้อง"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลเอกสารสิทธิเรียกร้อง" : "แก้ไขข้อมูลเอกสารสิทธิเรียกร้อง"
+        }
         ref={popupRef}
         onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารสิทธิ์เรียกร้อง" required>
+              <BaseForm label="รหัสเอกสารสิทธิเรียกร้อง" required>
                 <InputText
-                  placeholder="ระบุรหัสเอกสารสิทธิ์เรียกร้อง"
-                  value={formData.dbdContractTypeCode}
-                  maxLength={11}
+                  placeholder="รหัสเอกสารสิทธิเรียกร้อง"
+                  value={formData.dbdClaimSpecificDebtorCode}
+                  maxLength={1}
                   onChange={(val: string) => {
-                    handleChange("dbdContractTypeCode", val);
+                    handleChange("dbdClaimSpecificDebtorCode", val);
                   }}
                   required
                   submited={submited}
@@ -212,13 +259,13 @@ export const ContractTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารสิทธิ์เรียกร้อง" required>
+              <BaseForm label="เอกสารสิทธิเรียกร้อง" required>
                 <InputText
-                  placeholder="ระบุชื่อเอกสารสิทธิ์เรียกร้อง"
-                  value={formData.dbdContractTypeName}
-                  maxLength={11}
+                  placeholder="เอกสารสิทธิเรียกร้อง"
+                  value={formData.dbdClaimSpecificDebtorName}
+                  maxLength={50}
                   onChange={(val: string) => {
-                    handleChange("dbdContractTypeName", val);
+                    handleChange("dbdClaimSpecificDebtorName", val);
                   }}
                   required
                   submited={submited}
@@ -235,8 +282,8 @@ export const ContractTypeMaster: React.FC = () => {
                 className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
-                  handleChange("dbdContractTypeCode", "");
-                  handleChange("dbdContractTypeName", "");
+                  handleChange("dbdClaimSpecificDebtorCode", "");
+                  handleChange("dbdClaimSpecificDebtorName", "");
                 }}
               />
               <Button
@@ -252,47 +299,28 @@ export const ContractTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการเอกสารสิทธิ์เรียกร้อง"
+        header="รายการเอกสารสิทธิเรียกร้อง"
         addButtonText="เพิ่ม"
         showAdd
         showAction
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            dbdContractTypeCode: "",
-            dbdContractTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IContractTypeMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbdContractTypeCode: data.dbdContractTypeCode,
-            dbdContractTypeName: data.dbdContractTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: IContractTypeMaster, index) => {
-          handleDelete(data.contractTypeId);
-        }}
-        data={contractTypeMasterData}
+        deleteFunction={handleDelete}
+        data={claimSpecificDebtorMasterData}
         columns={[
           {
-            header: "รหัสเอกสารสิทธิ์เรียกร้อง",
-            key: "dbdContractTypeCode",
+            header: "รหัสเอกสารสิทธิเรียกร้อง",
+            key: "dbdClaimSpecificDebtorCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อเอกสารสิทธิ์เรียกร้อง",
-            key: "dbdContractTypeName",
+            header: "ชื่อเอกสารสิทธิเรียกร้อง",
+            key: "dbdClaimSpecificDebtorName",
             class: "whitespace-nowrap",
           },
           {
@@ -319,14 +347,12 @@ export const ContractTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

@@ -1,10 +1,14 @@
-import React, { useState } from "react";
+import React, { createContext, useContext, useState } from "react";
 import { DownOutlined } from "@ant-design/icons";
 
 interface IPanelProps {
   header: string;
   children: React.ReactNode;
 }
+
+export const PanelVisibilityContext = createContext<boolean|undefined>(undefined);
+
+export const usePanelVisibility = () => useContext(PanelVisibilityContext);
 
 const Panel: React.FC<IPanelProps> = ({ header, children }) => {
   const [open, setOpen] = useState(false);
@@ -33,7 +37,9 @@ const Panel: React.FC<IPanelProps> = ({ header, children }) => {
 
       {/* Content */}
       <div className={`pl-4 pr-4 pb-4 overflow-hidden min-w-0 ${open?"":"hidden"}`}>
+        <PanelVisibilityContext.Provider value={open !== undefined ? open:undefined}>
         {children}
+        </PanelVisibilityContext.Provider>
         </div>
     </div>
   );

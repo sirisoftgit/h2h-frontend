@@ -19,6 +19,7 @@ import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   orgBranchCode: string;
@@ -64,7 +65,7 @@ export const BaacBranchMaster: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const [searchText, setSearchText] = useState("");
-
+  const { openConfirmDialog } = useDialog();
   const { success, error } = useToast();
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
@@ -75,7 +76,6 @@ export const BaacBranchMaster: React.FC = () => {
   const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
     handleGetData(pagging);
-    getProvinceOfficeMaster();
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
@@ -92,22 +92,6 @@ export const BaacBranchMaster: React.FC = () => {
         hideLoading();
         error({ title: err.error });
       })
-      .finally(() => { });
-  };
-
-  const getProvinceOfficeMaster = () => {
-    showLoading();
-    MasterService.getBaacProvinceMaster()
-      .then((res) => {
-        console.log(res);
-        setProvinceOfficeList(res);
-        hideLoading();
-      })
-
-      .catch((err) => {
-        hideLoading();
-      })
-      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -140,17 +124,16 @@ export const BaacBranchMaster: React.FC = () => {
       payload.branchName = formData.branchName;
       payload.baacProvinceOfficeId = formData.baacProvinceOfficeId;
 
-      console.log("Payload:", payload);
-
       MasterService.postBaacBranchMaster(payload)
         .then(() => {
+          success({ title: "บันทึกสำเร็จ" })
+          hideLoading();
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          hideLoading();
-          success({ title: "บันทึกสำเร็จ" });
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -160,35 +143,91 @@ export const BaacBranchMaster: React.FC = () => {
       payload.branchCode = formData.branchCode;
       payload.branchName = formData.branchName;
 
-      console.log("Payload:", payload);
-
       MasterService.putBaacBranchMaster(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
+          hideLoading();
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          hideLoading();
         })
 
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }
   };
 
-  const handleDelete = (id: any) => {
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      orgBranchCode: "",
+      branchName: "",
+      branchCode: "",
+      baacProvinceOfficeId: 0,
+      baacBranchId: 0,
+    })
+    setMode("add");
+    //getDropdown
     showLoading();
-    MasterService.deleteBaacProvinceMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
+    MasterService.getBaacProvinceMaster()
+      .then((res) => {
+        setProvinceOfficeList(res);
+        hideLoading();
+        popupRef.current?.openPopup();
+      })
+      .catch((err) => {
+        error({ title: err.error })
         hideLoading();
       })
+  }
 
-      .catch(() => {
+  const handleEdit = (data: IBaacBranchMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      baacBranchId: data.baacBranchId,
+      orgBranchCode: data.orgBranchCode,
+      branchName: data.branchName,
+      branchCode: data.branchCode,
+      baacProvinceOfficeId: data.baacProvinceOfficeId,
+    })
+    setMode("edit");
+    MasterService.getBaacProvinceMaster()
+      .then((res) => {
+        setProvinceOfficeList(res);
+        hideLoading();
+        popupRef.current?.openPopup();
+      })
+      .catch((err) => {
+        error({ title: err.error })
         hideLoading();
       })
-      .finally(() => { });
-  };
+  }
+
+  const handleDelete = (id: any) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteBaacBranchMasterById(id)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            handleGetData(pagging);
+            hideLoading();
+          })
+
+          .catch(err => {
+            error({ title: err.error })
+            hideLoading()
+          })
+          .finally(() => { });
+      },
+      onClose: () => { },
+    })
+  }
 
   const handleSearch = (paging: IPaggingSearch) => {
     setPagging({ ...pagging })
@@ -209,11 +248,11 @@ export const BaacBranchMaster: React.FC = () => {
     <>
       <div className="flex">
         <div className="w-full">
-          <BaseForm label="ข้อมูล สาขา">
+          <BaseForm label="ชื่อสาขา">
             <InputText
-              placeholder="ข้อมูล สาขา"
+              placeholder="ชื่อสาขา"
               value={searchText}
-              maxLength={11}
+              maxLength={50}
               onChange={(val: string) => {
                 setSearchText(val);
               }}
@@ -223,7 +262,7 @@ export const BaacBranchMaster: React.FC = () => {
       </div>
       <BaseForm>
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
@@ -231,10 +270,11 @@ export const BaacBranchMaster: React.FC = () => {
               onClick={() => {
                 handleReset();
               }}
+              iconSize={13}
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
+          <div className="w-[120px] h-[40px]">
             <Button
               text="ค้นหา"
               onClick={() => {
@@ -242,22 +282,26 @@ export const BaacBranchMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(p);
+                handleSearch({ ...p, page: 1, sortBy: undefined, order: undefined });
               }}
             />
           </div>
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่ม สนจ." ref={popupRef} onClose={() => { }}>
+      <PopupDialog header={
+        mode === "add" ? "เพิ่มสาขา" : "แก้ไขสาขา"
+      }
+        ref={popupRef}
+        onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสองกรค์ระดับสาขา" required={true}>
+              <BaseForm label="รหัสองค์กรระดับสาขา" required={true}>
                 <InputText
-                  placeholder="รหัสองกรค์ระดับสาขา"
+                  placeholder="รหัสองค์กรค์ระดับสาขา"
                   value={formData.orgBranchCode}
-                  maxLength={11}
+                  maxLength={9}
                   onChange={(val: string) => {
                     handleChange("orgBranchCode", val);
                   }}
@@ -272,7 +316,7 @@ export const BaacBranchMaster: React.FC = () => {
                 <InputText
                   placeholder="ชื่อสาขา"
                   value={formData.branchName}
-                  maxLength={11}
+                  maxLength={100}
                   onChange={(val: string) => {
                     handleChange("branchName", val);
                   }}
@@ -289,7 +333,7 @@ export const BaacBranchMaster: React.FC = () => {
                 <InputText
                   placeholder="รหัสสาขา"
                   value={formData.branchCode}
-                  maxLength={11}
+                  maxLength={4}
                   onChange={(val: string) => {
                     handleChange("branchCode", val);
                   }}
@@ -352,33 +396,9 @@ export const BaacBranchMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false)
-          setMode("add");
-          setFormData({
-            baacProvinceOfficeId: 0,
-            orgBranchCode: "",
-            branchName: "",
-            branchCode: "",
-            baacBranchId: 0,
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IBaacBranchMaster, index) => {
-          setSubmited(false)
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            baacBranchId: data.baacBranchId,
-            orgBranchCode: data.orgBranchCode,
-            branchName: data.branchName,
-            branchCode: data.branchCode,
-            baacProvinceOfficeId: data.baacProvinceOfficeId,
-          });
-          console.log(data);
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: IBaacBranchMasterPayload, index) => {
           handleDelete(data.baacBranchId);

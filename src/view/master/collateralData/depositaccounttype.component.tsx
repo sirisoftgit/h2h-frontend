@@ -6,61 +6,60 @@ import PopupDialog, {
   IPopupRef,
 } from "../../../component/ui/popupdialog.component";
 import { Button } from "../../../component/ui/button.component";
-import {
-  IDepositAccountType,
-  IDepositAccountTypePayload,
-} from "../../../model/master/masterdata.model";
-import MasterService from "../../../service/master.service";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 import DataTableEdit from "../../../component/ui/datatableedit.component";
 import { COLORS } from "../../../const/color.const";
+import DepositAccountService from "../../../service/depositaccount.service";
+import { ICBSAccountTypeList, ICBSAccountTypePayload, IDepositAccountTypeBase } from "../../../model/master/depositaccounttype.model";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
-  dbdDepositAccountTypeCode: string;
-  dbdDepositAccountTypeName: string;
-  cbsAccountType: string;
+  cbsAccountTypeName?: string
 }
 
-interface IFormDataArray {
-  a: string;
-  b: string;
-  c: string;
-  d: string;
+interface IFormDataArray extends IDepositAccountTypeBase {
+  depositAccountTypeId: number;
+  cbsProductTypeCode: string;
+  cbsProductTypeName: string;
+  dbdDepositAccountTypeCode: string;
+  dbdDepositAccountTypeName: string;
 }
 
 export const DepositAccountType: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
-    dbdDepositAccountTypeCode: "",
-    dbdDepositAccountTypeName: "",
-    cbsAccountType: "",
+    cbsAccountTypeName: undefined
   });
 
-  const [searchText, setSearchText] = useState<string>("");
+  //const [searchText, setSearchText] = useState<string>("");
 
   const [formDataArray, setFormDataArray] = useState<IFormDataArray[]>([]);
 
   const [submited, setSubmited] = useState<boolean>(false)
   const [mode, setMode] = useState<"add" | "edit">("add");
-  const [editTarget, setEditTarget] = useState<IDepositAccountType>({
-    dbdDepositAccountTypeCode: "",
-    dbdDepositAccountTypeName: "",
-    depositAccountTypeId: 0,
-    cbsAccountType: "",
-    isActive: false,
-    isDelete: false,
+  const [editTarget, setEditTarget] = useState<ICBSAccountTypeList>({
+    cbsAccountTypeId: 0,
+    cbsAccountTypeName: "",
     createBy: 0,
-    createDate: "",
     updateBy: 0,
+    isDelete: false,
+    depositAccountTypeMaster: undefined,
+    createDate: "",
     updateDate: "",
+    createByName: "",
+    updateByName: "",
   });
 
   const [depositAccountTypeData, setDepositAccountTypeData] = useState<
-    IDepositAccountType[]
+    ICBSAccountTypeList[]
   >([]);
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
+
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -74,16 +73,17 @@ export const DepositAccountType: React.FC = () => {
 
   const handleGetData = (pagging: IPaggingSearch) => {
     showLoading();
-    MasterService.postGetSomeDepositAccountType(pagging)
+    DepositAccountService.postCBSAccountTypeSearch(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setDepositAccountTypeData(res.data);
-      })
-      .catch((err) => {
         hideLoading();
       })
-      .finally(() => { });
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading();
+      })
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -92,46 +92,65 @@ export const DepositAccountType: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true)
+    let valid = true;
+
     //validate
-    return
-    const payload: IDepositAccountTypePayload = {
-      cbsAccountType: "",
-      dbdDepositAccountTypeCode: "",
-      dbdDepositAccountTypeName: "",
-      depositAccountTypeId: 0,
-      isActive: false,
-    };
+    if (!formData.cbsAccountTypeName || formData.cbsAccountTypeName === "") { valid = false }
+    formDataArray.forEach(deposit => {
+      if (valid === true) {
+        if (!deposit.cbsProductTypeCode || deposit.cbsProductTypeCode === "") { valid = false }
+        if (!deposit.cbsProductTypeName || deposit.cbsProductTypeName === "") { valid = false }
+        if (!deposit.dbdDepositAccountTypeCode || deposit.dbdDepositAccountTypeCode === "") { valid = false }
+        if (!deposit.dbdDepositAccountTypeName || deposit.dbdDepositAccountTypeName === "") { valid = false }
+      }
+    })
+    if (valid === false) { return; }
 
-    showLoading();
+    const payload: ICBSAccountTypePayload = {
+      cbsAccountTypeId: 0,
+      cbsAccountTypeName: formData.cbsAccountTypeName ?? "",
+      depositAccountTypeMaster: formDataArray.map(deposit => {
+        return {
+          depositAccountTypeId: deposit.depositAccountTypeId,
+          cbsProductTypeCode: deposit.cbsProductTypeCode,
+          cbsProductTypeName: deposit.cbsProductTypeName,
+          dbdDepositAccountTypeCode: deposit.dbdDepositAccountTypeCode,
+          dbdDepositAccountTypeName: deposit.dbdDepositAccountTypeName,
+          cbsAccountTypeId: deposit.cbsAccountTypeId
+        };
+      }),
+    }
+
     if (mode === "add") {
-      payload.cbsAccountType = formData.cbsAccountType;
-      payload.dbdDepositAccountTypeCode = formData.dbdDepositAccountTypeCode;
-      payload.dbdDepositAccountTypeName = formData.dbdDepositAccountTypeName;
-
-      MasterService.postDepositAccountType(payload)
+      DepositAccountService.postCBSAccountTypeCreate(payload)
         .then(() => {
+          success({ title: "เพิ่มข้อมูลสำเร็จ" })
+          hideLoading()
+          handleSearch(pagging)
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+        })
+        .catch((err) => {
+          error({ title: err.error })
           hideLoading();
         })
-        .catch(() => {
+    }
+    else {
+      payload.cbsAccountTypeId = editTarget.cbsAccountTypeId
+      payload.depositAccountTypeMaster.forEach(item=>{
+        item.cbsAccountTypeId = editTarget.cbsAccountTypeId
+      })
+      
+      DepositAccountService.putCBSAccountTypeEdit(payload)
+        .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
+          hideLoading()
+          handleSearch(pagging)
+          popupRef.current?.closePopup();
+        })
+        .catch((err) => {
+          error({ title: err.error })
           hideLoading();
         })
-        .finally(() => { });
-    } else {
-      payload.depositAccountTypeId = editTarget.depositAccountTypeId;
-      payload.isActive = editTarget.isActive;
-      payload.cbsAccountType = formData.cbsAccountType;
-      payload.dbdDepositAccountTypeCode = formData.dbdDepositAccountTypeCode;
-      payload.dbdDepositAccountTypeName = formData.dbdDepositAccountTypeName;
-
-      MasterService.putDepositAccountType(payload)
-        .then(() => {
-          popupRef.current?.closePopup();
-          handleGetData(pagging);
-        })
-        .catch(() => { })
-        .finally(() => { });
     }
   };
 
@@ -139,104 +158,94 @@ export const DepositAccountType: React.FC = () => {
     setMode("add");
     setSubmited(false)
     setFormData({
-      dbdDepositAccountTypeCode: "",
-      dbdDepositAccountTypeName: "",
-      cbsAccountType: "",
+      cbsAccountTypeName: undefined
     })
     setFormDataArray([])
-    //get dropdown
     popupRef.current?.openPopup();
   }
 
-  const handleEdit = () => {
+  const handleEdit = (data: ICBSAccountTypeList) => {
     setMode("edit");
+    setEditTarget(data)
     setSubmited(false)
     //load+set ข้อมูลเก่า
     setFormData({
-      dbdDepositAccountTypeCode: "",
-      dbdDepositAccountTypeName: "",
-      cbsAccountType: "",
+      cbsAccountTypeName: data.cbsAccountTypeName
     })
-    setFormDataArray([])
-    //get dropdown
-    popupRef.current?.openPopup();
+    //get deposit by id
+    showLoading()
+    DepositAccountService.getCBSAccountTypeEdit(data.cbsAccountTypeId).then((res) => {
+      hideLoading()
+      setFormDataArray([...res.depositAccountTypeMaster])
+      popupRef.current?.openPopup();
+    }).catch(err => {
+      error({ title: err.error })
+      setFormDataArray([])
+      hideLoading()
+    })
   }
 
-  const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteDepositAccountTypeById(id)
-      .then(() => {
-        handleGetData(pagging);
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
+  const handleDelete = (data: ICBSAccountTypeList) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        DepositAccountService.deleteCBSAccountTypeById(data.cbsAccountTypeId)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            hideLoading()
+            handleSearch(pagging)
+          })
+          .catch((err) => {
+            error({ title: err.error })
+            hideLoading();
+          })
+      },
+      onClose: () => { }
+    })
   };
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload: IPaggingSearch = {
-      ...p,
-      filter: {
-        dbdDepositAccountTypeName: searchText || undefined,
-      },
-    };
-    setPagging(payload);
-    handleGetData(payload);
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging(pagging);
+    handleGetData(pagging)
   };
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <BaseForm label="ประเภทบัญชีเงินฝาก">
-          <div className="w-[305px]">
-            <InputText
-              placeholder="ระบุชื่อประเภทบัญชีเงินฝาก"
-              value={""}
-              onChange={(val: string) => { }}
-            />
-          </div>
-        </BaseForm>
+      {
+        false && <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
+          <BaseForm label="ประเภทบัญชีเงินฝาก">
+            <div className="w-[305px]">
+              <InputText
+                placeholder="ประเภทบัญชีเงินฝาก"
+                value={""}
+                onChange={(val: string) => { }}
+              />
+            </div>
+          </BaseForm>
 
-        <BaseForm>
-          <div className="w-[120px] h-[40px] flex gap-2">
-            <Button
-              text="ล้าง"
-              outline
-              onClick={() => {
-                setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
-              }}
-            />
-            <Button
-              text="ค้นหา"
-              onClick={() => {
-                handleSearch(pagging);
-              }}
-            />
-          </div>
-        </BaseForm>
-      </div>
+          <BaseForm>
+            <div className="w-[120px] h-[40px]">
+              <Button text="ค้นหา" />
+            </div>
+          </BaseForm>
+        </div>
+      }
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทบัญชีเงินฝาก"
+        header={mode === "add" ? "เพิ่มข้อมูลประเภทบัญชีเงินฝาก" : "แก้ไขข้อมูลประเภทบัญชีเงินฝาก"}
         ref={popupRef}
         onClose={() => { }}
       >
         <div className="w-full px-4 pb-4">
           <div>
             <div className="max-w-[500px]">
-              <BaseForm label="รหัสประเภทบัญชีเงินฝาก" required>
+              <BaseForm label="ประเภทบัญชี" required>
                 <InputText
-                  placeholder="ระบุรหัสประเภทบัญชีเงินฝาก"
-                  value={formData.dbdDepositAccountTypeCode}
-               
-                  onChange={(val: string) => {
-                    handleChange("dbdDepositAccountTypeCode", val);
-                  }}
+                  placeholder="ประเภทบัญชี"
+                  value={formData.cbsAccountTypeName}
+                  onChange={(e) => handleChange("cbsAccountTypeName", e)}
                   required
                   submited={submited}
                 />
@@ -251,10 +260,12 @@ export const DepositAccountType: React.FC = () => {
                 showAction
                 addFunction={() => {
                   setFormDataArray([...formDataArray, {
-                    a: "",
-                    b: "",
-                    c: "",
-                    d: ""
+                    depositAccountTypeId: 0,
+                    cbsProductTypeCode: "",
+                    cbsProductTypeName: "",
+                    dbdDepositAccountTypeCode: "",
+                    dbdDepositAccountTypeName: "",
+                    cbsAccountTypeId: 0,
                   }])
                 }}
                 showDelete
@@ -275,28 +286,32 @@ export const DepositAccountType: React.FC = () => {
                 data={formDataArray}
                 columns={[{
                   header: "รหัสประเภทผลิตภัณฑ์",
-                  key: "a",
+                  key: "cbsProductTypeCode",
                   required: true,
-                  class: "font-medium whitespace-nowrap",
-                  placeHolder: "ระบุรหัสประเภทผลิตภัณฑ์",
+                  class: "font-medium whitespace-nowrap min-w-[200px]",
+                  placeHolder: "รหัสประเภทผลิตภัณฑ์",
+                  maxLength: 4,
                 }, {
                   header: "ประเภทผลิตภัณฑ์",
-                  key: "b",
+                  key: "cbsProductTypeName",
                   required: true,
-                  class: "font-medium whitespace-nowrap",
-                  placeHolder: "ระบุประเภทผลิตภัณฑ์",
+                  class: "font-medium whitespace-nowrap min-w-[200px]",
+                  placeHolder: "ประเภทผลิตภัณฑ์",
+                  maxLength: 100,
                 }, {
                   header: "รหัสประเภทบัญชีเงินฝาก (DBD)",
-                  key: "c",
+                  key: "dbdDepositAccountTypeCode",
                   required: true,
-                  class: "font-medium whitespace-nowrap",
-                  placeHolder: "ระบุรหัสประเภทบัญชีเงินฝาก (DBD)",
+                  class: "font-medium whitespace-nowrap min-w-[200px]",
+                  placeHolder: "รหัสประเภทบัญชีเงินฝาก (DBD)",
+                  maxLength: 1,
                 }, {
                   header: "ประเภทบัญชีเงินฝาก (DBD)",
-                  key: "d",
+                  key: "dbdDepositAccountTypeName",
                   required: true,
-                  class: "font-medium whitespace-nowrap",
-                  placeHolder: "ระบุประเภทบัญชีเงินฝาก (DBD)",
+                  class: "font-medium whitespace-nowrap min-w-[200px]",
+                  placeHolder: "ประเภทบัญชีเงินฝาก (DBD)",
+                  maxLength: 50,
                 }]}
                 submited={submited}
               />
@@ -316,16 +331,14 @@ export const DepositAccountType: React.FC = () => {
               <Button
                 text="บันทึก"
                 className="p-[12px] text-[16px]"
-                onClick={() => {
-                  handleSave();
-                }}
+                onClick={() => handleSave()}
               />
             </div>
           </div>
         </div>
       </PopupDialog>
 
-      <DataTable
+      <DataTable<ICBSAccountTypeList>
         header="รายการประเภทบัญชีเงินฝาก"
         addButtonText="เพิ่ม"
         showAdd
@@ -335,25 +348,14 @@ export const DepositAccountType: React.FC = () => {
         addMode="function"
         addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IDepositAccountType, index) => {
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            cbsAccountType: data.cbsAccountType,
-            dbdDepositAccountTypeCode: data.dbdDepositAccountTypeCode,
-            dbdDepositAccountTypeName: data.dbdDepositAccountTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: IDepositAccountType, index) => {
-          handleDelete(data.depositAccountTypeId);
-        }}
+        deleteFunction={handleDelete}
         data={depositAccountTypeData}
         columns={[
           {
             header: "ประเภทบัญชีเงินฝาก",
-            key: "cbsAccountType",
+            key: "cbsAccountTypeName",
             class: "whitespace-nowrap",
           },
 
@@ -381,19 +383,15 @@ export const DepositAccountType: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
-          setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;
-          setPagging({ ...pagging, page: 1, size: newSize });
-          handleGetData(p);
+          handleSearch(p);
         }}
         totalItem={totalItem}
         totalPage={totalPage}

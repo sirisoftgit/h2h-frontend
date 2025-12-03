@@ -14,6 +14,8 @@ import MachineDocumentTypeService from "../../../service/machinedocumenttype.ser
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   dbdMachineDocumentTypeCode: string;
@@ -53,6 +55,9 @@ export const MachineDocumentTypeMaster: React.FC = () => {
     size: 20,
   });
 
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
+
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
@@ -82,6 +87,9 @@ export const MachineDocumentTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.dbdMachineDocumentTypeCode || !formData.dbdMachineDocumentTypeName) {
+      return
+    }
     const payload: IMachineDocumentTypeIdPayload = {
       dbdMachineDocumentTypeCode: "",
       dbdMachineDocumentTypeName: "",
@@ -95,12 +103,14 @@ export const MachineDocumentTypeMaster: React.FC = () => {
 
       MachineDocumentTypeService.postMachineDocumentType(payload)
         .then(() => {
+          success({ title: "บันทึกสำเร็จ" })
+          hideLoading();
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          hideLoading();
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -111,29 +121,68 @@ export const MachineDocumentTypeMaster: React.FC = () => {
 
       MachineDocumentTypeService.putMachineDocumentType(payload)
         .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
+          hideLoading();
           handleGetData(pagging);
-          hideLoading();
+
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }
   };
 
+
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      dbdMachineDocumentTypeCode: "",
+      dbdMachineDocumentTypeName: "",
+
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (data: IMachineDocumentTypeId) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      dbdMachineDocumentTypeCode: data.dbdMachineDocumentTypeCode,
+      dbdMachineDocumentTypeName: data.dbdMachineDocumentTypeName,
+
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
+
   const handleDelete = (id: any) => {
-    showLoading();
-    MachineDocumentTypeService.deleteMachineDocumentType(id)
-      .then(() => {
-        handleGetData(pagging);
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
-  };
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MachineDocumentTypeService.deleteMachineDocumentType(id)
+          .then(() => {
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            handleGetData(pagging);
+            hideLoading();
+          })
+
+          .catch(err => {
+            error({ title: err.error })
+            hideLoading()
+          })
+          .finally(() => { });
+      },
+      onClose: () => { },
+    })
+  }
 
   const handleSearch = (p: IPaggingSearch) => {
     const payload: IPaggingSearch = {
@@ -148,11 +197,12 @@ export const MachineDocumentTypeMaster: React.FC = () => {
 
   return (
     <>
+    {false && <>
       <div className="flex   ">
         <div className="w-full">
           <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร">
             <InputText
-              placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
+              placeholder="ประเภทเอกสารอ้างอิงเครื่องจักร"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -164,33 +214,34 @@ export const MachineDocumentTypeMaster: React.FC = () => {
       </div>
       <BaseForm>
         <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
+          <div className="w-[140px] h-[40px]">
             <Button
               text="ล้างการค้นหา"
               outline
               iconSrc={"/icons/cross.svg"}
               onClick={() => {
                 setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
               }}
+              iconSize={13}
             />
           </div>
 
-          <div className="w-[120px] h-[45px]">
+          <div className="w-[120px] h-[40px]">
             <Button
               text="ค้นหา"
               onClick={() => {
-                handleSearch(pagging);
+                handleSearch({ ...pagging, page: 1, sortBy: undefined, order: undefined });
               }}
             />
           </div>
         </div>
       </BaseForm>
+      </>}
 
       <PopupDialog
-        header="เพิ่มข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร" : "แก้ไขข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร"
+        }
         ref={popupRef}
         onClose={() => { }}
       >
@@ -199,9 +250,9 @@ export const MachineDocumentTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสประเภทเอกสารอ้างอิงเครื่องจักร" required>
                 <InputText
-                  placeholder="ระบุรหัสประเภทเอกสารอ้างอิงเครื่องจักร"
+                  placeholder="รหัสประเภทเอกสารอ้างอิงเครื่องจักร"
                   value={formData.dbdMachineDocumentTypeCode}
-                  maxLength={11}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdMachineDocumentTypeCode", val);
                   }}
@@ -212,9 +263,9 @@ export const MachineDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทเอกสารอ้างอิงเครื่องจักร" required>
+              <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร" required>
                 <InputText
-                  placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
+                  placeholder="ประเภทเอกสารอ้างอิงเครื่องจักร"
                   value={formData.dbdMachineDocumentTypeName}
                   maxLength={11}
                   onChange={(val: string) => {
@@ -259,26 +310,9 @@ export const MachineDocumentTypeMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            dbdMachineDocumentTypeCode: "",
-            dbdMachineDocumentTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IMachineDocumentTypeId, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbdMachineDocumentTypeCode: data.dbdMachineDocumentTypeCode,
-            dbdMachineDocumentTypeName: data.dbdMachineDocumentTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={(data: IMachineDocumentTypeId, index) => {
           handleDelete(data.machineDocumentTypeId);
@@ -319,14 +353,12 @@ export const MachineDocumentTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

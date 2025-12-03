@@ -61,6 +61,13 @@ import {
   IDebtDescriptionMasterPayload,
   IJuristicTypePayload,
   IJuristicType,
+  IClaimSpecificDebtorMaster,
+  IClaimSpecificDebtorMasterPayload,
+  ISubDistrictMasterRespone,
+  ICbsCustomerTypePayload,
+  ICbsCustomerType,
+  ICustomerJuristicTypeMappingPayload,
+  ICustomerJuristicTypeMapping,
 } from "../model/master/masterdata.model";
 import { IDebtControlMaster } from "../model/master/masterdata.model";
 import { IDebtControlMasterPayload } from "../model/master/masterdata.model";
@@ -91,13 +98,8 @@ const MasterService = {
   },
 
   // _________________________________Asset____________________________________
-  async getAssetTypeMaster(
-    payload: IPaggingSearch
-  ): Promise<IResPagging<IAssetTypeMaster>> {
-    return api.post(
-      "/api/master/identification-document-type-master/getsome",
-      payload
-    );
+  async getAssetTypeMaster(): Promise<IResPagging<IAssetTypeMaster>> {
+    return api.get("/api/master/asset-type-master");
   },
 
   async postGetSomeAssetTypeMaster(
@@ -607,7 +609,7 @@ const MasterService = {
     return api.post("/api/master/property-building-type-master", payload);
   },
 
-  async putPropertyBuildingTypeMasterr(
+  async putPropertyBuildingTypeMaster(
     payload: IPropertyBuildingTypeMasterPayload
   ): Promise<unknown> {
     return api.put("/api/master/property-building-type-master", payload);
@@ -622,10 +624,12 @@ const MasterService = {
   },
 
   // _________________________________PrefixMaster____________________________________
-  async getPrefixMaster(
-    payload: IPaggingSearch
-  ): Promise<IResPagging<IPrefixMaster>> {
-    return api.post("/api/master/prefix-master/getsome", payload);
+  async getPrefixMaster(): Promise<IPrefixMaster[]> {
+    return api.get("/api/master/prefix-master");
+  },
+
+  async getPrefixMasterCreateDropdown(): Promise<{ prefix: IPrefixMaster[] }> {
+    return api.get(`/api/master/prefix-master/create`);
   },
 
   async postGetSomePrefixMaster(
@@ -649,13 +653,10 @@ const MasterService = {
   },
 
   // _________________________________IdentificationDocumentType____________________________________
-  async getIdentificationDocumentType(
-    payload: IPaggingSearch
-  ): Promise<IResPagging<IIdentificationDocumentType>> {
-    return api.post(
-      "/api/master/identification-document-type-master/getsome",
-      payload
-    );
+  async getIdentificationDocumentType(): Promise<
+    IIdentificationDocumentType[]
+  > {
+    return api.get("/api/master/identification-document-type-master");
   },
 
   async postGetSomeIdentificationDocumentType(
@@ -816,7 +817,7 @@ const MasterService = {
     return api.put("/api/master/district-master", payload);
   },
 
-  async deleteDistrictMasterrById(
+  async deleteDistrictMasterById(
     districtId: number
   ): Promise<IDistrictMasterPayload> {
     return api.delete(`/api/master/district-master/${districtId}`);
@@ -827,8 +828,10 @@ const MasterService = {
     return api.get("/api/master/debt-control-master");
   },
 
-    async postGetSomeDebtControlMaster(pagging:IPaggingSearch): Promise<IResPagging<IDebtControlMaster>> {
-    return api.post("/api/master/debt-control-master/getsome",{...pagging});
+  async postGetSomeDebtControlMaster(
+    pagging: IPaggingSearch
+  ): Promise<IResPagging<IDebtControlMaster>> {
+    return api.post("/api/master/debt-control-master/getsome", { ...pagging });
   },
 
   async postDebtControlMaster(
@@ -840,7 +843,7 @@ const MasterService = {
   async putDebtControlMaster(
     payload: IDebtControlMasterPayload
   ): Promise<unknown> {
-    return api.put("/api/master/debt-control-masterr", payload);
+    return api.put("/api/master/debt-control-master", payload);
   },
 
   async deleteDebtControlMasterById(
@@ -869,7 +872,9 @@ const MasterService = {
   async deleteDebtDescriptionMasterById(
     debtDescriptionId: number
   ): Promise<IDebtDescriptionMasterPayload> {
-    return api.delete(`/api/master/debt-description-master/${debtDescriptionId}`);
+    return api.delete(
+      `/api/master/debt-description-master/${debtDescriptionId}`
+    );
   },
 
   // _________________________________PayerInfoMaster____________________________________
@@ -912,25 +917,36 @@ const MasterService = {
   async postBaacProvinceMasterByName(
     payload: IBaacProvinceOfficeMasterPayload
   ): Promise<unknown> {
-    return api.post("/api/master/baac-organization-master/baac-province-office-master/getsome", payload);
+    return api.post(
+      "/api/master/baac-organization-master/baac-province-office-master/getsome",
+      payload
+    );
   },
 
   async postBaacProvinceMaster(
     payload: IBaacProvinceOfficeMasterPayload
   ): Promise<unknown> {
-    return api.post("/api/master/baac-organization-master/baac-province-office-master", payload);
+    return api.post(
+      "/api/master/baac-organization-master/baac-province-office-master",
+      payload
+    );
   },
 
   async putBaacProvinceMaster(
     payload: IBaacProvinceOfficeMasterPayload
   ): Promise<unknown> {
-    return api.put("/api/master/baac-organization-master/baac-province-office-master", payload);
+    return api.put(
+      "/api/master/baac-organization-master/baac-province-office-master",
+      payload
+    );
   },
 
   async deleteBaacProvinceMasterById(
     provinceId: number
   ): Promise<IBaacProvinceOfficeMasterPayload> {
-    return api.delete(`/api/master/baac-organization-master/baac-province-office-master/${provinceId}`);
+    return api.delete(
+      `/api/master/baac-organization-master/baac-province-office-master/${provinceId}`
+    );
   },
 
   // //drop down baac province
@@ -966,19 +982,27 @@ const MasterService = {
   async postBaacRegionMaster(
     payload: IBaacRegionMasterPayload
   ): Promise<unknown> {
-    return api.post("/api/master/baac-organization-master/baac-region-master", payload);
+    return api.post(
+      "/api/master/baac-organization-master/baac-region-master",
+      payload
+    );
   },
 
   async putBaacRegionMaster(
     payload: IBaacRegionMasterPayload
   ): Promise<unknown> {
-    return api.put("/api/master/baac-organization-master/baac-region-master", payload);
+    return api.put(
+      "/api/master/baac-organization-master/baac-region-master",
+      payload
+    );
   },
 
   async deleteBaacRegionMasterById(
     regionId: number
   ): Promise<IBaacRegionMasterPayload> {
-    return api.delete(`/api/master/baac-organization-master/baac-region-master/${regionId}`);
+    return api.delete(
+      `/api/master/baac-organization-master/baac-region-master/${regionId}`
+    );
   },
 
   // _________________________________BaacBranchMaster____________________________________
@@ -992,35 +1016,50 @@ const MasterService = {
   },
 
   async getBaacBranchMaster(): Promise<IBaacBranchMaster> {
-    return api.get("/api/master/baac-organization-master/baac-organization-master");
+    return api.get(
+      "/api/master/baac-organization-master/baac-organization-master"
+    );
   },
 
   async postBaacBranchMasterByName(
     payload: IBaacBranchMasterPayload
   ): Promise<unknown> {
-    return api.post("/api/master/baac-organization-master/baac-branch-master/getsome", payload);
+    return api.post(
+      "/api/master/baac-organization-master/baac-branch-master/getsome",
+      payload
+    );
   },
 
   async postBaacBranchMaster(
     payload: IBaacBranchMasterPayload
   ): Promise<unknown> {
-    return api.post("/api/master/baac-organization-master/baac-branch-master", payload);
+    return api.post(
+      "/api/master/baac-organization-master/baac-branch-master",
+      payload
+    );
   },
 
   async putBaacBranchMaster(
     payload: IBaacBranchMasterPayload
   ): Promise<unknown> {
-    return api.put("/api/master/baac-organization-master/baac-branch-master", payload);
+    return api.put(
+      "/api/master/baac-organization-master/baac-branch-master",
+      payload
+    );
   },
 
   async deleteBaacBranchMasterById(
     branchId: number
   ): Promise<IBaacBranchMasterPayload> {
-    return api.delete(`/api/master/baac-organization-master/baac-branch-master/${branchId}`);
+    return api.delete(
+      `/api/master/baac-organization-master/baac-branch-master/${branchId}`
+    );
   },
 
   //drop down baac province
-  async getBaacProvinceMasterCreate(): Promise<{baacRegion:IBaacRegionMaster[]}> {
+  async getBaacProvinceMasterCreate(): Promise<{
+    baacRegion: IBaacRegionMaster[];
+  }> {
     return api.get(
       `/api/master/baac-organization-master/baac-province-office-master/create`
     );
@@ -1036,7 +1075,19 @@ const MasterService = {
     return api.post("/api/master/sub-district-master/getsome", { ...pagging });
   },
 
-  
+  async getSubDistrictMasterCreateDropdown(provinceId?: number): Promise<ISubDistrictMasterRespone> {
+    let url = "/api/master/sub-district-master/create";
+    if (provinceId !== undefined) {
+      url += `?provinceId=${provinceId}`;
+    }
+    return api.get(url);
+  },
+
+  async getSubDistrictMasterEditDropdown(subDistrictId: string | number, provinceId?: number): Promise<ISubDistrictMasterRespone> {
+    return api.get("/api/master/sub-district-master/edit/" + subDistrictId);
+
+  },
+
   async getSubDistrictMaster(): Promise<ISubDistrictMaster[]> {
     return api.get("/api/master/sub-district-master");
   },
@@ -1059,22 +1110,24 @@ const MasterService = {
     return api.delete(`/api/master/sub-district-master/${branchId}`);
   },
 
-
-    // _________________________________JuristicType____________________________________
-   async postGetSomeJuristicTypeMaster(
-    pagging: IPaggingSearch
-  ): Promise<IResPagging<IJuristicType>> {
-    return api.post(
-      "/api/master/juristic-type-master/getsome",
-    { ...pagging });
+  // _________________________________JuristicType____________________________________
+  async getJuristicTypeMaster(): Promise<IJuristicType[]> {
+    return api.get("/api/master/juristic-type-master");
   },
-  async postJuristicTypeMaster(payload: IJuristicTypePayload): Promise<unknown> {
+
+  async postJuristicTypeMaster(
+    payload: IJuristicTypePayload
+  ): Promise<unknown> {
     return api.post("/api/master/juristic-type-master", payload);
   },
 
-  async putJuristicTypeMaster(
-    payload: IJuristicTypePayload
-  ): Promise<unknown> {
+  async postGetSomeJuristicTypeMaster(
+    pagging: IPaggingSearch
+  ): Promise<IResPagging<IJuristicType>> {
+    return api.post("/api/master/juristic-type-master/getsome", { ...pagging });
+  },
+
+  async putJuristicTypeMaster(payload: IJuristicTypePayload): Promise<unknown> {
     return api.put("/api/master/juristic-type-master", payload);
   },
 
@@ -1082,6 +1135,89 @@ const MasterService = {
     juristicTypeId: number
   ): Promise<IJuristicTypePayload> {
     return api.delete(`/api/master/juristic-type-master/${juristicTypeId}`);
+  },
+
+  // _________________________________CbsCustomerTypeMaster____________________________________
+  async getCbsCustomerTypeMaster(): Promise<ICbsCustomerType[]> {
+    return api.get("/api/master/cbs-customer-type-master");
+  },
+
+  async postCbsCustomerTypeMaster(
+    payload: ICbsCustomerTypePayload
+  ): Promise<unknown> {
+    return api.post("/api/master/cbs-customer-type-master", payload);
+  },
+
+  async postGetSomeCbsCustomerTypeMaster(
+    pagging: IPaggingSearch
+  ): Promise<IResPagging<ICbsCustomerType>> {
+    return api.post("/api/master/cbs-customer-type-master/getsome", { ...pagging });
+  },
+
+  async putCbsCustomerTypeMaster(payload: ICbsCustomerTypePayload): Promise<unknown> {
+    return api.put("/api/master/cbs-customer-type-master", payload);
+  },
+
+  async deleteCbsCustomerTypeMasterById(
+    cbsCustomerTypeId: number
+  ): Promise<ICbsCustomerTypePayload> {
+    return api.delete(`/api/master/cbs-customer-type-master/${cbsCustomerTypeId}`);
+  },
+
+  // _________________________________CustomerJuristicTypeMapping____________________________________
+  async postCustomerJuristicTypeMapping(
+    payload: ICustomerJuristicTypeMappingPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/customer-juristic-type-mapping", payload);
+  },
+
+  async postGetSomeCustomerJuristicTypeMapping(
+    pagging: IPaggingSearch
+  ): Promise<IResPagging<ICustomerJuristicTypeMapping>> {
+    return api.post("/api/master/customer-juristic-type-mapping/getsome", { ...pagging });
+  },
+
+  async putCustomerJuristicTypeMapping(payload: ICustomerJuristicTypeMappingPayload): Promise<unknown> {
+    return api.put("/api/master/customer-juristic-type-mapping", payload);
+  },
+
+  async deleteCustomerJuristicTypeMappingById(
+    customerJuristicTypeMappingId: number
+  ): Promise<ICustomerJuristicTypeMappingPayload> {
+    return api.delete(`/api/master/customer-juristic-type-mapping/${customerJuristicTypeMappingId}`);
+  },
+
+  // _________________________________ClaimSpecificDebtorMaster____________________________________
+  async getClaimSpecificDebtorMaster(): Promise<IClaimSpecificDebtorMaster[]> {
+    return api.get("/api/master/claim-specific-debtor-master");
+  },
+
+  async postGetSomeClaimSpecificDebtorMaster(
+    pagging: IPaggingSearch
+  ): Promise<IResPagging<IClaimSpecificDebtorMaster>> {
+    return api.post("/api/master/claim-specific-debtor-master/getsome", {
+      ...pagging,
+    });
+  },
+
+  async postClaimSpecificDebtorMaster(
+    payload: IClaimSpecificDebtorMasterPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/claim-specific-debtor-master", payload);
+  },
+
+  async putClaimSpecificDebtorMaster(
+    payload: IClaimSpecificDebtorMasterPayload
+  ): Promise<unknown> {
+    return api.put("/api/master/claim-specific-debtor-master", payload);
+  },
+
+  async deleteClaimSpecificDebtorMasterById(
+    claimSpecificDebtorId: number
+  ): Promise<IClaimSpecificDebtorMasterPayload> {
+    return api.delete(
+      `/api/master/claim-specific-debtor-master/${claimSpecificDebtorId}`
+    );
   },
 };
 

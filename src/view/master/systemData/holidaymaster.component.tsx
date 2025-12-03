@@ -73,51 +73,54 @@ export const HolidayMaster: React.FC = () => {
       holidayDate: undefined,
     });
   };
-  const handleUpdateData = () => {};
+  const handleUpdateData = () => { };
   return (
     <>
-      <div className="flex   ">
-        <div className="w-full">
-          <BaseForm label="วันที่">
-            <DatePickerComponent
-              placeholder="เลือกวันที่"
-              value={search.holidayDate}
-              onChange={(date) => {
-                handleSearchChange("holidayDate", date);
-              }}
-              onClear={() => {
-                handleSearchChange("holidayDate", undefined);
-              }}
-            />
-          </BaseForm>
-        </div>
-      </div>
-
-      <BaseForm>
-        <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
-            <Button
-              text="ล้างการค้นหา"
-              outline
-              iconSrc={"/icons/cross.svg"}
-              onClick={handleSearchClear}
-            />
-          </div>
-
-          <div className="w-[120px] h-[45px]">
-            <Button
-              text="ค้นหา"
-              onClick={() => {
-                const p = pagging;
-                p.page = 1;
-                p.sortBy = undefined;
-                p.order = undefined;
-                handleSearch(p);
-              }}
-            />
+      {false && <>
+        <div className="flex -translate-y-2">
+          <div className="w-full">
+            <BaseForm label="วันที่">
+              <DatePickerComponent
+                placeholder="เลือกวันที่"
+                value={search.holidayDate}
+                onChange={(date) => {
+                  handleSearchChange("holidayDate", date);
+                }}
+                onClear={() => {
+                  handleSearchChange("holidayDate", undefined);
+                }}
+              />
+            </BaseForm>
           </div>
         </div>
-      </BaseForm>
+
+        <BaseForm>
+          <div className="flex justify-end gap-4">
+            <div className="w-[140px] h-[40px]">
+              <Button
+                text="ล้างการค้นหา"
+                outline
+                iconSrc={"/icons/cross.svg"}
+                onClick={handleSearchClear}
+                iconSize={13}
+              />
+            </div>
+
+            <div className="w-[120px] h-[40px]">
+              <Button
+                text="ค้นหา"
+                onClick={() => {
+                  const p = pagging;
+                  p.page = 1;
+                  p.sortBy = undefined;
+                  p.order = undefined;
+                  handleSearch(p);
+                }}
+              />
+            </div>
+          </div>
+        </BaseForm>
+      </>}
 
       <DataTable
         header="รายการวันหยุดประจำปี"

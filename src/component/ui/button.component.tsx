@@ -10,11 +10,11 @@ type IButtonProps = {
   iconPosition?: "left" | "right";
   iconSize?: number;
 
-    type? : "button" | "submit" | "reset"
-  
-  onClick?: () => void; 
+  type?: "button" | "submit" | "reset"
+
+  onClick?: () => void;
   className?: string;
-  
+
 };
 
 //  ฟังก์ชันดึงสีจาก COLORS
@@ -53,7 +53,7 @@ export const Button: React.FC<IButtonProps> = ({
     <button
       type={type}
       onClick={onClick}
-      className={`h-full inline-flex items-center justify-center gap-2 w-full rounded-lg font-semibold transition-all duration-300
+      className={`h-full inline-flex items-center justify-center gap-1 w-full rounded-lg font-semibold transition-all duration-300
         ${outline ? "bg-transparent border-2" : "border-none"}
         hover:scale-[1.03] active:scale-[0.97] active:opacity-80 ${className || ""}`}
       style={{
@@ -72,7 +72,7 @@ export const Button: React.FC<IButtonProps> = ({
         />
       )}
 
-      {text && <span className="leading-none">{text}</span>}
+      {text && <span className="leading-none text-[16px]">{text}</span>}
 
       {iconSrc && iconPosition === "right" && (
         <img
@@ -95,9 +95,9 @@ export const Button: React.FC<IButtonProps> = ({
 //
 type IconButtonProps = {
   iconName?: string;
-  iconSrc?: string;        
-  outline?: boolean;      
-  borderColor?: string;    
+  iconSrc?: string;
+  outline?: boolean;
+  borderColor?: string;
   onClick?: () => void;
   children?: React.ReactNode;
   iconSize?: number;

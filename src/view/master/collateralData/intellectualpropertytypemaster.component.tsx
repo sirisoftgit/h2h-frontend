@@ -14,6 +14,8 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   dbdIntellectualPropertyTypeCode: string;
@@ -28,7 +30,6 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
   });
 
   const [searchText, setSearchText] = useState<string>("");
-
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -52,6 +53,8 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
   ] = useState<IIntellectualPropertyTypeMaster[]>([]);
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -78,6 +81,50 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
       .finally(() => { });
   };
 
+  const handleAdd = () => {
+    setSubmited(false);
+    setMode("add");
+    setFormData({
+      dbdIntellectualPropertyTypeCode: "",
+      dbdIntellectualPropertyTypeName: "",
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleEdit = (data: IIntellectualPropertyTypeMaster) => {
+    setSubmited(false);
+    setMode("edit");
+    setEditTarget(data);
+    setFormData({
+      dbdIntellectualPropertyTypeCode: data.dbdIntellectualPropertyTypeCode,
+      dbdIntellectualPropertyTypeName: data.dbdIntellectualPropertyTypeName,
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleDelete = (data: IIntellectualPropertyTypeMaster) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteIntellectualPropertyTypeMasterById(
+          data.intellectualPropertyTypeId
+        )
+          .then(() => {
+            handleSearch(pagging);
+            success({ title: "ลบข้อมูลสำเร็จ" });
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+      },
+      onClose: () => { },
+    });
+  };
+
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
@@ -102,9 +149,11 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
         .finally(() => { });
@@ -121,81 +170,28 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          success({ title: "แก้ไขข้อมูลสำเร็จ" });
+          hideLoading();
         })
-        .catch(() => { })
+        .catch((err) => {
+          error({ title: err.error });
+          hideLoading();
+        })
         .finally(() => { });
     }
   };
 
-  const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteIntellectualPropertyTypeMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
-        hideLoading();
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
-  };
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload: IPaggingSearch = {
-      ...p,
-      filter: {
-        dbdIntellectualPropertyTypeName: searchText || undefined,
-      },
-    };
-    setPagging(payload);
-    handleGetData(payload);
+  const handleSearch = (pagging: IPaggingSearch) => {
+    setPagging(pagging);
+    handleGetData({ ...pagging });
   };
 
   return (
     <>
-      <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
-        <div className="w-full">
-          <BaseForm label="ประเภททรัพย์สินทางปัญญา">
-            <InputText
-              placeholder="ระบุชื่อประเภททรัพย์สินทางปัญญา"
-              value={searchText}
-              maxLength={50}
-              onChange={(val: string) => {
-                setSearchText(val);
-              }}
-            />
-          </BaseForm>
-        </div>
-      </div>
-
-      <BaseForm>
-        <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[45px]">
-            <Button
-              text="ล้างการค้นหา"
-              outline
-              iconSrc={"/icons/cross.svg"}
-              onClick={() => {
-                setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
-              }}
-            />
-          </div>
-
-          <div className="w-[120px] h-[45px]">
-            <Button
-              text="ค้นหา"
-              onClick={() => {
-                handleSearch(pagging);
-              }}
-            />
-          </div>
-        </div>
-      </BaseForm>
-
       <PopupDialog
-        header="เพิ่มข้อมูลประเภททรัพย์สินทางปัญญา"
+        header={
+          mode === "add" ? "เพิ่มข้อมูลประเภททรัพย์สินทางปัญญา" : "แก้ไขข้อมูลประเภททรัพย์สินทางปัญญา"
+        }
         ref={popupRef}
         onClose={() => { }}
       >
@@ -204,9 +200,9 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสประเภททรัพย์สินทางปัญญา" required>
                 <InputText
-                  placeholder="ระบุรหัสประเภททรัพย์สินทางปัญญา"
+                  placeholder="รหัสประเภททรัพย์สินทางปัญญา"
                   value={formData.dbdIntellectualPropertyTypeCode}
-                  maxLength={11}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdIntellectualPropertyTypeCode", val);
                   }}
@@ -217,11 +213,11 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อทรัพย์สินทางปัญญา" required>
+              <BaseForm label="ประเภททรัพย์สินทางปัญญา" required>
                 <InputText
-                  placeholder="ระบุชื่อทรัพย์สินทางปัญญา"
+                  placeholder="ประเภททรัพย์สินทางปัญญา"
                   value={formData.dbdIntellectualPropertyTypeName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdIntellectualPropertyTypeName", val);
                   }}
@@ -264,32 +260,11 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            dbdIntellectualPropertyTypeCode: "",
-            dbdIntellectualPropertyTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IIntellectualPropertyTypeMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbdIntellectualPropertyTypeCode:
-              data.dbdIntellectualPropertyTypeCode,
-            dbdIntellectualPropertyTypeName:
-              data.dbdIntellectualPropertyTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: IIntellectualPropertyTypeMaster, index) => {
-          handleDelete(data.intellectualPropertyTypeId);
-        }}
+        deleteFunction={handleDelete}
         data={intellectualPropertyTypeMasterData}
         columns={[
           {
@@ -326,14 +301,12 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

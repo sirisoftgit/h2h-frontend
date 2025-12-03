@@ -8,19 +8,22 @@ import {
 import MasterService from "../../../service/master.service";
 import TextArea from "antd/es/input/TextArea";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
+  debtControlId: number;
   debtDescription: string;
   oldDebtDescription: string;
 }
 
 export const DebtDescriptionMaster: React.FC = () => {
   const [formData, setFormData] = useState<IFormData>({
+    debtControlId: 0,
     debtDescription: "",
     oldDebtDescription: "",
   });
 
-  const [mode] = useState<"add" | "edit">("add");
+  const [mode] = useState<"add" | "edit">("edit");
   const [editTarget] = useState<IDebtControlMaster>({
     debtControlId: 0,
     controlDescription: "",
@@ -39,6 +42,7 @@ export const DebtDescriptionMaster: React.FC = () => {
   >([]);
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
   useEffect(() => {
     handleGetData();
   }, []);
@@ -47,12 +51,12 @@ export const DebtDescriptionMaster: React.FC = () => {
     showLoading();
     MasterService.getDebtDescriptionMaster()
       .then((res) => {
-        console.log(res);
         setDebtDescriptionMasterData(res);
 
         const latest = res[0];
         // ถ้ามีข้อมูล ให้ใช้ debtDescription ของตัวล่าสุด
         setFormData({
+          debtControlId: latest ? latest.debtControlId : 0,
           debtDescription: latest ? latest.debtDescription : "",
           oldDebtDescription: latest ? latest.debtDescription : "",
         });
@@ -68,6 +72,11 @@ export const DebtDescriptionMaster: React.FC = () => {
   };
 
   const handleSave = () => {
+    if (formData.debtDescription === null || formData.debtDescription === "") {
+      error({ title: "กรุณากรอกข้อมูลเหตุบังคับหลักประกัน" })
+      return;
+    }
+
     showLoading();
     const payload: IDebtDescriptionMasterPayload = {
       debtControlId: 0,
@@ -81,36 +90,43 @@ export const DebtDescriptionMaster: React.FC = () => {
 
       MasterService.postDebtDescriptionMaster(payload)
         .then(() => {
-          handleGetData();
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           hideLoading();
+          handleGetData();
         })
-        .catch(() => { hideLoading(); })
-        .finally(() => { });
+        .catch((err) => {
+          hideLoading();
+          error({ title: err.error })
+        })
     } else {
-      payload.debtControlId = editTarget.debtControlId;
+      payload.debtControlId = formData.debtControlId;
       payload.isActive = editTarget.isActive;
       payload.debtDescription = formData.debtDescription;
 
       MasterService.putDebtDescriptionMaster(payload)
         .then(() => {
-          handleGetData();
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           hideLoading();
+          handleGetData();
         })
-        .catch(() => { hideLoading(); })
-        .finally(() => { });
+        .catch((err) => {
+          hideLoading();
+          error({ title: err.error })
+        })
     }
   };
 
   return (
     <>
       <div className=" lg:flex-row gap-4 mx-[35px] ">
-        <BaseForm label="ข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ">
+        <BaseForm label="ข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ" required>
           <div className="w-full">
             <TextArea
               value={formData.debtDescription}
               onChange={(e) => handleChange("debtDescription", e.target.value)}
               placeholder="กรอกข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ"
               autoSize={{ minRows: 18, maxRows: 18 }}
+              style={{ fontFamily: "IBM Plex Sans Thai" }}
             />
 
             <div className="ml-auto flex space-x-4 w-[200px] h-[40px] mt-5 mb-5">
@@ -120,7 +136,7 @@ export const DebtDescriptionMaster: React.FC = () => {
                 textColor="white"
                 className="p-[12px] w-[70px] text-[16px]"
                 onClick={() => {
-                  handleChange("debtDescription", "");
+                  handleChange("debtDescription", formData.oldDebtDescription);
                 }}
               />
               <Button
