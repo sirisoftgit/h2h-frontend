@@ -372,6 +372,7 @@ export const CarTypeMaster: React.FC = () => {
         totalPage={totalPage}
         page={pagging.page}
         itemsPerPage={pagging.size}
+        showNo={true}
       />
     </>
   );

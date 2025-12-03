@@ -20,7 +20,7 @@ import { useToast } from "../../../component/ui/toastnotify.component";
 import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
-  identificationDocumentTypeEn: string;
+  identificationDocumentTypeCode: string;
   identificationDocumentTypeTh: string;
 }
 
@@ -31,7 +31,7 @@ interface ISearchData {
 export const IdentificationDocumentType: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
-    identificationDocumentTypeEn: "",
+    identificationDocumentTypeCode: "",
     identificationDocumentTypeTh: "",
   });
 
@@ -41,6 +41,7 @@ export const IdentificationDocumentType: React.FC = () => {
     identificationDocumentTypeId: 0,
     identificationDocumentTypeEn: "",
     identificationDocumentTypeTh: "",
+    identificationDocumentTypeCode: "",
     isExpiredDateRequired: false,
     isActive: false,
     isDelete: false,
@@ -97,7 +98,7 @@ export const IdentificationDocumentType: React.FC = () => {
     setSubmited(false);
     setMode("add");
     setFormData({
-      identificationDocumentTypeEn: "",
+      identificationDocumentTypeCode: "",
       identificationDocumentTypeTh: "",
     });
     popupRef.current?.openPopup();
@@ -108,7 +109,7 @@ export const IdentificationDocumentType: React.FC = () => {
     setMode("edit");
     setEditTarget(data);
     setFormData({
-      identificationDocumentTypeEn: data.identificationDocumentTypeEn,
+      identificationDocumentTypeCode: data.identificationDocumentTypeCode,
       identificationDocumentTypeTh: data.identificationDocumentTypeTh,
     });
     popupRef.current?.openPopup();
@@ -143,10 +144,14 @@ export const IdentificationDocumentType: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.identificationDocumentTypeCode || !formData.identificationDocumentTypeTh ) {
+      return
+    }
     const payload: IIdentificationDocumentTypePaylod = {
       identificationDocumentTypeEn: "",
       identificationDocumentTypeId: 0,
       identificationDocumentTypeTh: "",
+      identificationDocumentTypeCode: "",
       isActive: false,
       isExpiredDateRequired: false,
       identificationDocument: [],
@@ -154,20 +159,21 @@ export const IdentificationDocumentType: React.FC = () => {
 
     showLoading();
     if (mode === "add") {
-      payload.identificationDocumentTypeEn =
-        formData.identificationDocumentTypeEn;
+      payload.identificationDocumentTypeCode =
+        formData.identificationDocumentTypeCode;
       payload.identificationDocumentTypeTh =
         formData.identificationDocumentTypeTh;
 
       MasterService.postIdentificationDocumentType(payload)
         .then(() => {
-          popupRef.current?.closePopup();
-          handleGetData(pagging);
           success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
+          popupRef.current?.closePopup();
+          handleGetData(pagging);
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -175,20 +181,21 @@ export const IdentificationDocumentType: React.FC = () => {
         editTarget.identificationDocumentTypeId;
       payload.isActive = editTarget.isActive;
       payload.isExpiredDateRequired = editTarget.isExpiredDateRequired;
-      payload.identificationDocumentTypeEn =
-        formData.identificationDocumentTypeEn;
+      payload.identificationDocumentTypeCode =
+        formData.identificationDocumentTypeCode;
       payload.identificationDocumentTypeTh =
         formData.identificationDocumentTypeTh;
 
       MasterService.putIdentificationDocumentType(payload)
         .then((res) => {
-          popupRef.current?.closePopup();
-          handleGetData(pagging);
           success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
+          popupRef.current?.closePopup();
+          handleGetData(pagging);
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }
@@ -271,13 +278,13 @@ export const IdentificationDocumentType: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสหลักฐานแสดงตัวตน" required>
+              <BaseForm label="รหัสหลักฐานแสดงตัวตน" required={true}>
                 <InputText
                   placeholder="รหัสหลักฐานแสดงตัวตน"
-                  value={formData.identificationDocumentTypeEn}
+                  value={formData.identificationDocumentTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
-                    handleChange("identificationDocumentTypeEn", val);
+                    handleChange("identificationDocumentTypeCode", val);
                   }}
                   required
                   submited={submited}
@@ -286,7 +293,7 @@ export const IdentificationDocumentType: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ประเภทหลักฐานแสดงตัวตน" required>
+              <BaseForm label="ประเภทหลักฐานแสดงตัวตน" required={true}>
                 <InputText
                   placeholder="ประเภทหลักฐานแสดงตัวตน"
                   value={formData.identificationDocumentTypeTh}
@@ -309,7 +316,7 @@ export const IdentificationDocumentType: React.FC = () => {
                 className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
-                  handleChange("identificationDocumentTypeEn", "");
+                  handleChange("identificationDocumentTypeCode", "");
                   handleChange("identificationDocumentTypeTh", "");
                 }}
               />
@@ -342,7 +349,7 @@ export const IdentificationDocumentType: React.FC = () => {
         columns={[
           {
             header: "รหัสหลักฐานแสดงตัวตน",
-            key: "identificationDocumentTypeEn",
+            key: "identificationDocumentTypeCode",
             class: "whitespace-nowrap",
           },
           {

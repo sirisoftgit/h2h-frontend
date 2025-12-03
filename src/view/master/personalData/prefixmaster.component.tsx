@@ -170,6 +170,9 @@ export const PrefixMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.dbdPrefixFullNameTh || !formData.dbdPrefixNameTh || !formData.dbdPrefixCode ) {
+      return
+    }
     const payload: IPrefixMasterPayload = {
       cbsPrefixNameEn: "",
       cbsPrefixNameTh: "",
@@ -194,13 +197,14 @@ export const PrefixMaster: React.FC = () => {
 
       MasterService.postPrefixMaster(payload)
         .then(() => {
-          popupRef.current?.closePopup();
-          handleGetData(pagging);
           success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
+          popupRef.current?.closePopup();
+          handleGetData(pagging);
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     } else {
@@ -216,13 +220,14 @@ export const PrefixMaster: React.FC = () => {
 
       MasterService.putPrefixMaster(payload)
         .then(() => {
-          popupRef.current?.closePopup();
-          handleGetData(pagging);
           success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
+          popupRef.current?.closePopup();
+          handleGetData(pagging);
         })
-        .catch(() => {
-          hideLoading();
+        .catch(err => {
+          error({ title: err.error })
+          hideLoading()
         })
         .finally(() => { });
     }
@@ -351,7 +356,7 @@ export const PrefixMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัสคำนำหน้า" required>
+              <BaseForm label="รหัสคำนำหน้า" required={true}>
                 <InputText
                   placeholder="รหัสคำนำหน้า"
                   value={formData.dbdPrefixCode}
@@ -365,7 +370,7 @@ export const PrefixMaster: React.FC = () => {
               </BaseForm>
             </div>
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="คำนำหน้า (ตัวย่อ)" required>
+              <BaseForm label="คำนำหน้า (ตัวย่อ)" required={true}>
                 <InputText
                   placeholder="คำนำหน้า (ตัวย่อ)"
                   value={formData.dbdPrefixNameTh}
@@ -380,7 +385,7 @@ export const PrefixMaster: React.FC = () => {
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="คำนำหน้า (เต็ม)" required>
+              <BaseForm label="คำนำหน้า (เต็ม)" required={true}>
                 <InputText
                   placeholder="คำนำหน้า (เต็ม)"
                   value={formData.dbdPrefixFullNameTh}

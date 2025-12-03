@@ -186,6 +186,7 @@ export interface IIdentificationDocumentType {
   identificationDocumentTypeEn: string;
   identificationDocumentTypeId: number;
   identificationDocumentTypeTh: string;
+  identificationDocumentTypeCode: string;
   isActive: boolean;
   isDelete: boolean;
   isExpiredDateRequired: boolean;
@@ -197,6 +198,7 @@ export interface IIdentificationDocumentTypePaylod {
   identificationDocumentTypeEn: string;
   identificationDocumentTypeId: number;
   identificationDocumentTypeTh: string;
+  identificationDocumentTypeCode: string;
   isActive: boolean;
   isExpiredDateRequired: boolean;
   identificationDocument: [];
