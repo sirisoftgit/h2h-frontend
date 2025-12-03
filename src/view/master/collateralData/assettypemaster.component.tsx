@@ -5,43 +5,37 @@ import {
   IAssetTypeMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
-import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { Button } from "../../../component/ui/button.component";
 
 export const AssetTypeMaster: React.FC = () => {
   const [assetTypeMasterData, setAssetTypeMasterData] = useState<
     IAssetTypeMaster[]
   >([]);
-
-  const [searchText, setSearchText] = useState<string>("");
+  const [originalData, setOriginalData] = useState<IAssetTypeMaster[]>([]);
 
   const { showLoading, hideLoading } = useLoading();
-  const [pagging, setPagging] = useState<IPaggingSearch>({
-    page: 1,
-    size: 20,
-  });
-
-  const [totalPage, setTotalPage] = useState<number>(0);
-  const [totalItem, setTotalItem] = useState<number>(0);
 
   const { success, error } = useToast();
 
   useEffect(() => {
-    handleGetData(pagging);
+    handleGetData();
   }, []);
 
-  const handleGetData = (pagging: IPaggingSearch) => {
+  const handleGetData = () => {
     showLoading();
 
-    MasterService.postGetSomeAssetTypeMaster(pagging)
+    MasterService.getAssetTypeMaster()
       .then((res) => {
-        setTotalPage(res.total_pages);
-        setTotalItem(res.total);
-        setAssetTypeMasterData(res.data);
+        const data = Array.isArray(res) ? res : [];
+        console.log("handleGetData fetched:", data);
+        setAssetTypeMasterData(data);
+        setOriginalData(JSON.parse(JSON.stringify(data)));
         hideLoading();
       })
       .catch((err) => {
+        console.log("test", err);
         error({ title: err.error });
         hideLoading();
       })
@@ -49,39 +43,54 @@ export const AssetTypeMaster: React.FC = () => {
   };
 
   const handleActiveToggle = (data: IAssetTypeMaster, checked: boolean) => {
-    const payload: IAssetTypeMasterPayload = {
-      assetTypeId: 0,
-      cbsAssetCode: "",
-      cbsAssetName: "",
-      displayText: "",
-      isActive: false,
-    };
-    payload.assetTypeId = data.assetTypeId;
-    payload.isActive = checked;
+    setAssetTypeMasterData((prev) =>
+      prev.map((item) =>
+        item.assetTypeId === data.assetTypeId
+          ? { ...item, isActive: checked }
+          : item
+      )
+    );
+  };
 
+  const handleCancel = () => {
+    console.log("handleCancel - originalData:", originalData);
+    setAssetTypeMasterData(JSON.parse(JSON.stringify(originalData)));
+  }
+
+  const handleSave = () => {
     showLoading();
-    MasterService.putAssetTypeMaster(payload)
+    console.log("handleSave - current:", assetTypeMasterData);
+    console.log("handleSave - original:", originalData);
+
+    const promises = assetTypeMasterData.map((item, index) => {
+      const originalItem = originalData.find(od => od.assetTypeId === item.assetTypeId);
+      if (originalItem && originalItem.isActive !== item.isActive) {
+        const payload: IAssetTypeMasterPayload = {
+          assetTypeId: item.assetTypeId,
+          cbsAssetCode: item.cbsAssetCode,
+          cbsAssetName: item.cbsAssetName,
+          displayText: item.displayText,
+          isActive: item.isActive,
+        };
+        return MasterService.putAssetTypeMaster(payload);
+      }
+      return null;
+    }).filter(p => p !== null);
+
+    Promise.all(promises)
       .then(() => {
-        handleGetData(pagging);
-        hideLoading();
+        success({ title: "บันทึกข้อมูลสำเร็จ" });
+        handleGetData();
       })
-      .catch(() => {
-        handleGetData(pagging);
+      .catch((err) => {
+        error({ title: "เกิดข้อผิดพลาดในการบันทึกข้อมูล" });
+        handleGetData();
         hideLoading();
-      })
-      .finally(() => { });
+      });
   };
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload: IPaggingSearch = {
-      ...p,
-      filter: {
-        cbsAssetName: searchText || undefined,
-      },
-    };
-    setPagging(payload);
-    handleGetData(payload);
-  };
+  console.log("test", assetTypeMasterData);
+
   return (
     <>
       <DataTable
@@ -100,32 +109,26 @@ export const AssetTypeMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
         ]}
-        onPageChange={(newPage) => {
-          const p = { ...pagging, page: newPage };
-          handleSearch(p);
-        }}
-        onSizeChange={(newSize) => {
-          const p = { ...pagging, page: 1, size: newSize };
-          handleSearch(p);
-        }}
-        onSort={(sortKey, sortMode) => {
-          setPagging({
-            ...pagging,
-            sortBy: sortMode ? sortKey : undefined,
-            order: sortMode,
-          });
-          handleSearch({
-            ...pagging,
-            sortBy: sortMode ? sortKey : undefined,
-            order: sortMode,
-          });
-        }}
-        totalItem={totalItem}
-        totalPage={totalPage}
-        page={pagging.page}
-        itemsPerPage={pagging.size}
         showPagging={false}
       />
+      <div className="ml-auto flex space-x-4 w-[200px] h-[40px] mt-5 mb-5">
+        <Button
+          text="ยกเลิก"
+          bgColor="#6C757E"
+          textColor="white"
+          className="p-[12px] w-[70px] text-[16px]"
+          onClick={() => {
+            handleCancel();
+          }}
+        />
+        <Button
+          text="บันทึก"
+          className="p-[12px] w-[100px] text-[16px]"
+          onClick={() => {
+            handleSave();
+          }}
+        />
+      </div>
     </>
   );
 };
