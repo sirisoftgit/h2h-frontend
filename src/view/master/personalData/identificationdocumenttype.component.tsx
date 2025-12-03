@@ -182,7 +182,6 @@ export const IdentificationDocumentType: React.FC = () => {
 
       MasterService.putIdentificationDocumentType(payload)
         .then((res) => {
-          console.log(res);
           popupRef.current?.closePopup();
           handleGetData(pagging);
           success({ title: "แก้ไขข้อมูลสำเร็จ" });

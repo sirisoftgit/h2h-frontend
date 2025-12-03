@@ -139,7 +139,6 @@ export const DepositAccountType: React.FC = () => {
       payload.depositAccountTypeMaster.forEach(item=>{
         item.cbsAccountTypeId = editTarget.cbsAccountTypeId
       })
-      console.log(payload)
       
       DepositAccountService.putCBSAccountTypeEdit(payload)
         .then(() => {
@@ -176,7 +175,6 @@ export const DepositAccountType: React.FC = () => {
     //get deposit by id
     showLoading()
     DepositAccountService.getCBSAccountTypeEdit(data.cbsAccountTypeId).then((res) => {
-      console.log(res)
       hideLoading()
       setFormDataArray([...res.depositAccountTypeMaster])
       popupRef.current?.openPopup();

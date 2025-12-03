@@ -53,7 +53,6 @@ export const DebtControlMaster: React.FC = () => {
 
     MasterService.getDebtControlMaster()
       .then((res) => {
-        console.log(res);
         const latest = res[0];
         if (latest) {
           setMode("edit");
@@ -110,8 +109,6 @@ export const DebtControlMaster: React.FC = () => {
       payload.debtControlId = formData.debtControlId;
       payload.isActive = editTarget.isActive;
       payload.controlDescription = formData.controlDescription;
-
-      console.log(payload);
 
       MasterService.putDebtControlMaster(payload)
         .then(() => {

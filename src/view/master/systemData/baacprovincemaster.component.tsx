@@ -243,7 +243,6 @@ export const BaacProvinceMaster: React.FC = () => {
     //get dropdown
     showLoading()
     MasterService.getBaacProvinceMasterCreate().then((res) => {
-      console.log(res)
       setRegionList(res.baacRegion)
       hideLoading()
     }).catch(err => {

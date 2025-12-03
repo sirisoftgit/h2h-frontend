@@ -157,7 +157,6 @@ export const CarTypeMaster: React.FC = () => {
       payload.dbdCarTypeCode = formData.dbdCarTypeCode;
       payload.dbdCarTypeName = formData.dbdCarTypeName;
 
-      console.log(payload);
       MasterService.postCarTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
@@ -357,14 +356,12 @@ export const CarTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

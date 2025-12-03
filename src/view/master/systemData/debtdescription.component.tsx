@@ -49,7 +49,6 @@ export const DebtDescriptionMaster: React.FC = () => {
     showLoading();
     MasterService.getDebtDescriptionMaster()
       .then((res) => {
-        console.log(res);
         setDebtDescriptionMasterData(res);
 
         const latest = res[0];
@@ -93,8 +92,6 @@ export const DebtDescriptionMaster: React.FC = () => {
       payload.debtControlId = formData.debtControlId;
       payload.isActive = editTarget.isActive;
       payload.debtDescription = formData.debtDescription;
-
-      console.log(payload);
 
       MasterService.putDebtDescriptionMaster(payload)
         .then(() => {

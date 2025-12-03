@@ -83,7 +83,6 @@ export const PrefixMaster: React.FC = () => {
     showLoading();
     MasterService.getPrefixMaster()
       .then((res) => {
-        console.log(res);
         setPrefixDropdown(res);
         hideLoading();
       })

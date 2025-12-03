@@ -119,7 +119,6 @@ export const ProvinceMaster: React.FC = () => {
   const handleEdit = (data: IProvinceMaster) => {
     setSubmited(false)
     setEditTarget(data)
-    console.log("data",data)
     setFormData({
       provinceId: data.provinceId,
       dbdProvinceCode: data.dbdProvinceCode,
@@ -132,7 +131,6 @@ export const ProvinceMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
-    console.log("editTarget",editTarget)
     //validate start
 
     if(!formData.dbdProvinceCode || !formData.dbdProvinceName){
@@ -276,7 +274,6 @@ export const ProvinceMaster: React.FC = () => {
                   maxLength={2}
                   onChange={(val: string) => {
                     handleChange("dbdProvinceCode", val);
-                    console.log("handleChange",val)
                   }}
                   required
                   submited={submited}

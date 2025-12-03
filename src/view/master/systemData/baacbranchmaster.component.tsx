@@ -100,7 +100,6 @@ export const BaacBranchMaster: React.FC = () => {
     showLoading();
     MasterService.getBaacProvinceMaster()
       .then((res) => {
-        console.log(res);
         setProvinceOfficeList(res);
         hideLoading();
       })
@@ -125,7 +124,6 @@ export const BaacBranchMaster: React.FC = () => {
     if (!formData.orgBranchCode || !formData.branchCode || !formData.branchName || !formData.baacProvinceOfficeId) {
       return
     }
-    console.log("DA")
 
     showLoading();
     const payload: IBaacBranchMasterPayload = {
@@ -141,8 +139,6 @@ export const BaacBranchMaster: React.FC = () => {
       payload.branchCode = formData.branchCode;
       payload.branchName = formData.branchName;
       payload.baacProvinceOfficeId = formData.baacProvinceOfficeId;
-
-      console.log("Payload:", payload);
 
       MasterService.postBaacBranchMaster(payload)
         .then(() => {
@@ -163,8 +159,6 @@ export const BaacBranchMaster: React.FC = () => {
       payload.orgBranchCode = formData.orgBranchCode;
       payload.branchCode = formData.branchCode;
       payload.branchName = formData.branchName;
-
-      console.log("Payload:", payload);
 
       MasterService.putBaacBranchMaster(payload)
         .then(() => {

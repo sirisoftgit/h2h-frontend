@@ -57,7 +57,6 @@ export const PayerInfoMaster: React.FC = () => {
   const handleGetData = () => {
     MasterService.getPayerInfoMaster()
       .then((res) => {
-        console.log(res);
         setPayerInfoMasterData(res);
       })
       .catch((err) => {})
