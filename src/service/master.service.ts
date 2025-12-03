@@ -66,6 +66,8 @@ import {
   ISubDistrictMasterRespone,
   ICbsCustomerTypePayload,
   ICbsCustomerType,
+  ICustomerJuristicTypeMappingPayload,
+  ICustomerJuristicTypeMapping,
 } from "../model/master/masterdata.model";
 import { IDebtControlMaster } from "../model/master/masterdata.model";
 import { IDebtControlMasterPayload } from "../model/master/masterdata.model";
@@ -1111,6 +1113,10 @@ const MasterService = {
   },
 
   // _________________________________JuristicType____________________________________
+  async getJuristicTypeMaster(): Promise<IJuristicType[]> {
+    return api.get("/api/master/juristic-type-master");
+  },
+
   async postJuristicTypeMaster(
     payload: IJuristicTypePayload
   ): Promise<unknown> {
@@ -1134,6 +1140,10 @@ const MasterService = {
   },
 
   // _________________________________CbsCustomerTypeMaster____________________________________
+  async getCbsCustomerTypeMaster(): Promise<ICbsCustomerType[]> {
+    return api.get("/api/master/cbs-customer-type-master");
+  },
+
   async postCbsCustomerTypeMaster(
     payload: ICbsCustomerTypePayload
   ): Promise<unknown> {
@@ -1154,6 +1164,29 @@ const MasterService = {
     cbsCustomerTypeId: number
   ): Promise<ICbsCustomerTypePayload> {
     return api.delete(`/api/master/cbs-customer-type-master/${cbsCustomerTypeId}`);
+  },
+
+  // _________________________________CustomerJuristicTypeMapping____________________________________
+  async postCustomerJuristicTypeMapping(
+    payload: ICustomerJuristicTypeMappingPayload
+  ): Promise<unknown> {
+    return api.post("/api/master/customer-juristic-type-mapping", payload);
+  },
+
+  async postGetSomeCustomerJuristicTypeMapping(
+    pagging: IPaggingSearch
+  ): Promise<IResPagging<ICustomerJuristicTypeMapping>> {
+    return api.post("/api/master/customer-juristic-type-mapping/getsome", { ...pagging });
+  },
+
+  async putCustomerJuristicTypeMapping(payload: ICustomerJuristicTypeMappingPayload): Promise<unknown> {
+    return api.put("/api/master/customer-juristic-type-mapping", payload);
+  },
+
+  async deleteCustomerJuristicTypeMappingById(
+    customerJuristicTypeMappingId: number
+  ): Promise<ICustomerJuristicTypeMappingPayload> {
+    return api.delete(`/api/master/customer-juristic-type-mapping/${customerJuristicTypeMappingId}`);
   },
 
   // _________________________________ClaimSpecificDebtorMaster____________________________________

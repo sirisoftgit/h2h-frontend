@@ -34,6 +34,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
   });
 
   const [searchText, setSearchText] = useState<ISearchData>({});
+  const [currentSearchText, setCurrentSearchText] = useState<ISearchData>({});
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -185,9 +186,10 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
     });
   };
 
-  const handleSearch = (pagging: IPaggingSearch) => {
+  const handleSearch = (pagging: IPaggingSearch, searchText?: ISearchData) => {
     setPagging(pagging);
-    handleGetData({ ...pagging, filter: searchText });
+    if (searchText) setCurrentSearchText(searchText);
+    handleGetData({ ...pagging, filter: searchText ? searchText : currentSearchText });
   };
 
   return (
@@ -227,7 +229,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(pagging);
+                handleSearch(pagging, searchText);
               }}
             />
           </div>

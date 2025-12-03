@@ -11,6 +11,7 @@ import PopupDialog, {
 } from "../../../component/ui/popupdialog.component";
 import { JuristicType } from "./juristictypemaster.component";
 import { CbsCustomerType } from "./cbscustomertypemaster.component";
+import { CustomerJuristicMapping } from "./customerjuristictypemapping.component";
 
 const CorporationData: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -37,7 +38,7 @@ const CorporationData: React.FC = () => {
               </Panel>
 
               <Panel header="ข้อมูลประเภทนิติบุคคล (Mapping)">
-                <JuristicType />
+                <CustomerJuristicMapping />
               </Panel>
             </div>
           </>

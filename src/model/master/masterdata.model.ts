@@ -156,6 +156,27 @@ export interface ICbsCustomerTypePayload {
   isActive: boolean;
 }
 
+export interface ICustomerJuristicTypeMapping {
+  customerJuristicTypeMappingId: number;
+  juristicTypeId: number;
+  cbsCustomerTypeId: number;
+  prefix: string;
+  suffix: string;
+  createBy: number;
+  updateBy: number;
+  isDelete: boolean;
+  createDate: string;
+  updateDate: string;
+}
+
+export interface ICustomerJuristicTypeMappingPayload {
+  customerJuristicTypeMappingId: number;
+  juristicTypeId: number;
+  cbsCustomerTypeId: number;
+  prefix: string;
+  suffix: string;
+}
+
 export interface IPersonType {
   isDeleted: boolean;
 }

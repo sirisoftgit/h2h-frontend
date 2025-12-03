@@ -276,12 +276,12 @@ export const CbsCustomerType: React.FC = () => {
                 columns={[
                     {
                         header: "รหัสประเภทนิติบุคคล",
-                        key: "dbdJuristicTypeCode",
+                        key: "customerTypeCode",
                         class: "whitespace-nowrap",
                     },
                     {
                         header: "ประเภทนิติบุคคล",
-                        key: "dbdJuristicTypeName",
+                        key: "customerTypeName",
                         class: "whitespace-nowrap",
                     },
                     {
