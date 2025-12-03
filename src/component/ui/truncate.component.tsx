@@ -4,12 +4,13 @@ import { usePanelVisibility } from "./panel.component";
 
 export interface ITruncatedText {
     text?: string;
-    width?: number
+    width?: number;
+    truncate?: boolean;
 }
 
-const TruncatedTextWithTooltip: React.FC<ITruncatedText> = ({ text = "", width = 200 }) => {
+const TruncatedTextWithTooltip: React.FC<ITruncatedText> = ({ text = "", width = 130 ,truncate = false}) => {
     const isVisible = usePanelVisibility();
-    
+
     const textRef = useRef<HTMLParagraphElement>(null);
     const [isTruncated, setIsTruncated] = useState(false);
 
@@ -20,11 +21,11 @@ const TruncatedTextWithTooltip: React.FC<ITruncatedText> = ({ text = "", width =
             const truncated = element.scrollWidth > element.clientWidth;
             setIsTruncated(truncated);
         }
-    }, [text,width,isVisible])
+    }, [text, width, isVisible])
 
     return (
-        <TooltipCustom title={text} active={isTruncated}>
-            <p ref={textRef} className={"truncate max-w-["+width+"px]"}>{text}</p>
+        <TooltipCustom title={text} active={truncate === false ? false : isTruncated}>
+            <p ref={textRef} className={truncate?"truncate":""} style={{ maxWidth: truncate?width:undefined }}>{text}</p>
         </TooltipCustom>
     );
 }

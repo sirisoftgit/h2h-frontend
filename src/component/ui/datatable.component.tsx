@@ -18,6 +18,7 @@ interface IColumn<T> {
   render?: (row: T, index: number) => React.ReactNode;
   type?: "date" | "datetime" | "time" | "text" | "number";
   sort?: boolean;
+  truncate?: boolean;
 }
 
 interface IRedirectOption<T> {
@@ -294,27 +295,29 @@ export default function DataTable<
                         col.type === "date" ? (
                           <>
                             {
-                              row[col.key as keyof T] ? DateService.date(
+                              row[col.key as keyof T] ? 
+                              <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.date(
                                 row[col.key as keyof T] as string
-                              ) : "-"}
+                              )}/>
+                               : "-"}
                           </>
                         ) : col.type === "datetime" ? (
                           <>
-                            {row[col.key as keyof T] ? DateService.datetime(
-                              row[col.key as keyof T] as string
-                            ) : "-"}
+                            {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.datetime(
+                                row[col.key as keyof T] as string
+                              )}/> : "-"}
                           </>
                         ) : col.type === "time" ? (
                           <>
-                            {row[col.key as keyof T] ? DateService.time(
-                              row[col.key as keyof T] as string
-                            ) : "-"}
+                            {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.time(
+                                row[col.key as keyof T] as string
+                              )}/> : "-"}
                           </>
                         ) : (
-                          <TruncatedTextWithTooltip text={(row[col.key as keyof T])}/>
+                          <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])}/>
                         )
                       ) : (
-                        <TruncatedTextWithTooltip text={(row[col.key as keyof T])}/>
+                        <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])}/>
                       )}
                     </td>
                   ))}

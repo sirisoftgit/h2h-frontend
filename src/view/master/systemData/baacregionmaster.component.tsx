@@ -363,17 +363,20 @@ export const BaacRegionMaster: React.FC = () => {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
+            //truncate:true,
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             class: "whitespace-nowrap",
             type: "datetime",
+            //truncate:true,
           },
           {
             header: "แก้ไขโดย",
             key: "updateByName",
             class: "whitespace-nowrap",
+            //truncate:true,
           },
           {
             // region วันที่แก้ไขตอนสร้างยังไม่แสดงเป็น - ที่ต้องแก้
@@ -381,6 +384,7 @@ export const BaacRegionMaster: React.FC = () => {
             key: "updateDate",
             class: "whitespace-nowrap",
             type: "datetime",
+            //truncate:true,
           },
         ]}
         onPageChange={(newPage) => {
