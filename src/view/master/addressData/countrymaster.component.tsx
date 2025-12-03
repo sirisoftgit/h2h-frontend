@@ -44,6 +44,7 @@ export const CountryMaster: React.FC = () => {
     nationalityTh: "",
   });
   const [search, setSearch] = useState<ISearchData>({})
+  const [currnetSearch, setCurrentSearch] = useState<ISearchData>({})
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -251,9 +252,12 @@ export const CountryMaster: React.FC = () => {
     setSearch((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSearch = (p: IPaggingSearch) => {
+  const handleSearch = (p: IPaggingSearch,search?:ISearchData) => {
+    if(search){
+      setCurrentSearch(search)
+    }
     setPagging(pagging);
-    handleGetData({ ...pagging, filter: search });
+    handleGetData({ ...pagging, filter: search ?search:currnetSearch});
   };
   return (
     <>
@@ -332,7 +336,7 @@ export const CountryMaster: React.FC = () => {
               p.page = 1;
               p.sortBy = undefined;
               p.order = undefined
-              handleSearch(p)
+              handleSearch(p,search)
             }} />
           </div>
         </div>
