@@ -316,7 +316,7 @@ export const BaacBranchMaster: React.FC = () => {
                 <InputText
                   placeholder="ชื่อสาขา"
                   value={formData.branchName}
-                  maxLength={50}
+                  maxLength={100}
                   onChange={(val: string) => {
                     handleChange("branchName", val);
                   }}
