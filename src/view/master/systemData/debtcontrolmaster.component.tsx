@@ -150,7 +150,7 @@ export const DebtControlMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] w-[100px] text-[16px]"
+                className="p-[12px] min-w-[100px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}

@@ -383,7 +383,7 @@ export const BaacBranchMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}

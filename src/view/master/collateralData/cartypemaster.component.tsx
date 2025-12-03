@@ -246,14 +246,14 @@ export const CarTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog header={
-        mode === "add" ? "เพิ่มข้อมูลประเภทรถ" : "แก้ไขข้อมูลประเภทรถ"
+        mode === "add" ? "เพิ่มประเภทรถ" : "แก้ไขประเภทรถ"
       } ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัสรถ" required>
+              <BaseForm label="รหัสรถยนต์" required>
                 <InputText
-                  placeholder="รหัสรถ"
+                  placeholder="รหัสรถยนต์"
                   value={formData.dbdCarTypeCode}
                   maxLength={4}
                   onChange={(val: string) => {
@@ -266,9 +266,9 @@ export const CarTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ประเภทรถ" required>
+              <BaseForm label="ประเภทรถยนต์" required>
                 <InputText
-                  placeholder="ประเภทรถ"
+                  placeholder="ประเภทรถยนต์"
                   value={formData.dbdCarTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -297,7 +297,7 @@ export const CarTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -308,7 +308,7 @@ export const CarTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการประเภทรถ"
+        header="รายการประเภทรถยนต์"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -323,12 +323,12 @@ export const CarTypeMaster: React.FC = () => {
         data={carTypeMasterData}
         columns={[
           {
-            header: "รหัสรถ",
+            header: "รหัสประเภทรถยนต์",
             key: "dbdCarTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ประเภทรถ",
+            header: "ประเภทรถยนต์",
             key: "dbdCarTypeName",
             class: "whitespace-nowrap",
           },

@@ -40,7 +40,7 @@ const ReferenceData: React.FC = () => {
               </Panel>
             }
             {accessItem.includes(29) &&
-              <Panel header="ข้อมูลประเภทเอกสารอ้างอิงรถ">
+              <Panel header="ข้อมูลประเภทเอกสารอ้างอิงรถยนต์">
                 <CarDocumentTypeMaster />
               </Panel>
             }

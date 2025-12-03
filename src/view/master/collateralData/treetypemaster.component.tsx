@@ -253,7 +253,7 @@ export const TreeTypeMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลประเภทพันธุ์ไม้" : "แก้ไขข้อมูลประเภทพันธุ์ไม้"
+          mode === "add" ? "เพิ่มประเภทพันธุ์ไม้" : "แก้ไขประเภทพันธุ์ไม้"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -261,9 +261,9 @@ export const TreeTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex  gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทพันธุ์ไม้" required>
+              <BaseForm label="รหัสชนิดพันธุ์ไม้" required>
                 <InputText
-                  placeholder="รหัสประเภทพันธุ์ไม้"
+                  placeholder="รหัสชนิดพันธุ์ไม้"
                   value={formData.dbdTreeTypeCode}
                   maxLength={4}
                   onChange={(val: string) => {
@@ -276,9 +276,9 @@ export const TreeTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ประเภทพันธุ์ไม้" required>
+              <BaseForm label="ชนิดพันธุ์ไม้" required>
                 <InputText
-                  placeholder="ประเภทพันธุ์ไม้"
+                  placeholder="ชนิดพันธุ์ไม้"
                   value={formData.dbdTreeTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -305,7 +305,7 @@ export const TreeTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -333,12 +333,12 @@ export const TreeTypeMaster: React.FC = () => {
         data={treeTypeMasterData}
         columns={[
           {
-            header: "รหัส",
+            header: "รหัสชนิดพันธุ์ไม้",
             key: "dbdTreeTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ประเภทพันธุ์ไม้",
+            header: "ชนิดพันธุ์ไม้",
             key: "dbdTreeTypeName",
             class: "whitespace-nowrap",
           },

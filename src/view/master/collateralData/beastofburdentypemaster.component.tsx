@@ -143,7 +143,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex   ">
+      {/* <div className="flex   ">
         <div className="w-full">
           <BaseForm label="ประเภทสัตว์พาหนะ">
             <InputText
@@ -184,11 +184,11 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
             />
           </div>
         </div>
-      </BaseForm>
+      </BaseForm> */}
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลประเภทสัตว์พาหนะ" : "แก้ไขข้อมูลประเภทสัตว์พาหนะ"
+          mode === "add" ? "เพิ่มประเภทสัตว์พาหนะ" : "แก้ไขประเภทสัตว์พาหนะ"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -240,7 +240,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -290,7 +290,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อสัตว์พาหนะ",
+            header: "สัตว์พาหนะ",
             key: "dbdBeastOfBurdenTypeName",
             class: "whitespace-nowrap",
           },

@@ -46,7 +46,7 @@ const CollateralData: React.FC = () => {
             }
             {accessItem.includes(18) &&
               <Panel header="ข้อมูลประเภทสินค้าคงคลัง">
-                <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูลประเภทสินค้าคงคลัง</h3>
+                <h3 className="text-[16px] font-bold p-4">ข้อมูลประเภทสินค้าคงคลัง</h3>
                 <InventoryGoodsTypeMaster />
                 <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูลหน่วยนับสินค้าคงคลัง</h3>
                 <InventoryGoodsUnitMaster />
@@ -54,14 +54,14 @@ const CollateralData: React.FC = () => {
             }
             {accessItem.includes(20) &&
               <Panel header="ข้อมูลประเภทสิทธิการเช่า">
-                <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูลประเภทสิทธิการเช่า</h3>
+                <h3 className="text-[16px] font-bold p-4">ข้อมูลประเภทสิทธิการเช่า</h3>
                 <RentalTypeMaster />
                 <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูลประเภททรัพย์การเช่า</h3>
                 <RentalAssetTypeMaster />
               </Panel>
             }
             {accessItem.includes(21) &&
-              <Panel header="ข้อมูลประเภทรถ">
+              <Panel header="ข้อมูลประเภทรถยนต์ ">
                 <CarTypeMaster />
               </Panel>
             }

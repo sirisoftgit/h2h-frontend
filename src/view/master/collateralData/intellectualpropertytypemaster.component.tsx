@@ -190,7 +190,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
     <>
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลประเภททรัพย์สินทางปัญญา" : "แก้ไขข้อมูลประเภททรัพย์สินทางปัญญา"
+          mode === "add" ? "เพิ่มประเภททรัพย์สินทางปัญญา" : "แก้ไขประเภททรัพย์สินทางปัญญา"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -242,7 +242,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -273,7 +273,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อทรัพย์สินทางปัญญา",
+            header: "ประเภททรัพย์สินทางปัญญา",
             key: "dbdIntellectualPropertyTypeName",
             class: "whitespace-nowrap",
           },

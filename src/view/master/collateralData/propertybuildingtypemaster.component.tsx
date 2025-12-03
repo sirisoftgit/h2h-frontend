@@ -265,7 +265,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลประเภทสิ่งปลูกสร้าง" : "แก้ไขข้อมูลประเภทสิ่งปลูกสร้าง"
+          mode === "add" ? "เพิ่มประเภทสิ่งปลูกสร้าง" : "แก้ไขประเภทสิ่งปลูกสร้าง"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -317,7 +317,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -348,7 +348,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อประเภทสิ่งปลูกสร้าง",
+            header: "ประเภทสิ่งปลูกสร้าง",
             key: "dbdPropertyBuildingTypeName",
             class: "whitespace-nowrap",
           },

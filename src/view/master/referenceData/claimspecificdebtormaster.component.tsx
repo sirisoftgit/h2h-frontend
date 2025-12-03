@@ -236,7 +236,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลเอกสารสิทธิเรียกร้อง" : "แก้ไขข้อมูลเอกสารสิทธิเรียกร้อง"
+          mode === "add" ? "เพิ่มเอกสารสิทธิเรียกร้อง" : "แก้ไขเอกสารสิทธิเรียกร้อง"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -244,9 +244,9 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารสิทธิเรียกร้อง" required>
+              <BaseForm label="รหัสประเภทเอกสารสิทธิเรียกร้อง" required>
                 <InputText
-                  placeholder="รหัสเอกสารสิทธิเรียกร้อง"
+                  placeholder="รหัสประเภทเอกสารสิทธิเรียกร้อง"
                   value={formData.dbdClaimSpecificDebtorCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -259,9 +259,9 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="เอกสารสิทธิเรียกร้อง" required>
+              <BaseForm label="ประเภทเอกสารสิทธิเรียกร้อง" required>
                 <InputText
-                  placeholder="เอกสารสิทธิเรียกร้อง"
+                  placeholder="ประเภทเอกสารสิทธิเรียกร้อง"
                   value={formData.dbdClaimSpecificDebtorName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -288,7 +288,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -299,7 +299,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการเอกสารสิทธิเรียกร้อง"
+        header="รายการประเภทเอกสารสิทธิเรียกร้อง"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -314,12 +314,12 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
         data={claimSpecificDebtorMasterData}
         columns={[
           {
-            header: "รหัสเอกสารสิทธิเรียกร้อง",
+            header: "รหัสประเภทเอกสารสิทธิเรียกร้อง",
             key: "dbdClaimSpecificDebtorCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อเอกสารสิทธิเรียกร้อง",
+            header: "ประเภทเอกสารสิทธิเรียกร้อง",
             key: "dbdClaimSpecificDebtorName",
             class: "whitespace-nowrap",
           },

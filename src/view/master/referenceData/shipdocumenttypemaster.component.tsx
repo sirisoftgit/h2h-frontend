@@ -238,7 +238,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลเอกสารประเภทเรือ" : "แก้ไขข้อมูลเอกสารประเภทเรือ"
+          mode === "add" ? "เพิ่มประเภทเอกสารอ้างอิงเรือ" : "แก้ไขประเภทเอกสารอ้างอิงเรือ"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -246,9 +246,9 @@ export const ShipDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารประเภทเรือ" required>
+              <BaseForm label="รหัสประเภทเอกสารอ้างอิงเรือ" required>
                 <InputText
-                  placeholder="รหัสเอกสารประเภทเรือ"
+                  placeholder="รหัสประเภทเอกสารอ้างอิงเรือ"
                   value={formData.dbdShipDocumentTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -261,9 +261,9 @@ export const ShipDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="เอกสารประเภทเรือ" required>
+              <BaseForm label="ประเภทเอกสารอ้างอิงเรือ" required>
                 <InputText
-                  placeholder="เอกสารประเภทเรือ"
+                  placeholder="ประเภทเอกสารอ้างอิงเรือ"
                   value={formData.dbdShipDocumentTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -290,7 +290,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -301,7 +301,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการเอกสารประเภทเรือ"
+        header="รายการประเภทเอกสารอ้างอิงเรือ"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -318,12 +318,12 @@ export const ShipDocumentTypeMaster: React.FC = () => {
         data={shipDocumentTypeMasterData}
         columns={[
           {
-            header: "รหัสเอกสารประเภทเรือ",
+            header: "รหัสประเภทเอกสารอ้างอิงเรือ",
             key: "dbdShipDocumentTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อเอกสารประเภทเรือ",
+            header: "ประเภทเอกสารอ้างอิงเรือ",
             key: "dbdShipDocumentTypeName",
             class: "whitespace-nowrap",
           },

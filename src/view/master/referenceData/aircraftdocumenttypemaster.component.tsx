@@ -241,7 +241,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลเอกสารประเภทเครื่องบิน" : "แก้ไขข้อมูลเอกสารประเภทเครื่องบิน"
+          mode === "add" ? "เพิ่มประเภทเอกสารอ้างอิงเครื่องบิน" : "แก้ไขประเภทเอกสารอ้างอิงเครื่องบิน"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -249,9 +249,9 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารประเภทเครื่องบิน" required>
+              <BaseForm label="รหัสประเภทเอกสารอ้างอิงเครื่องบิน" required>
                 <InputText
-                  placeholder="รหัสเอกสารประเภทเครื่องบิน"
+                  placeholder="รหัสประเภทเอกสารอ้างอิงเครื่องบิน"
                   value={formData.dbdAircraftDocumentTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -264,9 +264,9 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="เอกสารประเภทเครื่องบิน" required>
+              <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องบิน" required>
                 <InputText
-                  placeholder="เอกสารประเภทเครื่องบิน"
+                  placeholder="ประเภทเอกสารอ้างอิงเครื่องบิน"
                   value={formData.dbdAircraftDocumentTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -293,7 +293,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -304,7 +304,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการเอกสารประเภทเครื่องบิน"
+        header="รายการประเภทเอกสารอ้างอิงเครื่องบิน"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -321,12 +321,12 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
         data={aircraftDocumentTypeMasterData}
         columns={[
           {
-            header: "รหัสเอกสารประเภทเครื่องบิน",
+            header: "รหัสประเภทเอกสารอ้างอิงเครื่องบิน",
             key: "dbdAircraftDocumentTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อเอกสารประเภทเครื่องบิน",
+            header: "ประเภทเอกสารอ้างอิงเครื่องบิน",
             key: "dbdAircraftDocumentTypeName",
             class: "whitespace-nowrap",
           },

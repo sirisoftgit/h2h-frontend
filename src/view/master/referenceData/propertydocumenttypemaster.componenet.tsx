@@ -239,7 +239,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลประเภทอสังหาริมทรัพย์" : "แก้ไขข้อมูลประเภทอสังหาริมทรัพย์"
+          mode === "add" ? "เพิ่มประเภทเอกสารอ้างอิงอสังหาริมทรัพย์" : "แก้ไขประเภทเอกสารอ้างอิงอสังหาริมทรัพย์"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -247,9 +247,9 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทอสังหาริมทรัพย์" required>
+              <BaseForm label="รหัสประเภทเอกสารอ้างอิงอสังหาทรัพย์" required>
                 <InputText
-                  placeholder="รหัสประเภทอสังหาริมทรัพย์"
+                  placeholder="รหัสประเภทเอกสารอ้างอิงอสังหาทรัพย์"
                   value={formData.dbdPropertyDocumentTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -262,9 +262,9 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ประเภทอสังหาริมทรัพย์" required>
+              <BaseForm label="ประเภทเอกสารอ้างอิงอสังหาทรัพย์" required>
                 <InputText
-                  placeholder="ประเภทอสังหาริมทรัพย์"
+                  placeholder="ประเภทเอกสารอ้างอิงอสังหาทรัพย์"
                   value={formData.dbdPropertyDocumentTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -291,7 +291,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -302,7 +302,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการประเภทอสังหาริมทรัพย์"
+        header="รายการประเภทเอกสารอ้างอิงอสังหาริมทรัพย์"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -319,12 +319,12 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         data={propertyDocumentTypeMasterData}
         columns={[
           {
-            header: "รหัสประเภทอสังหาริมทรัพย์",
+            header: "รหัสประเภทเอกสารอ้างอิงอสังหาริมทรัพย์",
             key: "dbdPropertyDocumentTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อประเภทอสังหาริมทรัพย์",
+            header: "ประเภทเอกสารอ้างอิงอสังหาริมทรัพย์",
             key: "dbdPropertyDocumentTypeName",
             class: "whitespace-nowrap",
           },

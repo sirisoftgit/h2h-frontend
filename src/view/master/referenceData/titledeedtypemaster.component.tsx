@@ -241,7 +241,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลประเภทเอกสารสิทธิที่ดิน" : "แก้ไขข้อมูลประเภทเอกสารสิทธิที่ดิน"
+          mode === "add" ? "เพิ่มประเภทเอกสารสิทธิที่ดิน" : "แก้ไขประเภทเอกสารสิทธิที่ดิน"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -249,9 +249,9 @@ export const TitleDeedTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทเอกสารสิทธิที่ดิน" required>
+              <BaseForm label="รหัสประเภทเอกสารสิทธิ" required>
                 <InputText
-                  placeholder="รหัสประเภทเอกสารสิทธิที่ดิน"
+                  placeholder="รหัสประเภทเอกสารสิทธิ"
                   value={formData.dbdTitleDeedTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -264,9 +264,9 @@ export const TitleDeedTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ประเภทเอกสารสิทธิที่ดิน" required>
+              <BaseForm label="ประเภทเอกสารสิทธิ" required>
                 <InputText
-                  placeholder="ประเภทเอกสารสิทธิที่ดิน"
+                  placeholder="ประเภทเอกสารสิทธิ"
                   value={formData.dbdTitleDeedTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -293,7 +293,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -326,7 +326,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อประเภทเอกสารสิทธิที่ดิน",
+            header: "ประเภทเอกสารสิทธิที่ดิน",
             key: "dbdTitleDeedTypeName",
             class: "whitespace-nowrap",
           },

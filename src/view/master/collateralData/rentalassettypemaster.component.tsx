@@ -238,7 +238,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลเอกสารประเภทสิทธิการเช่า" : "แก้ไขข้อมูลเอกสารประเภทสิทธิการเช่า"
+          mode === "add" ? "เพิ่มประเภททรัพย์การเช่า" : "แก้ไขประเภททรัพย์การเช่า"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -246,9 +246,9 @@ export const RentalAssetTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารประเภทสิทธิการเช่า" required>
+              <BaseForm label="รหัสประเภททรัพย์ที่เช่า" required>
                 <InputText
-                  placeholder="รหัสเอกสารประเภทสิทธิการเช่า"
+                  placeholder="รหัสประเภททรัพย์ที่เช่า"
                   value={formData.dbdRentalAssetTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -261,9 +261,9 @@ export const RentalAssetTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="เอกสารประเภทสิทธิการเช่า" required>
+              <BaseForm label="ประเภททรัพย์ที่เช่า" required>
                 <InputText
-                  placeholder="เอกสารประเภทสิทธิการเช่า"
+                  placeholder="ประเภททรัพย์ที่เช่า"
                   value={formData.dbdRentalAssetTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -290,7 +290,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -335,12 +335,12 @@ export const RentalAssetTypeMaster: React.FC = () => {
         data={rentalAssetTypeMasterData}
         columns={[
           {
-            header: "รหัสเอกสารประเภทสิทธิการเช่า",
+            header: "รหัสประเภททรัพย์ที่เช่า",
             key: "dbdRentalAssetTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อเอกสารประเภทสิทธิการเช่า",
+            header: "ประเภททรัพย์ที่เช่า",
             key: "dbdRentalAssetTypeName",
             class: "whitespace-nowrap",
           },

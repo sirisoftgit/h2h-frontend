@@ -240,7 +240,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร" : "แก้ไขข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร"
+          mode === "add" ? "เพิ่มประเภทเอกสารอ้างอิงเครื่องจักร" : "แก้ไขประเภทเอกสารอ้างอิงเครื่องจักร"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -292,7 +292,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}
@@ -325,7 +325,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อประเภทเอกสารอ้างอิงเครื่องจักร",
+            header: "ประเภทเอกสารอ้างอิงเครื่องจักร",
             key: "dbdMachineDocumentTypeName",
             class: "whitespace-nowrap",
           },

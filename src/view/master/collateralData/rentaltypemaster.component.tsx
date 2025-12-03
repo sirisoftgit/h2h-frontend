@@ -233,7 +233,7 @@ export const RentalTypeMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลประเภทสิทธิการเช่า" : "แก้ไขข้อมูลประเภทสิทธิการเช่า"
+          mode === "add" ? "เพิ่มประเภทสิทธิการเช่า" : "แก้ไขประเภทสิทธิการเช่า"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -318,7 +318,7 @@ export const RentalTypeMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อประเภทสิทธิการเช่า",
+            header: "ประเภทสิทธิการเช่า",
             key: "dbdRentalTypeName",
             class: "whitespace-nowrap",
           },

@@ -220,6 +220,7 @@ export const PayerInfoMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
+                className="p-[12px] w-[100px] text-[16px]"
                 onClick={() => {
                   handleSave();
                 }}

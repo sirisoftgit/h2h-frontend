@@ -238,7 +238,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลประเภทสินค้าคงคลัง" : "แก้ไขข้อมูลประเภทสินค้าคงคลัง"
+          mode === "add" ? "เพิ่มประเภทสินค้าคงคลัง" : "แก้ไขประเภทสินค้าคงคลัง"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -290,7 +290,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
               />
               <Button
                 text="บันทึก"
-                className="p-[12px] text-[16px]"
+                className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={() => {
                   handleSave();
                 }}

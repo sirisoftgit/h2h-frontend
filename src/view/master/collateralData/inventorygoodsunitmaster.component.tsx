@@ -155,13 +155,13 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
     }
   };
 
-  const handleDelete = (id: any) => {
+  const handleDelete = (data: IInventoryGoodsUnitMaster) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
       message: "คุณต้องการลบข้อมูลนี้หรือไม่?",
       onConfirm: () => {
         showLoading();
-        MasterService.deleteInventoryGoodsUnitMaster(id)
+        MasterService.deleteInventoryGoodsUnitMaster(data.inventoryGoodsUnitId)
           .then(() => {
             success({ title: "ลบข้อมูลสำเร็จ" });
             handleGetData(pagging);
@@ -194,9 +194,9 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
     <>
       <div className="flex">
         <div className="w-full">
-          <BaseForm label="ประเภทหน่วยนับ">
+          <BaseForm label="หน่วยนับสินค้าคงคลัง">
             <InputText
-              placeholder="ประเภทหน่วยนับ"
+              placeholder="หน่วยนับสินค้าคงคลัง"
               value={searchText.dbdInventoryGoodsUnitName}
               maxLength={50}
               onChange={(val: string) => {
@@ -236,7 +236,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลหน่วยนับสินค้าคงคลัง" : "แก้ไขข้อมูลหน่วยนับสินค้าคงคลัง"
+          mode === "add" ? "เพิ่มหน่วยนับสินค้าคงคลัง" : "แก้ไขหน่วยนับสินค้าคงคลัง"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -244,9 +244,9 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสหน่วยนับสินค้าคงคลัง" required>
+              <BaseForm label="รหัสหน่วยนับ" required>
                 <InputText
-                  placeholder="รหัสหน่วยนับสินค้าคงคลัง"
+                  placeholder="รหัสหน่วยนับ"
                   value={formData.dbdInventoryGoodsUnitCode}
                   maxLength={3}
                   onChange={(val: string) => {
@@ -298,7 +298,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         </div>
       </PopupDialog>
 
-      <DataTable
+      <DataTable<IInventoryGoodsUnitMaster>
         header="รายการหน่วยนับสินค้าคงคลัง"
         addButtonText="เพิ่ม"
         showAdd
@@ -314,12 +314,12 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         data={inventoryGoodsUnitMasterData}
         columns={[
           {
-            header: "รหัสหน่วยนับสินค้าคงคลัง",
+            header: "รหัสหน่วยนับ",
             key: "dbdInventoryGoodsUnitCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อหน่วยนับสินค้าคงคลัง",
+            header: "ประเภทหน่วยนับ",
             key: "dbdInventoryGoodsUnitName",
             class: "whitespace-nowrap",
           },
