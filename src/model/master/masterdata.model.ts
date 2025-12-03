@@ -167,6 +167,8 @@ export interface ICustomerJuristicTypeMapping {
   isDelete: boolean;
   createDate: string;
   updateDate: string;
+  cbsCustomerName: string;
+  juristicName: string;
 }
 
 export interface ICustomerJuristicTypeMappingPayload {
