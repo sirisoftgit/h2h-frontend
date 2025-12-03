@@ -326,7 +326,7 @@ export const PrefixMaster: React.FC = () => {
                 <InputText
                   placeholder="รหัสคำนำหน้า"
                   value={formData.dbdPrefixCode}
-                  maxLength={11}
+                  maxLength={3}
                   onChange={(val: string) => {
                     handleChange("dbdPrefixCode", val);
                   }}
@@ -340,7 +340,7 @@ export const PrefixMaster: React.FC = () => {
                 <InputText
                   placeholder="คำนำหน้า(ตัวย่อ)"
                   value={formData.dbdPrefixNameTh}
-                  maxLength={51}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdPrefixNameTh", val);
                   }}
@@ -355,7 +355,7 @@ export const PrefixMaster: React.FC = () => {
                 <InputText
                   placeholder="คำนำหน้า(เต็ม)"
                   value={formData.dbdPrefixFullNameTh}
-                  maxLength={51}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdPrefixFullNameTh", val);
                   }}

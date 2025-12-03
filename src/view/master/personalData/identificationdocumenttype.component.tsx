@@ -275,7 +275,7 @@ export const IdentificationDocumentType: React.FC = () => {
                 <InputText
                   placeholder="รหัสหลักฐานแสดงตัวตน"
                   value={formData.identificationDocumentTypeEn}
-                  maxLength={50}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("identificationDocumentTypeEn", val);
                   }}

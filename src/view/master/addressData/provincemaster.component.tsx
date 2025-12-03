@@ -269,7 +269,7 @@ export const ProvinceMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสจังหวัด" required={true}>
                 <InputText
-                  placeholder="ระบุรหัสจังหวัด"
+                  placeholder="รหัสจังหวัด"
                   value={formData.dbdProvinceCode}
                   maxLength={2}
                   onChange={(val: string) => {
@@ -282,9 +282,9 @@ export const ProvinceMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อจังหวัด" required={true}>
+              <BaseForm label="จังหวัด" required={true}>
                 <InputText
-                  placeholder="ระบุชื่อจังหวัด"
+                  placeholder="จังหวัด"
                   value={formData.dbdProvinceName}
                   maxLength={50}
                   onChange={(val: string) => {

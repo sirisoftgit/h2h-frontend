@@ -196,7 +196,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="เอกสารสิทธิเรียกร้อง">
             <InputText
-              placeholder="ระบุชื่อเอกสารสิทธิเรียกร้อง"
+              placeholder="เอกสารสิทธิเรียกร้อง"
               value={searchText.dbdClaimSpecificDebtorName}
               maxLength={50}
               onChange={(val: string) => {
@@ -246,7 +246,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสเอกสารสิทธิเรียกร้อง" required>
                 <InputText
-                  placeholder="ระบุรหัสเอกสารสิทธิเรียกร้อง"
+                  placeholder="รหัสเอกสารสิทธิเรียกร้อง"
                   value={formData.dbdClaimSpecificDebtorCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -259,9 +259,9 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารสิทธิเรียกร้อง" required>
+              <BaseForm label="เอกสารสิทธิเรียกร้อง" required>
                 <InputText
-                  placeholder="ระบุชื่อเอกสารสิทธิเรียกร้อง"
+                  placeholder="เอกสารสิทธิเรียกร้อง"
                   value={formData.dbdClaimSpecificDebtorName}
                   maxLength={50}
                   onChange={(val: string) => {

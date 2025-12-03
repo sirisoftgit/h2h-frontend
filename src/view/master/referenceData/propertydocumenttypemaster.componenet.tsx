@@ -201,7 +201,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="ประเภทอสังหาริมทรัพย์ ">
             <InputText
-              placeholder="ระบุชื่อประเภทอสังหาริมทรัพย์"
+              placeholder="ประเภทอสังหาริมทรัพย์"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -249,7 +249,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสประเภทอสังหาริมทรัพย์" required>
                 <InputText
-                  placeholder="ระบุรหัสประเภทอสังหาริมทรัพย์"
+                  placeholder="รหัสประเภทอสังหาริมทรัพย์"
                   value={formData.dbdPropertyDocumentTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -262,9 +262,9 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทอสังหาริมทรัพย์" required>
+              <BaseForm label="ประเภทอสังหาริมทรัพย์" required>
                 <InputText
-                  placeholder="ระบุชื่อประเภทอสังหาริมทรัพย์"
+                  placeholder="ประเภทอสังหาริมทรัพย์"
                   value={formData.dbdPropertyDocumentTypeName}
                   maxLength={50}
                   onChange={(val: string) => {

@@ -247,7 +247,7 @@ export const DistrictMaster: React.FC = () => {
           <BaseForm label="อำเภอ/เขต">
             <Dropdown
               data={districtMasterData}
-              placeholder="ระบุชื่ออำเภอ/เขต"
+              placeholder="อำเภอ/เขต"
               value={search.districtId ?? undefined}
               onChange={(val, district) => {
                 if (district) { handleSearchChange("districtId", district.districtId) }
@@ -320,7 +320,7 @@ export const DistrictMaster: React.FC = () => {
             <div className="w-[calc(50%-8px)]">
               <BaseForm label="รหัสอำเภอ/เขต" required={true}>
                 <InputText
-                  placeholder="ระบุรหัสอำเภอ/เขต"
+                  placeholder="รหัสอำเภอ/เขต"
                   value={formData.dbaDistrictCode}
                   maxLength={2}
                   onChange={(val: string) => {
@@ -333,9 +333,9 @@ export const DistrictMaster: React.FC = () => {
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ชื่ออำเภอ/เขต" required={true}>
+              <BaseForm label="อำเภอ/เขต" required={true}>
                 <InputText
-                  placeholder="ระบุชื่ออำเภอ/เขต"
+                  placeholder="อำเภอ/เขต"
                   value={formData.dbaDistrictName}
                   maxLength={50}
                   onChange={(val: string) => {

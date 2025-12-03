@@ -331,7 +331,7 @@ export const CountryMaster: React.FC = () => {
             <div className="w-[calc(50%-8px)]">
               <BaseForm label="รหัสประเทศ/สัญชาติ" required={true}>
                 <InputText
-                  placeholder="ระบุรหัสประเทศ"
+                  placeholder="รหัสประเทศ/สัญชาติ"
                   value={formData.countryCode ?? undefined}
                   maxLength={2}
                   onChange={(val: string) => handleChange("countryCode", val)}
@@ -345,7 +345,7 @@ export const CountryMaster: React.FC = () => {
             <div className="w-[calc(50%-8px)]">
               <BaseForm label="ชื่อประเทศภาษาอังกฤษ" required={true}>
                 <InputText
-                  placeholder="ระบุชื่อประเทศภาษาอังกฤษ"
+                  placeholder="ชื่อประเทศภาษาอังกฤษ"
                   value={formData.countryEn}
                   maxLength={50}
                   onChange={(val: string) => handleChange("countryEn", val)}
@@ -359,7 +359,7 @@ export const CountryMaster: React.FC = () => {
             <div className="w-[calc(50%-8px)]">
               <BaseForm label="ชื่อประเทศภาษาไทย" required={true}>
                 <InputText
-                  placeholder="ระบุชื่อประเทศภาษาไทย"
+                  placeholder="ชื่อประเทศภาษาไทย"
                   value={formData.countryTh}
                   maxLength={50}
                   onChange={(val: string) => handleChange("countryTh", val)}
@@ -375,7 +375,7 @@ export const CountryMaster: React.FC = () => {
                 <InputText
                   placeholder="สัญชาติภาษาไทย"
                   value={formData.nationalityTh ?? undefined}
-                  maxLength={2}
+                  maxLength={50}
                   onChange={(val: string) => handleChange("nationalityTh", val)}
                   required
                   submited={submited}
@@ -389,7 +389,7 @@ export const CountryMaster: React.FC = () => {
                 <InputText
                   placeholder="สัญชาติภาษาอังกฤษ"
                   value={formData.nationalityEn ?? undefined}
-                  maxLength={2}
+                  maxLength={50}
                   onChange={(val: string) => handleChange("nationalityEn", val)}
                   required
                   submited={submited}

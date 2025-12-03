@@ -202,7 +202,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="ประเภทเอกสารสิทธิที่ดิน">
             <InputText
-              placeholder="ระบุชื่อประเภทเอกสารสิทธิที่ดิน"
+              placeholder="ประเภทเอกสารสิทธิที่ดิน"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -251,7 +251,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสประเภทเอกสารสิทธิที่ดิน" required>
                 <InputText
-                  placeholder="ระบุรหัสประเภทเอกสารสิทธิที่ดิน"
+                  placeholder="รหัสประเภทเอกสารสิทธิที่ดิน"
                   value={formData.dbdTitleDeedTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -264,9 +264,9 @@ export const TitleDeedTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทเอกสารสิทธิที่ดิน" required>
+              <BaseForm label="ประเภทเอกสารสิทธิที่ดิน" required>
                 <InputText
-                  placeholder="ระบุชื่อประเภทเอกสารสิทธิที่ดิน"
+                  placeholder="ประเภทเอกสารสิทธิที่ดิน"
                   value={formData.dbdTitleDeedTypeName}
                   maxLength={50}
                   onChange={(val: string) => {

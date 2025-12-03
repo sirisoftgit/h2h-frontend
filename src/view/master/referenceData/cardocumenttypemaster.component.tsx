@@ -218,7 +218,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="เอกสารประเภทรถยนต์">
             <InputText
-              placeholder="ระบุชื่อเอกสารประเภทรถยนต์"
+              placeholder="เอกสารประเภทรถยนต์"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -267,7 +267,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสเอกสารประเภทรถยนต์" required>
                 <InputText
-                  placeholder="ระบุรหัสเอกสารประเภทรถยนต์"
+                  placeholder="รหัสเอกสารประเภทรถยนต์"
                   value={formData.dbdCarDocumentTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -280,9 +280,9 @@ export const CarDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทรถยนต์" required>
+              <BaseForm label="เอกสารประเภทรถยนต์" required>
                 <InputText
-                  placeholder="ระบุรหัสเอกสารประเภทรถยนต์"
+                  placeholder="เอกสารประเภทรถยนต์"
                   value={formData.dbdCarDocumentTypeName}
                   maxLength={50}
                   onChange={(val: string) => {

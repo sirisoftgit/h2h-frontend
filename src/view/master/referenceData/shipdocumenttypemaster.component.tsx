@@ -200,7 +200,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="เอกสารประเภทเรือ">
             <InputText
-              placeholder="ระบุชื่อเอกสารประเภทเรือ"
+              placeholder="เอกสารประเภทเรือ"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -248,7 +248,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสเอกสารประเภทเรือ" required>
                 <InputText
-                  placeholder="ระบุรหัสเอกสารประเภทเรือ"
+                  placeholder="รหัสเอกสารประเภทเรือ"
                   value={formData.dbdShipDocumentTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -261,9 +261,9 @@ export const ShipDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทเรือ" required>
+              <BaseForm label="เอกสารประเภทเรือ" required>
                 <InputText
-                  placeholder="ระบุชื่อเอกสารประเภทเรือ"
+                  placeholder="เอกสารประเภทเรือ"
                   value={formData.dbdShipDocumentTypeName}
                   maxLength={50}
                   onChange={(val: string) => {

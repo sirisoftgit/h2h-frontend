@@ -140,7 +140,7 @@ export const PayerInfoMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="เลขการจดทะเบียนนิติบุคคล">
                 <InputText
-                  placeholder="ระบุเลขการจดทะเบียนนิติบุคคล"
+                  placeholder="เลขการจดทะเบียนนิติบุคคล"
                   value={formData.juristicRegistrationNumber}
                   maxLength={11}
                   onChange={(val: string) => {
@@ -153,7 +153,7 @@ export const PayerInfoMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="ชื่อ">
                 <InputText
-                  placeholder="ระบุชื่อ"
+                  placeholder="ชื่อ"
                   value={formData.name}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -179,7 +179,7 @@ export const PayerInfoMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="เลขโทรศัพท์">
                 <InputText
-                  placeholder="ระบุเลขโทรศัพท์"
+                  placeholder="เลขโทรศัพท์"
                   value={formData.phoneNumber}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -190,9 +190,9 @@ export const PayerInfoMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อรหัสไปรษณีย์">
+              <BaseForm label="รหัสไปรษณีย์">
                 <InputText
-                  placeholder="ระบุชื่อรหัสไปรษณีย์"
+                  placeholder="รหัสไปรษณีย์"
                   value={formData.postalCode}
                   maxLength={50}
                   onChange={(val: string) => {

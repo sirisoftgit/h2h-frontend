@@ -252,7 +252,7 @@ export const BaacBranchMaster: React.FC = () => {
             <InputText
               placeholder="ชื่อสาขา"
               value={searchText}
-              maxLength={11}
+              maxLength={50}
               onChange={(val: string) => {
                 setSearchText(val);
               }}
@@ -316,7 +316,7 @@ export const BaacBranchMaster: React.FC = () => {
                 <InputText
                   placeholder="ชื่อสาขา"
                   value={formData.branchName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("branchName", val);
                   }}

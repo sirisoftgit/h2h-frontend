@@ -255,7 +255,7 @@ export const CarTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="รหัสรถ"
                   value={formData.cbsCarTypeCode}
-                  maxLength={11}
+                  maxLength={4}
                   onChange={(val: string) => {
                     handleChange("cbsCarTypeCode", val);
                   }}
@@ -270,7 +270,7 @@ export const CarTypeMaster: React.FC = () => {
                 <InputText
                   placeholder="ประเภทรถ"
                   value={formData.cbsCarTypeName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("cbsCarTypeName", val);
                   }}

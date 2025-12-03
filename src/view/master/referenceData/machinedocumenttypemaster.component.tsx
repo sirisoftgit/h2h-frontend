@@ -202,7 +202,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร">
             <InputText
-              placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
+              placeholder="ประเภทเอกสารอ้างอิงเครื่องจักร"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -250,7 +250,7 @@ export const MachineDocumentTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสประเภทเอกสารอ้างอิงเครื่องจักร" required>
                 <InputText
-                  placeholder="ระบุรหัสประเภทเอกสารอ้างอิงเครื่องจักร"
+                  placeholder="รหัสประเภทเอกสารอ้างอิงเครื่องจักร"
                   value={formData.dbdMachineDocumentTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -263,9 +263,9 @@ export const MachineDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทเอกสารอ้างอิงเครื่องจักร" required>
+              <BaseForm label="ประเภทเอกสารอ้างอิงเครื่องจักร" required>
                 <InputText
-                  placeholder="ระบุชื่อประเภทเอกสารอ้างอิงเครื่องจักร"
+                  placeholder="ประเภทเอกสารอ้างอิงเครื่องจักร"
                   value={formData.dbdMachineDocumentTypeName}
                   maxLength={11}
                   onChange={(val: string) => {

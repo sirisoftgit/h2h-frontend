@@ -218,7 +218,7 @@ export const DepositAccountType: React.FC = () => {
           <BaseForm label="ประเภทบัญชีเงินฝาก">
             <div className="w-[305px]">
               <InputText
-                placeholder="ระบุชื่อประเภทบัญชีเงินฝาก"
+                placeholder="ประเภทบัญชีเงินฝาก"
                 value={""}
                 onChange={(val: string) => { }}
               />

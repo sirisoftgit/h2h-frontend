@@ -203,7 +203,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="เอกสารประเภทเครื่องบิน">
             <InputText
-              placeholder="ระบุชื่อเอกสารประเภทเครื่องบิน"
+              placeholder="เอกสารประเภทเครื่องบิน"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -251,7 +251,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสเอกสารประเภทเครื่องบิน" required>
                 <InputText
-                  placeholder="ระบุรหัสเอกสารประเภทเครื่องบิน"
+                  placeholder="รหัสเอกสารประเภทเครื่องบิน"
                   value={formData.dbdAircraftDocumentTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -264,9 +264,9 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทเครื่องบิน" required>
+              <BaseForm label="เอกสารประเภทเครื่องบิน" required>
                 <InputText
-                  placeholder="ระบุชื่อเอกสารประเภทเครื่องบิน"
+                  placeholder="เอกสารประเภทเครื่องบิน"
                   value={formData.dbdAircraftDocumentTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
