@@ -5,12 +5,14 @@ interface ITooltipBAACProps {
   title: string;
   children: React.ReactNode;
   position?: "top" | "bottom";
+  active?:boolean
 }
 
 const TooltipCustom: React.FC<ITooltipBAACProps> = ({
   title,
   children,
   position = "top",
+  active = true
 }) => {
   const [visible, setVisible] = useState(false);
 
@@ -32,7 +34,7 @@ const TooltipCustom: React.FC<ITooltipBAACProps> = ({
     >
       {children}
 
-      {visible && (
+      {active && visible && (
         <div
           className={`absolute z-50 px-3 py-1.5 text-sm text-gray-800 bg-white rounded-lg shadow-lg whitespace-nowrap pointer-events-none ${positionClass}
           after:content-[''] after:absolute ${arrowClass}`}

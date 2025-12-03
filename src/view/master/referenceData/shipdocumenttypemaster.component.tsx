@@ -195,11 +195,12 @@ export const ShipDocumentTypeMaster: React.FC = () => {
   };
   return (
     <>
+      {false && <>
       <div className="flex   ">
         <div className="w-full">
           <BaseForm label="เอกสารประเภทเรือ">
             <InputText
-              placeholder="ระบุชื่อเอกสารประเภทเรือ"
+              placeholder="เอกสารประเภทเรือ"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -233,6 +234,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
           </div>
         </div>
       </BaseForm>
+      </>}
 
       <PopupDialog
         header={
@@ -246,7 +248,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสเอกสารประเภทเรือ" required>
                 <InputText
-                  placeholder="ระบุรหัสเอกสารประเภทเรือ"
+                  placeholder="รหัสเอกสารประเภทเรือ"
                   value={formData.dbdShipDocumentTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -259,9 +261,9 @@ export const ShipDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทเรือ" required>
+              <BaseForm label="เอกสารประเภทเรือ" required>
                 <InputText
-                  placeholder="ระบุชื่อเอกสารประเภทเรือ"
+                  placeholder="เอกสารประเภทเรือ"
                   value={formData.dbdShipDocumentTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -349,14 +351,12 @@ export const ShipDocumentTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

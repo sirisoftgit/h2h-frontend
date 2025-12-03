@@ -182,7 +182,6 @@ export const IdentificationDocumentType: React.FC = () => {
 
       MasterService.putIdentificationDocumentType(payload)
         .then((res) => {
-          console.log(res);
           popupRef.current?.closePopup();
           handleGetData(pagging);
           success({ title: "แก้ไขข้อมูลสำเร็จ" });
@@ -276,7 +275,7 @@ export const IdentificationDocumentType: React.FC = () => {
                 <InputText
                   placeholder="รหัสหลักฐานแสดงตัวตน"
                   value={formData.identificationDocumentTypeEn}
-                  maxLength={50}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("identificationDocumentTypeEn", val);
                   }}

@@ -9,6 +9,7 @@ import {
   SortDescendingOutlined,
 } from "@ant-design/icons";
 import DateService from "../../service/date.service";
+import TruncatedTextWithTooltip from "./truncate.component";
 
 interface IColumn<T> {
   header: string;
@@ -310,10 +311,10 @@ export default function DataTable<
                             ) : "-"}
                           </>
                         ) : (
-                          (row[col.key as keyof T] as React.ReactNode)
+                          <TruncatedTextWithTooltip text={(row[col.key as keyof T])}/>
                         )
                       ) : (
-                        (row[col.key as keyof T] as React.ReactNode)
+                        <TruncatedTextWithTooltip text={(row[col.key as keyof T])}/>
                       )}
                     </td>
                   ))}
@@ -495,7 +496,7 @@ export default function DataTable<
                   }}
                   style={{ height: 42 }}
                 >
-                  {[20, 50, 100, 200, 300, 400].map((n) => (
+                  {[20, 30, 50].map((n) => (
                     <Select.Option key={n} value={n}>
                       {n}
                     </Select.Option>

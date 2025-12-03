@@ -49,7 +49,6 @@ export const DebtDescriptionMaster: React.FC = () => {
     showLoading();
     MasterService.getDebtDescriptionMaster()
       .then((res) => {
-        console.log(res);
         setDebtDescriptionMasterData(res);
 
         const latest = res[0];
@@ -94,8 +93,6 @@ export const DebtDescriptionMaster: React.FC = () => {
       payload.isActive = editTarget.isActive;
       payload.debtDescription = formData.debtDescription;
 
-      console.log(payload);
-
       MasterService.putDebtDescriptionMaster(payload)
         .then(() => {
           handleGetData();
@@ -116,6 +113,7 @@ export const DebtDescriptionMaster: React.FC = () => {
               onChange={(e) => handleChange("debtDescription", e.target.value)}
               placeholder="กรอกข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ"
               autoSize={{ minRows: 18, maxRows: 18 }}
+              style={{fontFamily:"IBM Plex Sans Thai"}}
             />
 
             <div className="ml-auto flex space-x-4 w-[200px] h-[40px] mt-5 mb-5">

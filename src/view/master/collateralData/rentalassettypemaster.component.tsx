@@ -200,7 +200,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="เอกสารประเภทสิทธิการเช่า">
             <InputText
-              placeholder="ระบุชื่อเอกสารประเภทสิทธิการเช่า"
+              placeholder="เอกสารประเภทสิทธิการเช่า"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -248,7 +248,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสเอกสารประเภทสิทธิการเช่า" required>
                 <InputText
-                  placeholder="ระบุรหัสเอกสารประเภทสิทธิการเช่า"
+                  placeholder="รหัสเอกสารประเภทสิทธิการเช่า"
                   value={formData.dbdRentalAssetTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -261,9 +261,9 @@ export const RentalAssetTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารประเภทสิทธิการเช่า" required>
+              <BaseForm label="เอกสารประเภทสิทธิการเช่า" required>
                 <InputText
-                  placeholder="ระบุชื่อเอกสารประเภทสิทธิการเช่า"
+                  placeholder="เอกสารประเภทสิทธิการเช่า"
                   value={formData.dbdRentalAssetTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -368,14 +368,12 @@ export const RentalAssetTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

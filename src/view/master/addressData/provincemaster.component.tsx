@@ -16,8 +16,10 @@ import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
+  provinceId: number;
   dbdProvinceCode: string;
   dbdProvinceName: string;
 }
@@ -29,6 +31,7 @@ interface ISearchData {
 export const ProvinceMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
+    provinceId: 0,
     dbdProvinceCode: "",
     dbdProvinceName: "",
   });
@@ -58,6 +61,9 @@ export const ProvinceMaster: React.FC = () => {
   };
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
+
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -82,6 +88,7 @@ export const ProvinceMaster: React.FC = () => {
         hideLoading();
       })
       .catch((err) => {
+        error({ title: err.error })
         hideLoading();
       })
       .finally(() => { });
@@ -97,51 +104,76 @@ export const ProvinceMaster: React.FC = () => {
     })
   }
 
-  const { success, error } = useToast();
+  const handleAdd = () => {
+    setSubmited(false)
+    setFormData({
+      provinceId: 0,
+      dbdProvinceCode: "",
+      dbdProvinceName: ""
+    })
+    setMode("add");
+    //getDropdown
+    popupRef.current?.openPopup();
+  }
+
+  const handleEdit = (data: IProvinceMaster) => {
+    setSubmited(false)
+    setEditTarget(data)
+    setFormData({
+      provinceId: data.provinceId,
+      dbdProvinceCode: data.dbdProvinceCode,
+      dbdProvinceName: data.dbdProvinceName
+    })
+    setMode("edit");
+
+    popupRef.current?.openPopup();
+  }
 
   const handleSave = () => {
     setSubmited(true);
+    //validate start
+
+    if(!formData.dbdProvinceCode || !formData.dbdProvinceName){
+      return;
+    }
+
+    //validate end
+
     const payload: IProvinceMasterPayload = {
       provinceId: 0,
       dbdProvinceCode: "",
       dbdProvinceName: "",
       isActive: false,
-      districtMaster: [],
     };
 
     showLoading();
     if (mode === "add") {
       payload.dbdProvinceCode = formData.dbdProvinceCode;
       payload.dbdProvinceName = formData.dbdProvinceName;
-
       MasterService.postProvinceMaster(payload)
         .then(() => {
-          popupRef.current?.closePopup();
-
-          handleGetData(pagging);
-          hideLoading();
           success({ title: "บันทึกสำเร็จ" });
-          handleSearch(pagging);
-        })
-        .catch(() => {
           hideLoading();
+          handleSearch(pagging);
+          popupRef.current?.closePopup();
         })
-        .finally(() => { });
+        .catch((err) => {
+          error({ title: err.error })
+          hideLoading();
+        });
     } else {
       payload.provinceId = editTarget.provinceId;
-      payload.isActive = editTarget.isActive;
       payload.dbdProvinceCode = formData.dbdProvinceCode;
       payload.dbdProvinceName = formData.dbdProvinceName;
-
       MasterService.putProvinceMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-
-          handleGetData(pagging);
+          success({ title: "บันทึกสำเร็จ" });
           hideLoading();
-          success({ title: "แก้ไขสำเร็จ" });
+          handleSearch(pagging);
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error })
           hideLoading();
           handleSearch(pagging);
         })
@@ -149,14 +181,25 @@ export const ProvinceMaster: React.FC = () => {
     }
   };
 
-  const handleDelete = (id: any) => {
-    MasterService.deleteProvinceMasterById(id)
+  const handleDelete = (data: IProvinceMaster) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+    MasterService.deleteProvinceMasterById(data.provinceId)
       .then(() => {
-        handleGetData(pagging);
-        handleSearch(pagging);
+        handleSearch(pagging)
+        success({ title: "ลบข้อมูลสำเร็จ" })
+        hideLoading()
       })
-      .catch(() => { })
-      .finally(() => { });
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading();
+      })
+      },
+      onClose: () => { }
+    })
   };
 
   const handleSearch = (p: IPaggingSearch) => {
@@ -226,7 +269,7 @@ export const ProvinceMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสจังหวัด" required={true}>
                 <InputText
-                  placeholder="ระบุรหัสจังหวัด"
+                  placeholder="รหัสจังหวัด"
                   value={formData.dbdProvinceCode}
                   maxLength={2}
                   onChange={(val: string) => {
@@ -239,11 +282,11 @@ export const ProvinceMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อจังหวัด" required={true}>
+              <BaseForm label="จังหวัด" required={true}>
                 <InputText
-                  placeholder="ระบุชื่อจังหวัด"
+                  placeholder="จังหวัด"
                   value={formData.dbdProvinceName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdProvinceName", val);
                   }}
@@ -269,9 +312,7 @@ export const ProvinceMaster: React.FC = () => {
               <Button
                 text="บันทึก"
                 className="p-[12px] text-[16px]"
-                onClick={() => {
-                  handleSave();
-                }}
+                onClick={handleSave}
               />
             </div>
           </div>
@@ -286,26 +327,11 @@ export const ProvinceMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IProvinceMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbdProvinceCode: data.dbdProvinceCode,
-            dbdProvinceName: data.dbdProvinceName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: IProvinceMaster, index) => {
-          handleDelete(data.provinceId);
-        }}
+        deleteFunction={handleDelete}
         data={provinceMasterData}
         columns={[
           {

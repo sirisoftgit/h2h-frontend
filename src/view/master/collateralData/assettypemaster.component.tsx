@@ -90,8 +90,6 @@ export const AssetTypeMaster: React.FC = () => {
         showToggle
         toggleKey="isActive"
         toggleFunction={(data, index, checked) => {
-          console.log("ID:", data.assetTypeId);
-          console.log("New Active:", checked);
           handleActiveToggle(data, checked);
         }}
         data={assetTypeMasterData}

@@ -76,7 +76,6 @@ export const BaacBranchMaster: React.FC = () => {
   const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
     handleGetData(pagging);
-    getProvinceOfficeMaster();
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
@@ -93,22 +92,6 @@ export const BaacBranchMaster: React.FC = () => {
         hideLoading();
         error({ title: err.error });
       })
-      .finally(() => { });
-  };
-
-  const getProvinceOfficeMaster = () => {
-    showLoading();
-    MasterService.getBaacProvinceMaster()
-      .then((res) => {
-        console.log(res);
-        setProvinceOfficeList(res);
-        hideLoading();
-      })
-
-      .catch((err) => {
-        hideLoading();
-      })
-      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -125,7 +108,6 @@ export const BaacBranchMaster: React.FC = () => {
     if (!formData.orgBranchCode || !formData.branchCode || !formData.branchName || !formData.baacProvinceOfficeId) {
       return
     }
-    console.log("DA")
 
     showLoading();
     const payload: IBaacBranchMasterPayload = {
@@ -142,11 +124,8 @@ export const BaacBranchMaster: React.FC = () => {
       payload.branchName = formData.branchName;
       payload.baacProvinceOfficeId = formData.baacProvinceOfficeId;
 
-      console.log("Payload:", payload);
-
       MasterService.postBaacBranchMaster(payload)
         .then(() => {
-
           success({ title: "บันทึกสำเร็จ" })
           hideLoading();
           popupRef.current?.closePopup();
@@ -163,8 +142,6 @@ export const BaacBranchMaster: React.FC = () => {
       payload.orgBranchCode = formData.orgBranchCode;
       payload.branchCode = formData.branchCode;
       payload.branchName = formData.branchName;
-
-      console.log("Payload:", payload);
 
       MasterService.putBaacBranchMaster(payload)
         .then(() => {
@@ -193,7 +170,17 @@ export const BaacBranchMaster: React.FC = () => {
     })
     setMode("add");
     //getDropdown
-    popupRef.current?.openPopup();
+    showLoading();
+    MasterService.getBaacProvinceMaster()
+      .then((res) => {
+        setProvinceOfficeList(res);
+        hideLoading();
+        popupRef.current?.openPopup();
+      })
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading();
+      })
   }
 
   const handleEdit = (data: IBaacBranchMaster) => {
@@ -207,8 +194,16 @@ export const BaacBranchMaster: React.FC = () => {
       baacProvinceOfficeId: data.baacProvinceOfficeId,
     })
     setMode("edit");
-
-    popupRef.current?.openPopup();
+    MasterService.getBaacProvinceMaster()
+      .then((res) => {
+        setProvinceOfficeList(res);
+        hideLoading();
+        popupRef.current?.openPopup();
+      })
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading();
+      })
   }
 
   const handleDelete = (id: any) => {
@@ -253,11 +248,11 @@ export const BaacBranchMaster: React.FC = () => {
     <>
       <div className="flex">
         <div className="w-full">
-          <BaseForm label="ข้อมูล สาขา">
+          <BaseForm label="ชื่อสาขา">
             <InputText
-              placeholder="ข้อมูล สาขา"
+              placeholder="ชื่อสาขา"
               value={searchText}
-              maxLength={11}
+              maxLength={50}
               onChange={(val: string) => {
                 setSearchText(val);
               }}
@@ -302,9 +297,9 @@ export const BaacBranchMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสองกรค์ระดับสาขา" required={true}>
+              <BaseForm label="รหัสองค์กรระดับสาขา" required={true}>
                 <InputText
-                  placeholder="รหัสองกรค์ระดับสาขา"
+                  placeholder="รหัสองค์กรค์ระดับสาขา"
                   value={formData.orgBranchCode}
                   maxLength={9}
                   onChange={(val: string) => {
@@ -321,7 +316,7 @@ export const BaacBranchMaster: React.FC = () => {
                 <InputText
                   placeholder="ชื่อสาขา"
                   value={formData.branchName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("branchName", val);
                   }}

@@ -200,9 +200,9 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสประเภททรัพย์สินทางปัญญา" required>
                 <InputText
-                  placeholder="ระบุรหัสประเภททรัพย์สินทางปัญญา"
+                  placeholder="รหัสประเภททรัพย์สินทางปัญญา"
                   value={formData.dbdIntellectualPropertyTypeCode}
-                  maxLength={11}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdIntellectualPropertyTypeCode", val);
                   }}
@@ -213,11 +213,11 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อทรัพย์สินทางปัญญา" required>
+              <BaseForm label="ประเภททรัพย์สินทางปัญญา" required>
                 <InputText
-                  placeholder="ระบุชื่อทรัพย์สินทางปัญญา"
+                  placeholder="ประเภททรัพย์สินทางปัญญา"
                   value={formData.dbdIntellectualPropertyTypeName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdIntellectualPropertyTypeName", val);
                   }}
@@ -301,14 +301,12 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

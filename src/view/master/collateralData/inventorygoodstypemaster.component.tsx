@@ -198,7 +198,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="ประเภทสินค้าคงคลัง">
             <InputText
-              placeholder="ระบุชื่อประเภทสินค้าคงคลัง"
+              placeholder="ประเภทสินค้าคงคลัง"
               value={searchText.dbdInventoryGoodsTypeName}
               maxLength={50}
               onChange={(val: string) => {
@@ -248,7 +248,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสประเภทสินค้าคงคลัง" required={true}>
                 <InputText
-                  placeholder="ระบุรหัสประเภทสินค้าคงคลัง"
+                  placeholder="รหัสประเภทสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsTypeCode}
                   maxLength={3}
                   onChange={(val: string) => {
@@ -261,9 +261,9 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทสินค้าคงคลัง" required>
+              <BaseForm label="ประเภทสินค้าคงคลัง" required>
                 <InputText
-                  placeholder="ระบุชื่อประเภทสินค้าคงคลัง"
+                  placeholder="ประเภทสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -349,14 +349,12 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

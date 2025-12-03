@@ -67,7 +67,6 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
   useEffect(() => {
     MasterService.getPropertyBuildingTypeMaster()
       .then((res) => {
-        console.log(res);
         setDropdown(res);
         hideLoading();
       })
@@ -276,9 +275,9 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสประเภทสิ่งปลูกสร้าง" required>
                 <InputText
-                  placeholder="ระบุรหัสประเภทสิ่งปลูกสร้าง"
+                  placeholder="รหัสประเภทสิ่งปลูกสร้าง"
                   value={formData.dbdPropertyBuildingTypeCode}
-                  maxLength={4}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdPropertyBuildingTypeCode", val);
                   }}
@@ -289,9 +288,9 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทสิ่งปลูกสร้าง" required>
+              <BaseForm label="ประเภทสิ่งปลูกสร้าง" required>
                 <InputText
-                  placeholder="ระบุชื่อประเภทสิ่งปลูกสร้าง"
+                  placeholder="ประเภทสิ่งปลูกสร้าง"
                   value={formData.dbdPropertyBuildingTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -377,14 +376,12 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

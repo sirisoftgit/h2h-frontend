@@ -199,9 +199,9 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
     <>
       <div className="flex">
         <div className="w-full">
-          <BaseForm label="ประเภทหน่วยนับสินค้าคงคลัง">
+          <BaseForm label="ประเภทหน่วยนับ">
             <InputText
-              placeholder="ระบุชื่อหน่วยนับสินค้าคงคลัง"
+              placeholder="ประเภทหน่วยนับ"
               value={searchText.dbdInventoryGoodsUnitName}
               maxLength={50}
               onChange={(val: string) => {
@@ -251,7 +251,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสหน่วยนับสินค้าคงคลัง" required>
                 <InputText
-                  placeholder="ระบุรหัสหน่วยนับสินค้าคงคลัง"
+                  placeholder="รหัสหน่วยนับสินค้าคงคลัง"
                   value={formData.dbdInventoryGoodsUnitCode}
                   maxLength={3}
                   onChange={(val: string) => {
@@ -264,11 +264,11 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อหน่วยนับสินค้าคงคลัง" required>
+              <BaseForm label="ประเภทหน่วยนับ" required>
                 <InputText
-                  placeholder="ระบุชื่อหน่วยนับสินค้าคงคลัง"
+                  placeholder="ประเภทหน่วยนับ"
                   value={formData.dbdInventoryGoodsUnitName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdInventoryGoodsUnitName", val);
                   }}
@@ -352,14 +352,12 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

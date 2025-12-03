@@ -214,9 +214,9 @@ export const TreeTypeMaster: React.FC = () => {
     <>
       <div className="flex   ">
         <div className="w-full">
-          <BaseForm label="ประเภทพันธ์ไม้">
+          <BaseForm label="ประเภทพันธุ์ไม้">
             <InputText
-              placeholder="ประเภทพันธ์ไม้"
+              placeholder="ประเภทพันธุ์ไม้"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -253,7 +253,7 @@ export const TreeTypeMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลประเภทพันธ์ไม้" : "แก้ไขข้อมูลประเภทพันธ์ไม้"
+          mode === "add" ? "เพิ่มข้อมูลประเภทพันธุ์ไม้" : "แก้ไขข้อมูลประเภทพันธุ์ไม้"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -261,9 +261,9 @@ export const TreeTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex  gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทพันธ์ไม้" required>
+              <BaseForm label="รหัสประเภทพันธุ์ไม้" required>
                 <InputText
-                  placeholder="ระบุรหัสประเภทพันธ์ไม้"
+                  placeholder="รหัสประเภทพันธุ์ไม้"
                   value={formData.dbdTreeTypeCode}
                   maxLength={4}
                   onChange={(val: string) => {
@@ -276,9 +276,9 @@ export const TreeTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ประเภทพันธ์ไม้" required>
+              <BaseForm label="ประเภทพันธุ์ไม้" required>
                 <InputText
-                  placeholder="ประเภทพันธ์ไม้"
+                  placeholder="ประเภทพันธุ์ไม้"
                   value={formData.dbdTreeTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -316,7 +316,7 @@ export const TreeTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการประเภทพันธ์ไม้"
+        header="รายการประเภทพันธุ์ไม้"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -338,7 +338,7 @@ export const TreeTypeMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "ประเภทพันธ์ไม้",
+            header: "ประเภทพันธุ์ไม้",
             key: "dbdTreeTypeName",
             class: "whitespace-nowrap",
           },
@@ -366,14 +366,12 @@ export const TreeTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

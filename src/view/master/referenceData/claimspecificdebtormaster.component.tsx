@@ -191,11 +191,12 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
 
   return (
     <>
+      {false && <>
       <div className="flex   ">
         <div className="w-full">
-          <BaseForm label="เอกสารสิทธิ์เรียกร้อง">
+          <BaseForm label="เอกสารสิทธิเรียกร้อง">
             <InputText
-              placeholder="ระบุชื่อเอกสารสิทธิ์เรียกร้อง"
+              placeholder="เอกสารสิทธิเรียกร้อง"
               value={searchText.dbdClaimSpecificDebtorName}
               maxLength={50}
               onChange={(val: string) => {
@@ -231,10 +232,11 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
           </div>
         </div>
       </BaseForm>
+      </>}
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลเอกสารสิทธิ์เรียกร้อง" : "แก้ไขข้อมูลเอกสารสิทธิ์เรียกร้อง"
+          mode === "add" ? "เพิ่มข้อมูลเอกสารสิทธิเรียกร้อง" : "แก้ไขข้อมูลเอกสารสิทธิเรียกร้อง"
         }
         ref={popupRef}
         onClose={() => { }}
@@ -242,11 +244,11 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสเอกสารสิทธิ์เรียกร้อง" required>
+              <BaseForm label="รหัสเอกสารสิทธิเรียกร้อง" required>
                 <InputText
-                  placeholder="ระบุรหัสเอกสารสิทธิ์เรียกร้อง"
+                  placeholder="รหัสเอกสารสิทธิเรียกร้อง"
                   value={formData.dbdClaimSpecificDebtorCode}
-                  maxLength={11}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdClaimSpecificDebtorCode", val);
                   }}
@@ -257,9 +259,9 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อเอกสารสิทธิ์เรียกร้อง" required>
+              <BaseForm label="เอกสารสิทธิเรียกร้อง" required>
                 <InputText
-                  placeholder="ระบุชื่อเอกสารสิทธิ์เรียกร้อง"
+                  placeholder="เอกสารสิทธิเรียกร้อง"
                   value={formData.dbdClaimSpecificDebtorName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -297,7 +299,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการเอกสารสิทธิ์เรียกร้อง"
+        header="รายการเอกสารสิทธิเรียกร้อง"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -312,12 +314,12 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
         data={claimSpecificDebtorMasterData}
         columns={[
           {
-            header: "รหัสเอกสารสิทธิ์เรียกร้อง",
+            header: "รหัสเอกสารสิทธิเรียกร้อง",
             key: "dbdClaimSpecificDebtorCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อเอกสารสิทธิ์เรียกร้อง",
+            header: "ชื่อเอกสารสิทธิเรียกร้อง",
             key: "dbdClaimSpecificDebtorName",
             class: "whitespace-nowrap",
           },
@@ -345,14 +347,12 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

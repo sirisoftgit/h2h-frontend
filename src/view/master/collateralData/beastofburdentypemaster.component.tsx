@@ -147,7 +147,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="ประเภทสัตว์พาหนะ">
             <InputText
-              placeholder="ระบุชื่อประเภทสัตว์พาหนะ"
+              placeholder="ประเภทสัตว์พาหนะ"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -198,9 +198,9 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสประเภทสัตว์พาหนะ" required>
                 <InputText
-                  placeholder="ระบุรหัสประเภทสัตว์พาหนะ"
+                  placeholder="รหัสประเภทสัตว์พาหนะ"
                   value={formData.dbdBeastOfBurdenTypeCode}
-                  maxLength={11}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdBeastOfBurdenTypeCode", val);
                   }}
@@ -211,11 +211,11 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อสัตว์พาหนะ" required>
+              <BaseForm label="ประเภทสัตว์พาหนะ" required>
                 <InputText
-                  placeholder="ระบุชื่อสัตว์พาหนะ"
+                  placeholder="ประเภทสัตว์พาหนะ"
                   value={formData.dbdBeastOfBurdenTypeName}
-                  maxLength={11}
+                  maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdBeastOfBurdenTypeName", val);
                   }}
@@ -318,14 +318,12 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

@@ -197,11 +197,12 @@ export const TitleDeedTypeMaster: React.FC = () => {
 
   return (
     <>
+      {false && <>
       <div className="flex   ">
         <div className="w-full">
           <BaseForm label="ประเภทเอกสารสิทธิที่ดิน">
             <InputText
-              placeholder="ระบุชื่อประเภทเอกสารสิทธิที่ดิน"
+              placeholder="ประเภทเอกสารสิทธิที่ดิน"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -236,6 +237,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
           </div>
         </div>
       </BaseForm>
+      </>}
 
       <PopupDialog
         header={
@@ -249,9 +251,9 @@ export const TitleDeedTypeMaster: React.FC = () => {
             <div className="w-full">
               <BaseForm label="รหัสประเภทเอกสารสิทธิที่ดิน" required>
                 <InputText
-                  placeholder="ระบุรหัสประเภทเอกสารสิทธิที่ดิน"
+                  placeholder="รหัสประเภทเอกสารสิทธิที่ดิน"
                   value={formData.dbdTitleDeedTypeCode}
-                  maxLength={4}
+                  maxLength={1}
                   onChange={(val: string) => {
                     handleChange("dbdTitleDeedTypeCode", val);
                   }}
@@ -262,9 +264,9 @@ export const TitleDeedTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ชื่อประเภทเอกสารสิทธิที่ดิน" required>
+              <BaseForm label="ประเภทเอกสารสิทธิที่ดิน" required>
                 <InputText
-                  placeholder="ระบุชื่อประเภทเอกสารสิทธิที่ดิน"
+                  placeholder="ประเภทเอกสารสิทธิที่ดิน"
                   value={formData.dbdTitleDeedTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -352,14 +354,12 @@ export const TitleDeedTypeMaster: React.FC = () => {
           },
         ]}
         onPageChange={(newPage) => {
-          console.log(newPage);
           const p = pagging;
           p.page = newPage;
           setPagging({ ...pagging, page: newPage });
           handleSearch(p);
         }}
         onSizeChange={(newSize) => {
-          console.log(newSize);
           const p = pagging;
           p.page = 1;
           p.size = newSize;

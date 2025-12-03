@@ -90,10 +90,8 @@ const Footer: React.FC<IFooterProps> = ({
           </div>
         </div>
 
-        {/* เส้นคั่น */}
         <hr className="border-t border-white/60 my-4" />
 
-        {/* ลิขสิทธิ์ */}
         <div className="text-center pb-3 text-[14px] font-light">
           <small>© All Rights Reserved. BAAC Version 1.0.0</small>
         </div>

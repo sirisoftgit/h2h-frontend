@@ -9,30 +9,9 @@ import { SubDistrictMaster } from "./subdistrictmaster.component";
 
 interface IFormData {}
 const AddressData: React.FC = () => {
-  const [loading, setLoading] = useState(true);
-
-  const [formData, setFormData] = useState<IFormData>({});
-
-  useEffect(() => {
-    MasterService.getAssetTypeMaster({
-      page: 0,
-      size: 0,
-    })
-      .then((res) => {
-        console.log(res);
-        setFormData(res.data);
-      })
-      .catch((err) => {})
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
-
-  console.log(formData);
   return (
     <div>
       <Layout header="ข้อมูลที่อยู่">
-        {!loading && (
           <>
             <div className="space-y-8">
               <Panel header="ข้อมูลจังหวัด">
@@ -52,7 +31,6 @@ const AddressData: React.FC = () => {
               </Panel>
             </div>
           </>
-        )}
       </Layout>
     </div>
   );
