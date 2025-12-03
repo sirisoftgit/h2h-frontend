@@ -34,6 +34,10 @@ interface ISearchData {
   dbdPrefixFullNameTh?: string;
 }
 
+interface ISearchDataById {
+  prefixId?: number
+}
+
 export const PrefixMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
@@ -86,7 +90,10 @@ export const PrefixMaster: React.FC = () => {
         setPrefixDropdown(res);
         hideLoading();
       })
-      .catch(() => { });
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading();
+      });
     handleGetData(pagging);
   }, []);
 
@@ -222,20 +229,26 @@ export const PrefixMaster: React.FC = () => {
   };
 
   const [search, setSearch] = useState<ISearchData>({});
+  const [searchByID, setSearchByID] = useState<ISearchDataById>({});
 
   const handleSearchClear = () => {
     setSearch({
       dbdPrefixNameTh: undefined,
       dbdPrefixFullNameTh: undefined,
     });
+    setSearchByID({})
   };
+
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
     setSearch((prev) => ({ ...prev, [key]: value }));
+  };
+  const handleSearchByIdChange = (key: keyof ISearchDataById, value: any) => {
+    setSearchByID((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleSearch = (pagging: IPaggingSearch) => {
     setPagging(pagging);
-    handleGetData({ ...pagging, filter: search });
+    handleGetData({ ...pagging, filter: searchByID });
   };
 
   return (
@@ -245,20 +258,33 @@ export const PrefixMaster: React.FC = () => {
           <BaseForm label="คำนำหน้า(ตัวย่อ)">
             <Dropdown
               data={prefixDropdown}
-              value={search.dbdPrefixNameTh}
+              value={searchByID.prefixId}
               onChange={(val, search) => {
                 if (search) {
                   handleSearchChange("dbdPrefixNameTh", search.dbdPrefixNameTh);
+                  handleSearchByIdChange("prefixId", search.prefixId);
                 } else {
                   handleSearchChange("dbdPrefixNameTh", undefined);
+                  handleSearchByIdChange("prefixId", undefined);
                 }
               }}
               labelKey="dbdPrefixNameTh"
               valueKey="prefixId"
               placeholder="คำนำหน้า(ตัวย่อ)"
-              onClear={() =>
-                handleSearchChange("dbdPrefixNameTh", undefined)
+              onClear={() => {
+                  handleSearchChange("dbdPrefixNameTh", undefined)
+                  handleSearchByIdChange("prefixId", undefined)
+                }
               }
+              onOpen={() => {
+                MasterService.getPrefixMaster()
+                  .then((res) => {
+                    setPrefixDropdown(res);
+                  })
+                  .catch((err) => {
+                    error({ title: err.error })
+                  });
+              }}
             />
           </BaseForm>
         </div>
@@ -267,15 +293,17 @@ export const PrefixMaster: React.FC = () => {
           <BaseForm label="คำนำหน้า(เต็ม)">
             <Dropdown
               data={prefixDropdown}
-              value={search.dbdPrefixFullNameTh}
+              value={searchByID.prefixId}
               onChange={(val, search) => {
                 if (search) {
                   handleSearchChange(
                     "dbdPrefixFullNameTh",
                     search.dbdPrefixFullNameTh
                   );
+                  handleSearchByIdChange("prefixId", search.prefixId);
                 } else {
                   handleSearchChange("dbdPrefixFullNameTh", undefined);
+                  handleSearchByIdChange("prefixId", undefined);
                 }
               }}
               labelKey="dbdPrefixFullNameTh"
@@ -283,6 +311,7 @@ export const PrefixMaster: React.FC = () => {
               placeholder="คำนำหน้า(เต็ม)"
               onClear={() => {
                 handleSearchChange("dbdPrefixFullNameTh", undefined);
+                handleSearchByIdChange("prefixId", undefined);
               }}
             />
           </BaseForm>
