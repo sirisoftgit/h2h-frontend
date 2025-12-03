@@ -254,10 +254,10 @@ export const CarTypeMaster: React.FC = () => {
               <BaseForm label="รหัสรถ" required>
                 <InputText
                   placeholder="รหัสรถ"
-                  value={formData.cbsCarTypeCode}
+                  value={formData.dbdCarTypeCode}
                   maxLength={4}
                   onChange={(val: string) => {
-                    handleChange("cbsCarTypeCode", val);
+                    handleChange("dbdCarTypeCode", val);
                   }}
                   required
                   submited={submited}
@@ -269,10 +269,10 @@ export const CarTypeMaster: React.FC = () => {
               <BaseForm label="ประเภทรถ" required>
                 <InputText
                   placeholder="ประเภทรถ"
-                  value={formData.cbsCarTypeName}
+                  value={formData.dbdCarTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
-                    handleChange("cbsCarTypeName", val);
+                    handleChange("dbdCarTypeName", val);
                   }}
                   required
                   submited={submited}
@@ -324,12 +324,12 @@ export const CarTypeMaster: React.FC = () => {
         columns={[
           {
             header: "รหัสรถ",
-            key: "cbsCarTypeCode",
+            key: "dbdCarTypeCode",
             class: "whitespace-nowrap",
           },
           {
             header: "ประเภทรถ",
-            key: "cbsCarTypeName",
+            key: "dbdCarTypeName",
             class: "whitespace-nowrap",
           },
           {
