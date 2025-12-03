@@ -17,6 +17,7 @@ import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useDialog } from "../../../component/ui/dialog.component";
+import AddressService from "../../../service/address.service";
 
 interface IFormData {
   provinceId: number;
@@ -55,6 +56,9 @@ export const ProvinceMaster: React.FC = () => {
   const [provinceMasterData, setProvinceMasterData] = useState<
     IProvinceMaster[]
   >([]);
+  const [provinceDropdown, setProvinceDropdown] = useState<
+    IProvinceMaster[]
+  >([]);
 
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
     setSearch((prev) => ({ ...prev, [key]: value }));
@@ -79,7 +83,6 @@ export const ProvinceMaster: React.FC = () => {
   const handleGetData = (pagging: IPaggingSearch) => {
     showLoading();
     MasterService.postGetSomeProvinceMaster(pagging)
-
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
@@ -133,7 +136,7 @@ export const ProvinceMaster: React.FC = () => {
     setSubmited(true);
     //validate start
 
-    if(!formData.dbdProvinceCode || !formData.dbdProvinceName){
+    if (!formData.dbdProvinceCode || !formData.dbdProvinceName) {
       return;
     }
 
@@ -187,16 +190,16 @@ export const ProvinceMaster: React.FC = () => {
       message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
       onConfirm: () => {
         showLoading();
-    MasterService.deleteProvinceMasterById(data.provinceId)
-      .then(() => {
-        handleSearch(pagging)
-        success({ title: "ลบข้อมูลสำเร็จ" })
-        hideLoading()
-      })
-      .catch((err) => {
-        error({ title: err.error })
-        hideLoading();
-      })
+        MasterService.deleteProvinceMasterById(data.provinceId)
+          .then(() => {
+            handleSearch(pagging)
+            success({ title: "ลบข้อมูลสำเร็จ" })
+            hideLoading()
+          })
+          .catch((err) => {
+            error({ title: err.error })
+            hideLoading();
+          })
       },
       onClose: () => { }
     })
@@ -213,7 +216,7 @@ export const ProvinceMaster: React.FC = () => {
         <div className="w-full">
           <BaseForm label="จังหวัด">
             <Dropdown
-              data={provinceMasterData}
+              data={provinceDropdown}
               value={search.provinceId ?? undefined}
               onChange={(val, province) => {
                 if (province) { handleSearchChange("provinceId", province.provinceId) }
@@ -227,6 +230,13 @@ export const ProvinceMaster: React.FC = () => {
                 handleSearchChange("provinceId", undefined)
               }
               }
+              onOpen={()=>{
+                AddressService.getProvinceMaster().then(res=>{
+                  setProvinceDropdown(res)
+                }).catch(err=>{
+                  error({title:err.error})
+                })
+              }}
             />
           </BaseForm>
         </div>
