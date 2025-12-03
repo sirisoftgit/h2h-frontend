@@ -196,7 +196,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex   ">
+      {false && <><div className="flex   ">
         <div className="w-full">
           <BaseForm label="เอกสารประเภทสิทธิการเช่า">
             <InputText
@@ -210,31 +210,31 @@ export const RentalAssetTypeMaster: React.FC = () => {
           </BaseForm>
         </div>
       </div>
-      <BaseForm>
-        <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[40px]">
-            <Button
-              text="ล้างการค้นหา"
-              outline
-              iconSrc={"/icons/cross.svg"}
-              onClick={() => {
-                setSearchText("");
+        <BaseForm>
+          <div className="flex justify-end gap-4">
+            <div className="w-[140px] h-[40px]">
+              <Button
+                text="ล้างการค้นหา"
+                outline
+                iconSrc={"/icons/cross.svg"}
+                onClick={() => {
+                  setSearchText("");
 
-              }}
-              iconSize={13}
-            />
-          </div>
+                }}
+                iconSize={13}
+              />
+            </div>
 
-          <div className="w-[120px] h-[40px]">
-            <Button
-              text="ค้นหา"
-              onClick={() => {
-                handleSearch({ ...pagging, page: 1, sortBy: undefined, order: undefined });
-              }}
-            />
+            <div className="w-[120px] h-[40px]">
+              <Button
+                text="ค้นหา"
+                onClick={() => {
+                  handleSearch({ ...pagging, page: 1, sortBy: undefined, order: undefined });
+                }}
+              />
+            </div>
           </div>
-        </div>
-      </BaseForm>
+        </BaseForm></>}
 
       <PopupDialog
         header={
@@ -301,7 +301,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการเอกสารประเภทสิทธิการเช่า"
+        header="รายการประเภททรัพย์การเช่า"
         addButtonText="เพิ่ม"
         showAdd
         showAction
