@@ -279,7 +279,7 @@ export const BaacProvinceMaster: React.FC = () => {
             <InputText
               placeholder="ชื่อ สนจ. "
               value={searchText}
-              maxLength={50}
+              maxLength={100}
               onChange={(val: string) => {
                 setSearchText(val);
               }}
@@ -342,7 +342,7 @@ export const BaacProvinceMaster: React.FC = () => {
                 <InputText
                   placeholder="ชื่อ สนจ."
                   value={formData.provinceOfficeName}
-                  maxLength={50}
+                  maxLength={100}
                   onChange={(val: string) => {
                     handleChange("provinceOfficeName", val);
                   }}

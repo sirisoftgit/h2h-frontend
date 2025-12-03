@@ -255,7 +255,7 @@ export const BaacRegionMaster: React.FC = () => {
                 <InputText
                   placeholder="ชื่อ ฝสข."
                   value={formData.regionName ?? undefined}
-                  maxLength={50}
+                  maxLength={100}
                   onChange={(val: string) => {
                     handleChange("regionName", val);
                   }}
@@ -270,7 +270,7 @@ export const BaacRegionMaster: React.FC = () => {
                 <InputText
                   placeholder="ชื่อย่อ ฝสข."
                   value={formData.regionShortName ?? undefined}
-                  maxLength={50}
+                  maxLength={20}
                   onChange={(val: string) => {
                     handleChange("regionShortName", val);
                   }}
