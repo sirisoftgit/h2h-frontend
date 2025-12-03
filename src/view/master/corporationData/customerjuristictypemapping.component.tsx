@@ -265,6 +265,9 @@ export const CustomerJuristicMapping: React.FC = () => {
                             valueKey="cbsCustomerTypeId"
                             placeholder="CBS Code"
                             onClear={() => setSearchText((prev) => ({ ...prev, cbsCustomerName: undefined }))}
+                            onOpen={() => {
+                                handleGetCbs();
+                            }}
                             render={(data, index) => {
                                 return (
                                     <div>
@@ -290,6 +293,9 @@ export const CustomerJuristicMapping: React.FC = () => {
                             valueKey="juristicTypeId"
                             placeholder="DBD Code"
                             onClear={() => setSearchText((prev) => ({ ...prev, juristicName: undefined }))}
+                            onOpen={() => {
+                                handleGetDbd();
+                            }}
                             render={(data, index) => {
                                 return (
                                     <div>
