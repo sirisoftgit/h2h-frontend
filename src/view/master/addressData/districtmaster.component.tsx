@@ -18,14 +18,16 @@ import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useDialog } from "../../../component/ui/dialog.component";
+import AddressService from "../../../service/address.service";
 
 interface IFormData {
   districtId: number;
-  dbaDistrictCode: string;
-  dbaDistrictName: string;
+  dbdDistrictCode: string;
+  dbdDistrictName: string;
   provinceId: number;
 }
 interface ISearchData {
+  provinceId?: number;
   districtId?: number;
 }
 
@@ -33,8 +35,8 @@ export const DistrictMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
     districtId: 0,
-    dbaDistrictCode: "",
-    dbaDistrictName: "",
+    dbdDistrictCode: "",
+    dbdDistrictName: "",
     provinceId: 0,
   });
   const [search, setSearch] = useState<ISearchData>({})
@@ -44,8 +46,8 @@ export const DistrictMaster: React.FC = () => {
   const [editTarget, setEditTarget] = useState<IDistrictMaster>({
     districtId: 0,
     provinceId: 0,
-    dbaDistrictCode: "",
-    dbaDistrictName: "",
+    dbdDistrictCode: "",
+    dbdDistrictName: "",
     provinceMaster: {
       provinceId: 0,
       dbdProvinceCode: "",
@@ -72,6 +74,13 @@ export const DistrictMaster: React.FC = () => {
   >([]);
 
   const [provinceList, setProvinceList] = useState<IProvinceMaster[]>([]);
+
+  const [provinceSearchDropdown, setProvinceSearchDropdown] = useState<
+    IProvinceMaster[]
+  >([]);
+  const [districtSearchDropdown, setDistrictSearchDropdown] = useState<
+    IDistrictMaster[]
+  >([]);
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
@@ -129,15 +138,15 @@ export const DistrictMaster: React.FC = () => {
 
     //validate start
 
-    if(!formData.dbaDistrictCode || !formData.dbaDistrictName || !formData.provinceId){
+    if(!formData.dbdDistrictCode || !formData.dbdDistrictName || !formData.provinceId){
       return;
     }
 
     //validate end
 
     const payload: IDistrictMasterPayload = {
-      dbaDistrictCode: "",
-      dbaDistrictName: "",
+      dbdDistrictCode: "",
+      dbdDistrictName: "",
       districtId: 0,
       provinceId: 0,
       isActive: false,
@@ -145,8 +154,8 @@ export const DistrictMaster: React.FC = () => {
 
     showLoading();
     if (mode === "add") {
-      payload.dbaDistrictCode = formData.dbaDistrictCode;
-      payload.dbaDistrictName = formData.dbaDistrictName;
+      payload.dbdDistrictCode = formData.dbdDistrictCode;
+      payload.dbdDistrictName = formData.dbdDistrictName;
       payload.provinceId = formData.provinceId;
 
       MasterService.postDistrictMaster(payload)
@@ -165,8 +174,8 @@ export const DistrictMaster: React.FC = () => {
     } else {
       payload.districtId = editTarget.districtId;
       payload.provinceId = formData.provinceId;
-      payload.dbaDistrictCode = formData.dbaDistrictCode;
-      payload.dbaDistrictName = formData.dbaDistrictName;
+      payload.dbdDistrictCode = formData.dbdDistrictCode;
+      payload.dbdDistrictName = formData.dbdDistrictName;
 
       MasterService.putDistrictMaster(payload)
         .then(() => {
@@ -187,8 +196,8 @@ export const DistrictMaster: React.FC = () => {
     setSubmited(false)
     setFormData({
       districtId: 0,
-      dbaDistrictCode: "",
-      dbaDistrictName: "",
+      dbdDistrictCode: "",
+      dbdDistrictName: "",
       provinceId: 0
     })
     setMode("add");
@@ -201,8 +210,8 @@ export const DistrictMaster: React.FC = () => {
     setEditTarget(data)
     setFormData({
       districtId: 0,
-      dbaDistrictCode: data.dbaDistrictCode,
-      dbaDistrictName: data.dbaDistrictName,
+      dbdDistrictCode: data.dbdDistrictCode,
+      dbdDistrictName: data.dbdDistrictName,
       provinceId: data.provinceId
     })
     setMode("edit");
@@ -242,21 +251,64 @@ export const DistrictMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex   ">
-        <div className="w-full">
+      <div className="flex">
+        <div className="w-[calc(50%-8px)]">
+          <BaseForm label="จังหวัด">
+            <Dropdown
+              data={provinceSearchDropdown}
+              value={search.provinceId ?? undefined}
+              onChange={(val, data) => {
+                if (data) {
+                  handleSearchChange("provinceId", data.provinceId);
+                  if(data.provinceId !== search.provinceId)handleSearchChange("districtId", undefined)
+                } else {
+                  handleSearchChange("provinceId", undefined);
+                  handleSearchChange("districtId", undefined)
+                }
+              }}
+              labelKey="dbdProvinceName"
+              valueKey="provinceId"
+              placeholder="จังหวัด"
+              onClear={() => {
+                handleSearchChange("provinceId", undefined)
+                handleSearchChange("districtId", undefined)
+              }}
+              onOpen={()=>{
+                AddressService.getProvinceMaster().then(res=>{
+                  setProvinceSearchDropdown(res)
+                }).catch(err=>{
+                  error({title:err.error})
+                })
+              }}
+            />
+          </BaseForm>
+        </div>
+        <div className="w-[calc(50%-8px)]">
           <BaseForm label="อำเภอ/เขต">
             <Dropdown
-              data={districtMasterData}
-              placeholder="อำเภอ/เขต"
+              data={districtSearchDropdown}
               value={search.districtId ?? undefined}
-              onChange={(val, district) => {
-                if (district) { handleSearchChange("districtId", district.districtId) }
-                else { handleSearchChange("districtId", undefined) }
-              }
-              }
-              labelKey="dbaDistrictName"
+              onChange={(val, data) => {
+                if (data) {
+                  handleSearchChange("districtId", data.districtId);
+                } else {
+                  handleSearchChange("districtId", undefined);
+                }
+              }}
+              labelKey="dbdDistrictName"
               valueKey="districtId"
+              placeholder="อำเภอ/เขต"
               onClear={() => handleSearchChange("districtId", undefined)}
+              onOpen={() =>{
+                if(!search.provinceId){setDistrictSearchDropdown([])}
+                else{
+                  AddressService.getDistrictMasterByProvinceId(search.provinceId).then((res)=>{
+                    setDistrictSearchDropdown(res.district)
+                  }).catch((err)=>{
+                    error({title:err.error})
+                  })
+                }
+              }}
             />
           </BaseForm>
         </div>
@@ -321,10 +373,10 @@ export const DistrictMaster: React.FC = () => {
               <BaseForm label="รหัสอำเภอ/เขต" required={true}>
                 <InputText
                   placeholder="รหัสอำเภอ/เขต"
-                  value={formData.dbaDistrictCode}
+                  value={formData.dbdDistrictCode}
                   maxLength={2}
                   onChange={(val: string) => {
-                    handleChange("dbaDistrictCode", val);
+                    handleChange("dbdDistrictCode", val);
                   }}
                   required
                   submited={submited}
@@ -336,10 +388,10 @@ export const DistrictMaster: React.FC = () => {
               <BaseForm label="อำเภอ/เขต" required={true}>
                 <InputText
                   placeholder="อำเภอ/เขต"
-                  value={formData.dbaDistrictName}
+                  value={formData.dbdDistrictName}
                   maxLength={50}
                   onChange={(val: string) => {
-                    handleChange("dbaDistrictName", val);
+                    handleChange("dbdDistrictName", val);
                   }}
                   required
                   submited={submited}
@@ -356,8 +408,8 @@ export const DistrictMaster: React.FC = () => {
                 className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
-                  handleChange("dbaDistrictCode", "");
-                  handleChange("dbaDistrictName", "");
+                  handleChange("dbdDistrictCode", "");
+                  handleChange("dbdDistrictName", "");
                 }}
               />
               <Button
@@ -389,12 +441,12 @@ export const DistrictMaster: React.FC = () => {
         columns={[
           {
             header: "รหัสอำเภอ/เขต",
-            key: "dbaDistrictCode",
+            key: "dbdDistrictCode",
             class: "whitespace-nowrap",
           },
           {
             header: "ชื่ออำเภอ/เขต",
-            key: "dbaDistrictName",
+            key: "dbdDistrictName",
             class: "whitespace-nowrap",
           },
           {
@@ -452,7 +504,6 @@ export const DistrictMaster: React.FC = () => {
         itemsPerPage={pagging.size}
         totalItem={totalItem}
         totalPage={totalPage}
-
       />
     </>
   );
