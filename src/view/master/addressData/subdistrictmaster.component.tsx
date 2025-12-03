@@ -19,6 +19,7 @@ import BaseForm from "../../../component/ui/baseform.component";
 import InputText from "../../../component/ui/inputtext.component";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { useDialog } from "../../../component/ui/dialog.component";
+import AddressService from "../../../service/address.service";
 
 interface IFormData {
   dbdSubDistrictCode: string;
@@ -31,7 +32,7 @@ interface IFormData {
 interface ISearchData {
   districtId?: number;
   subDistrictId?: number;
-  provinceId?: string;
+  provinceId?: number;
 }
 
 export const SubDistrictMaster: React.FC = () => {
@@ -111,24 +112,12 @@ export const SubDistrictMaster: React.FC = () => {
         setTotalItem(res.total);
         setSubdistrictMasterData(res.data);
       })
-      .catch(() => {});
+      .catch(() => { });
     MasterService.getProvinceMaster()
       .then((res) => {
         setProvinceDropDown(res);
       })
-      .catch(() => {});
-
-    MasterService.getDistrictMaster()
-      .then((res) => {
-        setDistrictDropDown(res);
-      })
-      .catch(() => {});
-
-    MasterService.getSubDistrictMaster()
-      .then((res) => {
-        setSubDistrictDropDown(res);
-      })
-      .catch(() => {});
+      .catch(() => { });
     hideLoading();
   };
 
@@ -147,17 +136,6 @@ export const SubDistrictMaster: React.FC = () => {
     });
     setMode("add");
     //getDropdown
-    showLoading();
-    MasterService.getSubDistrictMasterCreateDropdown()
-      .then((res) => {
-        setDistrictDropDownCreateDropDown(res.districts);
-      })
-      .catch((err) => {
-        hideLoading();
-        error({ title: err.error });
-      });
-
-    hideLoading();
     popupRef.current?.openPopup();
   };
 
@@ -303,14 +281,31 @@ export const SubDistrictMaster: React.FC = () => {
               onChange={(val, data) => {
                 if (data) {
                   handleSearchChange("provinceId", data.provinceId);
+                  if (data.provinceId !== search.provinceId) {
+                    handleSearchChange("districtId", undefined)
+                    handleSearchChange("subDistrictId", undefined)
+                  }
                 } else {
                   handleSearchChange("provinceId", undefined);
+                  handleSearchChange("districtId", undefined)
+                  handleSearchChange("subDistrictId", undefined)
                 }
               }}
               labelKey="dbdProvinceName"
               valueKey="provinceId"
               placeholder="จังหวัด"
-              onClear={() => handleSearchChange("provinceId", undefined)}
+              onClear={() => {
+                handleSearchChange("provinceId", undefined)
+                handleSearchChange("districtId", undefined)
+                handleSearchChange("subDistrictId", undefined)
+              }}
+              onOpen={()=>{
+                AddressService.getProvinceMaster().then(res=>{
+                  setProvinceDropDown(res)
+                }).catch(err=>{
+                  error({title:err.error})
+                })
+              }}
             />
           </BaseForm>
         </div>
@@ -322,14 +317,31 @@ export const SubDistrictMaster: React.FC = () => {
               onChange={(val, data) => {
                 if (data) {
                   handleSearchChange("districtId", data.districtId);
+                  if (data.districtId !== search.districtId) {
+                    handleSearchChange("subDistrictId", undefined)
+                  }
                 } else {
                   handleSearchChange("districtId", undefined);
+                  handleSearchChange("subDistrictId", undefined)
                 }
               }}
-              labelKey="dbaDistrictName"
+              labelKey="dbdDistrictName"
               valueKey="districtId"
               placeholder="อำเภอ/เขต"
-              onClear={() => handleSearchChange("districtId", undefined)}
+              onClear={() => {
+                handleSearchChange("districtId", undefined)
+                handleSearchChange("subDistrictId", undefined)
+              }}
+              onOpen={() => {
+                if (!search.provinceId) { setDistrictDropDown([]) }
+                else {
+                  AddressService.getDistrictMasterByProvinceId(search.provinceId).then((res) => {
+                    setDistrictDropDown(res.district)
+                  }).catch((err) => {
+                    error({ title: err.error })
+                  })
+                }
+              }}
             />
           </BaseForm>
         </div>
@@ -350,6 +362,16 @@ export const SubDistrictMaster: React.FC = () => {
               valueKey="subDistrictId"
               placeholder="ตำบล/แขวง"
               onClear={() => handleSearchChange("subDistrictId", undefined)}
+              onOpen={() => {
+                if (!search.districtId) { setSubDistrictDropDown([]) }
+                else {
+                  AddressService.getSubDistrictByDistrictId(search.districtId).then((res) => {
+                    setSubDistrictDropDown(res.subDistricts)
+                  }).catch((err) => {
+                    error({ title: err.error })
+                  })
+                }
+              }}
             />
           </BaseForm>
         </div>
@@ -431,7 +453,7 @@ export const SubDistrictMaster: React.FC = () => {
                       handleChange("districtId", undefined);
                     }
                   }}
-                  labelKey="dbaDistrictName"
+                  labelKey="dbdDistrictName"
                   valueKey="districtId"
                   placeholder="อำเภอ/เขต"
                   onClear={() => handleChange("districtId", undefined)}
@@ -459,7 +481,7 @@ export const SubDistrictMaster: React.FC = () => {
                 <InputText
                   placeholder="รหัสตำบล/แขวงบน DBD"
                   value={formData.dbdSubDistrictCode ?? undefined}
-                  maxLength={10}
+                  maxLength={2}
                   onChange={(e) => handleChange("dbdSubDistrictCode", e)}
                   required
                   submited={submited}
