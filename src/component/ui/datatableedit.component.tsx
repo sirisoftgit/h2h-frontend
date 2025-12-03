@@ -9,6 +9,7 @@ interface IColumn<T> {
     required?: boolean;
     class?: string;
     type?: "date" | "datetime" | "time" | "text" | "number";
+    maxLength?:number
 }
 
 interface IDataTableEditProps<T> {
@@ -125,6 +126,7 @@ export default function DataTableEdit<
                                                             required={col.required}
                                                             submited={submited}
                                                             disabled={disabled}
+                                                            maxLength={col.maxLength}
                                                         />
                                                     </>
                                             }
