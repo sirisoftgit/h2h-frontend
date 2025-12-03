@@ -83,9 +83,6 @@ export const CustomerJuristicMapping: React.FC = () => {
 
     useEffect(() => {
         handleGetData(pagging);
-
-        handleGetCbs();
-        handleGetDbd();
     }, []);
 
     const handleGetData = (pagging: IPaggingSearch) => {
@@ -108,21 +105,20 @@ export const CustomerJuristicMapping: React.FC = () => {
 
             .then((res) => {
                 setCbsList(res);
-                console.log("cbsList res", res);
-                hideLoading();
             })
-            .catch(() => { });
+            .catch((err) => {
+                error({ title: err.error })
+            });
     };
 
     const handleGetDbd = () => {
         MasterService.getJuristicTypeMaster()
-
             .then((res) => {
                 setJuristicTypeList(res);
-                console.log("juristicTypeList res", res);
-                hideLoading();
             })
-            .catch(() => { });
+            .catch((err) => {
+                error({ title: err.error })
+            });
     };
 
     const handleAdd = () => {
@@ -157,7 +153,7 @@ export const CustomerJuristicMapping: React.FC = () => {
     const handleSave = () => {
         setSubmit(true);
 
-        if (!formData.juristicTypeId || !formData.cbsCustomerTypeId || !formData.prefix || !formData.suffix) {
+        if (!formData.juristicTypeId || !formData.cbsCustomerTypeId) {
             return;
         }
         const payload: ICustomerJuristicTypeMappingPayload = {
@@ -263,7 +259,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                             }}
                             labelKey="customerTypeName"
                             valueKey="cbsCustomerTypeId"
-                            placeholder="CBS Code"
+                            placeholder="ประเภทนิติบุคคล (CBS)"
                             onClear={() => setSearchText((prev) => ({ ...prev, cbsCustomerName: undefined }))}
                             onOpen={() => {
                                 handleGetCbs();
@@ -291,7 +287,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                             }}
                             labelKey="dbdJuristicTypeName"
                             valueKey="juristicTypeId"
-                            placeholder="DBD Code"
+                            placeholder="ประเภทนิติบุคคล (DBD)"
                             onClear={() => setSearchText((prev) => ({ ...prev, juristicName: undefined }))}
                             onOpen={() => {
                                 handleGetDbd();
@@ -345,7 +341,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                 <div className="w-full">
                     <div className="flex gap-4 mx-8 flex-wrap">
                         <div className="w-[calc(50%-8px)]">
-                            <BaseForm label="CBS Code" required={true}>
+                            <BaseForm label="ประเภทนิติบุคคล (CBS)" required={true}>
                                 <Dropdown
                                     data={cbsList}
                                     value={formData.cbsCustomerTypeId ?? undefined}
@@ -358,7 +354,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                                     }}
                                     labelKey="customerTypeName"
                                     valueKey="cbsCustomerTypeId"
-                                    placeholder="CBS Code"
+                                    placeholder="ประเภทนิติบุคคล (CBS)"
                                     onClear={() => handleChange("cbsCustomerTypeId", undefined)}
                                     required
                                     submited={submit}
@@ -369,12 +365,15 @@ export const CustomerJuristicMapping: React.FC = () => {
                                             </div>
                                         )
                                     }}
+                                    onOpen={() => {
+                                        handleGetCbs();
+                                    }}
                                 />
                             </BaseForm>
                         </div>
 
                         <div className="w-[calc(50%-8px)]">
-                            <BaseForm label="DBD Code" required={true}>
+                            <BaseForm label="ประเภทนิติบุคคล (DBD)" required={true}>
                                 <Dropdown
                                     data={juristicTypeList}
                                     value={formData.juristicTypeId ?? undefined}
@@ -387,7 +386,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                                     }}
                                     labelKey="dbdJuristicTypeName"
                                     valueKey="juristicTypeId"
-                                    placeholder="DBD Code"
+                                    placeholder="ประเภทนิติบุคคล (DBD)"
                                     onClear={() => handleChange("juristicTypeId", undefined)}
                                     required
                                     submited={submit}
@@ -398,27 +397,28 @@ export const CustomerJuristicMapping: React.FC = () => {
                                             </div>
                                         )
                                     }}
+                                    onOpen={() => {
+                                        handleGetDbd();
+                                    }}
                                 />
                             </BaseForm>
                         </div>
                     </div>
                     <div className="flex gap-4 mx-8 flex-wrap">
                         <div className="w-[calc(50%-8px)]">
-                            <BaseForm label="คำนำหน้า" required={true}>
+                            <BaseForm label="คำนำหน้า">
                                 <InputText
                                     placeholder="คำนำหน้า"
                                     value={formData.prefix}
                                     onChange={(val: string) => {
                                         handleChange("prefix", val);
                                     }}
-                                    required
-                                    submited={submit}
                                 />
                             </BaseForm>
                         </div>
 
                         <div className="w-[calc(50%-8px)]">
-                            <BaseForm label="คำต่อท้าย" required={true}>
+                            <BaseForm label="คำต่อท้าย">
                                 <InputText
                                     placeholder="คำต่อท้าย"
                                     value={formData.suffix}
@@ -426,8 +426,6 @@ export const CustomerJuristicMapping: React.FC = () => {
                                     onChange={(val: string) => {
                                         handleChange("suffix", val);
                                     }}
-                                    required
-                                    submited={submit}
                                 />
                             </BaseForm>
                         </div>

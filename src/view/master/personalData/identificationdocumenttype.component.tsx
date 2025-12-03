@@ -263,7 +263,7 @@ export const IdentificationDocumentType: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลประเภทเอกสารยืนยันตัวตน" : "แก้ไขข้อมูลประเภทเอกสารยืนยันตัวตน"
+          mode === "add" ? "เพิ่มประเภทเอกสารยืนยันตัวตน" : "แก้ไขประเภทเอกสารยืนยันตัวตน"
         }
         ref={popupRef}
         onClose={() => { }}

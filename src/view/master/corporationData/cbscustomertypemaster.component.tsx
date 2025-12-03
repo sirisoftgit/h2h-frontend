@@ -195,7 +195,7 @@ export const CbsCustomerType: React.FC = () => {
         <>
             <PopupDialog
                 header={
-                    mode === "add" ? "เพิ่มข้อมูลประเภทนิติบุคคล" : "แก้ไขข้อมูลประเภทนิติบุคคล"
+                    mode === "add" ? "เพิ่มประเภทนิติบุคคล (CBS)" : "แก้ไขประเภทนิติบุคคล (CBS)"
                 }
                 ref={popupRef}
                 onClose={() => { }}
@@ -203,9 +203,9 @@ export const CbsCustomerType: React.FC = () => {
                 <div className="w-full">
                     <div className="flex gap-4 mx-8 flex-wrap">
                         <div className="w-[calc(50%-8px)]">
-                            <BaseForm label="รหัสประเภทนิติบุคคล" required={true}>
+                            <BaseForm label="รหัสประเภทลูกค้า" required={true}>
                                 <InputText
-                                    placeholder="รหัสประเภทนิติบุคคล"
+                                    placeholder="รหัสประเภทลูกค้า"
                                     value={formData.customerTypeCode}
                                     maxLength={3}
                                     onChange={(val: string) => {
@@ -218,9 +218,9 @@ export const CbsCustomerType: React.FC = () => {
                         </div>
 
                         <div className="w-[calc(50%-8px)]">
-                            <BaseForm label="ประเภทนิติบุคคล" required={true}>
+                            <BaseForm label="ประเภทลูกค้า" required={true}>
                                 <InputText
-                                    placeholder="ประเภทนิติบุคคล"
+                                    placeholder="ประเภทลูกค้า"
                                     value={formData.customerTypeName}
                                     maxLength={50}
                                     onChange={(val: string) => {
@@ -275,12 +275,12 @@ export const CbsCustomerType: React.FC = () => {
                 data={cbsCustomerTypeData}
                 columns={[
                     {
-                        header: "รหัสประเภทนิติบุคคล",
+                        header: "รหัสประเภทลูกค้า",
                         key: "customerTypeCode",
                         class: "whitespace-nowrap",
                     },
                     {
-                        header: "ประเภทนิติบุคคล",
+                        header: "ประเภทลูกค้า",
                         key: "customerTypeName",
                         class: "whitespace-nowrap",
                     },

@@ -255,7 +255,7 @@ export const PrefixMaster: React.FC = () => {
     <>
       <div className="flex">
         <div className="w-full">
-          <BaseForm label="คำนำหน้า(ตัวย่อ)">
+          <BaseForm label="คำนำหน้า (ตัวย่อ)">
             <Dropdown
               data={prefixDropdown}
               value={searchByID.prefixId}
@@ -270,7 +270,7 @@ export const PrefixMaster: React.FC = () => {
               }}
               labelKey="dbdPrefixNameTh"
               valueKey="prefixId"
-              placeholder="คำนำหน้า(ตัวย่อ)"
+              placeholder="คำนำหน้า (ตัวย่อ)"
               onClear={() => {
                   handleSearchChange("dbdPrefixNameTh", undefined)
                   handleSearchByIdChange("prefixId", undefined)
@@ -290,7 +290,7 @@ export const PrefixMaster: React.FC = () => {
         </div>
 
         <div className="w-full">
-          <BaseForm label="คำนำหน้า(เต็ม)">
+          <BaseForm label="คำนำหน้า (เต็ม)">
             <Dropdown
               data={prefixDropdown}
               value={searchByID.prefixId}
@@ -308,7 +308,7 @@ export const PrefixMaster: React.FC = () => {
               }}
               labelKey="dbdPrefixFullNameTh"
               valueKey="prefixId"
-              placeholder="คำนำหน้า(เต็ม)"
+              placeholder="คำนำหน้า (เต็ม)"
               onClear={() => {
                 handleSearchChange("dbdPrefixFullNameTh", undefined);
                 handleSearchByIdChange("prefixId", undefined);
@@ -365,9 +365,9 @@ export const PrefixMaster: React.FC = () => {
               </BaseForm>
             </div>
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="คำนำหน้า(ตัวย่อ)" required>
+              <BaseForm label="คำนำหน้า (ตัวย่อ)" required>
                 <InputText
-                  placeholder="คำนำหน้า(ตัวย่อ)"
+                  placeholder="คำนำหน้า (ตัวย่อ)"
                   value={formData.dbdPrefixNameTh}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -380,9 +380,9 @@ export const PrefixMaster: React.FC = () => {
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="คำนำหน้า(เต็ม)" required>
+              <BaseForm label="คำนำหน้า (เต็ม)" required>
                 <InputText
-                  placeholder="คำนำหน้า(เต็ม)"
+                  placeholder="คำนำหน้า (เต็ม)"
                   value={formData.dbdPrefixFullNameTh}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -425,7 +425,7 @@ export const PrefixMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการประเภทคำนำหน้าชื่อ"
+        header="รายการคำนำหน้าชื่อ"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -445,12 +445,12 @@ export const PrefixMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "คำนำหน้า(ตัวย่อ)",
+            header: "คำนำหน้า (ตัวย่อ)",
             key: "dbdPrefixNameTh",
             class: "whitespace-nowrap",
           },
           {
-            header: "คำนำหน้า(เต็ม)",
+            header: "คำนำหน้า (เต็ม)",
             key: "dbdPrefixFullNameTh",
             class: "whitespace-nowrap",
           },

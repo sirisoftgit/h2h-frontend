@@ -195,7 +195,7 @@ export const JuristicType: React.FC = () => {
     <>
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลประเภทนิติบุคคล" : "แก้ไขข้อมูลประเภทนิติบุคคล"
+          mode === "add" ? "เพิ่มประเภทนิติบุคคล (DBD)" : "แก้ไขประเภทนิติบุคคล (DBD)"
         }
         ref={popupRef}
         onClose={() => { }}
