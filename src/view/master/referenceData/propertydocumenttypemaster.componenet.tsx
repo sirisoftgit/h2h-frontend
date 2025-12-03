@@ -196,6 +196,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
   };
   return (
     <>
+      {false && <>
       <div className="flex   ">
         <div className="w-full">
           <BaseForm label="ประเภทอสังหาริมทรัพย์ ">
@@ -234,6 +235,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
           </div>
         </div>
       </BaseForm>
+      </>}
 
       <PopupDialog
         header={

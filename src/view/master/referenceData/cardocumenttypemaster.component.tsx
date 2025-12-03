@@ -213,6 +213,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
 
   return (
     <>
+      {false && <>
       <div className="flex   ">
         <div className="w-full">
           <BaseForm label="เอกสาประเภทรถยนต์">
@@ -252,6 +253,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
           </div>
         </div>
       </BaseForm>
+      </>}
 
       <PopupDialog
         header={
