@@ -12,15 +12,16 @@ export interface ICBSAccountTypeList {
 }
 
 export interface ICBSAccountTypePayload {
-    cbsAccountTypeId:number
+    cbsAccountTypeId: number
     cbsAccountTypeName: string
     depositAccountTypeMaster: IDepositAccountTypeBase[]
 }
 
 export interface IDepositAccountTypeBase {
-    depositAccountTypeId:number
+    depositAccountTypeId: number
     cbsProductTypeCode: string
     cbsProductTypeName: string
     dbdDepositAccountTypeCode: string
     dbdDepositAccountTypeName: string
+    cbsAccountTypeId: number
 }

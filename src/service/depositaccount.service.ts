@@ -19,8 +19,8 @@ const DepositAccountService = {
     return api.delete("/api/master/cbs-account-type-master/"+id);
   },
 
-  async getCBSAccountTypeEdit(id:number|string): Promise<unknown> {
-    return api.get("/api/master/cbs-account-type-master/edit"+id);
+  async getCBSAccountTypeEdit(id:number|string): Promise<ICBSAccountTypePayload> {
+    return api.get("/api/master/cbs-account-type-master/edit/"+id);
   },
 };
 

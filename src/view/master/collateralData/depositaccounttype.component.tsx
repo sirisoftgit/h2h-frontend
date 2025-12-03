@@ -33,7 +33,7 @@ export const DepositAccountType: React.FC = () => {
     cbsAccountTypeName: undefined
   });
 
-  const [searchText, setSearchText] = useState<string>("");
+  //const [searchText, setSearchText] = useState<string>("");
 
   const [formDataArray, setFormDataArray] = useState<IFormDataArray[]>([]);
 
@@ -116,6 +116,7 @@ export const DepositAccountType: React.FC = () => {
           cbsProductTypeName: deposit.cbsProductTypeName,
           dbdDepositAccountTypeCode: deposit.dbdDepositAccountTypeCode,
           dbdDepositAccountTypeName: deposit.dbdDepositAccountTypeName,
+          cbsAccountTypeId: deposit.cbsAccountTypeId
         };
       }),
     }
@@ -126,6 +127,7 @@ export const DepositAccountType: React.FC = () => {
           success({ title: "เพิ่มข้อมูลสำเร็จ" })
           hideLoading()
           handleSearch(pagging)
+          popupRef.current?.closePopup();
         })
         .catch((err) => {
           error({ title: err.error })
@@ -134,11 +136,17 @@ export const DepositAccountType: React.FC = () => {
     }
     else {
       payload.cbsAccountTypeId = editTarget.cbsAccountTypeId
+      payload.depositAccountTypeMaster.forEach(item=>{
+        item.cbsAccountTypeId = editTarget.cbsAccountTypeId
+      })
+      console.log(payload)
+      
       DepositAccountService.putCBSAccountTypeEdit(payload)
         .then(() => {
           success({ title: "แก้ไขข้อมูลสำเร็จ" })
           hideLoading()
           handleSearch(pagging)
+          popupRef.current?.closePopup();
         })
         .catch((err) => {
           error({ title: err.error })
@@ -166,8 +174,17 @@ export const DepositAccountType: React.FC = () => {
       cbsAccountTypeName: data.cbsAccountTypeName
     })
     //get deposit by id
-    setFormDataArray([])
-    popupRef.current?.openPopup();
+    showLoading()
+    DepositAccountService.getCBSAccountTypeEdit(data.cbsAccountTypeId).then((res) => {
+      console.log(res)
+      hideLoading()
+      setFormDataArray([...res.depositAccountTypeMaster])
+      popupRef.current?.openPopup();
+    }).catch(err => {
+      error({ title: err.error })
+      setFormDataArray([])
+      hideLoading()
+    })
   }
 
   const handleDelete = (data: ICBSAccountTypeList) => {
@@ -249,7 +266,8 @@ export const DepositAccountType: React.FC = () => {
                     cbsProductTypeCode: "",
                     cbsProductTypeName: "",
                     dbdDepositAccountTypeCode: "",
-                    dbdDepositAccountTypeName: ""
+                    dbdDepositAccountTypeName: "",
+                    cbsAccountTypeId: 0,
                   }])
                 }}
                 showDelete
@@ -274,28 +292,28 @@ export const DepositAccountType: React.FC = () => {
                   required: true,
                   class: "font-medium whitespace-nowrap min-w-[200px]",
                   placeHolder: "รหัสประเภทผลิตภัณฑ์",
-                  maxLength:4,
+                  maxLength: 4,
                 }, {
                   header: "ประเภทผลิตภัณฑ์",
                   key: "cbsProductTypeName",
                   required: true,
                   class: "font-medium whitespace-nowrap min-w-[200px]",
                   placeHolder: "ประเภทผลิตภัณฑ์",
-                  maxLength:100,
+                  maxLength: 100,
                 }, {
                   header: "รหัสประเภทบัญชีเงินฝาก (DBD)",
                   key: "dbdDepositAccountTypeCode",
                   required: true,
                   class: "font-medium whitespace-nowrap min-w-[200px]",
                   placeHolder: "รหัสประเภทบัญชีเงินฝาก (DBD)",
-                  maxLength:1,
+                  maxLength: 1,
                 }, {
                   header: "ประเภทบัญชีเงินฝาก (DBD)",
                   key: "dbdDepositAccountTypeName",
                   required: true,
                   class: "font-medium whitespace-nowrap min-w-[200px]",
                   placeHolder: "ประเภทบัญชีเงินฝาก (DBD)",
-                  maxLength:50,
+                  maxLength: 50,
                 }]}
                 submited={submited}
               />
@@ -315,9 +333,7 @@ export const DepositAccountType: React.FC = () => {
               <Button
                 text="บันทึก"
                 className="p-[12px] text-[16px]"
-                onClick={() => {
-                  handleSave();
-                }}
+                onClick={() => handleSave()}
               />
             </div>
           </div>
