@@ -34,6 +34,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
   });
 
   const [searchText, setSearchText] = useState<ISearchData>({});
+  const [currentSearchText, setCurrentSearchText] = useState<ISearchData>({});
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IInventoryGoodsUnitMaster>({
@@ -177,16 +178,10 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
     })
   };
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload: IPaggingSearch = {
-      ...p,
-      page: 1,
-      filter: {
-        dbdInventoryGoodsUnitName: searchText || undefined,
-      },
-    };
-    setPagging(payload);
-    handleGetData(payload);
+  const handleSearch = (pagging: IPaggingSearch, searchText?: ISearchData) => {
+    setPagging(pagging);
+    if (searchText) setCurrentSearchText(searchText);
+    handleGetData({ ...pagging, filter: searchText ? searchText : currentSearchText });
   };
 
   const handleSearchClear = () => {
@@ -232,7 +227,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(pagging);
+                handleSearch(pagging, searchText);
               }}
             />
           </div>
