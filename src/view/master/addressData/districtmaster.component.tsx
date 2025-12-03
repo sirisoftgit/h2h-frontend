@@ -108,6 +108,7 @@ export const DistrictMaster: React.FC = () => {
         hideLoading();
       })
       .catch((err) => {
+        error({ title: err.error })
         hideLoading();
       })
       .finally(() => { });
@@ -115,10 +116,8 @@ export const DistrictMaster: React.FC = () => {
 
   const handleGetProvince = () => {
     MasterService.getProvinceMaster()
-
       .then((res) => {
         setProvinceList(res);
-        hideLoading();
       })
       .catch(() => { });
   };
@@ -367,6 +366,13 @@ export const DistrictMaster: React.FC = () => {
                   onClear={() => handleChange("provinceId", undefined)}
                   required
                   submited={submited}
+                  onOpen={()=>{
+                              MasterService.getProvinceMaster()
+                .then((res) => {
+                  setProvinceList(res);
+                })
+                .catch(() => { });
+                  }}
                 />
               </BaseForm>
             </div>

@@ -121,25 +121,25 @@ export const CountryMaster: React.FC = () => {
       return;
     }
 
-    if (!isThai(formData.countryTh)) {
-      error({ title: "countryTh must be Thai" })
-      return;
-    }
+    // if (!isThai(formData.countryTh)) {
+    //   error({ title: "countryTh must be Thai" })
+    //   return;
+    // }
 
-    if (!isEnglish(formData.countryEn)) {
-      error({ title: "countryEn must be English" })
-      return;
-    }
+    // if (!isEnglish(formData.countryEn)) {
+    //   error({ title: "countryEn must be English" })
+    //   return;
+    // }
 
-    if (!isThai(formData.nationalityTh)) {
-      error({ title: "nationalityTh must be Thai" })
-      return;
-    }
+    // if (!isThai(formData.nationalityTh)) {
+    //   error({ title: "nationalityTh must be Thai" })
+    //   return;
+    // }
 
-    if (!isEnglish(formData.nationalityEn)) {
-      error({ title: "nationalityEn must be English" })
-      return;
-    }
+    // if (!isEnglish(formData.nationalityEn)) {
+    //   error({ title: "nationalityEn must be English" })
+    //   return;
+    // }
 
     //validate end
     const payload: ICountryMasterPayload = {
