@@ -76,7 +76,6 @@ export const BaacBranchMaster: React.FC = () => {
   const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
     handleGetData(pagging);
-    getProvinceOfficeMaster();
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
@@ -93,21 +92,6 @@ export const BaacBranchMaster: React.FC = () => {
         hideLoading();
         error({ title: err.error });
       })
-      .finally(() => { });
-  };
-
-  const getProvinceOfficeMaster = () => {
-    showLoading();
-    MasterService.getBaacProvinceMaster()
-      .then((res) => {
-        setProvinceOfficeList(res);
-        hideLoading();
-      })
-
-      .catch((err) => {
-        hideLoading();
-      })
-      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -142,7 +126,6 @@ export const BaacBranchMaster: React.FC = () => {
 
       MasterService.postBaacBranchMaster(payload)
         .then(() => {
-
           success({ title: "บันทึกสำเร็จ" })
           hideLoading();
           popupRef.current?.closePopup();
@@ -187,7 +170,17 @@ export const BaacBranchMaster: React.FC = () => {
     })
     setMode("add");
     //getDropdown
-    popupRef.current?.openPopup();
+    showLoading();
+    MasterService.getBaacProvinceMaster()
+      .then((res) => {
+        setProvinceOfficeList(res);
+        hideLoading();
+        popupRef.current?.openPopup();
+      })
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading();
+      })
   }
 
   const handleEdit = (data: IBaacBranchMaster) => {
@@ -201,8 +194,16 @@ export const BaacBranchMaster: React.FC = () => {
       baacProvinceOfficeId: data.baacProvinceOfficeId,
     })
     setMode("edit");
-
-    popupRef.current?.openPopup();
+    MasterService.getBaacProvinceMaster()
+      .then((res) => {
+        setProvinceOfficeList(res);
+        hideLoading();
+        popupRef.current?.openPopup();
+      })
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading();
+      })
   }
 
   const handleDelete = (id: any) => {
