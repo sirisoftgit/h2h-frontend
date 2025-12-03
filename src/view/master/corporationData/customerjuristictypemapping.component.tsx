@@ -215,7 +215,7 @@ export const CustomerJuristicMapping: React.FC = () => {
             message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
             onConfirm: () => {
                 showLoading();
-                MasterService.deleteCbsCustomerTypeMasterById(id)
+                MasterService.deleteCustomerJuristicTypeMappingById(id)
                     .then(() => {
                         success({ title: "ลบข้อมูลสำเร็จ" });
                         handleGetData(pagging);
@@ -464,7 +464,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                 editFunction={handleEdit}
                 deleteMode="function"
                 deleteFunction={(data: ICustomerJuristicTypeMapping, index) => {
-                    handleDelete(data.cbsCustomerTypeId);
+                    handleDelete(data.customerJuristicTypeMappingId);
                 }}
                 data={customerJuristicTypeMappingData}
                 columns={[
