@@ -96,7 +96,7 @@ export interface ISubDistrictMaster {
   isActive: boolean;
   createBy: number;
   updateBy: number;
-  districtMaster: null;
+  districtMaster: IDistrictMaster;
   provinceName: string;
   districtName: string;
   createDate: string;

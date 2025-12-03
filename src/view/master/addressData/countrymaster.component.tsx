@@ -338,7 +338,11 @@ export const CountryMaster: React.FC = () => {
         </div>
       </BaseForm>
 
-      <PopupDialog header="เพิ่มประเทศ" ref={popupRef} onClose={() => { }}>
+      <PopupDialog 
+      header={
+          mode === "add" ? "เพิ่มประเทศ" : "แก้ไขประเทศ"
+        } 
+      ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             {/* BaseForm แรก */}
@@ -357,26 +361,27 @@ export const CountryMaster: React.FC = () => {
 
             {/* BaseForm ที่สอง */}
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ชื่อประเทศภาษาอังกฤษ" required={true}>
-                <InputText
-                  placeholder="ชื่อประเทศภาษาอังกฤษ"
-                  value={formData.countryEn}
-                  maxLength={50}
-                  onChange={(val: string) => handleChange("countryEn", val)}
-                  required
-                  submited={submited}
-                />
-              </BaseForm>
-            </div>
-
-            {/* BaseForm ที่สาม */}
-            <div className="w-[calc(50%-8px)]">
               <BaseForm label="ชื่อประเทศภาษาไทย" required={true}>
                 <InputText
                   placeholder="ชื่อประเทศภาษาไทย"
                   value={formData.countryTh}
                   maxLength={50}
                   onChange={(val: string) => handleChange("countryTh", val)}
+                  required
+                  submited={submited}
+                />
+              </BaseForm>
+            </div>
+            
+
+            {/* BaseForm ที่สาม */}
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="ชื่อประเทศภาษาอังกฤษ" required={true}>
+                <InputText
+                  placeholder="ชื่อประเทศภาษาอังกฤษ"
+                  value={formData.countryEn}
+                  maxLength={50}
+                  onChange={(val: string) => handleChange("countryEn", val)}
                   required
                   submited={submited}
                 />
@@ -439,7 +444,7 @@ export const CountryMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการประเทศและสัญชาติ"
+        header="รายการประเทศ"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -454,7 +459,7 @@ export const CountryMaster: React.FC = () => {
         data={countryMasterData}
         columns={[
           {
-            header: "รหัสประเทศ",
+            header: "รหัสประเทศ/สัญชาติ",
             key: "countryCode",
             class: "whitespace-nowrap",
           },

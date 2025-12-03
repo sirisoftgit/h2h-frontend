@@ -230,11 +230,11 @@ export const ProvinceMaster: React.FC = () => {
                 handleSearchChange("provinceId", undefined)
               }
               }
-              onOpen={()=>{
-                AddressService.getProvinceMaster().then(res=>{
+              onOpen={() => {
+                AddressService.getProvinceMaster().then(res => {
                   setProvinceDropdown(res)
-                }).catch(err=>{
-                  error({title:err.error})
+                }).catch(err => {
+                  error({ title: err.error })
                 })
               }}
             />
@@ -270,27 +270,14 @@ export const ProvinceMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header="เพิ่มข้อมูลจังหวัด"
+        header={
+          mode === "add" ? "เพิ่มจังหวัด" : "แก้ไขจังหวัด"
+        }
         ref={popupRef}
         onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex  gap-4 mx-8">
-            <div className="w-full">
-              <BaseForm label="รหัสจังหวัด" required={true}>
-                <InputText
-                  placeholder="รหัสจังหวัด"
-                  value={formData.dbdProvinceCode}
-                  maxLength={2}
-                  onChange={(val: string) => {
-                    handleChange("dbdProvinceCode", val);
-                  }}
-                  required
-                  submited={submited}
-                />
-              </BaseForm>
-            </div>
-
             <div className="w-full">
               <BaseForm label="จังหวัด" required={true}>
                 <InputText
@@ -299,6 +286,20 @@ export const ProvinceMaster: React.FC = () => {
                   maxLength={50}
                   onChange={(val: string) => {
                     handleChange("dbdProvinceName", val);
+                  }}
+                  required
+                  submited={submited}
+                />
+              </BaseForm>
+            </div>
+            <div className="w-full">
+              <BaseForm label="รหัสจังหวัดบน DBD" required={true}>
+                <InputText
+                  placeholder="รหัสจังหวัดบน DBD"
+                  value={formData.dbdProvinceCode}
+                  maxLength={2}
+                  onChange={(val: string) => {
+                    handleChange("dbdProvinceCode", val);
                   }}
                   required
                   submited={submited}
@@ -350,7 +351,7 @@ export const ProvinceMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "รหัสจังหวัด",
+            header: "รหัสจังหวัดยน DBD",
             key: "dbdProvinceCode",
             class: "whitespace-nowrap",
           },

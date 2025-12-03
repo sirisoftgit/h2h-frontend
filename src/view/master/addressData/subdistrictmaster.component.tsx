@@ -25,8 +25,8 @@ interface IFormData {
   dbdSubDistrictCode: string;
   dbdSubDistrictName: string;
   postalCode: string;
-  districtId: number;
-  provinceName: string;
+  districtId?: number;
+  provinceId?: number;
 }
 
 interface ISearchData {
@@ -42,8 +42,8 @@ export const SubDistrictMaster: React.FC = () => {
     dbdSubDistrictCode: "",
     dbdSubDistrictName: "",
     postalCode: "",
-    districtId: 0,
-    provinceName: "",
+    districtId: undefined,
+    provinceId: undefined,
   });
 
   const [submited, setSubmited] = useState<boolean>(false);
@@ -56,7 +56,31 @@ export const SubDistrictMaster: React.FC = () => {
     postalCode: "",
     provinceName: "",
     districtName: "",
-    districtMaster: null,
+    districtMaster: {
+      districtId: 0,
+      provinceId: 0,
+      dbdDistrictCode: "",
+      dbdDistrictName: "",
+      isActive: false,
+      isDelete: false,
+      createBy: 0,
+      createDate: "",
+      updateBy: 0,
+      updateDate: "",
+      provinceMaster: {
+        createBy: 0,
+        createDate: "",
+        dbdProvinceCode: "",
+        dbdProvinceName: "",
+        districtMaster: [],
+        isActive: false,
+        isDelete: false,
+        provinceId: 0,
+        updateBy: 0,
+        updateDate: ""
+      },
+      subDistrictMaster: []
+    },
     isActive: false,
     isDelete: false,
     createBy: 0,
@@ -131,8 +155,8 @@ export const SubDistrictMaster: React.FC = () => {
       dbdSubDistrictCode: "",
       dbdSubDistrictName: "",
       postalCode: "",
-      districtId: 0,
-      provinceName: "",
+      districtId: undefined,
+      provinceId: undefined,
     });
     setMode("add");
     //getDropdown
@@ -147,7 +171,7 @@ export const SubDistrictMaster: React.FC = () => {
       dbdSubDistrictName: data.dbdSubDistrictName,
       postalCode: data.postalCode,
       districtId: data.districtId,
-      provinceName: data.provinceName,
+      provinceId: data.districtMaster.provinceMaster.provinceId,
     });
     setMode("edit");
     showLoading();
@@ -184,6 +208,10 @@ export const SubDistrictMaster: React.FC = () => {
   };
   const handleSave = () => {
     setSubmited(true);
+    if (!formData.provinceId || !formData.districtId || !formData.dbdSubDistrictCode || !formData.dbdSubDistrictName || !formData.postalCode) {
+      return;
+    }
+
     const payload: ISubDistrictMasterPayload = {
       subDistrictId: 0,
       districtId: 0,
@@ -202,7 +230,7 @@ export const SubDistrictMaster: React.FC = () => {
       payload.dbdSubDistrictName = formData.dbdSubDistrictName;
       payload.postalCode = formData.postalCode;
       payload.districtId = formData.districtId;
-      payload.provinceName = formData.provinceName;
+      payload.provinceName = "";
 
       MasterService.postSubDistrictMaster(payload)
         .then((res) => {
@@ -299,11 +327,11 @@ export const SubDistrictMaster: React.FC = () => {
                 handleSearchChange("districtId", undefined)
                 handleSearchChange("subDistrictId", undefined)
               }}
-              onOpen={()=>{
-                AddressService.getProvinceMaster().then(res=>{
+              onOpen={() => {
+                AddressService.getProvinceMaster().then(res => {
                   setProvinceDropDown(res)
-                }).catch(err=>{
-                  error({title:err.error})
+                }).catch(err => {
+                  error({ title: err.error })
                 })
               }}
             />
@@ -405,7 +433,7 @@ export const SubDistrictMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มข้อมูลผู้ใช้งาน" : "แก้ไขข้อมูลผู้ใช้งาน"
+          mode === "add" ? "เพิ่มตำบล/แขวงและรหัสไปรษณีย์" : "แก้ไขตำบล/แขวงและรหัสไปรษณีย์"
         }
         ref={popupRef}
         onClose={() => {
@@ -419,13 +447,17 @@ export const SubDistrictMaster: React.FC = () => {
               <BaseForm label="จังหวัด" required>
                 <Dropdown
                   data={provinceDropDown}
-                  value={formData.provinceName ?? undefined}
+                  value={formData.provinceId ?? undefined}
                   onChange={(val, data) => {
                     if (data) {
-                      handleChange("provinceName", data.dbdProvinceName);
+                      handleChange("provinceId", data.provinceId);
+                      if (data.provinceId !== formData.provinceId) {
+                        handleChange("districtId", undefined)
+                      }
                       handleProvinceChange(data);
                     } else {
-                      handleChange("provinceName", undefined);
+                      handleChange("provinceId", undefined);
+                      handleChange("districtId", undefined)
                       handleProvinceChange(undefined);
                     }
                   }}
@@ -433,7 +465,8 @@ export const SubDistrictMaster: React.FC = () => {
                   valueKey="provinceId"
                   placeholder="จังหวัด"
                   onClear={() => {
-                    handleChange("provinceName", undefined);
+                    handleChange("provinceId", undefined);
+                    handleChange("districtId", undefined)
                   }}
                   required
                   submited={submited}
@@ -464,9 +497,9 @@ export const SubDistrictMaster: React.FC = () => {
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ตำบล/แขวงบน DBD" required>
+              <BaseForm label="ตำบล/แขวง" required>
                 <InputText
-                  placeholder="ตำบล/แขวงบน DBD"
+                  placeholder="ตำบล/แขวง"
                   value={formData.dbdSubDistrictName ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange("dbdSubDistrictName", e)}
