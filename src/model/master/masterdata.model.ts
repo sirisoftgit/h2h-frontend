@@ -66,8 +66,8 @@ export interface IProvinceMasterPayload {
 export interface IDistrictMaster {
   districtId: number;
   provinceId: number;
-  dbaDistrictCode: string;
-  dbaDistrictName: string;
+  dbdDistrictCode: string;
+  dbdDistrictName: string;
   isActive: boolean;
   isDelete: boolean;
   createBy: number;
@@ -79,8 +79,8 @@ export interface IDistrictMaster {
 }
 
 export interface IDistrictMasterPayload {
-  dbaDistrictCode: string;
-  dbaDistrictName: string;
+  dbdDistrictCode: string;
+  dbdDistrictName: string;
   districtId: number;
   provinceId: number;
   isActive: boolean;
