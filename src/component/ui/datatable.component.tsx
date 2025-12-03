@@ -335,7 +335,7 @@ export default function DataTable<
                             }}
                           >
                             <Switch
-                              defaultValue={row[toggleKey]}
+                              value={row[toggleKey]}
                               onChange={(checked: boolean) => {
                                 toggleFunction(row, index, checked);
                               }}

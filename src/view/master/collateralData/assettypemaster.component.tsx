@@ -42,19 +42,29 @@ export const AssetTypeMaster: React.FC = () => {
       .finally(() => { });
   };
 
-  const handleActiveToggle = (data: IAssetTypeMaster, checked: boolean) => {
+  const handleActiveToggle = (data: IAssetTypeMaster,index:number, checked: boolean) => {
     setAssetTypeMasterData((prev) =>
-      prev.map((item) =>
-        item.assetTypeId === data.assetTypeId
-          ? { ...item, isActive: checked }
-          : item
-      )
+    {
+      const buffer = [...prev]
+      buffer[index].isActive = checked
+      return(buffer)
+    }
     );
   };
 
   const handleCancel = () => {
-    console.log("handleCancel - originalData:", originalData);
-    setAssetTypeMasterData(JSON.parse(JSON.stringify(originalData)));
+   MasterService.getAssetTypeMaster()
+      .then((res) => {
+        const data = Array.isArray(res) ? res : [];
+        console.log("handleGetData fetched:", data);
+        setAssetTypeMasterData(data);
+        hideLoading();
+      })
+      .catch((err) => {
+        console.log("test", err);
+        error({ title: err.error });
+        hideLoading();
+      })
   }
 
   const handleSave = () => {
@@ -62,31 +72,46 @@ export const AssetTypeMaster: React.FC = () => {
     console.log("handleSave - current:", assetTypeMasterData);
     console.log("handleSave - original:", originalData);
 
-    const promises = assetTypeMasterData.map((item, index) => {
-      const originalItem = originalData.find(od => od.assetTypeId === item.assetTypeId);
-      if (originalItem && originalItem.isActive !== item.isActive) {
-        const payload: IAssetTypeMasterPayload = {
-          assetTypeId: item.assetTypeId,
-          cbsAssetCode: item.cbsAssetCode,
-          cbsAssetName: item.cbsAssetName,
-          displayText: item.displayText,
-          isActive: item.isActive,
-        };
-        return MasterService.putAssetTypeMaster(payload);
-      }
-      return null;
-    }).filter(p => p !== null);
-
-    Promise.all(promises)
-      .then(() => {
+    // const promises = assetTypeMasterData.map((item, index) => {
+    //   const originalItem = originalData.find(od => od.assetTypeId === item.assetTypeId);
+    //   if (originalItem && originalItem.isActive !== item.isActive) {
+    //     const payload: IAssetTypeMasterPayload = {
+    //       assetTypeId: item.assetTypeId,
+    //       cbsAssetCode: item.cbsAssetCode,
+    //       cbsAssetName: item.cbsAssetName,
+    //       displayText: item.displayText,
+    //       isActive: item.isActive,
+    //     };
+    //   }
+    //   return null;
+    // }).filter(p => p !== null);
+    showLoading()
+    MasterService.putAssetTypeMaster(assetTypeMasterData).then((res) => {
+        const data = Array.isArray(res) ? res : [];
+        console.log("handleGetData fetched:", data);
+        setAssetTypeMasterData(data);
+        setOriginalData(JSON.parse(JSON.stringify(data)));
         success({ title: "บันทึกข้อมูลสำเร็จ" });
-        handleGetData();
+        hideLoading();
       })
       .catch((err) => {
-        error({ title: "เกิดข้อผิดพลาดในการบันทึกข้อมูล" });
-        handleGetData();
+        console.log("test", err);
+        error({ title: err.error });
         hideLoading();
+      })
+      .finally(() => { 
       });
+
+    // Promise.all(promises)
+    //   .then(() => {
+    //     success({ title: "บันทึกข้อมูลสำเร็จ" });
+    //     handleGetData();
+    //   })
+    //   .catch((err) => {
+    //     error({ title: "เกิดข้อผิดพลาดในการบันทึกข้อมูล" });
+    //     handleGetData();
+    //     hideLoading();
+    //   });
   };
 
   console.log("test", assetTypeMasterData);
@@ -99,7 +124,7 @@ export const AssetTypeMaster: React.FC = () => {
         showToggle
         toggleKey="isActive"
         toggleFunction={(data, index, checked) => {
-          handleActiveToggle(data, checked);
+          handleActiveToggle(data,index, checked);
         }}
         data={assetTypeMasterData}
         columns={[
