@@ -440,13 +440,19 @@ export const DistrictMaster: React.FC = () => {
         data={districtMasterData}
         columns={[
           {
-            header: "รหัสอำเภอ/เขต",
-            key: "dbdDistrictCode",
+            header: "จังหวัด",
+            key: "provinceName",
+            class: "whitespace-nowrap",
+            sort: true,
+          },
+          {
+            header: "อำเภอ/เขต",
+            key: "dbdDistrictName",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่ออำเภอ/เขต",
-            key: "dbdDistrictName",
+            header: "รหัสอำเภอ/เขต",
+            key: "dbdDistrictCode",
             class: "whitespace-nowrap",
           },
           {

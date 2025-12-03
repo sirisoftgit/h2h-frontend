@@ -345,16 +345,15 @@ export const ProvinceMaster: React.FC = () => {
         data={provinceMasterData}
         columns={[
           {
+            header: "จังหวัด",
+            key: "dbdProvinceName",
+            class: "whitespace-nowrap",
+          },
+          {
             header: "รหัสจังหวัด",
             key: "dbdProvinceCode",
             class: "whitespace-nowrap",
           },
-          {
-            header: "ชื่อจังหวัด",
-            key: "dbdProvinceName",
-            class: "whitespace-nowrap",
-          },
-
           {
             header: "สร้างโดย",
             key: "createByName",

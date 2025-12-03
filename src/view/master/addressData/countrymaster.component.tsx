@@ -270,7 +270,7 @@ export const CountryMaster: React.FC = () => {
               }
               labelKey="countryTh"
               valueKey="countryId"
-              placeholder="จังหวัด"
+              placeholder="ชื่อประเทศภาษาไทย"
               onClear={() => {
                 handleSearchChange("countryId", undefined)
               }
@@ -297,7 +297,7 @@ export const CountryMaster: React.FC = () => {
               }}
               labelKey="countryEn"
               valueKey="countryId"
-              placeholder="จังหวัด"
+              placeholder="ชื่อประเทศภาษาอังกฤษ"
               onClear={() => {
                 handleSearchChange("countryId", undefined)
               }
@@ -459,13 +459,23 @@ export const CountryMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
+            header: "ชื่อประเทศภาษาไทย",
+            key: "countryTh",
+            class: "whitespace-nowrap",
+          },
+          {
             header: "ชื่อประเทศภาษาอังกฤษ",
             key: "countryEn",
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อประเทศภาษาไทย",
-            key: "countryTh",
+            header: "สัญชาติภาษาไทย",
+            key: "nationalityTh",
+            class: "whitespace-nowrap",
+          },
+          {
+            header: "สัญชาติภาษาอังกฤษ",
+            key: "nationalityEn",
             class: "whitespace-nowrap",
           },
           {
