@@ -64,7 +64,9 @@ export const BaacBranchMaster: React.FC = () => {
   >([]);
 
   const { showLoading, hideLoading } = useLoading();
-  const [searchText, setSearchText] = useState("");
+  const [searchText, setSearchText] = useState<{branchName?:string}>({});
+  const [currentSearchText, setCurrentSearchText] = useState<{branchName?:string}>({});
+
   const { openConfirmDialog } = useDialog();
   const { success, error } = useToast();
 
@@ -99,7 +101,7 @@ export const BaacBranchMaster: React.FC = () => {
   };
 
   const handleReset = () => {
-    setSearchText("");
+    setSearchText({});
   };
 
   const handleSave = () => {
@@ -229,11 +231,14 @@ export const BaacBranchMaster: React.FC = () => {
     })
   }
 
-  const handleSearch = (paging: IPaggingSearch) => {
+  const handleSearch = (paging: IPaggingSearch, search?: {branchName?:string}) => {
+    if (search) {
+      setCurrentSearchText(search)
+    }
     setPagging({ ...pagging })
 
     showLoading();
-    MasterService.postGetSomeBaacBranchMaster({ ...paging, filter: { branchName: ((searchText !== "") && (searchText !== null) ? searchText : undefined) } })
+    MasterService.postGetSomeBaacBranchMaster({ ...paging, filter: search ? search : currentSearchText })
       .then((res) => {
         setBaacBranchMasterData(res.data);
         hideLoading();
@@ -251,10 +256,10 @@ export const BaacBranchMaster: React.FC = () => {
           <BaseForm label="ชื่อสาขา">
             <InputText
               placeholder="ชื่อสาขา"
-              value={searchText}
+              value={searchText.branchName}
               maxLength={50}
-              onChange={(val: string) => {
-                setSearchText(val);
+              onChange={(val) => {
+                setSearchText({branchName:val});
               }}
             />
           </BaseForm>
@@ -282,7 +287,7 @@ export const BaacBranchMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch({ ...p, page: 1, sortBy: undefined, order: undefined });
+                handleSearch({ ...p},searchText);
               }}
             />
           </div>

@@ -40,6 +40,7 @@ export const DistrictMaster: React.FC = () => {
     provinceId: 0,
   });
   const [search, setSearch] = useState<ISearchData>({})
+  const [currentSearch, setCurrentSearch] = useState<ISearchData>({})
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -244,9 +245,12 @@ export const DistrictMaster: React.FC = () => {
     setSearch((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSearch = (p: IPaggingSearch) => {
+  const handleSearch = (p: IPaggingSearch,search?:ISearchData) => {
+    if(search){
+      setCurrentSearch(search)
+    }
     setPagging(pagging);
-    handleGetData({ ...pagging, filter: search });
+    handleGetData({ ...pagging, filter: search ?search:currentSearch});
   };
 
   return (
@@ -333,7 +337,7 @@ export const DistrictMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(p);
+                handleSearch(p,search);
               }}
             />
           </div>
