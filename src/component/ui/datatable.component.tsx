@@ -284,9 +284,7 @@ export default function DataTable<
                   key={index}
                   className="border-b bg-white hover:bg-gray-50 transition"
                 >
-                  {
-                    showNo?<td>{index}</td>:<></>
-                  }
+                  
                   {columns.map((col, i) => (
                     <td
                       key={i}
