@@ -47,7 +47,7 @@ const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
           </div>
 
           {/* Content */}
-          <div className="mt-4 ">{children}</div>
+          <div className="pt-4 max-h-[80vh] overflow-auto">{children}</div>
         </div>
       </div>
 
