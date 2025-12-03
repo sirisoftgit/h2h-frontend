@@ -216,7 +216,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
       {false && <>
       <div className="flex   ">
         <div className="w-full">
-          <BaseForm label="เอกสาประเภทรถยนต์">
+          <BaseForm label="เอกสารประเภทรถยนต์">
             <InputText
               placeholder="ระบุชื่อเอกสารประเภทรถยนต์"
               value={searchText}

@@ -297,9 +297,9 @@ export const BaacBranchMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสองกรค์ระดับสาขา" required={true}>
+              <BaseForm label="รหัสองค์กรระดับสาขา" required={true}>
                 <InputText
-                  placeholder="รหัสองกรค์ระดับสาขา"
+                  placeholder="รหัสองค์กรค์ระดับสาขา"
                   value={formData.orgBranchCode}
                   maxLength={9}
                   onChange={(val: string) => {

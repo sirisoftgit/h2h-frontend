@@ -70,7 +70,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
       bypass: true,
       children: [
         {
-          label: "การจัดการสิทธิ์ผู้ใช้งาน",
+          label: "การจัดการสิทธิผู้ใช้งาน",
           accessCategoryId: 1,
           children: [
             {
@@ -78,7 +78,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
               accessItemId: 1,
             },
             {
-              label: "การจัดการสิทธิ์", href: "/master/role/list",
+              label: "การจัดการสิทธิ", href: "/master/role/list",
               accessItemId: 2,
             },
           ],
@@ -160,7 +160,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
       bypass: true,
       children: [
         {
-          label: "การจัดการสิทธิ์ผู้ใช้งาน",
+          label: "การจัดการสิทธิผู้ใช้งาน",
           accessCategoryId: 1,
           children: [
             {
@@ -169,7 +169,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
               accessItemId: 1,
             },
             {
-              label: "การจัดการสิทธิ์",
+              label: "การจัดการสิทธิ",
               href: "/setting/role/list",
               accessItemId: 2,
             },

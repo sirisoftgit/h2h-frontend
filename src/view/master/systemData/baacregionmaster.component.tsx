@@ -355,7 +355,7 @@ export const BaacRegionMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "รหัส ฝสช.",
+            header: "รหัส ฝสข.",
             key: "regionCode",
             class: "whitespace-nowrap",
           },

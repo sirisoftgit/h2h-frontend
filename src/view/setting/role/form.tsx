@@ -280,7 +280,7 @@ const RoleForm: React.FC = () => {
           </div>
 
           <div className="bg-white rounded-[20px] overflow-hidden p-5 shadow-md">
-            <h2>สิทธิ์การใช้งานระบบ</h2>
+            <h2>สิทธิการใช้งานระบบ</h2>
             <hr className="mb-2"></hr>
             <div className="flex items-center justify-between select-none px-4 py-3 relative mb-2">
               <div className="flex justify-center items-center absolute">
