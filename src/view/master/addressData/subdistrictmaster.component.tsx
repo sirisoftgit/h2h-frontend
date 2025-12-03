@@ -94,6 +94,8 @@ export const SubDistrictMaster: React.FC = () => {
   >([]);
 
   const [search, setSearch] = useState<ISearchData>({});
+  const [currnetSearch, setCurrentSearch] = useState<ISearchData>({});
+
   const { success, error } = useToast();
   const { showLoading, hideLoading } = useLoading();
   const { openConfirmDialog } = useDialog();
@@ -159,6 +161,7 @@ export const SubDistrictMaster: React.FC = () => {
       provinceId: undefined,
     });
     setMode("add");
+    setDistrictDropDownCreateDropDown([])
     //getDropdown
     popupRef.current?.openPopup();
   };
@@ -270,9 +273,12 @@ export const SubDistrictMaster: React.FC = () => {
     }
   };
 
-  const handleSearch = (pagging: IPaggingSearch) => {
+  const handleSearch = (pagging: IPaggingSearch,search?:ISearchData) => {
+    if(search){
+      setCurrentSearch(search)
+    }
     setPagging({ ...pagging });
-    handleGetData({ ...pagging, filter: search });
+    handleGetData({ ...pagging, filter: search?search:currnetSearch });
   };
 
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
@@ -424,7 +430,7 @@ export const SubDistrictMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(p);
+                handleSearch(p,search);
               }}
             />
           </div>
@@ -453,12 +459,12 @@ export const SubDistrictMaster: React.FC = () => {
                       handleChange("provinceId", data.provinceId);
                       if (data.provinceId !== formData.provinceId) {
                         handleChange("districtId", undefined)
+                        setDistrictDropDownCreateDropDown([])
                       }
-                      handleProvinceChange(data);
                     } else {
                       handleChange("provinceId", undefined);
                       handleChange("districtId", undefined)
-                      handleProvinceChange(undefined);
+                      setDistrictDropDownCreateDropDown([])
                     }
                   }}
                   labelKey="dbdProvinceName"
@@ -492,6 +498,18 @@ export const SubDistrictMaster: React.FC = () => {
                   onClear={() => handleChange("districtId", undefined)}
                   required
                   submited={submited}
+                  onOpen={
+                    ()=>{
+                      if (!formData.provinceId) { setDistrictDropDownCreateDropDown([]) }
+                else {
+                  AddressService.getDistrictMasterByProvinceId(formData.provinceId).then((res) => {
+                    setDistrictDropDownCreateDropDown(res.district)
+                  }).catch((err) => {
+                    error({ title: err.error })
+                  })
+                }
+                    }
+                  }
                 />
               </BaseForm>
             </div>
@@ -527,7 +545,7 @@ export const SubDistrictMaster: React.FC = () => {
                 <InputText
                   placeholder="รหัสไปรษณีย์"
                   value={formData.postalCode ?? undefined}
-                  maxLength={6}
+                  maxLength={5}
                   onChange={(e) => handleChange("postalCode", e)}
                   required
                   submited={submited}

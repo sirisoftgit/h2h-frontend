@@ -51,7 +51,7 @@ export default function DataTableEdit<
     return (
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
             <div className="w-full bg-white rounded-lg">
-                <div className="flex flex-row justify-between items-center mb-4 gap-3 bg-white p-4 rounded-t-lg  ">
+                <div className="flex flex-row justify-between items-center gap-3 bg-white p-4 rounded-t-lg  ">
                     <h2 className="text-[16px] font-medium text-gray-800 text-left ">
                         {header}
                     </h2>

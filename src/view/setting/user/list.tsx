@@ -14,7 +14,7 @@ const UserAndEmployeeRoleMappingList: React.FC = () => {
           </Panel>
 
           <Panel header="จัดการตำแหน่งและบทบาท">
-            <PosittionRoleList/>
+            <PosittionRoleList />
           </Panel>
         </div>
       </Layout>

@@ -12,43 +12,56 @@ import { ClaimSpecificDebtorMaster } from "./claimspecificdebtormaster.component
 import { TitleDeedTypeMaster } from "./titledeedtypemaster.component";
 
 const ReferenceData: React.FC = () => {
-  useEffect(() => { }, []);
+  const [accessItem, setAccessItem] = useState<number[]>([]);
+
+  useEffect(() => {
+    const accessibleItem = localStorage.getItem("accessItem");
+    const accessibleItemArray: number[] = JSON.parse(accessibleItem ?? "[]");
+    setAccessItem(accessibleItemArray);
+  }, [])
   return (
     <div>
       <Layout header="ข้อมูลประเภทเอกสารอ้างอิง">
         <>
           <div className="space-y-8">
-            <Panel header="ข้อมูลประเภทเอกสารสิทธิที่ดิน">
-              <TitleDeedTypeMaster />
-            </Panel>
-
-            <Panel header="ข้อมูลประเภทเอกสารสิทธิเรียกร้อง">
-              <ClaimSpecificDebtorMaster />
-            </Panel>
-
-            <Panel header="ข้อมูลประเภทเอกสารอ้างอิงเรือ">
-              <ShipDocumentTypeMaster />
-            </Panel>
-
-            <Panel header="ข้อมูลประเภทเอกสารอ้างอิงรถ">
-              <CarDocumentTypeMaster />
-            </Panel>
-
-            <Panel header="ข้อมูลประเภทเอกสารอ้างอิงเครื่องบิน">
-              <AircraftDocumentTypeMaster />
-            </Panel>
-
+            {accessItem.includes(25) &&
+              <Panel header="ข้อมูลประเภทเอกสารสิทธิที่ดิน">
+                <TitleDeedTypeMaster />
+              </Panel>
+            }
+            {accessItem.includes(26) &&
+              <Panel header="ข้อมูลประเภทเอกสารสิทธิเรียกร้อง">
+                <ClaimSpecificDebtorMaster />
+              </Panel>
+            }
+            {accessItem.includes(28) &&
+              <Panel header="ข้อมูลประเภทเอกสารอ้างอิงเรือ">
+                <ShipDocumentTypeMaster />
+              </Panel>
+            }
+            {accessItem.includes(29) &&
+              <Panel header="ข้อมูลประเภทเอกสารอ้างอิงรถ">
+                <CarDocumentTypeMaster />
+              </Panel>
+            }
+            {accessItem.includes(30) &&
+              <Panel header="ข้อมูลประเภทเอกสารอ้างอิงเครื่องบิน">
+                <AircraftDocumentTypeMaster />
+              </Panel>
+            }
+            {accessItem.includes(31) &&
+              <Panel header="ข้อมูลประเภทเอกสารอ้างอิงอสังหาริมทรัพย์">
+                <PropertyDocumentTypeMaster />
+              </Panel>
+            }
+            {accessItem.includes(32) &&
+              <Panel header="ข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร">
+                <MachineDocumentTypeMaster />
+              </Panel>
+            }
             {/* <Panel header="ข้อมูลประเภทเอกสารสิทธิการเช่า">
               <RentalAssetTypeMaster />
             </Panel> */}
-
-            <Panel header="ข้อมูลประเภทเอกสารอ้างอิงอสังหาริมทรัพย์">
-              <PropertyDocumentTypeMaster />
-            </Panel>
-
-            <Panel header="ข้อมูลประเภทเอกสารอ้างอิงเครื่องจักร">
-              <MachineDocumentTypeMaster />
-            </Panel>
           </div>
         </>
       </Layout>

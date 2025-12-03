@@ -119,7 +119,7 @@ const MasterService = {
   },
 
   async putAssetTypeMaster(
-    payload: IAssetTypeMasterPayload
+    payload: IAssetTypeMasterPayload[]
   ): Promise<IAssetTypeMasterPayload> {
     return api.put("/api/master/asset-type-master", payload);
   },

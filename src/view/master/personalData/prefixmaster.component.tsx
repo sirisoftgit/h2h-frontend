@@ -235,6 +235,7 @@ export const PrefixMaster: React.FC = () => {
 
   const [search, setSearch] = useState<ISearchData>({});
   const [searchByID, setSearchByID] = useState<ISearchDataById>({});
+  const [currentSearchByID, setCurrentSearchByID] = useState<ISearchDataById>({});
 
   const handleSearchClear = () => {
     setSearch({
@@ -251,9 +252,12 @@ export const PrefixMaster: React.FC = () => {
     setSearchByID((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSearch = (pagging: IPaggingSearch) => {
+  const handleSearch = (pagging: IPaggingSearch, search?: ISearchDataById) => {
+    if (search) {
+      setCurrentSearchByID(search)
+    }
     setPagging(pagging);
-    handleGetData({ ...pagging, filter: searchByID });
+    handleGetData({ ...pagging, filter: search ? search : currentSearchByID });
   };
 
   return (
@@ -277,9 +281,9 @@ export const PrefixMaster: React.FC = () => {
               valueKey="prefixId"
               placeholder="คำนำหน้า (ตัวย่อ)"
               onClear={() => {
-                  handleSearchChange("dbdPrefixNameTh", undefined)
-                  handleSearchByIdChange("prefixId", undefined)
-                }
+                handleSearchChange("dbdPrefixNameTh", undefined)
+                handleSearchByIdChange("prefixId", undefined)
+              }
               }
               onOpen={() => {
                 MasterService.getPrefixMaster()
@@ -343,7 +347,7 @@ export const PrefixMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(pagging);
+                handleSearch(pagging,searchByID);
               }}
             />
           </div>
