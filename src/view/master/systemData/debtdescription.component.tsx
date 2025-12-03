@@ -113,6 +113,7 @@ export const DebtDescriptionMaster: React.FC = () => {
               onChange={(e) => handleChange("debtDescription", e.target.value)}
               placeholder="กรอกข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ"
               autoSize={{ minRows: 18, maxRows: 18 }}
+              style={{fontFamily:"IBM Plex Sans Thai"}}
             />
 
             <div className="ml-auto flex space-x-4 w-[200px] h-[40px] mt-5 mb-5">

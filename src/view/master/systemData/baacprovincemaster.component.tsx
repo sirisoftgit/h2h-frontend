@@ -275,9 +275,9 @@ export const BaacProvinceMaster: React.FC = () => {
     <>
       <div className="flex  ">
         <div className="w-full">
-          <BaseForm label="ข้อมูล สนจ" >
+          <BaseForm label="ชื่อ สนจ. " >
             <InputText
-              placeholder="ระบุชื่อ"
+              placeholder="ชื่อ สนจ. "
               value={searchText}
               maxLength={11}
               onChange={(val: string) => {
@@ -323,9 +323,9 @@ export const BaacProvinceMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสองกรค์ระดับจังหวัด" required={true}>
+              <BaseForm label="รหัสองค์กรระดับจังหวัด" required={true}>
                 <InputText
-                  placeholder="รหัสองกรค์ระดับจังหวัด"
+                  placeholder="รหัสองค์กรระดับจังหวัด"
                   value={formData.orgProvinceOfficeCode}
                   maxLength={9}
                   onChange={(val: string) => {
@@ -370,9 +370,9 @@ export const BaacProvinceMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="รหัสสนจ." required={true}>
+              <BaseForm label="รหัส สนจ." required={true}>
                 <InputText
-                  placeholder="รหัสสนจ."
+                  placeholder="รหัส สนจ."
                   value={formData.provinceOfficeCode}
                   maxLength={4}
                   onChange={(val: string) => {

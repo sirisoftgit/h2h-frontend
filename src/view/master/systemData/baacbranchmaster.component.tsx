@@ -248,9 +248,9 @@ export const BaacBranchMaster: React.FC = () => {
     <>
       <div className="flex">
         <div className="w-full">
-          <BaseForm label="ข้อมูล สาขา">
+          <BaseForm label="ชื่อสาขา">
             <InputText
-              placeholder="ข้อมูล สาขา"
+              placeholder="ชื่อสาขา"
               value={searchText}
               maxLength={11}
               onChange={(val: string) => {

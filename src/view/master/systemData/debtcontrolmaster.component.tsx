@@ -135,6 +135,7 @@ export const DebtControlMaster: React.FC = () => {
               }
               placeholder="กรอกข้อมูลเหตุบังคับหลักประกัน"
               autoSize={{ minRows: 18, maxRows: 18 }}
+              style={{fontFamily:"IBM Plex Sans Thai"}}
             />
 
             <div className="ml-auto flex space-x-4 w-[200px] h-[40px] mt-5 mb-5">

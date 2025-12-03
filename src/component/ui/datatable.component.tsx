@@ -495,7 +495,7 @@ export default function DataTable<
                   }}
                   style={{ height: 42 }}
                 >
-                  {[20, 50, 100, 200, 300, 400].map((n) => (
+                  {[20, 30, 50].map((n) => (
                     <Select.Option key={n} value={n}>
                       {n}
                     </Select.Option>
