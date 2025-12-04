@@ -64,8 +64,8 @@ export const BaacProvinceMaster: React.FC = () => {
 
   const [submited, setSubmited] = useState<boolean>(false)
 
-  const [searchText, setSearchText] = useState<{provinceOfficeName?:string}>({});
-  const [currentSearchText, setCurrentSearchText] = useState<{provinceOfficeName?:string}>({});
+  const [searchText, setSearchText] = useState<{ provinceOfficeName?: string }>({});
+  const [currentSearchText, setCurrentSearchText] = useState<{ provinceOfficeName?: string }>({});
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
@@ -150,7 +150,8 @@ export const BaacProvinceMaster: React.FC = () => {
         .then(() => {
           success({ title: "บันทึกสำเร็จ" })
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
         })
         .catch(err => {
@@ -170,7 +171,8 @@ export const BaacProvinceMaster: React.FC = () => {
         .then(() => {
           success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
         })
         .catch(err => {
@@ -181,8 +183,6 @@ export const BaacProvinceMaster: React.FC = () => {
         .finally(() => { });
     }
   };
-
-
 
   const handleDelete = (id: any) => {
     openConfirmDialog({
@@ -209,16 +209,17 @@ export const BaacProvinceMaster: React.FC = () => {
     });
   }
 
-  const handleSearch = (paging: IPaggingSearch,search?:{provinceOfficeName?:string}) => {
-    if(search){
+  const handleSearch = (p: IPaggingSearch, search?: { provinceOfficeName?: string }) => {
+    if (search) {
       setCurrentSearchText(search)
     }
-    setPagging({ ...pagging });
+
+    setPagging({ ...p });
 
     showLoading();
     MasterService.postGetSomeBaacProvinceMaster({
-      ...paging,
-      filter: search? search :currentSearchText ,
+      ...p,
+      filter: search ? search : currentSearchText,
     })
       .then((res) => {
         setBaacProvinceMasterData(res.data);
@@ -255,7 +256,6 @@ export const BaacProvinceMaster: React.FC = () => {
 
   }
 
-
   const handleEdit = (data: IBaacProvinceOfficeMaster) => {
     setSubmited(false)
     setEditTarget(data)
@@ -282,7 +282,7 @@ export const BaacProvinceMaster: React.FC = () => {
               value={searchText.provinceOfficeName}
               maxLength={100}
               onChange={(val) => {
-                setSearchText({provinceOfficeName:val});
+                setSearchText({ provinceOfficeName: val });
               }}
             />
           </BaseForm>
@@ -310,7 +310,7 @@ export const BaacProvinceMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch({ ...p,},searchText);
+                handleSearch({ ...p, }, searchText);
               }}
             />
           </div>

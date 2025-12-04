@@ -64,8 +64,8 @@ export const BaacBranchMaster: React.FC = () => {
   >([]);
 
   const { showLoading, hideLoading } = useLoading();
-  const [searchText, setSearchText] = useState<{branchName?:string}>({});
-  const [currentSearchText, setCurrentSearchText] = useState<{branchName?:string}>({});
+  const [searchText, setSearchText] = useState<{ branchName?: string }>({});
+  const [currentSearchText, setCurrentSearchText] = useState<{ branchName?: string }>({});
 
   const { openConfirmDialog } = useDialog();
   const { success, error } = useToast();
@@ -131,7 +131,8 @@ export const BaacBranchMaster: React.FC = () => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading();
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
         })
         .catch(err => {
           error({ title: err.error })
@@ -150,7 +151,8 @@ export const BaacBranchMaster: React.FC = () => {
           success({ title: "แก้ไขข้อมูลสำเร็จ" })
           hideLoading();
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
         })
 
         .catch(err => {
@@ -231,14 +233,14 @@ export const BaacBranchMaster: React.FC = () => {
     })
   }
 
-  const handleSearch = (paging: IPaggingSearch, search?: {branchName?:string}) => {
+  const handleSearch = (p: IPaggingSearch, search?: { branchName?: string }) => {
     if (search) {
       setCurrentSearchText(search)
     }
-    setPagging({ ...pagging })
+    setPagging({ ...p })
 
     showLoading();
-    MasterService.postGetSomeBaacBranchMaster({ ...paging, filter: search ? search : currentSearchText })
+    MasterService.postGetSomeBaacBranchMaster({ ...p, filter: search ? search : currentSearchText })
       .then((res) => {
         setBaacBranchMasterData(res.data);
         hideLoading();
@@ -259,7 +261,7 @@ export const BaacBranchMaster: React.FC = () => {
               value={searchText.branchName}
               maxLength={50}
               onChange={(val) => {
-                setSearchText({branchName:val});
+                setSearchText({ branchName: val });
               }}
             />
           </BaseForm>
@@ -287,7 +289,7 @@ export const BaacBranchMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch({ ...p},searchText);
+                handleSearch({ ...p }, searchText);
               }}
             />
           </div>

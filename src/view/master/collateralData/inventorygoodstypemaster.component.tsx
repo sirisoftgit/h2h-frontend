@@ -150,7 +150,8 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       MasterService.postInventoryGoodsTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
           success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
@@ -168,7 +169,8 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
       MasterService.putInventoryGoodsTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
           success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
         })
@@ -190,6 +192,10 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
     setPagging(pagging);
     if (searchText) setCurrentSearchText(searchText);
     handleGetData({ ...pagging, filter: searchText ? searchText : currentSearchText });
+  };
+
+  const handleReset = () => {
+    setSearchText({});
   };
 
   return (

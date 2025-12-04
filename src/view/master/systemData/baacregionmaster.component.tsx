@@ -131,8 +131,7 @@ export const BaacRegionMaster: React.FC = () => {
         .then(() => {
           success({ title: "บันทึกสำเร็จ" })
           popupRef.current?.closePopup();
-          handleGetData(pagging);
-
+          handleGetData({ ...pagging, page: 1 });
           hideLoading();
         })
         .catch(err => {
@@ -151,8 +150,7 @@ export const BaacRegionMaster: React.FC = () => {
         .then(() => {
           success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
-          handleGetData(pagging);
-
+          handleGetData({ ...pagging, page: 1 });
           hideLoading();
         })
         .catch(err => {
@@ -161,6 +159,7 @@ export const BaacRegionMaster: React.FC = () => {
         })
         .finally(() => { });
     }
+
   };
 
   const handleAdd = () => {
@@ -348,6 +347,7 @@ export const BaacRegionMaster: React.FC = () => {
             header: "ชื่อ ฝสข.",
             key: "regionName",
             class: "whitespace-nowrap",
+            truncate: true,
           },
           {
             header: "ชื่อย่อ ฝสข.",

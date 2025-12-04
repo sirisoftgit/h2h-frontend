@@ -126,7 +126,8 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         .then(() => {
           success({ title: "บันทึกข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
         })
         .catch((err) => {
@@ -144,7 +145,8 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         .then(() => {
           success({ title: "แก้ไขข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
         })
         .catch((err) => {
@@ -188,6 +190,10 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
     setSearchText({
       dbdInventoryGoodsUnitName: undefined,
     });
+  };
+
+  const handleReset = () => {
+    setSearchText({});
   };
 
   return (
