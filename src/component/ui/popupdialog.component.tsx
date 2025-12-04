@@ -1,4 +1,4 @@
-import { useState, ReactNode, forwardRef, useImperativeHandle } from "react";
+import { useState, ReactNode, forwardRef, useImperativeHandle, useRef } from "react";
 import { COLORS } from "../../const/color.const";
 
 interface IPopupProps {
@@ -15,9 +15,14 @@ export interface IPopupRef {
 const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
   ({ header = "HEAD", children, onClose }, ref) => {
     const [open, setOpen] = useState(false);
+    const overlayRef = useRef<HTMLDivElement | null>(null);
 
-    const handleOpen = () => setOpen(true);
+    const handleOpen = () => {
+      document.body.style.overflow = "hidden";
+      setOpen(true)
+    };
     const handleClose = () => {
+      document.body.style.overflow = "";
       setOpen(false);
       if (onClose) onClose();
     };
@@ -26,13 +31,13 @@ const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
     useImperativeHandle(ref, () => ({
       // ตอน parent เรียกใช้ ให้ใช้ current
       openPopup: handleOpen,
-      closePopup: () => setOpen(false),
+      closePopup: handleClose,
     }));
 
     if (!open) return null;
 
     return (
-      <div className="fixed inset-0 flex items-start justify-center bg-black/40 z-[2001]">
+      <div ref={overlayRef} className="fixed inset-0 flex items-start justify-center bg-black/40 z-[2001]">
         <div className="bg-white rounded-xl w-[1041px] max-w-[90vw] mt-8">
           {/* Header */}
           <div style={{ backgroundColor: COLORS.BLACK[100] }}

@@ -43,6 +43,7 @@ export const DialogProvider: React.FC<IDialogContextProps> = ({ children }) => {
   });
 
   const openConfirmDialog = useCallback((config: IConfirmDialogConfig) => {
+    document.body.style.overflow = "hidden";
     setDialog({
       type: "confirm",
       title: config.title ?? "",
@@ -54,6 +55,7 @@ export const DialogProvider: React.FC<IDialogContextProps> = ({ children }) => {
   }, []);
 
   const openSuccessDialog = useCallback((config: IBaseDialogConfig) => {
+    document.body.style.overflow = "hidden";
     setDialog({
       type: "success",
       title: config.title ?? "",
@@ -64,6 +66,7 @@ export const DialogProvider: React.FC<IDialogContextProps> = ({ children }) => {
   }, []);
 
   const openWarningDialog = useCallback((config: IBaseDialogConfig) => {
+    document.body.style.overflow = "hidden";
     setDialog({
       type: "warning",
       title: config.title ?? "",
@@ -74,6 +77,7 @@ export const DialogProvider: React.FC<IDialogContextProps> = ({ children }) => {
   }, []);
 
   const openErrorDialog = useCallback((config: IBaseDialogConfig) => {
+    document.body.style.overflow = "hidden";
     setDialog({
       type: "error",
       title: config.title ?? "",
@@ -89,11 +93,13 @@ export const DialogProvider: React.FC<IDialogContextProps> = ({ children }) => {
   );
 
   const closeDialog = () => {
+    document.body.style.overflow = "";
     dialog.onClose?.();
     setDialog((prev) => ({ ...prev, open: false }));
   };
 
   const confirmDialog = () => {
+    document.body.style.overflow = "";
     dialog.onConfirm?.();
     setDialog((prev) => ({ ...prev, open: false }));
   };
