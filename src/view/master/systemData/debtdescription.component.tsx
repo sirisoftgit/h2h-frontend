@@ -37,9 +37,9 @@ export const DebtDescriptionMaster: React.FC = () => {
     updateDate: "",
   });
 
-  const [debtDescriptionMasterData, setDebtDescriptionMasterData] = useState<
-    IDebtControlMaster[]
-  >([]);
+  // const [debtDescriptionMasterData, setDebtDescriptionMasterData] = useState<
+  //   IDebtControlMaster[]
+  // >([]);
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
@@ -51,7 +51,7 @@ export const DebtDescriptionMaster: React.FC = () => {
     showLoading();
     MasterService.getDebtDescriptionMaster()
       .then((res) => {
-        setDebtDescriptionMasterData(res);
+        // setDebtDescriptionMasterData(res);
 
         const latest = res[0];
         // ถ้ามีข้อมูล ให้ใช้ debtDescription ของตัวล่าสุด

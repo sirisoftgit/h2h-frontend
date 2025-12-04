@@ -29,7 +29,6 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
     dbdIntellectualPropertyTypeName: "",
   });
 
-  const [searchText, setSearchText] = useState<string>("");
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
