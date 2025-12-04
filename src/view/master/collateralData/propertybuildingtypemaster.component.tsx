@@ -50,6 +50,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
     updateDate: "",
   });
 
+    const [currnetSearch, setCurrentSearch] = useState<ISearchData>({})
   const [propertyBuildingTypeMasterData, setPropertyBuildingTypeMasterData] =
     useState<IPropertyBuildingTypeMaster[]>([]);
 
@@ -61,19 +62,11 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
     size: 20,
   });
 
+
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
   const [dropdown, setDropdown] = useState<IPropertyBuildingTypeMaster[]>([]);
   useEffect(() => {
-    MasterService.getPropertyBuildingTypeMaster()
-      .then((res) => {
-        setDropdown(res);
-        hideLoading();
-      })
-      .catch((err) => {
-        hideLoading();
-        error({ title: err.error });
-      });
     handleGetData(pagging);
   }, []);
 
@@ -90,7 +83,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         error({ title: err.error });
         hideLoading();
       })
-      .finally(() => { });
+      .finally(() => {});
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -100,7 +93,10 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
   const handleSave = () => {
     setSubmited(true);
     showLoading();
-    if (!formData.dbdPropertyBuildingTypeCode || formData.dbdPropertyBuildingTypeName === "") {
+    if (
+      !formData.dbdPropertyBuildingTypeCode ||
+      formData.dbdPropertyBuildingTypeName === ""
+    ) {
       hideLoading();
       return;
     }
@@ -128,7 +124,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => { });
+        .finally(() => {});
     } else {
       payload.propertyBuildingTypeId = editTarget.propertyBuildingTypeId;
       payload.isActive = editTarget.isActive;
@@ -148,7 +144,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
           hideLoading();
           error({ title: err.error });
         })
-        .finally(() => { });
+        .finally(() => {});
     }
   };
 
@@ -192,7 +188,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => { },
+      onClose: () => {},
     });
   };
 
@@ -205,9 +201,12 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
     setSearch((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSearch = (pagging: IPaggingSearch) => {
+  const handleSearch = (pagging: IPaggingSearch, search?: ISearchData) => {
+    if (search) {
+      setCurrentSearch(search);
+    }
     setPagging(pagging);
-    handleGetData({ ...pagging, filter: search });
+    handleGetData({ ...pagging, filter: search ? search : currnetSearch });
   };
 
   return (
@@ -231,6 +230,15 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
               labelKey="dbdPropertyBuildingTypeName"
               valueKey="propertyBuildingTypeId"
               placeholder="ประเภทสิ่งปลูกสร้าง"
+              onOpen={() => {
+                MasterService.getPropertyBuildingTypeMaster()
+                  .then((res) => {
+                    setDropdown(res);
+                  })
+                  .catch((err) => {
+                    error({ title: err.error });
+                  });
+              }}
             />
           </BaseForm>
         </div>
@@ -265,10 +273,12 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มประเภทสิ่งปลูกสร้าง" : "แก้ไขประเภทสิ่งปลูกสร้าง"
+          mode === "add"
+            ? "เพิ่มประเภทสิ่งปลูกสร้าง"
+            : "แก้ไขประเภทสิ่งปลูกสร้าง"
         }
         ref={popupRef}
-        onClose={() => { }}
+        onClose={() => {}}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">

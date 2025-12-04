@@ -321,7 +321,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "ชื่อประเภทสินค้าคงคลัง",
+            header: "ประเภทสินค้าคงคลัง",
             key: "dbdInventoryGoodsTypeName",
             class: "whitespace-nowrap",
           },
