@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import Layout from "../../../component/ui/layout.component";
 import Panel from "../../../component/ui/panel.component";
-import MasterService from "../../../service/master.service";
 import { CountryMaster } from "./countrymaster.component";
 import { ProvinceMaster } from "./provincemaster.component";
 import { DistrictMaster } from "./districtmaster.component";
 import { SubDistrictMaster } from "./subdistrictmaster.component";
 
-interface IFormData { }
 const AddressData: React.FC = () => {
   const [accessItem, setAccessItem] = useState<number[]>([]);
 

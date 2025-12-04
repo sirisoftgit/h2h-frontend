@@ -283,11 +283,11 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
       document.addEventListener("mousedown", handleClickOutside);
     }
 
-    const handleClickOutsideNav = (event: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
+    // const handleClickOutsideNav = (event: MouseEvent) => {
+    //   if (navRef.current && !navRef.current.contains(event.target as Node)) {
+    //     setOpen(false);
+    //   }
+    // };
 
     /*if (open) {
       document.addEventListener("mousedown", handleClickOutsideNav);

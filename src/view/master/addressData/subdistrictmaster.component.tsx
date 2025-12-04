@@ -106,7 +106,6 @@ export const SubDistrictMaster: React.FC = () => {
 
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
-  const [isUseCreateDropdown, setIsUseCreateDropdown] = useState(false);
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
     []
   );
@@ -293,17 +292,6 @@ export const SubDistrictMaster: React.FC = () => {
     });
   };
 
-  const handleProvinceChange = (data?: IProvinceMaster) => {
-    setIsUseCreateDropdown(true);
-    MasterService.getSubDistrictMasterCreateDropdown(data?.provinceId)
-      .then((res) => {
-        setDistrictDropDownCreateDropDown(res.districts);
-      })
-      .catch((err) => {
-        hideLoading();
-        error({ title: err.error });
-      });
-  };
   return (
     <>
       <div className="flex flex-wrap -translate-y-1">

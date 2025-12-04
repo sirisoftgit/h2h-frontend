@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import DataTable from "../../../component/ui/datatable.component";
 import {
   IAssetTypeMaster,
-  IAssetTypeMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import { useLoading } from "../../../component/ui/loading.component";
