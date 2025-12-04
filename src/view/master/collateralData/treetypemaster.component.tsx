@@ -33,7 +33,8 @@ export const TreeTypeMaster: React.FC = () => {
     dbdTreeTypeName: "",
   });
 
-  const [searchText, setSearchText] = useState<string>("");
+  const [searchText, setSearchText] = useState<{ dbdTreeTypeName?: string }>({});
+  const [currentSearchText, setCurrentSearchText] = useState<{ dbdTreeTypeName?: string }>({});
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -200,16 +201,29 @@ export const TreeTypeMaster: React.FC = () => {
     })
   }
 
-  const handleSearch = (p: IPaggingSearch) => {
-    const payload: IPaggingSearch = {
-      ...p,
-      filter: {
-        dbdTreeTypeName: searchText || undefined,
-      },
-    };
-    setPagging(payload);
-    handleGetData(payload);
+  const handleSearch = (paging: IPaggingSearch, search?: { dbdTreeTypeName?: string }) => {
+    if (search) {
+      setCurrentSearchText(search)
+    }
+
+    setPagging({ ...pagging });
+
+    showLoading();
+    MasterService.postGetSomeTreeTypeMaster({
+      ...paging,
+      filter: search ? search : currentSearchText,
+    })
+      .then((res) => {
+        setTreeTypeMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      });
+
   };
+
   return (
     <>
       <div className="flex   ">
@@ -217,10 +231,10 @@ export const TreeTypeMaster: React.FC = () => {
           <BaseForm label="ประเภทพันธุ์ไม้">
             <InputText
               placeholder="ประเภทพันธุ์ไม้"
-              value={searchText}
+              value={searchText.dbdTreeTypeName}
               maxLength={50}
               onChange={(val: string) => {
-                setSearchText(val);
+                setSearchText({ dbdTreeTypeName: val });
               }}
             />
           </BaseForm>
@@ -234,7 +248,7 @@ export const TreeTypeMaster: React.FC = () => {
               outline
               iconSrc={"/icons/cross.svg"}
               onClick={() => {
-                setSearchText("")
+                setSearchText({ dbdTreeTypeName: "" })
               }}
               iconSize={13}
             />
@@ -244,7 +258,7 @@ export const TreeTypeMaster: React.FC = () => {
             <Button
               text="ค้นหา"
               onClick={() => {
-                handleSearch({ ...pagging, page: 1, sortBy: undefined, order: undefined });
+                handleSearch({ ...pagging }, searchText);
               }}
             />
           </div>
