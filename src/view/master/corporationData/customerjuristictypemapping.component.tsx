@@ -246,7 +246,7 @@ export const CustomerJuristicMapping: React.FC = () => {
         <>
             <div className="flex   ">
                 <div className="w-full flex gap-4">
-                    <BaseForm label="ประเภทนิติบุคคล (CBS)">
+                    <BaseForm label="ประเภทลูกค้า (CBS)">
                         <Dropdown
                             data={cbsList}
                             value={searchText.cbsCustomerName ?? undefined}
@@ -259,7 +259,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                             }}
                             labelKey="customerTypeName"
                             valueKey="cbsCustomerTypeId"
-                            placeholder="ประเภทนิติบุคคล (CBS)"
+                            placeholder="ประเภทลูกค้า (CBS)"
                             onClear={() => setSearchText((prev) => ({ ...prev, cbsCustomerName: undefined }))}
                             onOpen={() => {
                                 handleGetCbs();
@@ -341,7 +341,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                 <div className="w-full">
                     <div className="flex gap-4 mx-8 flex-wrap">
                         <div className="w-[calc(50%-8px)]">
-                            <BaseForm label="ประเภทนิติบุคคล (CBS)" required={true}>
+                            <BaseForm label="ประเภทลูกค้า (CBS)" required={true}>
                                 <Dropdown
                                     data={cbsList}
                                     value={formData.cbsCustomerTypeId ?? undefined}
@@ -354,7 +354,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                                     }}
                                     labelKey="customerTypeName"
                                     valueKey="cbsCustomerTypeId"
-                                    placeholder="ประเภทนิติบุคคล (CBS)"
+                                    placeholder="ประเภทลูกค้า (CBS)"
                                     onClear={() => handleChange("cbsCustomerTypeId", undefined)}
                                     required
                                     submited={submit}
