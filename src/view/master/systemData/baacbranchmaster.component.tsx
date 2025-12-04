@@ -10,7 +10,6 @@ import {
   IBaacBranchMaster,
   IBaacBranchMasterPayload,
   IBaacProvinceOfficeMaster,
-  IBaacProvinceOfficeMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import Dropdown from "../../../component/ui/dropdown.component";

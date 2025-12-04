@@ -9,8 +9,6 @@ import { Button } from "../../../component/ui/button.component";
 import {
   IClaimSpecificDebtorMaster,
   IClaimSpecificDebtorMasterPayload,
-  IContractTypeMaster,
-  IContractTypeMasterPayload,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";

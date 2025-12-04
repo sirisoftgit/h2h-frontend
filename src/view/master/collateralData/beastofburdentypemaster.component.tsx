@@ -14,6 +14,8 @@ import MasterService from "../../../service/master.service";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   dbdBeastOfBurdenTypeCode: string;
@@ -27,7 +29,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
     dbdBeastOfBurdenTypeName: "",
   });
 
-  const [searchText, setSearchText] = useState<string>("");
+  const [searchText] = useState<string>("");
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -47,6 +49,8 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
     useState<IBeastOfBurdenTypeMaster[]>([]);
 
   const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  const { openConfirmDialog } = useDialog();
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -67,8 +71,8 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         setBeastOfBurdenTypeMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => { })
-      .finally(() => { });
+      .catch((err) => {})
+      .finally(() => {});
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -93,12 +97,14 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
-        .finally(() => { });
+        .finally(() => {});
     } else {
       payload.beastOfBurdenTypeId = editTarget.beastOfBurdenTypeId;
       payload.isActive = editTarget.isActive;
@@ -109,25 +115,59 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
+          success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
         })
-        .catch(() => {
+        .catch((err) => {
+          error({ title: err.error });
           hideLoading();
         })
-        .finally(() => { });
+        .finally(() => {});
     }
   };
 
-  const handleDelete = (id: any) => {
-    showLoading();
-    MasterService.deleteBeastOfBurdenTypeMasterById(id)
-      .then(() => {
-        handleGetData(pagging);
-      })
-      .catch(() => {
-        hideLoading();
-      })
-      .finally(() => { });
+  const handleAdd = () => {
+    setSubmited(false);
+    setMode("add");
+    setFormData({
+      dbdBeastOfBurdenTypeCode: "",
+      dbdBeastOfBurdenTypeName: "",
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleEdit = (data: IBeastOfBurdenTypeMaster) => {
+    setSubmited(false);
+    setMode("edit");
+    setEditTarget(data);
+    setFormData({
+      dbdBeastOfBurdenTypeCode: data.dbdBeastOfBurdenTypeCode,
+      dbdBeastOfBurdenTypeName: data.dbdBeastOfBurdenTypeName,
+    });
+    popupRef.current?.openPopup();
+  };
+
+  const handleDelete = (data: IBeastOfBurdenTypeMaster) => {
+    openConfirmDialog({
+      title: "ยืนยันการลบข้อมูล",
+      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+        MasterService.deleteBeastOfBurdenTypeMasterById(
+          data.beastOfBurdenTypeId
+        )
+          .then(() => {
+            handleSearch(pagging);
+            success({ title: "ลบข้อมูลสำเร็จ" });
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+      },
+      onClose: () => {},
+    });
   };
 
   const handleSearch = (p: IPaggingSearch) => {
@@ -143,55 +183,12 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
 
   return (
     <>
-      {/* <div className="flex   ">
-        <div className="w-full">
-          <BaseForm label="ประเภทสัตว์พาหนะ">
-            <InputText
-              placeholder="ประเภทสัตว์พาหนะ"
-              value={searchText}
-              maxLength={50}
-              onChange={(val: string) => {
-                setSearchText(val);
-              }}
-            />
-          </BaseForm>
-        </div>
-      </div>
-
-      <BaseForm>
-        <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[40px]">
-            <Button
-              text="ล้างการค้นหา"
-              outline
-              iconSrc={"/icons/cross.svg"}
-              onClick={() => {
-                setSearchText("");
-                const p = { ...pagging, page: 1 };
-                setPagging(p);
-                handleGetData(p);
-              }}
-              iconSize={13}
-            />
-          </div>
-
-          <div className="w-[120px] h-[40px]">
-            <Button
-              text="ค้นหา"
-              onClick={() => {
-                handleSearch(pagging);
-              }}
-            />
-          </div>
-        </div>
-      </BaseForm> */}
-
       <PopupDialog
         header={
           mode === "add" ? "เพิ่มประเภทสัตว์พาหนะ" : "แก้ไขประเภทสัตว์พาหนะ"
         }
         ref={popupRef}
-        onClose={() => { }}
+        onClose={() => {}}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -258,30 +255,11 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            dbdBeastOfBurdenTypeCode: "",
-            dbdBeastOfBurdenTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IBeastOfBurdenTypeMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbdBeastOfBurdenTypeCode: data.dbdBeastOfBurdenTypeCode,
-            dbdBeastOfBurdenTypeName: data.dbdBeastOfBurdenTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: IBeastOfBurdenTypeMaster, index) => {
-          handleDelete(data.beastOfBurdenTypeId);
-        }}
+        deleteFunction={handleDelete}
         data={beastOfBurdenTypeMasterData}
         columns={[
           {

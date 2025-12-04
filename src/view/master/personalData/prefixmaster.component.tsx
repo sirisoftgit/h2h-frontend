@@ -233,7 +233,7 @@ export const PrefixMaster: React.FC = () => {
     }
   };
 
-  const [search, setSearch] = useState<ISearchData>({});
+  const [, setSearch] = useState<ISearchData>({});
   const [searchByID, setSearchByID] = useState<ISearchDataById>({});
   const [currentSearchByID, setCurrentSearchByID] = useState<ISearchDataById>({});
 

@@ -137,36 +137,38 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
   const handleAdd = () => {
     setSubmited(false)
+    setMode("add");
     setFormData({
       dbdRentalAssetTypeCode: "",
       dbdRentalAssetTypeName: "",
 
     })
-    setMode("add");
+    
     //getDropdown
     popupRef.current?.openPopup();
   }
 
   const handleEdit = (data: IRentalAssetTypeMaster) => {
     setSubmited(false)
+    setMode("edit");
     setEditTarget(data)
     setFormData({
       dbdRentalAssetTypeCode: data.dbdRentalAssetTypeCode,
-      dbdRentalAssetTypeName: data.dbdRentalAssetTypeCode,
+      dbdRentalAssetTypeName: data.dbdRentalAssetTypeName,
 
     })
-    setMode("edit");
+    
 
     popupRef.current?.openPopup();
   }
 
-  const handleDelete = (id: any) => {
+  const handleDelete = (data: IRentalAssetTypeMaster) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
       message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
       onConfirm: () => {
         showLoading();
-        MasterService.deleteRentalAssetTypeMasterById(id)
+        MasterService.deleteRentalAssetTypeMasterById(data.rentalAssetTypeId)
           .then(() => {
             success({ title: "ลบข้อมูลสำเร็จ" })
             handleGetData(pagging);
@@ -308,30 +310,11 @@ export const RentalAssetTypeMaster: React.FC = () => {
         showEdit
         showDelete
         addMode="function"
-        addFunction={() => {
-          setSubmited(false);
-          setMode("add");
-          setFormData({
-            dbdRentalAssetTypeCode: "",
-            dbdRentalAssetTypeName: "",
-          });
-          popupRef.current?.openPopup();
-        }}
+        addFunction={handleAdd}
         editMode="function"
-        editFunction={(data: IRentalAssetTypeMaster, index) => {
-          setSubmited(false);
-          setMode("edit");
-          setEditTarget(data);
-          setFormData({
-            dbdRentalAssetTypeCode: data.dbdRentalAssetTypeCode,
-            dbdRentalAssetTypeName: data.dbdRentalAssetTypeName,
-          });
-          popupRef.current?.openPopup();
-        }}
+        editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: IRentalAssetTypeMaster, index) => {
-          handleDelete(data.rentalAssetTypeId);
-        }}
+        deleteFunction={handleDelete}
         data={rentalAssetTypeMasterData}
         columns={[
           {

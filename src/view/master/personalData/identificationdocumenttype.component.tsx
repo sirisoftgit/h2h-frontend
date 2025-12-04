@@ -11,7 +11,6 @@ import {
   IIdentificationDocumentTypePaylod,
 } from "../../../model/master/masterdata.model";
 import MasterService from "../../../service/master.service";
-import Dropdown from "../../../component/ui/dropdown.component";
 import { COLORS } from "../../../const/color.const";
 import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
@@ -61,8 +60,8 @@ export const IdentificationDocumentType: React.FC = () => {
     page: 1,
     size: 20,
   });
-  const [search, setSearch] = useState<ISearchData>({});
-  const [dropdown, setDropdown] = useState<IIdentificationDocumentType[]>([]);
+  const [search,] = useState<ISearchData>({});
+  const [, setDropdown] = useState<IIdentificationDocumentType[]>([]);
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
 
@@ -200,16 +199,6 @@ export const IdentificationDocumentType: React.FC = () => {
         .finally(() => { });
     }
   };
-
-  const handleSearchClear = () => {
-    setSearch({
-      identificationDocumentTypeTh: undefined,
-    });
-  };
-  const handleSearchChange = (key: keyof ISearchData, value: any) => {
-    setSearch((prev) => ({ ...prev, [key]: value }));
-  };
-
   const handleSearch = (pagging: IPaggingSearch) => {
     setPagging(pagging);
     handleGetData({ ...pagging, filter: search });
