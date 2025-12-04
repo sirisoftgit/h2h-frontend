@@ -292,18 +292,7 @@ export const SubDistrictMaster: React.FC = () => {
     });
   };
 
-  const handleProvinceChange = (data?: IProvinceMaster) => {
-    setIsUseCreateDropdown(true);
-    MasterService.getSubDistrictMasterCreateDropdown(data?.provinceId)
-      .then((res) => {
-        setDistrictDropDownCreateDropDown(res.districts);
-      })
-      .catch((err) => {
-        hideLoading();
-        error({ title: err.error });
-      });
-  };
-
+  
   const handleReset = () => {
     setSearch({});
   };

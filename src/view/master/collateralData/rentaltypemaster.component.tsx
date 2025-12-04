@@ -152,13 +152,13 @@ export const RentalTypeMaster: React.FC = () => {
     }
   };
 
-  const handleDelete = (id: any) => {
+  const handleDelete = (data: IRentalTypeMaster) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
       message: "คุณต้องการลบข้อมูลนี้หรือไม่?",
       onConfirm: () => {
         showLoading();
-        MasterService.deleteRentalTypeMasterById(id)
+        MasterService.deleteRentalTypeMasterById(data.rentalTypeId)
           .then(() => {
             success({ title: "ลบข้อมูลสำเร็จ" });
             handleGetData(pagging);
@@ -307,9 +307,7 @@ export const RentalTypeMaster: React.FC = () => {
         editMode="function"
         editFunction={handleEdit}
         deleteMode="function"
-        deleteFunction={(data: IRentalTypeMaster, index) => {
-          handleDelete(data.rentalTypeId);
-        }}
+        deleteFunction={handleDelete}
         data={rentalTypeMasterData}
         columns={[
           {
