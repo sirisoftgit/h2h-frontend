@@ -15,31 +15,31 @@ import CorporationData from "../view/master/corporationData/list";
 
 const MasterController = (
   <>
-    <Route element={<ProtectedRoute /*permissionItem={2}*/ />}>
+    <Route element={<ProtectedRoute permissionItem={2} />}>
       <Route path="/setting/role/form/:mode" element={<RoleForm />} />
       <Route path="/setting/role/form/:mode/:id" element={<RoleForm />} />
       <Route path="/setting/role/list" element={<RoleList />} />
     </Route>
-     <Route element={<ProtectedRoute /*permissionItem={1}*/ />}> 
+     <Route element={<ProtectedRoute permissionItem={1} />}> 
       <Route path="/setting/user/list" element={<UserRoleList />} />
     </Route>
 
-    <Route element={<ProtectedRoute /*permissionCat={9}*/ />}>
+    <Route element={<ProtectedRoute permissionCat={9} />}>
       <Route path="/master/systemdata" element={<SystemData />} />
     </Route>
-    <Route element={<ProtectedRoute /*permissionCat={10}*/ />}>
+    <Route element={<ProtectedRoute permissionCat={10} />}>
       <Route path="/master/addressdata" element={<AddressData />} />
     </Route>
-    <Route element={<ProtectedRoute /*permissionCat={11}*/ />}>
+    <Route element={<ProtectedRoute permissionCat={11} />}>
       <Route path="/master/personaldata" element={<PersonalData />} />
     </Route>
-    <Route element={<ProtectedRoute /*permissionCat={12}*/ />}>
+    <Route element={<ProtectedRoute permissionCat={12} />}>
       <Route path="/master/corporationdata" element={<CorporationData />} />
     </Route>
-    <Route element={<ProtectedRoute /*permissionCat={13}*/ />}>
+    <Route element={<ProtectedRoute permissionCat={13} />}>
       <Route path="/master/collateraldata" element={<CollateralData />} />
     </Route>
-    <Route element={<ProtectedRoute /*permissionCat={14}*/ />}>
+    <Route element={<ProtectedRoute permissionCat={14} />}>
       <Route path="/master/referencedata" element={<ReferenceData />} />
     </Route>
     <Route element={<ProtectedRoute />}>

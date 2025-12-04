@@ -221,7 +221,7 @@ export const EmployeeRoleList: React.FC = () => {
             <InputText
               placeholder="รหัสพนักงาน"
               value={search.employeeCode ?? undefined}
-              maxLength={11}
+              maxLength={10}
               onChange={(e) => handleSearchChange("employeeCode", e)}
             />
           </BaseForm>
@@ -293,7 +293,7 @@ export const EmployeeRoleList: React.FC = () => {
                 <InputText
                   placeholder="รหัสพนักงาน"
                   value={formData.employeeCode ?? undefined}
-                  maxLength={11}
+                  maxLength={10}
                   disabled={mode === "edit"}
                   onChange={(e) => handleChange("employeeCode", e)}
                   required

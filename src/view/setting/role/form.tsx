@@ -119,20 +119,31 @@ const RoleForm: React.FC = () => {
                       if(sub.checkOpen){category.checkOpen = true}
                     })
 
-                    const categoryIsChecked =
-                      updatedMenuItems.length > 0 &&
-                      updatedMenuItems.every((item) => item.isChecked);
+                    let categoryIsChecked:boolean
+                    if(updatedMenuItems.length === 0) categoryIsChecked = false
+                    else{
+                      categoryIsChecked = true
+                      updatedMenuItems.forEach(item=>{
+                        if(!categoryIsChecked) return
+                        if(item.isChecked === false) categoryIsChecked = false
+                      })
+                    }
 
-                    const allSubChecked =
-                      updatedSub.length > 0
-                        ? updatedSub.every((sub) => sub.isChecked)
-                        : true;
+                    let allSubChecked:boolean
+                    if(updatedSub.length === 0) allSubChecked = false
+                    else{
+                      allSubChecked = true
+                      updatedSub.forEach(sub=>{
+                        if(!allSubChecked) return
+                        if(sub.isChecked === false) allSubChecked = false
+                      })
+                    }
 
                     return {
                       ...category,
                       menuItem: updatedMenuItems,
                       subMenuCategorys: updatedSub,
-                      isChecked: categoryIsChecked && allSubChecked,
+                      isChecked: categoryIsChecked || allSubChecked,
                     };
                   };
 

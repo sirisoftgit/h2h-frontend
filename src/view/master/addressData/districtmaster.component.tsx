@@ -467,7 +467,7 @@ export const DistrictMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "รหัสอำเภอ/เขตบน BDB",
+            header: "รหัสอำเภอ/เขตบน DBD",
             key: "dbdDistrictCode",
             class: "whitespace-nowrap",
           },
