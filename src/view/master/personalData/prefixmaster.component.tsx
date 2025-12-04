@@ -170,7 +170,7 @@ export const PrefixMaster: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
-    if (!formData.dbdPrefixFullNameTh || !formData.dbdPrefixNameTh || !formData.dbdPrefixCode ) {
+    if (!formData.dbdPrefixFullNameTh || !formData.dbdPrefixNameTh || !formData.dbdPrefixCode) {
       return
     }
     const payload: IPrefixMasterPayload = {
@@ -200,7 +200,8 @@ export const PrefixMaster: React.FC = () => {
           success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
         })
         .catch(err => {
           error({ title: err.error })
@@ -223,7 +224,8 @@ export const PrefixMaster: React.FC = () => {
           success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
         })
         .catch(err => {
           error({ title: err.error })
@@ -259,6 +261,10 @@ export const PrefixMaster: React.FC = () => {
     setPagging(pagging);
     handleGetData({ ...pagging, filter: search ? search : currentSearchByID });
   };
+
+  const handleReset = () => {
+    setSearch({});
+  }
 
   return (
     <>
@@ -347,7 +353,7 @@ export const PrefixMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(pagging,searchByID);
+                handleSearch(pagging, searchByID);
               }}
             />
           </div>

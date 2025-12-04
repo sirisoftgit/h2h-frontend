@@ -118,7 +118,8 @@ export const TreeTypeMaster: React.FC = () => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading();
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
         })
         .catch(err => {
           error({ title: err.error })
@@ -138,8 +139,8 @@ export const TreeTypeMaster: React.FC = () => {
           success({ title: "แก้ไขข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
           hideLoading();
-          handleGetData(pagging);
-
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
         })
         .catch(err => {
           error({ title: err.error })
@@ -222,6 +223,10 @@ export const TreeTypeMaster: React.FC = () => {
         hideLoading();
       });
 
+  };
+
+  const handleReset = () => {
+    setSearchText({});
   };
 
   return (

@@ -88,7 +88,7 @@ export const CarTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleAdd = () => {
@@ -133,7 +133,7 @@ export const CarTypeMaster: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
 
@@ -162,7 +162,8 @@ export const CarTypeMaster: React.FC = () => {
       MasterService.postCarTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
           success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
@@ -170,7 +171,7 @@ export const CarTypeMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.carTypeId = editTarget.carTypeId;
       payload.isActive = editTarget.isActive;
@@ -182,7 +183,8 @@ export const CarTypeMaster: React.FC = () => {
       MasterService.putCarTypeMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
           success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
         })
@@ -190,7 +192,7 @@ export const CarTypeMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -211,6 +213,11 @@ export const CarTypeMaster: React.FC = () => {
     setPagging(pagging);
     handleGetData({ ...pagging, filter: search ? search : currnetSearch });
   };
+
+  const handleReset = () => {
+    setSearch({});
+  };
+
   return (
     <>
       <div className="flex   ">
@@ -275,7 +282,7 @@ export const CarTypeMaster: React.FC = () => {
       <PopupDialog
         header={mode === "add" ? "เพิ่มประเภทรถ" : "แก้ไขประเภทรถ"}
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">

@@ -156,10 +156,11 @@ export const ProvinceMaster: React.FC = () => {
       payload.dbdProvinceName = formData.dbdProvinceName;
       MasterService.postProvinceMaster(payload)
         .then(() => {
-          success({ title: "บันทึกสำเร็จ" });
-          hideLoading();
-          handleSearch(pagging);
           popupRef.current?.closePopup();
+          success({ title: "บันทึกสำเร็จ" });
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
+          hideLoading();
         })
         .catch((err) => {
           error({ title: err.error })
@@ -173,13 +174,13 @@ export const ProvinceMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           success({ title: "บันทึกสำเร็จ" });
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
-          handleSearch(pagging);
         })
         .catch((err) => {
           error({ title: err.error })
           hideLoading();
-          handleSearch(pagging);
         })
         .finally(() => { });
     }
@@ -206,13 +207,17 @@ export const ProvinceMaster: React.FC = () => {
     })
   };
 
-  const handleSearch = (p: IPaggingSearch,search?:ISearchData) => {
-    if(search){
+  const handleSearch = (p: IPaggingSearch, search?: ISearchData) => {
+    if (search) {
       setCurrentSearch(search)
     }
-    setPagging(pagging);
-    handleGetData({ ...pagging, filter: search?search:currentSearch });
+    setPagging(p);
+    handleGetData({ ...p, filter: search ? search : currentSearch });
   };
+
+  const handleReset = () => {
+    setSearch({})
+  }
 
   return (
     <>
@@ -266,7 +271,7 @@ export const ProvinceMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(p,search);
+                handleSearch(p, search);
               }}
             />
           </div>

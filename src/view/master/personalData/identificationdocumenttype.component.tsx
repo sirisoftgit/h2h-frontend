@@ -143,7 +143,7 @@ export const IdentificationDocumentType: React.FC = () => {
 
   const handleSave = () => {
     setSubmited(true);
-    if (!formData.identificationDocumentTypeCode || !formData.identificationDocumentTypeTh ) {
+    if (!formData.identificationDocumentTypeCode || !formData.identificationDocumentTypeTh) {
       return
     }
     const payload: IIdentificationDocumentTypePaylod = {
@@ -168,6 +168,7 @@ export const IdentificationDocumentType: React.FC = () => {
           success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
           popupRef.current?.closePopup();
+          setPagging({ ...pagging, page: 1 });
           handleGetData(pagging);
         })
         .catch(err => {
@@ -190,6 +191,7 @@ export const IdentificationDocumentType: React.FC = () => {
           success({ title: "แก้ไขข้อมูลสำเร็จ" });
           hideLoading();
           popupRef.current?.closePopup();
+          setPagging({ ...pagging, page: 1 });
           handleGetData(pagging);
         })
         .catch(err => {

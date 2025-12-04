@@ -239,7 +239,8 @@ export const SubDistrictMaster: React.FC = () => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
           success({ title: "บันทึกข้อมูลสำเร็จ" });
-          handleSearch(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
         })
         .catch((err) => {
@@ -258,13 +259,12 @@ export const SubDistrictMaster: React.FC = () => {
       MasterService.putSubDistrictMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-
-          handleGetData(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
           success({ title: "แก้ไขข้อมูลสำเร็จ" });
         })
         .catch((err) => {
-          hideLoading();
           hideLoading();
           error({ title: err.error });
         })
@@ -272,12 +272,12 @@ export const SubDistrictMaster: React.FC = () => {
     }
   };
 
-  const handleSearch = (pagging: IPaggingSearch,search?:ISearchData) => {
-    if(search){
+  const handleSearch = (pagging: IPaggingSearch, search?: ISearchData) => {
+    if (search) {
       setCurrentSearch(search)
     }
     setPagging({ ...pagging });
-    handleGetData({ ...pagging, filter: search?search:currnetSearch });
+    handleGetData({ ...pagging, filter: search ? search : currnetSearch });
   };
 
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
@@ -290,6 +290,22 @@ export const SubDistrictMaster: React.FC = () => {
       districtId: undefined,
       provinceId: undefined,
     });
+  };
+
+  const handleProvinceChange = (data?: IProvinceMaster) => {
+    setIsUseCreateDropdown(true);
+    MasterService.getSubDistrictMasterCreateDropdown(data?.provinceId)
+      .then((res) => {
+        setDistrictDropDownCreateDropDown(res.districts);
+      })
+      .catch((err) => {
+        hideLoading();
+        error({ title: err.error });
+      });
+  };
+
+  const handleReset = () => {
+    setSearch({});
   };
 
   return (
@@ -418,7 +434,7 @@ export const SubDistrictMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(p,search);
+                handleSearch(p, search);
               }}
             />
           </div>
@@ -487,15 +503,15 @@ export const SubDistrictMaster: React.FC = () => {
                   required
                   submited={submited}
                   onOpen={
-                    ()=>{
+                    () => {
                       if (!formData.provinceId) { setDistrictDropDownCreateDropDown([]) }
-                else {
-                  AddressService.getDistrictMasterByProvinceId(formData.provinceId).then((res) => {
-                    setDistrictDropDownCreateDropDown(res.district)
-                  }).catch((err) => {
-                    error({ title: err.error })
-                  })
-                }
+                      else {
+                        AddressService.getDistrictMasterByProvinceId(formData.provinceId).then((res) => {
+                          setDistrictDropDownCreateDropDown(res.district)
+                        }).catch((err) => {
+                          error({ title: err.error })
+                        })
+                      }
                     }
                   }
                 />

@@ -126,6 +126,7 @@ export const JuristicType: React.FC = () => {
         .then(() => {
           success({ title: "เพิ่มข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
+          setPagging({ ...pagging, page: 1 });
           handleGetData(pagging);
           hideLoading();
         })
@@ -143,6 +144,7 @@ export const JuristicType: React.FC = () => {
         .then(() => {
           success({ title: "แก้ไขข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
+          setPagging({ ...pagging, page: 1 });
           handleGetData(pagging);
           hideLoading();
         })

@@ -110,7 +110,7 @@ export const CountryMaster: React.FC = () => {
 
   const handleSearchClear = () => {
     setSearch({
-      countryId:undefined
+      countryId: undefined
     })
   }
 
@@ -121,26 +121,6 @@ export const CountryMaster: React.FC = () => {
     if (!formData.countryCode || !formData.countryEn || !formData.countryTh || !formData.nationalityEn || !formData.nationalityTh) {
       return;
     }
-
-    // if (!isThai(formData.countryTh)) {
-    //   error({ title: "countryTh must be Thai" })
-    //   return;
-    // }
-
-    // if (!isEnglish(formData.countryEn)) {
-    //   error({ title: "countryEn must be English" })
-    //   return;
-    // }
-
-    // if (!isThai(formData.nationalityTh)) {
-    //   error({ title: "nationalityTh must be Thai" })
-    //   return;
-    // }
-
-    // if (!isEnglish(formData.nationalityEn)) {
-    //   error({ title: "nationalityEn must be English" })
-    //   return;
-    // }
 
     //validate end
     const payload: ICountryMasterPayload = {
@@ -166,7 +146,8 @@ export const CountryMaster: React.FC = () => {
           popupRef.current?.closePopup();
           success({ title: "บันทึกสำเร็จ" });
           hideLoading();
-          handleSearch(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
         })
         .catch((err) => {
           error({ title: err.error })
@@ -186,7 +167,8 @@ export const CountryMaster: React.FC = () => {
           popupRef.current?.closePopup();
           success({ title: "บันทึกสำเร็จ" });
           hideLoading();
-          handleSearch(pagging);
+          handleReset()
+          handleSearch({ ...pagging, page: 1 }, {})
         })
         .catch((err) => {
           error({ title: err.error })
@@ -252,13 +234,18 @@ export const CountryMaster: React.FC = () => {
     setSearch((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSearch = (p: IPaggingSearch,search?:ISearchData) => {
-    if(search){
+  const handleSearch = (p: IPaggingSearch, search?: ISearchData) => {
+    if (search) {
       setCurrentSearch(search)
     }
-    setPagging(pagging);
-    handleGetData({ ...pagging, filter: search ?search:currnetSearch});
+    setPagging(p);
+    handleGetData({ ...p, filter: search ? search : currnetSearch });
   };
+
+  const handleReset = () => {
+    setSearch({})
+  }
+
   return (
     <>
       <div className="flex   ">
@@ -279,11 +266,11 @@ export const CountryMaster: React.FC = () => {
                 handleSearchChange("countryId", undefined)
               }
               }
-              onOpen={()=>{
-                AddressService.getCountryMaster().then((res)=>{
+              onOpen={() => {
+                AddressService.getCountryMaster().then((res) => {
                   setCountryDropdown(res)
-                }).catch(err=>{
-                  error({title:err.error})
+                }).catch(err => {
+                  error({ title: err.error })
                 })
               }}
             />
@@ -306,11 +293,11 @@ export const CountryMaster: React.FC = () => {
                 handleSearchChange("countryId", undefined)
               }
               }
-              onOpen={()=>{
-                AddressService.getCountryMaster().then((res)=>{
+              onOpen={() => {
+                AddressService.getCountryMaster().then((res) => {
                   setCountryDropdown(res)
-                }).catch(err=>{
-                  error({title:err.error})
+                }).catch(err => {
+                  error({ title: err.error })
                 })
               }}
             />
@@ -336,17 +323,17 @@ export const CountryMaster: React.FC = () => {
               p.page = 1;
               p.sortBy = undefined;
               p.order = undefined
-              handleSearch(p,search)
+              handleSearch(p, search)
             }} />
           </div>
         </div>
       </BaseForm>
 
-      <PopupDialog 
-      header={
+      <PopupDialog
+        header={
           mode === "add" ? "เพิ่มประเทศ" : "แก้ไขประเทศ"
-        } 
-      ref={popupRef} onClose={() => { }}>
+        }
+        ref={popupRef} onClose={() => { }}>
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             {/* BaseForm แรก */}
@@ -376,7 +363,7 @@ export const CountryMaster: React.FC = () => {
                 />
               </BaseForm>
             </div>
-            
+
 
             {/* BaseForm ที่สาม */}
             <div className="w-[calc(50%-8px)]">
@@ -471,21 +458,25 @@ export const CountryMaster: React.FC = () => {
             header: "ชื่อประเทศภาษาไทย",
             key: "countryTh",
             class: "whitespace-nowrap",
+            truncate: true,
           },
           {
             header: "ชื่อประเทศภาษาอังกฤษ",
             key: "countryEn",
             class: "whitespace-nowrap",
+            truncate: true,
           },
           {
             header: "สัญชาติภาษาไทย",
             key: "nationalityTh",
             class: "whitespace-nowrap",
+            truncate: true
           },
           {
             header: "สัญชาติภาษาอังกฤษ",
             key: "nationalityEn",
             class: "whitespace-nowrap",
+            truncate: true
           },
           {
             header: "สร้างโดย",

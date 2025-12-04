@@ -126,7 +126,8 @@ export const CbsCustomerType: React.FC = () => {
                 .then(() => {
                     success({ title: "เพิ่มข้อมูลสำเร็จ" });
                     popupRef.current?.closePopup();
-                    handleGetData(pagging);
+                    setPagging({ ...pagging, page: 1 });
+                    handleGetData({ ...pagging, page: 1 });
                     hideLoading();
                 })
                 .catch((err) => {
@@ -143,7 +144,8 @@ export const CbsCustomerType: React.FC = () => {
                 .then(() => {
                     success({ title: "แก้ไขข้อมูลสำเร็จ" });
                     popupRef.current?.closePopup();
-                    handleGetData(pagging);
+                    setPagging({ ...pagging, page: 1 });
+                    handleGetData({ ...pagging, page: 1 });
                     hideLoading();
                 })
                 .catch((err) => {
@@ -177,18 +179,21 @@ export const CbsCustomerType: React.FC = () => {
     };
 
     const handleSearch = (p: IPaggingSearch) => {
-        const payload = {
-            page: p.page,
-            size: p.size,
-        };
+
+        setPagging({ ...p });
 
         showLoading();
-        MasterService.postGetSomeCbsCustomerTypeMaster(payload)
+        MasterService.postGetSomeCbsCustomerTypeMaster({
+            ...p,
+        })
             .then((res) => {
                 setCbsCustomerTypeData(res.data);
                 hideLoading();
             })
-            .catch((err) => console.error(err));
+            .catch((err) => {
+                error({ title: err.error });
+                hideLoading();
+            });
     };
 
     return (
@@ -283,6 +288,7 @@ export const CbsCustomerType: React.FC = () => {
                         header: "ประเภทลูกค้า",
                         key: "customerTypeName",
                         class: "whitespace-nowrap",
+                        truncate: true,
                     },
                     {
                         header: "สร้างโดย",
@@ -319,9 +325,7 @@ export const CbsCustomerType: React.FC = () => {
                     p.page = 1;
                     p.size = newSize;
                     setPagging({ ...pagging, page: 1, size: newSize });
-
                     handleGetData(p);
-
                     handleSearch(p);
                 }}
                 onSort={(sortKey, sortMode) => {
@@ -338,6 +342,8 @@ export const CbsCustomerType: React.FC = () => {
                 }}
                 totalItem={totalItem}
                 totalPage={totalPage}
+                page={pagging.page}
+                itemsPerPage={pagging.size}
             />
         </>
     );
