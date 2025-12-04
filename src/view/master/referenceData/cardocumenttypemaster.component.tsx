@@ -216,9 +216,9 @@ export const CarDocumentTypeMaster: React.FC = () => {
       {false && <>
       <div className="flex   ">
         <div className="w-full">
-          <BaseForm label="เอกสารประเภทรถยนต์">
+          <BaseForm label="เอกสารประเภทรถ">
             <InputText
-              placeholder="เอกสารประเภทรถยนต์"
+              placeholder="เอกสารประเภทรถ"
               value={searchText}
               maxLength={50}
               onChange={(val: string) => {
@@ -257,7 +257,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
 
       <PopupDialog
         header={
-          mode === "add" ? "เพิ่มประเภทเอกสารอ้างอิงรถยนต์ " : "แก้ไขประเภทเอกสารอ้างอิงรถยนต์ "
+          mode === "add" ? "เพิ่มประเภทเอกสารอ้างอิงรถ" : "แก้ไขประเภทเอกสารอ้างอิงรถ "
         }
         ref={popupRef}
         onClose={() => { }}
@@ -265,9 +265,9 @@ export const CarDocumentTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทเอกสารอ้างอิงรถยนต์ " required>
+              <BaseForm label="รหัสประเภทเอกสารอ้างอิงรถ" required>
                 <InputText
-                  placeholder="รหัสประเภทเอกสารอ้างอิงรถยนต์ "
+                  placeholder="รหัสประเภทเอกสารอ้างอิงรถ"
                   value={formData.dbdCarDocumentTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -280,9 +280,9 @@ export const CarDocumentTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ประเภทเอกสารอ้างอิงรถยนต์ " required>
+              <BaseForm label="ประเภทเอกสารอ้างอิงรถ" required>
                 <InputText
-                  placeholder="ประเภทเอกสารอ้างอิงรถยนต์ "
+                  placeholder="ประเภทเอกสารอ้างอิงรถ "
                   value={formData.dbdCarDocumentTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -321,7 +321,7 @@ export const CarDocumentTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการประเภทเอกสารอ้างอิงรถยนต์"
+        header="รายการประเภทเอกสารอ้างอิงรถ"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -338,12 +338,12 @@ export const CarDocumentTypeMaster: React.FC = () => {
         data={carDocumentTypeMasterData}
         columns={[
           {
-            header: "รหัสประเภทเอกสารอ้างอิงรถยนต์",
+            header: "รหัสประเภทเอกสารอ้างอิงรถ",
             key: "dbdCarDocumentTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ประเภทเอกสารอ้างอิงรถยนต์",
+            header: "ประเภทเอกสารอ้างอิงรถ",
             key: "dbdCarDocumentTypeName",
             class: "whitespace-nowrap",
           },

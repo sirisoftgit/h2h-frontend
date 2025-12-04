@@ -16,6 +16,7 @@ import { IPaggingSearch } from "../../../model/common.model";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useDialog } from "../../../component/ui/dialog.component";
+import Dropdown from "../../../component/ui/dropdown.component";
 
 interface IFormData {
   cbsCarTypeCode: string;
@@ -37,7 +38,7 @@ export const CarTypeMaster: React.FC = () => {
     dbdCarTypeName: "",
   });
 
-  const [searchText, setSearchText] = useState<ISearchData>({});
+  const [search, setSearch] = useState<ISearchData>({});
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -66,7 +67,8 @@ export const CarTypeMaster: React.FC = () => {
     page: 1,
     size: 20,
   });
-
+  const [currnetSearch, setCurrentSearch] = useState<ISearchData>({});
+  const [carTypeDropdown, setCarTypeDropdown] = useState<ICarTypeMaster[]>([]);
   const [totalPage, setTotalPage] = useState<number>(0);
   const [totalItem, setTotalItem] = useState<number>(0);
 
@@ -86,7 +88,7 @@ export const CarTypeMaster: React.FC = () => {
       .catch((err) => {
         hideLoading();
       })
-      .finally(() => { });
+      .finally(() => {});
   };
 
   const handleAdd = () => {
@@ -131,7 +133,7 @@ export const CarTypeMaster: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => { },
+      onClose: () => {},
     });
   };
 
@@ -168,7 +170,7 @@ export const CarTypeMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => { });
+        .finally(() => {});
     } else {
       payload.carTypeId = editTarget.carTypeId;
       payload.isActive = editTarget.isActive;
@@ -188,31 +190,56 @@ export const CarTypeMaster: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         })
-        .finally(() => { });
+        .finally(() => {});
     }
   };
 
   const handleSearchClear = () => {
-    setSearchText({
+    setSearch({
       dbdCarTypeName: undefined,
     });
   };
 
-  const handleSearch = (pagging: IPaggingSearch) => {
+  const handleSearchChange = (key: keyof ISearchData, value: any) => {
+    setSearch((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleSearch = (pagging: IPaggingSearch, search?: ISearchData) => {
+    if (search) {
+      setCurrentSearch(search);
+    }
     setPagging(pagging);
-    handleGetData({ ...pagging, filter: searchText });
+    handleGetData({ ...pagging, filter: search ? search : currnetSearch });
   };
   return (
     <>
       <div className="flex   ">
         <div className="w-full">
           <BaseForm label="ประเภทรถ">
-            <InputText
+            <Dropdown
+              data={carTypeDropdown}
+              value={search.dbdCarTypeName}
+              onChange={(val, car) => {
+                if (car) {
+                  handleSearchChange("dbdCarTypeName", car.dbdCarTypeName);
+                } else {
+                  handleSearchChange("dbdCarTypeName", undefined);
+                }
+              }}
+              labelKey="dbdCarTypeName"
+              valueKey="carTypeId"
               placeholder="ประเภทรถ"
-              value={searchText.dbdCarTypeName}
-              maxLength={50}
-              onChange={(val: string) => {
-                setSearchText({ dbdCarTypeName: val });
+              onClear={() => {
+                handleSearchChange("dbdCarTypeName", undefined);
+              }}
+              onOpen={() => {
+                MasterService.getCarTypeMaster()
+                  .then((res) => {
+                    setCarTypeDropdown(res);
+                  })
+                  .catch((err) => {
+                    error({ title: err.error });
+                  });
               }}
             />
           </BaseForm>
@@ -245,15 +272,17 @@ export const CarTypeMaster: React.FC = () => {
         </div>
       </BaseForm>
 
-      <PopupDialog header={
-        mode === "add" ? "เพิ่มประเภทรถ" : "แก้ไขประเภทรถ"
-      } ref={popupRef} onClose={() => { }}>
+      <PopupDialog
+        header={mode === "add" ? "เพิ่มประเภทรถ" : "แก้ไขประเภทรถ"}
+        ref={popupRef}
+        onClose={() => {}}
+      >
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัสรถยนต์" required>
+              <BaseForm label="รหัสรถ" required>
                 <InputText
-                  placeholder="รหัสรถยนต์"
+                  placeholder="รหัสรถ"
                   value={formData.dbdCarTypeCode}
                   maxLength={4}
                   onChange={(val: string) => {
@@ -266,9 +295,9 @@ export const CarTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ประเภทรถยนต์" required>
+              <BaseForm label="ประเภทรถ" required>
                 <InputText
-                  placeholder="ประเภทรถยนต์"
+                  placeholder="ประเภทรถ"
                   value={formData.dbdCarTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -308,7 +337,7 @@ export const CarTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการประเภทรถยนต์"
+        header="รายการประเภทรถ"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -323,12 +352,12 @@ export const CarTypeMaster: React.FC = () => {
         data={carTypeMasterData}
         columns={[
           {
-            header: "รหัสประเภทรถยนต์",
+            header: "รหัสประเภทรถ",
             key: "dbdCarTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ประเภทรถยนต์",
+            header: "ประเภทรถ",
             key: "dbdCarTypeName",
             class: "whitespace-nowrap",
           },

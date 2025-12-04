@@ -290,7 +290,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "สัตว์พาหนะ",
+            header: "ประเภทสัตว์พาหนะ",
             key: "dbdBeastOfBurdenTypeName",
             class: "whitespace-nowrap",
           },

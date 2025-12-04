@@ -61,7 +61,7 @@ const CollateralData: React.FC = () => {
               </Panel>
             }
             {accessItem.includes(21) &&
-              <Panel header="ข้อมูลประเภทรถยนต์ ">
+              <Panel header="ข้อมูลประเภทรถ">
                 <CarTypeMaster />
               </Panel>
             }
@@ -76,7 +76,7 @@ const CollateralData: React.FC = () => {
               </Panel>
             }
             {accessItem.includes(24) &&
-              <Panel header="ประเภททรัพย์สินทางปัญญา">
+              <Panel header="ข้อมูลประเภททรัพย์สินทางปัญญา">
                 <IntellectualPropertyTypeMaster />
               </Panel>
             }
