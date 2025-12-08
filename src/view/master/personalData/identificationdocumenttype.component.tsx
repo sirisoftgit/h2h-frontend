@@ -342,11 +342,15 @@ export const IdentificationDocumentType: React.FC = () => {
             header: "รหัสหลักฐานแสดงตัวตน",
             key: "identificationDocumentTypeCode",
             class: "whitespace-nowrap",
+            truncate:true,
+            width:"15rem",
           },
           {
             header: "ประเภทหลักฐานแสดงตัวตน",
             key: "identificationDocumentTypeTh",
             class: "whitespace-nowrap",
+            truncate:true,
+            width:"15rem",
           },
           {
             header: "สร้างโดย",

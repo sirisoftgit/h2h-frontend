@@ -19,6 +19,7 @@ interface IColumn<T> {
   type?: "date" | "datetime" | "time" | "text" | "number";
   sort?: boolean;
   truncate?: boolean;
+  width?:string
 }
 
 interface IRedirectOption<T> {
@@ -233,13 +234,14 @@ export default function DataTable<
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full table-auto border-collapse rounded-lg overflow-hidden text-sm sm:text-base">
+          <table className="w-full max-w-[100%] table-auto border-collapse rounded-lg text-sm sm:text-base">
             <thead>
               <tr className="bg-white text-gray-700 border-b border-t">
                 {columns.map((col, i) => (
                   <th
                     key={i}
-                    className={`text-left py-3 px-4 ${col.class || ""}`}
+                    className={`text-left py-3 px-3 ${col.class || ""}`}
+                    style={{maxWidth:col.width ,width:col.width}}
                   >
                     <div
                       className="flex justify-between"
@@ -273,7 +275,7 @@ export default function DataTable<
                   </th>
                 ))}
                 {showAction && (
-                  <th className="text-center py-3 px-4">จัดการ</th>
+                  <th className="text-center py-3" style={{maxWidth:"12rem"}}>จัดการ</th>
                 )}
               </tr>
             </thead>
@@ -288,7 +290,8 @@ export default function DataTable<
                   {columns.map((col, i) => (
                     <td
                       key={i}
-                      className={`py-3 px-4 text-gray-800 ${col.class || ""}`}
+                      className={`py-3 text-gray-800 ${col.class || ""}`}
+                      style={{maxWidth:col.width}}
                     >
                       {col.render ? (
                         col.render(row, index)
@@ -299,32 +302,32 @@ export default function DataTable<
                               row[col.key as keyof T] ? 
                               <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.date(
                                 row[col.key as keyof T] as string
-                              )}/>
+                              )} width={col.width}/>
                                : "-"}
                           </>
                         ) : col.type === "datetime" ? (
                           <>
                             {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.datetime(
                                 row[col.key as keyof T] as string
-                              )}/> : "-"}
+                              )} width={col.width}/> : "-"}
                           </>
                         ) : col.type === "time" ? (
                           <>
                             {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.time(
                                 row[col.key as keyof T] as string
-                              )}/> : "-"}
+                              )} width={col.width}/> : "-"}
                           </>
                         ) : (
-                          <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])}/>
+                          <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width}/>
                         )
                       ) : (
-                        <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])}/>
+                        <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width}/>
                       )}
                     </td>
                   ))}
 
                   {showAction && (
-                    <td className="py-3 px-4 flex gap-2 justify-center items-center">
+                    <td className="py-3 flex gap-2 justify-center items-center">
                       {/* Toggle */}
                       {showToggle && (
                         <>

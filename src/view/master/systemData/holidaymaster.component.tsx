@@ -143,21 +143,27 @@ export const HolidayMaster: React.FC = () => {
           {
             header: "วันที่",
             key: "holidayDate",
-            class: "whitespace-nowrap min-w-[300px]",
             type: "date",
+            class: "whitespace-nowrap",
             sort: true,
+            width:"20rem",
+            truncate:true,
           },
           {
             header: "สร้างโดย",
             key: "createByName",
-            class: "whitespace-nowrap min-w-[300px]",
+            class: "whitespace-nowrap",
+            width:"20rem",
+            truncate:true,
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
-            class: "whitespace-nowrap min-w-[300px]",
             type: "datetime",
+            class: "whitespace-nowrap",
             sort: true,
+            width:"20rem",
+            truncate:true,
           },
         ]}
         onPageChange={(newPage) => {

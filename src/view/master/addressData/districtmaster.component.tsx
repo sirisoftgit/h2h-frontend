@@ -479,23 +479,31 @@ export const DistrictMaster: React.FC = () => {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
+            truncate:true,
+            width:"8rem",
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
-            class: "whitespace-nowrap",
             type: "datetime",
+            class: "whitespace-nowrap",
+            truncate:true,
+            width:"10rem",
           },
           {
             header: "แก้ไขโดย",
             key: "updateByName",
             class: "whitespace-nowrap",
+            truncate:true,
+            width:"8rem",
           },
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
-            class: "whitespace-nowrap",
             type: "datetime",
+            class: "whitespace-nowrap",
+            truncate:true,
+            width:"10rem",
           },
         ]}
         onPageChange={(newPage) => {
