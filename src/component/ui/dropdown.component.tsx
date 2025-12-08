@@ -20,6 +20,7 @@ interface GenericSelectProps<T> {
   focusColor?: string;
   onOpen?:()=>void;
   render?: (data: T, index: number) => React.ReactNode;
+  forceErrorMessage?:string
 }
 
 function Dropdown<T extends Record<string, any>>({
@@ -39,6 +40,7 @@ function Dropdown<T extends Record<string, any>>({
   focusColor = "GREEN.500",
   render = undefined,
   onOpen = () =>{},
+  forceErrorMessage= undefined,
 }: GenericSelectProps<T>) {
   const [isFocused, setIsFocused] = React.useState(false);
   const [isDirty, setIsDirty] = React.useState(false);
@@ -114,6 +116,14 @@ function Dropdown<T extends Record<string, any>>({
           กรุณากรอกข้อมูล
         </div>
       )}
+      {
+        forceErrorMessage && <div
+          className="mt-[5px] text-[10px] font-normal"
+          style={{ color: getColorValue(errorColor) }}
+        >
+          {forceErrorMessage}
+        </div>
+      }
     </div>
   );
 }

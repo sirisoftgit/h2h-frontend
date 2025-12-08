@@ -25,6 +25,13 @@ interface IFormData {
   regionShortName: string;
 }
 
+interface IErrorMessage {
+  regionName?: string;
+  orgRegionCode?: string;
+  regionCode?: string;
+  regionShortName?: string;
+}
+
 export const BaacRegionMaster: React.FC = () => {
   //form
   const [submited, setSubmited] = useState<boolean>(false)
@@ -34,6 +41,8 @@ export const BaacRegionMaster: React.FC = () => {
     regionCode: "",
     regionShortName: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
+
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IBaacRegionMaster>({
     baacProvinceOfficeMaster: [],
@@ -90,6 +99,9 @@ export const BaacRegionMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -136,6 +148,7 @@ export const BaacRegionMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message, orgRegionCode:err.message.orgProvinceRegionCode})
           hideLoading()
         })
         .finally(() => { });
@@ -155,6 +168,7 @@ export const BaacRegionMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message, orgRegionCode:err.message.orgProvinceRegionCode})
           hideLoading()
         })
         .finally(() => { });
@@ -170,6 +184,7 @@ export const BaacRegionMaster: React.FC = () => {
       regionCode: "",
       regionShortName: "",
     })
+    setErrorMessage({})
     setMode("add");
     //getDropdown
     popupRef.current?.openPopup();
@@ -184,6 +199,7 @@ export const BaacRegionMaster: React.FC = () => {
       orgRegionCode: data.orgRegionCode,
       regionShortName: data.regionShortName,
     })
+    setErrorMessage({})
     setMode("edit");
 
     popupRef.current?.openPopup();
@@ -245,6 +261,7 @@ export const BaacRegionMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.orgRegionCode}
                 />
               </BaseForm>
             </div>
@@ -290,6 +307,7 @@ export const BaacRegionMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.regionCode}
                 />
               </BaseForm>
             </div>

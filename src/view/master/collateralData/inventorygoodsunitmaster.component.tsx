@@ -22,6 +22,11 @@ interface IFormData {
   dbdInventoryGoodsUnitName: string;
 }
 
+interface IErrorMessage {
+  dbdInventoryGoodsUnitCode?: string;
+  dbdInventoryGoodsUnitName?: string;
+}
+
 interface ISearchData {
   dbdInventoryGoodsUnitName?: string;
 }
@@ -32,6 +37,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
     dbdInventoryGoodsUnitCode: "",
     dbdInventoryGoodsUnitName: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [searchText, setSearchText] = useState<ISearchData>({});
   const [currentSearchText, setCurrentSearchText] = useState<ISearchData>({});
@@ -85,6 +91,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
 
   const handleAdd = () => {
     setSubmited(false);
+    setErrorMessage({})
     setMode("add");
     setFormData({
       dbdInventoryGoodsUnitCode: "",
@@ -95,6 +102,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
 
   const handleEdit = (data: IInventoryGoodsUnitMaster) => {
     setSubmited(false);
+    setErrorMessage({})
     setMode("edit");
     setEditTarget(data);
     setFormData({
@@ -106,6 +114,9 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -132,6 +143,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -151,6 +163,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -260,6 +273,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdInventoryGoodsUnitCode}
                 />
               </BaseForm>
             </div>

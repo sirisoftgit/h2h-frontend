@@ -22,13 +22,18 @@ interface IFormData {
   dbdIntellectualPropertyTypeName: string;
 }
 
+interface IErrorMessage {
+  dbdIntellectualPropertyTypeCode?: string;
+  dbdIntellectualPropertyTypeName?: string;
+}
+
 export const IntellectualPropertyTypeMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
     dbdIntellectualPropertyTypeCode: "",
     dbdIntellectualPropertyTypeName: "",
   });
-
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -82,6 +87,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
 
   const handleAdd = () => {
     setSubmited(false);
+    setErrorMessage({})
     setMode("add");
     setFormData({
       dbdIntellectualPropertyTypeCode: "",
@@ -92,6 +98,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
 
   const handleEdit = (data: IIntellectualPropertyTypeMaster) => {
     setSubmited(false);
+    setErrorMessage({})
     setMode("edit");
     setEditTarget(data);
     setFormData({
@@ -126,6 +133,9 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -153,6 +163,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -174,6 +185,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -207,6 +219,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdIntellectualPropertyTypeCode}
                 />
               </BaseForm>
             </div>

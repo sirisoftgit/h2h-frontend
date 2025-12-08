@@ -29,6 +29,16 @@ interface IFormData {
   dbdPrefixNameTh: string;
 }
 
+interface IErrorMessage {
+  cbsPrefixNameTh?: string;
+  cbsPrefixNameEn?: string;
+  dbdPrefixCode?: string;
+  dbdPrefixFullNameEn?: string;
+  dbdPrefixFullNameTh?: string;
+  dbdPrefixNameEn?: string;
+  dbdPrefixNameTh?: string;
+}
+
 interface ISearchData {
   dbdPrefixNameTh?: string;
   dbdPrefixFullNameTh?: string;
@@ -49,6 +59,7 @@ export const PrefixMaster: React.FC = () => {
     dbdPrefixNameEn: "",
     dbdPrefixNameTh: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -124,6 +135,7 @@ export const PrefixMaster: React.FC = () => {
       dbdPrefixNameEn: "",
       dbdPrefixNameTh: "",
     });
+    setErrorMessage({})
     popupRef.current?.openPopup();
   };
 
@@ -140,6 +152,7 @@ export const PrefixMaster: React.FC = () => {
       dbdPrefixNameEn: data.dbdPrefixNameEn,
       dbdPrefixNameTh: data.dbdPrefixNameTh,
     });
+    setErrorMessage({})
     popupRef.current?.openPopup();
   };
 
@@ -166,6 +179,9 @@ export const PrefixMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -205,6 +221,7 @@ export const PrefixMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -229,6 +246,7 @@ export const PrefixMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -376,6 +394,7 @@ export const PrefixMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdPrefixCode}
                 />
               </BaseForm>
             </div>

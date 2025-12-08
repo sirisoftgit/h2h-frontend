@@ -29,6 +29,14 @@ interface IFormData {
   provinceId?: number;
 }
 
+interface IErrorMessage {
+  dbdSubDistrictCode?: string;
+  dbdSubDistrictName?: string;
+  postalCode?: string;
+  districtId?: string;
+  provinceId?: string;
+}
+
 interface ISearchData {
   districtId?: number;
   subDistrictId?: number;
@@ -45,6 +53,7 @@ export const SubDistrictMaster: React.FC = () => {
     districtId: undefined,
     provinceId: undefined,
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -148,6 +157,9 @@ export const SubDistrictMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleAdd = () => {
@@ -159,6 +171,7 @@ export const SubDistrictMaster: React.FC = () => {
       districtId: undefined,
       provinceId: undefined,
     });
+    setErrorMessage({})
     setMode("add");
     setDistrictDropDownCreateDropDown([])
     //getDropdown
@@ -175,6 +188,7 @@ export const SubDistrictMaster: React.FC = () => {
       districtId: data.districtId,
       provinceId: data.districtMaster.provinceMaster.provinceId,
     });
+    setErrorMessage({})
     setMode("edit");
     showLoading();
     MasterService.getSubDistrictMasterEditDropdown(data.subDistrictId)
@@ -245,6 +259,7 @@ export const SubDistrictMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -267,6 +282,7 @@ export const SubDistrictMaster: React.FC = () => {
         .catch((err) => {
           hideLoading();
           error({ title: err.error });
+          setErrorMessage({...err.message})
         })
         .finally(() => { });
     }
@@ -529,6 +545,7 @@ export const SubDistrictMaster: React.FC = () => {
                   onChange={(e) => handleChange("dbdSubDistrictCode", e)}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdSubDistrictCode}
                 />
               </BaseForm>
             </div>

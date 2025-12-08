@@ -29,6 +29,13 @@ interface IFormData {
     suffix: string;
 }
 
+interface IErrorMessage {
+    juristicTypeId?: string;
+    cbsCustomerTypeId?: string;
+    prefix?: string;
+    suffix?: string;
+}
+
 interface ISearchData {
     cbsCustomerName?: string;
     juristicName?: string;
@@ -42,6 +49,8 @@ export const CustomerJuristicMapping: React.FC = () => {
         prefix: "",
         suffix: "",
     });
+    const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
+
     const [submit, setSubmit] = useState<boolean>(false);
     const [mode, setMode] = useState<"add" | "edit">("add");
     const [editTarget, setEditTarget] = useState<ICustomerJuristicTypeMapping>({
@@ -131,6 +140,7 @@ export const CustomerJuristicMapping: React.FC = () => {
             prefix: "",
             suffix: "",
         });
+        setErrorMessage({})
         popupRef.current?.openPopup();
     };
 
@@ -144,11 +154,15 @@ export const CustomerJuristicMapping: React.FC = () => {
             prefix: data.prefix,
             suffix: data.suffix,
         });
+        setErrorMessage({})
         popupRef.current?.openPopup();
     };
 
     const handleChange = (key: keyof IFormData, value: any) => {
         setFormData((prev) => ({ ...prev, [key]: value }));
+        if (errorMessage[key]) {
+            setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+        }
     };
 
     const handleSave = () => {
@@ -181,6 +195,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                 })
                 .catch((err) => {
                     error({ title: err.error });
+                    setErrorMessage({...err.message})
                     hideLoading();
                 })
                 .finally(() => { });
@@ -200,6 +215,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                 })
                 .catch((err) => {
                     error({ title: err.error });
+                    setErrorMessage({...err.message})
                     hideLoading();
                 })
                 .finally(() => { });
@@ -369,6 +385,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                                     onOpen={() => {
                                         handleGetCbs();
                                     }}
+                                    forceErrorMessage={errorMessage.cbsCustomerTypeId}
                                 />
                             </BaseForm>
                         </div>

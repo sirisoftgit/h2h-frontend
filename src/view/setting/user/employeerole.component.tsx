@@ -22,6 +22,11 @@ interface IFormData {
   roleId: number | null;
 }
 
+interface IErrorMessage {
+  employeeCode?: string
+  roleId?: string
+}
+
 interface ISearchData {
   employeeCode?: string;
   roleId?: number;
@@ -32,8 +37,12 @@ export const EmployeeRoleList: React.FC = () => {
     employeeCode: null,
     roleId: null,
   });
-  const [search, setSearch] = useState<ISearchData>({})
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({
+    employeeCode: undefined,
+    roleId: undefined,
+  });
 
+  const [search, setSearch] = useState<ISearchData>({})
   const [submited, setSubmited] = useState<boolean>(false)
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IEmployee>({
@@ -89,6 +98,9 @@ export const EmployeeRoleList: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleGetData = (pagging: IPaggingSearch) => {
@@ -140,6 +152,7 @@ export const EmployeeRoleList: React.FC = () => {
         popupRef.current?.closePopup();
       }).catch(err => {
         error({ title: err.error })
+        setErrorMessage({...err.message})
         hideLoading()
       })
     }
@@ -152,6 +165,7 @@ export const EmployeeRoleList: React.FC = () => {
         popupRef.current?.closePopup();
       }).catch(err => {
         error({ title: err.error })
+        setErrorMessage({...err.message})
         hideLoading()
       })
     }
@@ -163,6 +177,7 @@ export const EmployeeRoleList: React.FC = () => {
       employeeCode: null,
       roleId: null,
     })
+    setErrorMessage({})
     setMode("add");
     //getDropdown
     popupRef.current?.openPopup();
@@ -175,6 +190,7 @@ export const EmployeeRoleList: React.FC = () => {
       employeeCode: data.employeeCode,
       roleId: data.roleId,
     })
+    setErrorMessage({})
     setMode("edit");
 
     popupRef.current?.openPopup();
@@ -298,6 +314,7 @@ export const EmployeeRoleList: React.FC = () => {
                   onChange={(e) => handleChange("employeeCode", e)}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.employeeCode}
                 />
               </BaseForm>
             </div>

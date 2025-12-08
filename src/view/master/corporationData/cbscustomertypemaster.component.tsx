@@ -23,12 +23,19 @@ interface IFormData {
     customerTypeName: string;
 }
 
+interface IErrorMessage {
+    customerTypeCode?: string;
+    customerTypeName?: string;
+}
+
 export const CbsCustomerType: React.FC = () => {
     //form
     const [formData, setFormData] = useState<IFormData>({
         customerTypeCode: "",
         customerTypeName: "",
     });
+    const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
+
     const [submit, setSubmit] = useState<boolean>(false);
     const [mode, setMode] = useState<"add" | "edit">("add");
     const [editTarget, setEditTarget] = useState<ICbsCustomerType>({
@@ -86,6 +93,7 @@ export const CbsCustomerType: React.FC = () => {
             customerTypeCode: "",
             customerTypeName: "",
         });
+        setErrorMessage({})
         popupRef.current?.openPopup();
     };
 
@@ -97,11 +105,15 @@ export const CbsCustomerType: React.FC = () => {
             customerTypeCode: data.customerTypeCode,
             customerTypeName: data.customerTypeName,
         });
+        setErrorMessage({})
         popupRef.current?.openPopup();
     };
 
     const handleChange = (key: keyof IFormData, value: any) => {
         setFormData((prev) => ({ ...prev, [key]: value }));
+        if (errorMessage[key]) {
+            setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+        }
     };
 
     const handleSave = () => {
@@ -132,6 +144,7 @@ export const CbsCustomerType: React.FC = () => {
                 })
                 .catch((err) => {
                     error({ title: err.error });
+                    setErrorMessage({...err.message})
                     hideLoading();
                 })
                 .finally(() => { });
@@ -150,6 +163,7 @@ export const CbsCustomerType: React.FC = () => {
                 })
                 .catch((err) => {
                     error({ title: err.error });
+                    setErrorMessage({...err.message})
                     hideLoading();
                 })
                 .finally(() => { });
@@ -218,6 +232,7 @@ export const CbsCustomerType: React.FC = () => {
                                     }}
                                     required
                                     submited={submit}
+                                    forceErrorMessage={errorMessage.customerTypeCode}
                                 />
                             </BaseForm>
                         </div>

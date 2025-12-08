@@ -24,6 +24,13 @@ interface IFormData {
   dbdTreeTypeName: string;
 }
 
+interface IErrorMessage {
+  cbsTreeTypeCode?: string;
+  cbsTreeTypeName?: string;
+  dbdTreeTypeCode?: string;
+  dbdTreeTypeName?: string;
+}
+
 export const TreeTypeMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
@@ -32,6 +39,7 @@ export const TreeTypeMaster: React.FC = () => {
     dbdTreeTypeCode: "",
     dbdTreeTypeName: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [searchText, setSearchText] = useState<{ dbdTreeTypeName?: string }>({});
   const [currentSearchText, setCurrentSearchText] = useState<{ dbdTreeTypeName?: string }>({});
@@ -89,6 +97,9 @@ export const TreeTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -123,6 +134,7 @@ export const TreeTypeMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -144,6 +156,7 @@ export const TreeTypeMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -159,6 +172,7 @@ export const TreeTypeMaster: React.FC = () => {
       dbdTreeTypeName: "",
 
     })
+    setErrorMessage({})
     setMode("add");
     //getDropdown
     popupRef.current?.openPopup();
@@ -174,6 +188,7 @@ export const TreeTypeMaster: React.FC = () => {
       dbdTreeTypeName: data.dbdTreeTypeName,
 
     })
+    setErrorMessage({})
     setMode("edit");
 
     popupRef.current?.openPopup();
@@ -290,6 +305,7 @@ export const TreeTypeMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdTreeTypeCode}
                 />
               </BaseForm>
             </div>
