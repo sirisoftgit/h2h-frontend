@@ -21,3 +21,4 @@ sonar-project.properties
 tailwind.config.js
 tsconfig.json
 h2h-frontend-application-0.0.1.tgz
+package.json
