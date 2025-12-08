@@ -20,6 +20,7 @@ import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useDialog } from "../../../component/ui/dialog.component";
 import Dropdown from "../../../component/ui/dropdown.component";
+import TruncatedTextWithTooltip from "../../../component/ui/truncate.component";
 
 interface IFormData {
     juristicTypeId: number;
@@ -478,9 +479,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                         class: "whitespace-nowrap",
                         render: (data: ICustomerJuristicTypeMapping) => {
                             return (
-                                <div>
-                                    {data.cbsCustomerName}
-                                </div>
+                                <TruncatedTextWithTooltip text={data.cbsCustomerName} width={"12rem"} truncate={true} />
                             )
                         },
                     },
@@ -490,9 +489,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                         class: "whitespace-nowrap",
                         render: (data: ICustomerJuristicTypeMapping) => {
                             return (
-                                <div>
-                                    {data.juristicName}
-                                </div>
+                                <TruncatedTextWithTooltip text={data.juristicName} width={"12rem"} truncate={true} />
                             )
                         },
                     },
@@ -510,24 +507,32 @@ export const CustomerJuristicMapping: React.FC = () => {
                         header: "สร้างโดย",
                         key: "createByName",
                         class: "whitespace-nowrap",
+                        truncate: true,
+                        width: "7rem",
                     },
                     {
                         header: "วันที่สร้าง",
                         key: "createDate",
-                        class: "whitespace-nowrap",
                         type: "datetime",
+                        class: "whitespace-nowrap",
+                        truncate: true,
+                        width: "8rem",
                     },
                     {
                         header: "แก้ไขโดย",
                         key: "updateByName",
                         class: "whitespace-nowrap",
+                        truncate: true,
+                        width: "7rem",
                     },
                     {
                         // region วันที่แก้ไขตอนสร้างยังไม่แสดงเป็น - ที่ต้องแก้
                         header: "วันที่แก้ไข",
                         key: "updateDate",
-                        class: "whitespace-nowrap",
                         type: "datetime",
+                        class: "whitespace-nowrap",
+                        truncate: true,
+                        width: "8rem",
                     },
                 ]}
                 onPageChange={(newPage) => {

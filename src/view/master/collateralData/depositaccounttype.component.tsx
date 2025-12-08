@@ -136,10 +136,10 @@ export const DepositAccountType: React.FC = () => {
     }
     else {
       payload.cbsAccountTypeId = editTarget.cbsAccountTypeId
-      payload.depositAccountTypeMaster.forEach(item=>{
+      payload.depositAccountTypeMaster.forEach(item => {
         item.cbsAccountTypeId = editTarget.cbsAccountTypeId
       })
-      
+
       DepositAccountService.putCBSAccountTypeEdit(payload)
         .then(() => {
           success({ title: "แก้ไขข้อมูลสำเร็จ" })
@@ -357,29 +357,39 @@ export const DepositAccountType: React.FC = () => {
             header: "ประเภทบัญชีเงินฝาก",
             key: "cbsAccountTypeName",
             class: "whitespace-nowrap",
+            truncate: true,
+            width: "16rem",
           },
 
           {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
+            truncate: true,
+            width: "12rem",
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
-            class: "whitespace-nowrap",
             type: "datetime",
+            class: "whitespace-nowrap",
+            truncate: true,
+            width: "12rem",
           },
           {
             header: "แก้ไขโดย",
             key: "updateByName",
             class: "whitespace-nowrap",
+            truncate: true,
+            width: "12rem",
           },
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
-            class: "whitespace-nowrap",
             type: "datetime",
+            class: "whitespace-nowrap",
+            truncate: true,
+            width: "12rem",
           },
         ]}
         onPageChange={(newPage) => {

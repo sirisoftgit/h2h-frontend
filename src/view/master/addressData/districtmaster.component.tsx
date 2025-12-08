@@ -462,7 +462,7 @@ export const DistrictMaster: React.FC = () => {
             class: "whitespace-nowrap",
             sort: true,
             render: (data) => {
-              return <>{data.provinceMaster.dbdProvinceName}</>
+              return <p className="px-3">{data.provinceMaster.dbdProvinceName}</p>
             }
           },
           {

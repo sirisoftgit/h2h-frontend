@@ -329,6 +329,8 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
             header: "ประเภทเอกสารอ้างอิงเครื่องบิน",
             key: "dbdAircraftDocumentTypeName",
             class: "whitespace-nowrap",
+            truncate: true,
+            width: "16rem",
           },
           {
             header: "สร้างโดย",
@@ -338,8 +340,10 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
           {
             header: "วันที่สร้าง",
             key: "createDate",
-            class: "whitespace-nowrap",
             type: "datetime",
+            class: "whitespace-nowrap",
+            truncate: true,
+            width: "11rem",
           },
           {
             header: "แก้ไขโดย",
@@ -349,8 +353,10 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
-            class: "whitespace-nowrap",
             type: "datetime",
+            class: "whitespace-nowrap",
+            truncate: true,
+            width: "11rem",
           },
         ]}
         onPageChange={(newPage) => {

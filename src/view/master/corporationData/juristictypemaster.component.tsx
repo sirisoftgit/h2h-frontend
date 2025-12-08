@@ -280,34 +280,43 @@ export const JuristicType: React.FC = () => {
             header: "รหัสประเภทนิติบุคคล",
             key: "dbdJuristicTypeCode",
             class: "whitespace-nowrap",
+            truncate:true,
           },
           {
             header: "ประเภทนิติบุคคล",
             key: "dbdJuristicTypeName",
             class: "whitespace-nowrap",
+            truncate:true,
+            width:"14rem",
           },
           {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
+            truncate:true,
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
-            class: "whitespace-nowrap",
             type: "datetime",
+            class: "whitespace-nowrap",
+            truncate:true,
+            width:"10rem",
           },
           {
             header: "แก้ไขโดย",
             key: "updateByName",
             class: "whitespace-nowrap",
+            truncate:true,
           },
           {
             // region วันที่แก้ไขตอนสร้างยังไม่แสดงเป็น - ที่ต้องแก้
             header: "วันที่แก้ไข",
             key: "updateDate",
-            class: "whitespace-nowrap",
             type: "datetime",
+            class: "whitespace-nowrap",
+            truncate:true,
+            width:"10rem",
           },
         ]}
         onPageChange={(newPage) => {

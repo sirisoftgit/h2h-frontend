@@ -605,7 +605,6 @@ export const SubDistrictMaster: React.FC = () => {
             key: "dbdSubDistrictName",
             class: "whitespace-nowrap",
             truncate:true,
-            width:"7rem",
           },
           {
             header: "รหัสไปรษณีย์",
