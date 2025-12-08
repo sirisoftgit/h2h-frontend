@@ -25,6 +25,13 @@ interface IFormData {
   dbdCarTypeName: string;
 }
 
+interface IErrorMessage {
+  cbsCarTypeCode?: string;
+  cbsCarTypeName?: string;
+  dbdCarTypeCode?: string;
+  dbdCarTypeName?: string;
+}
+
 interface ISearchData {
   dbdCarTypeName?: string;
 }
@@ -37,6 +44,7 @@ export const CarTypeMaster: React.FC = () => {
     dbdCarTypeCode: "",
     dbdCarTypeName: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [search, setSearch] = useState<ISearchData>({});
 
@@ -93,6 +101,7 @@ export const CarTypeMaster: React.FC = () => {
 
   const handleAdd = () => {
     setSubmited(false);
+    setErrorMessage({})
     setMode("add");
     setFormData({
       cbsCarTypeCode: "",
@@ -105,6 +114,7 @@ export const CarTypeMaster: React.FC = () => {
 
   const handleEdit = (data: ICarTypeMaster) => {
     setSubmited(false);
+    setErrorMessage({})
     setMode("edit");
     setEditTarget(data);
     setFormData({
@@ -139,6 +149,9 @@ export const CarTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -169,6 +182,7 @@ export const CarTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -190,6 +204,7 @@ export const CarTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -297,6 +312,7 @@ export const CarTypeMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdCarTypeCode}
                 />
               </BaseForm>
             </div>

@@ -22,12 +22,18 @@ interface IFormData {
   dbdRentalAssetTypeName: string;
 }
 
+interface IErrorMessage {
+  dbdRentalAssetTypeCode?: string;
+  dbdRentalAssetTypeName?: string;
+}
+
 export const RentalAssetTypeMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
     dbdRentalAssetTypeCode: "",
     dbdRentalAssetTypeName: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [searchText, setSearchText] = useState<string>("");
 
@@ -82,6 +88,9 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -111,6 +120,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -129,6 +139,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -137,6 +148,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
   const handleAdd = () => {
     setSubmited(false)
+    setErrorMessage({})
     setMode("add");
     setFormData({
       dbdRentalAssetTypeCode: "",
@@ -150,6 +162,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
   const handleEdit = (data: IRentalAssetTypeMaster) => {
     setSubmited(false)
+    setErrorMessage({})
     setMode("edit");
     setEditTarget(data)
     setFormData({
@@ -258,6 +271,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdRentalAssetTypeCode}
                 />
               </BaseForm>
             </div>
