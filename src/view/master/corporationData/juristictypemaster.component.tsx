@@ -23,12 +23,19 @@ interface IFormData {
   dbdJuristicTypeName: string;
 }
 
+interface IErrorMessage {
+  dbdJuristicTypeCode?: string;
+  dbdJuristicTypeName?: string;
+}
+
 export const JuristicType: React.FC = () => {
   //form
   const [formData, setFormData] = useState<IFormData>({
     dbdJuristicTypeCode: "",
     dbdJuristicTypeName: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
+
   const [submit, setSubmit] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IJuristicType>({
@@ -86,6 +93,7 @@ export const JuristicType: React.FC = () => {
       dbdJuristicTypeCode: "",
       dbdJuristicTypeName: "",
     });
+    setErrorMessage({})
     popupRef.current?.openPopup();
   };
 
@@ -97,11 +105,15 @@ export const JuristicType: React.FC = () => {
       dbdJuristicTypeCode: data.dbdJuristicTypeCode,
       dbdJuristicTypeName: data.dbdJuristicTypeName,
     });
+    setErrorMessage({})
     popupRef.current?.openPopup();
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -132,6 +144,7 @@ export const JuristicType: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -150,6 +163,7 @@ export const JuristicType: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -215,6 +229,7 @@ export const JuristicType: React.FC = () => {
                   }}
                   required
                   submited={submit}
+                  forceErrorMessage={errorMessage.dbdJuristicTypeCode}
                 />
               </BaseForm>
             </div>

@@ -26,6 +26,12 @@ interface IFormData {
   dbdDistrictName: string;
   provinceId: number;
 }
+interface IErrorMessage {
+  districtId?: string;
+  dbdDistrictCode?: string;
+  dbdDistrictName?: string;
+  provinceId?: string;
+}
 interface ISearchData {
   provinceId?: number;
   districtId?: number;
@@ -39,6 +45,7 @@ export const DistrictMaster: React.FC = () => {
     dbdDistrictName: "",
     provinceId: 0,
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
   const [search, setSearch] = useState<ISearchData>({})
   const [currentSearch, setCurrentSearch] = useState<ISearchData>({})
 
@@ -125,6 +132,9 @@ export const DistrictMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSearchClear = () => {
@@ -168,6 +178,7 @@ export const DistrictMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -187,6 +198,7 @@ export const DistrictMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading();
         });
     }
@@ -200,6 +212,7 @@ export const DistrictMaster: React.FC = () => {
       dbdDistrictName: "",
       provinceId: 0
     })
+    setErrorMessage({})
     setMode("add");
     //getDropdown
     popupRef.current?.openPopup();
@@ -214,6 +227,7 @@ export const DistrictMaster: React.FC = () => {
       dbdDistrictName: data.dbdDistrictName,
       provinceId: data.provinceId
     })
+    setErrorMessage({})
     setMode("edit");
 
     popupRef.current?.openPopup();
@@ -411,6 +425,7 @@ export const DistrictMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdDistrictCode}
                 />
               </BaseForm>
             </div>

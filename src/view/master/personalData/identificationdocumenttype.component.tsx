@@ -22,7 +22,10 @@ interface IFormData {
   identificationDocumentTypeCode: string;
   identificationDocumentTypeTh: string;
 }
-
+interface IErrorMessage {
+  identificationDocumentTypeCode?: string;
+  identificationDocumentTypeTh?: string;
+}
 interface ISearchData {
   identificationDocumentTypeTh?: string;
 }
@@ -33,6 +36,7 @@ export const IdentificationDocumentType: React.FC = () => {
     identificationDocumentTypeCode: "",
     identificationDocumentTypeTh: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -100,6 +104,7 @@ export const IdentificationDocumentType: React.FC = () => {
       identificationDocumentTypeCode: "",
       identificationDocumentTypeTh: "",
     });
+    setErrorMessage({})
     popupRef.current?.openPopup();
   };
 
@@ -111,6 +116,7 @@ export const IdentificationDocumentType: React.FC = () => {
       identificationDocumentTypeCode: data.identificationDocumentTypeCode,
       identificationDocumentTypeTh: data.identificationDocumentTypeTh,
     });
+    setErrorMessage({})
     popupRef.current?.openPopup();
   };
 
@@ -139,6 +145,9 @@ export const IdentificationDocumentType: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -173,6 +182,7 @@ export const IdentificationDocumentType: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -196,6 +206,7 @@ export const IdentificationDocumentType: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -279,6 +290,7 @@ export const IdentificationDocumentType: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.identificationDocumentTypeCode}
                 />
               </BaseForm>
             </div>

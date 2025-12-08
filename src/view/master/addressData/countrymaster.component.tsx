@@ -29,6 +29,15 @@ interface IFormData {
   nationalityEn: string;
   nationalityTh: string;
 }
+interface IErrorMessage {
+  countryId?: string;
+  countryCode?: string;
+  countryEn?: string;
+  countryTh?: string;
+  nationalityEn?: string;
+  nationalityTh?: string;
+}
+
 interface ISearchData {
   countryId?: number
 }
@@ -43,6 +52,8 @@ export const CountryMaster: React.FC = () => {
     nationalityEn: "",
     nationalityTh: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
+
   const [search, setSearch] = useState<ISearchData>({})
   const [currnetSearch, setCurrentSearch] = useState<ISearchData>({})
 
@@ -106,6 +117,9 @@ export const CountryMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSearchClear = () => {
@@ -151,6 +165,7 @@ export const CountryMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -172,6 +187,7 @@ export const CountryMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -188,6 +204,7 @@ export const CountryMaster: React.FC = () => {
       nationalityEn: "",
       nationalityTh: ""
     })
+    setErrorMessage({})
     setMode("add");
     //getDropdown
     popupRef.current?.openPopup();
@@ -204,6 +221,7 @@ export const CountryMaster: React.FC = () => {
       nationalityEn: data.nationalityEn,
       nationalityTh: data.nationalityTh
     })
+    setErrorMessage({})
     setMode("edit");
 
     popupRef.current?.openPopup();
@@ -346,6 +364,7 @@ export const CountryMaster: React.FC = () => {
                   onChange={(val: string) => handleChange("countryCode", val)}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.countryCode}
                 />
               </BaseForm>
             </div>
