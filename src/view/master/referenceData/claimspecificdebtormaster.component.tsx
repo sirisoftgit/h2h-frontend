@@ -22,6 +22,11 @@ interface IFormData {
   dbdClaimSpecificDebtorName: string;
 }
 
+interface IErrorMessage {
+  dbdClaimSpecificDebtorCode?: string;
+  dbdClaimSpecificDebtorName?: string;
+}
+
 interface ISearchData {
   dbdClaimSpecificDebtorName?: string;
 }
@@ -32,6 +37,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
     dbdClaimSpecificDebtorCode: "",
     dbdClaimSpecificDebtorName: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [searchText, setSearchText] = useState<ISearchData>({});
 
@@ -127,6 +133,9 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -152,6 +161,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -170,6 +180,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -252,6 +263,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdClaimSpecificDebtorCode}
                 />
               </BaseForm>
             </div>

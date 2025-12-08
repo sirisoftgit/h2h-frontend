@@ -22,12 +22,18 @@ interface IFormData {
   dbdAircraftDocumentTypeName: string;
 }
 
+interface IErrorMessage {
+  dbdAircraftDocumentTypeCode?: string;
+  dbdAircraftDocumentTypeName?: string;
+}
+
 export const AircraftDocumentTypeMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
     dbdAircraftDocumentTypeCode: "",
     dbdAircraftDocumentTypeName: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [searchText, setSearchText] = useState<string>("");
 
@@ -80,6 +86,9 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -110,6 +119,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -131,6 +141,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -259,6 +270,7 @@ export const AircraftDocumentTypeMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdAircraftDocumentTypeCode}
                 />
               </BaseForm>
             </div>
