@@ -357,6 +357,7 @@ export const ProvinceMaster: React.FC = () => {
           {
             header: "จังหวัด",
             key: "dbdProvinceName",
+            sort: true,
             class: "whitespace-nowrap",
           },
           {

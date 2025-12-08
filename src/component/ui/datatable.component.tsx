@@ -19,7 +19,7 @@ interface IColumn<T> {
   type?: "date" | "datetime" | "time" | "text" | "number";
   sort?: boolean;
   truncate?: boolean;
-  width?:string
+  width?: string
 }
 
 interface IRedirectOption<T> {
@@ -241,10 +241,10 @@ export default function DataTable<
                   <th
                     key={i}
                     className={`text-left py-3 px-3 ${col.class || ""}`}
-                    style={{maxWidth:col.width ,width:col.width}}
+                    style={{ maxWidth: col.width, width: col.width }}
                   >
                     <div
-                      className="flex justify-between"
+                      className="flex items-center justify-between gap-[10px]"
                       onClick={() => {
                         if (col.sort) {
                           handleSortChange(col.key);
@@ -252,30 +252,56 @@ export default function DataTable<
                       }}
                     >
                       <div>{col.header}</div>
-                      <div>
+                      <div className="flex items-center h-full">
                         {col.key === sortKey ? (
                           <>
                             {sortMode === "asc" ? (
                               <>
-                                <SortAscendingOutlined />
+                                <div className="relative w-[10px] h-[5px]">
+                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 size-5">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25 12 21m0 0-3.75-3.75M12 21V3" />
+                                  </svg>
+                                </div>
                               </>
                             ) : sortMode === "desc" ? (
                               <>
-                                <SortDescendingOutlined />
+                                <div className="relative w-[10px] h-[5px]">
+                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 size-5">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18" />
+                                  </svg>
+                                </div>
                               </>
                             ) : (
-                              <></>
+                              <>
+                                <div className="relative w-[10px] h-[5px]">
+                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-[4px] size-5">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18" />
+                                  </svg>
+                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 translate-x-[4px] size-5">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25 12 21m0 0-3.75-3.75M12 21V3" />
+                                  </svg>
+                                </div>
+                              </>
                             )}
                           </>
                         ) : (
-                          <></>
+                          <>
+                            {col.sort && <div className="relative w-[5px] h-[5px]">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-[4px] size-5">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18" />
+                              </svg>
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 translate-x-[4px] size-5">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25 12 21m0 0-3.75-3.75M12 21V3" />
+                              </svg>
+                            </div>}
+                          </>
                         )}
                       </div>
                     </div>
                   </th>
                 ))}
                 {showAction && (
-                  <th className="text-center py-3" style={{maxWidth:"12rem"}}>จัดการ</th>
+                  <th className="text-center py-3" style={{ maxWidth: "12rem" }}>จัดการ</th>
                 )}
               </tr>
             </thead>
@@ -286,12 +312,12 @@ export default function DataTable<
                   key={index}
                   className="border-b bg-white hover:bg-gray-50 transition"
                 >
-                  
+
                   {columns.map((col, i) => (
                     <td
                       key={i}
                       className={`py-3 text-gray-800 ${col.class || ""}`}
-                      style={{maxWidth:col.width}}
+                      style={{ maxWidth: col.width }}
                     >
                       {col.render ? (
                         col.render(row, index)
@@ -299,29 +325,29 @@ export default function DataTable<
                         col.type === "date" ? (
                           <>
                             {
-                              row[col.key as keyof T] ? 
-                              <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.date(
-                                row[col.key as keyof T] as string
-                              )} width={col.width}/>
-                               : "-"}
+                              row[col.key as keyof T] ?
+                                <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.date(
+                                  row[col.key as keyof T] as string
+                                )} width={col.width} />
+                                : "-"}
                           </>
                         ) : col.type === "datetime" ? (
                           <>
                             {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.datetime(
-                                row[col.key as keyof T] as string
-                              )} width={col.width}/> : "-"}
+                              row[col.key as keyof T] as string
+                            )} width={col.width} /> : "-"}
                           </>
                         ) : col.type === "time" ? (
                           <>
                             {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.time(
-                                row[col.key as keyof T] as string
-                              )} width={col.width}/> : "-"}
+                              row[col.key as keyof T] as string
+                            )} width={col.width} /> : "-"}
                           </>
                         ) : (
-                          <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width}/>
+                          <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
                         )
                       ) : (
-                        <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width}/>
+                        <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
                       )}
                     </td>
                   ))}
@@ -437,7 +463,7 @@ export default function DataTable<
         </div>
 
         {/* Pagination */}
-        {showPagging &&<div className="w-full flex justify-center sm:justify-end mt-4 pr-2 sm:pr-4">
+        {showPagging && <div className="w-full flex justify-center sm:justify-end mt-4 pr-2 sm:pr-4">
           <div className="flex flex-col sm:flex-row items-center gap-3 text-sm sm:text-base">
             <span className="text-gray-600">
               Showing {indexOfFirstItem + 1} to {indexOfFirstItem + data.length}{" "}

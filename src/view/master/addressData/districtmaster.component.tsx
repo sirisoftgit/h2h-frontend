@@ -248,8 +248,8 @@ export const DistrictMaster: React.FC = () => {
     if (search) {
       setCurrentSearch(search)
     }
-    setPagging(pagging);
-    handleGetData({ ...pagging, filter: search ? search : currentSearch });
+    setPagging(p);
+    handleGetData({ ...p, filter: search ? search : currentSearch });
   };
 
   const handleReset = () => {
@@ -460,7 +460,6 @@ export const DistrictMaster: React.FC = () => {
             header: "จังหวัด",
             key: "provinceName",
             class: "whitespace-nowrap",
-            sort: true,
             render: (data) => {
               return <p className="px-3">{data.provinceMaster.dbdProvinceName}</p>
             }
@@ -468,12 +467,16 @@ export const DistrictMaster: React.FC = () => {
           {
             header: "อำเภอ/เขต",
             key: "dbdDistrictName",
+            sort: true,
             class: "whitespace-nowrap",
+            truncate:true,
+            width:"10rem",
           },
           {
             header: "รหัสอำเภอ/เขตบน DBD",
             key: "dbdDistrictCode",
             class: "whitespace-nowrap",
+            
           },
           {
             header: "สร้างโดย",
@@ -523,6 +526,7 @@ export const DistrictMaster: React.FC = () => {
           handleSearch(p);
         }}
         onSort={(sortKey, sortMode) => {
+          
           setPagging({
             ...pagging,
             sortBy: sortMode ? sortKey : undefined,

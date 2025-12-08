@@ -588,9 +588,9 @@ export const SubDistrictMaster: React.FC = () => {
           {
             header: "จังหวัด",
             key: "provinceName",
-            sort: true,
             class: "whitespace-nowrap",
             truncate:true,
+            sort: true,
             width:"5rem",
           },
           {
@@ -604,6 +604,7 @@ export const SubDistrictMaster: React.FC = () => {
             header: "ตำบล/แขวง",
             key: "dbdSubDistrictName",
             class: "whitespace-nowrap",
+            sort: true,
             truncate:true,
           },
           {

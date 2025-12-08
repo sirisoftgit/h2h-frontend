@@ -457,6 +457,7 @@ export const PrefixMaster: React.FC = () => {
           {
             header: "รหัสคำนำหน้า",
             key: "dbdPrefixCode",
+            sort: true,
             class: "whitespace-nowrap",
           },
           {
@@ -469,6 +470,7 @@ export const PrefixMaster: React.FC = () => {
           {
             header: "คำนำหน้า (เต็ม)",
             key: "dbdPrefixFullNameTh",
+            sort: true,
             class: "whitespace-nowrap",
             truncate:true,
             width:"12rem",

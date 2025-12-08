@@ -146,14 +146,14 @@ export const HolidayMaster: React.FC = () => {
             type: "date",
             class: "whitespace-nowrap",
             sort: true,
-            width:"20rem",
+            width:"14rem",
             truncate:true,
           },
           {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
-            width:"20rem",
+            width:"14rem",
             truncate:true,
           },
           {
@@ -161,8 +161,7 @@ export const HolidayMaster: React.FC = () => {
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            sort: true,
-            width:"20rem",
+            width:"14rem",
             truncate:true,
           },
         ]}
