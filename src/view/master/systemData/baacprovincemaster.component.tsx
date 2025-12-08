@@ -28,6 +28,15 @@ interface IFormData {
   provinceName: string;
 }
 
+interface IErrorMessage {
+  baacProvinceOfficeId?: string;
+  orgProvinceOfficeCode?: string;
+  provinceOfficeName?: string;
+  provinceOfficeCode?: string;
+  baacRegionId?: string;
+  provinceName?: string;
+}
+
 export const BaacProvinceMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
@@ -38,6 +47,7 @@ export const BaacProvinceMaster: React.FC = () => {
     baacRegionId: 0,
     provinceName: ""
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IBaacProvinceOfficeMaster>({
@@ -100,6 +110,9 @@ export const BaacProvinceMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleReset = () => {
@@ -156,6 +169,7 @@ export const BaacProvinceMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -177,6 +191,7 @@ export const BaacProvinceMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .catch(() => { })
@@ -242,6 +257,7 @@ export const BaacProvinceMaster: React.FC = () => {
       baacRegionId: 0,
       provinceName: ""
     });
+    setErrorMessage({})
     //get dropdown
     showLoading()
     MasterService.getBaacProvinceMasterCreate().then((res) => {
@@ -267,6 +283,7 @@ export const BaacProvinceMaster: React.FC = () => {
       baacRegionId: data.baacRegionId,
       provinceName: data.provinceName
     })
+    setErrorMessage({})
     setMode("edit");
 
     popupRef.current?.openPopup();
@@ -333,6 +350,7 @@ export const BaacProvinceMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.orgProvinceOfficeCode}
                 />
               </BaseForm>
             </div>
@@ -380,6 +398,7 @@ export const BaacProvinceMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.provinceOfficeCode}
                 />
               </BaseForm>
             </div>

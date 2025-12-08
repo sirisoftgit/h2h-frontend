@@ -39,6 +39,10 @@ const RoleForm: React.FC = () => {
     moduleAccessible: null,
     menuItem: [],
   });
+  const [errorMessage, setErrorMessage] = useState<{roleName?:string,description?:string}>({
+    roleName: undefined,
+    description: undefined,
+  });
 
   const navigate = useNavigate();
   const { success, error } = useToast();
@@ -238,6 +242,7 @@ const RoleForm: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage(err.message)
           hideLoading()
         });
     } else {
@@ -249,6 +254,7 @@ const RoleForm: React.FC = () => {
         navigate("/setting/role/list");
       }).catch((err)=>{
         error({ title: err.error })
+        setErrorMessage(err.message)
         hideLoading()
       })
     }
@@ -268,9 +274,13 @@ const RoleForm: React.FC = () => {
                     value={roleData?.roleName ?? ""}
                     onChange={(value: string) => {
                       setRoleData({ ...roleData, roleName: value });
+                      if(errorMessage.roleName){
+                        setErrorMessage({...errorMessage,roleName: undefined});
+                      }
                     }}
                     required
                     submited={submited}
+                    forceErrorMessage={errorMessage.roleName}
                   />
                 </BaseForm>
               </div>
@@ -281,9 +291,13 @@ const RoleForm: React.FC = () => {
                     disabled={mode === "view"}
                     onChange={(value: string) => {
                       setRoleData({ ...roleData, description: value });
+                      if(errorMessage.description){
+                        setErrorMessage({...errorMessage,description: undefined});
+                      }
                     }}
                     required
                     submited={submited}
+                    forceErrorMessage={errorMessage.description}
                   />
                 </BaseForm>
               </div>

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { memo } from "react";
 import { ConfigProvider, Input } from "antd";
 import { COLORS } from "../../const/color.const";
 
@@ -16,6 +16,7 @@ interface IInputTextProps {
   invalid?: boolean;
   disabled?: boolean;
   submited?: boolean;
+  forceErrorMessage?:string
 }
 
 const getColorValue = (colorKey?: string): string | undefined => {
@@ -26,7 +27,7 @@ const getColorValue = (colorKey?: string): string | undefined => {
   return colorGroup[shade] || colorGroup;
 };
 
-const InputText: React.FC<IInputTextProps> = ({
+const InputText = memo(({
   value = "",
   placeholder = "",
   onChange,
@@ -39,7 +40,8 @@ const InputText: React.FC<IInputTextProps> = ({
   errorColor = "RED.600",
   disabled,
   submited = false,
-}) => {
+  forceErrorMessage= undefined
+}:IInputTextProps) => {
   const [isFocused, setIsFocused] = React.useState(false);
   //const [errorMsg, setErrorMsg] = React.useState("");
   const [isDirty, setIsDirty] = React.useState(false);
@@ -64,7 +66,7 @@ const InputText: React.FC<IInputTextProps> = ({
     onChange?.(val);
   };
 
-  const currentBorderColor = ((required && isDirty && !(value)) || (required && !(value) && submited))
+  const currentBorderColor = (forceErrorMessage||(required && isDirty && !(value)) || (required && !(value) && submited))
     ? getColorValue(errorColor)
     : isFocused
       ? getColorValue(focusColor)
@@ -118,8 +120,16 @@ const InputText: React.FC<IInputTextProps> = ({
           กรุณากรอกข้อมูล
         </div>
       )}
+      {
+        forceErrorMessage && <div
+          className="mt-[5px] text-[10px] font-normal"
+          style={{ color: getColorValue(errorColor) }}
+        >
+          {forceErrorMessage}
+        </div>
+      }
     </div>
   );
-};
+})
 
 export default InputText;

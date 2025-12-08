@@ -28,6 +28,14 @@ interface IFormData {
   baacBranchId: number;
 }
 
+interface IErrorMessage {
+  orgBranchCode?: string;
+  branchName?: string;
+  branchCode?: string;
+  baacProvinceOfficeId?: string;
+  baacBranchId?: string;
+}
+
 export const BaacBranchMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
@@ -37,6 +45,7 @@ export const BaacBranchMaster: React.FC = () => {
     baacProvinceOfficeId: 0,
     baacBranchId: 0,
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
@@ -97,6 +106,9 @@ export const BaacBranchMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleReset = () => {
@@ -135,6 +147,7 @@ export const BaacBranchMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -156,6 +169,7 @@ export const BaacBranchMaster: React.FC = () => {
 
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -171,6 +185,7 @@ export const BaacBranchMaster: React.FC = () => {
       baacProvinceOfficeId: 0,
       baacBranchId: 0,
     })
+    setErrorMessage({})
     setMode("add");
     //getDropdown
     showLoading();
@@ -196,6 +211,7 @@ export const BaacBranchMaster: React.FC = () => {
       branchCode: data.branchCode,
       baacProvinceOfficeId: data.baacProvinceOfficeId,
     })
+    setErrorMessage({})
     setMode("edit");
     MasterService.getBaacProvinceMaster()
       .then((res) => {
@@ -313,6 +329,7 @@ export const BaacBranchMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.orgBranchCode}
                 />
               </BaseForm>
             </div>
@@ -345,6 +362,7 @@ export const BaacBranchMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.branchCode}
                 />
               </BaseForm>
             </div>

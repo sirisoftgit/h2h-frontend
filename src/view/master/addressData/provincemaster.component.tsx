@@ -25,6 +25,12 @@ interface IFormData {
   dbdProvinceName: string;
 }
 
+interface IErrorMessage {
+  provinceId?: string;
+  dbdProvinceCode?: string;
+  dbdProvinceName?: string;
+}
+
 interface ISearchData {
   provinceId?: number;
 }
@@ -36,6 +42,8 @@ export const ProvinceMaster: React.FC = () => {
     dbdProvinceCode: "",
     dbdProvinceName: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
+
   const [search, setSearch] = useState<ISearchData>({})
   const [currentSearch, setCurrentSearch] = useState<ISearchData>({})
 
@@ -100,6 +108,9 @@ export const ProvinceMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSearchClear = () => {
@@ -115,6 +126,7 @@ export const ProvinceMaster: React.FC = () => {
       dbdProvinceCode: "",
       dbdProvinceName: ""
     })
+    setErrorMessage({})
     setMode("add");
     //getDropdown
     popupRef.current?.openPopup();
@@ -128,6 +140,7 @@ export const ProvinceMaster: React.FC = () => {
       dbdProvinceCode: data.dbdProvinceCode,
       dbdProvinceName: data.dbdProvinceName
     })
+    setErrorMessage({})
     setMode("edit");
 
     popupRef.current?.openPopup();
@@ -164,6 +177,7 @@ export const ProvinceMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading();
         });
     } else {
@@ -180,6 +194,7 @@ export const ProvinceMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -312,6 +327,7 @@ export const ProvinceMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdProvinceCode}
                 />
               </BaseForm>
             </div>
@@ -369,31 +385,31 @@ export const ProvinceMaster: React.FC = () => {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"8rem",
+            truncate: true,
+            width: "8rem",
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"10rem",
+            truncate: true,
+            width: "10rem",
           },
           {
             header: "แก้ไขโดย",
             key: "updateByName",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"8rem",
+            truncate: true,
+            width: "8rem",
           },
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"10rem",
+            truncate: true,
+            width: "10rem",
           },
         ]}
         onPageChange={(newPage) => {
