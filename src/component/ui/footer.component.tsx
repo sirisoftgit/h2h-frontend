@@ -10,7 +10,7 @@ interface IFooterProps {
 
 const Footer: React.FC<IFooterProps> = ({
   className = "",
-  variant = "full",
+  variant = "bar",
 }) => {
   const socialLinks = [
     { name: "Facebook", href: "https://www.facebook.com/baac" },
@@ -25,13 +25,12 @@ const Footer: React.FC<IFooterProps> = ({
   if (variant === "bar") {
     return (
       <footer
-        className={`w-full bg-[#047857] text-white flex items-center justify-center text-center text-[14px] font-light h-[40px] sm:h-[50px] ${className}`}
+        className={`w-full bg-[#009640] text-white flex items-center justify-center text-center text-[16px] font-normal h-[40px] ${className}`}
       >
         <small>© All Rights Reserved. BAAC Version 1.0.0</small>
       </footer>
     );
   }
-
   return (
     <footer
       className={`w-full bg-[#047857] text-white pt-6 flex items-center justify-center font-light ${className}`}
@@ -40,9 +39,9 @@ const Footer: React.FC<IFooterProps> = ({
         {/* ส่วนบน */}
         <div className="w-full flex flex-col lg:flex-row items-center justify-center lg:items-start lg:justify-between gap-8 text-center lg:text-left">
           {/* โลโก้ */}
-          <div className="w-full lg:w-auto flex justify-center lg:justify-start mb-4 lg:mb-0">
+          <div className="w-full min-w-[60px] lg:w-auto flex justify-center lg:justify-start mb-4 lg:mb-0">
             <img
-              src="/imges/BAAC_Logo.png"
+              src="/images/BAAC_Logo.png"
               alt="BAAC Logo"
               className="h-[60px] mx-auto lg:mx-0"
             />
@@ -82,7 +81,7 @@ const Footer: React.FC<IFooterProps> = ({
                 <Link
                   key={index}
                   to={item.href}
-                  className="w-10 h-10 flex items-center justify-center rounded-full bg-[#2e2e2e] text-white transition-transform duration-300 hover:scale-110"
+                  className="aspect-square w-10 flex items-center justify-center rounded-full bg-[#2e2e2e] text-white transition-transform duration-300 hover:scale-110"
                 >
                   <IconButton iconName={item.name} />
                 </Link>
@@ -91,10 +90,8 @@ const Footer: React.FC<IFooterProps> = ({
           </div>
         </div>
 
-        {/* เส้นคั่น */}
         <hr className="border-t border-white/60 my-4" />
 
-        {/* ลิขสิทธิ์ */}
         <div className="text-center pb-3 text-[14px] font-light">
           <small>© All Rights Reserved. BAAC Version 1.0.0</small>
         </div>

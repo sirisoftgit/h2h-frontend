@@ -5,22 +5,29 @@ import Sidebar from "../component/ui/sidebar.component";
 import Footer from "../component/ui/footer.component";
 
 interface IProtectedRouteProps {
-  permission?: string;
+  permissionCat?: number;
+  permissionItem?: number;
 }
 
-const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permission }) => {
+const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permissionCat , permissionItem }) => {
   const Auth = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  console.log(Auth.isAuthenticated);
   if (!Auth.isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
-  if (permission) {
-    //const user  = Auth.getCurrentUser()
-    //permission denined
-    //return <Navigate to="/unauthorized" replace />;
+  if (permissionCat || permissionItem) {
+    if(permissionCat){
+      if(!Auth.accessibleCategory.includes(permissionCat)){
+        return <Navigate to="/403" replace />;
+      }
+    }
+    if(permissionItem){
+      if(!Auth.accessibleItem.includes(permissionItem)){
+        return <Navigate to="/403" replace />;
+      }
+    }
   }
 
   return (
@@ -29,7 +36,7 @@ const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permission }) => {
         className="App"
         style={{
           minHeight: "100vh",
-          minWidth: "100vW",
+          width:"100vw",
           backgroundColor: "#DADADA",
           position: "relative",
         }}
@@ -42,31 +49,24 @@ const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permission }) => {
             width: "100vW",
           }}
         >
-          <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
+
         </div>
+        <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
 
         <main
-          className={`flex-grow transition-all duration-300 pt-[100px] pb-[30px] max-w-[100vw] ${
+          className={`flex-grow transition-all duration-300 pt-[70px] pb-[0px] max-w-[100vw]  ${
             sidebarOpen ? "lg:ml-[270px]" : "ml-0"
           }`}
-          style={{ paddingBottom: "30px", maxWidth: "100vW" }}
         >
           <Outlet />
         </main>
-        <div
-          style={{
-            position: "absolute",
-            bottom: 0,
-            height: "30px",
-            width: "100vW",
-          }}
-        ></div>
-        <footer   
-          className={`flex-grow transition-all duration-300 pt-[70px] ${
-            sidebarOpen ? "ml-[270px]" : "ml-0"
+
+        <footer
+          className={`flex-grow transition-all duration-300  ${
+            sidebarOpen ? "lg:ml-[270px]" : "ml-0"
           }`}
-        > 
-          <Footer variant="full" />  
+        >
+          <Footer variant="bar" />
         </footer>
       </div>
     </>

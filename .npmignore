@@ -7,6 +7,7 @@ trivy-db/
 
 
 #ignore file
+.env.dev
 .env.development
 .env.production
 .gitignore

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { memo } from "react";
 import { ConfigProvider, Input } from "antd";
 import { COLORS } from "../../const/color.const";
 
@@ -15,6 +15,8 @@ interface IInputTextProps {
   errorColor?: string;
   invalid?: boolean;
   disabled?: boolean;
+  submited?: boolean;
+  forceErrorMessage?:string
 }
 
 const getColorValue = (colorKey?: string): string | undefined => {
@@ -25,46 +27,50 @@ const getColorValue = (colorKey?: string): string | undefined => {
   return colorGroup[shade] || colorGroup;
 };
 
-const InputText: React.FC<IInputTextProps> = ({
+const InputText = memo(({
   value = "",
   placeholder = "",
   onChange,
   required = false,
-  maxLength = 100,
+  maxLength = undefined,
   bgColor = "white",
-  textColor = "black.800",
-  borderColor = "black.900",
-  focusColor = "green.500",
-  errorColor = "red.600",
-  invalid = false,
-  disabled = false,
-}) => {
+  textColor = "BLACK.800",
+  borderColor = "BLACK.300",
+  focusColor = "GREEN.500",
+  errorColor = "RED.600",
+  disabled,
+  submited = false,
+  forceErrorMessage= undefined
+}:IInputTextProps) => {
   const [isFocused, setIsFocused] = React.useState(false);
-  const [errorMsg, setErrorMsg] = React.useState("");
+  //const [errorMsg, setErrorMsg] = React.useState("");
+  const [isDirty, setIsDirty] = React.useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
+    setIsDirty(true)
+    let val = e.target.value;
+
+    /*if (val.length >= maxLength) {
+      val = val.slice(0, maxLength);
+    }
 
     if (required && val.trim() === "") {
       setErrorMsg("กรุณากรอกข้อมูล");
-    } else if (!/^[\u0E00-\u0E7F\sA-Za-z]+$/.test(val) && val.trim() !== "") {
-      setErrorMsg("กรุณากรอกเฉพาะตัวอักษรเท่านั้น");
-    } else if (val.length > maxLength) {
-      setErrorMsg(`ห้ามกรอกเกิน ${maxLength} ตัวอักษร`);
+    } else if (val.length >= maxLength) {
+      val = val.slice(0, maxLength - 1);
+      setErrorMsg(`ห้ามกรอกเกิน ${maxLength - 1} ตัวอักษร`);
     } else {
       setErrorMsg("");
-    }
+    }*/
 
     onChange?.(val);
   };
 
-  const isError = errorMsg !== "" || invalid;
-
-  const currentBorderColor = isError
+  const currentBorderColor = (forceErrorMessage||(required && isDirty && !(value)) || (required && !(value) && submited))
     ? getColorValue(errorColor)
     : isFocused
-    ? getColorValue(focusColor)
-    : getColorValue(borderColor);
+      ? getColorValue(focusColor)
+      : getColorValue(borderColor);
 
   return (
     <div>
@@ -82,40 +88,48 @@ const InputText: React.FC<IInputTextProps> = ({
           <Input
             value={value}
             placeholder={placeholder}
+            maxLength={maxLength}
             onChange={handleChange}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
             disabled={disabled}
             className={`border rounded px-3 py-5 bg-white text-black`}
             style={{
-              backgroundColor: getColorValue(bgColor),
+              backgroundColor: disabled
+                ? getColorValue("BLACK.100")
+                : getColorValue(bgColor),
               color: getColorValue(textColor),
               border: `1px solid ${currentBorderColor}`,
-              boxShadow: isFocused
-                ? `0 0 0 2px ${getColorValue(focusColor)}33`
-                : isError
-                ? `0 0 0 2px ${getColorValue(errorColor)}33`
-                : "none",
+              boxShadow: "none",
               height: "38px",
-              fontSize: "15px",
+
               borderRadius: "6px",
               transition: "all 0.2s ease",
-              cursor: disabled ? "not-allowed" : "text",
+              cursor: "text",
+              fontFamily: "IBM Plex Sans Thai, sans-serif",
             }}
           />
         </div>
       </ConfigProvider>
 
-      {isError && (
+      {((required && isDirty && !(value)) || (required && !(value) && submited)) && (
         <div
-          className="mt-1 text-sm"
+          className="mt-[5px] text-[10px] font-normal"
           style={{ color: getColorValue(errorColor) }}
         >
-          {errorMsg}
+          กรุณากรอกข้อมูล
         </div>
       )}
+      {
+        forceErrorMessage && <div
+          className="mt-[5px] text-[10px] font-normal"
+          style={{ color: getColorValue(errorColor) }}
+        >
+          {forceErrorMessage}
+        </div>
+      }
     </div>
   );
-};
+})
 
 export default InputText;

@@ -1,6 +1,6 @@
 {
-  "short_name": "H2H FE App",
-  "name": "H2H Frontend Application",
+  "short_name": "React App",
+  "name": "Create React App Sample",
   "icons": [
     {
       "src": "favicon.ico",

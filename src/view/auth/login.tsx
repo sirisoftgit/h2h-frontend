@@ -1,21 +1,41 @@
+import AuthService from "../../service/auth.service";
 import { useAuth } from "../../auth/authcontext";
 import { useState } from "react";
 import InputPassword from "../../component/ui/inputpassword.component";
 import InputText from "../../component/ui/inputtext.component";
 import { Button } from "../../component/ui/button.component";
+import { useNavigate } from "react-router-dom";
+import { useToast } from "../../component/ui/toastnotify.component";
+import { useLoading } from "../../component/ui/loading.component";
+import { IUser } from "../../model/user.model";
 
 export default function LoginPage() {
-  const { isAuthenticated, login, logout } = useAuth();
+  const { login} = useAuth();
+  const { error} = useToast();
+  const { showLoading,hideLoading} = useLoading();
 
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
 
-  const loginToggle = () => {
-    if (isAuthenticated) logout();
-    else
-      login({
-        id: "",
-        name: "",
+  const navigate = useNavigate();
+
+  const handleLogin = () => {
+    showLoading()
+    AuthService.login(username)
+      .then((res) => {
+        const userData:IUser = {
+          employeecode: username,
+          role: res.role,
+          fullName: res.fullName,
+          position: res.position
+        };
+        login(userData, res);
+        navigate("/setting/role/list")
+        hideLoading()
+      })
+      .catch((err) => {
+        error({title:"เข้าสู่ระบบไม่สำเร็จ"})
+        hideLoading()
       });
   };
 
@@ -32,9 +52,12 @@ export default function LoginPage() {
       >
         <div className="relative z-10 flex flex-col items-center text-center top-[196px]">
           <img src="/icons/BaacIcon.svg" alt="BAAC Logo" className=" mb-6" />
-          <p className="font-bold text-shadow">ระบบจดทะเบียนสัญญาหลักประกัน</p>
-
-          <p className="font-bold text-shadow">ทางธุรกิจแบบ Host to Host </p>
+          <div className="text-[40px] font-bold text-shadow">
+            ระบบจดทะเบียนสัญญาหลักประกัน
+          </div>
+          <div className="text-[40px] font-bold text-shadow mt-2">
+            ทางธุรกิจแบบ Host to Host
+          </div>
         </div>
       </div>
 
@@ -55,7 +78,7 @@ export default function LoginPage() {
             <h2 className="text-center text-[#4A9B4C] font-bold text-[30px] mb-8">
               BAAC BANKING
             </h2>
-            <form className="space-y-5">
+            <div className="space-y-5">
               <div>
                 <label className="block text-[#008000] font-semibold mb-1">
                   Username
@@ -64,7 +87,6 @@ export default function LoginPage() {
                   value={username}
                   placeholder="Enter your username"
                   onChange={(v) => {
-                    console.log("รหัสผ่านที่กรอก:", v);
                     setUsername(v);
                   }}
                 />
@@ -78,7 +100,6 @@ export default function LoginPage() {
                   <InputPassword
                     value={password}
                     onChange={(v) => {
-                      console.log("รหัสผ่านที่กรอก:", v);
                       setPassword(v);
                     }}
                     placeholder="Enter your password"
@@ -91,13 +112,14 @@ export default function LoginPage() {
                   Forgot password?
                 </a>
               </div>
+              <div className="h-[40px]">
               <Button
                 text="Login"
                 bgColor="#20A258"
-                className="w-full h-[50px]"
-                onClick={loginToggle}
+                onClick={handleLogin}
               />
-            </form>
+              </div>
+            </div>
           </div>
         </div>
       </div>

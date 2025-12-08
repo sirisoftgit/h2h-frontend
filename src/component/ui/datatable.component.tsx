@@ -2,12 +2,24 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../ui/button.component";
 import TooltipCustom from "./tooltipcustom.component";
+import { ConfigProvider, Select, Switch } from "antd";
+import { COLORS } from "../../const/color.const";
+import {
+  SortAscendingOutlined,
+  SortDescendingOutlined,
+} from "@ant-design/icons";
+import DateService from "../../service/date.service";
+import TruncatedTextWithTooltip from "./truncate.component";
 
 interface IColumn<T> {
   header: string;
   key: keyof T | string;
   class?: string;
   render?: (row: T, index: number) => React.ReactNode;
+  type?: "date" | "datetime" | "time" | "text" | "number";
+  sort?: boolean;
+  truncate?: boolean;
+  width?: string
 }
 
 interface IRedirectOption<T> {
@@ -42,20 +54,34 @@ interface IDataTableProps<T> {
 
   showAdd?: boolean;
   addMode?: "function" | "redirect";
-  addRedirectTo?: string;
+  addRedirectTo?: IRedirectOption<T>;
   addFunction?: () => void;
   addView?: string;
 
+  showToggle?: boolean;
+  toggleFunction?: (data: T, index: number, checked: boolean) => void;
+  toggleKey?: string;
+
+  showPagging?: boolean;
   showNo?: boolean;
-  currentPage?: number;
+  page?: number;
   itemsPerPage?: number;
 
   header?: string;
   addButtonText?: string;
+
+  onSort?: (sortKey: keyof T | string, sortMode: "asc" | "desc" | null) => void;
+  onPageChange?: (newPage: number) => void;
+  onSizeChange?: (newSize: number) => void;
+
+  totalItem?: number;
+  totalPage?: number;
+
+  customButton?: React.ReactNode;
 }
 
 export default function DataTable<
-  T extends { id?: number | string; [key: string]: any }
+  T extends { id?: number | string;[key: string]: any }
 >({
   data,
   columns,
@@ -64,37 +90,50 @@ export default function DataTable<
   showView = false,
   viewMode = "function",
   viewRedirectTo,
-  viewFunction = () => {},
+  viewFunction = () => { },
 
   showEdit = false,
   editMode = "function",
   editRedirectTo,
-  editFunction = () => {},
+  editFunction = () => { },
 
   showDelete = false,
   deleteMode = "function",
   deleteRedirectTo,
-  deleteFunction = () => {},
+  deleteFunction = () => { },
 
   showAdd = false,
   addMode = "function",
   addRedirectTo,
-  addFunction = () => {},
+  addFunction = () => { },
 
+  showToggle = false,
+  toggleFunction = () => { },
+  toggleKey = "isActive",
+
+
+  showPagging = true,
   showNo = true,
-  currentPage = 1,
-  itemsPerPage: initialItemsPerPage = 10,
 
   header = "ตารางข้อมูล",
   addButtonText = "เพิ่ม",
-}: IDataTableProps<T>) {
-  const [page, setPage] = useState(currentPage);
-  const [itemsPerPage, setItemsPerPage] = useState(initialItemsPerPage);
 
-  const totalPages = Math.ceil(data.length / itemsPerPage);
+  onSort = () => { },
+  onPageChange = () => { },
+  onSizeChange = () => { },
+  totalItem = 0,
+  totalPage = 0,
+  page = 1,
+  itemsPerPage = 20,
+
+  customButton = <></>,
+}: IDataTableProps<T>) {
+
   const indexOfLastItem = page * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = data.slice(indexOfFirstItem, indexOfLastItem);
+
+  const [sortKey, setSortKey] = useState<keyof T | string | null>(null);
+  const [sortMode, setSortMode] = useState<"asc" | "desc" | null>(null);
 
   const createURL = (rowIndex: number, urlOption?: IRedirectOption<T>) => {
     if (!urlOption) return "#";
@@ -118,121 +157,262 @@ export default function DataTable<
     return url;
   };
 
-  const handlePageChange = (newPage: number) => setPage(newPage);
+  const handlePageChange = (newPage: number) => {
+    onPageChange(newPage);
+  };
+
+  const handleSizeChange = (newSize: number) => {
+    onSizeChange(newSize);
+  };
+
+  const handleSortChange = (newSortKey: keyof T | string) => {
+    let currentKey = sortKey;
+    let currentMode = sortMode;
+    if (newSortKey !== currentKey) {
+      setSortKey(newSortKey);
+      currentKey = newSortKey;
+      setSortMode("asc");
+      currentMode = "asc";
+    } else {
+      switch (currentMode) {
+        case "asc":
+          setSortMode("desc");
+          currentMode = "desc";
+          break;
+        case "desc":
+          setSortMode(null);
+          currentMode = null;
+          break;
+        case null:
+          setSortMode("asc");
+          currentMode = "asc";
+          break;
+      }
+    }
+
+    //fire event to out side
+    onSort(currentKey, currentMode);
+  };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3 bg-white p-4 rounded-t-lg border-gray-200">
-      <div className="w-full sm:w-[95%] bg-white rounded-lg shadow-md p-4 sm:p-6  border-gray-200 sm:justify-start ">
-        <div className="flex flex-row justify-between items-center mb-4 gap-3 bg-white p-4 rounded-t-lg  ">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800 text-left">
+    /*/className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3  p-4  border-gray-200"*/
+    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
+      <div className="w-full bg-white rounded-lg">
+        <div className="flex flex-row justify-between items-center mt-2 gap-3 bg-white p-4 rounded-t-lg  ">
+          <h2 className="text-[16px] font-bold text-gray-800 text-left ">
             {header}
           </h2>
 
-          {showAdd && (
-            <div className="flex justify-end">
-              {addMode === "function" ? (
-                <Button
-                  text={addButtonText}
-                  bgColor="green.600"
-                  textColor="white"
-                  iconSrc="/icons/24.svg"
-                  className="!w-auto !h-[40px] px-6"
-                  iconSize={16}
-                  onClick={addFunction}
-                />
-              ) : (
-                <Link to={addRedirectTo || "#"}>
+          <div className="flex gap-3">
+            {showAdd && (
+              <div className="flex justify-end">
+                {addMode === "function" ? (
                   <Button
                     text={addButtonText}
-                    bgColor="green.600"
+                    bgColor="GREEN.600"
                     textColor="white"
-                    iconSrc="/icons/24.svg"
-                    className="!w-auto !h-[40px] px-6"
+                    className="!w-auto !h-[34px] px-4"
                     iconSize={16}
+                    onClick={addFunction}
                   />
-                </Link>
-              )}
-            </div>
-          )}
+                ) : (
+                  <Link to={createURL(0, addRedirectTo)}>
+                    <Button
+                      text={addButtonText}
+                      bgColor="GREEN.600"
+                      textColor="white"
+                      className="!w-auto !h-[40px] px-4"
+                      iconSize={16}
+                    />
+                  </Link>
+                )}
+              </div>
+            )}
+
+            {customButton}
+          </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full table-auto border-collapse rounded-lg overflow-hidden text-sm sm:text-base">
+          <table className="w-full max-w-[100%] table-auto border-collapse rounded-lg text-sm sm:text-base">
             <thead>
               <tr className="bg-white text-gray-700 border-b border-t">
-                {showNo && <th className="text-left py-3 px-4 w-[5%]">#</th>}
                 {columns.map((col, i) => (
                   <th
                     key={i}
-                    className={`text-left py-3 px-4 ${col.class || ""}`}
+                    className={`text-left py-3 px-3 ${col.class || ""}`}
+                    style={{ maxWidth: col.width, width: col.width }}
                   >
-                    {col.header}
+                    <div
+                      className="flex items-center justify-between gap-[10px]"
+                      onClick={() => {
+                        if (col.sort) {
+                          handleSortChange(col.key);
+                        }
+                      }}
+                    >
+                      <div>{col.header}</div>
+                      <div className="flex items-center h-full">
+                        {col.key === sortKey ? (
+                          <>
+                            {sortMode === "asc" ? (
+                              <>
+                                <div className="relative w-[10px] h-[5px]">
+                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 size-5">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25 12 21m0 0-3.75-3.75M12 21V3" />
+                                  </svg>
+                                </div>
+                              </>
+                            ) : sortMode === "desc" ? (
+                              <>
+                                <div className="relative w-[10px] h-[5px]">
+                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 size-5">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18" />
+                                  </svg>
+                                </div>
+                              </>
+                            ) : (
+                              <>
+                                <div className="relative w-[10px] h-[5px]">
+                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-[4px] size-5">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18" />
+                                  </svg>
+                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 translate-x-[4px] size-5">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25 12 21m0 0-3.75-3.75M12 21V3" />
+                                  </svg>
+                                </div>
+                              </>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            {col.sort && <div className="relative w-[5px] h-[5px]">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-[4px] size-5">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18" />
+                              </svg>
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 translate-x-[4px] size-5">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25 12 21m0 0-3.75-3.75M12 21V3" />
+                              </svg>
+                            </div>}
+                          </>
+                        )}
+                      </div>
+                    </div>
                   </th>
                 ))}
                 {showAction && (
-                  <th className="text-center py-3 px-4">จัดการ</th>
+                  <th className="text-center py-3" style={{ maxWidth: "12rem" }}>จัดการ</th>
                 )}
               </tr>
             </thead>
 
             <tbody>
-              {currentItems.map((row, index) => (
+              {data.map((row, index) => (
                 <tr
                   key={index}
                   className="border-b bg-white hover:bg-gray-50 transition"
                 >
-                  {showNo && (
-                    <td className="py-3 px-4 text-gray-600">
-                      {indexOfFirstItem + index + 1}
-                    </td>
-                  )}
+
                   {columns.map((col, i) => (
                     <td
                       key={i}
-                      className={`py-3 px-4 text-gray-800 ${col.class || ""}`}
+                      className={`py-3 text-gray-800 ${col.class || ""}`}
+                      style={{ maxWidth: col.width }}
                     >
-                      {col.render
-                        ? col.render(row, index)
-                        : (row[col.key as keyof T] as React.ReactNode)}
+                      {col.render ? (
+                        col.render(row, index)
+                      ) : col.type ? (
+                        col.type === "date" ? (
+                          <>
+                            {
+                              row[col.key as keyof T] ?
+                                <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.date(
+                                  row[col.key as keyof T] as string
+                                )} width={col.width} />
+                                : "-"}
+                          </>
+                        ) : col.type === "datetime" ? (
+                          <>
+                            {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.datetime(
+                              row[col.key as keyof T] as string
+                            )} width={col.width} /> : "-"}
+                          </>
+                        ) : col.type === "time" ? (
+                          <>
+                            {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.time(
+                              row[col.key as keyof T] as string
+                            )} width={col.width} /> : "-"}
+                          </>
+                        ) : (
+                          <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
+                        )
+                      ) : (
+                        <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
+                      )}
                     </td>
                   ))}
 
                   {showAction && (
-                    <td className="py-3 px-4 flex gap-2 justify-center items-center">
+                    <td className="py-3 flex gap-2 justify-center items-center">
+                      {/* Toggle */}
+                      {showToggle && (
+                        <>
+                          <ConfigProvider
+                            theme={{
+                              token: {
+                                colorPrimary: COLORS.GREEN[700],
+                              },
+                            }}
+                          >
+                            <Switch
+                              value={row[toggleKey]}
+                              onChange={(checked: boolean) => {
+                                toggleFunction(row, index, checked);
+                              }}
+                            />
+                          </ConfigProvider>
+                        </>
+                      )}
+
                       {/* View */}
                       {showView &&
                         (viewMode === "function" ? (
                           <TooltipCustom title="ดูข้อมูล">
                             <Button
-                              iconSrc="/icons/22.svg"
+                              iconSrc="/icons/view.svg"
                               outline
-                              bgColor="blue.500"
-                              className="!w-[40px] !h-[35px]"
-                              onClick={() => viewFunction(row, index)}
+                              bgColor="BLUE.500"
+                              className="!w-[42px] !h-[32px]"
+                              onClick={() =>
+                                viewFunction(row, indexOfFirstItem + index)
+                              }
                             />
                           </TooltipCustom>
                         ) : (
                           <TooltipCustom title="ดูข้อมูล">
                             <Link to={createURL(index, viewRedirectTo)}>
                               <Button
-                                iconSrc="/icons/viwe.svg"
+                                iconSrc="/icons/view.svg"
                                 outline
-                                bgColor="blue.500"
-                                className="!w-[40px] !h-[35px]"
+                                bgColor="BLUE.500"
+                                className="!w-[42px] !h-[32px]"
                               />
                             </Link>
                           </TooltipCustom>
                         ))}
 
+                      {/* Edit */}
                       {showEdit &&
                         (editMode === "function" ? (
                           <TooltipCustom title="แก้ไข">
                             <Button
                               iconSrc="/icons/Edit.svg"
                               outline
-                              bgColor="green.500"
-                              className="!w-[40px] !h-[35px]"
-                              onClick={() => editFunction(row, index)}
+                              bgColor="GREEN.500"
+                              className="!w-[42px] !h-[32px]"
+                              onClick={() =>
+                                editFunction(row, indexOfFirstItem + index)
+                              }
                             />
                           </TooltipCustom>
                         ) : (
@@ -241,22 +421,25 @@ export default function DataTable<
                               <Button
                                 iconSrc="/icons/Edit.svg"
                                 outline
-                                bgColor="green.500"
-                                className="!w-[40px] !h-[35px]"
+                                bgColor="GREEN.500"
+                                className="!w-[42px] !h-[32px]"
                               />
                             </Link>
                           </TooltipCustom>
                         ))}
 
+                      {/* Delete */}
                       {showDelete &&
                         (deleteMode === "function" ? (
                           <TooltipCustom title="ลบข้อมูล">
                             <Button
                               iconSrc="/icons/delete.svg"
                               outline
-                              bgColor="red.500"
-                              className="!w-[40px] !h-[35px]"
-                              onClick={() => deleteFunction(row, index)}
+                              bgColor="RED.500"
+                              className="!w-[42px] !h-[32px]"
+                              onClick={() =>
+                                deleteFunction(row, indexOfFirstItem + index)
+                              }
                             />
                           </TooltipCustom>
                         ) : (
@@ -265,8 +448,8 @@ export default function DataTable<
                               <Button
                                 iconSrc="/icons/delete.svg"
                                 outline
-                                bgColor="red.500"
-                                className="!w-[40px] !h-[35px]"
+                                bgColor="RED.500"
+                                className="!w-[42px] !h-[32px]"
                               />
                             </Link>
                           </TooltipCustom>
@@ -280,73 +463,82 @@ export default function DataTable<
         </div>
 
         {/* Pagination */}
-        <div className="w-full flex justify-center sm:justify-end mt-4 pr-2 sm:pr-4">
+        {showPagging && <div className="w-full flex justify-center sm:justify-end mt-4 pr-2 sm:pr-4">
           <div className="flex flex-col sm:flex-row items-center gap-3 text-sm sm:text-base">
             <span className="text-gray-600">
-              Showing {indexOfFirstItem + 1} to{" "}
-              {Math.min(indexOfLastItem, data.length)} of {data.length}
+              Showing {indexOfFirstItem + 1} to {indexOfFirstItem + data.length}{" "}
+              of {totalItem}
             </span>
 
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handlePageChange(1)}
                 disabled={page === 1}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${
-                  page === 1 ? "opacity-40 cursor-not-allowed" : ""
-                }`}
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === 1 ? "opacity-40 cursor-not-allowed" : ""
+                  }`}
               >
                 «
               </button>
               <button
                 onClick={() => handlePageChange(Math.max(page - 1, 1))}
                 disabled={page === 1}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${
-                  page === 1 ? "opacity-40 cursor-not-allowed" : ""
-                }`}
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === 1 ? "opacity-40 cursor-not-allowed" : ""
+                  }`}
               >
                 ‹
               </button>
 
-              <button className="w-8 h-8 border border-[#1659A2] text-[#1659A2] rounded-full flex items-center justify-center font-medium">
+              <button className="w-[42px] h-[42px] border border-[#1659A2] text-[#1659A2] rounded-full flex items-center justify-center font-medium">
                 {page}
               </button>
 
               <button
-                onClick={() => handlePageChange(Math.min(page + 1, totalPages))}
-                disabled={page === totalPages}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${
-                  page === totalPages ? "opacity-40 cursor-not-allowed" : ""
-                }`}
+                onClick={() => handlePageChange(Math.min(page + 1, totalPage))}
+                disabled={page === totalPage}
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
+                  }`}
               >
                 ›
               </button>
               <button
-                onClick={() => handlePageChange(totalPages)}
-                disabled={page === totalPages}
-                className={`px-2 text-gray-500 hover:text-[#1659A2] transition ${
-                  page === totalPages ? "opacity-40 cursor-not-allowed" : ""
-                }`}
+                onClick={() => handlePageChange(totalPage)}
+                disabled={page === totalPage}
+                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
+                  }`}
               >
                 »
               </button>
 
-              <select
-                value={itemsPerPage}
-                onChange={(e) => {
-                  setItemsPerPage(Number(e.target.value));
-                  setPage(1);
+              <ConfigProvider
+                theme={{
+                  components: {
+                    Select: {
+                      activeBorderColor: "#00b34e",
+                      borderRadius: 8,
+                      hoverBorderColor: "#00b34e",
+                      activeOutlineColor: "rgba(0, 0, 0, 0)",
+                      zIndexPopup: 3000,
+                    },
+                  },
                 }}
-                className="border border-gray-300 rounded-md px-2 py-[4px] text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#1659A2]"
               >
-                {[10, 20, 50, 100].map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
+                <Select
+                  value={itemsPerPage}
+                  onChange={(e) => {
+                    handleSizeChange(Number(e));
+                  }}
+                  style={{ height: 42 }}
+                >
+                  {[20, 30, 50].map((n) => (
+                    <Select.Option key={n} value={n}>
+                      {n}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </ConfigProvider>
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

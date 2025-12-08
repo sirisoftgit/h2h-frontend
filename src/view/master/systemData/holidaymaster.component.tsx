@@ -1,0 +1,193 @@
+import { useEffect, useState } from "react";
+import BaseForm from "../../../component/ui/baseform.component";
+import DataTable from "../../../component/ui/datatable.component";
+import { Button } from "../../../component/ui/button.component";
+import { IHolidayMaster } from "../../../model/master/masterdata.model";
+import MasterService from "../../../service/master.service";
+import DatePickerComponent from "../../../component/ui/datepicker.component";
+import { IPaggingSearch } from "../../../model/common.model";
+import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import dayjs, { Dayjs } from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+interface ISearchData {
+  holidayDate?: Dayjs;
+}
+
+export const HolidayMaster: React.FC = () => {
+  const [search, setSearch] = useState<ISearchData>({});
+  const [holidayMasterData, setHolidayMasterData] = useState<IHolidayMaster[]>(
+    []
+  );
+
+  const { showLoading, hideLoading } = useLoading();
+  const { error } = useToast();
+
+  const [pagging, setPagging] = useState<IPaggingSearch>({
+    page: 1,
+    size: 20,
+  });
+  const [totalPage, setTotalPage] = useState<number>(0);
+  const [totalItem, setTotalItem] = useState<number>(0);
+
+  useEffect(() => {
+    handleGetData(pagging);
+  }, []);
+
+  const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading();
+    MasterService.postGetSometHolidayMaster(pagging)
+      .then((res) => {
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        setHolidayMasterData(res.data);
+        hideLoading();
+      })
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      });
+  };
+
+  const handleSearch = (p: IPaggingSearch) => {
+    const dateBuffer: Dayjs | undefined = search.holidayDate;
+    const formatted = dayjs(dateBuffer).tz("Asia/Bangkok").format("YYYY-MM-DD");
+    setPagging({ ...p });
+    handleGetData({
+      ...p,
+      filter: { holidayDate: dateBuffer ? formatted : undefined },
+    });
+  };
+
+  const handleSearchChange = (key: keyof ISearchData, value: any) => {
+    setSearch((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleSearchClear = () => {
+    setSearch({
+      holidayDate: undefined,
+    });
+  };
+  const handleUpdateData = () => { };
+  return (
+    <>
+      {false && <>
+        <div className="flex -translate-y-2">
+          <div className="w-full">
+            <BaseForm label="วันที่">
+              <DatePickerComponent
+                placeholder="เลือกวันที่"
+                value={search.holidayDate}
+                onChange={(date) => {
+                  handleSearchChange("holidayDate", date);
+                }}
+                onClear={() => {
+                  handleSearchChange("holidayDate", undefined);
+                }}
+              />
+            </BaseForm>
+          </div>
+        </div>
+
+        <BaseForm>
+          <div className="flex justify-end gap-4">
+            <div className="w-[140px] h-[40px]">
+              <Button
+                text="ล้างการค้นหา"
+                outline
+                iconSrc={"/icons/cross.svg"}
+                onClick={handleSearchClear}
+                iconSize={13}
+              />
+            </div>
+
+            <div className="w-[120px] h-[40px]">
+              <Button
+                text="ค้นหา"
+                onClick={() => {
+                  const p = pagging;
+                  p.page = 1;
+                  p.sortBy = undefined;
+                  p.order = undefined;
+                  handleSearch(p);
+                }}
+              />
+            </div>
+          </div>
+        </BaseForm>
+      </>}
+
+      <DataTable
+        header="รายการวันหยุดประจำปี"
+        customButton={
+          <>
+            <Button
+              text={"ดึงข้อมูล"}
+              bgColor="#1659A2"
+              textColor="white"
+              className="!w-auto !h-[40px] px-4"
+              iconSize={16}
+              onClick={() => {
+                handleUpdateData();
+              }}
+            />
+          </>
+        }
+        data={holidayMasterData}
+        columns={[
+          {
+            header: "วันที่",
+            key: "holidayDate",
+            type: "date",
+            class: "whitespace-nowrap",
+            sort: true,
+            width:"14rem",
+            truncate:true,
+          },
+          {
+            header: "สร้างโดย",
+            key: "createByName",
+            class: "whitespace-nowrap",
+            width:"14rem",
+            truncate:true,
+          },
+          {
+            header: "วันที่สร้าง",
+            key: "createDate",
+            type: "datetime",
+            class: "whitespace-nowrap",
+            width:"14rem",
+            truncate:true,
+          },
+        ]}
+        onPageChange={(newPage) => {
+          const p = pagging;
+          p.page = newPage;
+          handleSearch(p);
+        }}
+        onSizeChange={(newSize) => {
+          const p = pagging;
+          p.page = 1;
+          p.size = newSize;
+          handleSearch(p);
+        }}
+        onSort={(sortKey, sortMode) => {
+          handleSearch({
+            ...pagging,
+            sortBy: sortMode ? sortKey : undefined,
+            order: sortMode,
+          });
+        }}
+        totalItem={totalItem}
+        totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
+      />
+    </>
+  );
+};

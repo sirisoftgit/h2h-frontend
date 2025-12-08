@@ -26,7 +26,7 @@ const InputPassword: React.FC<IInputPassProps> = ({
         <Input.Password
           value={value}
           onChange={(e) => onChange?.(e.target.value)}
-          className={`custom-password border border-black rounded px-3 py-2 bg-white text-black ${className}`}
+          className={`custom-password border rounded px-3 py-2 bg-white text-black ${className}`}
           placeholder={placeholder}
           visibilityToggle={true}
         />
