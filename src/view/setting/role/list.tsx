@@ -26,6 +26,7 @@ const RoleList: React.FC = () => {
   //  สร้างข้อมูลจำลอง
   useEffect(() => {
     handleGetData(pagging);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {

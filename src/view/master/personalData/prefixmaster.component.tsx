@@ -106,6 +106,7 @@ export const PrefixMaster: React.FC = () => {
         hideLoading();
       });
     handleGetData(pagging);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {

@@ -87,6 +87,7 @@ export const ProvinceMaster: React.FC = () => {
 
   useEffect(() => {
     handleGetData(pagging);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {

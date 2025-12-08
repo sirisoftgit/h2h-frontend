@@ -4,10 +4,6 @@ import { Button } from "../ui/button.component";
 import TooltipCustom from "./tooltipcustom.component";
 import { ConfigProvider, Select, Switch } from "antd";
 import { COLORS } from "../../const/color.const";
-import {
-  SortAscendingOutlined,
-  SortDescendingOutlined,
-} from "@ant-design/icons";
 import DateService from "../../service/date.service";
 import TruncatedTextWithTooltip from "./truncate.component";
 

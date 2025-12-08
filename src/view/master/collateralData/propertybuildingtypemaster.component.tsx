@@ -23,6 +23,11 @@ interface IFormData {
   dbdPropertyBuildingTypeName: string;
 }
 
+interface IErrorMessage {
+  dbdPropertyBuildingTypeCode?: string;
+  dbdPropertyBuildingTypeName?: string;
+}
+
 interface ISearchData {
   dbdPropertyBuildingTypeName?: string;
 }
@@ -33,6 +38,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
     dbdPropertyBuildingTypeCode: "",
     dbdPropertyBuildingTypeName: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [search, setSearch] = useState<ISearchData>({});
 
@@ -68,6 +74,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
   const [dropdown, setDropdown] = useState<IPropertyBuildingTypeMaster[]>([]);
   useEffect(() => {
     handleGetData(pagging);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
@@ -88,6 +95,9 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -122,6 +132,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => {});
@@ -141,8 +152,9 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
           hideLoading();
         })
         .catch((err) => {
-          hideLoading();
           error({ title: err.error });
+          setErrorMessage({...err.message})
+          hideLoading();
         })
         .finally(() => {});
     }
@@ -150,6 +162,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
 
   const handleAdd = () => {
     setSubmited(false);
+    setErrorMessage({})
     setMode("add");
     setFormData({
       dbdPropertyBuildingTypeCode: "",
@@ -160,6 +173,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
 
   const handleEdit = (data: IPropertyBuildingTypeMaster) => {
     setSubmited(false);
+    setErrorMessage({})
     setMode("edit");
     setEditTarget(data);
     setFormData({
@@ -293,6 +307,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdPropertyBuildingTypeCode}
                 />
               </BaseForm>
             </div>

@@ -21,12 +21,18 @@ interface IFormData {
   dbdRentalTypeName: string;
 }
 
+interface IErrorMessage {
+  dbdRentalTypeCode?: string;
+  dbdRentalTypeName?: string;
+}
+
 export const RentalTypeMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
     dbdRentalTypeCode: "",
     dbdRentalTypeName: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [searchText, setSearchText] = useState<string>("");
   const { success, error } = useToast();
@@ -61,6 +67,7 @@ export const RentalTypeMaster: React.FC = () => {
   const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
     handleGetData(pagging);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
@@ -76,6 +83,7 @@ export const RentalTypeMaster: React.FC = () => {
 
   const handleAdd = () => {
     setSubmited(false);
+    setErrorMessage({})
     setMode("add");
     setFormData({
       dbdRentalTypeCode: "",
@@ -86,6 +94,7 @@ export const RentalTypeMaster: React.FC = () => {
 
   const handleEdit = (item: IRentalTypeMaster) => {
     setSubmited(false);
+    setErrorMessage({})
     setMode("edit");
     setEditTarget(item);
     setFormData({
@@ -97,6 +106,9 @@ export const RentalTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -128,6 +140,7 @@ export const RentalTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -146,6 +159,7 @@ export const RentalTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => { });
@@ -251,6 +265,7 @@ export const RentalTypeMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdRentalTypeCode}
                 />
               </BaseForm>
             </div>

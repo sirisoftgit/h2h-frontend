@@ -20,6 +20,7 @@ export const AssetTypeMaster: React.FC = () => {
 
   useEffect(() => {
     handleGetData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGetData = () => {

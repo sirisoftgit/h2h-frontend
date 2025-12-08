@@ -22,12 +22,18 @@ interface IFormData {
   dbdBeastOfBurdenTypeName: string;
 }
 
+interface IErrorMessage {
+  dbdBeastOfBurdenTypeCode?: string;
+  dbdBeastOfBurdenTypeName?: string;
+}
+
 export const BeastOfBurdenTypeMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
     dbdBeastOfBurdenTypeCode: "",
     dbdBeastOfBurdenTypeName: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [searchText] = useState<string>("");
 
@@ -60,6 +66,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
   const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
     handleGetData(pagging);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
@@ -77,6 +84,9 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -102,6 +112,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => {});
@@ -120,6 +131,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
+          setErrorMessage({...err.message})
           hideLoading();
         })
         .finally(() => {});
@@ -128,6 +140,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
 
   const handleAdd = () => {
     setSubmited(false);
+    setErrorMessage({})
     setMode("add");
     setFormData({
       dbdBeastOfBurdenTypeCode: "",
@@ -138,6 +151,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
 
   const handleEdit = (data: IBeastOfBurdenTypeMaster) => {
     setSubmited(false);
+    setErrorMessage({})
     setMode("edit");
     setEditTarget(data);
     setFormData({
@@ -203,6 +217,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdBeastOfBurdenTypeCode}
                 />
               </BaseForm>
             </div>

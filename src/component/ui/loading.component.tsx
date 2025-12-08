@@ -19,10 +19,12 @@ export const LoadingProvider: React.FC<ILoadingContextProps> = ({ children }) =>
 
   const showLoading = useCallback(() => {
     setIsLoading(isLoading+1)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const hideLoading = useCallback(() => {
     setIsLoading(isLoading > 0 ? isLoading-1: 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
 

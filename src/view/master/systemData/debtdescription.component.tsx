@@ -45,6 +45,7 @@ export const DebtDescriptionMaster: React.FC = () => {
   const { success, error } = useToast();
   useEffect(() => {
     handleGetData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGetData = () => {

@@ -22,12 +22,18 @@ interface IFormData {
   dbdPropertyDocumentTypeName: string;
 }
 
+interface IErrorMessage {
+  dbdPropertyDocumentTypeCode?: string;
+  dbdPropertyDocumentTypeName?: string;
+}
+
 export const PropertyDocumentTypeMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
     dbdPropertyDocumentTypeCode: "",
     dbdPropertyDocumentTypeName: "",
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   const [searchText, setSearchText] = useState<string>("");
 
@@ -61,6 +67,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
   const [totalItem, setTotalItem] = useState<number>(0);
   useEffect(() => {
     handleGetData(pagging);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
@@ -80,6 +87,9 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -109,6 +119,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -130,6 +141,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -257,6 +269,7 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdPropertyDocumentTypeCode}
                 />
               </BaseForm>
             </div>

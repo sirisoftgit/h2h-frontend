@@ -176,6 +176,23 @@ export interface ICustomerJuristicTypeMappingPayload {
   suffix: string;
 }
 
+export interface IDbdAccountType {
+  dbdAccountTypeId: number
+  dbdAccountTypeCode: string
+  dbdAccountTypeName: string
+  isDelete: boolean
+  createBy: number
+  updateBy: number
+  createDate: string
+  updateDate: string
+}
+
+export interface IDbdAccountTypePayload {
+  dbdAccountTypeId: number
+  dbdAccountTypeCode: string
+  dbdAccountTypeName: string
+}
+
 export interface IPersonType {
   isDeleted: boolean;
 }
@@ -255,24 +272,54 @@ export interface IAssetTypeMasterPayload {
 }
 
 export interface IDepositAccountType {
-  cbsAccountType: string;
+  depositAccountTypeId: number;
   createBy: number;
   createDate: string;
-  dbdDepositAccountTypeCode: string;
-  dbdDepositAccountTypeName: string;
-  depositAccountTypeId: number;
-  isActive: boolean;
+  cbsProductTypeId: number;
+  dbdAccountTypeId: number;
   isDelete: boolean;
   updateBy: number;
   updateDate: string;
 }
 
 export interface IDepositAccountTypePayload {
-  cbsAccountType: string;
-  dbdDepositAccountTypeCode: string;
-  dbdDepositAccountTypeName: string;
+  cbsProductTypeId: number;
+  dbdAccountTypeId: number;
   depositAccountTypeId: number;
-  isActive: boolean;
+}
+
+export interface ICbsAccountType {
+  cbsAccountTypeId: number;
+  cbsAccountTypeName: string;
+  isDelete: boolean;
+  createBy: number;
+  createDate: string;
+  updateBy: number;
+  updateDate: string;
+}
+
+export interface ICbsAccountTypePayload {
+  cbsAccountTypeId: number;
+  cbsAccountTypeName: string;
+}
+
+export interface ICbsProductType {
+  cbsProductTypeId: number;
+  cbsAccountTypeId: number;
+  cbsProductTypeCode: string;
+  cbsProductTypeName: string;
+  createBy: number;
+  updateBy: number;
+  isDelete: boolean;
+  createDate: string;
+  updateDate: string;
+}
+
+export interface ICbsProductTypePayload {
+  cbsProductTypeId: number;
+  cbsAccountTypeId: number;
+  cbsProductTypeCode: string;
+  cbsProductTypeName: string;
 }
 
 export interface IMachineDocumentTypeId {

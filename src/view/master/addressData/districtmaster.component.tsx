@@ -104,6 +104,7 @@ export const DistrictMaster: React.FC = () => {
     handleGetData(pagging);
 
     handleGetProvince();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
@@ -497,31 +498,31 @@ export const DistrictMaster: React.FC = () => {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"8rem",
+            truncate: true,
+            width: "8rem",
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"10rem",
+            truncate: true,
+            width: "10rem",
           },
           {
             header: "แก้ไขโดย",
             key: "updateByName",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"8rem",
+            truncate: true,
+            width: "8rem",
           },
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"10rem",
+            truncate: true,
+            width: "10rem",
           },
         ]}
         onPageChange={(newPage) => {

@@ -61,6 +61,7 @@ export const PosittionRoleList: React.FC = () => {
     //init
     useEffect(() => {
         handleGetData(pagging);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     //handle form change by field name
