@@ -14,6 +14,8 @@ import { AssetTypeMaster } from "./assettypemaster.component";
 import { PropertyBuildingTypeMaster } from "./propertybuildingtypemaster.component";
 import { RentalTypeMaster } from "./rentaltypemaster.component";
 import { RentalAssetTypeMaster } from "./rentalassettypemaster.component";
+import { DbdAccountTypeMaster } from "./dbdaccounttypemaster.component";
+import { DepositAccountMapping } from "./depositaccountmapping.component";
 
 const CollateralData: React.FC = () => {
   const [accessItem, setAccessItem] = useState<number[]>([]);
@@ -36,7 +38,12 @@ const CollateralData: React.FC = () => {
             }
             {accessItem.includes(16) &&
               <Panel header="ข้อมูลประเภทบัญชีเงินฝาก">
+                <h3 className="text-[16px] font-bold p-4">ข้อมูลประเภทบัญชีเงินฝาก (CBS)</h3>
                 <DepositAccountType />
+                <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูลประเภทบัญชีเงินฝาก (DBD)</h3>
+                <DbdAccountTypeMaster />
+                <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูลประเภทบัญชีเงินฝาก (Mapping)</h3>
+                <DepositAccountMapping />
               </Panel>
             }
             {accessItem.includes(17) &&
