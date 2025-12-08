@@ -68,6 +68,8 @@ import {
   ICbsCustomerType,
   ICustomerJuristicTypeMappingPayload,
   ICustomerJuristicTypeMapping,
+  IDbdAccountType,
+  IDbdAccountTypePayload,
 } from "../model/master/masterdata.model";
 import { IDebtControlMaster } from "../model/master/masterdata.model";
 import { IDebtControlMasterPayload } from "../model/master/masterdata.model";
@@ -1066,9 +1068,9 @@ const MasterService = {
   },
 
   // _________________________________JuristicTypeMaster____________________________________
- 
 
-   // _________________________________SubDistrictMaster____________________________________
+
+  // _________________________________SubDistrictMaster____________________________________
   async postGetSomeSubDistrictMaster(
     pagging: IPaggingSearch
   ): Promise<IResPagging<ISubDistrictMaster>> {
@@ -1218,6 +1220,68 @@ const MasterService = {
     return api.delete(
       `/api/master/claim-specific-debtor-master/${claimSpecificDebtorId}`
     );
+  },
+
+  // _________________________________DbdAccountTypeMaster____________________________________
+  async getDbdAccountTypeMaster(): Promise<IDbdAccountType[]> {
+    return api.get("/api/master/dbd-account-type-master");
+  },
+
+  async postGetSomeDbdAccountTypeMaster(
+    pagging: IPaggingSearch
+  ): Promise<IResPagging<IDbdAccountType>> {
+    return api.post("/api/master/dbd-account-type-master/getsome", {
+      ...pagging,
+    });
+  },
+
+  async postDbdAccountTypeMaster(
+    payload: IDbdAccountTypePayload
+  ): Promise<unknown> {
+    return api.post("/api/master/dbd-account-type-master", payload);
+  },
+
+  async putDbdAccountTypeMaster(
+    payload: IDbdAccountTypePayload
+  ): Promise<unknown> {
+    return api.put("/api/master/dbd-account-type-master", payload);
+  },
+
+  async deleteDbdAccountTypeMasterById(
+    dbdAccountTypeId: number
+  ): Promise<IDbdAccountTypePayload> {
+    return api.delete(`/api/master/dbd-account-type-master/${dbdAccountTypeId}`);
+  },
+
+  // _________________________________DepositAccountTypeMaster____________________________________
+  async getDepositAccountTypeMaster(): Promise<IDepositAccountType[]> {
+    return api.get("/api/master/deposit-account-type-master");
+  },
+
+  async postGetSomeDepositAccountTypeMaster(
+    pagging: IPaggingSearch
+  ): Promise<IResPagging<IDepositAccountType>> {
+    return api.post("/api/master/deposit-account-type-master/getsome", {
+      ...pagging,
+    });
+  },
+
+  async postDepositAccountTypeMaster(
+    payload: IDepositAccountTypePayload
+  ): Promise<unknown> {
+    return api.post("/api/master/deposit-account-type-master", payload);
+  },
+
+  async putDepositAccountTypeMaster(
+    payload: IDepositAccountTypePayload
+  ): Promise<unknown> {
+    return api.put("/api/master/deposit-account-type-master", payload);
+  },
+
+  async deleteDepositAccountTypeMasterById(
+    depositAccountTypeId: number
+  ): Promise<IDepositAccountTypePayload> {
+    return api.delete(`/api/master/deposit-account-type-master/${depositAccountTypeId}`);
   },
 };
 
