@@ -3,8 +3,8 @@ import { LoginResponse } from "../model/user.model";
 import { api } from "./http.service";
 
 const AuthService = {
-  async login(employeecode: string): Promise<LoginResponse> {
-    const payload = { employeecode };
+  async login(employeecode: string,pwd:string): Promise<LoginResponse> {
+    const payload = {employeecode:employeecode,password:pwd};
     return api.post("/api/auth/login", payload);
   },
 };

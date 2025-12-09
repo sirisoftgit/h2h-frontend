@@ -20,7 +20,7 @@ pipeline {
                 sh 'node -v'
                 sh 'npm -v'
                 sh 'npm config set cache ./node-package-cache'
-                sh 'npm install h2h-frontend-application-0.0.1.tgz --offline'
+                sh 'npm ci --offline || npm ci'
             }
         }
 
