@@ -18,9 +18,9 @@ interface GenericSelectProps<T> {
   submited?: boolean,
   borderColor?: string;
   focusColor?: string;
-  onOpen?:()=>void;
+  onOpen?: () => void;
   render?: (data: T, index: number) => React.ReactNode;
-  forceErrorMessage?:string
+  forceErrorMessage?: string;
 }
 
 function Dropdown<T extends Record<string, any>>({
@@ -32,15 +32,15 @@ function Dropdown<T extends Record<string, any>>({
   valueKey,
   style,
   disabled,
-  onClear = () => {},
+  onClear = () => { },
   required = false,
   submited = false,
   errorColor = "RED.600",
   borderColor = "BLACK.300",
   focusColor = "GREEN.500",
   render = undefined,
-  onOpen = () =>{},
-  forceErrorMessage= undefined,
+  onOpen = () => { },
+  forceErrorMessage = undefined,
 }: GenericSelectProps<T>) {
   const [isFocused, setIsFocused] = React.useState(false);
   const [isDirty, setIsDirty] = React.useState(false);
@@ -53,7 +53,7 @@ function Dropdown<T extends Record<string, any>>({
     return colorGroup[shade] || colorGroup;
   };
 
-  const currentBorderColor = ((required && isDirty && !(value)) || (required && !(value) && submited))
+  const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited))
     ? getColorValue(errorColor)
     : isFocused
       ? getColorValue(focusColor)

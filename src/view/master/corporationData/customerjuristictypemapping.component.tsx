@@ -367,7 +367,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                                     onOpen={() => {
                                         handleGetCbs();
                                     }}
-                                    forceErrorMessage={errorMessage.cbsCustomerTypeId}
+
                                 />
                             </BaseForm>
                         </div>
@@ -392,6 +392,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                                     onOpen={() => {
                                         handleGetDbd();
                                     }}
+                                    forceErrorMessage={errorMessage.juristicTypeId}
                                 />
                             </BaseForm>
                         </div>
