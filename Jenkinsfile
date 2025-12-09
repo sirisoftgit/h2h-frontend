@@ -14,6 +14,11 @@ pipeline {
             triggerOnMergeRequest: true
         )
     }
+
+    environment {
+        TAG = ""
+    }
+
     stages {
         stage('Install Dependencies') {
             steps {
@@ -62,20 +67,24 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 script {
-                    sh '''
-                        echo "Building Docker image..."
-                        docker build -t h2h-frontend-application .
-                    '''
+                    def ts = sh(script: "date +%Y%m%d-%H%M%S", returnStdout: true).trim()
+                    TAG = "build-${env.BUILD_NUMBER}-${ts}"
+                    sh """
+                        echo "Building Docker image with tag: ${TAG}"
+                        docker build -t h2h-frontend-application:${TAG} .
+                    """
                 }
             }
         }
 
         stage('Trivy Image Scan') {
             steps {
-                sh '''
-                    echo "Scanning Docker image with Trivy..."
-                    trivy image --cache-dir ./trivy-db --skip-db-update --skip-java-db-update --offline-scan --format json -o trivy-report.json h2h-frontend-application:latest
-                '''
+                script {
+                    sh """
+                        echo "Scanning Docker image with Trivy..."
+                        trivy image --cache-dir ./trivy-db --skip-db-update --skip-java-db-update --offline-scan --format json -o trivy-report.json h2h-frontend-application:${TAG}
+                    """
+                }
                 archiveArtifacts artifacts: 'trivy-report.json', fingerprint: true
             }
         }
@@ -87,8 +96,7 @@ pipeline {
                     def harborRegistry = "loma.app.baac.or.th"
                     def harborProject  = "h2h"
                     def imageName      = "h2h-frontend-application"
-                    def imageTag       = "latest"
-                    def fullImagePath  = "${harborRegistry}/${harborProject}/${imageName}:${imageTag}"
+                    def fullImagePath  = "${harborRegistry}/${harborProject}/${imageName}:${TAG}"
 
                     withCredentials([usernamePassword(credentialsId: 'Harbor_For_H2H',
                                                 usernameVariable: 'HARBOR_USERNAME',
@@ -99,7 +107,7 @@ pipeline {
                             echo \$HARBOR_PASSWORD | docker login ${harborRegistry} -u ${HARBOR_USERNAME} --password-stdin
 
                             echo "Tagging image…"
-                            docker tag ${imageName}:${imageTag} ${fullImagePath}
+                            docker tag ${imageName}:${TAG} ${fullImagePath}
 
                             echo "Pushing image..."
                             docker push ${fullImagePath}
@@ -136,7 +144,7 @@ pipeline {
                             ]'
 
                             # Update image และ rollout
-                            oc set image deployment/h2h-frontend-application container=loma.app.baac.or.th/h2h/h2h-frontend-application:latest
+                            oc set image deployment/h2h-frontend-application container=loma.app.baac.or.th/h2h/h2h-frontend-application:${TAG}
                             oc rollout restart deployment/h2h-frontend-application
                             oc rollout status deployment/h2h-frontend-application
                         """
