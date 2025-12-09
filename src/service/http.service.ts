@@ -1,10 +1,6 @@
 import { getAuthToken } from "../auth/authcontext";
 
-const BASE_URL = process.env.REACT_APP_BE_LINK || "";
-
-/*function isHeadersObject(obj: any): obj is Headers {
-  return obj instanceof Headers;
-}*/
+const BASE_URL = import.meta.env.VITE_BE_LINK || "";
 
 function headersToObject(headers: Headers): Record<string, string> {
   const obj: Record<string, string> = {};
