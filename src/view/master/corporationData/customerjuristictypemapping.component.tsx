@@ -159,6 +159,10 @@ export const CustomerJuristicMapping: React.FC = () => {
         popupRef.current?.openPopup();
     };
 
+    const handleSearchChange = (key: keyof ISearchData, value: any) => {
+        setSearchText((prev) => ({ ...prev, [key]: value }));
+    };
+
     const handleChange = (key: keyof IFormData, value: any) => {
         setFormData((prev) => ({ ...prev, [key]: value }));
         if (errorMessage[key]) {
@@ -196,7 +200,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                 })
                 .catch((err) => {
                     error({ title: err.error });
-                    setErrorMessage({...err.message})
+                    setErrorMessage({ ...err.message })
                     hideLoading();
                 })
                 .finally(() => { });
@@ -216,7 +220,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                 })
                 .catch((err) => {
                     error({ title: err.error });
-                    setErrorMessage({...err.message})
+                    setErrorMessage({ ...err.message })
                     hideLoading();
                 })
                 .finally(() => { });
@@ -258,8 +262,6 @@ export const CustomerJuristicMapping: React.FC = () => {
         });
     };
 
-    console.log("customerJuristicTypeMappingData :", customerJuristicTypeMappingData);
-
     return (
         <>
             <div className="flex   ">
@@ -270,24 +272,17 @@ export const CustomerJuristicMapping: React.FC = () => {
                             value={searchText.cbsCustomerName ?? undefined}
                             onChange={(val, data) => {
                                 if (data) {
-                                    setSearchText((prev) => ({ ...prev, cbsCustomerName: data.customerTypeCode + "-" + data.customerTypeName }));
+                                    handleSearchChange("cbsCustomerName", data.cbsCustomerName);
                                 } else {
-                                    setSearchText((prev) => ({ ...prev, cbsCustomerName: undefined }));
+                                    handleSearchChange("cbsCustomerName", undefined);
                                 }
                             }}
-                            labelKey="customerTypeName"
+                            labelKey="cbsCustomerName"
                             valueKey="cbsCustomerTypeId"
                             placeholder="ประเภทลูกค้า (CBS)"
                             onClear={() => setSearchText((prev) => ({ ...prev, cbsCustomerName: undefined }))}
                             onOpen={() => {
                                 handleGetCbs();
-                            }}
-                            render={(data, index) => {
-                                return (
-                                    <div>
-                                        {data.customerTypeCode}-{data.customerTypeName}
-                                    </div>
-                                )
                             }}
                         />
                     </BaseForm>
@@ -298,24 +293,17 @@ export const CustomerJuristicMapping: React.FC = () => {
                             value={searchText.juristicName ?? undefined}
                             onChange={(val, data) => {
                                 if (data) {
-                                    setSearchText((prev) => ({ ...prev, juristicName: data.dbdJuristicTypeCode + "-" + data.dbdJuristicTypeName }));
+                                    handleSearchChange("juristicName", data.juristicName);
                                 } else {
-                                    setSearchText((prev) => ({ ...prev, juristicName: undefined }));
+                                    handleSearchChange("juristicName", undefined);
                                 }
                             }}
-                            labelKey="dbdJuristicTypeName"
+                            labelKey="juristicName"
                             valueKey="juristicTypeId"
                             placeholder="ประเภทนิติบุคคล (DBD)"
                             onClear={() => setSearchText((prev) => ({ ...prev, juristicName: undefined }))}
                             onOpen={() => {
                                 handleGetDbd();
-                            }}
-                            render={(data, index) => {
-                                return (
-                                    <div>
-                                        {data.dbdJuristicTypeCode}-{data.dbdJuristicTypeName}
-                                    </div>
-                                )
                             }}
                         />
                     </BaseForm>
@@ -370,19 +358,12 @@ export const CustomerJuristicMapping: React.FC = () => {
                                             handleChange("cbsCustomerTypeId", undefined);
                                         }
                                     }}
-                                    labelKey="customerTypeName"
+                                    labelKey="cbsCustomerName"
                                     valueKey="cbsCustomerTypeId"
                                     placeholder="ประเภทลูกค้า (CBS)"
                                     onClear={() => handleChange("cbsCustomerTypeId", undefined)}
                                     required
                                     submited={submit}
-                                    render={(data, index) => {
-                                        return (
-                                            <div>
-                                                {data.customerTypeCode}-{data.customerTypeName}
-                                            </div>
-                                        )
-                                    }}
                                     onOpen={() => {
                                         handleGetCbs();
                                     }}
@@ -390,7 +371,6 @@ export const CustomerJuristicMapping: React.FC = () => {
                                 />
                             </BaseForm>
                         </div>
-
                         <div className="w-[calc(50%-8px)]">
                             <BaseForm label="ประเภทนิติบุคคล (DBD)" required={true}>
                                 <Dropdown
@@ -403,19 +383,12 @@ export const CustomerJuristicMapping: React.FC = () => {
                                             handleChange("juristicTypeId", undefined);
                                         }
                                     }}
-                                    labelKey="dbdJuristicTypeName"
+                                    labelKey="juristicName"
                                     valueKey="juristicTypeId"
                                     placeholder="ประเภทนิติบุคคล (DBD)"
                                     onClear={() => handleChange("juristicTypeId", undefined)}
                                     required
                                     submited={submit}
-                                    render={(data, index) => {
-                                        return (
-                                            <div>
-                                                {data.dbdJuristicTypeCode}-{data.dbdJuristicTypeName}
-                                            </div>
-                                        )
-                                    }}
                                     onOpen={() => {
                                         handleGetDbd();
                                     }}
