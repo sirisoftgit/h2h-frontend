@@ -1,6 +1,4 @@
-import { Button } from "antd";
 import React from "react";
-import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/authcontext";
 
 const CardProfile: React.FC = () => {

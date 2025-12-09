@@ -135,6 +135,7 @@ export const SubDistrictMaster: React.FC = () => {
     if (!districtDropDownCreate || districtDropDownCreate.length === 0) {
       handleChange("districtId", undefined);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [districtDropDownCreate]);
 
   const handleGetData = (pagging: IPaggingSearch) => {

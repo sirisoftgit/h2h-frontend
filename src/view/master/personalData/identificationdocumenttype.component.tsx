@@ -78,6 +78,7 @@ export const IdentificationDocumentType: React.FC = () => {
       })
       .catch(() => { });
     handleGetData(pagging);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {

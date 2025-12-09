@@ -33,6 +33,7 @@ export const ToastProvider: React.FC<IToastNotifyContextProps> = ({ children }) 
                 background:"#ECFEF9"
             }
         });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const error = useCallback((config: { title?: string, message?: string }) => {
@@ -45,6 +46,7 @@ export const ToastProvider: React.FC<IToastNotifyContextProps> = ({ children }) 
                 background:"#FCE8EB"
             }
         });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const warning = useCallback((config: { title?: string, message?: string }) => {
@@ -57,6 +59,7 @@ export const ToastProvider: React.FC<IToastNotifyContextProps> = ({ children }) 
                 background:"#FEF5E8"
             }
         });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const info = useCallback((config: { title?: string, message?: string }) => {
@@ -67,6 +70,7 @@ export const ToastProvider: React.FC<IToastNotifyContextProps> = ({ children }) 
                 ...sharedStyle
             }
         });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const value = useMemo(

@@ -174,6 +174,7 @@ const RoleForm: React.FC = () => {
     };
 
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, id]);
 
   const getCheckedMenuItems = (

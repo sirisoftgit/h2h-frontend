@@ -13,9 +13,9 @@ import { useToast } from "../component/ui/toastnotify.component";
 
 interface IAuthContextType {
   isAuthenticated: boolean;
-  accessibleCategory:number[];
-  accessibleItem:number[];
-  currentUserData:IUser;
+  accessibleCategory: number[];
+  accessibleItem: number[];
+  currentUserData: IUser;
   login: (userData: IUser, loginData: LoginResponse) => void;
   logout: () => void;
 }
@@ -34,24 +34,24 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
 
   const [accessibleCategory, setAccessibleCategory] = useState<number[]>(() => {
     const storedCat = localStorage.getItem("accessCategory");
-    return JSON.parse(storedCat??"[]");
+    return JSON.parse(storedCat ?? "[]");
   });
 
   const [accessibleItem, setAccessibleItem] = useState<number[]>(() => {
     const storedItem = localStorage.getItem("accessItem");
-    return JSON.parse(storedItem??"[]");
+    return JSON.parse(storedItem ?? "[]");
   });
 
   const [currentUserData, setCurrentUserData] = useState<IUser>(() => {
     const storedItem = localStorage.getItem("userData");
-    return JSON.parse(storedItem??"{}");
+    return JSON.parse(storedItem ?? "{}");
   });
 
   useEffect(() => {
     localStorage.setItem("isAuthenticated", String(isAuthenticated));
   }, [isAuthenticated]);
 
-  const { success} = useToast();
+  const { success } = useToast();
 
   const login = useCallback((userData: IUser, loginData: LoginResponse) => {
     setCurrentUserData(userData);
@@ -63,16 +63,16 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
       localStorage.setItem("authToken", loginData.token);
     }
 
-    const menuCategoryIds:number[] = []
-    const menuItemIds:number[] = []
+    const menuCategoryIds: number[] = []
+    const menuItemIds: number[] = []
 
-    const filterMenu = (menucat:IMenuCategory[])=>{
-      menucat.forEach(cat=>{
-        if(cat.subMenuCategorys){
+    const filterMenu = (menucat: IMenuCategory[]) => {
+      menucat.forEach(cat => {
+        if (cat.subMenuCategorys) {
           filterMenu(cat.subMenuCategorys)
         }
-        if(cat.menuItem){
-          cat.menuItem.forEach(item=>{
+        if (cat.menuItem) {
+          cat.menuItem.forEach(item => {
             menuItemIds.push(item.menuItemId)
           })
         }
@@ -85,7 +85,8 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     localStorage.setItem("accessItem", JSON.stringify(menuItemIds));
     setAccessibleCategory(menuCategoryIds)
     setAccessibleItem(menuItemIds)
-    success({title:"เข้าสู่ระบบสำเร็จ"})
+    success({ title: "เข้าสู่ระบบสำเร็จ" })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const logout = useCallback(() => {
@@ -95,12 +96,13 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     localStorage.removeItem("accessItem");
     localStorage.removeItem("authToken");
     setIsAuthenticated(false);
-    success({title:"ออกจากระบบสำเร็จ"})
+    success({ title: "ออกจากระบบสำเร็จ" })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const value = useMemo(
-    () => ({ isAuthenticated,accessibleCategory,accessibleItem,currentUserData, login, logout}),
-    [isAuthenticated,accessibleCategory,accessibleItem,currentUserData, login, logout] // now safe
+    () => ({ isAuthenticated, accessibleCategory, accessibleItem, currentUserData, login, logout }),
+    [isAuthenticated, accessibleCategory, accessibleItem, currentUserData, login, logout] // now safe
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

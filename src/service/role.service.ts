@@ -1,6 +1,5 @@
 // services/RoleService.ts
 import { IPaggingSearch, IResPagging } from "../model/common.model";
-import { IMenuCategory } from "../model/menu.model";
 import {
   IRoleData,
   IRoleGetEditResponse,

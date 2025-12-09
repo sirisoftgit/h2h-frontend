@@ -74,6 +74,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
   const [dropdown, setDropdown] = useState<IPropertyBuildingTypeMaster[]>([]);
   useEffect(() => {
     handleGetData(pagging);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {

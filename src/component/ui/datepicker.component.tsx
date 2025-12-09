@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { ConfigProvider, DatePicker, TimePicker, Space } from "antd";
 import th from "antd/es/date-picker/locale/th_TH";
 import thTH from "antd/es/locale/th_TH";
@@ -74,12 +74,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
   const onOpenChange = (open: boolean) => {
   if (open) {
     intervalRef.current = setInterval(() => {
-      const years = document.querySelectorAll(
-        ".ant-picker-panel .ant-picker-year-btn, \
-        .ant-picker-panel .ant-picker-decade-btn, \
-        .ant-picker-header-view, \
-        .ant-picker-cell-inner"
-      );
+      const years = document.querySelectorAll(".ant-picker-panel .ant-picker-year-btn, .ant-picker-panel .ant-picker-decade-btn, .ant-picker-header-view, .ant-picker-cell-inner");
 
       years.forEach((el: any) => {
         const num = parseInt(el.innerText);
