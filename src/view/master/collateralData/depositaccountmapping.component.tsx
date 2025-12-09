@@ -15,33 +15,31 @@ import { useToast } from "../../../component/ui/toastnotify.component";
 import { useDialog } from "../../../component/ui/dialog.component";
 import Dropdown from "../../../component/ui/dropdown.component";
 import { ICBSAccountTypeList } from "../../../model/master/depositaccounttype.model";
-import { IDbdAccountType } from "../../../model/master/masterdata.model";
+import { IDbdAccountType, IDepositAccountTypePayload } from "../../../model/master/masterdata.model";
 
 interface IDepositAccountMapping {
     depositAccountTypeId: number;
     cbsAccountTypeId: number;
-    cbsAccountTypeName: string;
     cbsProductTypeId: number;
-    cbsProductTypeCode: string;
-    cbsProductTypeName: string;
     dbdAccountTypeId: number;
-    dbdAccountTypeCode: string;
-    dbdAccountTypeName: string;
-    createBy: number;
-    createByName: string;
-    createDate: string;
-    updateBy: number;
-    updateByName: string;
-    updateDate: string;
     isDelete: boolean;
+    createBy: number;
+    updateBy: number;
+    isActive: boolean;
+    cbsProductTypeMaster: ICbsProductType | null;
+    dbdAccountTypeMaster: any;
+    cbsProductName: string;
+    dbdAccountTypeName: string;
+    createDate: string;
+    updateDate: string | null;
+    createByName: string;
+    updateByName: string;
 }
 
 interface ICbsProductType {
-    depositAccountTypeId: number;
+    cbsProductTypeId: number;
     cbsProductTypeCode: string;
     cbsProductTypeName: string;
-    dbdDepositAccountTypeCode: string;
-    dbdDepositAccountTypeName: string;
     cbsAccountTypeId: number;
 }
 
@@ -188,27 +186,42 @@ export const DepositAccountMapping: React.FC = () => {
     }
 
     const handleEdit = (data: IDepositAccountMapping) => {
-        setSubmited(false)
-        setEditTarget(data)
-        setFormData({
-            cbsAccountTypeId: data.cbsAccountTypeId,
-            cbsProductTypeId: data.cbsProductTypeId,
-            dbdAccountTypeId: data.dbdAccountTypeId,
-        })
+        setSubmited(false);
         setMode("edit");
+        setEditTarget(data);
 
-        if (data.cbsAccountTypeId) {
-            DepositAccountService.getCBSAccountTypeEdit(data.cbsAccountTypeId)
-                .then((res) => {
-                    setCbsProductFormDropdown(res.depositAccountTypeMaster || []);
-                })
-                .catch(() => {
-                    setCbsProductFormDropdown([]);
+        showLoading();
+        MasterService.getDepositAccountTypeMasterEdit(data.depositAccountTypeId)
+            .then((res: any) => {
+                hideLoading();
+
+                const depositData = res.DepositAccountTypeMaster;
+                const cbsAccountList = res.CbsAccountTypeMaster || [];
+                const cbsProductList = res.CbsProductTypeMaster || [];
+                const dbdAccountList = res.DbdAccountTypeMaster || [];
+
+                const selectedProduct = cbsProductList.find(
+                    (p: any) => p.cbsProductTypeId === depositData.cbsProductTypeId
+                );
+                const cbsAccountTypeId = selectedProduct?.cbsAccountTypeId || 0;
+
+                setCbsAccountFormDropdown(cbsAccountList);
+                setCbsProductFormDropdown(cbsProductList);
+                setDbdAccountFormDropdown(dbdAccountList);
+
+                setFormData({
+                    cbsAccountTypeId: cbsAccountTypeId,
+                    cbsProductTypeId: depositData.cbsProductTypeId,
+                    dbdAccountTypeId: depositData.dbdAccountTypeId,
                 });
-        }
 
-        popupRef.current?.openPopup();
-    }
+                popupRef.current?.openPopup();
+            })
+            .catch((err) => {
+                hideLoading();
+                error({ title: err.error || "เกิดข้อผิดพลาดในการดึึงข้อมูล" });
+            });
+    };
 
     const handleDelete = (data: IDepositAccountMapping) => {
         openConfirmDialog({
@@ -254,37 +267,30 @@ export const DepositAccountMapping: React.FC = () => {
             });
     };
 
-    const loadCbsProductSearchDropdown = (cbsAccountTypeId: number) => {
-        if (!cbsAccountTypeId) {
-            setCbsProductSearchDropdown([]);
-            return;
-        }
-        DepositAccountService.getCBSAccountTypeEdit(cbsAccountTypeId)
-            .then((res) => {
-                setCbsProductSearchDropdown(res.depositAccountTypeMaster || []);
-            })
-            .catch(() => {
-                setCbsProductSearchDropdown([]);
-            });
-    };
-
     const loadDbdAccountSearchDropdown = () => {
-        MasterService.getDbdAccountTypeMaster()
+        MasterService.postGetSomeDbdAccountTypeMaster({ page: 1, size: 1000 })
             .then((res) => {
-                setDbdAccountSearchDropdown(res);
+                if (res && Array.isArray(res.data)) {
+                    setDbdAccountSearchDropdown(res.data as unknown as IDbdAccountType[]);
+                } else {
+                    setDbdAccountSearchDropdown([]);
+                }
             })
-            .catch(() => {
+            .catch((err) => {
                 setDbdAccountSearchDropdown([]);
+                error({ title: err.error })
             });
     };
 
     const loadCbsAccountFormDropdown = () => {
-        DepositAccountService.postCBSAccountTypeSearch({ page: 1, size: 1000 })
+        return DepositAccountService.postCBSAccountTypeSearch({ page: 1, size: 1000 })
             .then((res) => {
                 setCbsAccountFormDropdown(res.data);
+                return res.data;
             })
-            .catch(() => {
-                setCbsAccountFormDropdown([]);
+            .catch((err) => {
+                error({ title: err.error });
+                return [] as ICBSAccountTypeList[];
             });
     };
 
@@ -295,22 +301,29 @@ export const DepositAccountMapping: React.FC = () => {
         }
         DepositAccountService.getCBSAccountTypeEdit(cbsAccountTypeId)
             .then((res) => {
-                setCbsProductFormDropdown(res.depositAccountTypeMaster || []);
+                setCbsProductFormDropdown(res.cbsProductTypeMaster || []);
             })
-            .catch(() => {
-                setCbsProductFormDropdown([]);
+            .catch((err) => {
+                error({ title: err.error })
             });
     };
 
     const loadDbdAccountFormDropdown = () => {
-        MasterService.getDbdAccountTypeMaster()
+        MasterService.postGetSomeDbdAccountTypeMaster({ page: 1, size: 1000 })
             .then((res) => {
-                setDbdAccountFormDropdown(res);
+                if (res && Array.isArray(res.data)) {
+                    setDbdAccountFormDropdown(res.data as unknown as IDbdAccountType[]);
+                } else {
+                    setDbdAccountFormDropdown([]);
+                }
             })
-            .catch(() => {
+            .catch((err) => {
                 setDbdAccountFormDropdown([]);
+                error({ title: err.error })
             });
     };
+
+    console.log("formData", formData);
 
     return (
         <>
@@ -323,10 +336,8 @@ export const DepositAccountMapping: React.FC = () => {
                             onChange={(val, data) => {
                                 if (data) {
                                     handleSearchChange("cbsAccountTypeId", data.cbsAccountTypeId);
-                                    // Clear CBS Product when CBS Account changes
                                     if (data.cbsAccountTypeId !== search.cbsAccountTypeId) {
                                         handleSearchChange("cbsProductTypeId", undefined);
-                                        loadCbsProductSearchDropdown(data.cbsAccountTypeId);
                                     }
                                 } else {
                                     handleSearchChange("cbsAccountTypeId", undefined);
@@ -353,20 +364,20 @@ export const DepositAccountMapping: React.FC = () => {
                             value={search.cbsProductTypeId ?? undefined}
                             onChange={(val, data) => {
                                 if (data) {
-                                    handleSearchChange("cbsProductTypeId", data.depositAccountTypeId);
+                                    handleSearchChange("cbsProductTypeId", data.cbsProductTypeId);
                                 } else {
                                     handleSearchChange("cbsProductTypeId", undefined);
                                 }
                             }}
                             labelKey="cbsProductTypeName"
-                            valueKey="depositAccountTypeId"
+                            valueKey="cbsProductTypeId"
                             placeholder="ประเภทบัญชีเงินฝาก (CBS)"
                             onClear={() => handleSearchChange("cbsProductTypeId", undefined)}
                             onOpen={() => {
                                 if (!search.cbsAccountTypeId) { setCbsProductSearchDropdown([]) }
                                 else {
                                     DepositAccountService.getCBSAccountTypeEdit(search.cbsAccountTypeId).then((res) => {
-                                        setCbsProductSearchDropdown(res.depositAccountTypeMaster)
+                                        setCbsProductSearchDropdown(res.cbsProductTypeMaster)
                                     }).catch((err) => {
                                         error({ title: err.error })
                                     })
@@ -469,22 +480,18 @@ export const DepositAccountMapping: React.FC = () => {
                                     value={formData.cbsProductTypeId ?? undefined}
                                     onChange={(val, data) => {
                                         if (data) {
-                                            handleChange("cbsProductTypeId", data.depositAccountTypeId);
+                                            handleChange("cbsProductTypeId", data.cbsProductTypeId);
                                         } else {
                                             handleChange("cbsProductTypeId", 0);
                                         }
                                     }}
                                     labelKey="cbsProductTypeName"
-                                    valueKey="depositAccountTypeId"
+                                    valueKey="cbsProductTypeId"
                                     placeholder="ประเภทบัญชีเงินฝาก (CBS)"
                                     onClear={() => handleChange("cbsProductTypeId", 0)}
                                     required
                                     submited={submited}
-                                    onOpen={() => {
-                                        if (formData.cbsAccountTypeId) {
-                                            loadCbsProductFormDropdown(formData.cbsAccountTypeId);
-                                        }
-                                    }}
+                                    onOpen={() => { loadCbsProductFormDropdown(formData.cbsAccountTypeId); }}
                                 />
                             </BaseForm>
                         </div>
@@ -560,7 +567,7 @@ export const DepositAccountMapping: React.FC = () => {
                     },
                     {
                         header: "ประเภทบัญชีเงินฝาก (CBS)",
-                        key: "cbsProductTypeName",
+                        key: "cbsProductName",
                         class: "whitespace-nowrap",
                         truncate: true,
                         width: "14rem",
@@ -630,4 +637,3 @@ export const DepositAccountMapping: React.FC = () => {
         </>
     );
 };
-

@@ -4,24 +4,20 @@ export interface ICBSAccountTypeList {
     createBy: number
     updateBy: number
     isDelete: boolean
-    depositAccountTypeMaster: any,
+    cbsProductTypeMaster: any,
     createDate: string
     updateDate: string
-    createByName: string
-    updateByName: string
 }
 
 export interface ICBSAccountTypePayload {
     cbsAccountTypeId: number
     cbsAccountTypeName: string
-    depositAccountTypeMaster: IDepositAccountTypeBase[]
+    cbsProductTypeMaster: IDepositProductTypeBase[]
 }
 
-export interface IDepositAccountTypeBase {
-    depositAccountTypeId: number
+export interface IDepositProductTypeBase {
+    cbsProductTypeId: number
     cbsProductTypeCode: string
     cbsProductTypeName: string
-    dbdDepositAccountTypeCode: string
-    dbdDepositAccountTypeName: string
     cbsAccountTypeId: number
 }

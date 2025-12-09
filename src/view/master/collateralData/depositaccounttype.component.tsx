@@ -11,7 +11,7 @@ import { useLoading } from "../../../component/ui/loading.component";
 import DataTableEdit from "../../../component/ui/datatableedit.component";
 import { COLORS } from "../../../const/color.const";
 import DepositAccountService from "../../../service/depositaccount.service";
-import { ICBSAccountTypeList, ICBSAccountTypePayload, IDepositAccountTypeBase } from "../../../model/master/depositaccounttype.model";
+import { ICBSAccountTypeList, ICBSAccountTypePayload, IDepositProductTypeBase } from "../../../model/master/depositaccounttype.model";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useDialog } from "../../../component/ui/dialog.component";
 
@@ -19,12 +19,10 @@ interface IFormData {
   cbsAccountTypeName?: string
 }
 
-interface IFormDataArray extends IDepositAccountTypeBase {
-  depositAccountTypeId: number;
+interface IFormDataArray extends IDepositProductTypeBase {
+  cbsAccountTypeId: number;
   cbsProductTypeCode: string;
   cbsProductTypeName: string;
-  dbdDepositAccountTypeCode: string;
-  dbdDepositAccountTypeName: string;
 }
 
 export const DepositAccountType: React.FC = () => {
@@ -45,11 +43,9 @@ export const DepositAccountType: React.FC = () => {
     createBy: 0,
     updateBy: 0,
     isDelete: false,
-    depositAccountTypeMaster: undefined,
+    cbsProductTypeMaster: undefined,
     createDate: "",
     updateDate: "",
-    createByName: "",
-    updateByName: "",
   });
 
   const [depositAccountTypeData, setDepositAccountTypeData] = useState<
@@ -101,8 +97,6 @@ export const DepositAccountType: React.FC = () => {
       if (valid === true) {
         if (!deposit.cbsProductTypeCode || deposit.cbsProductTypeCode === "") { valid = false }
         if (!deposit.cbsProductTypeName || deposit.cbsProductTypeName === "") { valid = false }
-        if (!deposit.dbdDepositAccountTypeCode || deposit.dbdDepositAccountTypeCode === "") { valid = false }
-        if (!deposit.dbdDepositAccountTypeName || deposit.dbdDepositAccountTypeName === "") { valid = false }
       }
     })
     if (valid === false) { return; }
@@ -110,14 +104,12 @@ export const DepositAccountType: React.FC = () => {
     const payload: ICBSAccountTypePayload = {
       cbsAccountTypeId: 0,
       cbsAccountTypeName: formData.cbsAccountTypeName ?? "",
-      depositAccountTypeMaster: formDataArray.map(deposit => {
+      cbsProductTypeMaster: formDataArray.map(deposit => {
         return {
-          depositAccountTypeId: deposit.depositAccountTypeId,
+          cbsProductTypeId: deposit.cbsProductTypeId || 0,
           cbsProductTypeCode: deposit.cbsProductTypeCode,
           cbsProductTypeName: deposit.cbsProductTypeName,
-          dbdDepositAccountTypeCode: deposit.dbdDepositAccountTypeCode,
-          dbdDepositAccountTypeName: deposit.dbdDepositAccountTypeName,
-          cbsAccountTypeId: deposit.cbsAccountTypeId
+          cbsAccountTypeId: deposit.cbsAccountTypeId || 0,
         };
       }),
     }
@@ -137,7 +129,7 @@ export const DepositAccountType: React.FC = () => {
     }
     else {
       payload.cbsAccountTypeId = editTarget.cbsAccountTypeId
-      payload.depositAccountTypeMaster.forEach(item => {
+      payload.cbsProductTypeMaster.forEach((item: any) => {
         item.cbsAccountTypeId = editTarget.cbsAccountTypeId
       })
 
@@ -177,7 +169,7 @@ export const DepositAccountType: React.FC = () => {
     showLoading()
     DepositAccountService.getCBSAccountTypeEdit(data.cbsAccountTypeId).then((res) => {
       hideLoading()
-      setFormDataArray([...res.depositAccountTypeMaster])
+      setFormDataArray((res.cbsProductTypeMaster || []) as unknown as IFormDataArray[])
       popupRef.current?.openPopup();
     }).catch(err => {
       error({ title: err.error })
@@ -255,17 +247,15 @@ export const DepositAccountType: React.FC = () => {
 
             <div className="w-full">
               <DataTableEdit
-                header="ความสัมพันธ์ข้อมูลจาก CBS และ DBD"
+                header="รายการประเภทผลิตภัณฑ์"
                 addButtonText="เพิ่ม"
                 showAdd
                 showAction
                 addFunction={() => {
                   setFormDataArray([...formDataArray, {
-                    depositAccountTypeId: 0,
+                    cbsProductTypeId: 0,
                     cbsProductTypeCode: "",
                     cbsProductTypeName: "",
-                    dbdDepositAccountTypeCode: "",
-                    dbdDepositAccountTypeName: "",
                     cbsAccountTypeId: 0,
                   }])
                 }}
@@ -279,9 +269,9 @@ export const DepositAccountType: React.FC = () => {
                 }}
                 onChange={(newRow, index) => {
                   setFormDataArray(prev => {
-                    const Buffer = prev
+                    const Buffer = [...prev]
                     Buffer[index] = newRow
-                    return [...Buffer]
+                    return Buffer
                   })
                 }}
                 data={formDataArray}
@@ -299,20 +289,6 @@ export const DepositAccountType: React.FC = () => {
                   class: "font-medium whitespace-nowrap min-w-[200px]",
                   placeHolder: "ประเภทผลิตภัณฑ์",
                   maxLength: 100,
-                }, {
-                  header: "รหัสประเภทบัญชีเงินฝาก (DBD)",
-                  key: "dbdDepositAccountTypeCode",
-                  required: true,
-                  class: "font-medium whitespace-nowrap min-w-[200px]",
-                  placeHolder: "รหัสประเภทบัญชีเงินฝาก (DBD)",
-                  maxLength: 1,
-                }, {
-                  header: "ประเภทบัญชีเงินฝาก (DBD)",
-                  key: "dbdDepositAccountTypeName",
-                  required: true,
-                  class: "font-medium whitespace-nowrap min-w-[200px]",
-                  placeHolder: "ประเภทบัญชีเงินฝาก (DBD)",
-                  maxLength: 50,
                 }]}
                 submited={submited}
               />

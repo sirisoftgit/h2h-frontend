@@ -1266,6 +1266,18 @@ const MasterService = {
     });
   },
 
+  async getDepositAccountTypeMasterEdit(
+    depositAccountTypeId: number
+  ): Promise<IDepositAccountTypePayload> {
+    return api.get(`/api/master/deposit-account-type-master/${depositAccountTypeId}`);
+  },
+
+  async getDepositAccountTypeMasterById(
+    depositAccountTypeId: number
+  ): Promise<IDepositAccountTypePayload> {
+    return api.get(`/api/master/deposit-account-type-master/create?cbsaccountId=${depositAccountTypeId}`);
+  },
+
   async postDepositAccountTypeMaster(
     payload: IDepositAccountTypePayload
   ): Promise<unknown> {
