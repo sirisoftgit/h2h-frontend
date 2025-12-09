@@ -402,7 +402,7 @@ export default function DataTable<
                         (editMode === "function" ? (
                           <TooltipCustom title="แก้ไข">
                             <Button
-                              iconSrc="/icons/Edit.svg"
+                              iconSrc="/icons/edit.svg"
                               outline
                               bgColor="GREEN.500"
                               className="!w-[42px] !h-[32px]"
@@ -415,7 +415,7 @@ export default function DataTable<
                           <TooltipCustom title="แก้ไข">
                             <Link to={createURL(index, editRedirectTo)}>
                               <Button
-                                iconSrc="/icons/Edit.svg"
+                                iconSrc="/icons/edit.svg"
                                 outline
                                 bgColor="GREEN.500"
                                 className="!w-[42px] !h-[32px]"
