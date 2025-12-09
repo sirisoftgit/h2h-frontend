@@ -14,14 +14,14 @@ export default function LoginPage() {
   const { error} = useToast();
   const { showLoading,hideLoading} = useLoading();
 
-  const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
 
   const navigate = useNavigate();
 
   const handleLogin = () => {
     showLoading()
-    AuthService.login(username)
+    AuthService.login(username,password)
       .then((res) => {
         const userData:IUser = {
           employeecode: username,
@@ -30,7 +30,7 @@ export default function LoginPage() {
           position: res.position
         };
         login(userData, res);
-        navigate("/setting/role/list")
+        navigate("/")
         hideLoading()
       })
       .catch((err) => {
