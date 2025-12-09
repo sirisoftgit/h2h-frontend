@@ -10,6 +10,8 @@ RUN npm install --offline
 COPY . .
 RUN npm run build
 
+RUN date +%s > /app/dist/.build-id
+
 FROM nginx:alpine
 RUN rm /etc/nginx/conf.d/default.conf
 
