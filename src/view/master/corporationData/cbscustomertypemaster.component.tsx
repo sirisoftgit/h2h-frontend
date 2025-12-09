@@ -42,6 +42,7 @@ export const CbsCustomerType: React.FC = () => {
         cbsCustomerTypeId: 0,
         customerTypeCode: "",
         customerTypeName: "",
+        cbsCustomerName: "",
         isActive: false,
         isDelete: false,
         createBy: 0,
@@ -145,7 +146,7 @@ export const CbsCustomerType: React.FC = () => {
                 })
                 .catch((err) => {
                     error({ title: err.error });
-                    setErrorMessage({...err.message})
+                    setErrorMessage({ ...err.message })
                     hideLoading();
                 })
                 .finally(() => { });
@@ -164,7 +165,7 @@ export const CbsCustomerType: React.FC = () => {
                 })
                 .catch((err) => {
                     error({ title: err.error });
-                    setErrorMessage({...err.message})
+                    setErrorMessage({ ...err.message })
                     hideLoading();
                 })
                 .finally(() => { });

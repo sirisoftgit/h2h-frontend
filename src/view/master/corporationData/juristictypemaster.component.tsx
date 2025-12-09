@@ -42,6 +42,7 @@ export const JuristicType: React.FC = () => {
     juristicTypeId: 0,
     dbdJuristicTypeCode: "",
     dbdJuristicTypeName: "",
+    juristicName: "",
     isActive: false,
     isDelete: false,
     createBy: 0,
@@ -112,7 +113,7 @@ export const JuristicType: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -145,7 +146,7 @@ export const JuristicType: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -164,7 +165,7 @@ export const JuristicType: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -296,34 +297,34 @@ export const JuristicType: React.FC = () => {
             header: "รหัสประเภทนิติบุคคล",
             key: "dbdJuristicTypeCode",
             class: "whitespace-nowrap",
-            truncate:true,
+            truncate: true,
           },
           {
             header: "ประเภทนิติบุคคล",
             key: "dbdJuristicTypeName",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"14rem",
+            truncate: true,
+            width: "14rem",
           },
           {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
-            truncate:true,
+            truncate: true,
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"10rem",
+            truncate: true,
+            width: "10rem",
           },
           {
             header: "แก้ไขโดย",
             key: "updateByName",
             class: "whitespace-nowrap",
-            truncate:true,
+            truncate: true,
           },
           {
             // region วันที่แก้ไขตอนสร้างยังไม่แสดงเป็น - ที่ต้องแก้
@@ -331,8 +332,8 @@ export const JuristicType: React.FC = () => {
             key: "updateDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"10rem",
+            truncate: true,
+            width: "10rem",
           },
         ]}
         onPageChange={(newPage) => {
