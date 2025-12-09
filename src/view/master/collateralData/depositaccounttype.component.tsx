@@ -19,6 +19,10 @@ interface IFormData {
   cbsAccountTypeName?: string
 }
 
+interface IErrorMessage {
+  cbsAccountTypeName?: string
+}
+
 interface IFormDataArray extends IDepositProductTypeBase {
   cbsAccountTypeId: number;
   cbsProductTypeCode: string;
@@ -30,6 +34,7 @@ export const DepositAccountType: React.FC = () => {
   const [formData, setFormData] = useState<IFormData>({
     cbsAccountTypeName: undefined
   });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   //const [searchText, setSearchText] = useState<string>("");
 
@@ -85,6 +90,9 @@ export const DepositAccountType: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if(errorMessage[key]){
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
   };
 
   const handleSave = () => {
@@ -124,6 +132,7 @@ export const DepositAccountType: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading();
         })
     }
@@ -142,6 +151,7 @@ export const DepositAccountType: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
+          setErrorMessage({...err.message})
           hideLoading();
         })
     }
@@ -149,6 +159,7 @@ export const DepositAccountType: React.FC = () => {
 
   const handleAdd = () => {
     setMode("add");
+    setErrorMessage({})
     setSubmited(false)
     setFormData({
       cbsAccountTypeName: undefined
@@ -159,6 +170,7 @@ export const DepositAccountType: React.FC = () => {
 
   const handleEdit = (data: ICBSAccountTypeList) => {
     setMode("edit");
+    setErrorMessage({})
     setEditTarget(data)
     setSubmited(false)
     //load+set ข้อมูลเก่า
@@ -241,6 +253,7 @@ export const DepositAccountType: React.FC = () => {
                   onChange={(e) => handleChange("cbsAccountTypeName", e)}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.cbsAccountTypeName}
                 />
               </BaseForm>
             </div>
