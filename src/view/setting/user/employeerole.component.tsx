@@ -6,7 +6,7 @@ import PopupDialog, {
   IPopupRef,
 } from "../../../component/ui/popupdialog.component";
 import { Button } from "../../../component/ui/button.component";
-import { } from "../../../model/master/masterdata.model";
+import {} from "../../../model/master/masterdata.model";
 import { COLORS } from "../../../const/color.const";
 import { IEmployee, IEmployeePayload } from "../../../model/employee.model";
 import EmployeeService from "../../../service/employee.service";
@@ -23,8 +23,8 @@ interface IFormData {
 }
 
 interface IErrorMessage {
-  employeeCode?: string
-  roleId?: string
+  employeeCode?: string;
+  roleId?: string;
 }
 
 interface ISearchData {
@@ -42,8 +42,8 @@ export const EmployeeRoleList: React.FC = () => {
     roleId: undefined,
   });
 
-  const [search, setSearch] = useState<ISearchData>({})
-  const [submited, setSubmited] = useState<boolean>(false)
+  const [search, setSearch] = useState<ISearchData>({});
+  const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IEmployee>({
     employeeRoleId: 0,
@@ -84,51 +84,55 @@ export const EmployeeRoleList: React.FC = () => {
   const [roleDropdown, setRoleDropdown] = useState<IRoleData[]>([]);
 
   useEffect(() => {
-    showLoading()
-    EmployeeService.getEmployeeCreateDropdown().then(res => {
-      setRoleDropdown(res.role)
-      hideLoading()
-    }).catch(err => {
-      error({ title: err.error })
-      hideLoading()
-    }).finally(() => {
-      handleGetData(pagging);
-    })
+    showLoading();
+    EmployeeService.getEmployeeCreateDropdown()
+      .then((res) => {
+        setRoleDropdown(res.role);
+        hideLoading();
+      })
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      })
+      .finally(() => {
+        handleGetData(pagging);
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
 
   const handleGetData = (pagging: IPaggingSearch) => {
     showLoading();
-    EmployeeService.getEmployeeSearch(pagging).then((res) => {
-      setTotalPage(res.total_pages);
-      setTotalItem(res.total);
-      const employeesWithRoleName = res.data.map((emp) => ({
-        ...emp,
-        roleName: emp.role?.roleName || "-",
-      }));
-      setEmployeeData(employeesWithRoleName);
-      hideLoading()
-    })
-      .catch((err) => {
-        error({ title: err.error })
-        hideLoading()
+    EmployeeService.getEmployeeSearch(pagging)
+      .then((res) => {
+        setTotalPage(res.total_pages);
+        setTotalItem(res.total);
+        const employeesWithRoleName = res.data.map((emp) => ({
+          ...emp,
+          roleName: emp.role?.roleName || "-",
+        }));
+        setEmployeeData(employeesWithRoleName);
+        hideLoading();
       })
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      });
   };
 
   const handleSearch = (pagging: IPaggingSearch) => {
-    setPagging({ ...pagging })
-    handleGetData({ ...pagging, filter: search })
-  }
+    setPagging({ ...pagging });
+    handleGetData({ ...pagging, filter: search });
+  };
 
   const handleSave = () => {
-    setSubmited(true)
+    setSubmited(true);
     //validate start
     if (!formData.employeeCode || formData.employeeCode === "") {
       return;
@@ -142,60 +146,63 @@ export const EmployeeRoleList: React.FC = () => {
     const payload: IEmployeePayload = {
       employeeRoleId: 0,
       employeeCode: formData.employeeCode,
-      roleId: formData.roleId
-    }
-    showLoading()
+      roleId: formData.roleId,
+    };
+    showLoading();
     if (mode === "add") {
-      EmployeeService.postEmployee(payload).then(() => {
-        success({ title: "เพิ่มข้อมูลสำเร็จ" })
-        hideLoading()
-        handleSearch(pagging);
-        popupRef.current?.closePopup();
-      }).catch(err => {
-        error({ title: err.error })
-        setErrorMessage({...err.message})
-        hideLoading()
-      })
-    }
-    else {
-      payload.employeeRoleId = editTarget.employeeRoleId
-      EmployeeService.putEmployee(payload).then(() => {
-        success({ title: "แก้ไขข้อมูลสำเร็จ" })
-        hideLoading()
-        handleSearch(pagging);
-        popupRef.current?.closePopup();
-      }).catch(err => {
-        error({ title: err.error })
-        setErrorMessage({...err.message})
-        hideLoading()
-      })
+      EmployeeService.postEmployee(payload)
+        .then(() => {
+          success({ title: "เพิ่มข้อมูลสำเร็จ" });
+          hideLoading();
+          handleSearch(pagging);
+          popupRef.current?.closePopup();
+        })
+        .catch((err) => {
+          error({ title: err.error });
+          setErrorMessage({ ...err.message });
+          hideLoading();
+        });
+    } else {
+      payload.employeeRoleId = editTarget.employeeRoleId;
+      EmployeeService.putEmployee(payload)
+        .then(() => {
+          success({ title: "แก้ไขข้อมูลสำเร็จ" });
+          hideLoading();
+          handleSearch(pagging);
+          popupRef.current?.closePopup();
+        })
+        .catch((err) => {
+          error({ title: err.error });
+          setErrorMessage({ ...err.message });
+          hideLoading();
+        });
     }
   };
 
   const handleAdd = () => {
-    setSubmited(false)
+    setSubmited(false);
     setFormData({
       employeeCode: null,
       roleId: null,
-    })
-    setErrorMessage({})
+    });
+    setErrorMessage({});
     setMode("add");
     //getDropdown
     popupRef.current?.openPopup();
-  }
+  };
 
   const handleEdit = (data: IEmployee) => {
-    setSubmited(false)
-    setEditTarget(data)
+    setSubmited(false);
+    setEditTarget(data);
     setFormData({
       employeeCode: data.employeeCode,
       roleId: data.roleId,
-    })
-    setErrorMessage({})
+    });
+    setErrorMessage({});
     setMode("edit");
 
     popupRef.current?.openPopup();
-  }
+  };
 
   const handleDelete = (data: IEmployee) => {
     openConfirmDialog({
@@ -205,18 +212,18 @@ export const EmployeeRoleList: React.FC = () => {
         showLoading();
         EmployeeService.deleteEmployee(data.employeeRoleId)
           .then(() => {
-            handleSearch(pagging)
-            success({ title: "ลบข้อมูลสำเร็จ" })
-            hideLoading()
-          })
-          .catch((err) => {
-            error({ title: err.error })
+            handleSearch(pagging);
+            success({ title: "ลบข้อมูลสำเร็จ" });
             hideLoading();
           })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
       },
-      onClose: () => { }
-    })
-  }
+      onClose: () => {},
+    });
+  };
 
   //search method
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
@@ -227,13 +234,13 @@ export const EmployeeRoleList: React.FC = () => {
     setSearch({
       employeeCode: undefined,
       roleId: undefined,
-    })
-  }
+    });
+  };
 
   return (
     <>
-      <div className="flex -translate-y-7">
-        <div className="w-full">
+      <div className="flex">
+        <div className="w-full flex gap-4">
           <BaseForm label="รหัสพนักงาน">
             <InputText
               placeholder="รหัสพนักงาน"
@@ -242,24 +249,22 @@ export const EmployeeRoleList: React.FC = () => {
               onChange={(e) => handleSearchChange("employeeCode", e)}
             />
           </BaseForm>
-        </div>
 
-        <div className="w-full">
           <BaseForm label="บทบาท">
             <Dropdown
               data={roleDropdown}
               value={search.roleId ?? undefined}
               onChange={(val, role) => {
-                if (role) { handleSearchChange("roleId", role.roleId) }
-                else { handleSearchChange("roleId", undefined) }
-              }
-              }
+                if (role) {
+                  handleSearchChange("roleId", role.roleId);
+                } else {
+                  handleSearchChange("roleId", undefined);
+                }
+              }}
               labelKey="roleName"
               valueKey="roleId"
               placeholder="บทบาท"
-              onClear={() =>
-                handleSearchChange("roleId", undefined)
-              }
+              onClear={() => handleSearchChange("roleId", undefined)}
             />
           </BaseForm>
         </div>
@@ -284,8 +289,8 @@ export const EmployeeRoleList: React.FC = () => {
                 const p = pagging;
                 p.page = 1;
                 p.sortBy = undefined;
-                p.order = undefined
-                handleSearch(p)
+                p.order = undefined;
+                handleSearch(p);
               }}
             />
           </div>
@@ -326,16 +331,16 @@ export const EmployeeRoleList: React.FC = () => {
                   data={roleDropdown}
                   value={formData.roleId ?? undefined}
                   onChange={(val, role) => {
-                    if (role) { handleChange("roleId", role.roleId) }
-                    else { handleChange("roleId", null) }
-                  }
-                  }
+                    if (role) {
+                      handleChange("roleId", role.roleId);
+                    } else {
+                      handleChange("roleId", null);
+                    }
+                  }}
                   labelKey="roleName"
                   valueKey="roleId"
                   placeholder="บทบาท"
-                  onClear={() =>
-                    handleChange("roleId", null)
-                  }
+                  onClear={() => handleChange("roleId", null)}
                   required
                   submited={submited}
                 />
@@ -356,7 +361,11 @@ export const EmployeeRoleList: React.FC = () => {
                   handleChange("roleId", null);
                 }}
               />
-              <Button text="บันทึก" className="p-[12px] text-[16px]" onClick={handleSave} />
+              <Button
+                text="บันทึก"
+                className="p-[12px] text-[16px]"
+                onClick={handleSave}
+              />
             </div>
           </div>
         </div>
@@ -405,7 +414,7 @@ export const EmployeeRoleList: React.FC = () => {
           handleSearch({
             ...pagging,
             sortBy: sortMode ? sortKey : undefined,
-            order: sortMode
+            order: sortMode,
           });
         }}
         totalItem={totalItem}

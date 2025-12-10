@@ -78,7 +78,7 @@ export const HolidayMaster: React.FC = () => {
   return (
     <>
       {false && <>
-        <div className="flex -translate-y-2">
+        <div className="flex">
           <div className="w-full">
             <BaseForm label="วันที่">
               <DatePickerComponent
