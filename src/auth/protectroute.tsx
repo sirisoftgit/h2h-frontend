@@ -5,8 +5,8 @@ import Sidebar from "../component/ui/sidebar.component";
 import Footer from "../component/ui/footer.component";
 
 interface IProtectedRouteProps {
-  permissionCat?: number;
-  permissionItem?: number;
+  permissionCat?: number[];
+  permissionItem?: number[];
 }
 
 const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permissionCat , permissionItem }) => {
@@ -19,12 +19,12 @@ const ProtectedRoute: React.FC<IProtectedRouteProps> = ({ permissionCat , permis
 
   if (permissionCat || permissionItem) {
     if(permissionCat){
-      if(!Auth.accessibleCategory.includes(permissionCat)){
+      if(!permissionCat.some(num => Auth.accessibleCategory.includes(num))){
         return <Navigate to="/403" replace />;
       }
     }
     if(permissionItem){
-      if(!Auth.accessibleItem.includes(permissionItem)){
+      if(!permissionItem.some(num => Auth.accessibleItem.includes(num))){
         return <Navigate to="/403" replace />;
       }
     }

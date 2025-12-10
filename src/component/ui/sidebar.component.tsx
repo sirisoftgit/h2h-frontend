@@ -16,8 +16,8 @@ interface IMenuItem {
   label: string;
   href?: string;
   children?: IMenuItem[];
-  accessCategoryId?: number;
-  accessItemId?: number;
+  accessCategoryId?: number[];
+  accessItemId?: number[];
   bypass?: boolean;
 }
 
@@ -141,7 +141,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/edit.svg",
       label: "จดทะเบียนสัญญาหลัก<br>ประกันทางธุรกิจ",
-      accessCategoryId: 3,
+      accessCategoryId: [3],
       href:"/request-form",
     },
     {
@@ -162,17 +162,17 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
       children: [
         {
           label: "การจัดการสิทธิผู้ใช้งาน",
-          accessCategoryId: 1,
+          accessCategoryId: [1],
           children: [
             {
               label: "การจัดการผู้ใช้งาน",
               href: "/setting/user/list",
-              accessItemId: 1,
+              accessItemId: [1],
             },
             {
               label: "การจัดการสิทธิ",
               href: "/setting/role/list",
-              accessItemId: 2,
+              accessItemId: [2],
             },
           ],
         },
@@ -185,37 +185,37 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/key.svg",
       label: "การจัดการ Master Data",
-      accessCategoryId: 2,
+      accessCategoryId: [2],
       children: [
         {
           label: "ข้อมูลระบบ",
           href: "/master/systemdata",
-          accessCategoryId: 9,
+          accessCategoryId: [9],
         },
         {
           label: "ข้อมูลที่อยู่",
           href: "/master/addressdata",
-          accessCategoryId: 10,
+          accessCategoryId: [10],
         },
         {
           label: "ข้อมูลบุคคลธรรมดา",
           href: "/master/personaldata",
-          accessCategoryId: 11,
+          accessCategoryId: [11],
         },
         {
           label: "ข้อมูลนิติบุคคล",
           href: "/master/corporationdata",
-          accessCategoryId: 12,
+          accessCategoryId: [12],
         },
         {
           label: "ข้อมูลหลักประกัน",
           href: "/master/collateraldata",
-          accessCategoryId: 13,
+          accessCategoryId: [13],
         },
         {
           label: "ข้อมูลเอกสารอ้างอิง",
           href: "/master/referencedata",
-          accessCategoryId: 14,
+          accessCategoryId: [14],
         },
       ],
     },
@@ -395,7 +395,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                 </>
               ) : submenu.accessCategoryId ? (
                 <>
-                  {accessCat.includes(submenu.accessCategoryId) && (
+                  {submenu.accessCategoryId.some(subCat=>(accessCat.includes(subCat)))  && (
                     <>
                       {submenu.children ? (
                         <>
@@ -463,7 +463,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                 </>
               ) : submenu.accessItemId ? (
                 <>
-                  {accessItem.includes(submenu.accessItemId) && (
+                  {submenu.accessItemId.some(subItem=>(accessItem.includes(subItem))) && (
                     <>
                       {submenu.children ? (
                         <>
@@ -687,7 +687,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                 </>
               ) : item.accessCategoryId ? (
                 <>
-                  {accessCat.includes(item.accessCategoryId) && (
+                  {item.accessCategoryId.some(subCat=>(accessCat.includes(subCat))) && (
                     <>
                       {item.children ? (
                         <>
@@ -765,7 +765,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                 </>
               ) : item.accessItemId ? (
                 <>
-                  {accessItem.includes(item.accessItemId) && (
+                  {item.accessItemId.some(subItem=>(accessItem.includes(subItem))) && (
                     <>
                       {item.children ? (
                         <>
