@@ -42,9 +42,6 @@ const MasterController = (
     <Route element={<ProtectedRoute permissionCat={14} />}>
       <Route path="/master/referencedata" element={<ReferenceData />} />
     </Route>
-    <Route element={<ProtectedRoute />}>
-      {ErrorController}
-    </Route>
   </>
 );
 

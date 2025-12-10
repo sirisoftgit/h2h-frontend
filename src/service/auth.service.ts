@@ -4,7 +4,8 @@ import { api } from "./http.service";
 
 const AuthService = {
   async login(employeecode: string,pwd:string): Promise<LoginResponse> {
-    const payload = {employeecode:employeecode,password:pwd};
+    const base64EncodedString = btoa(pwd);
+    const payload = {employeecode:employeecode,password:base64EncodedString};
     return api.post("/api/auth/login", payload);
   },
 };
