@@ -31,7 +31,7 @@ const Panel: React.FC<IPanelProps> = ({ header, children }) => {
             } text-[13px] text-black `}
           />
           <div className="font-[700]"></div>
-          <h1>{header}</h1>
+          <h3>{header}</h3>
         </div>
       </div>
 
