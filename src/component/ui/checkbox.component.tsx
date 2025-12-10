@@ -28,7 +28,7 @@ const Checkbox: React.FC<ICheckboxProps> = ({
         />
         <span
           className={`w-[22px] h-[22px] rounded flex items-center justify-center 
-      ${checked ? "" : "border-[3px] border-gray-300"}`}
+      ${checked ? "" : "border-[2px] border-gray-300"}`}
           style={{
             backgroundColor: checked ? COLORS.BLUE[800] : "#ffffff",
           }}

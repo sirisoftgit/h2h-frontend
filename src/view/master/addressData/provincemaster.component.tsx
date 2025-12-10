@@ -237,7 +237,7 @@ export const ProvinceMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex   ">
+      <div className="flex">
         <div className="w-full">
           <BaseForm label="จังหวัด">
             <Dropdown

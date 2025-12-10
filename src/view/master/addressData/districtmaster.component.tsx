@@ -274,7 +274,7 @@ export const DistrictMaster: React.FC = () => {
   return (
     <>
       <div className="flex">
-        <div className="w-[calc(50%-8px)]">
+        <div className="w-full flex gap-4">
           <BaseForm label="จังหวัด">
             <Dropdown
               data={provinceSearchDropdown}
@@ -304,8 +304,7 @@ export const DistrictMaster: React.FC = () => {
               }}
             />
           </BaseForm>
-        </div>
-        <div className="w-[calc(50%-8px)]">
+  
           <BaseForm label="อำเภอ/เขต">
             <Dropdown
               data={districtSearchDropdown}

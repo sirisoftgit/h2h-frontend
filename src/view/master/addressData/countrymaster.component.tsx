@@ -267,8 +267,8 @@ export const CountryMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex   ">
-        <div className="w-full">
+      <div className="flex">
+        <div className="w-full flex gap-4">
           <BaseForm label="ชื่อประเทศภาษาไทย">
             <Dropdown
               data={countryDropdown}
@@ -294,9 +294,7 @@ export const CountryMaster: React.FC = () => {
               }}
             />
           </BaseForm>
-        </div>
 
-        <div className="w-full">
           <BaseForm label="ชื่อประเทศภาษาอังกฤษ">
             <Dropdown
               data={countryDropdown}
