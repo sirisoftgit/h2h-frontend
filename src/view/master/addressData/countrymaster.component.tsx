@@ -267,7 +267,7 @@ export const CountryMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex   ">
+      <div className="flex">
         <div className="w-full">
           <BaseForm label="ชื่อประเทศภาษาไทย">
             <Dropdown

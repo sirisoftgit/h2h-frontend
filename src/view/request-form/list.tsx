@@ -7,9 +7,20 @@ import { CardDashboardProps, IRequestFormDashboard } from "../../model/request-f
 import CardDashboard from "../../component/ui/carddashboard.component";
 import PanelSearch from "../../component/ui/panelsearch.component";
 import Checkbox from "../../component/ui/checkbox.component";
+import BaseForm from "../../component/ui/baseform.component";
+import Dropdown from "../../component/ui/dropdown.component";
+
+interface ISearch {
+    assetTypes?: any[],
+    branch?: number
+    status?: number
+    cis?: string
+    loanNumber?: string//ชื่อชั่วคราว
+}
 
 const RequestFormList: React.FC = () => {
-    const [dashboardCount, setDashboardCount] = useState<IRequestFormDashboard>(
+    const [search, setSearch] = useState<ISearch>({})
+    const [dashboardMapping, setDashboardMapping] = useState<IRequestFormDashboard>(
         {
             totalRecord: 0,
             pendingRecord: 0,
@@ -32,11 +43,14 @@ const RequestFormList: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    const handleSearchChange = (key: keyof ISearch, value: any) => {
+        setSearch((prev) => ({ ...prev, [key]: value }));
+    };
 
     const cardDatas: CardDashboardProps[] = [
         {
             title: "รายการทั้งหมด",
-            value: dashboardCount.totalRecord,
+            value: dashboardMapping.totalRecord,
             icon: "/icons/all.svg",
             activeBgColor: "#E5FFF7",
             inactiveBgColor: "#E5FFF7",
@@ -45,7 +59,7 @@ const RequestFormList: React.FC = () => {
         },
         {
             title: "รอดำเนินการ",
-            value: dashboardCount.pendingRecord,
+            value: dashboardMapping.pendingRecord,
             icon: "/icons/clock.svg",
             activeBgColor: "#DEE2E6",
             inactiveBgColor: "#DEE2E6",
@@ -54,7 +68,7 @@ const RequestFormList: React.FC = () => {
         },
         {
             title: "กำลังดำเนินการ",
-            value: dashboardCount.inprogressRecord,
+            value: dashboardMapping.inprogressRecord,
             icon: "/icons/progress.svg",
             activeBgColor: "#FEF5D5",
             inactiveBgColor: "#FEF5D5",
@@ -63,7 +77,7 @@ const RequestFormList: React.FC = () => {
         },
         {
             title: "ดำเนินการแล้วเสร็จ",
-            value: dashboardCount.doneReocrd,
+            value: dashboardMapping.doneReocrd,
             icon: "/icons/completed.svg",
             activeBgColor: "#EBFFEC",
             inactiveBgColor: "#EBFFEC",
@@ -88,7 +102,8 @@ const RequestFormList: React.FC = () => {
                 <div className="mt-[20px]">
                     <PanelSearch>
                         <div className="text-[#404040]">
-                            <p className="text-[14px]">ประเภทหลักทรัพย์</p>
+                            <BaseForm className="text-[14px]" label="ประเภทหลักทรัพย์">
+                            </BaseForm>
                             <div className="mt-[12px] w-full min-h-[10px] px-[16px] py-[24px] border border-[#CED4DA] rounded-[6px]">
                                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-[16px]">
                                     <Checkbox label="เงินฝาก" />
@@ -97,15 +112,51 @@ const RequestFormList: React.FC = () => {
                                     <Checkbox label="เงินฝาก" />
                                     <Checkbox label="เงินฝาก" />
                                     <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
+                                    {
+                                        dashboardMapping.assetTypes.map((assetType, index) => {
+                                            return <Checkbox key={assetType.cbsAssetName}
+                                                label={assetType.cbsAssetName}
+                                                checked={assetType.isCheck}
+                                                onChange={(checked: boolean) => {
+                                                    setDashboardMapping((prev) => {
+                                                        prev.assetTypes[index].isCheck = checked
+                                                        return prev
+                                                    })
+                                                }}
+                                            />
+                                        })
+                                    }
+                                </div>
+                            </div>
+                            <div className="mt-[12px] flex">
+                                <div className="w-full">
+                                    <BaseForm className="text-[14px]" label="สาขาที่ทำการ">
+                                        <Dropdown
+                                            data={dashboardMapping.branches}
+                                            value={search.branch}
+                                            onChange={(val, branch) => { 
+                                                if(branch){
+                                                    handleSearchChange("branch", branch.branchCode)
+                                                }else{
+                                                    handleSearchChange("branch", undefined)
+                                                }
+                                            }
+                                            }
+                                            labelKey="branchName"
+                                            valueKey="branchCode"
+                                            placeholder="ชื่อประเทศภาษาไทย"
+                                            onClear={() => {
+                                                handleSearchChange("branch", undefined)
+                                            }
+                                            }
+                                            onOpen={() => {}}
+                                        />
+                                    </BaseForm>
+                                </div>
+                                <div className="w-full">
+                                    <BaseForm className="text-[14px]" label="สถานะ">
+                                        <></>
+                                    </BaseForm>
                                 </div>
                             </div>
                         </div>
