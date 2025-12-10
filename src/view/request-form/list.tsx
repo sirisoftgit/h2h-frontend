@@ -11,6 +11,7 @@ import BaseForm from "../../component/ui/baseform.component";
 import Dropdown from "../../component/ui/dropdown.component";
 import InputText from "../../component/ui/inputtext.component";
 import { Button } from "../../component/ui/button.component";
+import DataTableSticky from "../../component/ui/datatablesticky.component";
 
 interface ISearch {
     assetTypes?: any[],
@@ -208,7 +209,7 @@ const RequestFormList: React.FC = () => {
                                         text="ล้างการค้นหา"
                                         outline
                                         iconSrc={"/icons/cross.svg"}
-                                        onClick={()=>{}}
+                                        onClick={() => { }}
                                         iconSize={13}
                                     />
                                 </div>
@@ -216,7 +217,7 @@ const RequestFormList: React.FC = () => {
                                 <div className="w-[120px] h-[40px]">
                                     <Button
                                         text="ค้นหา"
-                                        onClick={() => {}}
+                                        onClick={() => { }}
                                     />
                                 </div>
                             </div>
@@ -224,7 +225,86 @@ const RequestFormList: React.FC = () => {
                     </PanelSearch>
                 </div>
                 <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
-
+                    <DataTableSticky
+                        header="รายการสัญญาหลักประกัน"
+                        customExtendHeader={<>
+                            <Checkbox label="กรองเฉพาะงานตัวเอง" />
+                        </>}
+                        customButton={
+                            <div className="flex gap-[10px]">
+                                <div className="w-[80px] h-[40px]">
+                                    <Button text="จดแก้ไข" textColor="#1565C0" bgColor="#b3e5fc"></Button>
+                                </div>
+                                <div className="w-[90px] h-[40px]">
+                                    <Button text="จดยกเลิก" textColor="#EF6C00" bgColor="#FFE0B2"></Button>
+                                </div>
+                                <div className="w-[100px] h-[40px]">
+                                    <Button text="สร้างสัญญา" textColor="#009640" bgColor="#B2FFD3"></Button>
+                                </div>
+                            </div>
+                        }
+                        data={[{}]}
+                        columns={[{
+                            header: "ช่องทาง",
+                            key: "a",
+                            sort: true,
+                            class: "whitespace-nowrap"
+                        }, {
+                            header: "เลขที่คำขอ",
+                            key: "b",
+                            class: "whitespace-nowrap"
+                        }, {
+                            header: "ประเภทจดทะเบียน",
+                            key: "d",
+                            class: "whitespace-nowrap"
+                        }, {
+                            header: "เลขที่สัญญา (CBS)",
+                            key: "d",
+                            class: "whitespace-nowrap"
+                        }, {
+                            header: "ชื่อ นามสกุล",
+                            key: "d",
+                            class: "whitespace-nowrap"
+                        }, {
+                            header: "สถานะ",
+                            key: "d",
+                            sort: true,
+                            class: "whitespace-nowrap"
+                        }, {
+                            header: "ผู้รับผิดชอบ",
+                            key: "d",
+                            class: "whitespace-nowrap"
+                        }, {
+                            header: "วันที่สร้างคำขอ",
+                            key: "d",
+                            sort: true,
+                            class: "whitespace-nowrap"
+                        }, {
+                            header: "วันที่ในเอกสาร",
+                            key: "d",
+                            sort: true,
+                            class: "whitespace-nowrap"
+                        }, {
+                            header: "แก้ไขล่าสุด",
+                            key: "d",
+                            sort: true,
+                            class: "whitespace-nowrap mr-[10px]"
+                        }, {
+                            header: "จัดการ",
+                            key: "x",
+                            class: "whitespace-nowrap sticky right-0",
+                            render: (data) => {
+                                return <div className="flex justify-center">
+                                    <Button
+                                        iconSrc="/icons/edit.svg"
+                                        outline
+                                        bgColor="GREEN.500"
+                                        className="!w-[42px] !h-[32px]"
+                                    />
+                                </div>
+                            }
+                        }]}
+                    />
                 </div>
             </Layout>
         </div>
