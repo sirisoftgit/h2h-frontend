@@ -278,7 +278,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(pagging);
+                handleSearch(pagging,search);
               }}
             />
           </div>

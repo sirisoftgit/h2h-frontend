@@ -238,7 +238,7 @@ export const CarTypeMaster: React.FC = () => {
     <>
       <div className="flex   ">
         <div className="w-full">
-          <BaseForm label="ประเภทรถ">
+          <BaseForm label="ประเภทรถยนต์">
             <Dropdown
               data={carTypeDropdown}
               value={search.dbdCarTypeName}
@@ -251,7 +251,7 @@ export const CarTypeMaster: React.FC = () => {
               }}
               labelKey="dbdCarTypeName"
               valueKey="carTypeId"
-              placeholder="ประเภทรถ"
+              placeholder="ประเภทรถยนต์"
               onClear={() => {
                 handleSearchChange("dbdCarTypeName", undefined);
               }}
@@ -296,16 +296,16 @@ export const CarTypeMaster: React.FC = () => {
       </BaseForm>
 
       <PopupDialog
-        header={mode === "add" ? "เพิ่มประเภทรถ" : "แก้ไขประเภทรถ"}
+        header={mode === "add" ? "เพิ่มประเภทรถยนต์" : "แก้ไขประเภทรถยนต์"}
         ref={popupRef}
         onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="รหัสรถ" required>
+              <BaseForm label="รหัสรถยนต์" required>
                 <InputText
-                  placeholder="รหัสรถ"
+                  placeholder="รหัสรถยนต์"
                   value={formData.dbdCarTypeCode}
                   maxLength={4}
                   onChange={(val: string) => {
@@ -319,9 +319,9 @@ export const CarTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ประเภทรถ" required>
+              <BaseForm label="ประเภทรถยนต์" required>
                 <InputText
-                  placeholder="ประเภทรถ"
+                  placeholder="ประเภทรถยนต์"
                   value={formData.dbdCarTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -361,7 +361,7 @@ export const CarTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการประเภทรถ"
+        header="รายการประเภทรถยนต์"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -376,12 +376,12 @@ export const CarTypeMaster: React.FC = () => {
         data={carTypeMasterData}
         columns={[
           {
-            header: "รหัสประเภทรถ",
+            header: "รหัสประเภทรถยนต์",
             key: "dbdCarTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ประเภทรถ",
+            header: "ประเภทรถยนต์",
             key: "dbdCarTypeName",
             class: "whitespace-nowrap",
             truncate: true,

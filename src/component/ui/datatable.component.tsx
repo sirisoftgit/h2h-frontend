@@ -370,10 +370,14 @@ export default function DataTable<
                               )} width={col.width} /> : "-"}
                             </>
                           ) : (
-                            <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
+                            <>
+                            {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} /> : "-"}
+                            </>
                           )
                         ) : (
-                          <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
+                            <>
+                          {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} /> : "-"}
+                            </>
                         )}
                       </td>
                     ))}
