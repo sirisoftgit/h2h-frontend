@@ -9,6 +9,8 @@ import PanelSearch from "../../component/ui/panelsearch.component";
 import Checkbox from "../../component/ui/checkbox.component";
 import BaseForm from "../../component/ui/baseform.component";
 import Dropdown from "../../component/ui/dropdown.component";
+import InputText from "../../component/ui/inputtext.component";
+import { Button } from "../../component/ui/button.component";
 
 interface ISearch {
     assetTypes?: any[],
@@ -128,39 +130,101 @@ const RequestFormList: React.FC = () => {
                                     }
                                 </div>
                             </div>
-                            <div className="mt-[12px] flex">
+                            <div className="mt-[12px] grid grid-cols-1 md:grid-cols-2 gap-x-[20px] gap-y-[8px]">
                                 <div className="w-full">
                                     <BaseForm className="text-[14px]" label="สาขาที่ทำการ">
                                         <Dropdown
                                             data={dashboardMapping.branches}
                                             value={search.branch}
-                                            onChange={(val, branch) => { 
-                                                if(branch){
+                                            onChange={(val, branch) => {
+                                                if (branch) {
                                                     handleSearchChange("branch", branch.branchCode)
-                                                }else{
+                                                } else {
                                                     handleSearchChange("branch", undefined)
                                                 }
                                             }
                                             }
                                             labelKey="branchName"
                                             valueKey="branchCode"
-                                            placeholder="ชื่อประเทศภาษาไทย"
+                                            placeholder="สาขาที่ทำการ"
                                             onClear={() => {
                                                 handleSearchChange("branch", undefined)
                                             }
                                             }
-                                            onOpen={() => {}}
+                                            onOpen={() => { }}
                                         />
                                     </BaseForm>
                                 </div>
                                 <div className="w-full">
                                     <BaseForm className="text-[14px]" label="สถานะ">
-                                        <></>
+                                        <Dropdown
+                                            data={dashboardMapping.statuses}
+                                            value={search.status}
+                                            onChange={(val, status) => {
+                                                if (status) {
+                                                    handleSearchChange("status", status.id)
+                                                } else {
+                                                    handleSearchChange("status", undefined)
+                                                }
+                                            }
+                                            }
+                                            labelKey="statusName"
+                                            valueKey="statusId"
+                                            placeholder="สถานะ"
+                                            onClear={() => {
+                                                handleSearchChange("status", undefined)
+                                            }
+                                            }
+                                            onOpen={() => { }}
+                                        />
+                                    </BaseForm>
+                                </div>
+                                <div className="w-full">
+                                    <BaseForm className="text-[14px]" label="CIF">
+                                        <InputText
+                                            placeholder="CIF"
+                                            value={search.cis ?? undefined}
+                                            maxLength={10}
+                                            onChange={(e) => handleSearchChange("cis", e)}
+                                        />
+                                    </BaseForm>
+                                </div>
+                                <div className="w-full">
+                                    <BaseForm className="text-[14px]" label="เลขที่บัญชีเงินกู้">
+                                        <InputText
+                                            placeholder="เลขที่บัญชีเงินกู้"
+                                            value={search.loanNumber ?? undefined}
+                                            maxLength={10}
+                                            onChange={(e) => handleSearchChange("loanNumber", e)}
+                                        />
                                     </BaseForm>
                                 </div>
                             </div>
                         </div>
+                        <BaseForm>
+                            <div className="flex justify-end gap-4">
+                                <div className="w-[140px] h-[40px]">
+                                    <Button
+                                        text="ล้างการค้นหา"
+                                        outline
+                                        iconSrc={"/icons/cross.svg"}
+                                        onClick={()=>{}}
+                                        iconSize={13}
+                                    />
+                                </div>
+
+                                <div className="w-[120px] h-[40px]">
+                                    <Button
+                                        text="ค้นหา"
+                                        onClick={() => {}}
+                                    />
+                                </div>
+                            </div>
+                        </BaseForm>
                     </PanelSearch>
+                </div>
+                <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
+
                 </div>
             </Layout>
         </div>
