@@ -397,6 +397,13 @@ export const DepositAccountType: React.FC = () => {
         totalPage={totalPage}
         page={pagging.page}
         itemsPerPage={pagging.size}
+
+        renderChildren={true}
+        customRenderChildren={(data,index)=>{
+          return <div className="w-full bg-red-500 min-h-[10px]">
+
+          </div>
+        }}
       />
     </>
   );
