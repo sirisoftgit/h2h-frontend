@@ -293,7 +293,7 @@ export const BaacProvinceMaster: React.FC = () => {
   return (
     <>
       <div className="flex  ">
-        <div className="w-full">
+        <div className="w-full ml-4">
           <BaseForm label="ชื่อ สนจ. " >
             <InputText
               placeholder="ชื่อ สนจ. "

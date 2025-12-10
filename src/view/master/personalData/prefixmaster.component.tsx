@@ -288,7 +288,7 @@ export const PrefixMaster: React.FC = () => {
   return (
     <>
       <div className="flex">
-        <div className="w-full">
+        <div className="w-full flex gap-4">
           <BaseForm label="คำนำหน้า (ตัวย่อ)">
             <Dropdown
               data={prefixDropdown}
@@ -321,9 +321,7 @@ export const PrefixMaster: React.FC = () => {
               }}
             />
           </BaseForm>
-        </div>
-
-        <div className="w-full">
+          
           <BaseForm label="คำนำหน้า (เต็ม)">
             <Dropdown
               data={prefixDropdown}
