@@ -178,18 +178,8 @@ export const DbdAccountTypeMaster: React.FC = () => {
     };
 
     const handleSearch = (p: IPaggingSearch) => {
-        const payload = {
-            page: p.page,
-            size: p.size,
-        };
-
-        showLoading();
-        MasterService.postGetSomeDbdAccountTypeMaster(payload)
-            .then((res) => {
-                setDbdAccountTypeData(res.data);
-                hideLoading();
-            })
-            .catch((err) => console.error(err));
+        setPagging(p);
+        handleGetData(p);
     };
 
     return (
@@ -319,32 +309,23 @@ export const DbdAccountTypeMaster: React.FC = () => {
                     },
                 ]}
                 onPageChange={(newPage) => {
-                    const p = pagging;
-                    p.page = newPage;
-                    setPagging({ ...pagging, page: newPage });
+                    const p = { ...pagging, page: newPage };
+                    setPagging(p);
                     handleSearch(p);
                 }}
                 onSizeChange={(newSize) => {
-                    const p = pagging;
-                    p.page = 1;
-                    p.size = newSize;
-                    setPagging({ ...pagging, page: 1, size: newSize });
-
-                    handleGetData(p);
-
+                    const p = { ...pagging, page: 1, size: newSize };
+                    setPagging(p);
                     handleSearch(p);
                 }}
                 onSort={(sortKey, sortMode) => {
-                    setPagging({
+                    const p = {
                         ...pagging,
                         sortBy: sortMode ? String(sortKey) : undefined,
                         order: sortMode,
-                    });
-                    handleSearch({
-                        ...pagging,
-                        sortBy: sortMode ? String(sortKey) : undefined,
-                        order: sortMode,
-                    });
+                    };
+                    setPagging(p);
+                    handleSearch(p);
                 }}
                 totalItem={totalItem}
                 totalPage={totalPage}

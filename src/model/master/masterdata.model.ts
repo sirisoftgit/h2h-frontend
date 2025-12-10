@@ -119,6 +119,7 @@ export interface IJuristicType {
   juristicTypeId: number;
   dbdJuristicTypeCode: string;
   dbdJuristicTypeName: string;
+  juristicName: string;
   createBy: number;
   updateBy: number;
   isActive: boolean;
@@ -138,6 +139,7 @@ export interface ICbsCustomerType {
   cbsCustomerTypeId: number;
   customerTypeCode: string;
   customerTypeName: string;
+  cbsCustomerName: string;
   createBy: number;
   updateBy: number;
   isActive: boolean;
