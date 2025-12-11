@@ -1,7 +1,7 @@
 import BaseForm from "../../component/ui/baseform.component";
 import InputText from "../../component/ui/inputtext.component";
 import InputDropdown from "../../component/ui/inputdropdown.component";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Dropdown from "../../component/ui/dropdown.component";
 
 interface IFormData {
@@ -60,8 +60,10 @@ interface IMockType {
   value: string;
   label: string;
 }
-
-const PersonalDebtorForm = () => {
+interface Props {
+  onChange?: (data: any) => void;
+}
+const PersonalDebtorForm: React.FC<Props> = ({ onChange }) => {
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IMockType[]>([
     { value: "mr", label: "นาย" },
     { value: "mrs", label: "นาง" },
@@ -133,6 +135,10 @@ const PersonalDebtorForm = () => {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
+
+  useEffect(() => {
+    onChange?.(formData);
+  }, [formData]);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">

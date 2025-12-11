@@ -74,6 +74,7 @@ import {
 import { IDebtControlMaster } from "../model/master/masterdata.model";
 import { IDebtControlMasterPayload } from "../model/master/masterdata.model";
 import { IPaggingSearch, IResPagging } from "../model/common.model";
+import { IBaacBranchMasterCreate } from "../model/request-form/approvalrequest.model";
 
 const MasterService = {
   // _________________________________Holiday____________________________________
@@ -1022,6 +1023,13 @@ const MasterService = {
       "/api/master/baac-organization-master/baac-organization-master"
     );
   },
+
+    async getBaacBranchMasterCreateDropdown(): Promise<IBaacBranchMasterCreate> {
+    return api.get(
+      "/api/master/baac-organization-master/baac-branch-master/create"
+    );
+  },
+
 
   async postBaacBranchMasterByName(
     payload: IBaacBranchMasterPayload

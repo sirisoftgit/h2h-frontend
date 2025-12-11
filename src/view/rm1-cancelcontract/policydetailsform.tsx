@@ -4,8 +4,10 @@ import Checkbox from "../../component/ui/checkbox.component";
 import PopupDialog, {
   IPopupRef,
 } from "../../component/ui/popupdialog.component";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { DepositForm } from "./depositform";
+import { COLORS } from "../../const/color.const";
+import { Button } from "../../component/ui/button.component";
 
 const mockData = [
   {
@@ -37,6 +39,33 @@ export const Policydetailsform: React.FC = () => {
   const handleEdit = () => {
     popupRef.current?.openPopup();
   };
+
+  const [selected, setSelected] = useState<string | null>(null);
+
+  const items = [
+    "เงินฝาก",
+    "เครื่องจักร",
+    "ไม้ยืนต้น",
+    "สินค้าคงคลัง",
+    "สิทธิเรียกร้อง",
+    "กิจการ",
+    "รถยนต์",
+    "เรือ",
+    "ทรัพย์สินทางปัญญา",
+    "เครื่องบิน",
+    "สัตว์พาหนะ",
+    "ทรัพย์สินอื่น",
+  ];
+
+  const handleChange = (label: string) => {
+    // ถ้ากดซ้ำตัวเดิม ให้ยกเลิกเลือก (optional)
+    if (selected === label) {
+      setSelected(null);
+    } else {
+      setSelected(label);
+    }
+  };
+
   return (
     <>
       <div className=" lg:grid-cols-2 gap-6 mt-3 mx-3">
@@ -44,18 +73,16 @@ export const Policydetailsform: React.FC = () => {
         <BaseForm required label="ประเภทหลักประกัน">
           <div className="border rounded-lg p-4 bg-[#F9FAFB]">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <Checkbox label="เงินฝาก" />
-              <Checkbox label="เครื่องจักร" />
-              <Checkbox label="ไม้ยืนต้น" />
-              <Checkbox label="สินค้าคงคลัง" />
-              <Checkbox label="สิทธิเรียกร้อง" />
-              <Checkbox label="กิจการ" />
-              <Checkbox label="รถยนต์" />
-              <Checkbox label="เรือ" />
-              <Checkbox label="ทรัพย์สินทางปัญญา" />
-              <Checkbox label="เครื่องบิน" />
-              <Checkbox label="สัตว์พาหนะ" />
-              <Checkbox label="ทรัพย์สินอื่น" />
+              {items.map((label) => (
+                <Checkbox
+                  key={label}
+                  label={label}
+                  checked={selected === label}
+                  disabled={selected !== null && selected !== label}
+                  bgColor={`${COLORS.GREEN[600]}`}
+                  onChange={() => handleChange(label)}
+                />
+              ))}
             </div>
           </div>
         </BaseForm>
@@ -73,34 +100,26 @@ export const Policydetailsform: React.FC = () => {
             showPagging={false}
           />
         </div>
-        {/* <div className="flex justify-between items-center mt-3 mx-3 gap-3"> 
-           <BaseForm  label="มูลค่าหลักประกันรวม (บาท)">
-          <div className="w-full ">
-            <InputText
-              placeholder="เลขที่คำขอ"
-              value={""}
-              maxLength={11}
-              disabled={true}
-              onChange={(val: string) => {}}
-            />
-          </div>
-        </BaseForm>  
-         <BaseForm label="มูลค่าหลักประกันทีรวม (ตัวอักษร)">
-          <div className="w-full ">
-            <InputText
-              placeholder="เลขที่คำขอ"
-              value={""}
-              maxLength={11}
-              disabled={true}
-              onChange={(val: string) => {}}
-            />
-          </div>
-        </BaseForm>
-
-        </div> */}
       </div>
       <PopupDialog ref={popupRef} header="บัญชีเงินฝาก">
         <DepositForm />
+         {/* ปุ่มด้านล่าง */}
+        <div className="flex mt-6 space-x-4 mx-8 mb-4">
+          <div className="ml-auto flex space-x-4">
+            <Button
+              text="ยกเลิก"
+              bgColor={`${COLORS.BLACK[500]}`}
+              textColor="white"
+              className="p-[12px] text-[16px]"
+              onClick={() => {popupRef.current?.closePopup();}}
+            />
+            <Button
+              text="บันทึก"
+              className="p-[12px] text-[16px]  min-w-[100px]"
+              onClick={() => {}}
+            />
+          </div>
+        </div>
       </PopupDialog>
     </>
   );

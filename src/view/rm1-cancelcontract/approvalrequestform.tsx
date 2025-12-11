@@ -1,21 +1,24 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import BaseForm from "../../component/ui/baseform.component";
 import DatePicker from "../../component/ui/datepicker.component";
 import { Dayjs } from "dayjs";
 import Dropdown from "../../component/ui/dropdown.component";
+import { IBaacBranchMaster } from "../../model/master/masterdata.model";
+import MasterService from "../../service/master.service";
+import { IBaacBranchMasterCreate } from "../../model/request-form/approvalrequest.model";
 
 interface IFormData {
-  branch: string;
-  branchId: number;
+  branchName: string;
   placeId: number;
   place: string;
+  days: string;
 }
 
 interface IErrorMessage {
-  branch?: string;
+  branchName?: string;
   place?: string;
-  branchId?: string;
   placeId?: string;
+  days?: string;
 }
 
 interface IMockBranch {
@@ -27,24 +30,13 @@ interface IMockPlace {
   value: string;
   label: string;
 }
-export const Approvalrequestform: React.FC = () => {
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-
-  const handleDateChange = (
-    date: Dayjs | null,
-    dateString: string | string[]
-  ) => {
-    setSelectedDate(Array.isArray(dateString) ? dateString[0] : dateString);
-  };
-
-  const [branchDropDown, setBranchDropDown] = useState<IMockBranch[]>([
-    { value: "001", label: "ธ.ก.สาขาประจวบคีรีขันธ์" },
-    { value: "002", label: "ธ.ก.สาขาหัวหิน" },
-    { value: "003", label: "ธ.ก.สาขาบางสะพาน" },
-    { value: "004", label: "ธ.ก.สาขาชะอำ" },
-    { value: "005", label: "ธ.ก.สาขาเมืองเพชรบุรี" },
-  ]);
-
+interface Props {
+  onChange?: (data: any) => void;
+}
+export const Approvalrequestform: React.FC<Props> = ({ onChange }) => {
+  const [branchDropDown, setBranchDropDown] = useState<
+    IBaacBranchMasterCreate[]
+  >([]);
   const [placeDropDown, setPlaceDropDown] = useState<IMockPlace[]>([
     { value: "001", label: "สำนักงานใหญ่" },
     { value: "002", label: "สำนักงานใหญ่ (กรุงเทพฯ)" },
@@ -53,10 +45,10 @@ export const Approvalrequestform: React.FC = () => {
   ]);
 
   const [formData, setFormData] = useState<IFormData>({
-    branch: "",
+    branchName: "",
     place: "",
-    branchId: 0,
     placeId: 0,
+    days: "",
   });
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
@@ -66,6 +58,20 @@ export const Approvalrequestform: React.FC = () => {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
+  useEffect(() => {
+    handleGetData();
+    onChange?.(formData);
+  }, [formData]);
+
+  const handleGetData = () => {
+    MasterService.getBaacBranchMasterCreateDropdown()
+      .then((res) => {
+
+        console.log("Branch: ",res)
+        // setBranchDropDown(res);
+      })
+      .catch(() => {});
+  };
 
   return (
     <>
@@ -74,10 +80,10 @@ export const Approvalrequestform: React.FC = () => {
           <div className="w-full">
             <Dropdown
               data={branchDropDown}
-              value={formData.branchId ?? undefined}
-              onChange={(val) => handleChange("branch", val)}
-              labelKey="label"
-              valueKey="value"
+              value={formData.branchName ?? undefined}
+              onChange={(val) => handleChange("branchName", val)}
+              labelKey="baacProvinceOffice"
+              valueKey="baacProvinceOffice"
             />
           </div>
         </BaseForm>
@@ -98,9 +104,14 @@ export const Approvalrequestform: React.FC = () => {
           <div className="w-full">
             <DatePicker
               pickerType="date"
-              onChange={handleDateChange}
-              value={selectedDate}
+              value={formData.days}
+              onChange={(val: Dayjs | null) =>
+                handleChange("days", val?.format("YYYY-MM-DD") ?? "")
+              }
               placeholder="วันที่จัดทำ"
+              onClear={() => {
+                handleChange("days", undefined);
+              }}
             />
           </div>
         </BaseForm>

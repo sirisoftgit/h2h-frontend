@@ -16,7 +16,10 @@ interface IErrorMessage {
   rejected?: string;
   considerationDate?: string;
 }
-export const DBDresponseform: React.FC = () => {
+interface Props {
+  onChange?: (data: any) => void;
+}
+export const DBDresponseform: React.FC<Props> = ({ onChange }) => {
   const [formData, setFormData] = useState<IFormData>({
     requestNumber: "",
     collateralNumber: "",
@@ -33,7 +36,9 @@ export const DBDresponseform: React.FC = () => {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
-
+  useEffect(() => {
+    onChange?.(formData);
+  }, [formData]);
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">

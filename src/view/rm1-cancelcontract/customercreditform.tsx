@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import BaseForm from "../../component/ui/baseform.component";
 import InputDropdown from "../../component/ui/inputdropdown.component";
 import InputText from "../../component/ui/inputtext.component";
@@ -11,6 +11,7 @@ interface IFormData {
   creditLimit: string;
   amount: string;
   interestRate: string;
+  days: string;
 }
 interface IErrorMessage {
   creditor?: string;
@@ -18,17 +19,19 @@ interface IErrorMessage {
   creditLimit?: string;
   amount?: string;
   interestRate?: string;
+  days?: string;
 }
-
-export const Customercreditform: React.FC = () => {
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-
+interface Props {
+  onChange?: (data: any) => void;
+}
+export const Customercreditform: React.FC<Props> = ({onChange}) => {
   const [formData, setFormData] = useState<IFormData>({
     creditor: "",
     loanAccount: "8442531648",
     creditLimit: "1,000,000.00",
     amount: "หนึ่งล้านบ้านถ้วน",
     interestRate: "6.29%",
+    days: "",
   });
 
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
@@ -39,14 +42,9 @@ export const Customercreditform: React.FC = () => {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
-
-  const handleDateChange = (
-    date: Dayjs | null,
-    dateString: string | string[]
-  ) => {
-    setSelectedDate(Array.isArray(dateString) ? dateString[0] : dateString);
-  };
-
+  useEffect(() => {
+    onChange?.(formData);
+  }, [formData]);
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
       <BaseForm required label="เจ้าหนี้ตามหนังสือสค้ำประกัน">
@@ -75,9 +73,14 @@ export const Customercreditform: React.FC = () => {
         <div className="w-full">
           <DatePicker
             pickerType="date"
-            onChange={handleDateChange}
-            value={selectedDate}
-            placeholder="เลือกวันที่เปิดบัญชีเงินกู้"
+            value={formData.days}
+            onChange={(val: Dayjs | null) =>
+              handleChange("days", val?.format("YYYY-MM-DD") ?? "")
+            }
+            placeholder="วันที่เปิดบัญชีเงินกู้"
+            onClear={() => {
+              handleChange("days", undefined);
+            }}
           />
         </div>
       </BaseForm>

@@ -20,8 +20,10 @@ interface IMockType {
   value: string;
   label: string;
 }
-
-export const Insuranceform: React.FC = () => {
+interface Props {
+  onChange?: (data: any) => void;
+}
+export const Insuranceform: React.FC<Props> = ({ onChange }) => {
   const [collateralNameDropDown, setCollateralNameDropDown] = useState<
     IMockType[]
   >([
@@ -51,6 +53,10 @@ export const Insuranceform: React.FC = () => {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
+
+  useEffect(() => {
+    onChange?.(formData);
+  }, [formData]);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">

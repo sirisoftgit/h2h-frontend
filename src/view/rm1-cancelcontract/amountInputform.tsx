@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import BaseForm from "../../component/ui/baseform.component";
 import InputText from "../../component/ui/inputtext.component";
 
@@ -8,10 +8,14 @@ interface IFormData {
 interface IErrorMessage {
   totalAmount?: string;
 }
-export const Amountinputform: React.FC = () => {
+interface Props {
+  onChange?: (data: any) => void;
+}
+export const Amountinputform: React.FC<Props> = ({ onChange }) => {
   const [formData, setFormData] = useState<IFormData>({
     totalAmount: "3,000,000",
   });
+
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -20,6 +24,10 @@ export const Amountinputform: React.FC = () => {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
+
+  useEffect(() => {
+    onChange?.(formData);
+  }, [formData]);
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
