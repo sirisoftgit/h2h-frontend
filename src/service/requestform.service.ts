@@ -1,3 +1,4 @@
+import {  IRegistrationCreate } from "../model/request-form/approvalrequest.model";
 import {
   IAssetItemForCreate,
   IRequestFormSearchResult,
@@ -15,6 +16,10 @@ const RequestFormService = {
     return api.post(`/api/registeration/new`, {
       collacterals: collacterals,
     });
+  },
+
+    async getRegistrationCreate(): Promise<IRegistrationCreate> {
+    return api.get(`/api/registeration/create`,)
   },
 };
 export default RequestFormService;
