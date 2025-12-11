@@ -1,22 +1,39 @@
+import { useState } from "react";
 import BaseForm from "../../component/ui/baseform.component";
 import InputText from "../../component/ui/inputtext.component";
 
+interface IFormData {
+  totalAmount: string;
+}
+interface IErrorMessage {
+  totalAmount?: string;
+}
 export const Amountinputform: React.FC = () => {
-    return (
-        <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
-                <BaseForm required label="จำนวนเงินที่ใช้เป็นหลักประกันรวม (บาท)">
-                    <div className="w-full">
-                        <InputText
-                            placeholder="3,000,000"
-                            value={""}
-                            maxLength={11}
-                            disabled={true}
-                            onChange={(val: string) => {}}
-                        />
-                    </div>
-                </BaseForm>
-                <BaseForm required label="จำนวนเงินที่ใช้เป็นหลักประกันรวม (ตัวอักษร)"> 
+  const [formData, setFormData] = useState<IFormData>({
+    totalAmount: "3,000,000",
+  });
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
+
+  const handleChange = (key: keyof IFormData, value: any) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+    if (errorMessage[key]) {
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
+  };
+  return (
+    <>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
+        <BaseForm required label="จำนวนเงินที่ใช้เป็นหลักประกันรวม (บาท)">
+          <div className="w-full">
+            <InputText
+              value={formData.totalAmount ?? undefined}
+              maxLength={51}
+              onChange={(e) => handleChange("totalAmount", e)}
+              disabled
+            />
+          </div>
+        </BaseForm>
+        {/* <BaseForm required label="จำนวนเงินที่ใช้เป็นหลักประกันรวม (ตัวอักษร)"> 
                     <div className="w-full">
                         <InputText
                             placeholder="สามล้านบาทถ้วน"
@@ -26,8 +43,8 @@ export const Amountinputform: React.FC = () => {
                             onChange={(val: string) => {}}
                         />
                  </div>
-                </BaseForm>
-                </div>
-        </>
-    );
+                </BaseForm> */}
+      </div>
+    </>
+  );
 };

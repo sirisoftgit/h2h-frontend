@@ -14,6 +14,7 @@ import PersonalGuarantorForm from "../rm1-cancelcontract/personalhguarantorform"
 import CorporateGuarantorForm from "../rm1-cancelcontract/corporateguarantorform";
 import PersonalDebtorForm from "../rm1-cancelcontract/personaldebtorForm";
 import CorporateDebtorForm from "../rm1-cancelcontract/corporatedebtorform";
+import { COLORS } from "../../const/color.const";
 
 const InsuranceregistrationPage: React.FC = () => {
   
@@ -27,17 +28,17 @@ const InsuranceregistrationPage: React.FC = () => {
       <>
         <div className="space-y-8 mt-8 px-4">
 
-          <Panel header="ผลการตอบกลับจาก DBD">
+          <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
             <DBDresponseform />
           </Panel>
 
-          <Panel header="รายละเอียดสัญญาหลักประกันทางธุรกิจ">
+          <Panel header="รายละเอียดสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>
             <Approvalrequestform />
          
           </Panel>
 
           {/* ---------------- ผู้ให้หลักประกัน ---------------- */}
-          <Panel header="ข้อมูลผู้ให้หลักประกัน">
+          <Panel header="ข้อมูลผู้ให้หลักประกัน" defaultOpen={true}>
             {guarantorType === "personal" ? (
               <PersonalGuarantorForm />
             ) : (
@@ -46,7 +47,7 @@ const InsuranceregistrationPage: React.FC = () => {
           </Panel>
 
           {/* ---------------- ลูกหนี้ ---------------- */}
-          <Panel header="ข้อมูลลูกหนี้">
+          <Panel header="ข้อมูลลูกหนี้" defaultOpen={true}>
             {debtorType === "personal" ? (
               <PersonalDebtorForm />
             ) : (
@@ -54,46 +55,46 @@ const InsuranceregistrationPage: React.FC = () => {
             )}
           </Panel>
 
-          <Panel header="ข้อมูลสัญญาเงินกู้">
+          <Panel header="ข้อมูลสัญญาเงินกู้" defaultOpen={true}>
             <Customercreditform />
           </Panel>
 
-          <Panel header="รายละเอียดหลักประกัน">
+          <Panel header="รายละเอียดหลักประกัน" defaultOpen={true}>
             <Policydetailsform />
           </Panel>
 
-          <Panel header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์">
+          <Panel header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์" defaultOpen={true}>
             <Amountinputform />
           </Panel>
 
-          <Panel header="ผู้ลงนาม">
+          <Panel header="ผู้ลงนาม" defaultOpen={true}>
             <Insuranceform />
           </Panel>
         </div>
 
         {/* ปุ่มด้านล่าง */}
         <div className="flex items-center justify-end gap-3 mt-8 flex-nowrap">
-          <div className="w-[140px] h-[55px]"> 
-            <Button text="ย้อนกลับ" bgColor="#e0e0e0" textColor="#757575" />
+          <div className="w-[90px] h-[40px]"> 
+            <Button text="ย้อนกลับ" bgColor={`${COLORS.BLACK[500]}`} textColor="#ffffffff"  className="w-[140px] h-[34px]"/>
           </div>
-          <div className="w-[140px] h-[55px]">
-            <Button text="ดูตัวอย่าง" bgColor="#b3e5fc" textColor="#1565c0" />
+          <div className="w-[90px] h-[40px]">
+            <Button text="ดูตัวอย่าง" bgColor={`${COLORS.BLUE[300]}`} textColor="#1565c0" />
           </div>
-          <div className="w-[140px] h-[55px]">
-            <Button text="ดาวน์โหลด" bgColor="#e0e0e0" textColor="#757575" />
+          <div className="w-[90px] h-[40px]">
+            <Button text="ดาวน์โหลด" bgColor={`${COLORS.BLACK[400]}`} textColor="#ffffffff" />
           </div>
-          <div className="w-[140px] h-[55px]">
-            <Button text="แบบฟอร์ม" bgColor="#e0e0e0" textColor="#757575" />
+          <div className="w-[90px] h-[40px]">
+            <Button text="แบบฟอร์ม" bgColor={`${COLORS.BLACK[400]}`} textColor="#ffffffff" />
           </div>
-          <div className="w-[140px] h-[55px]">
-            <Button text="บันทึกร่าง" bgColor="#ffe0b2" textColor="#f17e1c" />
+          <div className="w-[90px] h-[40px]">
+            <Button text="บันทึกร่าง" bgColor={`${COLORS.YELLOWW[200]}`} textColor="#f17e1c" />
           </div>
 
         
-          <div className="w-[140px] h-[55px]">
+          <div className="w-[90px] h-[40px]">
             <Button 
               text="บันทึก" 
-              bgColor="#4caf50" 
+              bgColor={`${COLORS.GREEN[600]}`}
               textColor="#ffffff" 
               onClick={() => popupRef.current?.openPopup()}
             />

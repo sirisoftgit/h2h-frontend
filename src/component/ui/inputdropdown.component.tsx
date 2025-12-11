@@ -77,13 +77,7 @@ const InputDropdown: React.FC<IInputDropdownProps> = ({
               controlPaddingHorizontal: 12,  //  padding ซ้ายขวา
             },
           },
-          token: {
-            borderRadius: 6,
-            colorBorder: border,
-            colorBorderSecondary: border,
-            colorBgContainer: bg,
-            colorText: text,
-          },
+
         }}
       >
         <Select
