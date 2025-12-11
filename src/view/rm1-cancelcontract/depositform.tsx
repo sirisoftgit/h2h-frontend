@@ -1,0 +1,58 @@
+import BaseForm from "../../component/ui/baseform.component";
+import InputDropdown from "../../component/ui/inputdropdown.component";
+import InputText from "../../component/ui/inputtext.component";
+import { Button } from "../../component/ui/button.component";
+
+export const DepositForm = () => {
+  return (
+    <div className="p-6 flex justify-center">
+      <div className="w-full max-w-[900px]">
+        
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+          <BaseForm label="ประเภทของบัญชีเงินฝาก *">
+            <InputDropdown options={[]} placeholder="บัญชีฝากออมทรัพย์" />
+          </BaseForm>
+
+          <BaseForm label="เลขที่บัญชีเงินฝาก *">
+            <InputText placeholder="เลขที่บัญชีเงินฝาก" />
+          </BaseForm>
+
+          <BaseForm label="ชื่อผู้มีบัญชีร่วม *">
+            <InputDropdown options={[]} placeholder="เลือกชื่อ" />
+          </BaseForm>
+
+          <BaseForm label="สาขาที่เปิดบัญชีเงินฝาก *">
+            <InputDropdown options={[]} placeholder="เลือกสาขา" />
+          </BaseForm>
+
+          <BaseForm label="มูลค่าหลักประกัน (บาท) *">
+            <InputText placeholder="0.00" />
+          </BaseForm>
+
+          <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน *">
+            <InputText placeholder="0.00" />
+          </BaseForm>
+        </div>
+
+      {/* ปุ่มด้านล่าง */}
+      <div className="flex justify-end gap-3 mt-6">
+         <div className="w-[120px] h-[35px]">
+        <Button 
+            text="ยกเลิก" 
+            bgColor="#e0e0e0" 
+            textColor="#757575" 
+        />
+    </div>
+         <div className="w-[120px] h-[35px]">
+        <Button 
+            text="บันทึก" 
+            bgColor="#4CAF50" 
+            textColor="#FFFFFF" 
+        />
+    </div>
+      </div>
+    </div>
+    </div>
+  );
+};

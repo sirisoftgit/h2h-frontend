@@ -1,0 +1,33 @@
+import BaseForm from "../../component/ui/baseform.component";
+import InputText from "../../component/ui/inputtext.component";
+
+export const Amountinputform: React.FC = () => {
+    return (
+        <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
+                <BaseForm required label="จำนวนเงินที่ใช้เป็นหลักประกันรวม (บาท)">
+                    <div className="w-full">
+                        <InputText
+                            placeholder="3,000,000"
+                            value={""}
+                            maxLength={11}
+                            disabled={true}
+                            onChange={(val: string) => {}}
+                        />
+                    </div>
+                </BaseForm>
+                <BaseForm required label="จำนวนเงินที่ใช้เป็นหลักประกันรวม (ตัวอักษร)"> 
+                    <div className="w-full">
+                        <InputText
+                            placeholder="สามล้านบาทถ้วน"
+                            value={""}
+                            maxLength={100}
+                            disabled={true}
+                            onChange={(val: string) => {}}
+                        />
+                 </div>
+                </BaseForm>
+                </div>
+        </>
+    );
+};
