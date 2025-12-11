@@ -21,6 +21,10 @@ interface IFormData {
 
 interface IErrorMessage {
   cbsAccountTypeName?: string
+  cbsProductTypeMaster?:{
+    cbsProductTypeCode?:string
+    cbsProductTypeName?:string
+  }[]
 }
 
 interface IFormDataArray extends IDepositProductTypeBase {
@@ -304,6 +308,7 @@ export const DepositAccountType: React.FC = () => {
                   maxLength: 100,
                 }]}
                 submited={submited}
+                errorMessages={errorMessage.cbsProductTypeMaster ?? []}
               />
             </div>
           </div>
