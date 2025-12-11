@@ -5,6 +5,7 @@ import RequestFormSearch from "../view/request-form/search";
 import Cancellation from "../view/request-form/cancellation";
 import Insuranceregistration from "../view/rm1-cancelcontract/insuranceregistration";
 import { SearchBusinessGuaranteeContract } from "../view/rm1-cancelcontract/searchBusinessGuaranteeContract";
+import FileAttachment from "../view/request-form/fileattachment/list";
 
 const RequestFormController = (
   <>
@@ -15,6 +16,8 @@ const RequestFormController = (
 
       <Route path="/searchbusinessguaranteecontract" element={<SearchBusinessGuaranteeContract />} />
       <Route path="/insuranceregistration" element={<Insuranceregistration />} />
+
+      <Route path="/fileattachment" element={<FileAttachment />} />
     </Route>
   </>
 );
