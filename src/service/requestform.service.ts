@@ -27,7 +27,7 @@ const RequestFormService = {
 
   async dashboardSearch(paging:IPaggingSearch): Promise<IResPagging<any>>{
     return api.post(`/api/registeration/getsome`,{...paging});
-  }
+  },
 
     async getRegistrationCreate(): Promise<IRegistrationCreate> {
     return api.get(`/api/registeration/create`,)

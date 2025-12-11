@@ -17,6 +17,7 @@ import CorporateGuarantorForm from "../rm1-cancelcontract/corporateguarantorform
 import PersonalDebtorForm from "../rm1-cancelcontract/personaldebtorForm";
 import CorporateDebtorForm from "../rm1-cancelcontract/corporatedebtorform";
 import { COLORS } from "../../const/color.const";
+import { Link } from "react-router-dom";
 
 const InsuranceregistrationPage: React.FC = () => {
   const [guarantorType, setGuarantorType] = useState<"personal" | "corporate">(
@@ -102,12 +103,14 @@ const InsuranceregistrationPage: React.FC = () => {
         {/* ปุ่มด้านล่าง */}
         <div className="flex justify-end gap-3 mt-8 px-4">
           <div className="w-[90px] h-[40px]">
-            <Button
-              text="ย้อนกลับ"
-              bgColor={`${COLORS.BLACK[500]}`}
-              textColor="#ffffffff"
-              className="w-[140px] h-[34px]"
-            />
+            <Link to={"/request-form"}>
+              <Button
+                text="ย้อนกลับ"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="#ffffffff"
+                className="w-[140px] h-[34px]"
+              />
+            </Link>
           </div>
           <div className="w-[90px] h-[40px]">
             <Button
@@ -131,11 +134,7 @@ const InsuranceregistrationPage: React.FC = () => {
             />
           </div>
           <div className="w-[90px] h-[40px]">
-            <Button
-              text="บันทึกร่าง"
-              bgColor="#ffe0b2"
-              textColor="#f17e1c"
-            />
+            <Button text="บันทึกร่าง" bgColor="#ffe0b2" textColor="#f17e1c" />
           </div>
 
           <div className="w-[90px] h-[40px]">
@@ -163,6 +162,7 @@ const InsuranceregistrationPage: React.FC = () => {
                   popupRef.current?.closePopup();
                 }}
               />
+
               <Button
                 text="บันทึก"
                 className="p-[12px] text-[16px]  min-w-[100px]"

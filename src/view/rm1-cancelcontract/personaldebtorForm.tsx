@@ -171,6 +171,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange }) => {
           onChange={(val) => handleChange("prefixType", val)}
           labelKey="label"
           valueKey="value"
+          disabled
         />
       </BaseForm>
 
