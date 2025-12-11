@@ -378,7 +378,7 @@ export const ProvinceMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "รหัสจังหวัด DBD",
+            header: "รหัสจังหวัดบน DBD",
             key: "dbdProvinceCode",
             class: "whitespace-nowrap",
           },
