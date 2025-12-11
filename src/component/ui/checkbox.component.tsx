@@ -12,7 +12,7 @@ interface ICheckboxProps {
 const Checkbox: React.FC<ICheckboxProps> = ({
   checked,
   label = "",
-  bgColor = "",
+  bgColor = `${COLORS.SPECIAL.OCEAN_BLUE}`,
   disabled,
   onChange,
 }) => {
@@ -30,7 +30,7 @@ const Checkbox: React.FC<ICheckboxProps> = ({
           className={`w-[22px] h-[22px] rounded flex items-center justify-center 
       ${checked ? "" : "border-[2px] border-gray-300"}`}
           style={{
-            backgroundColor: checked ? COLORS.BLUE[800] : "#ffffff",
+            backgroundColor: checked ? bgColor : "#ffffff",
           }}
         >
           {checked && (
