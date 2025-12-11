@@ -15,41 +15,20 @@ import { useNavigate } from "react-router-dom";
 
 const RequestFormSearch: React.FC = () => {
     const [search, setSearch] = useState<string>()
-    const [searchResult, setSearchResult] = useState<IRequestFormSearchResult[]>([
-        {
-            assetType: "1",
-            assetItems: [{
-                assetType: "1",
-                collateralNumber: "11",
-                collateralValue: "11"
-            }, {
-                assetType: "1",
-                collateralNumber: "12",
-                collateralValue: "12"
-            }]
-        }, {
-            assetType: "ต้นไม้",
-            assetItems: [{
-                assetType: "ต้นไม้",
-                collateralNumber: "21",
-                collateralValue: "21"
-            }, {
-                assetType: "ต้นไม้",
-                collateralNumber: "22",
-                collateralValue: "22"
-            }]
-        }
-    ])
+    const [searchResult, setSearchResult] = useState<IRequestFormSearchResult[]>([])
 
     const [selectAssetType, setSelectAssetType] = useState<string>()
     const [selectAssets, setSelectAssets] = useState<IAssetItemForCreate[]>([])
 
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
-    const { openConfirmDialog } = useDialog();
+    const { openErrorDialog } = useDialog();
     const navigate = useNavigate();
 
     const handleSearch = () => {
+        setSearchResult([])
+        setSelectAssetType(undefined)
+        setSelectAssets([])
         if (search) {
             showLoading()
             RequestFormService.searchAssetByLoanContractNo(search)
@@ -58,14 +37,29 @@ const RequestFormSearch: React.FC = () => {
                     hideLoading()
                 })
                 .catch(err => {
-                    error({ title: err.error })
+                    if (err.message === "Customer Does Not Exits") {
+                        openErrorDialog({
+                            title: "ค้นหาเลขที่บัญชีเงินกู้",
+                            message: "ไม่พบข้อมูลเลขที่บัญชีเงินกู้"
+                        })
+                    } else {
+                        error({ title: err.error })
+                    }
                     hideLoading()
                 })
         }
-        else { }
     }
-    const handleSave =() =>{
-        if(selectAssets.length === 0) return
+    const handleSave = () => {
+        if (selectAssets.length === 0) return
+        showLoading()
+        RequestFormService.registration(selectAssets)
+            .then(res => {
+                hideLoading()
+            })
+            .catch(err => {
+                error({ title: err.error })
+                hideLoading()
+            })
     }
 
     return <div>
@@ -82,7 +76,7 @@ const RequestFormSearch: React.FC = () => {
                             <InputText
                                 placeholder="เลขที่บัญชีเงินกู้"
                                 value={search}
-                                maxLength={10}
+                                maxLength={12}
                                 onChange={(e) => setSearch(e)}
                             />
                         </BaseForm>
@@ -93,6 +87,8 @@ const RequestFormSearch: React.FC = () => {
                                 <Button
                                     text="ค้นหา"
                                     onClick={handleSearch}
+                                    bgColor={!search ? "#A4A4A4" : undefined}
+                                    disabled={!search}
                                 />
                             </div>
                         </div>
@@ -193,11 +189,11 @@ const RequestFormSearch: React.FC = () => {
                         onClick={() => navigate(-1)}
                         className="p-[12px] text-[16px]"
                     />
-                    <Button text="บันทึก" 
-                    className="p-[12px] text-[16px]" 
-                    onClick={handleSave} 
-                    bgColor={selectAssets.length === 0 ? "#CED4DA":undefined}
-                    disabled={selectAssets.length === 0}/>
+                    <Button text="บันทึก"
+                        className="p-[12px] text-[16px]"
+                        onClick={handleSave}
+                        bgColor={selectAssets.length === 0 ? "#A4A4A4" : undefined}
+                        disabled={selectAssets.length === 0} />
                 </div>
             </div>
         </Layout>

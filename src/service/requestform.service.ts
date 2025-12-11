@@ -1,4 +1,4 @@
-import { IRequestFormSearchResult } from "../model/request-form/search.model";
+import { IAssetItemForCreate, IRequestFormSearchResult } from "../model/request-form/search.model";
 import { api } from "./http.service";
 
 const RequestFormService = {
@@ -7,5 +7,11 @@ const RequestFormService = {
       ): Promise<IRequestFormSearchResult[]> {
         return api.get(`/api/registeration/search-loan-contract/${loanContractNo}`);
       },
+
+    async registration(collacterals:IAssetItemForCreate[]): Promise<unknown>{
+      return api.post(`/api/registeration/new`,{
+        collacterals: collacterals
+      })
+    }
 }
 export default RequestFormService
