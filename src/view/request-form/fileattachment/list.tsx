@@ -70,8 +70,8 @@ const FileAttachment: React.FC = () => {
                 <div className=" w-[130px] h-[34px]">
                   <Button
                     text="บันทึกร่าง"
-                    bgColor={`${COLORS.YELLOWW[300]}`}
-                    textColor={`${COLORS.RED[500]}`}
+                    bgColor="#ffe0b2"
+                    textColor="#f17e1c"
                     className="p-[12px] text-[16px]"
                   />
                 </div>
