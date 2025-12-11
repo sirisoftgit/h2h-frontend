@@ -5,7 +5,7 @@ import Layout from "../../component/ui/layout.component";
 import { Button } from "../../component/ui/button.component";
 import DataTable from "../../component/ui/datatable.component";
 import Checkbox from "../../component/ui/checkbox.component";
-// import Radio from "../../component/ui/radiobutton.component";
+import Radio from "../../component/ui/radiobutton.component";
 
 const mockData = [
   // เงินฝาก
@@ -158,13 +158,13 @@ export const SearchBusinessGuaranteeContract: React.FC = () => {
 
           {groupedData.map((group) => (
             <div key={group.groupKey} className="mb-6">
-              {/* <Radio
+              <Radio
                 id={`radio-${group.groupKey}`}
                 value={group.groupKey}
                 label={`หลักประกัน${group.groupKey}`}
                 selectedValue={selectedGroup}
                 onChange={(e) => setSelectedGroup(e.target.value)}
-              /> */}
+              />
 
               {group.groupKey !== "ไม้ยืนต้น" && (
                 <div className="mt-2">
@@ -204,14 +204,14 @@ export const SearchBusinessGuaranteeContract: React.FC = () => {
                       ...item,
                       checkbox: (
                         <div className="flex justify-center items-center">
-                          {/* <Radio
+                          <Radio
                             value={item.collateralNumber}
                             selectedValue={selectedFinalRadio}
                             label=""
                             onChange={(e) =>
                               setSelectedFinalRadio(e.target.value)
                             }
-                          /> */}
+                          />
                         </div>
                       ),
                     }))}
