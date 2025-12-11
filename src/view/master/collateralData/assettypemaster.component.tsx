@@ -29,13 +29,11 @@ export const AssetTypeMaster: React.FC = () => {
     MasterService.getAssetTypeMaster()
       .then((res) => {
         const data = Array.isArray(res) ? res : [];
-        console.log("handleGetData fetched:", data);
         setAssetTypeMasterData(data);
         setOriginalData(JSON.parse(JSON.stringify(data)));
         hideLoading();
       })
       .catch((err) => {
-        console.log("test", err);
         error({ title: err.error });
         hideLoading();
       })
@@ -56,12 +54,10 @@ export const AssetTypeMaster: React.FC = () => {
    MasterService.getAssetTypeMaster()
       .then((res) => {
         const data = Array.isArray(res) ? res : [];
-        console.log("handleGetData fetched:", data);
         setAssetTypeMasterData(data);
         hideLoading();
       })
       .catch((err) => {
-        console.log("test", err);
         error({ title: err.error });
         hideLoading();
       })
@@ -69,8 +65,6 @@ export const AssetTypeMaster: React.FC = () => {
 
   const handleSave = () => {
     showLoading();
-    console.log("handleSave - current:", assetTypeMasterData);
-    console.log("handleSave - original:", originalData);
 
     // const promises = assetTypeMasterData.map((item, index) => {
     //   const originalItem = originalData.find(od => od.assetTypeId === item.assetTypeId);
@@ -88,14 +82,12 @@ export const AssetTypeMaster: React.FC = () => {
     showLoading()
     MasterService.putAssetTypeMaster(assetTypeMasterData).then((res) => {
         const data = Array.isArray(res) ? res : [];
-        console.log("handleGetData fetched:", data);
         setAssetTypeMasterData(data);
         setOriginalData(JSON.parse(JSON.stringify(data)));
         success({ title: "บันทึกข้อมูลสำเร็จ" });
         hideLoading();
       })
       .catch((err) => {
-        console.log("test", err);
         error({ title: err.error });
         hideLoading();
       })
@@ -113,8 +105,6 @@ export const AssetTypeMaster: React.FC = () => {
     //     hideLoading();
     //   });
   };
-
-  console.log("test", assetTypeMasterData);
 
   return (
     <>
