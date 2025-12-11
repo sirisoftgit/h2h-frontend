@@ -4,14 +4,15 @@ import { DownOutlined } from "@ant-design/icons";
 interface IPanelProps {
   header: string;
   children: React.ReactNode;
+  defaultOpen?: boolean;
 }
 
 export const PanelVisibilityContext = createContext<boolean|undefined>(undefined);
 
 export const usePanelVisibility = () => useContext(PanelVisibilityContext);
 
-const Panel: React.FC<IPanelProps> = ({ header, children }) => {
-  const [open, setOpen] = useState(false);
+const Panel: React.FC<IPanelProps> = ({ header, children, defaultOpen=false }) => {
+  const [open, setOpen] = useState(defaultOpen);
 
   const toggleOpen = () => {
     setOpen((prev) => !prev);

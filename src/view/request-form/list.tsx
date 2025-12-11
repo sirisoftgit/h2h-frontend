@@ -13,6 +13,7 @@ import InputText from "../../component/ui/inputtext.component";
 import { Button } from "../../component/ui/button.component";
 import DataTableSticky from "../../component/ui/datatablesticky.component";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 interface ISearch {
     assetTypes?: any[],
@@ -89,6 +90,11 @@ const RequestFormList: React.FC = () => {
             inactiveBorderColor: "#EBFFEC"
         },
     ];
+
+    const navigate  = useNavigate();
+    const handleCancellation = () =>{
+        navigate("/cancellation")
+    }
 
     return (
         <div>
@@ -237,7 +243,7 @@ const RequestFormList: React.FC = () => {
                                     <Button text="จดแก้ไข" textColor="#1565C0" bgColor="#b3e5fc"></Button>
                                 </div>
                                 <div className="w-[90px] h-[40px]">
-                                    <Button text="จดยกเลิก" textColor="#EF6C00" bgColor="#FFE0B2"></Button>
+                                    <Button text="จดยกเลิก" textColor="#EF6C00" bgColor="#FFE0B2" onClick={handleCancellation}></Button>
                                 </div>
                                 <div className="w-[100px] h-[40px]">
                                     <Link to="/request-form/search-for-create">

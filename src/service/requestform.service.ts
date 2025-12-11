@@ -2,16 +2,14 @@ import { IAssetItemForCreate, IRequestFormSearchResult } from "../model/request-
 import { api } from "./http.service";
 
 const RequestFormService = {
-    async searchAssetByLoanContractNo(
-        loanContractNo: string
-      ): Promise<IRequestFormSearchResult[]> {
-        return api.get(`/api/registeration/search-loan-contract/${loanContractNo}`);
-      },
+  async searchAssetByLoanContractNo(
+    loanContractNo: string
+  ): Promise<IRequestFormSearchResult[]> {
+    return api.get(`/api/registeration/search-loan-contract/${loanContractNo}`);
+  },
 
-    async registration(collacterals:IAssetItemForCreate[]): Promise<unknown>{
-      return api.post(`/api/registeration/new`,{
-        collacterals: collacterals
-      })
-    }
-}
-export default RequestFormService
+  // async getregisterationCreateDropdown(): Promise<IRegisterationCreate> {
+  //   return api.get("/api/registeration/create");
+  // },
+};
+export default RequestFormService;

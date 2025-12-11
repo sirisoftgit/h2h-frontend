@@ -76,7 +76,7 @@ const RoleList: React.FC = () => {
             addButtonText="เพิ่ม"
             showAdd
             showAction
-            // showView
+            showView
             showEdit
             showDelete
             addMode="redirect"
