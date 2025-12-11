@@ -334,12 +334,12 @@ export const TitleDeedTypeMaster: React.FC = () => {
         data={titleDeedTypeMasterData}
         columns={[
           {
-            header: "รหัสประเภทเอกสารสิทธิที่ดิน",
+            header: "รหัสประเภทเอกสารสิทธิ",
             key: "dbdTitleDeedTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ประเภทเอกสารสิทธิที่ดิน",
+            header: "ประเภทเอกสารสิทธิ",
             key: "dbdTitleDeedTypeName",
             class: "whitespace-nowrap",
             truncate: true,

@@ -237,7 +237,7 @@ export const ProvinceMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex   ">
+      <div className="flex">
         <div className="w-full">
           <BaseForm label="จังหวัด">
             <Dropdown
@@ -378,7 +378,7 @@ export const ProvinceMaster: React.FC = () => {
             class: "whitespace-nowrap",
           },
           {
-            header: "รหัสจังหวัด DBD",
+            header: "รหัสจังหวัดบน DBD",
             key: "dbdProvinceCode",
             class: "whitespace-nowrap",
           },

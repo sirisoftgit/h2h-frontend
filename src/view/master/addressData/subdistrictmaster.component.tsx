@@ -316,8 +316,8 @@ export const SubDistrictMaster: React.FC = () => {
 
   return (
     <>
-      <div className="flex flex-wrap -translate-y-1">
-        <div className="w-[calc(50%-8px)]">
+      <div className="flex">
+        <div className="w-full grid grid-cols-2 gap-4">
           <BaseForm label="จังหวัด">
             <Dropdown
               data={provinceDropDown}
@@ -352,8 +352,7 @@ export const SubDistrictMaster: React.FC = () => {
               }}
             />
           </BaseForm>
-        </div>
-        <div className="w-[calc(50%-8px)]">
+
           <BaseForm label="อำเภอ/เขต">
             <Dropdown
               data={districtDropDown}
@@ -388,9 +387,7 @@ export const SubDistrictMaster: React.FC = () => {
               }}
             />
           </BaseForm>
-        </div>
 
-        <div className="w-[calc(50%-8px)]">
           <BaseForm label="ตำบล/แขวง">
             <Dropdown
               data={subDistrictDropDown}

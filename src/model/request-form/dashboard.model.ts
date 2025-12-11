@@ -1,11 +1,15 @@
 import { IAssetTypeMaster, IBaacBranchMaster } from "../master/masterdata.model";
 
+export interface IAssetTypeWithCheckBox extends IAssetTypeMaster{
+    isCheck?:boolean
+}
+
 export interface IRequestFormDashboard{
     totalRecord: number,
     pendingRecord: number,
     inprogressRecord: number,
     doneReocrd: number,
-    assetTypes: IAssetTypeMaster[],
+    assetTypes: IAssetTypeWithCheckBox[],
     branches: IBaacBranchMaster[],
     statuses: any[]
 }
