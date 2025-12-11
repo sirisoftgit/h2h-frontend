@@ -323,8 +323,6 @@ export const DepositAccountMapping: React.FC = () => {
             });
     };
 
-    console.log("formData", formData);
-
     return (
         <>
             <div className="flex flex-wrap gap-4">

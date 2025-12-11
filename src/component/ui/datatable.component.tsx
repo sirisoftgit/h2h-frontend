@@ -26,6 +26,7 @@ interface IRedirectOption<T> {
 }
 
 interface IDataTableProps<T> {
+  showHeader?:boolean
   data: T[];
   columns: IColumn<T>[];
 
@@ -83,6 +84,7 @@ interface IDataTableProps<T> {
 export default function DataTable<
   T extends { id?: number | string;[key: string]: any }
 >({
+  showHeader= true,
   data,
   columns,
   showAction = false,
@@ -206,7 +208,7 @@ export default function DataTable<
     /*/className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3  p-4  border-gray-200"*/
     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
       <div className="w-full bg-white rounded-lg">
-        <div className="flex flex-row justify-between items-center mt-2 gap-3 bg-white p-4 rounded-t-lg  ">
+        {showHeader && <div className="flex flex-row justify-between items-center mt-2 gap-3 bg-white p-4 rounded-t-lg  ">
           <h2 className="text-[16px] font-bold text-gray-800 text-left ">
             {header}
           </h2>
@@ -239,7 +241,7 @@ export default function DataTable<
 
             {customButton}
           </div>
-        </div>
+        </div>}
 
         <div className="overflow-x-auto">
           <table className="w-full max-w-[100%] table-auto border-collapse rounded-lg text-sm sm:text-base">

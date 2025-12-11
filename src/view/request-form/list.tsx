@@ -12,6 +12,7 @@ import Dropdown from "../../component/ui/dropdown.component";
 import InputText from "../../component/ui/inputtext.component";
 import { Button } from "../../component/ui/button.component";
 import DataTableSticky from "../../component/ui/datatablesticky.component";
+import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 
 interface ISearch {
@@ -245,7 +246,9 @@ const RequestFormList: React.FC = () => {
                                     <Button text="จดยกเลิก" textColor="#EF6C00" bgColor="#FFE0B2" onClick={handleCancellation}></Button>
                                 </div>
                                 <div className="w-[100px] h-[40px]">
-                                    <Button text="สร้างสัญญา" textColor="#009640" bgColor="#B2FFD3"></Button>
+                                    <Link to="/request-form/search-for-create">
+                                        <Button text="สร้างสัญญา" textColor="#009640" bgColor="#B2FFD3"></Button>
+                                    </Link>
                                 </div>
                             </div>
                         }

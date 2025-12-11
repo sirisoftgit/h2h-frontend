@@ -14,7 +14,7 @@ const Checkbox: React.FC<ICheckboxProps> = ({
   checked,
   label = "",
   bgColor = `${COLORS.SPECIAL.OCEAN_BLUE}`,
-  bgColorDisabled = `${COLORS.BLACK[400]}`,
+  bgColorDisabled = `#CED4DA`,
   disabled,
   onChange,
 }) => {
