@@ -14,10 +14,12 @@ import { Button } from "../../component/ui/button.component";
 import DataTableSticky from "../../component/ui/datatablesticky.component";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import RequestFormService from "../../service/requestform.service";
+import { IPaggingSearch } from "../../model/common.model";
 
 interface ISearch {
     assetTypes?: any[],
-    branch?: number
+    baacBranch?: number
     status?: number
     cis?: string
     loanNumber?: string//ชื่อชั่วคราว
@@ -25,14 +27,16 @@ interface ISearch {
 
 const RequestFormList: React.FC = () => {
     const [search, setSearch] = useState<ISearch>({})
+    const [currentSearch, setCurrentSearch] = useState<ISearch>({});
+
     const [dashboardMapping, setDashboardMapping] = useState<IRequestFormDashboard>(
         {
             totalRecord: 0,
             pendingRecord: 0,
-            inprogressRecord: 0,
-            doneReocrd: 0,
+            inProgressRecord: 0,
+            doneRecord: 0,
             assetTypes: [],
-            branches: [],
+            baacBranches: [],
             statuses: []
         }
     )
@@ -42,9 +46,25 @@ const RequestFormList: React.FC = () => {
     const { success, error } = useToast();
     const { openConfirmDialog } = useDialog();
 
+    const [pagging, setPagging] = useState<IPaggingSearch>({
+        page: 1,
+        size: 20,
+    });
+    const [totalPage, setTotalPage] = useState<number>(0);
+    const [totalItem, setTotalItem] = useState<number>(0);
+
+    const [tableData, setTableData] = useState<any[]>([])
+
     useEffect(() => {
         showLoading()
-        hideLoading()
+        RequestFormService.dashboardOption().then((res) => {
+            setDashboardMapping(res)
+            hideLoading()
+        })
+            .catch((err) => {
+                error({ title: err.error })
+                hideLoading()
+            })
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -73,7 +93,7 @@ const RequestFormList: React.FC = () => {
         },
         {
             title: "กำลังดำเนินการ",
-            value: dashboardMapping.inprogressRecord,
+            value: dashboardMapping.inProgressRecord,
             icon: "/icons/progress.svg",
             activeBgColor: "#FEF5D5",
             inactiveBgColor: "#FEF5D5",
@@ -82,7 +102,7 @@ const RequestFormList: React.FC = () => {
         },
         {
             title: "ดำเนินการแล้วเสร็จ",
-            value: dashboardMapping.doneReocrd,
+            value: dashboardMapping.doneRecord,
             icon: "/icons/completed.svg",
             activeBgColor: "#EBFFEC",
             inactiveBgColor: "#EBFFEC",
@@ -91,9 +111,32 @@ const RequestFormList: React.FC = () => {
         },
     ];
 
-    const navigate  = useNavigate();
-    const handleCancellation = () =>{
+    const navigate = useNavigate();
+    const handleCancellation = () => {
         navigate("/cancellation")
+    }
+
+    const handleGetData = (pagging: IPaggingSearch) => {
+        showLoading();
+        RequestFormService.dashboardSearch(pagging).then(res => {
+            setTotalPage(res.total_pages);
+            setTotalItem(res.total);
+            setTableData(res.data)
+            hideLoading();
+        }).catch((err) => {
+            error({ title: err.error })
+            hideLoading();
+        })
+    };
+
+    const handleSearch = (pagging: IPaggingSearch, search?: ISearch) => {
+        setPagging(pagging);
+        if (search) setCurrentSearch(search);
+        handleGetData({ ...pagging, filter: search ? search : currentSearch });
+    };
+
+    const handleSearchClear = () => {
+        setSearch({});
     }
 
     return (
@@ -116,12 +159,6 @@ const RequestFormList: React.FC = () => {
                             </BaseForm>
                             <div className="mt-[12px] w-full min-h-[10px] px-[16px] py-[24px] border border-[#CED4DA] rounded-[6px]">
                                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-[16px]">
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
                                     {
                                         dashboardMapping.assetTypes.map((assetType, index) => {
                                             return <Checkbox key={assetType.cbsAssetName}
@@ -129,10 +166,12 @@ const RequestFormList: React.FC = () => {
                                                 checked={assetType.isCheck}
                                                 onChange={(checked: boolean) => {
                                                     setDashboardMapping((prev) => {
-                                                        prev.assetTypes[index].isCheck = checked
-                                                        return prev
+                                                        const newValue = { ...prev }
+                                                        newValue.assetTypes[index].isCheck = checked
+                                                        return newValue
                                                     })
                                                 }}
+                                                bgColor="#009640"
                                             />
                                         })
                                     }
@@ -142,13 +181,13 @@ const RequestFormList: React.FC = () => {
                                 <div className="w-full">
                                     <BaseForm className="text-[14px]" label="สาขาที่ทำการ">
                                         <Dropdown
-                                            data={dashboardMapping.branches}
-                                            value={search.branch}
+                                            data={dashboardMapping.baacBranches}
+                                            value={search.baacBranch}
                                             onChange={(val, branch) => {
                                                 if (branch) {
-                                                    handleSearchChange("branch", branch.branchCode)
+                                                    handleSearchChange("baacBranch", branch.branchCode)
                                                 } else {
-                                                    handleSearchChange("branch", undefined)
+                                                    handleSearchChange("baacBranch", undefined)
                                                 }
                                             }
                                             }
@@ -156,7 +195,7 @@ const RequestFormList: React.FC = () => {
                                             valueKey="branchCode"
                                             placeholder="สาขาที่ทำการ"
                                             onClear={() => {
-                                                handleSearchChange("branch", undefined)
+                                                handleSearchChange("baacBranch", undefined)
                                             }
                                             }
                                             onOpen={() => { }}
@@ -170,7 +209,7 @@ const RequestFormList: React.FC = () => {
                                             value={search.status}
                                             onChange={(val, status) => {
                                                 if (status) {
-                                                    handleSearchChange("status", status.id)
+                                                    handleSearchChange("status", status.statusId)
                                                 } else {
                                                     handleSearchChange("status", undefined)
                                                 }
@@ -216,7 +255,7 @@ const RequestFormList: React.FC = () => {
                                         text="ล้างการค้นหา"
                                         outline
                                         iconSrc={"/icons/cross.svg"}
-                                        onClick={() => { }}
+                                        onClick={handleSearchClear}
                                         iconSize={13}
                                     />
                                 </div>
@@ -224,7 +263,13 @@ const RequestFormList: React.FC = () => {
                                 <div className="w-[120px] h-[40px]">
                                     <Button
                                         text="ค้นหา"
-                                        onClick={() => { }}
+                                        onClick={() => {
+                                            const p = pagging;
+                                            p.page = 1;
+                                            p.sortBy = undefined;
+                                            p.order = undefined;
+                                            handleSearch(pagging, search);
+                                        }}
                                     />
                                 </div>
                             </div>
@@ -304,15 +349,35 @@ const RequestFormList: React.FC = () => {
                             class: "whitespace-nowrap sticky right-0",
                             render: (data) => {
                                 return <div className="flex justify-center">
-                                    <Button
-                                        iconSrc="/icons/edit.svg"
-                                        outline
-                                        bgColor="GREEN.500"
-                                        className="!w-[42px] !h-[32px]"
-                                    />
+                                    <Link to={"/insuranceregistration"}>
+                                        <Button
+                                            iconSrc="/icons/edit.svg"
+                                            outline
+                                            bgColor="GREEN.500"
+                                            className="!w-[42px] !h-[32px]"
+                                        />
+                                    </Link>
                                 </div>
                             }
                         }]}
+
+                        onPageChange={(newPage) => {
+                            const p = pagging;
+                            p.page = newPage;
+                            setPagging({ ...pagging, page: newPage });
+                            handleSearch(p);
+                        }}
+                        onSizeChange={(newSize) => {
+                            const p = pagging;
+                            p.page = 1;
+                            p.size = newSize;
+                            setPagging({ ...pagging, page: 1, size: newSize });
+                            handleGetData(p);
+                        }}
+                        totalItem={totalItem}
+                        totalPage={totalPage}
+                        page={pagging.page}
+                        itemsPerPage={pagging.size}
                     />
                 </div>
             </Layout>

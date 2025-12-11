@@ -133,7 +133,7 @@ const RequestFormSearch: React.FC = () => {
                                                 render: (row, index) => {
                                                     return <>
                                                         {
-                                                            assetType.assetType !== "ต้นไม้" ?
+                                                            assetType.assetType !== "ไม้ยืนต้น" ?
                                                                 <Checkbox
                                                                     checked={selectAssets.includes(row)} disabled={selectAssetType !== assetType.assetType} bgColor="#009640"
                                                                     onChange={(checked) => {

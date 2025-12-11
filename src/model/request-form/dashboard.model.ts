@@ -1,17 +1,17 @@
 import { IAssetTypeMaster, IBaacBranchMaster } from "../master/masterdata.model";
 
-export interface IAssetTypeWithCheckBox extends IAssetTypeMaster{
-    isCheck?:boolean
+export interface IAssetTypeWithCheckBox extends IAssetTypeMaster {
+    isCheck?: boolean
 }
 
-export interface IRequestFormDashboard{
+export interface IRequestFormDashboard {
     totalRecord: number,
     pendingRecord: number,
-    inprogressRecord: number,
-    doneReocrd: number,
+    inProgressRecord: number,
+    doneRecord: number,
     assetTypes: IAssetTypeWithCheckBox[],
-    branches: IBaacBranchMaster[],
-    statuses: any[]
+    baacBranches: IBaacBranchMaster[],
+    statuses: IRequestStatusDropdown[]
 }
 
 export interface CardDashboardProps {
@@ -22,9 +22,17 @@ export interface CardDashboardProps {
     toColor: string;*/
     active?: boolean;
     onClick?: () => void;
-    activeBgColor?:string;
+    activeBgColor?: string;
     inactiveBgColor?: string;
-    activeBorderColor?:string;
-    inactiveBorderColor?:string
+    activeBorderColor?: string;
+    inactiveBorderColor?: string
     inactiveTextColor?: string;
+}
+
+export interface IRequestStatusDropdown {
+    statusId: number
+    statusName: string
+    statusRemark: string
+    statusColor: string
+    transactionRequestForm: unknown
 }
