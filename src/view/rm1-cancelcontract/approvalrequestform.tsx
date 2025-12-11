@@ -5,19 +5,19 @@ import { Dayjs } from "dayjs";
 import Dropdown from "../../component/ui/dropdown.component";
 import { IBaacBranchMaster } from "../../model/master/masterdata.model";
 import MasterService from "../../service/master.service";
-import { IBaacBranchMasterCreate } from "../../model/request-form/approvalrequest.model";
+import RequestFormController from "../../controller/requestform.controller";
+import RequestFormService from "../../service/requestform.service";
+import { IRegistrationCreate } from "../../model/request-form/approvalrequest.model";
 
 interface IFormData {
   branchName: string;
-  placeId: number;
-  place: string;
+  placeName: string;
   days: string;
 }
 
 interface IErrorMessage {
   branchName?: string;
-  place?: string;
-  placeId?: string;
+  placeName?: string;
   days?: string;
 }
 
@@ -34,20 +34,12 @@ interface Props {
   onChange?: (data: any) => void;
 }
 export const Approvalrequestform: React.FC<Props> = ({ onChange }) => {
-  const [branchDropDown, setBranchDropDown] = useState<
-    IBaacBranchMasterCreate[]
-  >([]);
-  const [placeDropDown, setPlaceDropDown] = useState<IMockPlace[]>([
-    { value: "001", label: "สำนักงานใหญ่" },
-    { value: "002", label: "สำนักงานใหญ่ (กรุงเทพฯ)" },
-    { value: "003", label: "ส่วนกลาง" },
-    { value: "004", label: "สำนักงานใหญ่ธนาคาร" },
-  ]);
+  const [branchDropDown, setBranchDropDown] = useState<IBaacBranchMaster[]>([]);
+  const [placeDropDown, setPlaceDropDown] = useState<IBaacBranchMaster[]>([]);
 
   const [formData, setFormData] = useState<IFormData>({
     branchName: "",
-    place: "",
-    placeId: 0,
+    placeName: "",
     days: "",
   });
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
@@ -64,11 +56,11 @@ export const Approvalrequestform: React.FC<Props> = ({ onChange }) => {
   }, [formData]);
 
   const handleGetData = () => {
-    MasterService.getBaacBranchMasterCreateDropdown()
+    RequestFormService.getRegistrationCreate()
       .then((res) => {
-
-        console.log("Branch: ",res)
-        // setBranchDropDown(res);
+        console.log("Branch: ", res);
+        setBranchDropDown(res.baacBranchMasterClass);
+        setPlaceDropDown(res.baacBranchMasterClass);
       })
       .catch(() => {});
   };
@@ -82,8 +74,8 @@ export const Approvalrequestform: React.FC<Props> = ({ onChange }) => {
               data={branchDropDown}
               value={formData.branchName ?? undefined}
               onChange={(val) => handleChange("branchName", val)}
-              labelKey="baacProvinceOffice"
-              valueKey="baacProvinceOffice"
+              labelKey="branchName"
+              valueKey="baacBranchId"
             />
           </div>
         </BaseForm>
@@ -92,10 +84,10 @@ export const Approvalrequestform: React.FC<Props> = ({ onChange }) => {
           <div className="w-full">
             <Dropdown
               data={placeDropDown}
-              value={formData.placeId ?? undefined}
-              onChange={(val) => handleChange("place", val)}
-              labelKey="label"
-              valueKey="value"
+              value={formData.placeName ?? undefined}
+              onChange={(val) => handleChange("placeName", val)}
+              labelKey="branchName"
+              valueKey="baacBranchId"
             />
           </div>
         </BaseForm>

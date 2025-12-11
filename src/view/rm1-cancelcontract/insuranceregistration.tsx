@@ -133,7 +133,7 @@ const InsuranceregistrationPage: React.FC = () => {
           <div className="w-[90px] h-[40px]">
             <Button
               text="บันทึกร่าง"
-              bgColor={`${COLORS.YELLOWW[200]}`}
+              bgColor="#ffe0b2"
               textColor="#f17e1c"
             />
           </div>

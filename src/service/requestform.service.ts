@@ -1,5 +1,6 @@
 import { IPaggingSearch, IResPagging } from "../model/common.model";
 import { IRequestFormDashboard } from "../model/request-form/dashboard.model";
+import {  IRegistrationCreate } from "../model/request-form/approvalrequest.model";
 import {
   IAssetItemForCreate,
   IRequestFormSearchResult,
@@ -27,5 +28,9 @@ const RequestFormService = {
   async dashboardSearch(paging:IPaggingSearch): Promise<IResPagging<any>>{
     return api.post(`/api/registeration/getsome`,{...paging});
   }
+
+    async getRegistrationCreate(): Promise<IRegistrationCreate> {
+    return api.get(`/api/registeration/create`,)
+  },
 };
 export default RequestFormService;

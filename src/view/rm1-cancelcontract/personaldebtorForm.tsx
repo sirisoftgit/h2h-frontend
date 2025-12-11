@@ -3,6 +3,16 @@ import InputText from "../../component/ui/inputtext.component";
 import InputDropdown from "../../component/ui/inputdropdown.component";
 import { useEffect, useState } from "react";
 import Dropdown from "../../component/ui/dropdown.component";
+import {
+  ICountryMaster,
+  IDistrictMaster,
+  IProvinceMaster,
+  ISubDistrictMaster,
+} from "../../model/master/masterdata.model";
+import RequestFormService from "../../service/requestform.service";
+import { useToast } from "../../component/ui/toastnotify.component";
+import { useLoading } from "../../component/ui/loading.component";
+import AddressService from "../../service/address.service";
 
 interface IFormData {
   Debtor: string;
@@ -23,9 +33,9 @@ interface IFormData {
   villageName: string;
   alley: string;
   road: string;
-  province: string;
-  district: string;
-  subDistrict: string;
+  provinceId: number;
+  districtId: number;
+  subDistrictId: number;
   postalCode: string;
   phone: string;
   nationality: string;
@@ -49,9 +59,9 @@ interface IErrorMessage {
   villageName?: string;
   alley?: string;
   road?: string;
-  province?: string;
-  district?: string;
-  subDistrict?: string;
+  provinceId?: string;
+  districtId?: string;
+  subDistrictId?: string;
   postalCode?: string;
   phone?: string;
   nationality?: string;
@@ -70,35 +80,24 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange }) => {
     { value: "ms", label: "นางสาว" },
   ]);
 
-  const [provinceDropDown, setProvinceDropDown] = useState<IMockType[]>([
-    { value: "001", label: "A" },
-    { value: "002", label: "B" },
-    { value: "003", label: "C" },
-  ]);
+  const { success, error } = useToast();
+  const { showLoading, hideLoading } = useLoading();
 
-  const [districtDropDown, setDistrictTypeDropDown] = useState<IMockType[]>([
-    { value: "001", label: "A" },
-    { value: "002", label: "B" },
-    { value: "003", label: "C" },
-  ]);
+  const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
+    []
+  );
 
-  const [subDistrictDropDown, setSubDistrictDropDown] = useState<IMockType[]>([
-    { value: "001", label: "A" },
-    { value: "002", label: "B" },
-    { value: "003", label: "C" },
-  ]);
+  const [districtDropDown, setDistrictTypeDropDown] = useState<
+    IDistrictMaster[]
+  >([]);
 
-  const [postalCodeDropDown, setPostalCodeDropDown] = useState<IMockType[]>([
-    { value: "001", label: "A" },
-    { value: "002", label: "B" },
-    { value: "003", label: "C" },
-  ]);
+  const [subDistrictDropDown, setSubDistrictDropDown] = useState<
+    ISubDistrictMaster[]
+  >([]);
 
-  const [nationalityDropDown, setNationalityDropDown] = useState<IMockType[]>([
-    { value: "001", label: "A" },
-    { value: "002", label: "B" },
-    { value: "003", label: "C" },
-  ]);
+  const [nationalityDropDown, setNationalityDropDown] = useState<
+    ICountryMaster[]
+  >([]);
 
   const [formData, setFormData] = useState<IFormData>({
     Debtor: "บุคคลธรรมดา",
@@ -119,9 +118,9 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange }) => {
     villageName: "",
     alley: "",
     road: "",
-    province: "",
-    district: "",
-    subDistrict: "",
+    provinceId: 0,
+    districtId: 0,
+    subDistrictId: 0,
     postalCode: "",
     phone: "",
     nationality: "",
@@ -137,8 +136,21 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange }) => {
   };
 
   useEffect(() => {
+    handleGetData();
     onChange?.(formData);
   }, [formData]);
+
+  const handleGetData = () => {
+    RequestFormService.getRegistrationCreate()
+      .then((res) => {
+        console.log("Branch: ", res);
+        setProvinceDropDown(res.provinces);
+        setDistrictTypeDropDown(res.districts);
+        setSubDistrictDropDown(res.subDistricts);
+        setNationalityDropDown(res.countryClass);
+      })
+      .catch(() => {});
+  };
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
@@ -272,33 +284,88 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange }) => {
       <BaseForm required label="จังหวัด">
         <Dropdown
           data={provinceDropDown}
-          value={formData.province ?? undefined}
-          onChange={(val) => handleChange("province", val)}
-          labelKey="label"
-          valueKey="value"
+          value={formData.provinceId ?? undefined}
+          onChange={(val, data) => {
+            if (data) {
+              handleChange("provinceId", data.provinceId);
+              if (data.provinceId !== formData.provinceId) {
+                handleChange("districtId", undefined);
+                setDistrictTypeDropDown([]);
+              }
+            } else {
+              handleChange("provinceId", undefined);
+              handleChange("districtId", undefined);
+              setDistrictTypeDropDown([]);
+            }
+          }}
+          labelKey="dbdProvinceName"
+          valueKey="provinceId"
           placeholder="เลือกจังหวัด"
+          onClear={() => {
+            handleChange("provinceId", undefined);
+            handleChange("districtId", undefined);
+            handleChange("subDistrictId", undefined);
+          }}
         />
       </BaseForm>
 
       <BaseForm required label="อำเภอ/เขต">
         <Dropdown
           data={districtDropDown}
-          value={formData.district ?? undefined}
-          onChange={(val) => handleChange("district", val)}
-          labelKey="label"
-          valueKey="value"
+          value={formData.districtId ?? undefined}
+          onChange={(val) => handleChange("districtId", val)}
+          labelKey="dbdDistrictName"
+          valueKey="districtId"
           placeholder="เลือกอำเภอ/เขต"
+          onClear={() => {
+            handleChange("districtId", undefined);
+            handleChange("subDistrictId", undefined);
+          }}
+          onOpen={() => {
+            if (!formData.provinceId) {
+              setDistrictTypeDropDown([]);
+              setSubDistrictDropDown([]);
+            } else {
+              AddressService.getDistrictMasterByProvinceId(formData.provinceId)
+                .then((res) => {
+                  setDistrictTypeDropDown(res.district);
+                })
+                .catch((err) => {
+                  error({ title: err.error });
+                });
+            }
+          }}
         />
       </BaseForm>
 
       <BaseForm required label="ตำบล/แขวง">
         <Dropdown
           data={subDistrictDropDown}
-          value={formData.subDistrict ?? undefined}
-          onChange={(val) => handleChange("subDistrict", val)}
-          labelKey="label"
-          valueKey="value"
+          value={formData.subDistrictId ?? undefined}
+          onChange={(val, data) => {
+            if (data) {
+              handleChange("subDistrictId", data.subDistrictId);
+            } else {
+              handleChange("subDistrictId", undefined);
+            }
+          }}
+          labelKey="dbdSubDistrictName"
+          valueKey="subDistrictId"
           placeholder="เลือกตำบล/แขวง"
+          onClear={() => handleChange("subDistrictId", undefined)}
+          onOpen={() => {
+            if (!formData.districtId) {
+              setSubDistrictDropDown([]);
+            } else {
+              AddressService.getSubDistrictByDistrictId(formData.districtId)
+                .then((res) => {
+                  setSubDistrictDropDown(res.subDistricts);
+                })
+                .catch((err) => {
+                  error({ title: err.error });
+                });
+            }
+          }}
         />
       </BaseForm>
 
@@ -324,8 +391,8 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange }) => {
           data={nationalityDropDown}
           value={formData.nationality ?? undefined}
           onChange={(val) => handleChange("nationality", val)}
-          labelKey="label"
-          valueKey="value"
+          labelKey="nationalityTh"
+          valueKey="countryId"
           placeholder="เลือกสัญชาติ"
         />
       </BaseForm>

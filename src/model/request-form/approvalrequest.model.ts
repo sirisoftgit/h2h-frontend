@@ -1,5 +1,11 @@
 import { IBaacBranchMaster } from "../master/masterdata.model";
 
-export interface IBaacBranchMasterCreate {
-  baacProvinceOffice: IBaacBranchMaster[];
+
+export interface IRegistrationCreate {
+    baacBranchMasterClass: IBaacBranchMaster[],
+    employeeClass: [],
+    provinces:[],
+    districts:[],
+    subDistricts:[],
+    countryClass:[],
 }
