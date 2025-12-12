@@ -15,6 +15,7 @@ import { useNavigate } from "react-router-dom";
 
 const RequestFormSearch: React.FC = () => {
     const [search, setSearch] = useState<string>()
+    const [currentSearch, setCurrentSearch] = useState<string>()
     const [searchResult, setSearchResult] = useState<IRequestFormSearchResult[]>([])
 
     const [selectAssetType, setSelectAssetType] = useState<string>()
@@ -34,6 +35,7 @@ const RequestFormSearch: React.FC = () => {
             RequestFormService.searchAssetByLoanContractNo(search)
                 .then(res => {
                     setSearchResult(res)
+                    setCurrentSearch(search)
                     hideLoading()
                 })
                 .catch(err => {
@@ -50,9 +52,9 @@ const RequestFormSearch: React.FC = () => {
         }
     }
     const handleSave = () => {
-        if (selectAssets.length === 0) return
+        if (selectAssets.length === 0 || !currentSearch) return
         showLoading()
-        RequestFormService.registration(selectAssets)
+        RequestFormService.registration(currentSearch,selectAssets)
             .then(res => {
                 hideLoading()
             })

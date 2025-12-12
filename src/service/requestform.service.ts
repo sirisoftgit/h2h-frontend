@@ -1,5 +1,5 @@
 import { IPaggingSearch, IResPagging } from "../model/common.model";
-import { IRequestFormDashboard } from "../model/request-form/dashboard.model";
+import { IRequestFormDashboard, IRequestFormList } from "../model/request-form/dashboard.model";
 import {  IRegistrationCreate } from "../model/request-form/approvalrequest.model";
 import {
   IAssetItemForCreate,
@@ -14,8 +14,9 @@ const RequestFormService = {
     return api.get(`/api/registeration/search-loan-contract/${loanContractNo}`);
   },
 
-  async registration(collacterals: IAssetItemForCreate[]): Promise<unknown> {
+  async registration(loanContractNumber:string,collacterals: IAssetItemForCreate[]): Promise<unknown> {
     return api.post(`/api/registeration/new`, {
+      loanContractNumber:loanContractNumber,
       collacterals: collacterals,
     });
   },
@@ -25,7 +26,7 @@ const RequestFormService = {
     return api.get(`/api/registeration/filter-option`);
   },
 
-  async dashboardSearch(paging:IPaggingSearch): Promise<IResPagging<any>>{
+  async dashboardSearch(paging:IPaggingSearch): Promise<IResPagging<IRequestFormList>>{
     return api.post(`/api/registeration/getsome`,{...paging});
   },
 
