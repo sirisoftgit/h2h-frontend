@@ -1,3 +1,4 @@
+import { error } from "console";
 import { getAuthToken, useAuth , forceLogout} from "../auth/authcontext";
 import { useToast } from "../component/ui/toastnotify.component";
 
@@ -53,7 +54,7 @@ export async function HttpService<T = unknown>(
     } else {
       if (response.status === 401) {
         actionForceLogout()
-        return (undefined as T)
+        throw {error:"Session หมดอายุ"};
       }
       throw await response.json();
     }

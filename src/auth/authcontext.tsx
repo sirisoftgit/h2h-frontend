@@ -109,7 +109,6 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     localStorage.removeItem("accessItem");
     localStorage.removeItem("authToken");
     setIsAuthenticated(false);
-    error({ title: "Session หมดอายุ" })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
