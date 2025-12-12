@@ -8,6 +8,7 @@ import { COLORS } from "../../../const/color.const";
 import { Deposits } from "./policydatatable/deposits";
 import { Inventory } from "./policydatatable/inventory";
 import { Leasehold } from "./policydatatable/leasehold";
+import { ClaimRights } from "./policydatatable/claimrights";
 
 interface IFormData {
   AssetTypeName: string;
@@ -17,7 +18,7 @@ interface Props {
 }
 export const Policydetailsform: React.FC<Props> = ({ onChange }) => {
   const [formData, setFormData] = useState<IFormData>({
-    AssetTypeName: "สิทธิการเช่า",
+    AssetTypeName: "สิทธิเรียกร้อง",
   });
 
   useEffect(() => {
@@ -80,6 +81,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange }) => {
         {formData.AssetTypeName === "เงินฝาก" && <Deposits />}
         {formData.AssetTypeName === "สินค้าคงคลัง" && <Inventory />}
         {formData.AssetTypeName === "สิทธิการเช่า" && <Leasehold />}
+        {formData.AssetTypeName === "สิทธิเรียกร้อง" && <ClaimRights />}
       </div>
     </>
   );
