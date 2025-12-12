@@ -26,7 +26,7 @@ interface IRedirectOption<T> {
 }
 
 interface IDataTableProps<T> {
-  showHeader?:boolean
+  showHeader?: boolean
   data: T[];
   columns: IColumn<T>[];
 
@@ -77,6 +77,8 @@ interface IDataTableProps<T> {
 
   customButton?: React.ReactNode;
 
+
+  rowColor?: string;
   renderChildren?: boolean;
   customRenderChildren?: (row: T, index: number) => React.ReactNode;
 }
@@ -84,7 +86,7 @@ interface IDataTableProps<T> {
 export default function DataTable<
   T extends { id?: number | string;[key: string]: any }
 >({
-  showHeader= true,
+  showHeader = true,
   data,
   columns,
   showAction = false,
@@ -130,6 +132,7 @@ export default function DataTable<
 
   customButton = <></>,
 
+  rowColor = undefined,
   renderChildren = false,
   customRenderChildren = () => { return <></> }
 }: IDataTableProps<T>) {
@@ -327,7 +330,7 @@ export default function DataTable<
                     className="border-b bg-white hover:bg-gray-50 transition"
                   >
                     {
-                      renderChildren && <td>
+                      renderChildren && <td className="pl-[0.5rem]" style={{ backgroundColor: renderChildIndex.includes(index) && rowColor ? rowColor : undefined }}>
                         <DownOutlined
                           className={`cursor-pointer transition-transform duration-300 ${renderChildIndex.includes(index) ? "rotate-0" : "-rotate-90"} text-[13px] text-black `}
                           onClick={() => {
@@ -345,7 +348,7 @@ export default function DataTable<
                       <td
                         key={i}
                         className={`py-3 text-gray-800 ${col.class || ""}`}
-                        style={{ maxWidth: col.width }}
+                        style={{ maxWidth: col.width, backgroundColor: renderChildIndex.includes(index) && rowColor ? rowColor : undefined }}
                       >
                         {col.render ? (
                           col.render(row, index)
@@ -373,19 +376,19 @@ export default function DataTable<
                             </>
                           ) : (
                             <>
-                            {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} /> : "-"}
+                              {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} /> : "-"}
                             </>
                           )
                         ) : (
-                            <>
-                          {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} /> : "-"}
-                            </>
+                          <>
+                            {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} /> : "-"}
+                          </>
                         )}
                       </td>
                     ))}
 
                     {showAction && (
-                      <td className="py-3 flex gap-2 justify-center items-center">
+                      <td className="py-3 flex gap-2 justify-center items-center" style={{ backgroundColor: renderChildIndex.includes(index) && rowColor ? rowColor : undefined }}>
                         {/* Toggle */}
                         {showToggle && (
                           <>
@@ -491,7 +494,7 @@ export default function DataTable<
                   </tr>
                   {
                     renderChildren && renderChildIndex.includes(index) && <tr>
-                      <td colSpan={1 + columns.length + (showAction ? 1 : 0)}>
+                      <td colSpan={1 + columns.length + (showAction ? 1 : 0)} style={{ backgroundColor: rowColor ? rowColor : undefined }}>
                         {customRenderChildren(row, index)}
                       </td>
                     </tr>

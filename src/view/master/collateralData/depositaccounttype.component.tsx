@@ -21,9 +21,9 @@ interface IFormData {
 
 interface IErrorMessage {
   cbsAccountTypeName?: string
-  cbsProductTypeMaster?:{
-    cbsProductTypeCode?:string
-    cbsProductTypeName?:string
+  cbsProductTypeMaster?: {
+    cbsProductTypeCode?: string
+    cbsProductTypeName?: string
   }[]
 }
 
@@ -94,7 +94,7 @@ export const DepositAccountType: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -136,7 +136,7 @@ export const DepositAccountType: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
     }
@@ -155,7 +155,7 @@ export const DepositAccountType: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
     }
@@ -403,10 +403,26 @@ export const DepositAccountType: React.FC = () => {
         page={pagging.page}
         itemsPerPage={pagging.size}
 
+        rowColor={"#E5E8EB"}
         renderChildren={true}
-        customRenderChildren={(data,index)=>{
-          return <div className="w-full bg-red-500 min-h-[10px]">
-
+        customRenderChildren={(depositAccountTypeData, index) => {
+          return <div className="overflow-x-auto">
+            <table className="w-full max-w-[100%] table-auto border-collapse rounded-lg text-sm sm:text-base">
+              <thead className="bg-gray-100">
+                <tr>
+                  <th className="text-left py-3 px-[0.5rem] whitespace-nowrap">รหัสประเภทผลิตภัณฑ์</th>
+                  <th className="text-left py-3 px-[0.5rem] whitespace-nowrap">ประเภทผลิตภัณฑ์</th>
+                </tr>
+              </thead>
+              <tbody className="bg-gray-50">
+                {depositAccountTypeData.cbsProductTypeMaster.map((item: any, index: number) => {
+                  return <tr key={index}>
+                    <td className="py-3 px-[0.5rem] text-gray-800 whitespace-nowrap">{item.cbsProductTypeCode}</td>
+                    <td className="py-3 px-[0.5rem] text-gray-800 whitespace-nowrap">{item.cbsProductTypeName}</td>
+                  </tr>
+                })}
+              </tbody>
+            </table>
           </div>
         }}
       />
