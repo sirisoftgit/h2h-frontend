@@ -17,7 +17,7 @@ import { useNavigate } from "react-router-dom";
 import RequestFormService from "../../service/requestform.service";
 import { IPaggingSearch } from "../../model/common.model";
 
-interface IPaggingWithCardStatus extends IPaggingSearch{
+interface IPaggingWithCardStatus extends IPaggingSearch {
     cardStatus?: "all" | "pending" | "inprogress" | "done"
 }
 
@@ -68,7 +68,7 @@ const RequestFormList: React.FC = () => {
         RequestFormService.dashboardOption().then((res) => {
             setDashboardMapping(res)
             hideLoading()
-            handleSearch({ ...pagging,cardStatus: "all" })
+            handleSearch({ ...pagging, cardStatus: "all" })
         })
             .catch((err) => {
                 error({ title: err.error })
@@ -139,7 +139,7 @@ const RequestFormList: React.FC = () => {
     };
 
     const handleSearch = (pagging: IPaggingWithCardStatus, search?: ISearchAsset, forceCardStatus?: number) => {
-        if (forceCardStatus) {
+        if (forceCardStatus !== null) {
             switch (forceCardStatus) {
                 case 0: {
                     pagging = { ...pagging, cardStatus: "all" }
@@ -375,9 +375,12 @@ const RequestFormList: React.FC = () => {
                             class: "whitespace-nowrap"
                         }, {
                             header: "สถานะ",
-                            key: "requestFormStatus",
+                            key: "statusId",
                             sort: true,
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap",
+                            render:(data)=>{
+                                return <>{data.statusName}</>
+                            }
                         }, {
                             header: "ผู้รับผิดชอบ",
                             key: "assignedMaker",
@@ -418,7 +421,13 @@ const RequestFormList: React.FC = () => {
                             }
                         }]}
 
-                        onSort={}
+                        onSort={(sortKey, sortMode) => {
+                            handleSearch({
+                                ...pagging,
+                                sortBy: sortMode ? sortKey : undefined,
+                                order: sortMode,
+                            });
+                        }}
 
                         onPageChange={(newPage) => {
                             const p = pagging;

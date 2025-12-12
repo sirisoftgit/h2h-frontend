@@ -72,6 +72,7 @@ export interface IRequestFormList{
   updateBy:number
   updateDate:string
   statusId:number
+  statusName:string
   attachmentGroup:unknown
   requestFormStatus:unknown
   referenceRequestFormApproveRequestForm:unknown
