@@ -1,13 +1,13 @@
-import BaseForm from "../../component/ui/baseform.component";
-import DataTable from "../../component/ui/datatable.component";
-import Checkbox from "../../component/ui/checkbox.component";
+import BaseForm from "../../../component/ui/baseform.component";
+import DataTable from "../../../component/ui/datatable.component";
+import Checkbox from "../../../component/ui/checkbox.component";
 import PopupDialog, {
   IPopupRef,
-} from "../../component/ui/popupdialog.component";
+} from "../../../component/ui/popupdialog.component";
 import { useRef, useState } from "react";
 import { DepositForm } from "./depositform";
-import { COLORS } from "../../const/color.const";
-import { Button } from "../../component/ui/button.component";
+import { COLORS } from "../../../const/color.const";
+import { Button } from "../../../component/ui/button.component";
 
 const mockData = [
   {

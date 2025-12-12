@@ -3,7 +3,7 @@ import ProtectedRoute from "../auth/protectroute";
 import RequestFormList from "../view/request-form/list";
 import RequestFormSearch from "../view/request-form/search";
 import Cancellation from "../view/request-form/cancellation";
-import Insuranceregistration from "../view/rm1-cancelcontract/insuranceregistration";
+import Insuranceregistration from "../view/request-form/businesssecurityagreement/list";
 import { SearchBusinessGuaranteeContract } from "../view/rm1-cancelcontract/searchBusinessGuaranteeContract";
 import FileAttachment from "../view/request-form/fileattachment/list";
 
@@ -15,7 +15,7 @@ const RequestFormController = (
       <Route path="/cancellation" element={<Cancellation />} />
 
       <Route path="/searchbusinessguaranteecontract" element={<SearchBusinessGuaranteeContract />} />
-      <Route path="/insuranceregistration" element={<Insuranceregistration />} />
+      <Route path="/request-form/insuranceregistration" element={<Insuranceregistration />} />
 
       <Route path="/fileattachment" element={<FileAttachment />} />
     </Route>

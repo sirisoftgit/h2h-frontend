@@ -1,23 +1,22 @@
-import { useEffect, useState, useRef } from "react";
-import Layout from "../../component/ui/layout.component";
-import Panel from "../../component/ui/panel.component";
-import PopupDialog, {
-  IPopupRef,
-} from "../../component/ui/popupdialog.component";
-import { DBDresponseform } from "../rm1-cancelcontract/dbdresponseform";
-import { Approvalrequestform } from "../rm1-cancelcontract/approvalrequestform";
-import { Customercreditform } from "../rm1-cancelcontract/customercreditform";
-import { Policydetailsform } from "../rm1-cancelcontract/policydetailsform";
-import { Amountinputform } from "../rm1-cancelcontract/amountInputform";
-import { Insuranceform } from "../rm1-cancelcontract/insuranceform";
-import { Button } from "../../component/ui/button.component";
+import { useState, useRef } from "react";
 
-import PersonalGuarantorForm from "../rm1-cancelcontract/personalhguarantorform";
-import CorporateGuarantorForm from "../rm1-cancelcontract/corporateguarantorform";
-import PersonalDebtorForm from "../rm1-cancelcontract/personaldebtorForm";
-import CorporateDebtorForm from "../rm1-cancelcontract/corporatedebtorform";
-import { COLORS } from "../../const/color.const";
+
 import { Link } from "react-router-dom";
+import Layout from "../../../component/ui/layout.component";
+import Panel from "../../../component/ui/panel.component";
+import PopupDialog, { IPopupRef } from "../../../component/ui/popupdialog.component";
+import { DBDresponseform } from "./dbdresponseform";
+import { Approvalrequestform } from "./approvalrequestform";
+import PersonalGuarantorForm from "./personalhguarantorform";
+import CorporateGuarantorForm from "./corporateguarantorform";
+import PersonalDebtorForm from "./personaldebtorForm";
+import CorporateDebtorForm from "./corporatedebtorform";
+import { Customercreditform } from "./customercreditform";
+import { Policydetailsform } from "./policydetailsform";
+import { Amountinputform } from "./amountInputform";
+import { Insuranceform } from "./insuranceform";
+import { Button } from "../../../component/ui/button.component";
+import { COLORS } from "../../../const/color.const";
 
 const InsuranceregistrationPage: React.FC = () => {
   const [guarantorType, setGuarantorType] = useState<"personal" | "corporate">(

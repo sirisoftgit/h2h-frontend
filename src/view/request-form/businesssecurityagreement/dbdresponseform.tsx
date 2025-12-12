@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import BaseForm from "../../component/ui/baseform.component";
-import InputText from "../../component/ui/inputtext.component";
+import BaseForm from "../../../component/ui/baseform.component";
+import InputText from "../../../component/ui/inputtext.component";
 
 interface IFormData {
   requestNumber: string;

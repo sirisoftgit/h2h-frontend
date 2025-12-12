@@ -1,13 +1,11 @@
 import { useState } from "react";
-import BaseForm from "../../component/ui/baseform.component";
-import InputText from "../../component/ui/inputtext.component";
-import InputDropdown from "../../component/ui/inputdropdown.component";
-import DatePicker from "../../component/ui/datepicker.component";
-import DataTable from "../../component/ui/datatable.component";
-import { Button } from "../../component/ui/button.component";
+import BaseForm from "../../../component/ui/baseform.component";
+import InputText from "../../../component/ui/inputtext.component";
+import InputDropdown from "../../../component/ui/inputdropdown.component";
+import DataTable from "../../../component/ui/datatable.component";
+import { Button } from "../../../component/ui/button.component";
 
 const CorporateGuarantorForm = () => {
-  const [openDate, setOpenDate] = useState("");
 
   /* --------------------------- ผู้มีอำนาจลงนาม ---------------------------- */
   const [authorizedPersons, setAuthorizedPersons] = useState<
