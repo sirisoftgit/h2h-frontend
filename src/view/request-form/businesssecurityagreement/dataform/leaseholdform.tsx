@@ -184,7 +184,7 @@ export const LeaseholdForm: React.FC<Props> = ({ onChange }) => {
               value={formData.rentalAssetTypeOtherDetail ?? undefined}
               maxLength={51}
               onChange={(e) => handleChange("rentalAssetTypeOtherDetail", e)}
-              disabled
+              disabled={!isDepositOther}
             />
           </BaseForm>
         </div>
