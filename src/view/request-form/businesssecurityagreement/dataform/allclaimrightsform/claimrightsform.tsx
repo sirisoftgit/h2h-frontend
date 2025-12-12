@@ -2,14 +2,6 @@ import { useEffect, useState } from "react";
 import BaseForm from "../../../../../component/ui/baseform.component";
 import InputText from "../../../../../component/ui/inputtext.component";
 import Dropdown from "../../../../../component/ui/dropdown.component";
-import {
-  IDistrictMaster,
-  IProvinceMaster,
-  ISubDistrictMaster,
-} from "../../../../../model/master/masterdata.model";
-import RequestFormService from "../../../../../service/requestform.service";
-import AddressService from "../../../../../service/address.service";
-import { useToast } from "../../../../../component/ui/toastnotify.component";
 import DatePicker from "../../../../../component/ui/datepicker.component";
 import { Dayjs } from "dayjs";
 import { Button } from "../../../../../component/ui/button.component";
@@ -17,6 +9,7 @@ import { ConsentForm } from "../consentform";
 import SingleRadio from "../../../../../component/ui/radiobutton.component";
 import { IndividualForm } from "./individualform";
 import { JuristicForm } from "./juristicform";
+import { ClaimRightsRadio } from "./claimrightradio";
 
 interface IFormData {
   dbdContractTypeName: string;
@@ -99,7 +92,6 @@ export const ClaimRightsForm: React.FC<Props> = ({ onChange }) => {
     subDistrictId: 0,
     postalCode: "",
   });
-  const [selectedType, setSelectedType] = useState("บุคคลธรรมดา");
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -113,6 +105,7 @@ export const ClaimRightsForm: React.FC<Props> = ({ onChange }) => {
     onChange?.(formData);
   }, [formData]);
 
+  const isDbdContractTypeName = formData.dbdContractTypeName === "003";
   return (
     <div className="w-full">
       <div className="flex gap-4 mx-8 flex-wrap">
@@ -244,36 +237,8 @@ export const ClaimRightsForm: React.FC<Props> = ({ onChange }) => {
             />
           </BaseForm>
         </div>
-        <div className="w-[calc(100%-8px)]">
-          <BaseForm label="ประเภทลูกหนี้แห่งสิทธิ/ลูกหนี้การค้า">
-            <div className="flex">
-              <SingleRadio
-                label="บุคคลธรรมดา"
-                value="บุคคลธรรมดา"
-                selectedValue={selectedType}
-                onChange={(e) => setSelectedType(e.target.value)}
-              />
+        <ClaimRightsRadio check={isDbdContractTypeName}/>
 
-              <SingleRadio
-                label="นิติบุคคล"
-                value="นิติบุคคล"
-                selectedValue={selectedType}
-                onChange={(e) => setSelectedType(e.target.value)}
-              />
-            </div>
-          </BaseForm>
-        </div>
-        {selectedType === "บุคคลธรรมดา" && (
-          <>
-            <IndividualForm />
-          </>
-        )}
-
-        {selectedType === "นิติบุคคล" && (
-          <>
-            <JuristicForm />
-          </>
-        )}
         <div className="w-[calc(50%-8px)] flex items-center gap-2">
           <label>หนังสือยินยอมของผู้อนุญาติให้ใช้สิทธิ</label>
           <div>
