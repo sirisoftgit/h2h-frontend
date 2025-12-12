@@ -42,7 +42,7 @@ export const ConsentForm: React.FC = () => {
   return (
     <>
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ชื่อหน่วยงาน" required>
+        <BaseForm label="ชื่อหน่วยงาน">
           <InputText
             placeholder="ชื่อหน่วยงาน"
             value={formData.organizationName ?? undefined}
@@ -53,7 +53,7 @@ export const ConsentForm: React.FC = () => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ชื่อหนังสือ" required>
+        <BaseForm label="ชื่อหนังสือ">
           <InputText
             placeholder="ชื่อหนังสือ"
             value={formData.bookName ?? undefined}
@@ -64,7 +64,7 @@ export const ConsentForm: React.FC = () => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="เลขที่หนังสือ" required>
+        <BaseForm label="เลขที่หนังสือ">
           <InputText
             placeholder="เลขที่หนังสือ"
             value={formData.bookNumber ?? undefined}
@@ -75,7 +75,7 @@ export const ConsentForm: React.FC = () => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="วันที่หนังสือ" required>
+        <BaseForm label="วันที่หนังสือ">
           <DatePicker
             pickerType="date"
             value={formData.days}
@@ -91,7 +91,7 @@ export const ConsentForm: React.FC = () => {
       </div>
 
       <div className="w-[calc(1000%-8px)]">
-        <BaseForm label="รายละเอียดอื่น" required>
+        <BaseForm label="รายละเอียดอื่น">
           <InputTextArea
             placeholder="รายละเอียดอื่น"
             value={formData.details ?? undefined}

@@ -94,7 +94,7 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
   return (
     <>
       <div className="w-[calc(50%-8px)]">
-        <BaseForm required label="สัญชาติ">
+        <BaseForm label="สัญชาติ">
           <Dropdown
             data={nationalityDropDown}
             value={formData.nationality ?? undefined}
@@ -109,7 +109,7 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       <div className="w-[calc(50%-8px)]"></div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm required label="หลักฐานแสดงตัวตน">
+        <BaseForm label="หลักฐานแสดงตัวตน">
           <Dropdown
             data={dropDown}
             value={formData.identification ?? undefined}
@@ -122,7 +122,7 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm required label="หลักฐานแสดงตัวตน กรณีอื่น">
+        <BaseForm label="หลักฐานแสดงตัวตน กรณีอื่น">
           <InputText
             placeholder="หลักฐานแสดงตัวตน กรณีอื่น"
             value={formData.identificationOther ?? undefined}
@@ -133,7 +133,7 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm required label="เลขที่หลักฐานแสดงตัวตน">
+        <BaseForm label="เลขที่หลักฐานแสดงตัวตน">
           <InputText
             placeholder="เลขที่หลักฐานแสดงตัวตน"
             value={formData.identificationCode ?? undefined}
@@ -144,7 +144,7 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="วันที่หมดอายุหลักฐานแสดงตัวตน" required>
+        <BaseForm label="วันที่หมดอายุหลักฐานแสดงตัวตน">
           <DatePicker
             pickerType="date"
             value={formData.identificationDate}
@@ -163,7 +163,7 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm required label="คำนำหน้าชื่อ">
+        <BaseForm label="คำนำหน้าชื่อ">
           <Dropdown
             data={dropDown}
             value={formData.prefixTh ?? undefined}
@@ -178,7 +178,7 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       <div className="w-[calc(50%-8px)]"></div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm required label="ชื่อ">
+        <BaseForm label="ชื่อ">
           <InputText
             placeholder="ชื่อ"
             value={formData.firstNameTh ?? undefined}
@@ -189,7 +189,7 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm required label="นามสกุล">
+        <BaseForm label="นามสกุล">
           <InputText
             placeholder="นามสกุล"
             value={formData.lastNameTh ?? undefined}
@@ -200,7 +200,7 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm required label="คำนำหน้าชื่อ (ภาษาอังกฤษ)">
+        <BaseForm label="คำนำหน้าชื่อ (ภาษาอังกฤษ)">
           <Dropdown
             data={dropDown}
             value={formData.prefixEng ?? undefined}
@@ -215,7 +215,7 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       <div className="w-[calc(50%-8px)]"></div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm required label="ชื่อ (ภาษาอังกฤษ)">
+        <BaseForm label="ชื่อ (ภาษาอังกฤษ)">
           <InputText
             placeholder="ชื่อ (ภาษาอังกฤษ)"
             value={formData.firstNameEng ?? undefined}
@@ -226,7 +226,7 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm required label="นามสกุล (ภาษาอังกฤษ)">
+        <BaseForm label="นามสกุล (ภาษาอังกฤษ)">
           <InputText
             placeholder="นามสกุล (ภาษาอังกฤษ)"
             value={formData.lastNameEng ?? undefined}
@@ -237,7 +237,7 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm required label="ประเภทบัญชีเงินฝาก">
+        <BaseForm label="ประเภทบัญชีเงินฝาก">
           <InputText
             placeholder="ประเภทบัญชีเงินฝาก"
             value={formData.AssetType ?? undefined}
@@ -248,7 +248,7 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm required label="เลขที่บัญชีเงินฝาก">
+        <BaseForm label="เลขที่บัญชีเงินฝาก">
           <InputText
             placeholder="เลขที่บัญชีเงินฝาก"
             value={formData.AssetCode ?? undefined}
