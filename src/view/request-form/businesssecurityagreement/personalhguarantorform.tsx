@@ -14,13 +14,13 @@ import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
 
 interface IFormData {
-  collateralType: string;
+  personTypeTh: string;
   collateralId: number;
   prefixId: number;
-  prefixType: string;
+  prefixTh: string;
 
-  firstname: string;
-  lastname: string;
+  firstNameTh: string;
+  lastNameTh: string;
   idCard: string;
   cif: string;
 
@@ -40,13 +40,13 @@ interface IFormData {
   nationality: string;
 }
 interface IErrorMessage {
-  collateralType?: string;
+  personTypeTh?: string;
   collateralId?: string;
   prefixId?: string;
-  prefixType?: string;
+  prefixTh?: string;
 
-  firstname?: string;
-  lastname?: string;
+  firstNameTh?: string;
+  lastNameTh?: string;
   idCard?: string;
   cif?: string;
 
@@ -99,13 +99,13 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange }) => {
   >([]);
 
   const [formData, setFormData] = useState<IFormData>({
-    collateralType: "บุคคลธรรมดา",
+    personTypeTh: "บุคคลธรรมดา",
     collateralId: 0,
     prefixId: 0,
-    prefixType: "",
+    prefixTh: "",
 
-    firstname: "อัมพิกา",
-    lastname: "วรารักษ์",
+    firstNameTh: "อัมพิกา",
+    lastNameTh: "วรารักษ์",
     idCard: "4697632569658",
     cif: "CIF",
 
@@ -153,9 +153,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange }) => {
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
       <BaseForm label="ประเภทผู้ให้หลักประกัน">
         <InputText
-          value={formData.collateralType ?? undefined}
+          value={formData.personTypeTh ?? undefined}
           maxLength={51}
-          onChange={(e) => handleChange("collateralType", e)}
+          onChange={(e) => handleChange("personTypeTh", e)}
           disabled
         />
       </BaseForm>
@@ -164,7 +164,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange }) => {
         <Dropdown
           data={prefixTypeDropDown}
           value={formData.prefixId ?? undefined}
-          onChange={(val) => handleChange("prefixType", val)}
+          onChange={(val) => handleChange("prefixTh", val)}
           labelKey="label"
           valueKey="value"
           disabled
@@ -174,9 +174,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange }) => {
       <BaseForm required label="ชื่อ">
         <InputText
           placeholder="ชื่อ"
-          value={formData.firstname ?? undefined}
+          value={formData.firstNameTh ?? undefined}
           maxLength={51}
-          onChange={(e) => handleChange("firstname", e)}
+          onChange={(e) => handleChange("firstNameTh", e)}
           disabled
         />
       </BaseForm>
@@ -184,9 +184,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange }) => {
       <BaseForm required label="นามสกุล">
         <InputText
           placeholder="นามสกุล"
-          value={formData.lastname ?? undefined}
+          value={formData.lastNameTh ?? undefined}
           maxLength={51}
-          onChange={(e) => handleChange("lastname", e)}
+          onChange={(e) => handleChange("lastNameTh", e)}
           disabled
         />
       </BaseForm>

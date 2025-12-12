@@ -14,7 +14,7 @@ import { useLoading } from "../../../component/ui/loading.component";
 import AddressService from "../../../service/address.service";
 
 interface IFormData {
-  Debtor: string;
+  personTypeTh: string;
   collateralId: number;
   prefixId: number;
   prefixType: string;
@@ -40,7 +40,7 @@ interface IFormData {
   nationality: string;
 }
 interface IErrorMessage {
-  Debtor?: string;
+  personTypeTh?: string;
   collateralId?: string;
   prefixId?: string;
   prefixType?: string;
@@ -99,7 +99,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange }) => {
   >([]);
 
   const [formData, setFormData] = useState<IFormData>({
-    Debtor: "บุคคลธรรมดา",
+    personTypeTh: "บุคคลธรรมดา",
     collateralId: 0,
     prefixId: 0,
     prefixType: "",
@@ -156,9 +156,9 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange }) => {
       <BaseForm required label="ประเภทลูกหนี้">
         <InputText
           placeholder="ประเภทลูกหนี้"
-          value={formData.Debtor ?? undefined}
+          value={formData.personTypeTh ?? undefined}
           maxLength={51}
-          onChange={(e) => handleChange("Debtor", e)}
+          onChange={(e) => handleChange("personTypeTh", e)}
           disabled
         />
       </BaseForm>
