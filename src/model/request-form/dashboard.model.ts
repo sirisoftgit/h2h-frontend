@@ -36,3 +36,61 @@ export interface IRequestStatusDropdown {
     statusColor: string
     transactionRequestForm: unknown
 }
+
+export interface IRequestFormList{
+  requestFormId: number,
+  requestType: string
+  referenceRequestFormId: unknown
+  financialInstituteId: unknown
+  baacRegionId: unknown
+  baacProvinceOfficeId: unknown
+  baacBranchId: number
+  wan: string
+  channel: string
+  cifNumber:string
+  loanContractNumber:string
+  loanContractDate:string
+  maturityDate:string
+  dbdRequestFormNumber:string
+  currentOwner:string
+  assignedSuperChecker:string
+  assignedMaker:string
+  makerId:string
+  makerApproveDate:string
+  assignedChecker:string
+  checkerId:number
+  immovableMaxAmount:unknown
+  movableMaxAmount:unknown
+  debtControlId:unknown
+  payerId:number
+  transactionAttachmentGroupId:number
+  dbdCollateralContractNumber:string
+  dbdCollateralContractPath:string
+  isDelete:boolean
+  createBy:number
+  createDate:string
+  updateBy:number
+  updateDate:string
+  statusId:number
+  attachmentGroup:unknown
+  requestFormStatus:unknown
+  referenceRequestFormApproveRequestForm:unknown
+  transationCollateralCreditorGroup:unknown
+  transationCollateralOwnerGroup:unknown
+  assetGroupInfo:unknown
+  baacRegionMaster:unknown
+  baacProvinceOfficeMaster:unknown
+  baacBranchMaster:unknown
+  financialInstitute:unknown
+  assignedCheckerEmployee:unknown
+  assignedMakerEmployee:unknown
+  assignedSuperCheckerEmployee:unknown
+  currentOwnerEmployee:unknown
+  transactionCollateralCreditorGroup:unknown
+  transactionCollateralEnforcerGroup:unknown
+  assetGroup:unknown
+  transactionDebtorGroup:unknown
+  transactionCollateralOwnerGroup:unknown
+  createByName:string
+  updateByName:string
+}

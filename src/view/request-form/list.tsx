@@ -3,7 +3,7 @@ import Layout from "../../component/ui/layout.component";
 import { useLoading } from "../../component/ui/loading.component";
 import { useToast } from "../../component/ui/toastnotify.component";
 import { useDialog } from "../../component/ui/dialog.component";
-import { CardDashboardProps, IRequestFormDashboard } from "../../model/request-form/dashboard.model";
+import { CardDashboardProps, IRequestFormDashboard, IRequestFormList } from "../../model/request-form/dashboard.model";
 import CardDashboard from "../../component/ui/carddashboard.component";
 import PanelSearch from "../../component/ui/panelsearch.component";
 import Checkbox from "../../component/ui/checkbox.component";
@@ -17,12 +17,15 @@ import { useNavigate } from "react-router-dom";
 import RequestFormService from "../../service/requestform.service";
 import { IPaggingSearch } from "../../model/common.model";
 
+interface IPaggingWithCardStatus extends IPaggingSearch{
+    cardStatus?: "all" | "pending" | "inprogress" | "done"
+}
+
 interface ISearch {
     branchId?: number,
     statusId?: number,
     cif?: string,
     loanContractNumber?: string
-    cardStatus?: "all" | "pending" | "inprogress" | "done"
 }
 
 interface ISearchAsset extends ISearch {
@@ -50,14 +53,14 @@ const RequestFormList: React.FC = () => {
     const { success, error } = useToast();
     const { openConfirmDialog } = useDialog();
 
-    const [pagging, setPagging] = useState<IPaggingSearch>({
+    const [pagging, setPagging] = useState<IPaggingWithCardStatus>({
         page: 1,
         size: 20,
     });
     const [totalPage, setTotalPage] = useState<number>(0);
     const [totalItem, setTotalItem] = useState<number>(0);
 
-    const [tableData, setTableData] = useState<any[]>([])
+    const [tableData, setTableData] = useState<IRequestFormList[]>([])
     const [assetTypeId, setAssetTypeId] = useState<number[]>([])
 
     useEffect(() => {
@@ -65,7 +68,7 @@ const RequestFormList: React.FC = () => {
         RequestFormService.dashboardOption().then((res) => {
             setDashboardMapping(res)
             hideLoading()
-            handleSearch({ ...pagging }, { cardStatus: "all" })
+            handleSearch({ ...pagging,cardStatus: "all" })
         })
             .catch((err) => {
                 error({ title: err.error })
@@ -135,23 +138,23 @@ const RequestFormList: React.FC = () => {
         })
     };
 
-    const handleSearch = (pagging: IPaggingSearch, search?: ISearchAsset, forceCardStatus?: number) => {
+    const handleSearch = (pagging: IPaggingWithCardStatus, search?: ISearchAsset, forceCardStatus?: number) => {
         if (forceCardStatus) {
             switch (forceCardStatus) {
                 case 0: {
-                    search = { ...search, cardStatus: "all" }
+                    pagging = { ...pagging, cardStatus: "all" }
                     break;
                 }
                 case 1: {
-                    search = { ...search, cardStatus: "pending" }
+                    pagging = { ...pagging, cardStatus: "pending" }
                     break;
                 }
                 case 2: {
-                    search = { ...search, cardStatus: "inprogress" }
+                    pagging = { ...pagging, cardStatus: "inprogress" }
                     break;
                 }
                 case 3: {
-                    search = { ...search, cardStatus: "done" }
+                    pagging = { ...pagging, cardStatus: "done" }
                     break;
                 }
             }
@@ -159,19 +162,19 @@ const RequestFormList: React.FC = () => {
         else {
             switch (activeIndex) {
                 case 0: {
-                    search = { ...search, cardStatus: "all" }
+                    pagging = { ...pagging, cardStatus: "all" }
                     break;
                 }
                 case 1: {
-                    search = { ...search, cardStatus: "pending" }
+                    pagging = { ...pagging, cardStatus: "pending" }
                     break;
                 }
                 case 2: {
-                    search = { ...search, cardStatus: "inprogress" }
+                    pagging = { ...pagging, cardStatus: "inprogress" }
                     break;
                 }
                 case 3: {
-                    search = { ...search, cardStatus: "done" }
+                    pagging = { ...pagging, cardStatus: "done" }
                     break;
                 }
             }
@@ -328,7 +331,7 @@ const RequestFormList: React.FC = () => {
                     </PanelSearch>
                 </div>
                 <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
-                    <DataTableSticky
+                    <DataTableSticky<IRequestFormList>
                         header="รายการสัญญาหลักประกัน"
                         customExtendHeader={<>
                             <Checkbox label="กรองเฉพาะงานตัวเอง" />
@@ -348,23 +351,23 @@ const RequestFormList: React.FC = () => {
                                 </div>
                             </div>
                         }
-                        data={[{}]}
+                        data={tableData}
                         columns={[{
                             header: "ช่องทาง",
-                            key: "a",
+                            key: "channel",
                             sort: true,
                             class: "whitespace-nowrap"
                         }, {
-                            header: "เลขที่คำขอ",
+                            header: "เลขที่คำขอ (H2H)",
                             key: "b",
                             class: "whitespace-nowrap"
                         }, {
                             header: "ประเภทจดทะเบียน",
-                            key: "d",
+                            key: "requestType",
                             class: "whitespace-nowrap"
                         }, {
                             header: "เลขที่สัญญา (CBS)",
-                            key: "d",
+                            key: "loanContractNumber",
                             class: "whitespace-nowrap"
                         }, {
                             header: "ชื่อ นามสกุล",
@@ -372,32 +375,35 @@ const RequestFormList: React.FC = () => {
                             class: "whitespace-nowrap"
                         }, {
                             header: "สถานะ",
-                            key: "d",
+                            key: "requestFormStatus",
                             sort: true,
                             class: "whitespace-nowrap"
                         }, {
                             header: "ผู้รับผิดชอบ",
-                            key: "d",
+                            key: "assignedMaker",
                             class: "whitespace-nowrap"
                         }, {
                             header: "วันที่สร้างคำขอ",
-                            key: "d",
+                            key: "createDate",
                             sort: true,
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap",
+                            type: "datetime"
                         }, {
                             header: "วันที่ในเอกสาร",
-                            key: "d",
+                            key: "loanContractDate",
                             sort: true,
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap",
+                            type: "date"
                         }, {
                             header: "แก้ไขล่าสุด",
-                            key: "d",
+                            key: "updateDate",
                             sort: true,
-                            class: "whitespace-nowrap mr-[10px]"
+                            class: "whitespace-nowrap mr-[10px]",
+                            type: "datetime"
                         }, {
                             header: "จัดการ",
                             key: "x",
-                            class: "whitespace-nowrap sticky right-0",
+                            class: "whitespace-nowrap sticky right-0 bg-[#ffffff]",
                             render: (data) => {
                                 return <div className="flex justify-center">
                                     <Link to={"/request-form/insuranceregistration"}>
@@ -411,6 +417,8 @@ const RequestFormList: React.FC = () => {
                                 </div>
                             }
                         }]}
+
+                        onSort={}
 
                         onPageChange={(newPage) => {
                             const p = pagging;

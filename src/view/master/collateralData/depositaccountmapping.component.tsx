@@ -624,7 +624,6 @@ export const DepositAccountMapping: React.FC = () => {
                         sortBy: sortMode ? sortKey : undefined,
                         order: sortMode,
                     };
-                    setPagging(p);
                     handleSearch(p);
                 }}
                 page={pagging.page}

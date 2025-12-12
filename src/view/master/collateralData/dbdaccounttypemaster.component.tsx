@@ -324,7 +324,6 @@ export const DbdAccountTypeMaster: React.FC = () => {
                         sortBy: sortMode ? String(sortKey) : undefined,
                         order: sortMode,
                     };
-                    setPagging(p);
                     handleSearch(p);
                 }}
                 totalItem={totalItem}

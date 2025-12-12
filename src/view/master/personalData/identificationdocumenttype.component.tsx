@@ -405,11 +405,6 @@ export const IdentificationDocumentType: React.FC = () => {
           handleSearch(p);
         }}
         onSort={(sortKey, sortMode) => {
-          setPagging({
-            ...pagging,
-            sortBy: sortMode ? sortKey : undefined,
-            order: sortMode,
-          });
           handleSearch({
             ...pagging,
             sortBy: sortMode ? sortKey : undefined,
