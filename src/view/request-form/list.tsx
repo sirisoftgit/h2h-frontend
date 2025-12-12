@@ -18,16 +18,20 @@ import RequestFormService from "../../service/requestform.service";
 import { IPaggingSearch } from "../../model/common.model";
 
 interface ISearch {
-    assetTypes?: any[],
-    baacBranch?: number
-    status?: number
-    cis?: string
-    loanNumber?: string//ชื่อชั่วคราว
+    branchId?: number,
+    statusId?: number,
+    cif?: string,
+    loanContractNumber?: string
+    cardStatus?: "all" | "pending" | "inprogress" | "done"
+}
+
+interface ISearchAsset extends ISearch {
+    assetTypeId?: number[]
 }
 
 const RequestFormList: React.FC = () => {
     const [search, setSearch] = useState<ISearch>({})
-    const [currentSearch, setCurrentSearch] = useState<ISearch>({});
+    const [currentSearch, setCurrentSearch] = useState<ISearchAsset>({});
 
     const [dashboardMapping, setDashboardMapping] = useState<IRequestFormDashboard>(
         {
@@ -54,12 +58,14 @@ const RequestFormList: React.FC = () => {
     const [totalItem, setTotalItem] = useState<number>(0);
 
     const [tableData, setTableData] = useState<any[]>([])
+    const [assetTypeId, setAssetTypeId] = useState<number[]>([])
 
     useEffect(() => {
         showLoading()
         RequestFormService.dashboardOption().then((res) => {
             setDashboardMapping(res)
             hideLoading()
+            handleSearch({ ...pagging }, { cardStatus: "all" })
         })
             .catch((err) => {
                 error({ title: err.error })
@@ -129,7 +135,47 @@ const RequestFormList: React.FC = () => {
         })
     };
 
-    const handleSearch = (pagging: IPaggingSearch, search?: ISearch) => {
+    const handleSearch = (pagging: IPaggingSearch, search?: ISearchAsset, forceCardStatus?: number) => {
+        if (forceCardStatus) {
+            switch (forceCardStatus) {
+                case 0: {
+                    search = { ...search, cardStatus: "all" }
+                    break;
+                }
+                case 1: {
+                    search = { ...search, cardStatus: "pending" }
+                    break;
+                }
+                case 2: {
+                    search = { ...search, cardStatus: "inprogress" }
+                    break;
+                }
+                case 3: {
+                    search = { ...search, cardStatus: "done" }
+                    break;
+                }
+            }
+        }
+        else {
+            switch (activeIndex) {
+                case 0: {
+                    search = { ...search, cardStatus: "all" }
+                    break;
+                }
+                case 1: {
+                    search = { ...search, cardStatus: "pending" }
+                    break;
+                }
+                case 2: {
+                    search = { ...search, cardStatus: "inprogress" }
+                    break;
+                }
+                case 3: {
+                    search = { ...search, cardStatus: "done" }
+                    break;
+                }
+            }
+        }
         setPagging(pagging);
         if (search) setCurrentSearch(search);
         handleGetData({ ...pagging, filter: search ? search : currentSearch });
@@ -137,6 +183,7 @@ const RequestFormList: React.FC = () => {
 
     const handleSearchClear = () => {
         setSearch({});
+        setAssetTypeId([])
     }
 
     return (
@@ -147,7 +194,12 @@ const RequestFormList: React.FC = () => {
                         return <CardDashboard
                             key={cardData.title}
                             active={activeIndex === index}
-                            onClick={() => setActiveIndex(index)}
+                            onClick={() => {
+                                if (activeIndex !== index) {
+                                    setActiveIndex(index)
+                                    handleSearch(pagging, { ...search, assetTypeId: assetTypeId }, index);
+                                }
+                            }}
                             {...cardData}
                         />
                     })}
@@ -163,15 +215,14 @@ const RequestFormList: React.FC = () => {
                                         dashboardMapping.assetTypes.map((assetType, index) => {
                                             return <Checkbox key={assetType.cbsAssetName}
                                                 label={assetType.cbsAssetName}
-                                                checked={assetType.isCheck}
-                                                onChange={(checked: boolean) => {
-                                                    setDashboardMapping((prev) => {
-                                                        const newValue = { ...prev }
-                                                        newValue.assetTypes[index].isCheck = checked
-                                                        return newValue
-                                                    })
+                                                checked={assetTypeId.includes(assetType.assetTypeId)}
+                                                onChange={() => {
+                                                    const target = assetTypeId.indexOf(assetType.assetTypeId)
+                                                    if (target === -1) { setAssetTypeId([...assetTypeId, assetType.assetTypeId]) }
+                                                    else { setAssetTypeId(assetTypeId.filter((item) => { return item != assetType.assetTypeId })) }
                                                 }}
                                                 bgColor="#009640"
+                                                disabled={!assetType.isActive}
                                             />
                                         })
                                     }
@@ -182,20 +233,20 @@ const RequestFormList: React.FC = () => {
                                     <BaseForm className="text-[14px]" label="สาขาที่ทำการ">
                                         <Dropdown
                                             data={dashboardMapping.baacBranches}
-                                            value={search.baacBranch}
+                                            value={search.branchId}
                                             onChange={(val, branch) => {
                                                 if (branch) {
-                                                    handleSearchChange("baacBranch", branch.branchCode)
+                                                    handleSearchChange("branchId", branch.baacBranchId)
                                                 } else {
-                                                    handleSearchChange("baacBranch", undefined)
+                                                    handleSearchChange("branchId", undefined)
                                                 }
                                             }
                                             }
                                             labelKey="branchName"
-                                            valueKey="branchCode"
+                                            valueKey="baacBranchId"
                                             placeholder="สาขาที่ทำการ"
                                             onClear={() => {
-                                                handleSearchChange("baacBranch", undefined)
+                                                handleSearchChange("branchId", undefined)
                                             }
                                             }
                                             onOpen={() => { }}
@@ -206,12 +257,12 @@ const RequestFormList: React.FC = () => {
                                     <BaseForm className="text-[14px]" label="สถานะ">
                                         <Dropdown
                                             data={dashboardMapping.statuses}
-                                            value={search.status}
+                                            value={search.statusId}
                                             onChange={(val, status) => {
                                                 if (status) {
-                                                    handleSearchChange("status", status.statusId)
+                                                    handleSearchChange("statusId", status.statusId)
                                                 } else {
-                                                    handleSearchChange("status", undefined)
+                                                    handleSearchChange("statusId", undefined)
                                                 }
                                             }
                                             }
@@ -219,7 +270,7 @@ const RequestFormList: React.FC = () => {
                                             valueKey="statusId"
                                             placeholder="สถานะ"
                                             onClear={() => {
-                                                handleSearchChange("status", undefined)
+                                                handleSearchChange("statusId", undefined)
                                             }
                                             }
                                             onOpen={() => { }}
@@ -230,9 +281,9 @@ const RequestFormList: React.FC = () => {
                                     <BaseForm className="text-[14px]" label="CIF">
                                         <InputText
                                             placeholder="CIF"
-                                            value={search.cis ?? undefined}
+                                            value={search.cif ?? undefined}
                                             maxLength={10}
-                                            onChange={(e) => handleSearchChange("cis", e)}
+                                            onChange={(e) => handleSearchChange("cif", e)}
                                         />
                                     </BaseForm>
                                 </div>
@@ -240,9 +291,9 @@ const RequestFormList: React.FC = () => {
                                     <BaseForm className="text-[14px]" label="เลขที่บัญชีเงินกู้">
                                         <InputText
                                             placeholder="เลขที่บัญชีเงินกู้"
-                                            value={search.loanNumber ?? undefined}
+                                            value={search.loanContractNumber ?? undefined}
                                             maxLength={10}
-                                            onChange={(e) => handleSearchChange("loanNumber", e)}
+                                            onChange={(e) => handleSearchChange("loanContractNumber", e)}
                                         />
                                     </BaseForm>
                                 </div>
@@ -268,7 +319,7 @@ const RequestFormList: React.FC = () => {
                                             p.page = 1;
                                             p.sortBy = undefined;
                                             p.order = undefined;
-                                            handleSearch(pagging, search);
+                                            handleSearch(pagging, { ...search, assetTypeId: assetTypeId });
                                         }}
                                     />
                                 </div>
