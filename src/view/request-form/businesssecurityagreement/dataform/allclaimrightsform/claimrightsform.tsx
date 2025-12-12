@@ -9,6 +9,7 @@ import { ConsentForm } from "../consentform";
 import SingleRadio from "../../../../../component/ui/radiobutton.component";
 import { IndividualForm } from "./individualform";
 import { JuristicForm } from "./juristicform";
+import { ClaimRightsRadio } from "./claimrightradio";
 
 interface IFormData {
   dbdContractTypeName: string;
@@ -91,7 +92,6 @@ export const ClaimRightsForm: React.FC<Props> = ({ onChange }) => {
     subDistrictId: 0,
     postalCode: "",
   });
-  const [selectedType, setSelectedType] = useState("บุคคลธรรมดา");
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -237,34 +237,7 @@ export const ClaimRightsForm: React.FC<Props> = ({ onChange }) => {
             />
           </BaseForm>
         </div>
-        {!isDbdContractTypeName ? (
-          <>
-            <div className="w-[calc(100%-8px)]">
-              <BaseForm label="ประเภทลูกหนี้แห่งสิทธิ/ลูกหนี้การค้า">
-                <div className="flex">
-                  <SingleRadio
-                    label="บุคคลธรรมดา"
-                    value="บุคคลธรรมดา"
-                    selectedValue={selectedType}
-                    onChange={(e) => setSelectedType(e.target.value)}
-                  />
-
-                  <SingleRadio
-                    label="นิติบุคคล"
-                    value="นิติบุคคล"
-                    selectedValue={selectedType}
-                    onChange={(e) => setSelectedType(e.target.value)}
-                  />
-                </div>
-              </BaseForm>
-            </div>
-            {selectedType === "บุคคลธรรมดา" && <IndividualForm />}
-
-            {selectedType === "นิติบุคคล" && <JuristicForm />}
-          </>
-        ) : (
-          null
-        )}
+        <ClaimRightsRadio check={isDbdContractTypeName}/>
 
         <div className="w-[calc(50%-8px)] flex items-center gap-2">
           <label>หนังสือยินยอมของผู้อนุญาติให้ใช้สิทธิ</label>
