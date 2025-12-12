@@ -136,8 +136,8 @@ const RequestFormSearch: React.FC = () => {
                                                             assetType.assetType !== "ไม้ยืนต้น" ?
                                                                 <Checkbox
                                                                     checked={selectAssets.includes(row)} disabled={selectAssetType !== assetType.assetType} bgColor="#009640"
-                                                                    onChange={(checked) => {
-                                                                        if (selectAssets.indexOf(row) == -1) {
+                                                                    onChange={() => {
+                                                                        if (selectAssets.indexOf(row) === -1) {
                                                                             setSelectAssets([...selectAssets, row]);
                                                                         }
                                                                         else {

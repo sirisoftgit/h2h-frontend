@@ -1,4 +1,5 @@
-import { getAuthToken } from "../auth/authcontext";
+import { getAuthToken, useAuth , forceLogout} from "../auth/authcontext";
+import { useToast } from "../component/ui/toastnotify.component";
 
 const BASE_URL = import.meta.env.VITE_BE_LINK || "";
 
@@ -13,6 +14,7 @@ export async function HttpService<T = unknown>(
   options: RequestInit | undefined
 ): Promise<T> {
   const token = getAuthToken();
+  const actionForceLogout = forceLogout
 
   let headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -49,6 +51,10 @@ export async function HttpService<T = unknown>(
         return (await response.json()) as T;
       }
     } else {
+      if (response.status === 401) {
+        actionForceLogout()
+        return (undefined as T)
+      }
       throw await response.json();
     }
     return (await response.text()) as unknown as T;

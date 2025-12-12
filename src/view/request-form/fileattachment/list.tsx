@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Button } from "../../../component/ui/button.component";
 import Layout from "../../../component/ui/layout.component";
 import Panel from "../../../component/ui/panel.component";
@@ -7,8 +7,26 @@ import { IdentificationDocument } from "./identificationdocument";
 import PopupDialog, {
   IPopupRef,
 } from "../../../component/ui/popupdialog.component";
+import BaseForm from "../../../component/ui/baseform.component";
+import UploadArea from "../../../component/ui/filesdragger.component";
+import { UploadSession } from "../../../component/ui/uploadsession.component";
+import { IFileInfo } from "../../../model/file.model";
 
 const FileAttachment: React.FC = () => {
+
+  const identificationOldFiles:IFileInfo[] = [{
+    name: "1",
+    link: "1",
+    isDelete: false,
+    file: undefined
+  },{
+    name: "2",
+    link: "2",
+    isDelete: false,
+    file: undefined
+  }]
+  const identificationRef = useRef<any>(null);
+
   const popupRef = useRef<IPopupRef>(null);
 
   const handlePopup = () => {
@@ -16,7 +34,7 @@ const FileAttachment: React.FC = () => {
   };
 
   const handleSave = () => {
-    console.log();
+    console.log(identificationRef.current?.getNewFiles());
     popupRef.current?.closePopup();
   };
   return (
@@ -26,7 +44,7 @@ const FileAttachment: React.FC = () => {
           <PopupDialog
             header="ยืนยันการบันทึก"
             ref={popupRef}
-            onClose={() => {}}
+            onClose={() => { }}
           >
             <div className="flex mt-6 space-x-4 mx-8 mb-4">
               <div className="ml-auto flex space-x-4">
@@ -48,15 +66,17 @@ const FileAttachment: React.FC = () => {
             </div>
           </PopupDialog>
 
-          <div className="space-y-8">
+          <div className="space-y-[1.5rem]">
             <Panel header="เอกสารยืนยันตัวตน">
-              <IdentificationDocument />
+              <BaseForm
+                label={"Dynamic Text"}
+                required
+              >
+                <UploadSession ref={identificationRef} initialFiles={identificationOldFiles}/>
+              </BaseForm>
             </Panel>
-
-            <Panel header="เอกสารสัญญาหลักประกันทางธุรกิจ">???</Panel>
-
-            <Panel header="เอกสารแนบท้าย">???</Panel>
-
+          </div>
+          <div className="space-y-8">
             <div className="grid mt-6 space-x-4">
               <div className="ml-auto flex space-x-4">
                 <div className=" w-[130px] h-[34px]">
