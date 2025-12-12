@@ -349,7 +349,7 @@ const RequestFormList: React.FC = () => {
                             class: "whitespace-nowrap sticky right-0",
                             render: (data) => {
                                 return <div className="flex justify-center">
-                                    <Link to={"/insuranceregistration"}>
+                                    <Link to={"/request-form/insuranceregistration"}>
                                         <Button
                                             iconSrc="/icons/edit.svg"
                                             outline

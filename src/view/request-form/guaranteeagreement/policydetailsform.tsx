@@ -1,13 +1,13 @@
-import BaseForm from "../../component/ui/baseform.component";
-import DataTable from "../../component/ui/datatable.component";
-import Checkbox from "../../component/ui/checkbox.component";
+import BaseForm from "../../../component/ui/baseform.component";
+import DataTable from "../../../component/ui/datatable.component";
+import Checkbox from "../../../component/ui/checkbox.component";
 import PopupDialog, {
   IPopupRef,
-} from "../../component/ui/popupdialog.component";
-import { useRef, useState } from "react";
+} from "../../../component/ui/popupdialog.component";
+import { useEffect, useRef, useState } from "react";
 import { DepositForm } from "./depositform";
-import { COLORS } from "../../const/color.const";
-import { Button } from "../../component/ui/button.component";
+import { COLORS } from "../../../const/color.const";
+import { Button } from "../../../component/ui/button.component";
 
 const mockData = [
   {
@@ -20,7 +20,13 @@ const mockData = [
   },
 ];
 
-export const Policydetailsform: React.FC = () => {
+interface IFormData {
+  AssetTypeName: string;
+}
+interface Props {
+  onChange?: (data: any) => void;
+}
+export const Policydetailsform: React.FC<Props> = ({ onChange }) => {
   const columns = [
     { header: "ประเภทของผู้ให้หลักประกัน", key: "guaranteeType" },
     { header: "เลขที่บัญชีผู้ให้หลักประกัน", key: "accountNo" },
@@ -34,13 +40,19 @@ export const Policydetailsform: React.FC = () => {
     },
   ];
 
+  const [formData, setFormData] = useState<IFormData>({
+    AssetTypeName: "กิจการ",
+  });
+
+  useEffect(() => {
+    onChange?.(formData);
+  }, [formData]);
+
   const popupRef = useRef<IPopupRef>(null);
 
   const handleEdit = () => {
     popupRef.current?.openPopup();
   };
-
-  const [selected, setSelected] = useState<string | null>(null);
 
   const items = [
     "เงินฝาก",
@@ -58,12 +70,10 @@ export const Policydetailsform: React.FC = () => {
   ];
 
   const handleChange = (label: string) => {
-    // ถ้ากดซ้ำตัวเดิม ให้ยกเลิกเลือก (optional)
-    if (selected === label) {
-      setSelected(null);
-    } else {
-      setSelected(label);
-    }
+    setFormData((prev) => ({
+      ...prev,
+      AssetTypeName: prev.AssetTypeName === label ? "" : label,
+    }));
   };
 
   return (
@@ -77,9 +87,14 @@ export const Policydetailsform: React.FC = () => {
                 <Checkbox
                   key={label}
                   label={label}
-                  checked={selected === label}
-                  disabled={selected !== null && selected !== label}
+                  checked={formData.AssetTypeName === label}
+                  disabled={formData.AssetTypeName !== ""}
                   bgColor={`${COLORS.GREEN[600]}`}
+                  bgColorDisabled={
+                    formData.AssetTypeName === label
+                      ? `${COLORS.GREEN[600]}`
+                      : undefined
+                  }
                   onChange={() => handleChange(label)}
                 />
               ))}
@@ -103,7 +118,7 @@ export const Policydetailsform: React.FC = () => {
       </div>
       <PopupDialog ref={popupRef} header="บัญชีเงินฝาก">
         <DepositForm />
-         {/* ปุ่มด้านล่าง */}
+        {/* ปุ่มด้านล่าง */}
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
@@ -111,7 +126,9 @@ export const Policydetailsform: React.FC = () => {
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"
-              onClick={() => {popupRef.current?.closePopup();}}
+              onClick={() => {
+                popupRef.current?.closePopup();
+              }}
             />
             <Button
               text="บันทึก"

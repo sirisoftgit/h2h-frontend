@@ -111,7 +111,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
               value={pickerValue}
               placeholder={placeholderText}
               onChange={onChange}
-              className="w-full text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300"
+              className="w-full text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300 "
               format="HH:mm"
             />
           ) : (
@@ -124,7 +124,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
               showTime={pickerType === "date" ? showTime : false}
               onChange={onChange}
               onOpenChange={onOpenChange}
-              className="w-full h-full text-base !text-gray-700 placeholder:!text-gray-400"
+              className="w-full h-full text-base !text-gray-700 placeholder:!text-gray-400 "
               suffixIcon={null}
               locale={locale}
               format={

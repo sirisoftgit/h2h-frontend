@@ -1,20 +1,20 @@
-import BaseForm from "../../component/ui/baseform.component";
-import InputText from "../../component/ui/inputtext.component";
+import BaseForm from "../../../component/ui/baseform.component";
+import InputText from "../../../component/ui/inputtext.component";
 import { useEffect, useState } from "react";
-import Dropdown from "../../component/ui/dropdown.component";
-import RequestFormService from "../../service/requestform.service";
+import Dropdown from "../../../component/ui/dropdown.component";
 import {
   ICountryMaster,
   IDistrictMaster,
   IProvinceMaster,
   ISubDistrictMaster,
-} from "../../model/master/masterdata.model";
-import AddressService from "../../service/address.service";
-import { useToast } from "../../component/ui/toastnotify.component";
-import { useLoading } from "../../component/ui/loading.component";
+} from "../../../model/master/masterdata.model";
+import RequestFormService from "../../../service/requestform.service";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useLoading } from "../../../component/ui/loading.component";
+import AddressService from "../../../service/address.service";
 
 interface IFormData {
-  collateralType: string;
+  personTypeTh: string;
   collateralId: number;
   prefixId: number;
   prefixType: string;
@@ -40,7 +40,7 @@ interface IFormData {
   nationality: string;
 }
 interface IErrorMessage {
-  collateralType?: string;
+  personTypeTh?: string;
   collateralId?: string;
   prefixId?: string;
   prefixType?: string;
@@ -72,7 +72,7 @@ interface IMockType {
 interface Props {
   onChange?: (data: any) => void;
 }
-const PersonalGuarantorForm: React.FC<Props> = ({ onChange }) => {
+const PersonalDebtorForm: React.FC<Props> = ({ onChange }) => {
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IMockType[]>([
     { value: "mr", label: "นาย" },
     { value: "mrs", label: "นาง" },
@@ -99,7 +99,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange }) => {
   >([]);
 
   const [formData, setFormData] = useState<IFormData>({
-    collateralType: "บุคคลธรรมดา",
+    personTypeTh: "บุคคลธรรมดา",
     collateralId: 0,
     prefixId: 0,
     prefixType: "",
@@ -107,7 +107,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange }) => {
     firstname: "อัมพิกา",
     lastname: "วรารักษ์",
     idCard: "4697632569658",
-    cif: "CIF",
+    cif: "1234",
 
     houseNumber: "",
     village: "",
@@ -133,6 +133,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange }) => {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
+
   useEffect(() => {
     handleGetData();
     onChange?.(formData);
@@ -149,18 +150,20 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange }) => {
       })
       .catch(() => {});
   };
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
-      <BaseForm label="ประเภทผู้ให้หลักประกัน">
+      <BaseForm required label="ประเภทลูกหนี้">
         <InputText
-          value={formData.collateralType ?? undefined}
+          placeholder="ประเภทลูกหนี้"
+          value={formData.personTypeTh ?? undefined}
           maxLength={51}
-          onChange={(e) => handleChange("collateralType", e)}
+          onChange={(e) => handleChange("personTypeTh", e)}
           disabled
         />
       </BaseForm>
 
-      <BaseForm label="คำนำหน้าชื่อ">
+      <BaseForm required label="คำนำหน้าชื่อ">
         <Dropdown
           data={prefixTypeDropDown}
           value={formData.prefixId ?? undefined}
@@ -201,7 +204,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange }) => {
         />
       </BaseForm>
 
-      <BaseForm required label="CIF">
+      <BaseForm required label="CIF (ลูกหนี้)">
         <InputText
           placeholder="CIF"
           value={formData.cif ?? undefined}
@@ -288,14 +291,11 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange }) => {
               if (data.provinceId !== formData.provinceId) {
                 handleChange("districtId", undefined);
                 setDistrictTypeDropDown([]);
-                setSubDistrictDropDown([]);
               }
             } else {
               handleChange("provinceId", undefined);
               handleChange("districtId", undefined);
-              handleChange("subDistrictId", undefined);
               setDistrictTypeDropDown([]);
-              setSubDistrictDropDown([]);
             }
           }}
           labelKey="dbdProvinceName"
@@ -400,4 +400,4 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange }) => {
   );
 };
 
-export default PersonalGuarantorForm;
+export default PersonalDebtorForm;

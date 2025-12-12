@@ -1,7 +1,7 @@
-import BaseForm from "../../component/ui/baseform.component";
-import InputText from "../../component/ui/inputtext.component";
-import InputDropdown from "../../component/ui/inputdropdown.component";
-import DatePicker from "../../component/ui/datepicker.component";
+import BaseForm from "../../../component/ui/baseform.component";
+import InputText from "../../../component/ui/inputtext.component";
+import InputDropdown from "../../../component/ui/inputdropdown.component";
+import DatePicker from "../../../component/ui/datepicker.component";
 import { useState } from "react";
 
 const CorporateDebtorForm = () => {
@@ -16,7 +16,7 @@ const CorporateDebtorForm = () => {
       </BaseForm>
 
       <BaseForm label="ประเภทนิติบุคคลย่อย">
-        <InputDropdown options={[]} placeholder="ประเภทนิติบุคคลย่อย" disabled />
+        {/* <InputDropdown options={[]} placeholder="ประเภทนิติบุคคลย่อย" disabled /> */}
       </BaseForm>
 
       {/* ประเภทนิติบุคคล */}

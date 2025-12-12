@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
-import BaseForm from "../../component/ui/baseform.component";
-import InputDropdown from "../../component/ui/inputdropdown.component";
-import InputText from "../../component/ui/inputtext.component";
-import DatePicker from "../../component/ui/datepicker.component";
+import BaseForm from "../../../component/ui/baseform.component";
+import InputText from "../../../component/ui/inputtext.component";
+import DatePicker from "../../../component/ui/datepicker.component";
 import { Dayjs } from "dayjs";
 
 interface IFormData {

@@ -1,21 +1,20 @@
-import BaseForm from "../../component/ui/baseform.component";
-import InputText from "../../component/ui/inputtext.component";
-import InputDropdown from "../../component/ui/inputdropdown.component";
+import BaseForm from "../../../component/ui/baseform.component";
+import InputText from "../../../component/ui/inputtext.component";
 import { useEffect, useState } from "react";
-import Dropdown from "../../component/ui/dropdown.component";
+import Dropdown from "../../../component/ui/dropdown.component";
 import {
   ICountryMaster,
   IDistrictMaster,
   IProvinceMaster,
   ISubDistrictMaster,
-} from "../../model/master/masterdata.model";
-import RequestFormService from "../../service/requestform.service";
-import { useToast } from "../../component/ui/toastnotify.component";
-import { useLoading } from "../../component/ui/loading.component";
-import AddressService from "../../service/address.service";
+} from "../../../model/master/masterdata.model";
+import RequestFormService from "../../../service/requestform.service";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useLoading } from "../../../component/ui/loading.component";
+import AddressService from "../../../service/address.service";
 
 interface IFormData {
-  Debtor: string;
+  personTypeTh: string;
   collateralId: number;
   prefixId: number;
   prefixType: string;
@@ -41,7 +40,7 @@ interface IFormData {
   nationality: string;
 }
 interface IErrorMessage {
-  Debtor?: string;
+  personTypeTh?: string;
   collateralId?: string;
   prefixId?: string;
   prefixType?: string;
@@ -100,7 +99,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange }) => {
   >([]);
 
   const [formData, setFormData] = useState<IFormData>({
-    Debtor: "บุคคลธรรมดา",
+    personTypeTh: "บุคคลธรรมดา",
     collateralId: 0,
     prefixId: 0,
     prefixType: "",
@@ -157,9 +156,9 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange }) => {
       <BaseForm required label="ประเภทลูกหนี้">
         <InputText
           placeholder="ประเภทลูกหนี้"
-          value={formData.Debtor ?? undefined}
+          value={formData.personTypeTh ?? undefined}
           maxLength={51}
-          onChange={(e) => handleChange("Debtor", e)}
+          onChange={(e) => handleChange("personTypeTh", e)}
           disabled
         />
       </BaseForm>
