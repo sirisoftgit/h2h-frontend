@@ -16,14 +16,14 @@ const RequestFormController = (
       <Route path="/cancellation" element={<Cancellation />} />
 
       <Route path="/searchbusinessguaranteecontract" element={<SearchBusinessGuaranteeContract />} />
-   
+    <Route path="/request-form/insuranceregistration" element={<Insuranceregistration />} />
 
       <Route path="/request-form/guaranteeagreement" element={<GuaranteeAgreement />} />
 
       <Route path="/fileattachment" element={<FileAttachment />} />
       
     </Route>
-       <Route path="/request-form/insuranceregistration" element={<Insuranceregistration />} />
+      
   </>
 );
 
