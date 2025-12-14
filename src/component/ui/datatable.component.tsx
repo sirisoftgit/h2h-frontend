@@ -260,7 +260,7 @@ export default function DataTable<
                     style={{ maxWidth: col.width, width: col.width }}
                   >
                     <div
-                      className="flex items-center justify-between gap-[10px]"
+                      className="flex items-center justify-start gap-[10px]"
                       onClick={() => {
                         if (col.sort) {
                           handleSortChange(col.key);
@@ -360,19 +360,19 @@ export default function DataTable<
                                   <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.date(
                                     row[col.key as keyof T] as string
                                   )} width={col.width} />
-                                  : "-"}
+                                  : <TruncatedTextWithTooltip text="-"/>}
                             </>
                           ) : col.type === "datetime" ? (
                             <>
                               {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.datetime(
                                 row[col.key as keyof T] as string
-                              )} width={col.width} /> : "-"}
+                              )} width={col.width} /> : <TruncatedTextWithTooltip text="-"/>}
                             </>
                           ) : col.type === "time" ? (
                             <>
                               {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.time(
                                 row[col.key as keyof T] as string
-                              )} width={col.width} /> : "-"}
+                              )} width={col.width} /> : <TruncatedTextWithTooltip text="-"/>}
                             </>
                           ) : (
                             <>
