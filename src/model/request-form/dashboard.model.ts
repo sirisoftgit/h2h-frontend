@@ -39,6 +39,7 @@ export interface IRequestStatusDropdown {
 
 export interface IRequestFormList{
   requestFormId: number,
+  requestFormNumber:string
   requestType: string
   referenceRequestFormId: unknown
   financialInstituteId: unknown
@@ -94,4 +95,10 @@ export interface IRequestFormList{
   transactionCollateralOwnerGroup:unknown
   createByName:string
   updateByName:string
+  //debtor fullname
+  debtorfullName:string
+  //rm1 fullname
+  rm1FullName:string
+  //isEdit
+  isEdit:boolean
 }

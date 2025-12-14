@@ -16,9 +16,11 @@ import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import RequestFormService from "../../service/requestform.service";
 import { IPaggingSearch } from "../../model/common.model";
+import { REQUEST_FORM_STATUS_HTML } from "../../const/requestform-status.html-const";
 
 interface IPaggingWithCardStatus extends IPaggingSearch {
     cardStatus?: "all" | "pending" | "inprogress" | "done"
+    isOwner: boolean
 }
 
 interface ISearch {
@@ -56,19 +58,21 @@ const RequestFormList: React.FC = () => {
     const [pagging, setPagging] = useState<IPaggingWithCardStatus>({
         page: 1,
         size: 20,
+        isOwner: false
     });
     const [totalPage, setTotalPage] = useState<number>(0);
     const [totalItem, setTotalItem] = useState<number>(0);
 
     const [tableData, setTableData] = useState<IRequestFormList[]>([])
     const [assetTypeId, setAssetTypeId] = useState<number[]>([])
+    const [showOnlyMyTask, setShowOnlyMytask] = useState<boolean>(false)
 
     useEffect(() => {
         showLoading()
         RequestFormService.dashboardOption().then((res) => {
             setDashboardMapping(res)
             hideLoading()
-            handleSearch({ ...pagging, cardStatus: "all" })
+            handleSearch({ ...pagging, cardStatus: "all" }, { assetTypeId: assetTypeId })
         })
             .catch((err) => {
                 error({ title: err.error })
@@ -138,7 +142,7 @@ const RequestFormList: React.FC = () => {
         })
     };
 
-    const handleSearch = (pagging: IPaggingWithCardStatus, search?: ISearchAsset, forceCardStatus?: number) => {
+    const handleSearch = (pagging: IPaggingWithCardStatus, search?: ISearchAsset, forceCardStatus?: number, forceShowOnlyMyTask?: boolean) => {
         if (forceCardStatus !== null) {
             switch (forceCardStatus) {
                 case 0: {
@@ -179,6 +183,15 @@ const RequestFormList: React.FC = () => {
                 }
             }
         }
+
+        if (forceShowOnlyMyTask !== undefined) {
+            setShowOnlyMytask(forceShowOnlyMyTask)
+            pagging = { ...pagging, isOwner: forceShowOnlyMyTask }
+        }
+        else {
+            pagging = { ...pagging, isOwner: showOnlyMyTask }
+        }
+
         setPagging(pagging);
         if (search) setCurrentSearch(search);
         handleGetData({ ...pagging, filter: search ? search : currentSearch });
@@ -200,7 +213,8 @@ const RequestFormList: React.FC = () => {
                             onClick={() => {
                                 if (activeIndex !== index) {
                                     setActiveIndex(index)
-                                    handleSearch(pagging, { ...search, assetTypeId: assetTypeId }, index);
+                                    //handleSearchClear() 
+                                    handleSearch(pagging, undefined, index);
                                 }
                             }}
                             {...cardData}
@@ -334,7 +348,9 @@ const RequestFormList: React.FC = () => {
                     <DataTableSticky<IRequestFormList>
                         header="รายการสัญญาหลักประกัน"
                         customExtendHeader={<>
-                            <Checkbox label="กรองเฉพาะงานตัวเอง" />
+                            <Checkbox checked={showOnlyMyTask} label="กรองเฉพาะงานตัวเอง" onChange={(checked) => {
+                                handleSearch(pagging, undefined, undefined, checked);
+                            }} bgColor="#009640" />
                         </>}
                         customButton={
                             <div className="flex gap-[10px]">
@@ -359,7 +375,7 @@ const RequestFormList: React.FC = () => {
                             class: "whitespace-nowrap"
                         }, {
                             header: "เลขที่คำขอ (H2H)",
-                            key: "b",
+                            key: "requestFormNumber",
                             class: "whitespace-nowrap"
                         }, {
                             header: "ประเภทจดทะเบียน",
@@ -371,19 +387,19 @@ const RequestFormList: React.FC = () => {
                             class: "whitespace-nowrap"
                         }, {
                             header: "ชื่อ นามสกุล",
-                            key: "d",
+                            key: "debtorfullName",
                             class: "whitespace-nowrap"
                         }, {
                             header: "สถานะ",
                             key: "statusId",
                             sort: true,
                             class: "whitespace-nowrap",
-                            render:(data)=>{
-                                return <>{data.statusName}</>
+                            render: (data) => {
+                                return <>{REQUEST_FORM_STATUS_HTML[data.statusId]}</>
                             }
                         }, {
                             header: "ผู้รับผิดชอบ",
-                            key: "assignedMaker",
+                            key: "rm1FullName",
                             class: "whitespace-nowrap"
                         }, {
                             header: "วันที่สร้างคำขอ",
@@ -401,7 +417,7 @@ const RequestFormList: React.FC = () => {
                             header: "แก้ไขล่าสุด",
                             key: "updateDate",
                             sort: true,
-                            class: "whitespace-nowrap mr-[10px]",
+                            class: "whitespace-nowrap",
                             type: "datetime"
                         }, {
                             header: "จัดการ",
@@ -409,14 +425,25 @@ const RequestFormList: React.FC = () => {
                             class: "whitespace-nowrap sticky right-0 bg-[#ffffff]",
                             render: (data) => {
                                 return <div className="flex justify-center">
-                                    <Link to={"/request-form/insuranceregistration"}>
-                                        <Button
-                                            iconSrc="/icons/edit.svg"
-                                            outline
-                                            bgColor="GREEN.500"
-                                            className="!w-[42px] !h-[32px]"
-                                        />
-                                    </Link>
+                                    {data.isEdit ?
+                                        <Link to={"/request-form/insuranceregistration"}>
+                                            <Button
+                                                iconSrc="/icons/edit.svg"
+                                                outline
+                                                bgColor="GREEN.500"
+                                                className="!w-[42px] !h-[32px]"
+                                            />
+                                        </Link>
+                                        :
+                                        <Link to={"/request-form/insuranceregistration"}>
+                                            <Button
+                                                iconSrc="/icons/view.svg"
+                                                outline
+                                                bgColor="BLUE.500"
+                                                className="!w-[42px] !h-[32px]"
+                                            />
+                                        </Link>
+                                    }
                                 </div>
                             }
                         }]}
