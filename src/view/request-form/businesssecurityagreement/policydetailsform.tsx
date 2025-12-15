@@ -41,11 +41,21 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
       .map(([key]) => key);
   };
 
+
   useEffect(() => {
     const result = getAssetKeysHasData(value);
     setAssetsHasData(result);
   }, [value]);
 
+  const handleChange = <K extends keyof IFormData>(
+    key: K,
+    data: IFormData[K]
+  ) => {
+    onChange?.({
+      ...value,
+      [key]: data,
+    });
+  };
 
   const items = [
     "เงินฝาก",
@@ -107,11 +117,18 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
         </BaseForm>
 
         {/* ตารางข้อมูลด้านขวา */}
-        {assetsHasData.includes("assetItemDepositAccount") && <Deposits />}
+        {assetsHasData.includes("assetItemDepositAccount") && (
+          <Deposits
+            value={value?.assetItemDepositAccount}
+            onChange={(data) => handleChange("assetItemDepositAccount", data)}
+          />
+        )}
         {assetsHasData.includes("assetItemInventoryGoods") && <Inventory />}
         {assetsHasData.includes("assetItemRentalRight") && <Leasehold />}
         {assetsHasData.includes("assetItemClaimRight") && <ClaimRights />}
-        {assetsHasData.includes("assetItemMachine") && <Machine value={value?.assetItemMachine}/>}
+        {assetsHasData.includes("assetItemMachine") && (
+          <Machine value={value?.assetItemMachine} onChange={onChange} />
+        )}
       </div>
     </>
   );

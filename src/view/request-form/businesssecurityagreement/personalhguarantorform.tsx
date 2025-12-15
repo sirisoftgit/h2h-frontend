@@ -21,11 +21,7 @@ import {
 
 export interface IFormData {
   cifNumber: string;
-  personType: {
-    dbdPersonTypeCode: string;
-    personTypeTh: string;
-    personTypeEn: string;
-  };
+  personType: IPersonType
   address: IAddress;
   individualInfo: IIndividualInfo;
   juristicInfo: IJuristicInfo;
@@ -73,11 +69,6 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
   >([]);
 
   const [formData, setFormData] = useState<Partial<IFormData>>({
-    personType: {
-      dbdPersonTypeCode: "",
-      personTypeTh: "บุคคลธรรมดา",
-      personTypeEn: "",
-    },
   });
 
   const [errorMessage, setErrorMessage] = useState<
