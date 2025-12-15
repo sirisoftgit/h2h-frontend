@@ -1,5 +1,5 @@
 import { error } from "console";
-import { getAuthToken, useAuth , forceLogout} from "../auth/authcontext";
+import { getAuthToken, useAuth, forceLogout } from "../auth/authcontext";
 import { useToast } from "../component/ui/toastnotify.component";
 
 const BASE_URL = import.meta.env.VITE_BE_LINK || "";
@@ -17,9 +17,17 @@ export async function HttpService<T = unknown>(
   const token = getAuthToken();
   const actionForceLogout = forceLogout
 
-  let headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
+  const isFormData = options?.body instanceof FormData;
+
+  let headers: Record<string, string> = {};
+
+  // ตั้ง Content-Type เฉพาะ JSON เท่านั้น
+  if (!isFormData) {
+    headers["Content-Type"] = "application/json";
+  }
+  else {
+
+  }
 
   if (options?.headers) {
     if (options.headers instanceof Headers) {
@@ -54,7 +62,7 @@ export async function HttpService<T = unknown>(
     } else {
       if (response.status === 401) {
         actionForceLogout()
-        throw {error:"Session หมดอายุ"};
+        throw { error: "Session หมดอายุ" };
       }
       throw await response.json();
     }
@@ -70,13 +78,13 @@ export const api = {
   post: <T>(url: string, body?: any, options?: RequestInit) =>
     HttpService<T>(url, {
       method: "POST",
-      body: JSON.stringify(body),
+      body: body !== undefined ? JSON.stringify(body) : undefined,
       ...options,
     }),
   put: <T>(url: string, body?: any, options?: RequestInit) =>
     HttpService<T>(url, {
       method: "PUT",
-      body: JSON.stringify(body),
+      body: body !== undefined ? JSON.stringify(body) : undefined,
       ...options,
     }),
   delete: <T>(url: string, options?: RequestInit) =>
@@ -84,7 +92,13 @@ export const api = {
   patch: <T>(url: string, body?: any, options?: RequestInit) =>
     HttpService<T>(url, {
       method: "PATCH",
-      body: JSON.stringify(body),
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      ...options,
+    }),
+  uploadFiles: <T>(url: string, formData: FormData, options?: RequestInit) =>
+    HttpService<T>(url, {
+      method: "POST",
+      body: formData,
       ...options,
     }),
 };

@@ -7,38 +7,46 @@ import { forwardRef, useImperativeHandle, useRef } from "react";
 import { IFileInfo } from "../../model/file.model";
 
 interface UploadSessionProps {
-  initialFiles:  IFileInfo[];
+  initialFiles: IFileInfo[];
+  disabled?:boolean
 }
 
-export const UploadSession = forwardRef((props: UploadSessionProps, ref) => {
-  const draggerRef = useRef<any>(null);
+export interface IUploadSessionRef {
+  getOldFiles: () => IFileInfo[];
+  getNewFiles: () => IFileInfo[];
+}
 
-  useImperativeHandle(ref, () => ({
-      getOldFiles: ()=> {
-        return (draggerRef.current?.getOldFiles() as IFileInfo[])??[]
+export const UploadSession = forwardRef<IUploadSessionRef, UploadSessionProps>(
+  (props, ref) => {
+    const draggerRef = useRef<any>(null);
+
+    useImperativeHandle(ref, () => ({
+      getOldFiles: () => {
+        return (draggerRef.current?.getOldFiles() as IFileInfo[]) ?? []
       },
-      getNewFiles: ()=> {
-        return (draggerRef.current?.getNewFiles() as IFileInfo[])??[]
+      getNewFiles: () => {
+        return (draggerRef.current?.getNewFiles() as IFileInfo[]) ?? []
       }
     }));
 
-  return (
-    <div className="mt-3">
-      <BaseForm>
-        <div className="w-[116px] h-[38px]">
-          <Button
-            text="เลือก"
-            bgColor={`${COLORS.GREEN[600]}`}
-            iconSrc="/icons/choose-green.svg"
-            outline
-            onClick={() => draggerRef.current?.open()}
-          />
-        </div>
+    return (
+      <div className="mt-3">
+        <BaseForm>
+          <div className="w-[116px] h-[38px]">
+            <Button
+              text="เลือก"
+              bgColor={`${COLORS.GREEN[600]}`}
+              iconSrc="/icons/choose-green.svg"
+              outline
+              onClick={() => draggerRef.current?.open()}
+              disabled={props.disabled=== true ? true: false}
+            />
+          </div>
 
-        <div className="mt-2">
-          <UploadField ref={draggerRef} initialFiles={props.initialFiles}/>
-        </div>
-      </BaseForm>
-    </div>
-  );
-})
+          <div className="mt-2">
+            <UploadField ref={draggerRef} initialFiles={props.initialFiles} disabled={props.disabled}/>
+          </div>
+        </BaseForm>
+      </div>
+    );
+  })
