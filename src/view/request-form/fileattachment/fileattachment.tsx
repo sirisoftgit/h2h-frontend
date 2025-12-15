@@ -42,7 +42,7 @@ const FileAttachment: React.FC = () => {
       showLoading();
 
       RequestFormFileAttachmentService.getFileAttachmentTemplate(id ?? "").then(res => {
-        setTemplate([])
+        setTemplate(res)
         hideLoading()
       }).catch(err => {
         error({ title: err.error })
@@ -50,13 +50,16 @@ const FileAttachment: React.FC = () => {
       })
     };
 
+    if (mode !== "edit" && mode !== "view") {
+      setCurrentMode("view")
+    }
+    else {
+      setCurrentMode(mode)
+    }
+
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, id]);
-
-  if (mode !== "edit" && mode !== "view") {
-    setCurrentMode("view")
-  }
 
   const popupRef = useRef<IPopupRef>(null);
 
@@ -65,12 +68,10 @@ const FileAttachment: React.FC = () => {
   };
 
   const handleSave = () => {
-    //console.log(identificationRef.current?.getNewFiles());
-    //popupRef.current?.closePopup();
     const body = new FormData();
+    const deleteFileIds: number[] = []
 
     Object.entries(uploadRefs.current).forEach(([templateNameEn, ref]) => {
-      console.log(templateNameEn)
       const newFileList = ref?.getNewFiles()
       if (newFileList) {
         newFileList.forEach((fileInfo) => {
@@ -82,6 +83,30 @@ const FileAttachment: React.FC = () => {
           }
         });
       }
+
+      const oldFileList = ref?.getOldFiles()
+      if (oldFileList) {
+        oldFileList.forEach((fileInfo) => {
+          if (fileInfo.isDelete === true) {
+            deleteFileIds.push(fileInfo.fileId as number)
+          }
+        });
+      }
+    })
+
+    if (deleteFileIds.length > 0) {
+      console.log(deleteFileIds.toString())
+      body.append("DeleteFiles","["+deleteFileIds.toString()+"]");
+    }
+
+
+    showLoading()
+    RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body).then(res => {
+      success({ title: "บันทึกสำเร็จ" })
+      hideLoading()
+    }).catch(err => {
+      error({ title: err.error })
+      hideLoading()
     })
   };
 
@@ -114,23 +139,25 @@ const FileAttachment: React.FC = () => {
             </div>
           </PopupDialog>
 
-          {template.map((templateGroup, index) => {
-            return <div key={index}>
-              <div className="space-y-[1.5rem]">
-                <Panel header={templateGroup.attachmentGroupName}>
-                  {templateGroup.templates.map((template, index) => {
-                    return <BaseForm
-                      label={template.templateNameTh}
-                      required={template.isRequired}
-                    >
-                      <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
-                        initialFiles={template.attachmentItems} disabled={currentMode === "view"} />
-                    </BaseForm>
-                  })}
-                </Panel>
+          <div className="grid grid-cols-1 gap-[1rem]">
+            {template.map((templateGroup, index) => {
+              return <div key={index}>
+                <div className="space-y-[1.5rem]">
+                  <Panel header={templateGroup.attachmentGroupName}>
+                    {templateGroup.templates.map((template, index) => {
+                      return <BaseForm key={index}
+                        label={template.templateNameTh}
+                        required={template.isRequired}
+                      >
+                        <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
+                          initialFiles={template.attachmentItems} disabled={currentMode === "view"} />
+                      </BaseForm>
+                    })}
+                  </Panel>
+                </div>
               </div>
-            </div>
-          })}
+            })}
+          </div>
 
           <div className="space-y-8">
             <div className="grid mt-6 space-x-4">
@@ -149,6 +176,7 @@ const FileAttachment: React.FC = () => {
                     bgColor="#FFE0B2"
                     textColor="#EF6C00"
                     className="text-[16px] font-bold"
+                    onClick={() => { handleSave() }}
                   />
                 </div>
                 <div className=" w-[100px] h-[40px]">

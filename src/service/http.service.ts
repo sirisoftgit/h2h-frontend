@@ -2,7 +2,7 @@ import { error } from "console";
 import { getAuthToken, useAuth, forceLogout } from "../auth/authcontext";
 import { useToast } from "../component/ui/toastnotify.component";
 
-const BASE_URL = import.meta.env.VITE_BE_LINK || "";
+export const BASE_URL = import.meta.env.VITE_BE_LINK || "";
 
 function headersToObject(headers: Headers): Record<string, string> {
   const obj: Record<string, string> = {};

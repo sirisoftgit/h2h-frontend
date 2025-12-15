@@ -1,5 +1,5 @@
 export interface IFileInfo{
-    id?:number
+    fileId?:number
     name:string
     link:string
     isDelete:boolean

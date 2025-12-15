@@ -5,5 +5,9 @@ const RequestFormFileAttachmentService = {
     async getFileAttachmentTemplate(id: number|string): Promise<IFileAttachmentTemplate[]> {
         return api.get(`/api/registeration/new/upload/${id}`,)
       },
+
+    async uploadFileAttachment(id: number|string,body:FormData): Promise<unknown>{
+      return api.uploadFiles(`/api/registeration/new/upload/${id}`,body)
+    }
 }
 export default RequestFormFileAttachmentService;

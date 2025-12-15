@@ -32,16 +32,15 @@ export const UploadSession = forwardRef<IUploadSessionRef, UploadSessionProps>(
     return (
       <div className="mt-3">
         <BaseForm>
-          <div className="w-[116px] h-[38px]">
+          {props.disabled !== true &&<div className="w-[116px] h-[38px]">
             <Button
               text="เลือก"
               bgColor={`${COLORS.GREEN[600]}`}
               iconSrc="/icons/choose-green.svg"
               outline
               onClick={() => draggerRef.current?.open()}
-              disabled={props.disabled=== true ? true: false}
             />
-          </div>
+          </div>}
 
           <div className="mt-2">
             <UploadField ref={draggerRef} initialFiles={props.initialFiles} disabled={props.disabled}/>

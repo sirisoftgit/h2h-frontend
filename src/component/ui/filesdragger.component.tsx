@@ -4,6 +4,7 @@ import { IFileInfo } from "../../model/file.model";
 import TooltipCustom from "./tooltipcustom.component";
 import { Link } from "react-router-dom";
 import { Button } from "./button.component";
+import { BASE_URL } from "../../service/http.service";
 
 interface FilesDraggerProps {
   initialFiles: IFileInfo[];
@@ -122,7 +123,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
           className={`flex flex-col justify-center items-center h-[200px] rounded-md cursor-pointer transition 
           ${(isDragging &&(props.disabled !== true)) ? "bg-gray-100 border-blue-500 border" : "border border-transparent"} `}
         >
-          <img src="icons/upload.svg" />
+          <img src="/icons/upload.svg" />
 
           <p className="text-gray-400 mt-6">Drag and drop files here.</p>
 
@@ -147,7 +148,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                         <td className="p-[0.5rem] border-t border-gray-300">
                           <div className="flex gap-[1rem]">
                             <TooltipCustom title="ดูไฟล์">
-                              <Link to={oldfile.link} target="_blank">
+                              <Link to={BASE_URL+"/"+oldfile.link} target="_blank">
                                 <Button
                                   iconSrc="/icons/view.svg"
                                   outline
@@ -156,7 +157,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                                 />
                               </Link>
                             </TooltipCustom>
-                            <TooltipCustom title="ลบไฟล์">
+                            {props.disabled !== true &&<TooltipCustom title="ลบไฟล์">
                               <Button
                                 iconSrc="/icons/delete.svg"
                                 outline
@@ -176,9 +177,8 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                                     },
                                   })
                                 }
-                                disabled={props.disabled === true? true:false}
                               />
-                            </TooltipCustom>
+                            </TooltipCustom>}
                           </div>
                         </td>
                       </tr>
@@ -200,7 +200,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                                 />
                               </Link>
                             </TooltipCustom>
-                            <TooltipCustom title="ลบไฟล์">
+                            {props.disabled !== true &&<TooltipCustom title="ลบไฟล์">
                               <Button
                                 iconSrc="/icons/delete.svg"
                                 outline
@@ -215,9 +215,8 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                                   })
                                 }
                                 }
-                                disabled={props.disabled === true? true:false}
                               />
-                            </TooltipCustom>
+                            </TooltipCustom>}
                           </div>
                         </td>
                       </tr>
