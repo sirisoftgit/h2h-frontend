@@ -86,6 +86,7 @@ const InsuranceregistrationPage: React.FC = () => {
   };
 
   const handleSave = () => {
+    console.log("save: ",policyData)
     if (!popupMode) return;
 
     if (popupMode === "draft") {
@@ -189,7 +190,7 @@ const InsuranceregistrationPage: React.FC = () => {
           </Panel>
 
           <Panel header="รายละเอียดหลักประกัน" defaultOpen={true}>
-            <Policydetailsform value={policyData} />
+            <Policydetailsform value={policyData} onChange={setPolicyData}/>
           </Panel>
 
           <Panel

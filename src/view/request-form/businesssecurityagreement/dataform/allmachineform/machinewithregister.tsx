@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import BaseForm from "../../../../../component/ui/baseform.component";
 import InputText from "../../../../../component/ui/inputtext.component";
 import Dropdown from "../../../../../component/ui/dropdown.component";
@@ -7,7 +7,9 @@ import { PriorityCreditorForm } from "./prioritycreditorform";
 
 import { IAssetItemMachine } from "../../../../../model/request-form/insuranceregistration/assetitem.model";
 
-
+interface IFormData {
+  
+}
 
 interface Props {
   value?: IAssetItemMachine | null;
@@ -17,6 +19,11 @@ interface Props {
 export const MachineWithRegister: React.FC<Props> = ({ value, onChange }) => {
   const [showForm, setShowForm] = useState(false);
 
+  const [formData,setFormData] = useState<IAssetItemMachine>({})
+
+  useEffect(()=>{
+      setFormData(value??{})
+  },[])
   console.log(value?.machineName);
   return (
     <>
