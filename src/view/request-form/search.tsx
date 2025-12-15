@@ -58,9 +58,9 @@ const RequestFormSearch: React.FC = () => {
         showLoading()
         const payload = [{...targetAssetType,assetItems:selectAssets}]
         RequestFormService.registration(payload)
-            .then((res:any) => {
+            .then((res:{requestFormId:string|null}) => {
                 hideLoading()
-                navigate("/request-form/insuranceregistration/view/"+res.id)
+                navigate("/request-form/insuranceregistration/view/"+res.requestFormId)
             })
             .catch(err => {
                 error({ title: err.error })

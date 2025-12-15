@@ -15,7 +15,7 @@ const RequestFormService = {
     return api.get(`/api/registeration/search-loan-contract/${loanContractNo}`);
   },
 
-  async registration(payload:IRequestFormSearchResult[]): Promise<unknown> {
+  async registration(payload:IRequestFormSearchResult[]): Promise<{requestFormId:string|null}> {
     return api.post(`/api/registeration/new`, payload);
   },
 
