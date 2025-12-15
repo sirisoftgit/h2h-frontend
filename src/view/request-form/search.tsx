@@ -53,10 +53,14 @@ const RequestFormSearch: React.FC = () => {
     }
     const handleSave = () => {
         if (selectAssets.length === 0 || !currentSearch) return
+        const targetAssetType = searchResult.find(assetType=>(assetType.assetType === selectAssetType))
+        if(!targetAssetType) { return;}
         showLoading()
-        RequestFormService.registration(currentSearch,selectAssets)
-            .then(res => {
+        const payload = [{...targetAssetType,assetItems:selectAssets}]
+        RequestFormService.registration(payload)
+            .then((res:any) => {
                 hideLoading()
+                navigate("/request-form/insuranceregistration/view/"+res.id)
             })
             .catch(err => {
                 error({ title: err.error })
@@ -135,7 +139,7 @@ const RequestFormSearch: React.FC = () => {
                                                 render: (row, index) => {
                                                     return <>
                                                         {
-                                                            assetType.assetType !== "ไม้ยืนต้น" ?
+                                                            assetType.assetTypeId !== 3 ?
                                                                 <Checkbox
                                                                     checked={selectAssets.includes(row)} disabled={selectAssetType !== assetType.assetType} bgColor="#009640"
                                                                     onChange={() => {

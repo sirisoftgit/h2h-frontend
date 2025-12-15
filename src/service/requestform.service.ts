@@ -15,11 +15,8 @@ const RequestFormService = {
     return api.get(`/api/registeration/search-loan-contract/${loanContractNo}`);
   },
 
-  async registration(loanContractNumber:string,collacterals: IAssetItemForCreate[]): Promise<unknown> {
-    return api.post(`/api/registeration/new`, {
-      loanContractNumber:loanContractNumber,
-      collacterals: collacterals,
-    });
+  async registration(payload:IRequestFormSearchResult[]): Promise<unknown> {
+    return api.post(`/api/registeration/new`, payload);
   },
 
   //dashboard
