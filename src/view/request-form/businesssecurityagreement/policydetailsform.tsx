@@ -78,6 +78,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
 
     return assetsHasData.includes(assetKey);
   };
+
   return (
     <>
       <div className=" lg:grid-cols-2 gap-6 mt-3 mx-3">
@@ -110,8 +111,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
         {assetsHasData.includes("assetItemInventoryGoods") && <Inventory />}
         {assetsHasData.includes("assetItemRentalRight") && <Leasehold />}
         {assetsHasData.includes("assetItemClaimRight") && <ClaimRights />}
-        {assetsHasData.includes("assetItemMachine") && <Machine />}
-        <Machine />
+        {assetsHasData.includes("assetItemMachine") && <Machine value={value?.assetItemMachine}/>}
       </div>
     </>
   );

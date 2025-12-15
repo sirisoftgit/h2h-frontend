@@ -1,4 +1,4 @@
-import { IAssetItem } from "./assetitem.model";
+import { IAssetItem, IAssetItemMachine } from "./assetitem.model";
 
 export interface IRegistrationGetEditResponse {
   loanContractDate: string;
@@ -86,4 +86,8 @@ export interface IPersonType {
   dbdPersonTypeCode?: string;
   personTypeTh?: string;
   personTypeEn?: string;
+}
+
+export interface IMachineProps {
+  value?: IAssetItemMachine[];
 }

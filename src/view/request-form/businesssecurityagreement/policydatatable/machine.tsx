@@ -1,13 +1,13 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Button } from "../../../../component/ui/button.component";
 import DataTable from "../../../../component/ui/datatable.component";
 import PopupDialog, {
   IPopupRef,
 } from "../../../../component/ui/popupdialog.component";
 import { COLORS } from "../../../../const/color.const";
-import { DepositForm } from "../dataform/depositform";
-import { ClaimRightsForm } from "../dataform/allclaimrightsform/claimrightsform";
 import { MachineregistrationformUI } from "../dataform/allmachineform/machineregistrationform";
+import { IAssetItemMachine } from "../../../../model/request-form/insuranceregistration/assetitem.model";
+import { IMachineProps } from "../../../../model/request-form/insuranceregistration/insuranceregistration";
 
 const mockData = [
   {
@@ -20,7 +20,9 @@ const mockData = [
   },
 ];
 
-export const Machine: React.FC = () => {
+
+
+export const Machine: React.FC<IMachineProps> = ({ value }) => {
   const popupRef = useRef<IPopupRef>(null);
   const columns = [
     { header: "ประเภทของเครื่องจักร", key: "guaranteeType" },
@@ -34,9 +36,13 @@ export const Machine: React.FC = () => {
       render: () => <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>,
     },
   ];
-  const handleEdit = () => {
+
+  const [selectedMachine, setSelectedMachine] = useState<IAssetItemMachine | null>(null);
+  const handleEdit = (row: any, index: number) => {
+    setSelectedMachine(value?.[index] ?? null);
     popupRef.current?.openPopup();
   };
+  console.log("Machine: ", value);
   return (
     <>
       <div className="w-full mt-4">
@@ -53,7 +59,7 @@ export const Machine: React.FC = () => {
       </div>
 
       <PopupDialog ref={popupRef} header="สิทธิเรียกร้อง">
-        <MachineregistrationformUI />
+          <MachineregistrationformUI value={selectedMachine} />
         {/* ปุ่มด้านล่าง */}
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
