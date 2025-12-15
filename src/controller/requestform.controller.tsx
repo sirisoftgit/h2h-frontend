@@ -16,7 +16,8 @@ const RequestFormController = (
       <Route path="/cancellation" element={<Cancellation />} />
 
       <Route path="/searchbusinessguaranteecontract" element={<SearchBusinessGuaranteeContract />} />
-    <Route path="/request-form/insuranceregistration" element={<Insuranceregistration />} />
+      <Route path="/request-form/insuranceregistration/:mode" element={<Insuranceregistration />} />
+      <Route path="/request-form/insuranceregistration/:mode/:id" element={<Insuranceregistration />} />
 
       <Route path="/request-form/guaranteeagreement" element={<GuaranteeAgreement />} />
 

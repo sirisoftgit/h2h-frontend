@@ -1,10 +1,11 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
-
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import Layout from "../../../component/ui/layout.component";
 import Panel from "../../../component/ui/panel.component";
-import PopupDialog, { IPopupRef } from "../../../component/ui/popupdialog.component";
+import PopupDialog, {
+  IPopupRef,
+} from "../../../component/ui/popupdialog.component";
 import { DBDresponseform } from "./dbdresponseform";
 import { Approvalrequestform } from "./approvalrequestform";
 import PersonalGuarantorForm from "./personalhguarantorform";
@@ -17,8 +18,14 @@ import { Amountinputform } from "./amountInputform";
 import { Insuranceform } from "./insuranceform";
 import { Button } from "../../../component/ui/button.component";
 import { COLORS } from "../../../const/color.const";
+import RequestFormService from "../../../service/requestform.service";
 
+type Params = {
+  mode?: string;
+  id?: string;
+};
 const InsuranceregistrationPage: React.FC = () => {
+  const { mode, id } = useParams<Params>();
   const [guarantorType, setGuarantorType] = useState<"personal" | "corporate">(
     "personal"
   );
@@ -36,6 +43,19 @@ const InsuranceregistrationPage: React.FC = () => {
   const [amountData, setAmountData] = useState({});
   const [insuranceData, setInsuranceData] = useState({});
 
+  useEffect(() =>{
+    if (mode !== "add") {
+        RequestFormService.getRegistrationById(Number(id))
+        .then((res)=>{
+          setDebtorData(res.debtorInfo)
+          setGuarantorData(res.collacteralOwnerInfo)
+        }).catch(()=>{
+
+        })
+
+    }
+
+  },[mode,id])
   const handleSave = () => {
     const payload = {
       dbd: dbdData,
@@ -49,6 +69,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
     console.log("Payload: ", payload);
   };
+  console.log(mode);
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
       <>
@@ -64,7 +85,7 @@ const InsuranceregistrationPage: React.FC = () => {
           {/* ---------------- ผู้ให้หลักประกัน ---------------- */}
           <Panel header="ข้อมูลผู้ให้หลักประกัน" defaultOpen={true}>
             {guarantorType === "personal" ? (
-              <PersonalGuarantorForm onChange={setGuarantorData} />
+              <PersonalGuarantorForm onChange={setGuarantorData} value={guarantorData} mode={mode}/>
             ) : (
               <CorporateGuarantorForm />
             )}
@@ -73,7 +94,7 @@ const InsuranceregistrationPage: React.FC = () => {
           {/* ---------------- ลูกหนี้ ---------------- */}
           <Panel header="ข้อมูลลูกหนี้" defaultOpen={true}>
             {debtorType === "personal" ? (
-              <PersonalDebtorForm onChange={setDebtorData} />
+              <PersonalDebtorForm onChange={setDebtorData} value={debtorData} mode={mode}/>
             ) : (
               <CorporateDebtorForm />
             )}
