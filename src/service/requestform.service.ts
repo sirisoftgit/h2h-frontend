@@ -6,7 +6,7 @@ import {
   IRequestFormSearchResult,
 } from "../model/request-form/search.model";
 import { api } from "./http.service";
-import { IRegistrationGetEditResponse } from "../model/request-form/insuranceregistration/insuranceregistration";
+import { IRegistrationGetEditResponse, IRegistrationPayload } from "../model/request-form/insuranceregistration/insuranceregistration";
 
 const RequestFormService = {
   async searchAssetByLoanContractNo(
@@ -35,8 +35,14 @@ const RequestFormService = {
     return api.get(`/api/registeration/create`,)
   },
 
-      async getRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
+  async getRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
     return api.get(`/api/registeration/edit/${id}`,)
   },
+
+async putRegistrationMode(mode: string, payload: IRegistrationPayload): Promise<IRegistrationPayload> {
+  const queryMode = mode === "edit" ? "edit" : "draft";
+  return api.put(`/api/registeration/new?mode=${queryMode}`, payload);
+}
+
 };
 export default RequestFormService;

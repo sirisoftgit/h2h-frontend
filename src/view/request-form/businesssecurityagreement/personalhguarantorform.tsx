@@ -21,7 +21,11 @@ import {
 
 export interface IFormData {
   cifNumber: string;
-  personType: IPersonType;
+  personType: {
+    dbdPersonTypeCode: string;
+    personTypeTh: string;
+    personTypeEn: string;
+  };
   address: IAddress;
   individualInfo: IIndividualInfo;
   juristicInfo: IJuristicInfo;
@@ -68,7 +72,13 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
     ICountryMaster[]
   >([]);
 
-  const [formData, setFormData] = useState<Partial<IFormData>>({});
+  const [formData, setFormData] = useState<Partial<IFormData>>({
+    personType: {
+      dbdPersonTypeCode: "",
+      personTypeTh: "บุคคลธรรมดา",
+      personTypeEn: "",
+    },
+  });
 
   const [errorMessage, setErrorMessage] = useState<
     Record<string, string | undefined>
@@ -117,14 +127,19 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
   }, [formData]);
 
   const handleGetData = () => {
+    showLoading();
     RequestFormService.getRegistrationCreate()
       .then((res) => {
         setProvinceDropDown(res.provinces);
         setDistrictTypeDropDown(res.districts);
         setSubDistrictDropDown(res.subDistricts);
         setNationalityDropDown(res.countryClass);
+        hideLoading();
       })
-      .catch(() => {});
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      });
   };
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
@@ -140,7 +155,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
       <BaseForm label="คำนำหน้าชื่อ">
         <Dropdown
           data={prefixTypeDropDown}
-          value={formData.individualInfo?.prefixThId ?? undefined}
+          value={formData.individualInfo?.prefixThId ?? ""}
           onChange={(val) => handleChange(["individualInfo", "prefixTh"], val)}
           labelKey="label"
           valueKey="value"

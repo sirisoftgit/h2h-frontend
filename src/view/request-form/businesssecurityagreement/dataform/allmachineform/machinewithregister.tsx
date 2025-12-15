@@ -3,12 +3,21 @@ import BaseForm from "../../../../../component/ui/baseform.component";
 import InputText from "../../../../../component/ui/inputtext.component";
 import Dropdown from "../../../../../component/ui/dropdown.component";
 import { Button } from "../../../../../component/ui/button.component";
-import { ClaimRightsForm } from "../allclaimrightsform/claimrightsform";
-import { ClaimRightsRadio } from "../allclaimrightsform/claimrightradio";
+import { PriorityCreditorForm } from "./prioritycreditorform";
 
-export const MachineWithRegister: React.FC = () => {
+import { IAssetItemMachine } from "../../../../../model/request-form/insuranceregistration/assetitem.model";
+
+
+
+interface Props {
+  value?: IAssetItemMachine | null;
+  onChange?: (data: IAssetItemMachine) => void;
+}
+
+export const MachineWithRegister: React.FC<Props> = ({ value, onChange }) => {
   const [showForm, setShowForm] = useState(false);
 
+  console.log(value?.machineName);
   return (
     <>
       {/* ================= ข้อมูลเครื่องจักร ================= */}
@@ -217,7 +226,7 @@ export const MachineWithRegister: React.FC = () => {
         </div>
       </div>
       <div className="w-[calc(50%-8px)]"></div>
-      {showForm && <ClaimRightsRadio  check={false}/>}
+      {showForm && <PriorityCreditorForm />}
     </>
   );
 };

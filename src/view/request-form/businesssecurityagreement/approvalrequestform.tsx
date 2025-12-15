@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Dayjs } from "dayjs";
 import { IBaacBranchMaster } from "../../../model/master/masterdata.model";
 import RequestFormService from "../../../service/requestform.service";
@@ -6,40 +6,31 @@ import BaseForm from "../../../component/ui/baseform.component";
 import Dropdown from "../../../component/ui/dropdown.component";
 import DatePicker from "../../../component/ui/datepicker.component";
 
-
 interface IFormData {
-  branchName: string;
-  placeName: string;
-  days: string;
+  branchId: string;
+  createDate: string;
 }
 
 interface IErrorMessage {
-  branchName?: string;
-  placeName?: string;
-  days?: string;
+  branchId?: string;
+  createDate?: string;
 }
 
-interface IMockBranch {
-  value: string;
-  label: string;
-}
-
-interface IMockPlace {
-  value: string;
-  label: string;
-}
 interface Props {
-  onChange?: (data: any) => void;
+  value?: Partial<IFormData>;
+  mode?: string | undefined;
+  onChange?: (data: IFormData) => void;
 }
-export const Approvalrequestform: React.FC<Props> = ({ onChange }) => {
+export const Approvalrequestform: React.FC<Props> = ({
+  onChange,
+  mode,
+  value,
+}) => {
   const [branchDropDown, setBranchDropDown] = useState<IBaacBranchMaster[]>([]);
   const [placeDropDown, setPlaceDropDown] = useState<IBaacBranchMaster[]>([]);
 
-  const [formData, setFormData] = useState<IFormData>({
-    branchName: "",
-    placeName: "",
-    days: "",
-  });
+  const [formData, setFormData] = useState<Partial<IFormData>>({});
+
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
   const handleChange = (key: keyof IFormData, value: any) => {
@@ -48,9 +39,24 @@ export const Approvalrequestform: React.FC<Props> = ({ onChange }) => {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
+  const isSyncingFromParent = useRef(false);
+
   useEffect(() => {
-    handleGetData();
-    onChange?.(formData);
+    handleGetData()
+  }, []);
+  useEffect(() => {
+    if (value) {
+      isSyncingFromParent.current = true;
+      setFormData(value);
+    }
+  }, [value]);
+
+  useEffect(() => {
+    if (isSyncingFromParent.current) {
+      isSyncingFromParent.current = false;
+      return;
+    }
+    onChange?.(formData as IFormData);
   }, [formData]);
 
   const handleGetData = () => {
@@ -70,8 +76,8 @@ export const Approvalrequestform: React.FC<Props> = ({ onChange }) => {
           <div className="w-full">
             <Dropdown
               data={branchDropDown}
-              value={formData.branchName ?? undefined}
-              onChange={(val) => handleChange("branchName", val)}
+              value={formData.branchId ?? undefined}
+              onChange={(val) => handleChange("branchId", val)}
               labelKey="branchName"
               valueKey="baacBranchId"
             />
@@ -82,8 +88,8 @@ export const Approvalrequestform: React.FC<Props> = ({ onChange }) => {
           <div className="w-full">
             <Dropdown
               data={placeDropDown}
-              value={formData.placeName ?? undefined}
-              onChange={(val) => handleChange("placeName", val)}
+              value={formData.branchId ?? undefined}
+              onChange={(val) => handleChange("branchId", val)}
               labelKey="branchName"
               valueKey="baacBranchId"
             />
@@ -94,13 +100,13 @@ export const Approvalrequestform: React.FC<Props> = ({ onChange }) => {
           <div className="w-full">
             <DatePicker
               pickerType="date"
-              value={formData.days}
+              value={formData.createDate}
               onChange={(val: Dayjs | null) =>
-                handleChange("days", val?.format("YYYY-MM-DD") ?? "")
+                handleChange("createDate", val?.format("YYYY-MM-DD") ?? "")
               }
               placeholder="วันที่จัดทำ"
               onClear={() => {
-                handleChange("days", undefined);
+                handleChange("createDate", undefined);
               }}
             />
           </div>

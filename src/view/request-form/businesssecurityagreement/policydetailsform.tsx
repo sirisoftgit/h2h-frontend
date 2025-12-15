@@ -1,8 +1,5 @@
 import BaseForm from "../../../component/ui/baseform.component";
 import Checkbox from "../../../component/ui/checkbox.component";
-import  {
-  IPopupRef,
-} from "../../../component/ui/popupdialog.component";
 import { useEffect, useRef, useState } from "react";
 import { COLORS } from "../../../const/color.const";
 import { Deposits } from "./policydatatable/deposits";
@@ -10,23 +7,44 @@ import { Inventory } from "./policydatatable/inventory";
 import { Leasehold } from "./policydatatable/leasehold";
 import { ClaimRights } from "./policydatatable/claimrights";
 import { Machine } from "./policydatatable/machine";
+import {
+  IAssetItemClaimRight,
+  IAssetItemDepositAccount,
+  IAssetItemInventoryGoods,
+  IAssetItemMachine,
+  IAssetItemRentalRight,
+  IAssetItemTree,
+} from "../../../model/request-form/insuranceregistration/assetitem.model";
 
 interface IFormData {
-  AssetTypeName: string;
+  assetItemClaimRight?: IAssetItemClaimRight[];
+  assetItemDepositAccount?: IAssetItemDepositAccount[];
+  assetItemInventoryGoods?: IAssetItemInventoryGoods[];
+  assetItemMachine?: IAssetItemMachine[];
+  assetItemRentalRight?: IAssetItemRentalRight[];
+  assetItemTree?: IAssetItemTree[];
 }
 interface Props {
+  value?: Partial<IFormData>;
   onChange?: (data: any) => void;
 }
-export const Policydetailsform: React.FC<Props> = ({ onChange }) => {
-  const [formData, setFormData] = useState<IFormData>({
-    AssetTypeName: "เครื่องจักร",
-  });
+export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
+  const [assetsHasData, setAssetsHasData] = useState<(keyof IFormData)[]>([]);
+
+  const getAssetKeysHasData = (value?: Partial<IFormData>) => {
+    if (!value) return [];
+
+    return (
+      Object.entries(value) as [keyof IFormData, IFormData[keyof IFormData]][]
+    )
+      .filter(([, data]) => Array.isArray(data) && data.length > 0)
+      .map(([key]) => key);
+  };
 
   useEffect(() => {
-    onChange?.(formData);
-  }, [formData]);
-
-  const popupRef = useRef<IPopupRef>(null);
+    const result = getAssetKeysHasData(value);
+    setAssetsHasData(result);
+  }, [value]);
 
 
   const items = [
@@ -45,11 +63,20 @@ export const Policydetailsform: React.FC<Props> = ({ onChange }) => {
     "ทรัพย์สินอื่น",
   ];
 
-  const handleChange = (label: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      AssetTypeName: prev.AssetTypeName === label ? "" : label,
-    }));
+  const labelToAssetKeyMap: Record<string, keyof IFormData> = {
+    เงินฝาก: "assetItemDepositAccount",
+    เครื่องจักร: "assetItemMachine",
+    ไม้ยืนต้น: "assetItemTree",
+    สินค้าคงคลัง: "assetItemInventoryGoods",
+    สิทธิเรียกร้อง: "assetItemClaimRight",
+    สิทธิการเช่า: "assetItemRentalRight",
+  };
+
+  const isAssetChecked = (label: string) => {
+    const assetKey = labelToAssetKeyMap[label];
+    if (!assetKey) return false;
+
+    return assetsHasData.includes(assetKey);
   };
 
   return (
@@ -59,31 +86,32 @@ export const Policydetailsform: React.FC<Props> = ({ onChange }) => {
         <BaseForm required label="ประเภทหลักประกัน">
           <div className="border rounded-lg p-4 bg-[#F9FAFB]">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {items.map((label) => (
-                <Checkbox
-                  key={label}
-                  label={label}
-                  checked={formData.AssetTypeName === label}
-                  disabled={formData.AssetTypeName !== ""}
-                  bgColor={`${COLORS.GREEN[600]}`}
-                  bgColorDisabled={
-                    formData.AssetTypeName === label
-                      ? `${COLORS.GREEN[600]}`
-                      : undefined
-                  }
-                  onChange={() => handleChange(label)}
-                />
-              ))}
+              {items.map((label) => {
+                const checked = isAssetChecked(label);
+
+                return (
+                  <Checkbox
+                    key={label}
+                    label={label}
+                    checked={checked}
+                    disabled={true}
+                    bgColor={`${COLORS.GREEN[600]}`}
+                    bgColorDisabled={
+                      checked ? `${COLORS.GREEN[600]}` : undefined
+                    }
+                  />
+                );
+              })}
             </div>
           </div>
         </BaseForm>
 
         {/* ตารางข้อมูลด้านขวา */}
-        {formData.AssetTypeName === "เงินฝาก" && <Deposits />}
-        {formData.AssetTypeName === "สินค้าคงคลัง" && <Inventory />}
-        {formData.AssetTypeName === "สิทธิการเช่า" && <Leasehold />}
-        {formData.AssetTypeName === "สิทธิเรียกร้อง" && <ClaimRights />}
-        {formData.AssetTypeName === "เครื่องจักร" && <Machine />}
+        {assetsHasData.includes("assetItemDepositAccount") && <Deposits />}
+        {assetsHasData.includes("assetItemInventoryGoods") && <Inventory />}
+        {assetsHasData.includes("assetItemRentalRight") && <Leasehold />}
+        {assetsHasData.includes("assetItemClaimRight") && <ClaimRights />}
+        {assetsHasData.includes("assetItemMachine") && <Machine value={value?.assetItemMachine}/>}
       </div>
     </>
   );

@@ -4,8 +4,17 @@ import { MachineWithRegister } from "./machinewithregister";
 import { MachineNoRegister } from "./machinenoregister";
 import BaseForm from "../../../../../component/ui/baseform.component";
 import SingleRadio from "../../../../../component/ui/radiobutton.component";
+import { IAssetItemMachine } from "../../../../../model/request-form/insuranceregistration/assetitem.model";
 
-export const MachineregistrationformUI: React.FC = () => {
+export interface IMachineProps {
+  value?: IAssetItemMachine | null;
+  onChange?: (data: IAssetItemMachine) => void;
+}
+
+export const MachineregistrationformUI: React.FC<IMachineProps> = ({
+  value,
+  onChange,
+}) => {
   const [registerType, setRegisterType] = React.useState<"YES" | "NO">("YES");
 
   return (
@@ -32,8 +41,13 @@ export const MachineregistrationformUI: React.FC = () => {
           </BaseForm>
         </div>
 
-        {registerType === "YES" && <MachineWithRegister />}
-        {registerType === "NO" && <MachineNoRegister />}
+        {registerType === "YES" && (
+          <MachineWithRegister value={value} onChange={onChange} />
+        )}
+
+        {registerType === "NO" && (
+          <MachineNoRegister value={value} onChange={onChange} />
+        )}
       </div>
     </div>
   );

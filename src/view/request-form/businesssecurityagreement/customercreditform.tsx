@@ -1,37 +1,44 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import BaseForm from "../../../component/ui/baseform.component";
 import InputText from "../../../component/ui/inputtext.component";
 import DatePicker from "../../../component/ui/datepicker.component";
 import { Dayjs } from "dayjs";
 
 interface IFormData {
+  loanContractDate: string;
+  loanContractNumber: string;
+  requestFormId: number;
+  createDate: string;
+  branchId: number;
+
   creditor: string;
-  loanAccount: string;
   creditLimit: string;
   amount: string;
   interestRate: string;
-  days: string;
 }
 interface IErrorMessage {
+  loanContractDate?: string;
+  loanContractNumber?: string;
+  requestFormId?: string;
+  createDate?: string;
+  branchId?: number;
+
   creditor?: string;
-  loanAccount?: string;
   creditLimit?: string;
   amount?: string;
   interestRate?: string;
-  days?: string;
 }
 interface Props {
-  onChange?: (data: any) => void;
+  value?: Partial<IFormData>;
+  mode?: string | undefined;
+  onChange?: (data: IFormData) => void;
 }
-export const Customercreditform: React.FC<Props> = ({onChange}) => {
-  const [formData, setFormData] = useState<IFormData>({
-    creditor: "",
-    loanAccount: "8442531648",
-    creditLimit: "1,000,000.00",
-    amount: "หนึ่งล้านบ้านถ้วน",
-    interestRate: "6.29%",
-    days: "",
-  });
+export const Customercreditform: React.FC<Props> = ({
+  onChange,
+  mode,
+  value,
+}) => {
+  const [formData, setFormData] = useState<Partial<IFormData>>({});
 
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
@@ -41,8 +48,20 @@ export const Customercreditform: React.FC<Props> = ({onChange}) => {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
+  const isSyncingFromParent = useRef(false);
   useEffect(() => {
-    onChange?.(formData);
+    if (value) {
+      isSyncingFromParent.current = true;
+      setFormData(value);
+    }
+  }, [value]);
+
+  useEffect(() => {
+    if (isSyncingFromParent.current) {
+      isSyncingFromParent.current = false;
+      return;
+    }
+    onChange?.(formData as IFormData);
   }, [formData]);
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
@@ -60,9 +79,9 @@ export const Customercreditform: React.FC<Props> = ({onChange}) => {
         <div className="w-full">
           <InputText
             placeholder="เลขบัญชีเงินกู้"
-            value={formData.loanAccount ?? undefined}
+            value={formData.loanContractNumber ?? undefined}
             maxLength={51}
-            onChange={(e) => handleChange("loanAccount", e)}
+            onChange={(e) => handleChange("loanContractNumber", e)}
             disabled
           />
         </div>
@@ -72,13 +91,16 @@ export const Customercreditform: React.FC<Props> = ({onChange}) => {
         <div className="w-full">
           <DatePicker
             pickerType="date"
-            value={formData.days}
+            value={formData.loanContractDate}
             onChange={(val: Dayjs | null) =>
-              handleChange("days", val?.format("YYYY-MM-DD") ?? "")
+              handleChange(
+                "loanContractDate",
+                val ? val.format("YYYY-MM-DDTHH:mm:ssZ") : undefined
+              )
             }
             placeholder="วันที่เปิดบัญชีเงินกู้"
             onClear={() => {
-              handleChange("days", undefined);
+              handleChange("loanContractDate", undefined);
             }}
           />
         </div>
