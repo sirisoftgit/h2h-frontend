@@ -5,6 +5,7 @@ import Dropdown from "../../../../../component/ui/dropdown.component";
 import { Button } from "../../../../../component/ui/button.component";
 import { ClaimRightsForm } from "../allclaimrightsform/claimrightsform";
 import { ClaimRightsRadio } from "../allclaimrightsform/claimrightradio";
+import { PriorityCreditorForm } from "./prioritycreditorform";
 
 export const MachineWithRegister: React.FC = () => {
   const [showForm, setShowForm] = useState(false);
@@ -217,7 +218,7 @@ export const MachineWithRegister: React.FC = () => {
         </div>
       </div>
       <div className="w-[calc(50%-8px)]"></div>
-      {showForm && <ClaimRightsRadio  check={false}/>}
+      {showForm && <PriorityCreditorForm />}
     </>
   );
 };

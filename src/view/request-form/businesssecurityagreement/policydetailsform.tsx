@@ -111,6 +111,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
         {assetsHasData.includes("assetItemRentalRight") && <Leasehold />}
         {assetsHasData.includes("assetItemClaimRight") && <ClaimRights />}
         {assetsHasData.includes("assetItemMachine") && <Machine />}
+        <Machine />
       </div>
     </>
   );
