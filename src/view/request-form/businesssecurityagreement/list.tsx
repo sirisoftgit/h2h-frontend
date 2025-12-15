@@ -19,11 +19,20 @@ import { Insuranceform } from "./insuranceform";
 import { Button } from "../../../component/ui/button.component";
 import { COLORS } from "../../../const/color.const";
 import RequestFormService from "../../../service/requestform.service";
+import { IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useLoading } from "../../../component/ui/loading.component";
 
 type Params = {
   mode?: string;
   id?: string;
 };
+interface ICreditData {
+  loanContractDate?: string;
+  loanContractNumber?: string;
+  requestFormId?: number;
+  branchId?: number;
+}
 const InsuranceregistrationPage: React.FC = () => {
   const { mode, id } = useParams<Params>();
   const [guarantorType, setGuarantorType] = useState<"personal" | "corporate">(
@@ -33,41 +42,100 @@ const InsuranceregistrationPage: React.FC = () => {
     "personal"
   );
 
+  const [popupMode, setPopupMode] = useState("");
   const popupRef = useRef<IPopupRef>(null);
 
   const [dbdData, setDbdData] = useState({});
   const [approvalData, setApprovalData] = useState({});
   const [guarantorData, setGuarantorData] = useState({});
   const [debtorData, setDebtorData] = useState({});
-  const [creditData, setCreditData] = useState({});
+  const [creditData, setCreditData] = useState<ICreditData | {}>({});
+  const [policyData, setPolicyData] = useState({});
   const [amountData, setAmountData] = useState({});
   const [insuranceData, setInsuranceData] = useState({});
 
-  useEffect(() =>{
+  const { showLoading, hideLoading } = useLoading();
+  const { success, error } = useToast();
+  useEffect(() => {
+    showLoading();
     if (mode !== "add") {
-        RequestFormService.getRegistrationById(Number(id))
-        .then((res)=>{
-          setDebtorData(res.debtorInfo)
-          setGuarantorData(res.collacteralOwnerInfo)
-        }).catch(()=>{
-
+      RequestFormService.getRegistrationById(Number(id))
+        .then((res) => {
+          setApprovalData(res);
+          setCreditData(res);
+          setDebtorData(res.debtorInfo);
+          setGuarantorData(res.collacteralOwnerInfo);
+          setPolicyData(res.assetItem);
+          hideLoading();
         })
+        .catch((err) => {
+          error({ title: err.error });
+          hideLoading();
+        });
+    }
+  }, [mode, id]);
 
+  const handleDraftConfirm = (mode: string) => {
+    setPopupMode(mode);
+    popupRef.current?.openPopup();
+  };
+
+  const handleSaveConfirm = (mode: string) => {
+    setPopupMode(mode);
+    popupRef.current?.openPopup();
+  };
+
+  const handleSave = () => {
+    if (!popupMode) return;
+
+    if (popupMode === "draft") {
+      const payload: IRegistrationPayload = {
+        request: {
+          requestForm: {
+            requestFormId: (creditData as ICreditData)?.requestFormId ?? 0,
+            branchId: (creditData as ICreditData)?.branchId ?? 0,
+            createDate: new Date().toISOString(),
+            loanContractDate:
+              (creditData as ICreditData)?.loanContractDate ?? "",
+            loanContractNumber:
+              (creditData as ICreditData)?.loanContractNumber ?? "",
+
+            assetItem: policyData,
+
+            debtorInfo: debtorData,
+            collacteralOwnerInfo: guarantorData,
+          },
+        },
+      };
+
+      console.log("payload:", payload);
+      showLoading();
+      RequestFormService.putRegistrationMode(popupMode, payload)
+        .then(() => {
+          popupRef.current?.closePopup();
+          success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
+          hideLoading();
+        })
+        .catch((err) => {
+          popupRef.current?.closePopup();
+          error({ title: err.error });
+          hideLoading();
+        });
+    } else if (popupMode === "edit") {
+      const payload = {
+        dbd: dbdData,
+        approval: approvalData,
+        guarantor: guarantorData,
+        debtor: debtorData,
+        credit: creditData,
+        amount: amountData,
+        insurance: insuranceData,
+      };
+
+      console.log("Payload: ", payload);
     }
 
-  },[mode,id])
-  const handleSave = () => {
-    const payload = {
-      dbd: dbdData,
-      approval: approvalData,
-      guarantor: guarantorData,
-      debtor: debtorData,
-      credit: creditData,
-      amount: amountData,
-      insurance: insuranceData,
-    };
-
-    console.log("Payload: ", payload);
+    popupRef.current?.closePopup();
   };
   console.log(mode);
   return (
@@ -79,13 +147,21 @@ const InsuranceregistrationPage: React.FC = () => {
           </Panel>
 
           <Panel header="รายละเอียดสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>
-            <Approvalrequestform onChange={setApprovalData} />
+            <Approvalrequestform
+              onChange={setApprovalData}
+              value={approvalData}
+              mode={mode}
+            />
           </Panel>
 
           {/* ---------------- ผู้ให้หลักประกัน ---------------- */}
           <Panel header="ข้อมูลผู้ให้หลักประกัน" defaultOpen={true}>
             {guarantorType === "personal" ? (
-              <PersonalGuarantorForm onChange={setGuarantorData} value={guarantorData} mode={mode}/>
+              <PersonalGuarantorForm
+                onChange={setGuarantorData}
+                value={guarantorData}
+                mode={mode}
+              />
             ) : (
               <CorporateGuarantorForm />
             )}
@@ -94,18 +170,26 @@ const InsuranceregistrationPage: React.FC = () => {
           {/* ---------------- ลูกหนี้ ---------------- */}
           <Panel header="ข้อมูลลูกหนี้" defaultOpen={true}>
             {debtorType === "personal" ? (
-              <PersonalDebtorForm onChange={setDebtorData} value={debtorData} mode={mode}/>
+              <PersonalDebtorForm
+                onChange={setDebtorData}
+                value={debtorData}
+                mode={mode}
+              />
             ) : (
               <CorporateDebtorForm />
             )}
           </Panel>
 
           <Panel header="ข้อมูลสัญญาเงินกู้" defaultOpen={true}>
-            <Customercreditform onChange={setCreditData} />
+            <Customercreditform
+              onChange={setCreditData}
+              value={creditData}
+              mode={mode}
+            />
           </Panel>
 
           <Panel header="รายละเอียดหลักประกัน" defaultOpen={true}>
-            <Policydetailsform />
+            <Policydetailsform value={policyData} />
           </Panel>
 
           <Panel
@@ -154,7 +238,12 @@ const InsuranceregistrationPage: React.FC = () => {
             />
           </div>
           <div className="w-[90px] h-[40px]">
-            <Button text="บันทึกร่าง" bgColor="#ffe0b2" textColor="#f17e1c" />
+            <Button
+              text="บันทึกร่าง"
+              bgColor="#ffe0b2"
+              textColor="#f17e1c"
+              onClick={() => handleDraftConfirm("draft")}
+            />
           </div>
 
           <div className="w-[90px] h-[40px]">
@@ -162,14 +251,18 @@ const InsuranceregistrationPage: React.FC = () => {
               text="บันทึก"
               bgColor={`${COLORS.GREEN[600]}`}
               textColor="#ffffff"
-              onClick={() => popupRef.current?.openPopup()}
+              onClick={() => handleSaveConfirm("edit")}
             />
           </div>
         </div>
 
         <PopupDialog ref={popupRef} header="ยืนยันการบันทึกสัญญาหลักประกัน">
           <div className="flex mt-3 space-x-4 mx-8">
-            <p>ยืนยันการบันทึกหลักประกันสัญญาใช่หรือไม่</p>
+            {popupMode === "draft" ? (
+              <p>ยืนยันการบันทึกร่างหลักประกันสัญญาใช่หรือไม่</p>
+            ) : (
+              <p>ยืนยันการบันทึกหลักประกันสัญญาใช่หรือไม่</p>
+            )}
           </div>
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
             <div className="ml-auto flex space-x-4">
@@ -178,11 +271,8 @@ const InsuranceregistrationPage: React.FC = () => {
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
                 className="p-[12px] text-[16px]"
-                onClick={() => {
-                  popupRef.current?.closePopup();
-                }}
+                onClick={() => popupRef.current?.closePopup()}
               />
-
               <Button
                 text="บันทึก"
                 className="p-[12px] text-[16px]  min-w-[100px]"

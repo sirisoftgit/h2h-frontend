@@ -1,13 +1,46 @@
+import { IAssetItem } from "./assetitem.model";
+
 export interface IRegistrationGetEditResponse {
   loanContractDate: string;
   loanContractNumber: string;
   requestFormId: number;
   createDate: string;
   branchId: number;
-  assetItem: {};
-  collacteralOwnerInfo: {};
-  debtorInfo: {};
+  assetItem: IAssetItem;
+  collacteralOwnerInfo: IPersonInfo;
+  debtorInfo: IPersonInfo;
 }
+
+export interface IRegistrationPayload{
+  request: IRequest;
+}
+
+export interface IRequest {
+  requestForm: IRequestForm;
+}
+
+export interface IRequestForm {
+  requestFormId: number;
+  branchId: number;
+  createDate: string;
+  loanContractDate: string;
+  loanContractNumber: string;
+
+  assetItem: IAssetItem;
+
+  collacteralOwnerInfo: IPersonInfo;
+  debtorInfo: IPersonInfo;
+}
+
+
+export interface IPersonInfo {
+  cifNumber?: string;
+  address?: IAddress;
+  individualInfo?: IIndividualInfo;
+  juristicInfo?: IJuristicInfo;
+  personType?: IPersonType;
+}
+
 
 export interface IAddress {
   addressId?: number;
