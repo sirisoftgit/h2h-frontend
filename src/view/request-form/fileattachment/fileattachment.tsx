@@ -1,0 +1,170 @@
+import { useEffect, useRef, useState } from "react";
+import { Button } from "../../../component/ui/button.component";
+import Layout from "../../../component/ui/layout.component";
+import Panel from "../../../component/ui/panel.component";
+import { COLORS } from "../../../const/color.const";
+import PopupDialog, {
+  IPopupRef,
+} from "../../../component/ui/popupdialog.component";
+import BaseForm from "../../../component/ui/baseform.component";
+import { UploadSession } from "../../../component/ui/uploadsession.component";
+import { IFileInfo } from "../../../model/file.model";
+import { useNavigate, useParams } from "react-router-dom";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useLoading } from "../../../component/ui/loading.component";
+import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
+import { IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
+
+type Params = {
+  mode?: string;
+  id?: string;
+};
+
+interface IUploadSessionRef {
+  getOldFiles: () => IFileInfo[],
+  getNewFiles: () => IFileInfo[]
+}
+
+const FileAttachment: React.FC = () => {
+  const { mode, id } = useParams<Params>();
+  const [currentMode, setCurrentMode] = useState<"edit" | "view">("view")
+
+  const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
+
+  const navigate = useNavigate();
+  const { success, error } = useToast();
+  const { showLoading, hideLoading } = useLoading();
+
+  const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
+
+  useEffect(() => {
+    const fetchData = () => {
+      showLoading();
+
+      RequestFormFileAttachmentService.getFileAttachmentTemplate(id ?? "").then(res => {
+        setTemplate([])
+        hideLoading()
+      }).catch(err => {
+        error({ title: err.error })
+        hideLoading()
+      })
+    };
+
+    fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, id]);
+
+  if (mode !== "edit" && mode !== "view") {
+    setCurrentMode("view")
+  }
+
+  const popupRef = useRef<IPopupRef>(null);
+
+  const handlePopup = () => {
+    popupRef.current?.openPopup();
+  };
+
+  const handleSave = () => {
+    //console.log(identificationRef.current?.getNewFiles());
+    //popupRef.current?.closePopup();
+    const body = new FormData();
+
+    Object.entries(uploadRefs.current).forEach(([templateNameEn, ref]) => {
+      console.log(templateNameEn)
+      const newFileList = ref?.getNewFiles()
+      if (newFileList) {
+        newFileList.forEach((fileInfo) => {
+          if (fileInfo.file) {
+            body.append(
+              `${templateNameEn}`,
+              fileInfo.file
+            );
+          }
+        });
+      }
+    })
+  };
+
+  return (
+    <div>
+      <Layout header="แนบไฟล์สัญญาหลักประกัน">
+        <>
+          <PopupDialog
+            header="ยืนยันการบันทึก"
+            ref={popupRef}
+            onClose={() => { }}
+          >
+            <div className="flex mt-6 space-x-4 mx-8 mb-4">
+              <div className="ml-auto flex space-x-4">
+                <Button
+                  text="ยกเลิก"
+                  bgColor={`${COLORS.BLACK[500]}`}
+                  textColor="white"
+                  className="p-[12px] text-[16px]"
+                  onClick={() => {
+                    popupRef.current?.closePopup();
+                  }}
+                />
+                <Button
+                  text="บันทึก"
+                  className="p-[12px] text-[16px]  min-w-[100px]"
+                  onClick={() => handleSave()}
+                />
+              </div>
+            </div>
+          </PopupDialog>
+
+          {template.map((templateGroup, index) => {
+            return <div key={index}>
+              <div className="space-y-[1.5rem]">
+                <Panel header={templateGroup.attachmentGroupName}>
+                  {templateGroup.templates.map((template, index) => {
+                    return <BaseForm
+                      label={template.templateNameTh}
+                      required={template.isRequired}
+                    >
+                      <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
+                        initialFiles={template.attachmentItems} disabled={currentMode === "view"} />
+                    </BaseForm>
+                  })}
+                </Panel>
+              </div>
+            </div>
+          })}
+
+          <div className="space-y-8">
+            <div className="grid mt-6 space-x-4">
+              <div className="ml-auto flex space-x-4">
+                <div className=" w-[85px] h-[40px]">
+                  <Button
+                    text="ยกเลิก"
+                    bgColor={`#6C757E`}
+                    textColor="white"
+                    className="text-[16px] font-bold"
+                  />
+                </div>
+                <div className=" w-[93px] h-[40px]">
+                  <Button
+                    text="บันทึกร่าง"
+                    bgColor="#FFE0B2"
+                    textColor="#EF6C00"
+                    className="text-[16px] font-bold"
+                  />
+                </div>
+                <div className=" w-[100px] h-[40px]">
+                  <Button
+                    text="บันทึก"
+                    className="text-[16px] font-bold"
+                    onClick={() => handlePopup()}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      </Layout>
+    </div>
+  );
+};
+
+export default FileAttachment;

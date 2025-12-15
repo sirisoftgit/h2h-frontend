@@ -7,6 +7,7 @@ import { Button } from "./button.component";
 
 interface FilesDraggerProps {
   initialFiles: IFileInfo[];
+  disabled?:boolean
 }
 
 const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
@@ -38,6 +39,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
   };
 
   const handleFile = (files: FileList) => {
+    if(props.disabled === true){return}
     const errorList: { fileName: string, index: number, errorMessage: string }[] = []
     const newFilesInput: IFileInfo[] = []
     for (let index = 0; index < files.length; index++) {
@@ -85,6 +87,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
   };
 
   const openFileDialog = () => {
+    if(props.disabled === true){return}
     inputRef.current?.click();
   };
 
@@ -104,18 +107,20 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
         <div
           onClick={openFileDialog}
           onDrop={(e) => {
+            if(props.disabled === true){return}
             e.preventDefault();
             setIsDragging(false);
             const f = e.dataTransfer.files
             if (f) handleFile(f);
           }}
           onDragOver={(e) => {
+            if(props.disabled === true){return}
             e.preventDefault();
             setIsDragging(true);
           }}
           onDragLeave={() => setIsDragging(false)}
           className={`flex flex-col justify-center items-center h-[200px] rounded-md cursor-pointer transition 
-          ${isDragging ? "bg-gray-100 border-blue-500 border" : "border border-transparent"} `}
+          ${(isDragging &&(props.disabled !== true)) ? "bg-gray-100 border-blue-500 border" : "border border-transparent"} `}
         >
           <img src="icons/upload.svg" />
 
@@ -171,6 +176,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                                     },
                                   })
                                 }
+                                disabled={props.disabled === true? true:false}
                               />
                             </TooltipCustom>
                           </div>
@@ -209,6 +215,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                                   })
                                 }
                                 }
+                                disabled={props.disabled === true? true:false}
                               />
                             </TooltipCustom>
                           </div>
@@ -233,6 +240,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
         }}
         className="hidden"
         multiple
+        disabled={props.disabled === true? true:false}
       />
     </div>
   );

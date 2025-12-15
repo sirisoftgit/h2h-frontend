@@ -6,6 +6,7 @@ import {
   IRequestFormSearchResult,
 } from "../model/request-form/search.model";
 import { api } from "./http.service";
+import { IRegistrationGetEditResponse } from "../model/request-form/insuranceregistration/insuranceregistration";
 
 const RequestFormService = {
   async searchAssetByLoanContractNo(
@@ -32,6 +33,10 @@ const RequestFormService = {
 
     async getRegistrationCreate(): Promise<IRegistrationCreate> {
     return api.get(`/api/registeration/create`,)
+  },
+
+      async getRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
+    return api.get(`/api/registeration/edit/${id}`,)
   },
 };
 export default RequestFormService;

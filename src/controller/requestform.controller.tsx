@@ -5,7 +5,7 @@ import RequestFormSearch from "../view/request-form/search";
 import Cancellation from "../view/request-form/cancellation";
 import Insuranceregistration from "../view/request-form/businesssecurityagreement/list";
 import { SearchBusinessGuaranteeContract } from "../view/rm1-cancelcontract/searchBusinessGuaranteeContract";
-import FileAttachment from "../view/request-form/fileattachment/list";
+import FileAttachment from "../view/request-form/fileattachment/fileattachment";
 import GuaranteeAgreement from "../view/request-form/guaranteeagreement/list";
 
 const RequestFormController = (
@@ -16,11 +16,12 @@ const RequestFormController = (
       <Route path="/cancellation" element={<Cancellation />} />
 
       <Route path="/searchbusinessguaranteecontract" element={<SearchBusinessGuaranteeContract />} />
-    <Route path="/request-form/insuranceregistration" element={<Insuranceregistration />} />
+      <Route path="/request-form/insuranceregistration/:mode" element={<Insuranceregistration />} />
+      <Route path="/request-form/insuranceregistration/:mode/:id" element={<Insuranceregistration />} />
 
       <Route path="/request-form/guaranteeagreement" element={<GuaranteeAgreement />} />
 
-      <Route path="/fileattachment" element={<FileAttachment />} />
+      <Route path="/request-form/fileattachment/:mode/:id" element={<FileAttachment />} />
       
     </Route>
       
