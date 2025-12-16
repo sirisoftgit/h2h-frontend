@@ -130,10 +130,10 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
         />
       </div>
 
-      <PopupDialog ref={popupRef} header="สิทธิเรียกร้อง">
+      <PopupDialog ref={popupRef} header="ไม้ยืนต้น">
         <div className="w-full">
-          <div className="flex gap-4 mx-8 flex-wrap">
-            <div className="w-[calc(50%-8px)]">
+          <div className="grid grid-cols-2 gap-4 px-6">
+       
               <BaseForm label="ประเภทเอกสารสิทธิ" required>
                 <Dropdown
                   data={[]}
@@ -142,9 +142,9 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   onChange={() => {}}
                 />
               </BaseForm>
-            </div>
+     
 
-            <div className="w-[calc(50%-8px)]">
+        
               <BaseForm label="ประเภทเอกสารสิทธิอื่นๆ">
                 <InputText
                   placeholder="ประเภทเอกสารสิทธิอื่นๆ"
@@ -154,9 +154,9 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   }
                 />
               </BaseForm>
-            </div>
+      
 
-            <div className="w-[calc(50%-8px)]">
+  
               <BaseForm label="เลขที่เอกสารสิทธิ" required>
                 <InputText
                   placeholder="เลขที่เอกสารสิทธิ"
@@ -164,10 +164,10 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   onChange={(val) => handleChange("titleDeedNumber", val)}
                 />
               </BaseForm>
-            </div>
+   
 
-            <div className="w-[calc(50%-8px)]"></div>
-            <div className="w-[calc(50%-8px)]">
+            <div></div>
+    
               <BaseForm label="ไร่" required>
                 <InputText
                   placeholder="ไร่"
@@ -177,8 +177,8 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   }
                 />
               </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]">
+     
+
               <BaseForm label="งาน" required>
                 <InputText
                   placeholder="งาน"
@@ -188,8 +188,8 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   }
                 />
               </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]">
+  
+
               <BaseForm label="ตารางวา" required>
                 <InputText
                   placeholder="ตารางวา"
@@ -199,21 +199,20 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   }
                 />
               </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]"></div>
+
+            <div></div>
 
             {/* ================= ที่ตั้งไม้ยืนต้น ================= */}
-            <div className="w-[calc(50%-8px)]">
+       
               <BaseForm label="ชื่อหมู่บ้าน">
                 <InputText />
               </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]">
+
               <BaseForm label="หมู่ที่">
                 <InputText />
               </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]">
+    
+
               <BaseForm required label="จังหวัด">
                 <Dropdown
                   data={provinceDropDown}
@@ -241,8 +240,8 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   }}
                 />
               </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]">
+ 
+
               <BaseForm required label="อำเภอ/เขต">
                 <Dropdown
                   data={districtDropDown}
@@ -275,8 +274,8 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   }}
                 />
               </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]">
+       
+ 
               <BaseForm required label="ตำบล/แขวง">
                 <Dropdown
                   data={subDistrictDropDown}
@@ -305,11 +304,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   }}
                 />
               </BaseForm>
-            </div>
+  
 
-            <div className="w-[calc(50%-8px)]"></div>
+            <div></div>
             {/* ================= ข้อมูลไม้ ================= */}
-            <div className="w-[calc(50%-8px)]">
+    
               <BaseForm label="ชนิดพันธุ์ไม้" required>
                 <Dropdown
                   data={[]}
@@ -318,8 +317,8 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   onChange={() => {}}
                 />
               </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]">
+         
+ 
               <BaseForm label="รายละเอียดชนิดพันธุ์ไม้">
                 <InputText
                   placeholder="รายละเอียดชนิดพันธุ์ไม้"
@@ -328,8 +327,8 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   disabled
                 />
               </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]">
+       
+      
               <BaseForm label="จำนวน (ต้น)" required>
                 <InputText
                   placeholder="จำนวน (ต้น)"
@@ -339,15 +338,15 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   }
                 />
               </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]">
+       
+      
               <BaseForm label="มูลค่าไม้ยืนต้นรวม (บาท)">
                 <InputText disabled />
               </BaseForm>
-            </div>
+       
 
             {/* ================= มูลค่าหลักประกัน ================= */}
-            <div className="w-[calc(50%-8px)]">
+    
               <BaseForm label="มูลค่าหลักประกัน (บาท)" required>
                 <InputText
                   placeholder="มูลค่าหลักประกัน (บาท)"
@@ -357,13 +356,13 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   }
                 />
               </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]">
+       
+     
               <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
                 <InputText disabled />
               </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]">
+    
+    
               <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required>
                 <InputText
                   placeholder="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
@@ -373,15 +372,15 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   }
                 />
               </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]">
+     
+  
               <BaseForm
                 label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
                 required
               >
                 <InputText disabled />
               </BaseForm>
-            </div>
+    
           </div>
 
           {/* ปุ่มด้านล่าง */}
