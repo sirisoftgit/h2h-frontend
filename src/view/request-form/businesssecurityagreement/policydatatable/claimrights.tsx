@@ -7,6 +7,7 @@ import PopupDialog, {
 import { COLORS } from "../../../../const/color.const";
 import { ClaimRightsForm } from "../dataform/allclaimrightsform/claimrightsform";
 import { IAssetItemClaimRight } from "../../../../model/request-form/insuranceregistration/assetitem.model";
+import { IClaimSpecificDebtorMaster } from "../../../../model/master/masterdata.model";
 
 const mockData = [
   {
@@ -23,7 +24,9 @@ interface IClaimRightsProps {
   onChange?: (data: IAssetItemClaimRight[]) => void;
 }
 
-export const ClaimRights: React.FC<IClaimRightsProps> = ({value,onChange}) => {
+
+
+export const ClaimRights: React.FC<IClaimRightsProps> = ({ value, onChange }) => {
   const popupRef = useRef<IPopupRef>(null);
   const handleEdit = () => {
     popupRef.current?.openPopup();

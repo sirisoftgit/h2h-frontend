@@ -1,9 +1,4 @@
-import {
-  IAddress,
-  IIndividualInfo,
-  IJuristicInfo,
-  IPersonType,
-} from "./insuranceregistration";
+import { IAddress, IIndividualInfo, IJuristicInfo, IPersonType } from "./insuranceregistration";
 
 export interface IAssetItem {
   assetItemClaimRight?: IAssetItemClaimRight[];
@@ -99,7 +94,6 @@ export interface IAssetItemInventoryGoods {
   collateralOwnerId?: number;
 
   address?: IAddress;
-  otherCreditorAddressId?: number;
 
   inventoryGoodsTypeId?: number;
   inventoryGoodsTypeOtherDetail?: string;
@@ -201,6 +195,7 @@ export interface IAssetItemMachine {
 
 export interface IAssetItemRentalRight {
   assetItemRentalRightId?: number;
+  address?: IAddress;
   assetGroupId?: number;
   collateralOwnerId?: number;
 
@@ -209,6 +204,7 @@ export interface IAssetItemRentalRight {
   contractDate?: string;
   contractPeriod?: number;
 
+  // rentalType?: IRentalTypeMaster;
   rentalTypeId?: number;
   rentalAssetTypeId?: number;
   rentalAssetTypeOtherDetail?: string;
@@ -231,6 +227,7 @@ export interface IAssetItemRentalRight {
   guaranteeCurrencyCode?: string;
   guaranteeExchangeRate?: number;
   guaranteeExchangeDate?: string;
+
 
   letterOfConsentId?: number;
   dbdAssetNumber?: string;

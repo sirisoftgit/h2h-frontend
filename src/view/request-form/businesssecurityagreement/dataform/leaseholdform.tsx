@@ -148,6 +148,7 @@ export const LeaseholdForm: React.FC<Props> = ({ onChange }) => {
   };
 
   const isDepositOther = formData.dbdRentalAssetTypeName === "003";
+  
   return (
     <div className="w-full">
       <div className="flex gap-4 mx-8 flex-wrap">
