@@ -19,7 +19,10 @@ import { Insuranceform } from "./insuranceform";
 import { Button } from "../../../component/ui/button.component";
 import { COLORS } from "../../../const/color.const";
 import RequestFormService from "../../../service/requestform.service";
-import { IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import {
+  IRegistrationGetEditResponse,
+  IRegistrationPayload,
+} from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
 
@@ -33,6 +36,7 @@ interface ICreditData {
   requestFormId?: number;
   branchId?: number;
 }
+
 const InsuranceregistrationPage: React.FC = () => {
   const { mode, id } = useParams<Params>();
   const [guarantorType, setGuarantorType] = useState<"personal" | "corporate">(
@@ -46,7 +50,8 @@ const InsuranceregistrationPage: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
 
   const [dbdData, setDbdData] = useState({});
-  const [approvalData, setApprovalData] = useState({});
+  const [approvalData, setApprovalData] =
+    useState<IRegistrationGetEditResponse | null>(null);
   const [guarantorData, setGuarantorData] = useState({});
   const [debtorData, setDebtorData] = useState({});
   const [creditData, setCreditData] = useState<ICreditData | {}>({});
@@ -86,7 +91,7 @@ const InsuranceregistrationPage: React.FC = () => {
   };
 
   const handleSave = () => {
-    console.log("save: ",policyData)
+    console.log("save: ", policyData);
     if (!popupMode) return;
 
     if (popupMode === "draft") {
@@ -95,7 +100,7 @@ const InsuranceregistrationPage: React.FC = () => {
           requestForm: {
             requestFormId: (creditData as ICreditData)?.requestFormId ?? 0,
             branchId: (creditData as ICreditData)?.branchId ?? 0,
-            createDate: new Date().toISOString(),
+            createDate: approvalData?.createDate ?? "",
             loanContractDate:
               (creditData as ICreditData)?.loanContractDate ?? "",
             loanContractNumber:
@@ -139,6 +144,7 @@ const InsuranceregistrationPage: React.FC = () => {
     popupRef.current?.closePopup();
   };
   console.log(mode);
+
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
       <>
@@ -190,7 +196,7 @@ const InsuranceregistrationPage: React.FC = () => {
           </Panel>
 
           <Panel header="รายละเอียดหลักประกัน" defaultOpen={true}>
-            <Policydetailsform value={policyData} onChange={setPolicyData}/>
+            <Policydetailsform value={policyData} onChange={setPolicyData} />
           </Panel>
 
           <Panel
