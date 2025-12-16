@@ -183,12 +183,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
         />
       </div>
 
-      <PopupDialog ref={popupRef} header="สิทธิเรียกร้อง">
+      <PopupDialog ref={popupRef} header="เครื่องจักร">
         <div className="w-full">
           <div className="flex gap-4 mx-8 flex-wrap">
             <div className="w-[calc(100%-8px)]">
               <BaseForm label="ประเภทการจดทะเบียน" required>
-                <div className="flex">
+                <div className="flex gap-12">
                   <SingleRadio
                     id="hasRegister"
                     value="YES"
@@ -323,11 +323,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                   </BaseForm>
                 </div>
 
-                <div className="w-[calc(50%-8px)]">
-                  <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)">
-                    <InputText disabled />
-                  </BaseForm>
-                </div>
 
                 <div className="w-[calc(50%-8px)]">
                   <BaseForm
@@ -821,12 +816,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                         handleChange("assetBahtAmount", Number(val) || 0)
                       }
                     />
-                  </BaseForm>
-                </div>
-
-                <div className="w-[calc(50%-8px)]">
-                  <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)">
-                    <InputText disabled />
                   </BaseForm>
                 </div>
 
