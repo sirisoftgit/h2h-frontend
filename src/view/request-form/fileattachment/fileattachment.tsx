@@ -14,6 +14,7 @@ import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
 import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
 import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
+import SingleRadio from "../../../component/ui/radiobutton.component";
 
 type Params = {
   mode?: string;
@@ -30,8 +31,8 @@ const FileAttachment: React.FC = () => {
   const [currentMode, setCurrentMode] = useState<"edit" | "view">("view")
 
   const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
-  const [cancelReason,setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
-  const [selectCancelReason,setSelectCancelReason] = useState<number>()
+  const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
+  const [selectCancelReason, setSelectCancelReason] = useState<number>()
 
   const navigate = useNavigate();
   const { success, error } = useToast();
@@ -99,7 +100,7 @@ const FileAttachment: React.FC = () => {
 
     if (deleteFileIds.length > 0) {
       console.log(deleteFileIds.toString())
-      body.append("DeleteFiles","["+deleteFileIds.toString()+"]");
+      body.append("DeleteFiles", "[" + deleteFileIds.toString() + "]");
     }
 
 
@@ -147,14 +148,31 @@ const FileAttachment: React.FC = () => {
               return <div key={index}>
                 <div className="space-y-[1.5rem]">
                   <Panel header={templateGroup.attachmentGroupName}>
+                    {
+                      cancelReason.length > 0 && <BaseForm key={index}
+                        label={"กรณีลูกค้ามีเหตุผิดปกติ"}
+                        required={true}
+                      ><div className="flex gap-[2rem] mt-[0.5rem]">
+                          {
+                            cancelReason.map((reason, index) => {
+                              return <SingleRadio key={index}
+                                selectedValue={selectCancelReason} value={reason.cancelReasonId} label={reason.cancelReasonTh}
+                                onChange={() => {
+                                  setSelectCancelReason(reason.cancelReasonId);
+                                }}
+                              ></SingleRadio>
+                            })
+                          }
+                        </div></BaseForm>
+                    }
                     {templateGroup.templates.map((template, index) => {
-                      return <BaseForm key={index}
+                      return <div key={index} className={`${false?"hidden":""}`}><BaseForm
                         label={template.templateNameTh}
                         required={template.isRequired}
                       >
                         <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
                           initialFiles={template.attachmentItems} disabled={currentMode === "view"} />
-                      </BaseForm>
+                      </BaseForm></div>
                     })}
                   </Panel>
                 </div>
