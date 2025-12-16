@@ -630,7 +630,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
             <Button
               text="บันทึก"
               className="p-[12px] text-[16px]  min-w-[100px]"
-              onClick={() => { }}
+              onClick={handleSave}
             />
           </div>
         </div>
