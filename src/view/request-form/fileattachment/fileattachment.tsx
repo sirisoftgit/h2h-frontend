@@ -13,7 +13,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
 import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
-import { IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
+import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
 
 type Params = {
   mode?: string;
@@ -30,6 +30,8 @@ const FileAttachment: React.FC = () => {
   const [currentMode, setCurrentMode] = useState<"edit" | "view">("view")
 
   const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
+  const [cancelReason,setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
+  const [selectCancelReason,setSelectCancelReason] = useState<number>()
 
   const navigate = useNavigate();
   const { success, error } = useToast();
@@ -42,7 +44,8 @@ const FileAttachment: React.FC = () => {
       showLoading();
 
       RequestFormFileAttachmentService.getFileAttachmentTemplate(id ?? "").then(res => {
-        setTemplate(res)
+        setTemplate(res.attachmentGroups)
+        setCancelReason(res.cancelReasons)
         hideLoading()
       }).catch(err => {
         error({ title: err.error })
