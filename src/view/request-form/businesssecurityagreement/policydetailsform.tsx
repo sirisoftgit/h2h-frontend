@@ -51,7 +51,6 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
     key: K,
     data: IFormData[K]
   ) => {
-
     // const copyArray = assetsHasData[key];
     // copyArray[index] = data;
     // setAssetsHasData({ ...assetsHasData, [key]: copyArray });
@@ -129,12 +128,23 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
           />
         )}
         {assetsHasData.includes("assetItemInventoryGoods") && (
-          <Inventory value={value?.assetItemInventoryGoods}
-            onChange={(data) => handleChange("assetItemInventoryGoods", data)} />
+          <Inventory
+            value={value?.assetItemInventoryGoods}
+            onChange={(data) => handleChange("assetItemInventoryGoods", data)}
+          />
         )}
-        {assetsHasData.includes("assetItemRentalRight") && (<Leasehold value={value?.assetItemRentalRight}
-          onChange={(data) => handleChange("assetItemRentalRight", data)} />)}
-        {assetsHasData.includes("assetItemClaimRight") && <ClaimRights />}
+        {assetsHasData.includes("assetItemRentalRight") && (
+          <Leasehold
+            value={value?.assetItemRentalRight}
+            onChange={(data) => handleChange("assetItemRentalRight", data)}
+          />
+        )}
+        {assetsHasData.includes("assetItemClaimRight") && (
+          <ClaimRights
+            value={value?.assetItemClaimRight}
+            onChange={(data) => handleChange("assetItemClaimRight", data)}
+          />
+        )}
         {assetsHasData.includes("assetItemMachine") && (
           <Machine
             value={value?.assetItemMachine}
@@ -150,8 +160,6 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
             onChange={(data) => handleChange("assetItemTree", data)}
           />
         )}
-
-
 
         {/* <ClaimRights /> */}
       </div>

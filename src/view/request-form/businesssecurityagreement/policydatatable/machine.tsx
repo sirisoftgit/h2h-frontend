@@ -40,12 +40,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
     setSelectedMachine(
       row
         ? {
-          ...row,
-          otherCreditorAddress: {
-            ...row.otherCreditorAddress,
-            otherCreditorAddressId: row.otherCreditorAddressId,
-          },
-        }
+            ...row,
+            otherCreditorAddress: {
+              ...row.otherCreditorAddress,
+              otherCreditorAddressId: row.otherCreditorAddressId,
+            },
+          }
         : null
     );
 
@@ -54,7 +54,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
   };
 
   console.log("Machine: ", value);
-
 
   const [registerType, setRegisterType] = React.useState<"YES" | "NO">("YES");
   useEffect(() => {
@@ -66,7 +65,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
     }
   }, [selectedMachine?.isRegisteredNumber]);
 
-  console.log(registerType)
+  console.log(registerType);
 
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
     []
@@ -100,43 +99,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
 
   const [showForm, setShowForm] = useState(false);
 
-  const thNum = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
-  const thUnit = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน"];
-
-  function convertUnderMillion(num: number): string {
-    let str = "";
-    const digits = num.toString().split("").reverse();
-    for (let i = 0; i < digits.length; i++) {
-      const n = parseInt(digits[i]);
-      if (n !== 0) {
-        if (i === 1 && n === 1) str = "สิบ" + str;
-        else if (i === 1 && n === 2) str = "ยี่สิบ" + str;
-        else if (i === 0 && n === 1 && digits.length > 1) str = "เอ็ด" + str;
-        else str = thNum[n] + thUnit[i] + str;
-      }
-    }
-    return str;
-  }
-
-  function numberToThaiText(num: number): string {
-    if (!num) return "ศูนย์บาท";
-
-    let result = "";
-    let unitCount = 0;
-
-    while (num > 0) {
-      const block = num % 1000000; // แบ่งเป็น block ละล้าน
-      if (block > 0) {
-        const text = convertUnderMillion(block);
-        if (unitCount === 0) result = text + result;
-        else result = text + "ล้าน".repeat(unitCount) + result;
-      }
-      num = Math.floor(num / 1000000);
-      unitCount++;
-    }
-
-    return result + "บาท";
-  }
   const handleChange = (path: string | string[], value: any) => {
     setSelectedMachine((prev) => {
       if (!prev) return prev;
@@ -222,43 +184,42 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
 
       <PopupDialog ref={popupRef} header="เครื่องจักร">
         <div className="w-full">
-          <div className="flex gap-4 mx-8 flex-wrap">
-            <div className="w-[calc(100%-8px)]">
-              <BaseForm label="ประเภทการจดทะเบียน" required>
-                <div className="flex gap-12">
-                  <SingleRadio
-                    id="hasRegister"
-                    value="YES"
-                    label="มีทะเบียน"
-                    selectedValue={registerType}
-                    onChange={() => {
-                      setRegisterType("YES");
-                      setSelectedMachine((prev) =>
-                        prev ? { ...prev, isRegisteredNumber: true } : prev
-                      );
-                    }}
-                  />
+          <div className="grid grid-cols-2 gap-4 px-6">
+            <BaseForm label="ประเภทการจดทะเบียน" required>
+              <div className="flex gap-12">
+                <SingleRadio
+                  id="hasRegister"
+                  value="YES"
+                  label="มีทะเบียน"
+                  selectedValue={registerType}
+                  onChange={() => {
+                    setRegisterType("YES");
+                    setSelectedMachine((prev) =>
+                      prev ? { ...prev, isRegisteredNumber: true } : prev
+                    );
+                  }}
+                />
 
-                  <SingleRadio
-                    id="noRegister"
-                    value="NO"
-                    label="ไม่มีทะเบียน"
-                    selectedValue={registerType}
-                    onChange={() => {
-                      setRegisterType("NO");
-                      setSelectedMachine((prev) =>
-                        prev ? { ...prev, isRegisteredNumber: false } : prev
-                      );
-                    }}
-                  />
-                </div>
-              </BaseForm>
-            </div>
+                <SingleRadio
+                  id="noRegister"
+                  value="NO"
+                  label="ไม่มีทะเบียน"
+                  selectedValue={registerType}
+                  onChange={() => {
+                    setRegisterType("NO");
+                    setSelectedMachine((prev) =>
+                      prev ? { ...prev, isRegisteredNumber: false } : prev
+                    );
+                  }}
+                />
+              </div>
+            </BaseForm>
+            <div></div>
 
             {registerType === "YES" && (
               <>
                 {/* ================= ข้อมูลเครื่องจักร ================= */}
-                <div className="w-[calc(50%-8px)]">
+         
                   <BaseForm label="ชื่อเครื่องจักร" required>
                     <InputText
                       placeholder="ชื่อเครื่องจักร"
@@ -267,9 +228,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       onChange={(val) => handleChange("machineName", val)}
                     />
                   </BaseForm>
-                </div>
+          
 
-                <div className="w-[calc(50%-8px)]">
+           
                   <BaseForm label="เลขทะเบียนเครื่องจักร" required>
                     <InputText
                       placeholder="เลขทะเบียนเครื่องจักร"
@@ -283,9 +244,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       disabled
                     />
                   </BaseForm>
-                </div>
+          
 
-                <div className="w-[calc(50%-8px)]">
+         
                   <BaseForm label="ยี่ห้อ" required>
                     <InputText
                       placeholder="ยี่ห้อ"
@@ -294,9 +255,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       onChange={(val) => handleChange("machineBrand", val)}
                     />
                   </BaseForm>
-                </div>
+          
 
-                <div className="w-[calc(50%-8px)]">
+         
                   <BaseForm label="รุ่น" required>
                     <InputText
                       placeholder="รุ่น"
@@ -305,9 +266,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       onChange={(val) => handleChange("machineModel", val)}
                     />
                   </BaseForm>
-                </div>
 
-                <div className="w-[calc(50%-8px)]">
+
+        
                   <BaseForm label="ปีผลิต" required>
                     <InputText
                       placeholder="ปีผลิต"
@@ -319,9 +280,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+         
 
-                <div className="w-[calc(50%-8px)]">
+            
                   <BaseForm label="หมายเลขเครื่อง (Serial Number)" required>
                     <InputText
                       placeholder="หมายเลขเครื่อง"
@@ -332,9 +293,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+             
 
-                <div className="w-[calc(50%-8px)]">
+     
                   <BaseForm label="จำนวนเครื่อง" required>
                     <InputText
                       placeholder="จำนวนเครื่อง"
@@ -344,11 +305,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+
+                  <div></div>
+           
 
                 {/* ================= มูลค่าหลักประกัน ================= */}
 
-                <div className="w-[calc(50%-8px)]">
+      
                   <BaseForm label="มูลค่าหลักประกัน (บาท)" required>
                     <InputText
                       placeholder="มูลค่าหลักประกัน (บาท)"
@@ -358,10 +321,15 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+      
 
+          
+                  <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)">
+                    <InputText disabled />
+                  </BaseForm>
+      
 
-                <div className="w-[calc(50%-8px)]">
+        
                   <BaseForm
                     label="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
                     required
@@ -376,20 +344,15 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+       
 
-                <div className="w-[calc(50%-8px)]">
+        
                   <BaseForm label="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)">
-                    <InputText
-                      placeholder="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)"
-                      value={
-                        numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)
-                      }
-                      disabled />
+                    <InputText disabled />
                   </BaseForm>
-                </div>
+        
 
-                <div className="w-[calc(50%-8px)]">
+         
                   <BaseForm label="หน่วยงานที่ออกเลขทะเบียน" required>
                     <InputText
                       placeholder="หน่วยงานที่ออกเลขทะเบียน"
@@ -398,12 +361,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       onChange={(val) => handleChange("registraName", val)}
                     />
                   </BaseForm>
-                </div>
+             
 
-                <div className="w-[calc(50%-8px)]">
-                  <BaseForm label="ประเภทกรรมสิทธิ์">
+      
+                  <BaseForm label="ประเภทจดทะเบียน">
                     <InputText
-                      placeholder="ประเภทกรรมสิทธิ์"
+                      placeholder="ประเภทจดทะเบียน"
                       value={
                         selectedMachine?.snapDbdMachineDocumentTypeName ??
                         undefined
@@ -414,13 +377,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+         
 
                 {/* ================= ที่ตั้งเครื่องจักร ================= */}
-                <div className="w-[calc(50%-8px)]">
-                  <BaseForm label="เลขที่ตั้งเครื่อง" required>
+      
+                  <BaseForm label="เลขที่ตั้งเครื่องจักร" required>
                     <InputText
-                      placeholder="เลขที่ตั้งเครื่อง"
+                      placeholder="เลขที่ตั้งเครื่องจักร"
                       value={
                         selectedMachine?.otherCreditorAddress?.addressNumber ??
                         ""
@@ -433,12 +396,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+            
 
-                <div className="w-[calc(50%-8px)]">
-                  <BaseForm label="หมู่" required>
+      
+                  <BaseForm label="หมู่ที่" required>
                     <InputText
-                      placeholder="หมู่"
+                      placeholder="หมู่ที่"
                       value={
                         selectedMachine?.otherCreditorAddress?.moo ?? undefined
                       }
@@ -448,9 +411,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+         
 
-                <div className="w-[calc(50%-8px)]">
+          
                   <BaseForm label="อาคาร">
                     <InputText
                       placeholder="อาคาร"
@@ -464,9 +427,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+          
 
-                <div className="w-[calc(50%-8px)]">
+
                   <BaseForm label="เลขที่ห้อง">
                     <InputText
                       placeholder="เลขที่ห้อง"
@@ -483,12 +446,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+              
 
-                <div className="w-[calc(50%-8px)]">
-                  <BaseForm label="ชั้น">
+    
+                  <BaseForm label="ชั้นที่">
                     <InputText
-                      placeholder="ชั้น"
+                      placeholder="ชั้นที่"
                       value={
                         selectedMachine?.otherCreditorAddress?.floor ??
                         undefined
@@ -499,8 +462,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+      
+          
                   <BaseForm label="หมู่บ้าน">
                     <InputText
                       placeholder="หมู่บ้าน"
@@ -514,8 +477,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+             
+          
                   <BaseForm label="ตรอก/ซอย">
                     <InputText
                       placeholder="ตรอก/ซอย"
@@ -529,8 +492,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+        
+             
                   <BaseForm label="ถนน">
                     <InputText
                       placeholder="ถนน"
@@ -543,8 +506,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+           
+  
                   <BaseForm required label="จังหวัด">
                     <Dropdown
                       data={provinceDropDown}
@@ -599,8 +562,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }}
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+    
+ 
                   <BaseForm required label="อำเภอ/เขต">
                     <Dropdown
                       data={districtDropDown}
@@ -647,8 +610,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }}
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+       
+         
                   <BaseForm required label="ตำบล/แขวง">
                     <Dropdown
                       data={subDistrictDropDown}
@@ -690,8 +653,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }}
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+
+  
                   <BaseForm required label="รหัสไปรษณีย์">
                     <InputText
                       placeholder="รหัสไปรษณีย์"
@@ -705,9 +668,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       maxLength={5}
                     />
                   </BaseForm>
-                </div>
+    
                 {/* ================= ข้อมูลการจดทะเบียน ================= */}
-                <div className="w-[calc(50%-8px)]">
+              
                   <BaseForm
                     label="เลขที่หนังสือสำคัญแสดงการจดทะเบียนเครื่องจักร (ร.2/1)"
                     required
@@ -723,22 +686,22 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+        
+               
                   <BaseForm label="วันที่จดทะเบียนเครื่องจักร " required>
                     <InputText
-                      placeholder="วันที่จดทะเบียนเครื่องจักร"
+                      placeholder="วันที่จดทะเบียนเครื่องจักรกับสจก."
                       value={formatThaiDate(
                         selectedMachine?.referenceMachineDocumentDate
                       )}
                       disabled
                     />
                   </BaseForm>
-                </div>
+         
 
-                <div className="w-[calc(100%-8px)]"></div>
-                <div className="w-[calc(50%-8px)] flex items-center gap-2">
-                  <label>เจ้าหนี้บุริมสิทธิรายอื่น</label>
+      
+                <div className="grid grid-cols-2 ">
+                  <label className="mt-2">เจ้าหนี้บุริมสิทธิรายอื่น</label>
                   <div>
                     <div>
                       {!showForm && (
@@ -765,7 +728,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                     </div>
                   </div>
                 </div>
-                <div className="w-[calc(50%-8px)]"></div>
+                <div></div>
                 {showForm && <PriorityCreditorForm />}
               </>
             )}
@@ -773,7 +736,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
             {registerType === "NO" && (
               <>
                 {/* ================= ข้อมูลเครื่องจักร ================= */}
-                <div className="w-[calc(50%-8px)]">
+           
                   <BaseForm label="ชื่อเครื่องจักร" required>
                     <InputText
                       placeholder="ชื่อเครื่องจักร"
@@ -782,11 +745,10 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       onChange={(val) => handleChange("machineName", val)}
                     />
                   </BaseForm>
-                </div>
+         
+                <div></div>
 
-                <div className="w-[calc(50%-8px)]"></div>
-
-                <div className="w-[calc(50%-8px)]">
+          
                   <BaseForm label="ยี่ห้อ" required>
                     <InputText
                       placeholder="ยี่ห้อ"
@@ -795,9 +757,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       onChange={(val) => handleChange("machineBrand", val)}
                     />
                   </BaseForm>
-                </div>
+            
 
-                <div className="w-[calc(50%-8px)]">
+             
                   <BaseForm label="รุ่น" required>
                     <InputText
                       placeholder="รุ่น"
@@ -806,9 +768,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       onChange={(val) => handleChange("machineModel", val)}
                     />
                   </BaseForm>
-                </div>
+               
 
-                <div className="w-[calc(50%-8px)]">
+             
                   <BaseForm label="ปีผลิต" required>
                     <InputText
                       placeholder="ปีผลิต"
@@ -820,9 +782,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+         
 
-                <div className="w-[calc(50%-8px)]">
+      
                   <BaseForm label="หมายเลขเครื่อง (Serial Number)" required>
                     <InputText
                       placeholder="หมายเลขเครื่อง"
@@ -833,9 +795,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+       
 
-                <div className="w-[calc(50%-8px)]">
+         
                   <BaseForm label="จำนวนเครื่อง" required>
                     <InputText
                       placeholder="จำนวนเครื่อง"
@@ -845,11 +807,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
-
+          
+                      <div></div>
                 {/* ================= มูลค่าหลักประกัน ================= */}
 
-                <div className="w-[calc(50%-8px)]">
+           
                   <BaseForm label="มูลค่าหลักประกัน (บาท)" required>
                     <InputText
                       placeholder="จำนวนเครื่อง"
@@ -859,9 +821,14 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+              
 
-                <div className="w-[calc(50%-8px)]">
+          
+                  <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)">
+                    <InputText disabled />
+                  </BaseForm>
+       
+
                   <BaseForm
                     label="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
                     required
@@ -876,52 +843,19 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+    
 
-                <div className="w-[calc(50%-8px)]">
+        
                   <BaseForm label="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)">
-                    <InputText
-                      placeholder="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)"
-                      value={
-                        numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)
-                      }
-                      disabled
-                    />
+                    <InputText disabled />
                   </BaseForm>
-                </div>
 
-                <div className="w-[calc(50%-8px)]">
-                  <BaseForm label="หน่วยงานที่ออกเลขทะเบียน" required>
-                    <InputText
-                      placeholder="หน่วยงานที่ออกเลขทะเบียน"
-                      value={selectedMachine?.registraName ?? undefined}
-                      maxLength={51}
-                      onChange={(val) => handleChange("registraName", val)}
-                    />
-                  </BaseForm>
-                </div>
-
-                <div className="w-[calc(50%-8px)]">
-                  <BaseForm label="ประเภทกรรมสิทธิ์">
-                    <InputText
-                      placeholder="ประเภทกรรมสิทธิ์"
-                      value={
-                        selectedMachine?.snapDbdMachineDocumentTypeName ??
-                        undefined
-                      }
-                      maxLength={51}
-                      onChange={(val) =>
-                        handleChange("snapDbdMachineDocumentTypeName", val)
-                      }
-                    />
-                  </BaseForm>
-                </div>
 
                 {/* ================= ที่ตั้งเครื่องจักร ================= */}
-                <div className="w-[calc(50%-8px)]">
-                  <BaseForm label="เลขที่ตั้งเครื่อง" required>
+           
+                  <BaseForm label="เลขที่ตั้งเครื่องจักร" required>
                     <InputText
-                      placeholder="เลขที่ตั้งเครื่อง"
+                      placeholder="เลขที่ตั้งเครื่องจักร"
                       value={
                         selectedMachine?.otherCreditorAddress?.addressNumber ??
                         ""
@@ -934,12 +868,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+             
 
-                <div className="w-[calc(50%-8px)]">
-                  <BaseForm label="หมู่" required>
+         
+                  <BaseForm label="หมู่ที่" required>
                     <InputText
-                      placeholder="หมู่"
+                      placeholder="หมู่ที่"
                       value={
                         selectedMachine?.otherCreditorAddress?.moo ?? undefined
                       }
@@ -949,9 +883,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+         
 
-                <div className="w-[calc(50%-8px)]">
+            
                   <BaseForm label="อาคาร">
                     <InputText
                       placeholder="อาคาร"
@@ -965,9 +899,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+        
 
-                <div className="w-[calc(50%-8px)]">
+           
                   <BaseForm label="เลขที่ห้อง">
                     <InputText
                       placeholder="เลขที่ห้อง"
@@ -984,12 +918,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
+             
 
-                <div className="w-[calc(50%-8px)]">
-                  <BaseForm label="ชั้น">
+         
+                  <BaseForm label="ชั้นที่">
                     <InputText
-                      placeholder="ชั้น"
+                      placeholder="ชั้นที่"
                       value={
                         selectedMachine?.otherCreditorAddress?.floor ??
                         undefined
@@ -999,9 +933,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                         handleChange(["otherCreditorAddress", "floor"], val)
                       }
                     />
-                  </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+                    </BaseForm>
+         
+             
                   <BaseForm label="หมู่บ้าน">
                     <InputText
                       placeholder="หมู่บ้าน"
@@ -1015,8 +949,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+          
+       
                   <BaseForm label="ตรอก/ซอย">
                     <InputText
                       placeholder="ตรอก/ซอย"
@@ -1030,8 +964,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+        
+ 
                   <BaseForm label="ถนน">
                     <InputText
                       placeholder="ถนน"
@@ -1044,8 +978,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+
                   <BaseForm required label="จังหวัด">
                     <Dropdown
                       data={provinceDropDown}
@@ -1100,8 +1033,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }}
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+       
+
                   <BaseForm required label="อำเภอ/เขต">
                     <Dropdown
                       data={districtDropDown}
@@ -1148,8 +1081,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }}
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+
+        
                   <BaseForm required label="ตำบล/แขวง">
                     <Dropdown
                       data={subDistrictDropDown}
@@ -1191,8 +1124,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       }}
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+     
                   <BaseForm required label="รหัสไปรษณีย์">
                     <InputText
                       placeholder="รหัสไปรษณีย์"
@@ -1206,36 +1138,37 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       maxLength={5}
                     />
                   </BaseForm>
-                </div>
+  
                 {/* ================= ข้อมูลการจดทะเบียน ================= */}
-                <div className="w-[calc(50%-8px)]">
+         
                   <BaseForm label="ประเภทเอกสารสิทธิอ้างอิง" required>
                     <InputText
                       placeholder="ประเภทเอกสารสิทธิอ้างอิง"
-                    // value={
-                    //   selectedMachine?.referenceMachineDocumentNumber ??
-                    //   undefined
-                    // }
-                    // onChange={(e) =>
-                    //   handleChange("referenceMachineDocumentNumber", e)
-                    // }
+                      // value={
+                      //   selectedMachine?.referenceMachineDocumentNumber ??
+                      //   undefined
+                      // }
+                      // onChange={(e) =>
+                      //   handleChange("referenceMachineDocumentNumber", e)
+                      // }
                     />
                   </BaseForm>
-                </div>
-                <div className="w-[calc(50%-8px)]">
+
+     
                   <BaseForm label="ชนิด/ประเภทเครื่องจักร" required>
                     <InputText
                       placeholder="ชนิด/ประเภทเครื่องจักร"
-                    // value={
-                    //   selectedMachine?.referenceMachineDocumentNumber ??
-                    //   undefined
-                    // }
-                    // onChange={(e) =>
-                    //   handleChange("referenceMachineDocumentNumber", e)
-                    // }
+                      // value={
+                      //   selectedMachine?.referenceMachineDocumentNumber ??
+                      //   undefined
+                      // }
+                      // onChange={(e) =>
+                      //   handleChange("referenceMachineDocumentNumber", e)
+                      // }
                     />
                   </BaseForm>
-                </div>
+              
+     
               </>
             )}
           </div>

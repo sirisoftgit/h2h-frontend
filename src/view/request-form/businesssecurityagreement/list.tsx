@@ -25,6 +25,7 @@ import {
 } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 type Params = {
   mode?: string;
@@ -80,21 +81,16 @@ const InsuranceregistrationPage: React.FC = () => {
     }
   }, [mode, id]);
 
-  const handleDraftConfirm = (mode: string) => {
-    setPopupMode(mode);
-    popupRef.current?.openPopup();
-  };
+   const { openConfirmDialog } = useDialog();
+  const handleSave = (mode: string) => {
+    openConfirmDialog({
+      title: "ยืนยันการบันทึกสัญญาหลักประกัน",
+      message: "ยืนยันการบันทึกร่างหลักประกันสัญญาใช่หรือไม่?",
+      onConfirm: () => {
+        showLoading();
+         if (!mode) return;
 
-  const handleSaveConfirm = (mode: string) => {
-    setPopupMode(mode);
-    popupRef.current?.openPopup();
-  };
-
-  const handleSave = () => {
-    console.log("save: ", policyData);
-    if (!popupMode) return;
-
-    if (popupMode === "draft") {
+    if (mode === "draft") {
       const payload: IRegistrationPayload = {
         request: {
           requestForm: {
@@ -115,7 +111,6 @@ const InsuranceregistrationPage: React.FC = () => {
       };
 
       console.log("payload:", payload);
-      showLoading();
       RequestFormService.putRegistrationMode(popupMode, payload)
         .then(() => {
           popupRef.current?.closePopup();
@@ -127,7 +122,7 @@ const InsuranceregistrationPage: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         });
-    } else if (popupMode === "edit") {
+    } else if (mode === "edit") {
       const payload = {
         dbd: dbdData,
         approval: approvalData,
@@ -139,10 +134,15 @@ const InsuranceregistrationPage: React.FC = () => {
       };
 
       console.log("Payload: ", payload);
+      hideLoading();
     }
-
-    popupRef.current?.closePopup();
+      
+      },
+      onClose: () => {},
+    });
   };
+
+
   console.log(mode);
 
   return (
@@ -249,7 +249,7 @@ const InsuranceregistrationPage: React.FC = () => {
               text="บันทึกร่าง"
               bgColor="#ffe0b2"
               textColor="#f17e1c"
-              onClick={() => handleDraftConfirm("draft")}
+              onClick={() => handleSave("draft")}
             />
           </div>
 
@@ -258,36 +258,10 @@ const InsuranceregistrationPage: React.FC = () => {
               text="บันทึก"
               bgColor={`${COLORS.GREEN[600]}`}
               textColor="#ffffff"
-              onClick={() => handleSaveConfirm("edit")}
+              onClick={() => handleSave("edit")}
             />
           </div>
         </div>
-
-        <PopupDialog ref={popupRef} header="ยืนยันการบันทึกสัญญาหลักประกัน">
-          <div className="flex mt-3 space-x-4 mx-8">
-            {popupMode === "draft" ? (
-              <p>ยืนยันการบันทึกร่างหลักประกันสัญญาใช่หรือไม่</p>
-            ) : (
-              <p>ยืนยันการบันทึกหลักประกันสัญญาใช่หรือไม่</p>
-            )}
-          </div>
-          <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4">
-              <Button
-                text="ยกเลิก"
-                bgColor={`${COLORS.BLACK[500]}`}
-                textColor="white"
-                className="p-[12px] text-[16px]"
-                onClick={() => popupRef.current?.closePopup()}
-              />
-              <Button
-                text="บันทึก"
-                className="p-[12px] text-[16px]  min-w-[100px]"
-                onClick={handleSave}
-              />
-            </div>
-          </div>
-        </PopupDialog>
       </>
     </Layout>
   );
