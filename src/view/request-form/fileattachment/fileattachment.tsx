@@ -9,7 +9,7 @@ import PopupDialog, {
 import BaseForm from "../../../component/ui/baseform.component";
 import { UploadSession } from "../../../component/ui/uploadsession.component";
 import { IFileInfo } from "../../../model/file.model";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
 import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
@@ -166,7 +166,7 @@ const FileAttachment: React.FC = () => {
                         </div></BaseForm>
                     }
                     {templateGroup.templates.map((template, index) => {
-                      return <div key={index} className={`${false?"hidden":""}`}><BaseForm
+                      return <div key={index} className={`${false ? "hidden" : ""}`}><BaseForm
                         label={template.templateNameTh}
                         required={template.isRequired}
                       >
@@ -184,12 +184,14 @@ const FileAttachment: React.FC = () => {
             <div className="grid mt-6 space-x-4">
               <div className="ml-auto flex space-x-4">
                 <div className=" w-[85px] h-[40px]">
-                  <Button
-                    text="ยกเลิก"
-                    bgColor={`#6C757E`}
-                    textColor="white"
-                    className="text-[16px] font-bold"
-                  />
+                  <Link to={"/request-form/insuranceregistration/" + mode + "/" + id}>
+                    <Button
+                      text="ยกเลิก"
+                      bgColor={`#6C757E`}
+                      textColor="white"
+                      className="text-[16px] font-bold"
+                    />
+                  </Link>
                 </div>
                 <div className=" w-[93px] h-[40px]">
                   <Button
