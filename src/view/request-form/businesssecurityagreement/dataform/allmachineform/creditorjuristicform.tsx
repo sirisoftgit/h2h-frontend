@@ -27,7 +27,7 @@ export const CreditorJuristicForm: React.FC = () => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ประเทศหลักฐานแสดงตัวตน" >
+        <BaseForm label="ประเภทหลักฐานแสดงตัวตน" >
           <Dropdown
             data={[]}
             labelKey="label"
