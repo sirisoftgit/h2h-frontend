@@ -94,6 +94,7 @@ export interface IAssetItemInventoryGoods {
   collateralOwnerId?: number;
 
   address?: IAddress;
+  otherCreditorAddressId?: number;
 
   inventoryGoodsTypeId?: number;
   inventoryGoodsTypeOtherDetail?: string;

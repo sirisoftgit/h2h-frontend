@@ -34,14 +34,27 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
   const [selectedMachine, setSelectedMachine] =
     useState<IAssetItemMachine | null>(null);
 
-    const [editIndex, setEditIndex] = useState<number | null>(null);
+  const [editIndex, setEditIndex] = useState<number | null>(null);
 
-    
   const handleEdit = (row: any, index: number) => {
-    setSelectedMachine(value?.[index] ?? null);
+    const machine = value?.[index];
+
+    setSelectedMachine(
+      machine
+        ? {
+            ...machine,
+            otherCreditorAddress: {
+              ...machine.otherCreditorAddress,
+              otherCreditorAddressId: machine.otherCreditorAddressId,
+            },
+          }
+        : null
+    );
+
     setEditIndex(index);
     popupRef.current?.openPopup();
   };
+
   console.log("Machine: ", value);
 
   const tableData =
@@ -62,7 +75,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
     } else if (selectedMachine?.isRegisteredNumber === false) {
       setRegisterType("NO");
     }
-  }, [value]);
+  }, [selectedMachine?.isRegisteredNumber]);
+
+  console.log(registerType)
 
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
     []
@@ -76,10 +91,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
     ISubDistrictMaster[]
   >([]);
 
-  const [nationalityDropDown, setNationalityDropDown] = useState<
-    ICountryMaster[]
-  >([]);
-
   const { success, error } = useToast();
   const { showLoading, hideLoading } = useLoading();
 
@@ -90,7 +101,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
         setProvinceDropDown(res.provinces);
         setDistrictTypeDropDown(res.districts);
         setSubDistrictDropDown(res.subDistricts);
-        setNationalityDropDown(res.countryClass);
         hideLoading();
       })
       .catch((err) => {
@@ -140,7 +150,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
     return `${day}/${month}/${year}`;
   };
 
-    const handleSave = () => {
+  const handleSave = () => {
     if (!selectedMachine || editIndex === null || !value) return;
 
     const newMachines = [...value];
@@ -275,7 +285,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                   <BaseForm label="ปีผลิต" required>
                     <InputText
                       placeholder="ปีผลิต"
-                      value={selectedMachine?.yearOfManufacture?.toString() ?? ""}
+                      value={
+                        selectedMachine?.yearOfManufacture?.toString() ?? ""
+                      }
                       onChange={(val) =>
                         handleChange("yearOfManufacture", Number(val) || 0)
                       }
@@ -383,9 +395,15 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                   <BaseForm label="เลขที่ตั้งเครื่อง" required>
                     <InputText
                       placeholder="เลขที่ตั้งเครื่อง"
-                      value={selectedMachine?.otherCreditorAddress?.addressNumber ?? ""}
+                      value={
+                        selectedMachine?.otherCreditorAddress?.addressNumber ??
+                        ""
+                      }
                       onChange={(val) =>
-                        handleChange(["otherCreditorAddress", "addressNumber"], val)
+                        handleChange(
+                          ["otherCreditorAddress", "addressNumber"],
+                          val
+                        )
                       }
                     />
                   </BaseForm>
@@ -658,6 +676,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                       onChange={(e) =>
                         handleChange(["otherCreditorAddress", "postalCode"], e)
                       }
+                      maxLength={5}
                     />
                   </BaseForm>
                 </div>
@@ -725,7 +744,474 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
               </>
             )}
 
-            {registerType === "NO" && <MachineNoRegister />}
+            {registerType === "NO" && (
+              <>
+                {/* ================= ข้อมูลเครื่องจักร ================= */}
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="ชื่อเครื่องจักร" required>
+                    <InputText
+                      placeholder="ชื่อเครื่องจักร"
+                      value={selectedMachine?.machineName ?? undefined}
+                      maxLength={51}
+                      onChange={(val) => handleChange("machineName", val)}
+                    />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]"></div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="ยี่ห้อ" required>
+                    <InputText
+                      placeholder="ยี่ห้อ"
+                      value={selectedMachine?.machineBrand ?? undefined}
+                      maxLength={51}
+                      onChange={(val) => handleChange("machineBrand", val)}
+                    />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="รุ่น" required>
+                    <InputText
+                      placeholder="รุ่น"
+                      value={selectedMachine?.machineModel ?? undefined}
+                      maxLength={51}
+                      onChange={(val) => handleChange("machineModel", val)}
+                    />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="ปีผลิต" required>
+                    <InputText
+                      placeholder="ปีผลิต"
+                      value={
+                        selectedMachine?.yearOfManufacture?.toString() ?? ""
+                      }
+                      onChange={(val) =>
+                        handleChange("yearOfManufacture", Number(val) || 0)
+                      }
+                    />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="หมายเลขเครื่อง (Serial Number)" required>
+                    <InputText
+                      placeholder="หมายเลขเครื่อง"
+                      value={selectedMachine?.machineSerialNumber ?? undefined}
+                      maxLength={51}
+                      onChange={(val) =>
+                        handleChange("machineSerialNumber", val)
+                      }
+                    />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="จำนวนเครื่อง" required>
+                    <InputText
+                      placeholder="จำนวนเครื่อง"
+                      value={selectedMachine?.machineQuantity?.toString() ?? ""}
+                      onChange={(val) =>
+                        handleChange("machineQuantity", Number(val) || 0)
+                      }
+                    />
+                  </BaseForm>
+                </div>
+
+                {/* ================= มูลค่าหลักประกัน ================= */}
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="มูลค่าหลักประกัน (บาท)" required>
+                    <InputText
+                      placeholder="จำนวนเครื่อง"
+                      value={selectedMachine?.assetBahtAmount?.toString() ?? ""}
+                      onChange={(val) =>
+                        handleChange("assetBahtAmount", Number(val) || 0)
+                      }
+                    />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)">
+                    <InputText disabled />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm
+                    label="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
+                    required
+                  >
+                    <InputText
+                      placeholder="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
+                      value={
+                        selectedMachine?.guaranteeBahtAmount?.toString() ?? ""
+                      }
+                      onChange={(val) =>
+                        handleChange("guaranteeBahtAmount", Number(val) || 0)
+                      }
+                    />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)">
+                    <InputText disabled />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="หน่วยงานที่ออกเลขทะเบียน" required>
+                    <InputText
+                      placeholder="หน่วยงานที่ออกเลขทะเบียน"
+                      value={selectedMachine?.registraName ?? undefined}
+                      maxLength={51}
+                      onChange={(val) => handleChange("registraName", val)}
+                    />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="ประเภทกรรมสิทธิ์">
+                    <InputText
+                      placeholder="ประเภทกรรมสิทธิ์"
+                      value={
+                        selectedMachine?.snapDbdMachineDocumentTypeName ??
+                        undefined
+                      }
+                      maxLength={51}
+                      onChange={(val) =>
+                        handleChange("snapDbdMachineDocumentTypeName", val)
+                      }
+                    />
+                  </BaseForm>
+                </div>
+
+                {/* ================= ที่ตั้งเครื่องจักร ================= */}
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="เลขที่ตั้งเครื่อง" required>
+                    <InputText
+                      placeholder="เลขที่ตั้งเครื่อง"
+                      value={
+                        selectedMachine?.otherCreditorAddress?.addressNumber ??
+                        ""
+                      }
+                      onChange={(val) =>
+                        handleChange(
+                          ["otherCreditorAddress", "addressNumber"],
+                          val
+                        )
+                      }
+                    />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="หมู่" required>
+                    <InputText
+                      placeholder="หมู่"
+                      value={
+                        selectedMachine?.otherCreditorAddress?.moo ?? undefined
+                      }
+                      maxLength={51}
+                      onChange={(val) =>
+                        handleChange(["otherCreditorAddress", "moo"], val)
+                      }
+                    />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="อาคาร">
+                    <InputText
+                      placeholder="อาคาร"
+                      value={
+                        selectedMachine?.otherCreditorAddress?.building ??
+                        undefined
+                      }
+                      maxLength={51}
+                      onChange={(val) =>
+                        handleChange(["otherCreditorAddress", "building"], val)
+                      }
+                    />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="เลขที่ห้อง">
+                    <InputText
+                      placeholder="เลขที่ห้อง"
+                      value={
+                        selectedMachine?.otherCreditorAddress?.roomNumber ??
+                        undefined
+                      }
+                      maxLength={51}
+                      onChange={(val) =>
+                        handleChange(
+                          ["otherCreditorAddress", "roomNumber"],
+                          val
+                        )
+                      }
+                    />
+                  </BaseForm>
+                </div>
+
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="ชั้น">
+                    <InputText
+                      placeholder="ชั้น"
+                      value={
+                        selectedMachine?.otherCreditorAddress?.floor ??
+                        undefined
+                      }
+                      maxLength={51}
+                      onChange={(val) =>
+                        handleChange(["otherCreditorAddress", "floor"], val)
+                      }
+                    />
+                  </BaseForm>
+                </div>
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="หมู่บ้าน">
+                    <InputText
+                      placeholder="หมู่บ้าน"
+                      value={
+                        selectedMachine?.otherCreditorAddress?.village ??
+                        undefined
+                      }
+                      maxLength={51}
+                      onChange={(e) =>
+                        handleChange(["otherCreditorAddress", "village"], e)
+                      }
+                    />
+                  </BaseForm>
+                </div>
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="ตรอก/ซอย">
+                    <InputText
+                      placeholder="ตรอก/ซอย"
+                      value={
+                        selectedMachine?.otherCreditorAddress?.alley ??
+                        undefined
+                      }
+                      maxLength={51}
+                      onChange={(e) =>
+                        handleChange(["otherCreditorAddress", "alley"], e)
+                      }
+                    />
+                  </BaseForm>
+                </div>
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="ถนน">
+                    <InputText
+                      placeholder="ถนน"
+                      value={
+                        selectedMachine?.otherCreditorAddress?.road ?? undefined
+                      }
+                      maxLength={51}
+                      onChange={(e) =>
+                        handleChange(["otherCreditorAddress", "road"], e)
+                      }
+                    />
+                  </BaseForm>
+                </div>
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm required label="จังหวัด">
+                    <Dropdown
+                      data={provinceDropDown}
+                      value={
+                        selectedMachine?.otherCreditorAddress?.provinceId ??
+                        undefined
+                      }
+                      onChange={(val, data) => {
+                        if (data) {
+                          handleChange(
+                            ["otherCreditorAddress", "provinceId"],
+                            data.provinceId
+                          );
+                          if (
+                            data.provinceId !==
+                            selectedMachine?.otherCreditorAddress?.provinceId
+                          ) {
+                            handleChange(
+                              ["otherCreditorAddress", "districtId"],
+                              undefined
+                            );
+                            setDistrictTypeDropDown([]);
+                          }
+                        } else {
+                          handleChange(
+                            ["otherCreditorAddress", "provinceId"],
+                            undefined
+                          );
+                          handleChange(
+                            ["otherCreditorAddress", "districtId"],
+                            undefined
+                          );
+                          setDistrictTypeDropDown([]);
+                        }
+                      }}
+                      labelKey="dbdProvinceName"
+                      valueKey="provinceId"
+                      placeholder="เลือกจังหวัด"
+                      onClear={() => {
+                        handleChange(
+                          ["otherCreditorAddress", "provinceId"],
+                          undefined
+                        );
+                        handleChange(
+                          ["otherCreditorAddress", "districtId"],
+                          undefined
+                        );
+                        handleChange(
+                          ["otherCreditorAddress", "subDistrictId"],
+                          undefined
+                        );
+                      }}
+                    />
+                  </BaseForm>
+                </div>
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm required label="อำเภอ/เขต">
+                    <Dropdown
+                      data={districtDropDown}
+                      value={
+                        selectedMachine?.otherCreditorAddress?.districtId ??
+                        undefined
+                      }
+                      onChange={(val) =>
+                        handleChange(
+                          ["otherCreditorAddress", "districtId"],
+                          val
+                        )
+                      }
+                      labelKey="dbdDistrictName"
+                      valueKey="districtId"
+                      placeholder="เลือกอำเภอ/เขต"
+                      onClear={() => {
+                        handleChange(
+                          ["otherCreditorAddress", "districtId"],
+                          undefined
+                        );
+                        handleChange(
+                          ["otherCreditorAddress", "subDistrictId"],
+                          undefined
+                        );
+                      }}
+                      onOpen={() => {
+                        if (
+                          !selectedMachine?.otherCreditorAddress?.provinceId
+                        ) {
+                          setDistrictTypeDropDown([]);
+                          setSubDistrictDropDown([]);
+                        } else {
+                          AddressService.getDistrictMasterByProvinceId(
+                            selectedMachine?.otherCreditorAddress?.provinceId
+                          )
+                            .then((res) => {
+                              setDistrictTypeDropDown(res.district);
+                            })
+                            .catch((err) => {
+                              error({ title: err.error });
+                            });
+                        }
+                      }}
+                    />
+                  </BaseForm>
+                </div>
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm required label="ตำบล/แขวง">
+                    <Dropdown
+                      data={subDistrictDropDown}
+                      value={
+                        selectedMachine?.otherCreditorAddress?.subDistrictId ??
+                        undefined
+                      }
+                      onChange={(val) =>
+                        handleChange(
+                          ["otherCreditorAddress", "subDistrictId"],
+                          val
+                        )
+                      }
+                      labelKey="dbdSubDistrictName"
+                      valueKey="subDistrictId"
+                      placeholder="เลือกตำบล/แขวง"
+                      onClear={() =>
+                        handleChange(
+                          ["otherCreditorAddress", "subDistrictId"],
+                          undefined
+                        )
+                      }
+                      onOpen={() => {
+                        if (
+                          !selectedMachine?.otherCreditorAddress?.districtId
+                        ) {
+                          setSubDistrictDropDown([]);
+                        } else {
+                          AddressService.getSubDistrictByDistrictId(
+                            selectedMachine?.otherCreditorAddress?.districtId
+                          )
+                            .then((res) => {
+                              setSubDistrictDropDown(res.subDistricts);
+                            })
+                            .catch((err) => {
+                              error({ title: err.error });
+                            });
+                        }
+                      }}
+                    />
+                  </BaseForm>
+                </div>
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm required label="รหัสไปรษณีย์">
+                    <InputText
+                      placeholder="รหัสไปรษณีย์"
+                      value={
+                        selectedMachine?.otherCreditorAddress?.postalCode ??
+                        undefined
+                      }
+                      onChange={(e) =>
+                        handleChange(["otherCreditorAddress", "postalCode"], e)
+                      }
+                      maxLength={5}
+                    />
+                  </BaseForm>
+                </div>
+                {/* ================= ข้อมูลการจดทะเบียน ================= */}
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="ประเภทเอกสารสิทธิอ้างอิง" required>
+                    <InputText
+                      placeholder="ประเภทเอกสารสิทธิอ้างอิง"
+                      // value={
+                      //   selectedMachine?.referenceMachineDocumentNumber ??
+                      //   undefined
+                      // }
+                      // onChange={(e) =>
+                      //   handleChange("referenceMachineDocumentNumber", e)
+                      // }
+                    />
+                  </BaseForm>
+                </div>
+                <div className="w-[calc(50%-8px)]">
+                  <BaseForm label="ชนิด/ประเภทเครื่องจักร" required>
+                    <InputText
+                      placeholder="ชนิด/ประเภทเครื่องจักร"
+                      // value={
+                      //   selectedMachine?.referenceMachineDocumentNumber ??
+                      //   undefined
+                      // }
+                      // onChange={(e) =>
+                      //   handleChange("referenceMachineDocumentNumber", e)
+                      // }
+                    />
+                  </BaseForm>
+                </div>
+              </>
+            )}
           </div>
         </div>
         {/* ปุ่มด้านล่าง */}
