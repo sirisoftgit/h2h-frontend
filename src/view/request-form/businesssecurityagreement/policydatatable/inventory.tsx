@@ -7,7 +7,7 @@ import PopupDialog, {
 } from "../../../../component/ui/popupdialog.component";
 import { COLORS } from "../../../../const/color.const";
 import { InventoryForm } from "../dataform/inventoryform";
-import { IAssetItemInventoryGoods } from "../../../../model/request-form/insuranceregistration/assetitem.model";
+
 import { IAssetItemDepositAccount, IAssetItemInventoryGoods } from "../../../../model/request-form/insuranceregistration/assetitem.model";
 import BaseForm from "../../../../component/ui/baseform.component";
 import InputText from "../../../../component/ui/inputtext.component";
