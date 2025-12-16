@@ -23,7 +23,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
   const [editIndex, setEditIndex] = useState<number | null>(null);
 
   const handleEdit = (row: any, index: number) => {
-    setselectedDeposits(value?.[index] ?? null);
+    setselectedDeposits(row);
     setEditIndex(index);
     popupRef.current?.openPopup();
   };
@@ -31,7 +31,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
   console.log("Deposit: ", value);
   const tableData =
     value?.map((item) => ({
-      accountNumber: item.accountNumber ?? "-",
+      accountNumber: item.accountName ?? "-",
       accountName: item.accountName ?? "-",
       branchName: item.branchName ?? "-",
       assetBahtAmount: item.assetBahtAmount ?? "-",

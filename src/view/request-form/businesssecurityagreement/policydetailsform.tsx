@@ -123,12 +123,18 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
             onChange={(data) => handleChange("assetItemDepositAccount", data)}
           />
         )}
-        {assetsHasData.includes("assetItemInventoryGoods") && <Inventory />}
+        {assetsHasData.includes("assetItemInventoryGoods") && (
+          <Inventory value={value?.assetItemInventoryGoods}
+          onChange={(data) => handleChange("assetItemInventoryGoods", data)} />
+        )}
         {assetsHasData.includes("assetItemRentalRight") && <Leasehold />}
         {assetsHasData.includes("assetItemClaimRight") && <ClaimRights />}
         {assetsHasData.includes("assetItemMachine") && (
           <Machine value={value?.assetItemMachine} onChange={onChange} />
         )}
+
+
+       
       </div>
     </>
   );

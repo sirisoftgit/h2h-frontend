@@ -1,3 +1,4 @@
+import { IInventoryGoodsTypeMaster, IInventoryGoodsUnitMaster } from "../../master/masterdata.model";
 import { IAddress, IIndividualInfo, IJuristicInfo, IPersonType } from "./insuranceregistration";
 
 export interface IAssetItem {
@@ -94,6 +95,7 @@ export interface IAssetItemInventoryGoods {
   collateralOwnerId?: number;
 
   address?: IAddress;
+
 
   inventoryGoodsTypeId?: number;
   inventoryGoodsTypeOtherDetail?: string;
