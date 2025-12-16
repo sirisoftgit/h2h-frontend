@@ -208,6 +208,7 @@ const FileAttachment: React.FC = () => {
                                 onChange={() => {
                                   setSelectCancelReason(reason.cancelReasonId);
                                 }}
+                                disabled={currentMode === "view"}
                               ></SingleRadio>
                             })
                           }
