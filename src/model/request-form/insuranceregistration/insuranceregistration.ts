@@ -43,6 +43,7 @@ export interface IPersonInfo {
 
 
 export interface IAddress {
+  otherCreditorAddressId?: number;
   addressId?: number;
   addressNumber?: string;
   alley?: string;

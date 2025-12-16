@@ -10,7 +10,7 @@ export const CreditorJuristicForm: React.FC = () => {
     <>
       {/* ================= ข้อมูลนิติบุคคล ================= */}
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ประเภทนิติบุคคล" required>
+        <BaseForm label="ประเภทนิติบุคคล" >
           <Dropdown
             data={[]}
             labelKey="label"
@@ -27,7 +27,7 @@ export const CreditorJuristicForm: React.FC = () => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ประเทศหลักฐานแสดงตัวตน" required>
+        <BaseForm label="ประเทศหลักฐานแสดงตัวตน" >
           <Dropdown
             data={[]}
             labelKey="label"
@@ -38,19 +38,19 @@ export const CreditorJuristicForm: React.FC = () => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="เลขทะเบียนนิติบุคคล" required>
+        <BaseForm label="เลขทะเบียนนิติบุคคล" >
           <InputText />
         </BaseForm>
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ชื่อนิติบุคคล" required>
+        <BaseForm label="ชื่อนิติบุคคล" >
           <InputText />
         </BaseForm>
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="เลขที่" required>
+        <BaseForm label="เลขที่" >
           <InputText />
         </BaseForm>
       </div>
@@ -98,7 +98,7 @@ export const CreditorJuristicForm: React.FC = () => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="จังหวัด" required>
+        <BaseForm label="จังหวัด" >
           <Dropdown
             data={[]}
             labelKey="label"
@@ -109,7 +109,7 @@ export const CreditorJuristicForm: React.FC = () => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="อำเภอ/เขต" required>
+        <BaseForm label="อำเภอ/เขต" >
           <Dropdown
             data={[]}
             labelKey="label"
@@ -120,7 +120,7 @@ export const CreditorJuristicForm: React.FC = () => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ตำบล/แขวง" required>
+        <BaseForm label="ตำบล/แขวง" >
           <Dropdown
             data={[]}
             labelKey="label"
@@ -131,7 +131,7 @@ export const CreditorJuristicForm: React.FC = () => {
       </div>
 
       <div className="w-[calc(50%-8px)]">
-        <BaseForm label="รหัสไปรษณีย์" required>
+        <BaseForm label="รหัสไปรษณีย์" >
           <InputText />
         </BaseForm>
       </div>

@@ -15,6 +15,7 @@ import {
   IAssetItemRentalRight,
   IAssetItemTree,
 } from "../../../model/request-form/insuranceregistration/assetitem.model";
+import { TreeData } from "./policydatatable/treedata";
 
 interface IFormData {
   assetItemClaimRight?: IAssetItemClaimRight[];
@@ -40,7 +41,6 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
       .filter(([, data]) => Array.isArray(data) && data.length > 0)
       .map(([key]) => key);
   };
-
 
   useEffect(() => {
     const result = getAssetKeysHasData(value);
@@ -127,7 +127,19 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
         {assetsHasData.includes("assetItemRentalRight") && <Leasehold />}
         {assetsHasData.includes("assetItemClaimRight") && <ClaimRights />}
         {assetsHasData.includes("assetItemMachine") && (
-          <Machine value={value?.assetItemMachine} onChange={onChange} />
+          <Machine
+            value={value?.assetItemMachine}
+            onChange={(data) => handleChange("assetItemMachine", data)}
+          />
+        )}
+        {/* <ClaimRights value={value?.assetItemClaimRight} onChange={onChange} /> */}
+        {/* <Leasehold value={value?.assetItemRentalRight} onChange={onChange} /> */}
+        {/* <Inventory value={value?.assetItemInventoryGoods} onChange={onChange} /> */}
+        {assetsHasData.includes("assetItemTree") && (
+          <TreeData
+            value={value?.assetItemTree}
+            onChange={(data) => handleChange("assetItemTree", data)}
+          />
         )}
       </div>
     </>
