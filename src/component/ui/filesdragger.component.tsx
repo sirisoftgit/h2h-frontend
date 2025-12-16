@@ -148,14 +148,14 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                         <td className="p-[0.5rem] border-t border-gray-300">
                           <div className="flex gap-[1rem]">
                             <TooltipCustom title="ดูไฟล์">
-                              <Link to={BASE_URL+"/"+oldfile.link} target="_blank">
+                              <a href={oldfile.link} target="_blank" rel="noopener noreferrer">
                                 <Button
                                   iconSrc="/icons/view.svg"
                                   outline
                                   bgColor="BLUE.500"
                                   className="!w-[42px] !h-[32px]"
                                 />
-                              </Link>
+                              </a>
                             </TooltipCustom>
                             {props.disabled !== true &&<TooltipCustom title="ลบไฟล์">
                               <Button

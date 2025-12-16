@@ -13,8 +13,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
 import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
-import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
+import { IFileAttachmentCancelReason, IFileAttachmentTemplate, IFileAttachmentTemplateItem } from "../../../model/request-form/fileattachment.model";
 import SingleRadio from "../../../component/ui/radiobutton.component";
+import { api } from "../../../service/http.service";
 
 type Params = {
   mode?: string;
@@ -45,7 +46,54 @@ const FileAttachment: React.FC = () => {
       showLoading();
 
       RequestFormFileAttachmentService.getFileAttachmentTemplate(id ?? "").then(res => {
-        setTemplate(res.attachmentGroups)
+        const convertLink = [...res.attachmentGroups]
+
+        const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
+          if (groupIndex < group.length) {
+            if (group[groupIndex].templates.length > 0) {
+              if (templateIndex < group[groupIndex].templates.length) {
+                if (group[groupIndex].templates[templateIndex].attachmentItems.length > 0) {
+                  if (fileIndex < group[groupIndex].templates[templateIndex].attachmentItems.length) {
+                    if(group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].isDelete === true){
+                      recursiveGroup(group, groupIndex, templateIndex, fileIndex+1)
+                      return
+                    }
+                    api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                      group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
+                      console.log("finishFile")
+                      recursiveGroup(group, groupIndex, templateIndex, fileIndex+1)
+                    }).catch(error => {
+                      console.error(error)
+                      recursiveGroup(group, groupIndex, templateIndex, fileIndex+1)
+                    })
+                  }
+                  else {
+                    console.log("finishTem")
+                    recursiveGroup(group, groupIndex, templateIndex+1, 0)
+                  }
+                }
+                else{
+                  recursiveGroup(group, groupIndex, templateIndex+1, 0)
+                }
+              }
+              else {
+                console.log("finishGroup")
+                recursiveGroup(group, groupIndex+1, 0, 0)
+              }
+            }
+            else{
+              recursiveGroup(group, groupIndex+1, 0, 0)
+            }
+          }
+          else {
+            console.log("here")
+            console.log(convertLink)
+            setTemplate(convertLink)
+          }
+        }
+
+        recursiveGroup(res.attachmentGroups, 0, 0, 0)
+
         setCancelReason(res.cancelReasons)
         hideLoading()
       }).catch(err => {
@@ -149,7 +197,7 @@ const FileAttachment: React.FC = () => {
                 <div className="space-y-[1.5rem]">
                   <Panel header={templateGroup.attachmentGroupName}>
                     {
-                      cancelReason.length > 0 && <BaseForm key={index}
+                      (index === (template.length-1)) && cancelReason.length > 0 && <BaseForm key={index}
                         label={"กรณีลูกค้ามีเหตุผิดปกติ"}
                         required={true}
                       ><div className="flex gap-[2rem] mt-[0.5rem]">
