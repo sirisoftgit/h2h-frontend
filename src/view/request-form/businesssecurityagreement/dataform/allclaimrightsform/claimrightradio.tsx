@@ -15,7 +15,7 @@ export const ClaimRightsRadio: React.FC<IClaimRightsRadioProps> = ({
     <>
       {!check ? (
         <>
-          <div className="w-[calc(100%-8px)]">
+    
             <BaseForm label="ประเภทลูกหนี้แห่งสิทธิ/ลูกหนี้การค้า">
               <div className="flex">
                 <SingleRadio
@@ -33,7 +33,7 @@ export const ClaimRightsRadio: React.FC<IClaimRightsRadioProps> = ({
                 />
               </div>
             </BaseForm>
-          </div>
+    
           {selectedType === "บุคคลธรรมดา" && <IndividualForm />}
 
           {selectedType === "นิติบุคคล" && <JuristicForm />}

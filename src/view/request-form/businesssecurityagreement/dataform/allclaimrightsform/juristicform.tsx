@@ -82,87 +82,74 @@ export const JuristicForm: React.FC<Props> = ({ onChange }) => {
 
   return (
     <>
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ประเภทนิติบุคคล">
-          <Dropdown
-            data={dropDown}
-            value={formData.identification ?? undefined}
-            onChange={(val) => handleChange("identification", val)}
-            labelKey="label"
-            valueKey="value"
-            placeholder="ประเภทนิติบุคคล"
-          />
-        </BaseForm>
-      </div>
+      <div></div>
+      <BaseForm label="ประเภทนิติบุคคล">
+        <Dropdown
+          data={dropDown}
+          value={formData.identification ?? undefined}
+          onChange={(val) => handleChange("identification", val)}
+          labelKey="label"
+          valueKey="value"
+          placeholder="ประเภทนิติบุคคล"
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ประเภทนิติบุคคล กรณีอื่น">
-          <InputText
-            placeholder="ประเภทนิติบุคคล กรณีอื่น"
-            value={formData.identificationOther ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("identificationOther", e)}
-            disabled
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="ประเภทนิติบุคคล กรณีอื่นๆ">
+        <InputText
+          placeholder="ประเภทนิติบุคคล กรณีอื่นๆ"
+          value={formData.identificationOther ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("identificationOther", e)}
+          disabled
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="เลขทะเบียนนิติบุคคล">
-          <InputText
-            placeholder="เลขทะเบียนนิติบุคคล"
-            value={formData.identificationCode ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("identificationCode", e)}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="เลขทะเบียนนิติบุคคล">
+        <InputText
+          placeholder="เลขทะเบียนนิติบุคคล"
+          value={formData.identificationCode ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("identificationCode", e)}
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ชื่อนิติบุคคล">
-          <InputText
-            placeholder="ชื่อนิติบุคคล"
-            value={formData.identificationCode ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("identificationCode", e)}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="ชื่อนิติบุคคล">
+        <InputText
+          placeholder="ชื่อนิติบุคคล"
+          value={formData.identificationCode ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("identificationCode", e)}
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ชื่อนิติบุคคล (ภาษาอังกฤษ)">
-          <InputText
-            placeholder="ชื่อนิติบุคคล (ภาษาอังกฤษ)"
-            value={formData.identificationCode ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("identificationCode", e)}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="ชื่อนิติบุคคล (ภาษาอังกฤษ)">
+        <InputText
+          placeholder="ชื่อนิติบุคคล (ภาษาอังกฤษ)"
+          value={formData.identificationCode ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("identificationCode", e)}
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]"></div>
+      <div></div>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ประเภทบัญชีเงินฝาก">
-          <InputText
-            placeholder="ประเภทบัญชีเงินฝาก"
-            value={formData.AssetType ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("AssetType", e)}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="ประเภทบัญชีเงินฝาก">
+        <InputText
+          placeholder="ประเภทบัญชีเงินฝาก"
+          value={formData.AssetType ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("AssetType", e)}
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="เลขที่บัญชีเงินฝาก">
-          <InputText
-            placeholder="เลขที่บัญชีเงินฝาก"
-            value={formData.AssetCode ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("AssetCode", e)}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="เลขที่บัญชีเงินฝาก">
+        <InputText
+          placeholder="เลขที่บัญชีเงินฝาก"
+          value={formData.AssetCode ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("AssetCode", e)}
+        />
+      </BaseForm>
     </>
   );
 };
