@@ -37,15 +37,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
   const [editIndex, setEditIndex] = useState<number | null>(null);
 
   const handleEdit = (row: any, index: number) => {
-    const machine = value?.[index];
-
     setSelectedMachine(
-      machine
+      row
         ? {
-            ...machine,
+            ...row,
             otherCreditorAddress: {
-              ...machine.otherCreditorAddress,
-              otherCreditorAddressId: machine.otherCreditorAddressId,
+              ...row.otherCreditorAddress,
+              otherCreditorAddressId: row.otherCreditorAddressId,
             },
           }
         : null
@@ -57,15 +55,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
 
   console.log("Machine: ", value);
 
-  const tableData =
-    value?.map((item) => ({
-      machineName: item.machineName ?? "-",
-      machineRegisteredNumber: item.machineRegisteredNumber ?? "-",
-      machineBrand: item.machineBrand ?? "-",
-      machineModel: item.machineModel ?? "-",
-      assetBahtAmount: item.assetBahtAmount ?? "-",
-      guaranteeBahtAmount: item.guaranteeBahtAmount ?? "-",
-    })) ?? [];
 
   const [registerType, setRegisterType] = React.useState<"YES" | "NO">("YES");
   useEffect(() => {
@@ -167,7 +156,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
       <div className="w-full mt-4">
         <DataTable
           header="หลักทรัพย์ประเภทเครื่องจักร"
-          data={tableData}
+          data={value??[]}
           columns={[
             { header: "ชื่อเครื่องจักร", key: "machineName" },
             { header: "เลขทะเบียนเครื่องจักร", key: "machineRegisteredNumber" },
@@ -325,7 +314,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                 <div className="w-[calc(50%-8px)]">
                   <BaseForm label="มูลค่าหลักประกัน (บาท)" required>
                     <InputText
-                      placeholder="จำนวนเครื่อง"
+                      placeholder="มูลค่าหลักประกัน (บาท)"
                       value={selectedMachine?.assetBahtAmount?.toString() ?? ""}
                       onChange={(val) =>
                         handleChange("assetBahtAmount", Number(val) || 0)

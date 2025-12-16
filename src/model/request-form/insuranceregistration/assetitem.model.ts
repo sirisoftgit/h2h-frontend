@@ -1,4 +1,9 @@
-import { IAddress, IIndividualInfo, IJuristicInfo, IPersonType } from "./insuranceregistration";
+import {
+  IAddress,
+  IIndividualInfo,
+  IJuristicInfo,
+  IPersonType,
+} from "./insuranceregistration";
 
 export interface IAssetItem {
   assetItemClaimRight?: IAssetItemClaimRight[];
@@ -247,43 +252,35 @@ export interface IAssetItemRentalRight {
 }
 
 export interface IAssetItemTree {
-  assetItemTreeId?: number;
-  assetGroupId?: number;
-  collateralOwnerId?: number;
-
-  provinceId?: number;
-  districtId?: number;
-  subDistrictId?: number;
-
-  titleDeedTypeId?: number;
-  titleDeedTypeOtherDetail?: string;
-  titleDeedNumber?: string;
-
-  treeTypeId?: number;
-  treeTypeOtherDetail?: string;
-  treeQuantity?: number;
-
-  raiQuantity?: number;
-  nganQuantity?: number;
-  squareWaQuantity?: number;
-
-  assetBahtAmount?: number;
-  assetCurrencyAmount?: number;
-  assetCurrencyCode?: string;
-  assetExchangeRate?: number;
-  assetExchangeDate?: string;
-
-  guaranteeBahtAmount?: number;
-  guaranteeCurrencyAmount?: number;
-  guaranteeCurrencyCode?: string;
-  guaranteeExchangeRate?: number;
-  guaranteeExchangeDate?: string;
-
-  dbdAssetNumber?: string;
-  remark?: string;
-
-  snapDbdTitleDeedTypeCode?: string;
-  snapDbdTitleDeedTypeName?: string;
-  snapDbdTreeTypeCode?: string;
-  snapDbdTreeTypeName?: string;
+  assetBahtAmount: number;
+  assetCurrencyAmount: number;
+  assetCurrencyCode: string;
+  assetExchangeDate: string;
+  assetExchangeRate: number;
+  assetGroupId: number;
+  assetItemTreeId: number;
+  collateralOwnerId: number;
+  dbdAssetNumber: string;
+  districtId: number;
+  guaranteeBahtAmount: number;
+  guaranteeCurrencyAmount: number;
+  guaranteeCurrencyCode: string;
+  guaranteeExchangeDate: string;
+  guaranteeExchangeRate: number;
+  nganQuantity: number;
+  provinceId: number;
+  raiQuantity: number;
+  remark: string;
+  snapDbdTitleDeedTypeCode: string;
+  snapDbdTitleDeedTypeName: string;
+  snapDbdTreeTypeCode: string;
+  snapDbdTreeTypeName: string;
+  squareWaQuantity: number;
+  subDistrictId: number;
+  titleDeedNumber: string;
+  titleDeedTypeId: number;
+  titleDeedTypeOtherDetail: string;
+  treeQuantity: number;
+  treeTypeId: number;
+  treeTypeOtherDetail: string;
 }
