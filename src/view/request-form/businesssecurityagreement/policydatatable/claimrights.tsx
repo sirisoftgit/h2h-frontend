@@ -7,6 +7,7 @@ import PopupDialog, {
 import { COLORS } from "../../../../const/color.const";
 import { DepositForm } from "../dataform/depositform";
 import { ClaimRightsForm } from "../dataform/allclaimrightsform/claimrightsform";
+import { IClaimSpecificDebtorMaster } from "../../../../model/master/masterdata.model";
 
 const mockData = [
   {
@@ -19,7 +20,12 @@ const mockData = [
   },
 ];
 
-export const ClaimRights: React.FC = () => {
+interface IClaimRightsProps {
+  value?: IClaimSpecificDebtorMaster[];
+  onChange?: (data: IClaimSpecificDebtorMaster[]) => void;
+}
+
+export const ClaimRights: React.FC<IClaimRightsProps> = ({ value, onChange }) => {
   const popupRef = useRef<IPopupRef>(null);
   const columns = [
     { header: "ประเภทของสิทธิเรียกร้อง", key: "guaranteeType" },

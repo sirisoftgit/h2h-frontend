@@ -62,7 +62,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
       <div className="w-full mt-4">
         <DataTable
           header="หลักทรัพย์ประเภทเงินฝาก"
-          data={tableData}
+          data={value ?? []}
           columns={[
             { header: "ประเภทของบัญชีเงินฝาก", key: "accountNumber" },
             { header: "เลขที่บัญชีเงินฝาก", key: "accountName" },

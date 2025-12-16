@@ -1,4 +1,4 @@
-import { IInventoryGoodsTypeMaster, IInventoryGoodsUnitMaster } from "../../master/masterdata.model";
+import { IInventoryGoodsTypeMaster, IInventoryGoodsUnitMaster, IRentalTypeMaster } from "../../master/masterdata.model";
 import { IAddress, IIndividualInfo, IJuristicInfo, IPersonType } from "./insuranceregistration";
 
 export interface IAssetItem {
@@ -197,6 +197,7 @@ export interface IAssetItemMachine {
 
 export interface IAssetItemRentalRight {
   assetItemRentalRightId?: number;
+  address?: IAddress;
   assetGroupId?: number;
   collateralOwnerId?: number;
 
@@ -205,6 +206,7 @@ export interface IAssetItemRentalRight {
   contractDate?: string;
   contractPeriod?: number;
 
+  rentalType?: IRentalTypeMaster;
   rentalTypeId?: number;
   rentalAssetTypeId?: number;
   rentalAssetTypeOtherDetail?: string;
@@ -227,6 +229,7 @@ export interface IAssetItemRentalRight {
   guaranteeCurrencyCode?: string;
   guaranteeExchangeRate?: number;
   guaranteeExchangeDate?: string;
+
 
   letterOfConsentId?: number;
   dbdAssetNumber?: string;

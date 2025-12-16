@@ -16,6 +16,7 @@ import { useToast } from "../../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../../component/ui/loading.component";
 import RequestFormService from "../../../../service/requestform.service";
 import MasterService from "../../../../service/master.service";
+import { render } from "@testing-library/react";
 
 // const mockData = [
 //   {
@@ -50,7 +51,8 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
   const [editIndex, setEditIndex] = useState<number | null>(null);
 
   const handleEdit = (row: any, index: number) => {
-    setSelectedInventory(value?.[index] ?? null);
+    console.log("Inventory Row: ", row);
+    setSelectedInventory(row);
     setEditIndex(index);
     popupRef.current?.openPopup();
   };
@@ -169,10 +171,24 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
   const columns = [
     { header: "รายละเอียดชนิด/ประเภท", key: "typeDetails" },
-    { header: "ชนิด/ประเภท", key: "inventoryGoodsTypeId" },
+    { header: "ชนิด/ประเภท", key: "inventoryGoodsTypeId" 
+       ,render: (row: IAssetItemInventoryGoods) => {
+        const type = inventoryGoodsTypeDropDown.find(
+          (type) => type.inventoryGoodsTypeId === row.inventoryGoodsTypeId
+        );
+        return type ? type.dbdInventoryGoodsTypeName : "-";
+      }
+    },
     { header: "ชั้น/เกรด", key: "inventoryGoodsQuality" },
     { header: "จำนวน/ปริมาณ", key: "inventoryGoodsQuantity" },
-    { header: "หน่วยนับ", key: "inventoryGoodsUnitId" },
+    { header: "หน่วยนับ", key: "inventoryGoodsUnitId" 
+      ,render: (row: IAssetItemInventoryGoods) => {
+        const unit = inventoryGoodsUnitDropDown.find(
+          (unit) => unit.inventoryGoodsUnitId === row.inventoryGoodsUnitId
+        );
+        return unit ? unit.dbdInventoryGoodsUnitName : "-";
+      }
+    },
     { header: "มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)", key: "assetBahtAmount" },
     { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "guaranteeBahtAmount" },
     {
@@ -225,23 +241,23 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
 
 
-  const tableData =
-    value?.map((item) => ({
-      //ขาด รายละเอียดชนิดประเภท
-      inventoryGoodsTypeId: item.inventoryGoodsTypeId ?? "-",
-      inventoryGoodsQuality: item.inventoryGoodsQuality ?? "-",
-      inventoryGoodsQuantity: item.inventoryGoodsQuantity ?? "-",
-      inventoryGoodsUnitId: item.inventoryGoodsUnitId ?? "-",
-      assetBahtAmount: item.assetBahtAmount ?? "-",
-      guaranteeBahtAmount: item.guaranteeBahtAmount ?? "-",
-    })) ?? [];
+  // const tableData =
+  //   value?.map((item) => ({
+  //     //ขาด รายละเอียดชนิดประเภท
+  //     inventoryGoodsTypeId: item.inventoryGoodsTypeId ?? "-",
+  //     inventoryGoodsQuality: item.inventoryGoodsQuality ?? "-",
+  //     inventoryGoodsQuantity: item.inventoryGoodsQuantity ?? "-",
+  //     inventoryGoodsUnitId: item.inventoryGoodsUnitId ?? "-",
+  //     assetBahtAmount: item.assetBahtAmount ?? "-",
+  //     guaranteeBahtAmount: item.guaranteeBahtAmount ?? "-",
+  //   })) ?? [];
 
   return (
     <>
       <div className="w-full mt-4">
         <DataTable
           header="หลักทรัพย์ประเภทสินค้าคงคลัง"
-          data={tableData}
+          data={value?? []}
           columns={columns}
           showNo
           showAction
