@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Button } from "../../../../component/ui/button.component";
 import DataTable from "../../../../component/ui/datatable.component";
 import PopupDialog, {
@@ -8,48 +8,65 @@ import { COLORS } from "../../../../const/color.const";
 import { ClaimRightsForm } from "../dataform/allclaimrightsform/claimrightsform";
 import { IAssetItemClaimRight } from "../../../../model/request-form/insuranceregistration/assetitem.model";
 import { IClaimSpecificDebtorMaster } from "../../../../model/master/masterdata.model";
-
-const mockData = [
-  {
-    id: 1,
-    guaranteeType: "บุคคลธรรมดา",
-    accountNo: "669201236254",
-    policyHolderName: "นาย สมชาย ใจดี",
-    policyValue: "1,000,000.00",
-    usedAsCollateral: "1,000,000.00",
-  },
-];
+import BaseForm from "../../../../component/ui/baseform.component";
+import Dropdown from "../../../../component/ui/dropdown.component";
+import InputText from "../../../../component/ui/inputtext.component";
+import DatePicker from "../../../../component/ui/datepicker.component";
+import { ClaimRightsRadio } from "../dataform/allclaimrightsform/claimrightradio";
+import { Dayjs } from "dayjs";
+import { ConsentForm } from "../dataform/consentform";
 interface IClaimRightsProps {
   value?: IAssetItemClaimRight[];
   onChange?: (data: IAssetItemClaimRight[]) => void;
 }
 
-
-
-export const ClaimRights: React.FC<IClaimRightsProps> = ({ value, onChange }) => {
+export const ClaimRights: React.FC<IClaimRightsProps> = ({
+  value,
+  onChange,
+}) => {
   const popupRef = useRef<IPopupRef>(null);
-  const handleEdit = () => {
+  const [selectedClaimRight, setSelectedClaimRight] =
+    useState<IAssetItemClaimRight | null>(null);
+const [editIndex, setEditIndex] = useState<number | null>(null);
+  const handleEdit = (row: any, index: number) => {
+    setSelectedClaimRight(row);
+    setEditIndex(index);
     popupRef.current?.openPopup();
   };
+  const [showForm, setShowForm] = useState(false);
 
-    const tableData =
-    value?.map((item) => ({
-      contractName: item.contractName ?? "-",
-      snapDbdClaimSpecificDebtorCode: item.snapDbdClaimSpecificDebtorCode ?? "-",
-      contractNumber: item.contractNumber ?? "-",
-      contractDate: item.contractDate ?? "-",
-      guaranteeBahtAmount: item.guaranteeBahtAmount ?? "-",
-    })) ?? [];
+  const handleChange = <K extends keyof IAssetItemClaimRight>(
+    key: K,
+    value: IAssetItemClaimRight[K]
+  ) => {
+    setSelectedClaimRight((prev) => (prev ? { ...prev, [key]: value } : prev));
+  };
+
+    const handleSave = () => {
+    if (!selectedClaimRight || editIndex === null || !value) return;
+
+    const newClaimRight = [...value];
+    newClaimRight[editIndex] = selectedClaimRight;
+
+    onChange?.(newClaimRight);
+
+    console.log("test: ", newClaimRight);
+    popupRef.current?.closePopup();
+  };
+
   return (
     <>
       <div className="w-full mt-4">
         <DataTable
           header="หลักทรัพย์ประเภทสิทธิเรียกร้อง"
-          data={mockData}
+          data={value ?? []}
           columns={[
             { header: "ชนิด/ประเภทเอกสารสิทธิเรียกร้อง", key: "contractName" },
-            { header: "ชนิด/ประเภทสิทธิเรียกร้อง แบบเจาะจง/ไม่เจาะจง", key: "snapDbdClaimSpecificDebtorCode" },
-            { header: "เลขที่สัญญา/เอกสารสิทธิ", key: "contractDate" },
+            {
+              header: "ชนิด/ประเภทสิทธิเรียกร้อง แบบเจาะจง/ไม่เจาะจง",
+              key: "snapDbdClaimSpecificDebtorCode",
+            },
+            { header: "เลขที่สัญญา/เอกสารสิทธิ", key: "contractNumber" },
             {
               header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
               key: "guaranteeBahtAmount",
@@ -71,7 +88,185 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({ value, onChange }) =>
       </div>
 
       <PopupDialog ref={popupRef} header="สิทธิเรียกร้อง">
-        <ClaimRightsForm />
+        <div className="w-full">
+          <div className="flex gap-4 mx-8 flex-wrap">
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="ขนิด/ประเภทสิทธิเรียกร้อง" required>
+                <Dropdown
+                  data={[]}
+                  value={""}
+                  onChange={(val) => {}}
+                  labelKey="label"
+                  valueKey="value"
+                  placeholder="ขนิด/ประเภทสิทธิเรียกร้อง"
+                />
+              </BaseForm>
+            </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm
+                label="ขนิด/ประเภทเอกสารสิทธิเรียกร้อง กรณีอื่นๆ"
+                required
+              >
+                <InputText
+                  placeholder="ขนิด/ประเภทเอกสารสิทธิเรียกร้อง กรณีอื่นๆ"
+                  value={
+                    selectedClaimRight?.contractTypeOtherDetail ?? undefined
+                  }
+                  maxLength={51}
+                  onChange={(e) => handleChange("contractTypeOtherDetail", e)}
+                  disabled
+                />
+              </BaseForm>
+            </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm
+                label="ขนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง"
+                required
+              >
+                <Dropdown
+                  data={[]}
+                  value={""}
+                  onChange={(val) => {}}
+                  labelKey="label"
+                  valueKey="value"
+                  placeholder="ขนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง"
+                />
+              </BaseForm>
+            </div>
+            <div className="w-[calc(50%-8px)]"></div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="เลขที่สัญญา/เอกสารสิทธิ" required>
+                <InputText
+                  placeholder="เลขที่สัญญา/เอกสารสิทธิ"
+                  value={selectedClaimRight?.contractNumber ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange("contractNumber", e)}
+                />
+              </BaseForm>
+            </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="ชื่่อลูกหนี้แห่งสิทธิ" required>
+                <InputText
+                  placeholder="ชื่่อลูกหนี้แห่งสิทธิ"
+                  value={""}
+                  maxLength={51}
+                  onChange={(e) => {}}
+                />
+              </BaseForm>
+            </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="วันที่ทำสัญญาเช่า" required>
+                <DatePicker
+                  pickerType="date"
+                  value={selectedClaimRight?.contractDate}
+                  onChange={(val: Dayjs | null) =>
+                    handleChange(
+                      "contractDate",
+                      val?.format("YYYY-MM-DD") ?? ""
+                    )
+                  }
+                  placeholder="วันที่ทำสัญญาเช่า"
+                  onClear={() => {
+                    handleChange("contractDate", undefined);
+                  }}
+                />
+              </BaseForm>
+            </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="ชื่่อสัญญา/เอกสารสิทธิ" required>
+                <InputText
+                  placeholder="ชื่่อสัญญา/เอกสารสิทธิ"
+                  value={""}
+                  maxLength={51}
+                  onChange={(e) => {}}
+                />
+              </BaseForm>
+            </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="จำนวน/ ปริมาณ" required>
+                <InputText
+                  placeholder="ปริมาณ"
+                  value={
+                    selectedClaimRight?.clainRightAssetQuantity ?? undefined
+                  }
+                  maxLength={51}
+                  onChange={(e) => handleChange("clainRightAssetQuantity", e)}
+                />
+              </BaseForm>
+            </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="มูลค่าทรัพย์สิน (บาท)" required>
+                <InputText
+                  placeholder="มูลค่าทรัพย์สิน (บาท)"
+                  value={
+                    selectedClaimRight?.assetBahtAmount?.toString() ?? undefined
+                  }
+                  maxLength={51}
+                  onChange={(e) =>
+                    handleChange("assetBahtAmount", Number(e) || 0)
+                  }
+                  disabled
+                />
+              </BaseForm>
+            </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required>
+                <InputText
+                  placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
+                  value={
+                    selectedClaimRight?.guaranteeBahtAmount?.toString() ??
+                    undefined
+                  }
+                  maxLength={51}
+                  onChange={(e) =>
+                    handleChange("guaranteeBahtAmount", Number(e) || 0)
+                  }
+                  disabled
+                />
+              </BaseForm>
+            </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required>
+                <InputText
+                  placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
+                  disabled
+                />
+              </BaseForm>
+            </div>
+            <ClaimRightsRadio check={false} />
+
+            <div className="w-[calc(50%-8px)] flex items-center gap-2">
+              <label>หนังสือยินยอมของผู้อนุญาติให้ใช้สิทธิ</label>
+              <div>
+                <div>
+                  {!showForm && (
+                    <div className="w-[120px] h-[40px]">
+                      <Button
+                        text="หนังสือยินยอม"
+                        outline
+                        onClick={() => setShowForm(true)}
+                      />
+                    </div>
+                  )}
+                  {showForm && (
+                    <>
+                      <div className="w-[43px] h-[34px]">
+                        <Button
+                          outline
+                          bgColor="red"
+                          iconSrc="/icons/delete.svg"
+                          onClick={() => setShowForm(false)}
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="w-[calc(50%-8px)]"></div>
+            {showForm && <ConsentForm />}
+          </div>
+        </div>
         {/* ปุ่มด้านล่าง */}
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
@@ -87,7 +282,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({ value, onChange }) =>
             <Button
               text="บันทึก"
               className="p-[12px] text-[16px]  min-w-[100px]"
-              onClick={() => {}}
+              onClick={handleSave}
             />
           </div>
         </div>

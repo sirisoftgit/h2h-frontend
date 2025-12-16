@@ -9,7 +9,8 @@ export const CreditorJuristicForm: React.FC = () => {
   return (
     <>
       {/* ================= ข้อมูลนิติบุคคล ================= */}
-      <div className="w-[calc(50%-8px)]">
+      <div></div>
+
         <BaseForm label="ประเภทนิติบุคคล" >
           <Dropdown
             data={[]}
@@ -18,16 +19,15 @@ export const CreditorJuristicForm: React.FC = () => {
             onChange={() => {}}
           />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
+
+ 
         <BaseForm label="ระบุประเภทนิติบุคคลอื่นๆ">
           <InputText disabled />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ประเทศหลักฐานแสดงตัวตน" >
+
+        <BaseForm label="ประเภทหลักฐานแสดงตัวตน" >
           <Dropdown
             data={[]}
             labelKey="label"
@@ -35,69 +35,64 @@ export const CreditorJuristicForm: React.FC = () => {
             onChange={() => {}}
           />
         </BaseForm>
-      </div>
+   
 
-      <div className="w-[calc(50%-8px)]">
+
         <BaseForm label="เลขทะเบียนนิติบุคคล" >
           <InputText />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
+
+
         <BaseForm label="ชื่อนิติบุคคล" >
           <InputText />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
+
+  
         <BaseForm label="เลขที่" >
           <InputText />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
+
+
         <BaseForm label="หมู่ที่">
           <InputText />
         </BaseForm>
-      </div>
+ 
 
-      <div className="w-[calc(50%-8px)]">
+  
         <BaseForm label="อาคาร">
           <InputText />
         </BaseForm>
-      </div>
+      
 
-      <div className="w-[calc(50%-8px)]">
+
         <BaseForm label="เลขที่ห้อง">
           <InputText />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
+
+
         <BaseForm label="ชั้นที่">
           <InputText />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
+
         <BaseForm label="หมู่บ้าน">
           <InputText />
         </BaseForm>
-      </div>
+ 
 
-      <div className="w-[calc(50%-8px)]">
         <BaseForm label="ตรอก/ซอย">
           <InputText />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
+
         <BaseForm label="ถนน">
           <InputText />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
         <BaseForm label="จังหวัด" >
           <Dropdown
             data={[]}
@@ -106,9 +101,7 @@ export const CreditorJuristicForm: React.FC = () => {
             onChange={() => {}}
           />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
         <BaseForm label="อำเภอ/เขต" >
           <Dropdown
             data={[]}
@@ -117,9 +110,7 @@ export const CreditorJuristicForm: React.FC = () => {
             onChange={() => {}}
           />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
         <BaseForm label="ตำบล/แขวง" >
           <Dropdown
             data={[]}
@@ -128,19 +119,14 @@ export const CreditorJuristicForm: React.FC = () => {
             onChange={() => {}}
           />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
         <BaseForm label="รหัสไปรษณีย์" >
           <InputText />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
         <BaseForm label="โทรศัพท์">
           <InputText />
         </BaseForm>
-      </div>
     </>
   );
 };

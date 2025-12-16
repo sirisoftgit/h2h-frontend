@@ -7,39 +7,38 @@ import DatePickerComponent from "../../../../../component/ui/datepicker.componen
 export const CreditorPersonForm: React.FC = () => {
   return (
     <>
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm className="col-span-2" label="สัญชาติ" >
-          <Dropdown
-            data={[]}
-            labelKey="label"
-            valueKey="value"
-            onChange={() => {}}
-          />
-        </BaseForm>
-      </div>
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="หลักฐานแสดงตัวตน" >
-          <Dropdown
-            data={[]}
-            labelKey="label"
-            valueKey="value"
-            onChange={() => {}}
-          />
-        </BaseForm>
-      </div>
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ระบุหลักฐานแสดงตัวตนอื่นๆ" >
+      <div></div>
+      <BaseForm className="col-span-2" label="สัญชาติ">
+        <Dropdown
+          data={[]}
+          labelKey="label"
+          valueKey="value"
+          onChange={() => {}}
+        />
+      </BaseForm>
+
+      <BaseForm label="หลักฐานแสดงตัวตน">
+        <Dropdown
+          data={[]}
+          labelKey="label"
+          valueKey="value"
+          onChange={() => {}}
+        />
+      </BaseForm>
+
+   
+        <BaseForm label="ระบุหลักฐานแสดงตัวตนอื่นๆ">
           <InputText />
         </BaseForm>
-      </div>
+  
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="เลขหลักฐานแสดงตัวตน" >
+     
+        <BaseForm label="เลขหลักฐานแสดงตัวตน">
           <InputText />
         </BaseForm>
-      </div>
+   
 
-      <div className="w-[calc(50%-8px)]">
+ 
         <BaseForm label="วันหมดอายุหลักฐานแสดงตัวตน">
           <DatePickerComponent
             pickerType="date"
@@ -47,9 +46,9 @@ export const CreditorPersonForm: React.FC = () => {
             onChange={() => {}}
           />
         </BaseForm>
-      </div>
+    
 
-      <div className="w-[calc(50%-8px)]">
+    
         <BaseForm label="คำนำหน้า">
           <Dropdown
             data={[]}
@@ -58,68 +57,67 @@ export const CreditorPersonForm: React.FC = () => {
             onChange={() => {}}
           />
         </BaseForm>
-      </div>
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ชื่อ" >
-          <InputText />
-        </BaseForm>
-      </div>
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="นามสกุล" >
-          <InputText />
-        </BaseForm>
-      </div>
+   
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="เลขที่" >
+        <BaseForm label="ชื่อ">
           <InputText />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
+        <BaseForm label="นามสกุล">
+          <InputText />
+        </BaseForm>
+
+
+   
+        <BaseForm label="เลขที่">
+          <InputText />
+        </BaseForm>
+  
+
+    
         <BaseForm label="หมู่">
           <InputText />
         </BaseForm>
-      </div>
+   
 
-      <div className="w-[calc(50%-8px)]">
+ 
         <BaseForm label="อาคาร">
           <InputText />
         </BaseForm>
-      </div>
+  
 
-      <div className="w-[calc(50%-8px)]">
+ 
         <BaseForm label="เลขที่ห้อง">
           <InputText />
         </BaseForm>
-      </div>
+    
 
-      <div className="w-[calc(50%-8px)]">
+   
         <BaseForm label="ชั้น">
           <InputText />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
+
+    
         <BaseForm label="หมู่บ้าน">
           <InputText />
         </BaseForm>
-      </div>
+  
 
-      <div className="w-[calc(50%-8px)]">
+     
         <BaseForm label="ตรอก/ซอย">
           <InputText />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
+
+
         <BaseForm label="ถนน">
           <InputText />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="จังหวัด" >
+
+    
+        <BaseForm label="จังหวัด">
           <Dropdown
             data={[]}
             labelKey="label"
@@ -127,10 +125,10 @@ export const CreditorPersonForm: React.FC = () => {
             onChange={() => {}}
           />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="อำเภอ/เขต" >
+
+   
+        <BaseForm label="อำเภอ/เขต">
           <Dropdown
             data={[]}
             labelKey="label"
@@ -138,10 +136,10 @@ export const CreditorPersonForm: React.FC = () => {
             onChange={() => {}}
           />
         </BaseForm>
-      </div>
+ 
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ตำบล/แขวง" >
+    
+        <BaseForm label="ตำบล/แขวง">
           <Dropdown
             data={[]}
             labelKey="label"
@@ -149,19 +147,17 @@ export const CreditorPersonForm: React.FC = () => {
             onChange={() => {}}
           />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="รหัสไปรษณีย์" >
+
+        <BaseForm label="รหัสไปรษณีย์">
           <InputText />
         </BaseForm>
-      </div>
 
-      <div className="w-[calc(50%-8px)]">
+
         <BaseForm label="โทรศัพท์">
           <InputText />
         </BaseForm>
-      </div>
+
     </>
   );
 };

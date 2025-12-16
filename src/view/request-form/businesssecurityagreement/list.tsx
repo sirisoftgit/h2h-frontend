@@ -19,9 +19,13 @@ import { Insuranceform } from "./insuranceform";
 import { Button } from "../../../component/ui/button.component";
 import { COLORS } from "../../../const/color.const";
 import RequestFormService from "../../../service/requestform.service";
-import { IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import {
+  IRegistrationGetEditResponse,
+  IRegistrationPayload,
+} from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 type Params = {
   mode?: string;
@@ -33,6 +37,7 @@ interface ICreditData {
   requestFormId?: number;
   branchId?: number;
 }
+
 const InsuranceregistrationPage: React.FC = () => {
   const { mode, id } = useParams<Params>();
   const [guarantorType, setGuarantorType] = useState<"personal" | "corporate">(
@@ -46,7 +51,8 @@ const InsuranceregistrationPage: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
 
   const [dbdData, setDbdData] = useState({});
-  const [approvalData, setApprovalData] = useState({});
+  const [approvalData, setApprovalData] =
+    useState<IRegistrationGetEditResponse | null>(null);
   const [guarantorData, setGuarantorData] = useState({});
   const [debtorData, setDebtorData] = useState({});
   const [creditData, setCreditData] = useState<ICreditData | {}>({});
@@ -75,27 +81,22 @@ const InsuranceregistrationPage: React.FC = () => {
     }
   }, [mode, id]);
 
-  const handleDraftConfirm = (mode: string) => {
-    setPopupMode(mode);
-    popupRef.current?.openPopup();
-  };
+   const { openConfirmDialog } = useDialog();
+  const handleSave = (mode: string) => {
+    openConfirmDialog({
+      title: "ยืนยันการบันทึกสัญญาหลักประกัน",
+      message: "ยืนยันการบันทึกร่างหลักประกันสัญญาใช่หรือไม่?",
+      onConfirm: () => {
+        showLoading();
+         if (!mode) return;
 
-  const handleSaveConfirm = (mode: string) => {
-    setPopupMode(mode);
-    popupRef.current?.openPopup();
-  };
-
-  const handleSave = () => {
-    console.log("save: ",policyData)
-    if (!popupMode) return;
-
-    if (popupMode === "draft") {
+    if (mode === "draft") {
       const payload: IRegistrationPayload = {
         request: {
           requestForm: {
             requestFormId: (creditData as ICreditData)?.requestFormId ?? 0,
             branchId: (creditData as ICreditData)?.branchId ?? 0,
-            createDate: new Date().toISOString(),
+            createDate: approvalData?.createDate ?? "",
             loanContractDate:
               (creditData as ICreditData)?.loanContractDate ?? "",
             loanContractNumber:
@@ -110,7 +111,6 @@ const InsuranceregistrationPage: React.FC = () => {
       };
 
       console.log("payload:", payload);
-      showLoading();
       RequestFormService.putRegistrationMode(popupMode, payload)
         .then(() => {
           popupRef.current?.closePopup();
@@ -122,7 +122,7 @@ const InsuranceregistrationPage: React.FC = () => {
           error({ title: err.error });
           hideLoading();
         });
-    } else if (popupMode === "edit") {
+    } else if (mode === "edit") {
       const payload = {
         dbd: dbdData,
         approval: approvalData,
@@ -134,11 +134,17 @@ const InsuranceregistrationPage: React.FC = () => {
       };
 
       console.log("Payload: ", payload);
+      hideLoading();
     }
-
-    popupRef.current?.closePopup();
+      
+      },
+      onClose: () => {},
+    });
   };
+
+
   console.log(mode);
+
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
       <>
@@ -190,7 +196,7 @@ const InsuranceregistrationPage: React.FC = () => {
           </Panel>
 
           <Panel header="รายละเอียดหลักประกัน" defaultOpen={true}>
-            <Policydetailsform value={policyData} onChange={setPolicyData}/>
+            <Policydetailsform value={policyData} onChange={setPolicyData} />
           </Panel>
 
           <Panel
@@ -243,7 +249,7 @@ const InsuranceregistrationPage: React.FC = () => {
               text="บันทึกร่าง"
               bgColor="#ffe0b2"
               textColor="#f17e1c"
-              onClick={() => handleDraftConfirm("draft")}
+              onClick={() => handleSave("draft")}
             />
           </div>
 
@@ -252,36 +258,10 @@ const InsuranceregistrationPage: React.FC = () => {
               text="บันทึก"
               bgColor={`${COLORS.GREEN[600]}`}
               textColor="#ffffff"
-              onClick={() => handleSaveConfirm("edit")}
+              onClick={() => handleSave("edit")}
             />
           </div>
         </div>
-
-        <PopupDialog ref={popupRef} header="ยืนยันการบันทึกสัญญาหลักประกัน">
-          <div className="flex mt-3 space-x-4 mx-8">
-            {popupMode === "draft" ? (
-              <p>ยืนยันการบันทึกร่างหลักประกันสัญญาใช่หรือไม่</p>
-            ) : (
-              <p>ยืนยันการบันทึกหลักประกันสัญญาใช่หรือไม่</p>
-            )}
-          </div>
-          <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4">
-              <Button
-                text="ยกเลิก"
-                bgColor={`${COLORS.BLACK[500]}`}
-                textColor="white"
-                className="p-[12px] text-[16px]"
-                onClick={() => popupRef.current?.closePopup()}
-              />
-              <Button
-                text="บันทึก"
-                className="p-[12px] text-[16px]  min-w-[100px]"
-                onClick={handleSave}
-              />
-            </div>
-          </div>
-        </PopupDialog>
       </>
     </Layout>
   );
