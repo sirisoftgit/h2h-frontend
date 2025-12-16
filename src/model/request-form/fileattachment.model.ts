@@ -12,5 +12,17 @@ export interface IFileAttachmentTemplateItem {
     requiredIfDisable: unknown
     requiredIfDecease: unknown
     requiredIfOverdue: unknown
-    attachmentItems:IFileInfo[]
+    attachmentItems: IFileInfo[]
+}
+
+export interface IFileAttachmentCancelReason {
+    cancelReasonId: number
+    cancelReasonTh: string
+    cancelReasonEn: string
+    attachmentGroup: unknown
+}
+
+export interface IFileAttachmentForRender {
+    attachmentGroups: IFileAttachmentTemplate[]
+    cancelReasons: IFileAttachmentCancelReason[]
 }

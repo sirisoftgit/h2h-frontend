@@ -2,9 +2,9 @@ import { ConfigProvider, Radio, RadioChangeEvent } from "antd";
 
 interface SingleRadioProps {
     id?: string;
-    value: string;
+    value: string|number|undefined;
     label?: string;
-    selectedValue: string;
+    selectedValue: string|number|undefined;
     disabled?: boolean;
     onChange: (e: RadioChangeEvent) => void;
 }

@@ -1,8 +1,8 @@
-import { IFileAttachmentTemplate } from "../model/request-form/fileattachment.model";
+import { IFileAttachmentForRender } from "../model/request-form/fileattachment.model";
 import { api } from "./http.service";
 
 const RequestFormFileAttachmentService = {
-    async getFileAttachmentTemplate(id: number|string): Promise<IFileAttachmentTemplate[]> {
+    async getFileAttachmentTemplate(id: number|string): Promise<IFileAttachmentForRender> {
         return api.get(`/api/registeration/new/upload/${id}`,)
       },
 

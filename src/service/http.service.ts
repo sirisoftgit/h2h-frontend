@@ -73,6 +73,51 @@ export async function HttpService<T = unknown>(
   }
 }
 
+export async function HttpServiceDownload(
+  endpoint: string,
+  options: RequestInit | undefined
+): Promise<string> {
+  const token = getAuthToken();
+  const actionForceLogout = forceLogout;
+
+  let headers: Record<string, string> = {};
+
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const config: RequestInit = {
+    ...options,
+    headers,
+  };
+
+  try {
+    const response = await fetch(`${BASE_URL}${endpoint}`, config);
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        actionForceLogout();
+        throw { error: "Session หมดอายุ" };
+      }
+      throw await response.json();
+    }
+
+    const contentType =
+      response.headers.get("content-type") === "application/octet-stream"
+        ? "application/pdf"
+        : response.headers.get("content-type")!;
+
+    const buffer = await response.arrayBuffer();
+
+    const blob = new Blob([buffer], { type: contentType });
+
+    return (URL.createObjectURL(blob));
+  } catch (error) {
+    console.error("API Download Error:", error);
+    throw error;
+  }
+}
+
 export const api = {
   get: <T>(url: string, options?: RequestInit) => HttpService<T>(url, options),
   post: <T>(url: string, body?: any, options?: RequestInit) =>
@@ -101,4 +146,8 @@ export const api = {
       body: formData,
       ...options,
     }),
+  downloadFile: (url: string) =>
+    HttpServiceDownload(url, {
+      method: "GET",
+    }),//<---this will get a file and create it to url object
 };
