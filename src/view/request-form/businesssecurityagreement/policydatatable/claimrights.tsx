@@ -5,8 +5,8 @@ import PopupDialog, {
   IPopupRef,
 } from "../../../../component/ui/popupdialog.component";
 import { COLORS } from "../../../../const/color.const";
-import { DepositForm } from "../dataform/depositform";
 import { ClaimRightsForm } from "../dataform/allclaimrightsform/claimrightsform";
+import { IAssetItemClaimRight } from "../../../../model/request-form/insuranceregistration/assetitem.model";
 
 const mockData = [
   {
@@ -18,31 +18,47 @@ const mockData = [
     usedAsCollateral: "1,000,000.00",
   },
 ];
+interface IClaimRightsProps {
+  value?: IAssetItemClaimRight[];
+  onChange?: (data: IAssetItemClaimRight[]) => void;
+}
 
-export const ClaimRights: React.FC = () => {
+export const ClaimRights: React.FC<IClaimRightsProps> = ({value,onChange}) => {
   const popupRef = useRef<IPopupRef>(null);
-  const columns = [
-    { header: "ประเภทของสิทธิเรียกร้อง", key: "guaranteeType" },
-    { header: "เลขที่บัญชีสิทธิเรียกร้อง", key: "accountNo" },
-    { header: "ชื่อผู้ถือสิทธิเรียกร้อง", key: "policyHolderName" },
-    { header: "มูลค่าหลักประกัน (บาท)", key: "policyValue" },
-    { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "usedAsCollateral" },
-    {
-      header: "สถานะการกรอกข้อมูล",
-      key: "status",
-      render: () => <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>,
-    },
-  ];
   const handleEdit = () => {
     popupRef.current?.openPopup();
   };
+
+    const tableData =
+    value?.map((item) => ({
+      contractName: item.contractName ?? "-",
+      snapDbdClaimSpecificDebtorCode: item.snapDbdClaimSpecificDebtorCode ?? "-",
+      contractNumber: item.contractNumber ?? "-",
+      contractDate: item.contractDate ?? "-",
+      guaranteeBahtAmount: item.guaranteeBahtAmount ?? "-",
+    })) ?? [];
   return (
     <>
       <div className="w-full mt-4">
         <DataTable
           header="หลักทรัพย์ประเภทสิทธิเรียกร้อง"
           data={mockData}
-          columns={columns}
+          columns={[
+            { header: "ชนิด/ประเภทเอกสารสิทธิเรียกร้อง", key: "contractName" },
+            { header: "ชนิด/ประเภทสิทธิเรียกร้อง แบบเจาะจง/ไม่เจาะจง", key: "snapDbdClaimSpecificDebtorCode" },
+            { header: "เลขที่สัญญา/เอกสารสิทธิ", key: "contractDate" },
+            {
+              header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
+              key: "guaranteeBahtAmount",
+            },
+            {
+              header: "สถานะการกรอกข้อมูล",
+              key: "status",
+              render: () => (
+                <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+              ),
+            },
+          ]}
           showNo
           showAction
           showEdit

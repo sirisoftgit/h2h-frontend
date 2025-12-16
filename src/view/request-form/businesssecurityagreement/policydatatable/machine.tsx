@@ -26,15 +26,20 @@ import RequestFormService from "../../../../service/requestform.service";
 
 interface IMachineProps {
   value?: IAssetItemMachine[];
-  onChange?: (data: IAssetItemMachine) => void;
+  onChange?: (data: IAssetItemMachine[]) => void;
 }
 
 export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedMachine, setSelectedMachine] =
     useState<IAssetItemMachine | null>(null);
+
+    const [editIndex, setEditIndex] = useState<number | null>(null);
+
+    
   const handleEdit = (row: any, index: number) => {
     setSelectedMachine(value?.[index] ?? null);
+    setEditIndex(index);
     popupRef.current?.openPopup();
   };
   console.log("Machine: ", value);
@@ -133,6 +138,18 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
     const year = d.getFullYear() + 543;
 
     return `${day}/${month}/${year}`;
+  };
+
+    const handleSave = () => {
+    if (!selectedMachine || editIndex === null || !value) return;
+
+    const newMachines = [...value];
+    newMachines[editIndex] = selectedMachine;
+
+    onChange?.(newMachines);
+
+    console.log("test: ", newMachines);
+    popupRef.current?.closePopup();
   };
 
   return (
@@ -258,9 +275,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                   <BaseForm label="ปีผลิต" required>
                     <InputText
                       placeholder="ปีผลิต"
-                      value={selectedMachine?.assetBahtAmount?.toString() ?? ""}
+                      value={selectedMachine?.yearOfManufacture?.toString() ?? ""}
                       onChange={(val) =>
-                        handleChange("assetBahtAmount", Number(val) || 0)
+                        handleChange("yearOfManufacture", Number(val) || 0)
                       }
                     />
                   </BaseForm>
@@ -365,10 +382,10 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                 <div className="w-[calc(50%-8px)]">
                   <BaseForm label="เลขที่ตั้งเครื่อง" required>
                     <InputText
-                      placeholder="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
-                      value={selectedMachine?.addressId?.toString() ?? ""}
+                      placeholder="เลขที่ตั้งเครื่อง"
+                      value={selectedMachine?.otherCreditorAddress?.addressNumber ?? ""}
                       onChange={(val) =>
-                        handleChange("addressId", Number(val) || 0)
+                        handleChange(["otherCreditorAddress", "addressNumber"], val)
                       }
                     />
                   </BaseForm>
@@ -663,7 +680,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                   </BaseForm>
                 </div>
                 <div className="w-[calc(50%-8px)]">
-                  <BaseForm label="วันที่จดทะเบียนเครื่องจักร">
+                  <BaseForm label="วันที่จดทะเบียนเครื่องจักร " required>
                     <InputText
                       placeholder="วันที่จดทะเบียนเครื่องจักร"
                       value={formatThaiDate(
@@ -726,7 +743,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
             <Button
               text="บันทึก"
               className="p-[12px] text-[16px]  min-w-[100px]"
-              onClick={() => {}}
+              onClick={handleSave}
             />
           </div>
         </div>

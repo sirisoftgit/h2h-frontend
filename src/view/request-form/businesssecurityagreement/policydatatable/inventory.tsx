@@ -6,6 +6,7 @@ import PopupDialog, {
 } from "../../../../component/ui/popupdialog.component";
 import { COLORS } from "../../../../const/color.const";
 import { InventoryForm } from "../dataform/inventoryform";
+import { IAssetItemInventoryGoods } from "../../../../model/request-form/insuranceregistration/assetitem.model";
 
 const mockData = [
   {
@@ -17,7 +18,13 @@ const mockData = [
   },
 ];
 
-export const Inventory: React.FC = () => {
+
+interface IInventoryProps {
+  value?: IAssetItemInventoryGoods[];
+  onChange?: (data: IAssetItemInventoryGoods[]) => void;
+}
+
+export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
   const popupRef = useRef<IPopupRef>(null);
   const columns = [
     { header: "ชื่อสินค้าคงคลัง", key: "inventoryName" },
