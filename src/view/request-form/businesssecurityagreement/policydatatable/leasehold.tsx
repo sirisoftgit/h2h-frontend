@@ -223,13 +223,13 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
             <BaseForm label="ขนิด/ประเภททรัพย์การเช่า" required>
               <Dropdown
-                  data={rentalAssetTypeMasterDropDown}
-                  value={selectedLeasehold?.rentalAssetTypeId ?? undefined}
-                  onChange={(e) => handleChange("rentalAssetTypeId", e)}
-                  labelKey="dbdRentalAssetTypeName"
-                  valueKey="rentalAssetTypeId"
-                  placeholder="ขนิด/ประเภททรัพย์การเช่า"
-                />
+                data={rentalAssetTypeMasterDropDown}
+                value={selectedLeasehold?.rentalAssetTypeId ?? undefined}
+                onChange={(e) => handleChange("rentalAssetTypeId", e)}
+                labelKey="dbdRentalAssetTypeName"
+                valueKey="rentalAssetTypeId"
+                placeholder="ขนิด/ประเภททรัพย์การเช่า"
+              />
             </BaseForm>
 
 
@@ -248,13 +248,13 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
             <BaseForm label="ประเภทเลขที่สัญญาเช่า" required>
               <Dropdown
-                  data={[]}
-                  // value={formData.rentalContractNumberType ?? undefined}
-                  onChange={(val) => handleChange("rentalContractNumberType", val)}
-                  labelKey="label"
-                  valueKey="value"
-                  placeholder="ประเภทเลขที่สัญญาเช่า"
-                />
+                data={[]}
+                // value={formData.rentalContractNumberType ?? undefined}
+                onChange={(val) => handleChange("rentalContractNumberType", val)}
+                labelKey="label"
+                valueKey="value"
+                placeholder="ประเภทเลขที่สัญญาเช่า"
+              />
             </BaseForm>
 
 
@@ -289,13 +289,13 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
               <BaseForm label="การจดทะเบียนและสำนักงานที่ดิน" required>
                 <Dropdown
-                    data={[]}
-                    // value={formData.isRegisteredWithLandOffice ?? undefined}
-                    onChange={(val) => handleChange("isRegisteredWithLandOffice", val)}
-                    labelKey="label"
-                    valueKey="value"
-                    // placeholder="การจดทะเบียนและสำนักงานที่ดิน"
-                  />
+                  data={[]}
+                  // value={formData.isRegisteredWithLandOffice ?? undefined}
+                  onChange={(val) => handleChange("isRegisteredWithLandOffice", val)}
+                  labelKey="label"
+                  valueKey="value"
+                // placeholder="การจดทะเบียนและสำนักงานที่ดิน"
+                />
               </BaseForm>
 
             ) : (
@@ -384,27 +384,27 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
             <BaseForm label="วันที่ทำหนังสือยินยอมให้ผู้เช่าที่ราชพัสดุนำสิทธิการเช่าไปผูกพันเงินกู้">
               <DatePicker
-                  pickerType="date"
-                  // value={selectedLeasehold?.le.documentDate}
-                  // onChange={(val: Dayjs | null) =>
-                  //   handleChange("documentDate", val?.format("YYYY-MM-DD") ?? "")
-                  // }
-                  // placeholder="วันที่ตำแหน่ง"
-                  // onClear={() => {
-                  //   handleChange("documentDate", undefined);
-                  // }}
-                />
+                pickerType="date"
+              // value={selectedLeasehold?.le.documentDate}
+              // onChange={(val: Dayjs | null) =>
+              //   handleChange("documentDate", val?.format("YYYY-MM-DD") ?? "")
+              // }
+              // placeholder="วันที่ตำแหน่ง"
+              // onClear={() => {
+              //   handleChange("documentDate", undefined);
+              // }}
+              />
             </BaseForm>
 
 
 
             <BaseForm label="ชื่อธนาคาร" required>
               <InputText
-                  placeholder="ชื่อธนาคาร"
-                  // value={selectedLeasehold?.organizationName ?? undefined}
-                  // maxLength={51}
-                  // onChange={(e) => handleChange("organizationName", e)}
-                />
+                placeholder="ชื่อธนาคาร"
+              // value={selectedLeasehold?.organizationName ?? undefined}
+              // maxLength={51}
+              // onChange={(e) => handleChange("organizationName", e)}
+              />
             </BaseForm>
 
 
@@ -578,83 +578,92 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
             <div ></div>
 
-            <div className="grid grid-cols-2 gap-4 ">
-              <label>หนังสือยินยอมของผู้อนุญาติให้ใช้สิทธิ</label>
-              <div>
-                <div>
-                  {!showForm && (
-                    <div className="w-[120px] h-[40px]">
-                      <Button
-                        text="หนังสือยินยอม"
-                        outline
-                        onClick={() => setShowForm(true)}
-                      />
-                    </div>
-                  )}
-                  {showForm && (
-                    <>
-                      <div className="w-[43px] h-[34px]">
-                        <Button
-                          outline
-                          bgColor="red"
-                          iconSrc="/icons/delete.svg"
-                          onClick={() => setShowForm(false)}
-                        />
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div></div>
-            {showForm && (<>
-
-              <BaseForm label="ชื่อหน่วยงาน">
-                <InputText
-                  placeholder="ชื่อหน่วยงาน"
-                />
-              </BaseForm>
 
 
 
-              <BaseForm label="ชื่อหนังสือ">
-                <InputText
-                  placeholder="ชื่อหนังสือ"
 
-                />
-              </BaseForm>
-
-
-
-              <BaseForm label="เลขที่หนังสือ">
-                <InputText
-                  placeholder="เลขที่หนังสือ"
-
-                />
-              </BaseForm>
-
-
-
-              <BaseForm label="วันที่หนังสือ">
-                <DatePicker
-                  pickerType="date"
-
-                />
-              </BaseForm>
-
-
-
-              <BaseForm label="รายละเอียดอื่น">
-                <InputTextArea
-                  placeholder="รายละเอียดอื่น"
-
-                />
-              </BaseForm>
-
-            </>)}
           </div>
         </div>
+        <div className="flex gap-4">
+          <div className="mt-2.5 ml-6">
+            <label>หนังสือยินยอมของผู้อนุญาติให้ใช้สิทธิ</label>
+          </div>
+
+
+
+          {!showForm && (
+            <div className="w-[120px] h-[40px]">
+              <Button
+                text="หนังสือยินยอม"
+                outline
+                onClick={() => setShowForm(true)}
+              />
+            </div>
+          )}
+          {showForm && (
+            <>
+              <div className="w-[43px] h-[34px]">
+                <Button
+                  outline
+                  bgColor="red"
+                  iconSrc="/icons/delete.svg"
+                  onClick={() => setShowForm(false)}
+                />
+              </div>
+            </>
+          )}
+
+
+        </div>
+
+        {showForm && (<>
+          <div className="grid grid-cols-2 gap-4 px-6">
+            <BaseForm label="ชื่อหน่วยงาน">
+              <InputText
+                placeholder="ชื่อหน่วยงาน"
+              />
+            </BaseForm>
+
+
+
+            <BaseForm label="ชื่อหนังสือ">
+              <InputText
+                placeholder="ชื่อหนังสือ"
+
+              />
+            </BaseForm>
+
+
+
+            <BaseForm label="เลขที่หนังสือ">
+              <InputText
+                placeholder="เลขที่หนังสือ"
+
+              />
+            </BaseForm>
+
+
+
+            <BaseForm label="วันที่หนังสือ">
+              <DatePicker
+                pickerType="date"
+
+              />
+            </BaseForm>
+
+
+          </div>
+          <div className="px-6">
+            <BaseForm label="รายละเอียดอื่น">
+              <InputTextArea
+                placeholder="รายละเอียดอื่น"
+
+              />
+            </BaseForm>
+          </div>
+
+        </>)}
+
         {/* ปุ่มด้านล่าง */}
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
