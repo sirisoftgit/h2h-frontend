@@ -20,6 +20,7 @@ import { Button } from "../../../component/ui/button.component";
 import { COLORS } from "../../../const/color.const";
 import RequestFormService from "../../../service/requestform.service";
 import {
+  ICreditProps,
   IPersonInfo,
   IRegistrationGetEditResponse,
   IRegistrationPayload,
@@ -27,17 +28,12 @@ import {
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useDialog } from "../../../component/ui/dialog.component";
+import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
 
 type Params = {
   mode?: string;
   id?: string;
 };
-interface ICreditData {
-  loanContractDate?: string;
-  loanContractNumber?: string;
-  requestFormId?: number;
-  branchId?: number;
-}
 
 const InsuranceregistrationPage: React.FC = () => {
   const { mode, id } = useParams<Params>();
@@ -51,15 +47,17 @@ const InsuranceregistrationPage: React.FC = () => {
   const [popupMode, setPopupMode] = useState("");
   const popupRef = useRef<IPopupRef>(null);
 
-  const [dbdData, setDbdData] = useState({});
+  const [dbdData, setDbdData] = useState({}); //ผลการตอบกลับจาก DBD
   const [approvalData, setApprovalData] =
-    useState<IRegistrationGetEditResponse | null>(null);
-  const [guarantorData, setGuarantorData] = useState<IPersonInfo[] | null>(null);
-  const [debtorData, setDebtorData] = useState({});
-  const [creditData, setCreditData] = useState<ICreditData | {}>({});
-  const [policyData, setPolicyData] = useState({});
-  const [amountData, setAmountData] = useState({});
-  const [insuranceData, setInsuranceData] = useState({});
+    useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
+  const [guarantorData, setGuarantorData] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
+  const [debtorData, setDebtorData] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
+  const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
+  const [policyData, setPolicyData] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
+  const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
+  const [insuranceData, setInsuranceData] = useState({}); //ผู้ลงนาม
+
+  const [status, setStatus] = useState<number>(); //doc status id 
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
@@ -68,25 +66,29 @@ const InsuranceregistrationPage: React.FC = () => {
     if (mode !== "add") {
       RequestFormService.getRegistrationById(Number(id))
         .then((res) => {
+          setStatus(res.statusId)
           setApprovalData(res);
           setCreditData(res);
-          setDebtorData(res.debtorInfo);
-          setGuarantorData(res.collacteralOwnerInfos || [
-//             {
-//             individualInfo: {
-//   firstNameTh: "test",
-//   lastNameTh: "test",
-//   identificationDocumentValue: "test",
-//             },
-// },{
-//             individualInfo: {
-//   firstNameTh: "test2",
-//   lastNameTh: "test2",
-//   identificationDocumentValue: "test2",
-//             },
-// }
-]);
-          setPolicyData(res.assetItem);
+          setDebtorData(res.debtorInfo || {});
+          setGuarantorData(
+            res.collacteralOwnerInfos ||
+            [
+              //             {
+              //             individualInfo: {
+              //   firstNameTh: "test",
+              //   lastNameTh: "test",
+              //   identificationDocumentValue: "test",
+              //             },
+              // },{
+              //             individualInfo: {
+              //   firstNameTh: "test2",
+              //   lastNameTh: "test2",
+              //   identificationDocumentValue: "test2",
+              //             },
+              // }
+            ]
+          );
+          setPolicyData(res.assetItem || {});
           hideLoading();
         })
         .catch((err) => {
@@ -96,67 +98,72 @@ const InsuranceregistrationPage: React.FC = () => {
     }
   }, [mode, id]);
 
-   const { openConfirmDialog } = useDialog();
+
+  const { openConfirmDialog } = useDialog();
   const handleSave = (mode: string) => {
     openConfirmDialog({
       title: "ยืนยันการบันทึกสัญญาหลักประกัน",
       message: "ยืนยันการบันทึกร่างหลักประกันสัญญาใช่หรือไม่?",
       onConfirm: () => {
         showLoading();
-         if (!mode) return;
+        if (!mode) return;
+        const payload: IRegistrationPayload = {
+          request: {
+            requestForm: {
+              requestFormId:
+                (approvalData as IRegistrationGetEditResponse)?.requestFormId ??
+                0,
+              branchId:
+                (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
+              createDate: approvalData?.dateOfIssue ?? "",
+              loanContractDate:
+                (approvalData as IRegistrationGetEditResponse)
+                  ?.loanContractDate ?? "",
+              loanContractNumber:
+                (approvalData as IRegistrationGetEditResponse)
+                  ?.loanContractNumber ?? "",
 
-    if (mode === "draft") {
-      const payload: IRegistrationPayload = {
-        request: {
-          requestForm: {
-            requestFormId: (creditData as ICreditData)?.requestFormId ?? 0,
-            branchId: (creditData as ICreditData)?.branchId ?? 0,
-            createDate: approvalData?.createDate ?? "",
-            loanContractDate:
-              (creditData as ICreditData)?.loanContractDate ?? "",
-            loanContractNumber:
-              (creditData as ICreditData)?.loanContractNumber ?? "",
+              assetItem: policyData,
 
-            assetItem: policyData,
-
-            debtorInfo: debtorData,
-            collacteralOwnerInfo: guarantorData || [],
+              debtorInfo: debtorData,
+              collacteralOwnerInfo: guarantorData || [],
+            },
           },
-        },
-      };
-
-      console.log("payload:", payload);
-      RequestFormService.putRegistrationMode(popupMode, payload)
-        .then(() => {
-          popupRef.current?.closePopup();
-          success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
-          hideLoading();
-        })
-        .catch((err) => {
-          popupRef.current?.closePopup();
-          error({ title: err.error });
-          hideLoading();
-        });
-    } else if (mode === "edit") {
-      const payload = {
-        dbd: dbdData,
-        approval: approvalData,
-        guarantor: guarantorData,
-        debtor: debtorData,
-        credit: creditData,
-        amount: amountData,
-        insurance: insuranceData,
-      };
-
-      console.log("Payload: ", payload);
-      hideLoading();
-    }
-      
+        };
+        console.log("what is mode:", mode);
+        if (mode === "draft") {
+          console.log("payload:", payload);
+          RequestFormService.putRegistrationMode(mode, payload)
+            .then(() => {
+              popupRef.current?.closePopup();
+              success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
+              hideLoading();
+              window.location.reload();
+            })
+            .catch((err) => {
+              popupRef.current?.closePopup();
+              error({ title: err.error });
+              hideLoading();
+            });
+        } else if (mode === "save") {
+          console.log("payload:", payload);
+          RequestFormService.putRegistrationMode(mode, payload)
+            .then(() => {
+              popupRef.current?.closePopup();
+              success({ title: "บันทึกข้อมูลสำเร็จ" });
+              hideLoading();
+              window.location.reload();
+            })
+            .catch((err) => {
+              popupRef.current?.closePopup();
+              error({ title: err.error });
+              hideLoading();
+            });
+        }
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
-
 
   console.log(mode);
 
@@ -204,6 +211,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
           <Panel header="ข้อมูลสัญญาเงินกู้" defaultOpen={true}>
             <Customercreditform
+              assetChecked={policyData}
               onChange={setCreditData}
               value={creditData}
               mode={mode}
@@ -222,7 +230,7 @@ const InsuranceregistrationPage: React.FC = () => {
           </Panel>
 
           <Panel header="ผู้ลงนาม" defaultOpen={true}>
-            <Insuranceform onChange={setInsuranceData} />
+            <Insuranceform onChange={setInsuranceData} value={insuranceData} />
           </Panel>
         </div>
 
@@ -246,18 +254,36 @@ const InsuranceregistrationPage: React.FC = () => {
             />
           </div>
           <div className="w-[90px] h-[40px]">
-            <Button
-              text="ดาวน์โหลด"
-              bgColor={`${COLORS.BLACK[400]}`}
-              textColor="#ffffffff"
-            />
+            {(status ?? 0) < 3 ?
+              <Button
+                text="ดาวน์โหลด"
+                bgColor={COLORS.BLACK[400]}
+                textColor="#ffffffff"
+                disabled={(status ?? 0) < 3}
+              /> :
+              <Button
+                text="ดาวน์โหลด"
+                bgColor={COLORS.BLACK[500]}
+                textColor="#ffffffff"
+              />
+            }
           </div>
           <div className="w-[90px] h-[40px]">
-            <Button
-              text="แบบฟอร์ม"
-              bgColor={`${COLORS.BLACK[400]}`}
-              textColor="#ffffffff"
-            />
+            {(status ?? 0) < 3 ?
+              <Button
+                text="แนบไฟล์"
+                bgColor={COLORS.BLACK[400]}
+                textColor="#ffffffff"
+                disabled={(status ?? 0) < 3}
+              /> :
+              <Link to={"/request-form/fileattachment/" + id}>
+                <Button
+                  text="แนบไฟล์"
+                  bgColor={COLORS.BLACK[500]}
+                  textColor="#ffffffff"
+                />
+              </Link>
+            }
           </div>
           <div className="w-[90px] h-[40px]">
             <Button
@@ -273,7 +299,7 @@ const InsuranceregistrationPage: React.FC = () => {
               text="บันทึก"
               bgColor={`${COLORS.GREEN[600]}`}
               textColor="#ffffff"
-              onClick={() => handleSave("edit")}
+              onClick={() => handleSave("save")}
             />
           </div>
         </div>

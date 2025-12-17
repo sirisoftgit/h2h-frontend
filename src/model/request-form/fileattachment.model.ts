@@ -28,4 +28,7 @@ export interface IFileAttachmentCancelReason {
 export interface IFileAttachmentForRender {
     attachmentGroups: IFileAttachmentTemplate[]
     cancelReasons: IFileAttachmentCancelReason[]
+    cancelReasonId?:number
+    statusName: string
+    statusId: number
 }

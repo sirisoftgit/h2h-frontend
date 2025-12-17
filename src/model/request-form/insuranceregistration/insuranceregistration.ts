@@ -1,17 +1,20 @@
+import { IBaacBranchMaster } from "../../master/masterdata.model";
 import { IAssetItem, IAssetItemMachine } from "./assetitem.model";
 
 export interface IRegistrationGetEditResponse {
-  loanContractDate: string;
-  loanContractNumber: string;
-  requestFormId: number;
-  createDate: string;
-  branchId: number;
-  assetItem: IAssetItem;
-  collacteralOwnerInfos: IPersonInfo[];
-  debtorInfo: IPersonInfo;
+  loanContractDate?: string;
+  loanContractNumber?: string;
+  requestFormId?: number;
+  createAt?: string;
+  dateOfIssue?: string;
+  branchId?: number;
+  assetItem?: IAssetItem;
+  collacteralOwnerInfos?: IPersonInfo[];
+  debtorInfo?: IPersonInfo;
+  statusId?:number;
 }
 
-export interface IRegistrationPayload{
+export interface IRegistrationPayload {
   request: IRequest;
 }
 
@@ -32,15 +35,15 @@ export interface IRequestForm {
   debtorInfo: IPersonInfo;
 }
 
-
 export interface IPersonInfo {
+  debtorId?: number;
+  collateralOwnerInfoId?: number;
   cifNumber?: string;
   address?: IAddress;
   individualInfo?: IIndividualInfo;
   juristicInfo?: IJuristicInfo;
   personType?: IPersonType;
 }
-
 
 export interface IAddress {
   otherCreditorAddressId?: number;
@@ -93,4 +96,44 @@ export interface IPersonType {
 
 export interface IMachineProps {
   value?: IAssetItemMachine[];
+}
+
+export interface ICreditProps {
+  DebtorName?: string;
+  guaranteeOfficer?: string;
+  loanContractDate?: string;
+  loanContractNumber?: string;
+  creditLimit?: number;
+  interestRate?: string;
+  checked?: undefined;
+}
+
+export interface IAmountProps {
+  DebtorName?: string;
+}
+
+export interface IinsuranceProps {
+  assignedRM2: string;
+  assignedRM1: string;
+}
+
+export interface IRm1Props{
+  value?: string;
+  label?: string;
+}
+export interface IRm2Props{
+  value?: string;
+  label?: string;
+}
+
+export interface IRegistrationCreate {
+    baacBranchMasterClass: IBaacBranchMaster[],
+    rm2: IRm2Props[],
+    rm1: IRm1Props[],
+    provinces:[],
+    districts:[],
+    subDistricts:[],
+    countryClass:[],
+    assetGroupInfo:[],
+    juristic: [],
 }
