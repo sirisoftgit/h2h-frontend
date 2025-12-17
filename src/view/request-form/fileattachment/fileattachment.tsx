@@ -4,7 +4,6 @@ import Layout from "../../../component/ui/layout.component";
 import Panel from "../../../component/ui/panel.component";
 import BaseForm from "../../../component/ui/baseform.component";
 import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
-import { IFileInfo } from "../../../model/file.model";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
@@ -25,7 +24,8 @@ const FileAttachment: React.FC = () => {
 
   const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
   const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
-  const [selectCancelReason, setSelectCancelReason] = useState<number>(1)
+  const [selectCancelReason, setSelectCancelReason] = useState<number|undefined>(1)
+  const [documentType,setDocumentType]=useState<number>()
   const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
 
   const navigate = useNavigate();
@@ -86,7 +86,9 @@ const FileAttachment: React.FC = () => {
           }
         }
         recursiveGroup(res.attachmentGroups, 0, 0, 0)
+        setSelectCancelReason(res.cancelReasonId??1)
         setCancelReason(res.cancelReasons)
+        setDocumentType(res.statusId)
         hideLoading()
       }).catch(err => {
         error({ title: err.error })
@@ -162,6 +164,10 @@ const FileAttachment: React.FC = () => {
           body.append("DeleteFiles", "[" + deleteFileIds.toString() + "]");
         }
 
+        if(true){
+          body.append("CancelReason",selectCancelReason? selectCancelReason.toString():"");
+        }
+
         showLoading()
         RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body).then(res => {
           success({ title: "บันทึกสำเร็จ" })
@@ -191,7 +197,7 @@ const FileAttachment: React.FC = () => {
                           {
                             cancelReason.map((reason, index) => {
                               return <SingleRadio key={index}
-                                selectedValue={selectCancelReason} value={reason.cancelReasonId} label={reason.cancelReasonTh}
+                                selectedValue={selectCancelReason??undefined} value={reason.cancelReasonId} label={reason.cancelReasonTh}
                                 onChange={() => {
                                   setSelectCancelReason(reason.cancelReasonId);
                                 }}
@@ -202,13 +208,13 @@ const FileAttachment: React.FC = () => {
                         </div></BaseForm>
                     }
                     {templateGroup.templates.map((template, index) => {
-                      return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason)) ? "hidden" : ""}`}><BaseForm
+                      return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason??0)) ? "hidden" : ""}`}><BaseForm
                         label={template.templateNameTh}
                         required={template.isRequired}
                       >
                         <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
                           initialFiles={template.attachmentItems} disabled={currentMode === "view"}
-                          required={template.isRequired} ignore={(template.cancelType && template.cancelType.includes(selectCancelReason)) ? true : false}
+                          required={template.isRequired} ignore={(template.cancelType && template.cancelType.includes(selectCancelReason??0)) ? true : false}
                           onNewfile={() => {
                             const targetIndex = errorTemplateName.findIndex((name) => name === template.templateNameEn)
                             if (targetIndex !== -1) {
