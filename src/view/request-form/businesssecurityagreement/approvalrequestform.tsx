@@ -6,6 +6,7 @@ import BaseForm from "../../../component/ui/baseform.component";
 import Dropdown from "../../../component/ui/dropdown.component";
 import DatePicker from "../../../component/ui/datepicker.component";
 import { IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import InputText from "../../../component/ui/inputtext.component";
 
 interface IErrorMessage {
   branchId?: string;
@@ -15,7 +16,7 @@ interface IErrorMessage {
 interface Props {
   value?: IRegistrationGetEditResponse | null;
   mode?: string;
-  onChange?: (data: IRegistrationGetEditResponse | null) => void;
+  onChange?: (data: IRegistrationGetEditResponse) => void;
 }
 
 export const Approvalrequestform: React.FC<Props> = ({
@@ -56,7 +57,7 @@ export const Approvalrequestform: React.FC<Props> = ({
       isSyncingFromParent.current = false;
       return;
     }
-    onChange?.(formData ?? null);
+    onChange?.(formData as IRegistrationGetEditResponse);
   }, [formData]);
 
   const handleGetData = () => {
@@ -86,12 +87,13 @@ export const Approvalrequestform: React.FC<Props> = ({
 
         <BaseForm required label="สถานที่จัดทำ">
           <div className="w-full">
-            <Dropdown
-              data={branchDropDown}
-              value={formData?.branchId}
-              onChange={(val) => handleChange("branchId", val)}
-              labelKey="branchName"
-              valueKey="baacBranchId"
+            <InputText
+              placeholder="สถานที่จัดทำ"
+              value={formData?.createAt ?? undefined}
+              maxLength={51}
+              onChange={(e) =>
+                handleChange("createAt", e)
+              }
             />
           </div>
         </BaseForm>
@@ -100,18 +102,18 @@ export const Approvalrequestform: React.FC<Props> = ({
           <div className="w-full">
             <DatePicker
               pickerType="date"
-              value={formData?.createDate}
+              value={formData?.dateOfIssue}
               onChange={(val) =>
                 handleChange(
-                  "createDate",
+                  "dateOfIssue",
                   val
                     ? val.startOf("day").format("YYYY-MM-DDTHH:mm:ssZ")
                     : undefined
                 )
               }
-            onClear={() => {
-              handleChange("createDate", undefined);
-            }}
+              onClear={() => {
+                handleChange("dateOfIssue", undefined);
+              }}
             />
           </div>
         </BaseForm>

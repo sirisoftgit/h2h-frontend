@@ -36,9 +36,8 @@ const RequestFormService = {
     return api.get(`/api/registeration/edit/${id}`,)
   },
 
-async putRegistrationMode(mode: string, payload: IRegistrationPayload): Promise<IRegistrationPayload> {
-  const queryMode = mode === "edit" ? "edit" : "draft";
-  return api.put(`/api/registeration/new?mode=${queryMode}`, payload);
+async putRegistrationMode(mode: "save" | "draft", payload: IRegistrationPayload): Promise<IRegistrationPayload> {
+  return api.put(`/api/registeration/new?mode=${mode}`, payload);
 }
 
 };
