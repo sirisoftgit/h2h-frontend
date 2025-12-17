@@ -1,6 +1,6 @@
 import { IPaggingSearch, IResPagging } from "../model/common.model";
 import { IRequestFormDashboard, IRequestFormList } from "../model/request-form/dashboard.model";
-import {  IRegistrationCreate } from "../model/request-form/approvalrequest.model";
+import {  IRegistrationCreate } from "../model/request-form/insuranceregistration/insuranceregistration";
 import {
   IAssetItemForCreate,
   IRequestFormSearchResult,
@@ -38,7 +38,8 @@ const RequestFormService = {
 
 async putRegistrationMode(mode: "save" | "draft", payload: IRegistrationPayload): Promise<IRegistrationPayload> {
   return api.put(`/api/registeration/new?mode=${mode}`, payload);
-}
+},
+
 
 };
 export default RequestFormService;
