@@ -46,10 +46,10 @@ export const Customercreditform: React.FC<Props> = ({onChange}) => {
   }, [formData]);
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
-      <BaseForm required label="เจ้าหนี้ตามหนังสือสค้ำประกัน">
+      <BaseForm required label="เจ้าหนี้ตามหนังสือค้ำประกัน">
         <div className="w-full">
           <InputText
-            placeholder="เจ้าหนี้ตามหนังสือสค้ำประกัน"
+            placeholder="เจ้าหนี้ตามหนังสือค้ำประกัน"
             value={formData.creditor ?? undefined}
             maxLength={51}
             onChange={(e) => handleChange("creditor", e)}

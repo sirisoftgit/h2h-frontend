@@ -93,170 +93,142 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
   };
   return (
     <>
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="สัญชาติ">
-          <Dropdown
-            data={nationalityDropDown}
-            value={formData.nationality ?? undefined}
-            onChange={(val) => handleChange("nationality", val)}
-            labelKey="nationalityTh"
-            valueKey="countryId"
-            placeholder="เลือกสัญชาติ"
-          />
-        </BaseForm>
-      </div>
+      <div></div>
+      <BaseForm label="สัญชาติ">
+        <Dropdown
+          data={nationalityDropDown}
+          value={formData.nationality ?? undefined}
+          onChange={(val) => handleChange("nationality", val)}
+          labelKey="nationalityTh"
+          valueKey="countryId"
+          placeholder="เลือกสัญชาติ"
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]"></div>
+      <div></div>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="หลักฐานแสดงตัวตน">
-          <Dropdown
-            data={dropDown}
-            value={formData.identification ?? undefined}
-            onChange={(val) => handleChange("identification", val)}
-            labelKey="label"
-            valueKey="value"
-            placeholder="หลักฐานแสดงตัวตน"
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="หลักฐานแสดงตัวตน">
+        <Dropdown
+          data={dropDown}
+          value={formData.identification ?? undefined}
+          onChange={(val) => handleChange("identification", val)}
+          labelKey="label"
+          valueKey="value"
+          placeholder="หลักฐานแสดงตัวตน"
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="หลักฐานแสดงตัวตน กรณีอื่น">
-          <InputText
-            placeholder="หลักฐานแสดงตัวตน กรณีอื่น"
-            value={formData.identificationOther ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("identificationOther", e)}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="หลักฐานแสดงตัวตน กรณีอื่น">
+        <InputText
+          placeholder="หลักฐานแสดงตัวตน กรณีอื่น"
+          value={formData.identificationOther ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("identificationOther", e)}
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="เลขที่หลักฐานแสดงตัวตน">
-          <InputText
-            placeholder="เลขที่หลักฐานแสดงตัวตน"
-            value={formData.identificationCode ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("identificationCode", e)}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="เลขที่หลักฐานแสดงตัวตน">
+        <InputText
+          placeholder="เลขที่หลักฐานแสดงตัวตน"
+          value={formData.identificationCode ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("identificationCode", e)}
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="วันที่หมดอายุหลักฐานแสดงตัวตน">
-          <DatePicker
-            pickerType="date"
-            value={formData.identificationDate}
-            onChange={(val: Dayjs | null) =>
-              handleChange(
-                "identificationDate",
-                val?.format("YYYY-MM-DD") ?? ""
-              )
-            }
-            placeholder="วันที่หมดอายุหลักฐานแสดงตัวตน"
-            onClear={() => {
-              handleChange("identificationDate", undefined);
-            }}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="วันที่หมดอายุหลักฐานแสดงตัวตน">
+        <DatePicker
+          pickerType="date"
+          value={formData.identificationDate}
+          onChange={(val: Dayjs | null) =>
+            handleChange("identificationDate", val?.format("YYYY-MM-DD") ?? "")
+          }
+          placeholder="วันที่หมดอายุหลักฐานแสดงตัวตน"
+          onClear={() => {
+            handleChange("identificationDate", undefined);
+          }}
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="คำนำหน้าชื่อ">
-          <Dropdown
-            data={dropDown}
-            value={formData.prefixTh ?? undefined}
-            onChange={(val) => handleChange("prefixTh", val)}
-            labelKey="label"
-            valueKey="value"
-            placeholder="คำนำหน้าชื่อ"
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="คำนำหน้าชื่อ">
+        <Dropdown
+          data={dropDown}
+          value={formData.prefixTh ?? undefined}
+          onChange={(val) => handleChange("prefixTh", val)}
+          labelKey="label"
+          valueKey="value"
+          placeholder="คำนำหน้าชื่อ"
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]"></div>
+      <div></div>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ชื่อ">
-          <InputText
-            placeholder="ชื่อ"
-            value={formData.firstNameTh ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("firstNameTh", e)}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="ชื่อ">
+        <InputText
+          placeholder="ชื่อ"
+          value={formData.firstNameTh ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("firstNameTh", e)}
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="นามสกุล">
-          <InputText
-            placeholder="นามสกุล"
-            value={formData.lastNameTh ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("lastNameTh", e)}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="นามสกุล">
+        <InputText
+          placeholder="นามสกุล"
+          value={formData.lastNameTh ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("lastNameTh", e)}
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="คำนำหน้าชื่อ (ภาษาอังกฤษ)">
-          <Dropdown
-            data={dropDown}
-            value={formData.prefixEng ?? undefined}
-            onChange={(val) => handleChange("prefixEng", val)}
-            labelKey="label"
-            valueKey="value"
-            placeholder="คำนำหน้าชื่อ (ภาษาอังกฤษ)"
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="คำนำหน้าชื่อ (ภาษาอังกฤษ)">
+        <Dropdown
+          data={dropDown}
+          value={formData.prefixEng ?? undefined}
+          onChange={(val) => handleChange("prefixEng", val)}
+          labelKey="label"
+          valueKey="value"
+          placeholder="คำนำหน้าชื่อ (ภาษาอังกฤษ)"
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]"></div>
+      <div></div>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ชื่อ (ภาษาอังกฤษ)">
-          <InputText
-            placeholder="ชื่อ (ภาษาอังกฤษ)"
-            value={formData.firstNameEng ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("firstNameEng", e)}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="ชื่อ (ภาษาอังกฤษ)">
+        <InputText
+          placeholder="ชื่อ (ภาษาอังกฤษ)"
+          value={formData.firstNameEng ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("firstNameEng", e)}
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="นามสกุล (ภาษาอังกฤษ)">
-          <InputText
-            placeholder="นามสกุล (ภาษาอังกฤษ)"
-            value={formData.lastNameEng ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("lastNameEng", e)}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="นามสกุล (ภาษาอังกฤษ)">
+        <InputText
+          placeholder="นามสกุล (ภาษาอังกฤษ)"
+          value={formData.lastNameEng ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("lastNameEng", e)}
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="ประเภทบัญชีเงินฝาก">
-          <InputText
-            placeholder="ประเภทบัญชีเงินฝาก"
-            value={formData.AssetType ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("AssetType", e)}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="ประเภทบัญชีเงินฝาก">
+        <InputText
+          placeholder="ประเภทบัญชีเงินฝาก"
+          value={formData.AssetType ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("AssetType", e)}
+        />
+      </BaseForm>
 
-      <div className="w-[calc(50%-8px)]">
-        <BaseForm label="เลขที่บัญชีเงินฝาก">
-          <InputText
-            placeholder="เลขที่บัญชีเงินฝาก"
-            value={formData.AssetCode ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("AssetCode", e)}
-          />
-        </BaseForm>
-      </div>
+      <BaseForm label="เลขที่บัญชีเงินฝาก">
+        <InputText
+          placeholder="เลขที่บัญชีเงินฝาก"
+          value={formData.AssetCode ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("AssetCode", e)}
+        />
+      </BaseForm>
     </>
   );
 };

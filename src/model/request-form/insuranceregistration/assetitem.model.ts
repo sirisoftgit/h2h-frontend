@@ -1,3 +1,4 @@
+import { IRentalTypeMaster } from "../../master/masterdata.model";
 import { IAddress, IIndividualInfo, IJuristicInfo, IPersonType } from "./insuranceregistration";
 
 export interface IAssetItem {
@@ -204,7 +205,7 @@ export interface IAssetItemRentalRight {
   contractDate?: string;
   contractPeriod?: number;
 
-  // rentalType?: IRentalTypeMaster;
+  rentalType?: IRentalTypeMaster;
   rentalTypeId?: number;
   rentalAssetTypeId?: number;
   rentalAssetTypeOtherDetail?: string;

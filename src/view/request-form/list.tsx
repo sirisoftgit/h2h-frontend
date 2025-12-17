@@ -17,6 +17,7 @@ import { useNavigate } from "react-router-dom";
 import RequestFormService from "../../service/requestform.service";
 import { IPaggingSearch } from "../../model/common.model";
 import { REQUEST_FORM_STATUS_HTML } from "../../const/requestform-status.html-const";
+import { useAuth } from "../../auth/authcontext";
 
 interface IPaggingWithCardStatus extends IPaggingSearch {
     cardStatus?: "all" | "pending" | "inprogress" | "done"
@@ -26,7 +27,7 @@ interface IPaggingWithCardStatus extends IPaggingSearch {
 interface ISearch {
     branchId?: number,
     statusId?: number,
-    cif?: string,
+    cifNumber?: string,
     loanContractNumber?: string
 }
 
@@ -35,6 +36,8 @@ interface ISearchAsset extends ISearch {
 }
 
 const RequestFormList: React.FC = () => {
+      const {currentUserData } = useAuth();
+    
     const [search, setSearch] = useState<ISearch>({})
     const [currentSearch, setCurrentSearch] = useState<ISearchAsset>({});
 
@@ -298,9 +301,9 @@ const RequestFormList: React.FC = () => {
                                     <BaseForm className="text-[14px]" label="CIF">
                                         <InputText
                                             placeholder="CIF"
-                                            value={search.cif ?? undefined}
+                                            value={search.cifNumber ?? undefined}
                                             maxLength={10}
-                                            onChange={(e) => handleSearchChange("cif", e)}
+                                            onChange={(e) => handleSearchChange("cifNumber", e)}
                                         />
                                     </BaseForm>
                                 </div>
@@ -385,6 +388,10 @@ const RequestFormList: React.FC = () => {
                             header: "เลขที่สัญญา (CBS)",
                             key: "loanContractNumber",
                             class: "whitespace-nowrap"
+                        }, {
+                            header: "CIF",
+                            key: "cifNumber",
+                            class: "cifNumber"
                         }, {
                             header: "ชื่อ นามสกุล",
                             key: "debtorfullName",

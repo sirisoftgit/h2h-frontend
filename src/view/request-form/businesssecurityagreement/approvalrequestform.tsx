@@ -5,11 +5,7 @@ import RequestFormService from "../../../service/requestform.service";
 import BaseForm from "../../../component/ui/baseform.component";
 import Dropdown from "../../../component/ui/dropdown.component";
 import DatePicker from "../../../component/ui/datepicker.component";
-
-interface IFormData {
-  branchId: string;
-  createDate: string;
-}
+import { IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 
 interface IErrorMessage {
   branchId?: string;
@@ -17,10 +13,11 @@ interface IErrorMessage {
 }
 
 interface Props {
-  value?: Partial<IFormData>;
-  mode?: string | undefined;
-  onChange?: (data: IFormData) => void;
+  value?: IRegistrationGetEditResponse | null;
+  mode?: string;
+  onChange?: (data: IRegistrationGetEditResponse | null) => void;
 }
+
 export const Approvalrequestform: React.FC<Props> = ({
   onChange,
   mode,
@@ -29,20 +26,23 @@ export const Approvalrequestform: React.FC<Props> = ({
   const [branchDropDown, setBranchDropDown] = useState<IBaacBranchMaster[]>([]);
   const [placeDropDown, setPlaceDropDown] = useState<IBaacBranchMaster[]>([]);
 
-  const [formData, setFormData] = useState<Partial<IFormData>>({});
+  const [formData, setFormData] = useState<IRegistrationGetEditResponse | null>(
+    null
+  );
 
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
-  const handleChange = (key: keyof IFormData, value: any) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-    if (errorMessage[key]) {
-      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
-    }
+  const handleChange = (
+    key: keyof IRegistrationGetEditResponse,
+    value: any
+  ) => {
+    setFormData((prev) => (prev ? { ...prev, [key]: value } : prev));
   };
+
   const isSyncingFromParent = useRef(false);
 
   useEffect(() => {
-    handleGetData()
+    handleGetData();
   }, []);
   useEffect(() => {
     if (value) {
@@ -56,7 +56,7 @@ export const Approvalrequestform: React.FC<Props> = ({
       isSyncingFromParent.current = false;
       return;
     }
-    onChange?.(formData as IFormData);
+    onChange?.(formData ?? null);
   }, [formData]);
 
   const handleGetData = () => {
@@ -76,7 +76,7 @@ export const Approvalrequestform: React.FC<Props> = ({
           <div className="w-full">
             <Dropdown
               data={branchDropDown}
-              value={formData.branchId ?? undefined}
+              value={formData?.branchId}
               onChange={(val) => handleChange("branchId", val)}
               labelKey="branchName"
               valueKey="baacBranchId"
@@ -87,8 +87,8 @@ export const Approvalrequestform: React.FC<Props> = ({
         <BaseForm required label="สถานที่จัดทำ">
           <div className="w-full">
             <Dropdown
-              data={placeDropDown}
-              value={formData.branchId ?? undefined}
+              data={branchDropDown}
+              value={formData?.branchId}
               onChange={(val) => handleChange("branchId", val)}
               labelKey="branchName"
               valueKey="baacBranchId"
@@ -100,14 +100,18 @@ export const Approvalrequestform: React.FC<Props> = ({
           <div className="w-full">
             <DatePicker
               pickerType="date"
-              value={formData.createDate}
-              onChange={(val: Dayjs | null) =>
-                handleChange("createDate", val?.format("YYYY-MM-DD") ?? "")
+              value={formData?.createDate}
+              onChange={(val) =>
+                handleChange(
+                  "createDate",
+                  val
+                    ? val.startOf("day").format("YYYY-MM-DDTHH:mm:ssZ")
+                    : undefined
+                )
               }
-              placeholder="วันที่จัดทำ"
-              onClear={() => {
-                handleChange("createDate", undefined);
-              }}
+            onClear={() => {
+              handleChange("createDate", undefined);
+            }}
             />
           </div>
         </BaseForm>

@@ -39,7 +39,7 @@ export const PriorityCreditorForm: React.FC = () => {
         </BaseForm>
       </div>
       {creditorType === "PERSON" && <CreditorPersonForm />}
-      {creditorType === "JURISTIC" && <CreditorJuristicForm />}{" "}
+      {creditorType === "JURISTIC" && <CreditorJuristicForm />}
     </>
   );
 };
