@@ -86,7 +86,15 @@ const InputNumberFormat = memo(
 
     return (
       <div>
-        <ConfigProvider>
+        <ConfigProvider
+          theme={{
+            components: {
+              InputNumber: {
+                fontFamily: "IBM Plex Sans Thai, sans-serif"
+              }
+            }
+          }}
+        >
           <InputNumber
             value={value}
             placeholder={placeholder}
@@ -97,6 +105,7 @@ const InputNumberFormat = memo(
             onBlur={handleBlur}
             disabled={disabled}
             controls={false}
+            className={`border rounded py-5 flex items-center bg-white text-black`}
             style={{
               backgroundColor: disabled
                 ? getColorValue("BLACK.100")
@@ -107,9 +116,11 @@ const InputNumberFormat = memo(
                   ? getColorValue("GREEN.500")
                   : getColorValue("BLACK.300")
                 }`,
+              boxShadow: "none",
               height: "38px",
-              borderRadius: "6px",
               width: "100%",
+              borderRadius: "6px",
+              transition: "all 0.2s ease",
               cursor: "text",
               fontFamily: "IBM Plex Sans Thai, sans-serif",
             }}
