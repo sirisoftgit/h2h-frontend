@@ -26,7 +26,7 @@ const FileAttachment: React.FC = () => {
   const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
   const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
   const [selectCancelReason, setSelectCancelReason] = useState<number|undefined>(1)
-  const [documentType,setDocumentType]=useState<number>()
+  const [documentType,setDocumentType]=useState<string>()
   const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
   const [status, setStatus] = useState<number>(); //doc status id 
   const enebleEdit = [3]
@@ -92,7 +92,7 @@ const FileAttachment: React.FC = () => {
         setSelectCancelReason(res.cancelReasonId??1)
         setCancelReason(res.cancelReasons)
         setStatus(res.statusId)
-        setDocumentType(undefined)
+        setDocumentType(res.requestType)
         if(!enebleEdit.includes(res.statusId)){
           setCurrentMode("view")
         }
@@ -170,16 +170,9 @@ const FileAttachment: React.FC = () => {
         if(true){
           body.append("CancelReason",selectCancelReason? selectCancelReason.toString():"");
         }
-        let documentUrl:string
-        switch(documentType){
-          case 1: documentUrl="new"; break;
-          case 2: documentUrl="change"; break;
-          case 3: documentUrl="cancel"; break;
-          default: documentUrl="";
-        }
 
         showLoading()
-        RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body ,documentUrl,mode === "save",).then(res => {
+        RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body ,documentType??"",mode === "save",).then(res => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading()
           window.location.reload();
