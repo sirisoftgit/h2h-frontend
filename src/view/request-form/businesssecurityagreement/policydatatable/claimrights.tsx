@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../../component/ui/button.component";
 import DataTable from "../../../../component/ui/datatable.component";
 import PopupDialog, {
@@ -18,6 +18,8 @@ import { ConsentForm } from "../dataform/consentform";
 import InputTextArea from "../../../../component/ui/inputtextarea.component";
 import CurrencyTextService from "../../../../service/currencytext.service";
 import InputNumberFormat from "../../../../component/ui/inputnumber.component";
+import { useLoading } from "../../../../component/ui/loading.component";
+import ClaimRightsService from "../../../../service/claimrights.service";
 interface IClaimRightsProps {
   value?: IAssetItemClaimRight[];
   onChange?: (data: IAssetItemClaimRight[]) => void;
@@ -38,6 +40,24 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
     popupRef.current?.openPopup();
   };
   const [showForm, setShowForm] = useState(false);
+  const { showLoading, hideLoading } = useLoading();
+  const handleGetData = () => {
+    showLoading();
+
+    ClaimRightsService.getDropDownContractType().then((res) => {
+      setContractTypeDropDown(res);
+    });
+
+    ClaimRightsService.getDropDownClaimSpecificDebtor().then((res) => {
+      setClaimSpecificDebtorropDown(res);
+    });
+
+  };
+
+  useEffect(() => {
+    handleGetData();
+
+  }, []);
 
   const handleChange = (path: string | string[], value: any) => {
 
@@ -70,6 +90,11 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   const [contractTypeDropDown, setContractTypeDropDown] = useState<
     IContractTypeMaster[]
   >([]);
+
+  const [ClaimSpecificDebtorDropDown, setClaimSpecificDebtorropDown] = useState<
+    IClaimSpecificDebtorMaster[]
+  >([]);
+
 
   const handleSave = () => {
     setSubmited(true)
@@ -189,11 +214,11 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             <div></div>
             <BaseForm label="ชนิด/ประเภทเอกสารสิทธิเรียกร้อง" required={true}>
               <Dropdown
-                data={[]}
-                value={""}
-                onChange={(val) => { }}
-                labelKey="label"
-                valueKey="value"
+                data={contractTypeDropDown}
+                value={selectedClaimRight?.contractTypeId ?? undefined}
+                onChange={(val) => handleChange("contractTypeId", val)}
+                labelKey="dbdContractTypeName"
+                valueKey="contractTypeId"
                 placeholder="ชนิด/ประเภทสิทธิเรียกร้อง"
                 required
                 submited={submited}
@@ -214,11 +239,11 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
             <BaseForm label="ชนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง" required={true}>
               <Dropdown
-                data={[]}
-                value={""}
-                onChange={(val) => { }}
-                labelKey="label"
-                valueKey="value"
+                data={ClaimSpecificDebtorDropDown}
+                value={selectedClaimRight?.claimSpecificDebtorId}
+                onChange={(val) => handleChange("claimSpecificDebtorId", val)}
+                labelKey="dbdClaimSpecificDebtorName"
+                valueKey="claimSpecificDebtorId"
                 placeholder="ชนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง"
                 required
                 submited={submited}

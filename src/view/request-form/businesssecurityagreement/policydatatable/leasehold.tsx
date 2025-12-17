@@ -20,6 +20,7 @@ import { Dayjs } from "dayjs";
 import AddressService from "../../../../service/address.service";
 import { ConsentForm } from "../dataform/consentform";
 import InputTextArea from "../../../../component/ui/inputtextarea.component";
+import LeaseholdService from "../../../../service/leasehold.service";
 
 interface ILeaseholdProps {
   value?: IAssetItemRentalRight[];
@@ -84,9 +85,9 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
         error({ title: err.error });
         hideLoading();
       });
-    // MasterService.getRentalAssetTypeMaster().then((res) => {
-    //   setRentalAssetTypeMasterDropDown(res);
-    // });
+    LeaseholdService.getDropDownRentalAssetType().then((res) => {
+      setRentalAssetTypeMasterDropDown(res);
+    });
   };
 
   useEffect(() => {
@@ -245,8 +246,8 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
             <BaseForm label="ขนิด/ประเภททรัพย์การเช่า" required={true}>
               <Dropdown
-                data={[]}
-                // value={selectedLeasehold?.rentalAssetTypeId ?? undefined}
+                data={rentalAssetTypeMasterDropDown}
+                value={selectedLeasehold?.rentalAssetTypeId ?? undefined}
                 onChange={(e) => handleChange("rentalAssetTypeId", e)}
                 labelKey="dbdRentalAssetTypeName"
                 valueKey="rentalAssetTypeId"
@@ -274,10 +275,10 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
             <BaseForm label="ประเภทเลขที่สัญญาเช่า" required={true}>
               <Dropdown
                 data={[]}
-                // value={formData.rentalContractNumberType ?? undefined}
+                value={selectedLeasehold?.rentalContractNumberType ?? undefined}
                 onChange={(val) => handleChange("rentalContractNumberType", val)}
-                labelKey="label"
-                valueKey="value"
+                labelKey="rentalContractNumberType"
+                valueKey="rentalContractNumberType"
                 placeholder="ประเภทเลขที่สัญญาเช่า"
                 required
                 submited={submited}
@@ -323,11 +324,11 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
               <BaseForm label="การจดทะเบียนและสำนักงานที่ดิน" required={true}>
                 <Dropdown
                   data={[]}
-                  // value={formData.isRegisteredWithLandOffice ?? undefined}
+                  value={selectedLeasehold?.isRegisteredWithLandOffice ?? undefined}
                   onChange={(val) => handleChange("isRegisteredWithLandOffice", val)}
-                  labelKey="label"
-                  valueKey="value"
-                  // placeholder="การจดทะเบียนและสำนักงานที่ดิน"
+                  labelKey="isRegisteredWithLandOffice"
+                  valueKey="isRegisteredWithLandOffice"
+                  placeholder="การจดทะเบียนและสำนักงานที่ดิน"
                   required
                   submited={submited}
                 />
