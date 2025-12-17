@@ -3,46 +3,35 @@ import BaseForm from "../../../component/ui/baseform.component";
 import InputText from "../../../component/ui/inputtext.component";
 import DatePicker from "../../../component/ui/datepicker.component";
 import { Dayjs } from "dayjs";
+import { ICreditProps } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
 
-interface IFormData {
-  loanContractDate: string;
-  loanContractNumber: string;
-  requestFormId: number;
-  createDate: string;
-  branchId: number;
-
-  creditor: string;
-  creditLimit: string;
-  amount: string;
-  interestRate: string;
-}
 interface IErrorMessage {
+  DebtorName?: string;
+  guaranteeOfficer?: string;
   loanContractDate?: string;
   loanContractNumber?: string;
-  requestFormId?: string;
-  createDate?: string;
-  branchId?: number;
-
-  creditor?: string;
-  creditLimit?: string;
-  amount?: string;
+  creditLimit?: number;
   interestRate?: string;
+  checked?: undefined;
 }
 interface Props {
-  value?: Partial<IFormData>;
+  assetChecked?: IAssetItem;
+  value?: Partial<ICreditProps>;
   mode?: string | undefined;
-  onChange?: (data: IFormData) => void;
+  onChange?: (data: ICreditProps) => void;
 }
 export const Customercreditform: React.FC<Props> = ({
+  assetChecked,
   onChange,
   mode,
   value,
 }) => {
-  const [formData, setFormData] = useState<Partial<IFormData>>({});
+  const [formData, setFormData] = useState<Partial<ICreditProps>>({});
 
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
-  const handleChange = (key: keyof IFormData, value: any) => {
+  const handleChange = (key: keyof ICreditProps, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
     if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
@@ -61,17 +50,20 @@ export const Customercreditform: React.FC<Props> = ({
       isSyncingFromParent.current = false;
       return;
     }
-    onChange?.(formData as IFormData);
+    onChange?.(formData as ICreditProps);
   }, [formData]);
+  const hasDepositAccount = !!assetChecked?.assetItemDepositAccount?.length;
+  
+console.log("hasDepositAccount:", hasDepositAccount);
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
       <BaseForm required label="เจ้าหนี้ตามหนังสือค้ำประกัน">
         <div className="w-full">
           <InputText
             placeholder="เจ้าหนี้ตามหนังสือค้ำประกัน"
-            value={formData.creditor ?? undefined}
+            value={formData.guaranteeOfficer ?? undefined}
             maxLength={51}
-            onChange={(e) => handleChange("creditor", e)}
+            onChange={(e) => handleChange("guaranteeOfficer", e)}
           />
         </div>
       </BaseForm>
@@ -109,7 +101,7 @@ export const Customercreditform: React.FC<Props> = ({
         <div className="w-full">
           <InputText
             placeholder="100,000.00"
-            value={formData.creditLimit ?? undefined}
+            value={formData.creditLimit?.toString() ?? undefined}
             maxLength={51}
             onChange={(e) => handleChange("creditLimit", e)}
             disabled
@@ -120,9 +112,9 @@ export const Customercreditform: React.FC<Props> = ({
         <div className="w-full">
           <InputText
             placeholder="หนึ่งแสนบาท"
-            value={formData.amount ?? undefined}
+            value={formData.creditLimit?.toString() ?? undefined}
             maxLength={51}
-            onChange={(e) => handleChange("amount", e)}
+            onChange={(e) => handleChange("creditLimit", e)}
             disabled
           />
         </div>
