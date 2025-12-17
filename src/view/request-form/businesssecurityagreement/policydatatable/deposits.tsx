@@ -228,13 +228,21 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
          <div className="w-full mt-4">
         <DataTable
           header="ข้อมูลผู้ให้หลักประกัน"
-          data={value ?? []}
-          columns={[
-            { header: "ประเภทผู้ให้หลักประกัน", key: "" },
-            { header: "ชื่อผู้ให้หลักประกัน", key: "" },
-            { header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "" },
-            { header: "CIF", key: "" },
-          ]}
+          data={selectedDeposit?.collacteralOwnerInfos ?? []}
+         columns={[
+                { header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                return data.personType?.personTypeTh
+              },},
+                { header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                return data.individualInfo?.firstNameTh + ' ' +data.individualInfo?.lastNameTh
+              }, },
+                { header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "" , render: (data) => {
+                return data.individualInfo?.identificationDocumentValue
+              },},
+                { header: "CIF", key: "" , render: (data) => {
+                return data.cifNumber
+              },},
+              ]}
           showNo
           showAction={false}
 
