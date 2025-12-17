@@ -193,7 +193,21 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
   const handleSave = () => {
 
     setSubmited(true)
-
+    
+    if (!selectedMachine?.machineName || !selectedMachine?.machineRegisteredNumber
+      || !selectedMachine?.machineRegisteredNumber || !selectedMachine?.machineBrand
+      || !selectedMachine?.machineModel || !selectedMachine?.yearOfManufacture
+      || !selectedMachine?.machineSerialNumber || !selectedMachine?.machineQuantity
+      || !selectedMachine?.assetBahtAmount || selectedMachine?.guaranteeBahtAmount
+      || !selectedMachine?.registraName || !selectedMachine?.otherCreditorAddress?.addressNumber
+      || !selectedMachine?.otherCreditorAddress?.moo || !selectedMachine?.otherCreditorAddress?.building
+      || !selectedMachine?.otherCreditorAddress?.roomNumber || !selectedMachine?.otherCreditorAddress?.floor
+      || !selectedMachine?.otherCreditorAddress?.village || !selectedMachine?.otherCreditorAddress?.alley
+      || !selectedMachine?.otherCreditorAddress?.road || !selectedMachine?.otherCreditorAddress?.provinceId
+      || !selectedMachine?.otherCreditorAddress?.districtId || !selectedMachine?.otherCreditorAddress?.subDistrictId
+      || !selectedMachine?.otherCreditorAddress?.postalCode || !selectedMachine?.referenceMachineDocumentNumber) {
+      return
+    }
     if (!selectedMachine || editIndex === null || !value) return;
 
     const newMachines = [...value];

@@ -176,6 +176,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
   }
   //จบฟังชั่นคิดเงินเป็นตัวอักษร
 
+  const isTitleDeedOther = selectedTree?.titleDeedTypeId === 7;
 
   return (
     <>
@@ -235,7 +236,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                 onChange={(val) =>
                   handleChange("titleDeedTypeOtherDetail", val)
                 }
-                disabled
+                disabled={!isTitleDeedOther}
               />
             </BaseForm>
 
@@ -490,6 +491,8 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
             </BaseForm>
 
           </div>
+
+        
 
           {/* ปุ่มด้านล่าง */}
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
