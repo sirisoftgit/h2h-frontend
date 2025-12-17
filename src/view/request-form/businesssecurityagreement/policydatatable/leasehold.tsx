@@ -634,20 +634,37 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
             <div ></div>
 
 
+            <div className="col-span-2">
+              <DataTable
+                header="ข้อมูลผู้ให้หลักประกัน"
+                data={value ?? []}
+                columns={[
+                  { header: "ประเภทผู้ให้หลักประกัน", key: "a" },
+                  { header: "ชื่อผู้ให้หลักประกัน", key: "b" },
+                  { header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุลคล", key: "c" },
+                  { header: "CIF", key: "d" },
+
+                ]}
+                showNo
+                showAction={false}
+                showEdit={false}
+                showPagging={false}
+              />
+            </div>
 
 
 
           </div>
         </div>
         <div className="flex gap-4">
-          <div className="mt-2.5 ml-6">
+          <div className="mt-5 ml-6">
             <label>หนังสือยินยอมของผู้อนุญาติให้ใช้สิทธิ</label>
           </div>
 
 
 
           {!showForm && (
-            <div className="w-[120px] h-[40px]">
+            <div className="w-[120px] h-[40px] mt-3">
               <Button
                 text="หนังสือยินยอม"
                 outline
@@ -657,7 +674,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
           )}
           {showForm && (
             <>
-              <div className="w-[43px] h-[34px]">
+              <div className="w-[43px] h-[34px]  mt-3">
                 <Button
                   outline
                   bgColor="red"

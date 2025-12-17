@@ -18,6 +18,8 @@ import { useLoading } from "../../../../component/ui/loading.component";
 import RequestFormService from "../../../../service/requestform.service";
 import MasterService from "../../../../service/master.service";
 import { render } from "@testing-library/react";
+import { IRegistrationCreate } from "../../../../model/request-form/approvalrequest.model";
+import InventoryService from "../../../../service/inventory.service";
 
 // const mockData = [
 //   {
@@ -75,6 +77,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
   const handleGetData = () => {
     showLoading();
+    console.log( RequestFormService.getRegistrationCreate())
     RequestFormService.getRegistrationCreate()
       .then((res) => {
         setProvinceDropDown(res.provinces);
@@ -86,12 +89,14 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
         error({ title: err.error });
         hideLoading();
       });
-    // MasterService.getInventoryGoodsTypeMaster().then((res) => {
-    //   setInventoryGoodsTypeDropDown(res);
-    // });
-    // MasterService.getInventoryGoodsUnitMaster().then((res) => {
-    //   setInventoryGoodsUnitDropDown(res);
-    // });
+    
+    InventoryService.getDropdownInventoryGoodsType().then((res) => {
+      setInventoryGoodsTypeDropDown(res);
+    });
+    InventoryService.getDropdownInventoryGoodsUnit().then((res) => {
+      setInventoryGoodsUnitDropDown(res);
+    });
+
   };
 
   useEffect(() => {
@@ -171,8 +176,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
   const [inventoryGoodsTypeDropDown, setInventoryGoodsTypeDropDown] = useState<
     IInventoryGoodsTypeMaster[]
-  >([]
-  );
+  >([]);
 
   const [inventoryGoodsUnitDropDown, setInventoryGoodsUnitDropDown] = useState<
     IInventoryGoodsUnitMaster[]
@@ -324,8 +328,8 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
             <BaseForm label="ชนิด/ประเภท" required={true}>
               <Dropdown
-                data={[]}
-                // value={selectedInventory?.inventoryGoodsTypeId ?? undefined}
+                data={inventoryGoodsTypeDropDown}
+                value={selectedInventory?.inventoryGoodsTypeId ?? undefined}
                 onChange={(val) => handleChange("inventoryGoodsTypeId", val)}
                 labelKey="dbdInventoryGoodsTypeName"
                 valueKey="inventoryGoodsTypeId"
@@ -376,8 +380,8 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
             <BaseForm label="หน่วยนับ" required={true}>
               <Dropdown
-                data={[]}
-                // value={selectedInventory?.inventoryGoodsUnitId ?? undefined}
+                data={inventoryGoodsUnitDropDown}
+                value={selectedInventory?.inventoryGoodsUnitId ?? undefined}
                 onChange={(val) => handleChange("inventoryGoodsUnitId", val)}
                 labelKey="dbdInventoryGoodsUnitName"
                 valueKey="inventoryGoodsUnitId"
@@ -647,9 +651,26 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                 submited={submited}
               />
             </BaseForm>
+            <div className="col-span-2">
+              <DataTable
+                header="ข้อมูลผู้ให้หลักประกัน"
+                data={value ?? []}
+                columns={[
+                  { header: "ประเภทผู้ให้หลักประกัน", key: "a" },
+                  { header: "ชื่อผู้ให้หลักประกัน", key: "b" },
+                  { header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุลคล", key: "c" },
+                  { header: "CIF", key: "d" },
 
+                ]}
+                showNo
+                showAction={false}
+                showEdit={false}
+                showPagging={false}
+              />
+            </div>
           </div>
         </div>
+
         {/* ปุ่มด้านล่าง */}
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">

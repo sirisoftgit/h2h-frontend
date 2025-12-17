@@ -490,28 +490,64 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                 value={numberToThaiText(selectedTree?.assetBahtAmount ?? 0)} disabled />
             </BaseForm>
 
-          </div>
+            <div className="col-span-2">
+              <DataTable
+                header="ข้อมูลผู้ให้หลักประกัน"
+                data={value ?? []}
+                columns={[
+                  { header: "ประเภทผู้ให้หลักประกัน", key: "a" },
+                  { header: "ชื่อผู้ให้หลักประกัน", key: "b" },
+                  { header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุลคล", key: "c" },
+                  { header: "CIF", key: "d" },
 
-        
-
-          {/* ปุ่มด้านล่าง */}
-          <div className="flex mt-6 space-x-4 mx-8 mb-4">
-            <div className="ml-auto flex space-x-4">
-              <Button
-                text="ยกเลิก"
-                bgColor={`${COLORS.BLACK[500]}`}
-                textColor="white"
-                className="p-[12px] text-[16px]"
-                onClick={() => {
-                  popupRef.current?.closePopup();
-                }}
-              />
-              <Button
-                text="บันทึก"
-                className="p-[12px] text-[16px]  min-w-[100px]"
-                onClick={handleSave}
+                ]}
+                showNo
+                showAction={false}
+                showEdit={false}
+                showPagging={false}
               />
             </div>
+
+          </div>
+
+
+
+        </div>
+        {/* <div className="gap-4 px-6">
+          <DataTable
+            header="ข้อมูลผู้ให้หลักประกัน"
+            data={value ?? []}
+            columns={[
+              { header: "ประเภทผู้ให้หลักประกัน", key: "a" },
+              { header: "ชื่อผู้ให้หลักประกัน", key: "b" },
+              { header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุลคล", key: "c" },
+              { header: "CIF", key: "d" },
+
+            ]}
+            showNo
+            showAction={false}
+            showEdit={false}
+            showPagging={false}
+          />
+        </div> */}
+
+        {/* ปุ่มด้านล่าง */}
+        <div className="flex mt-6 space-x-4 mx-8 mb-4">
+          <div className="ml-auto flex space-x-4">
+            <Button
+              text="ยกเลิก"
+              bgColor={`${COLORS.BLACK[500]}`}
+              textColor="white"
+              className="p-[12px] text-[16px]"
+              onClick={() => {
+                popupRef.current?.closePopup();
+              }}
+            />
+            <Button
+              text="บันทึก"
+              className="p-[12px] text-[16px]  min-w-[100px]"
+              onClick={handleSave}
+            />
           </div>
         </div>
       </PopupDialog>

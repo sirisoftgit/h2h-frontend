@@ -1,15 +1,16 @@
 import React, { memo, useEffect, useState } from "react";
-import { ConfigProvider, Input } from "antd";
+import { ConfigProvider, Input, InputNumber, InputNumberProps } from "antd";
 import { COLORS } from "../../const/color.const";
 
 interface IInputNumberFormatProps {
-  value?: number | null;
+  value?: number;
   placeholder?: string;
   onChange?: (value: number | null) => void;
   required?: boolean;
   maxDecimal?: number; // จำนวนทศนิยม
   disabled?: boolean;
-  submited?: boolean;
+  errorColor?: string,
+  submited?: boolean,
   forceErrorMessage?: string;
 }
 
@@ -21,89 +22,95 @@ const getColorValue = (colorKey?: string): string | undefined => {
   return colorGroup[shade] || colorGroup;
 };
 
-const formatNumber = (value: number, maxDecimal = 2) => {
-  return value.toLocaleString("en-US", {
-    minimumFractionDigits: maxDecimal,
-    maximumFractionDigits: maxDecimal,
-  });
-};
-
-const parseNumber = (value: string): number | null => {
-  const raw = value.replace(/,/g, "");
-  if (raw === "" || isNaN(Number(raw))) return null;
-  return Number(raw);
-};
-
 const InputNumberFormat = memo(
   ({
     value,
     placeholder,
-    onChange,
+    onChange = (value: number | null) => { },
     required = false,
     maxDecimal = 2,
     disabled,
-    submited,
-    forceErrorMessage,
+    errorColor = "RED.600",
+    submited = false,
+    forceErrorMessage = undefined,
   }: IInputNumberFormatProps) => {
-    const [displayValue, setDisplayValue] = useState("");
     const [isFocused, setIsFocused] = useState(false);
     const [isDirty, setIsDirty] = useState(false);
 
-    useEffect(() => {
-      if (value !== null && value !== undefined) {
-        setDisplayValue(formatNumber(value, maxDecimal));
-      } else {
-        setDisplayValue("");
+    const formatter: InputNumberProps<number>["formatter"] = (val) => {
+      if (val === undefined || val === null) return "";
+
+      // AntD may pass string-like values while typing, so treat as string
+      const raw = String(val).replace(/,/g, "");
+
+      // Keep what user typed while focusing (including trailing ".")
+      if (isFocused) {
+        const [intPart = "", fracPart] = raw.split(".");
+        const intComma = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return fracPart !== undefined ? `${intComma}.${fracPart}` : intComma;
       }
-    }, [value, maxDecimal]);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      setIsDirty(true);
-      const raw = e.target.value.replace(/,/g, "");
+      // When not focused: show fixed decimals
+      const n = Number(raw);
+      if (Number.isNaN(n)) return "";
 
-      // อนุญาตเฉพาะตัวเลขและ .
-      if (!/^\d*\.?\d*$/.test(raw)) return;
+      const [start, end] = n.toFixed(maxDecimal).split(".");
+      const v = start.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return maxDecimal > 0 ? `${v}.${end}` : v;
+    };
 
-      setDisplayValue(raw);
-      onChange?.(parseNumber(raw));
+    const parser: InputNumberProps<number>["parser"] = (val) => {
+      const raw = String(val ?? "").replace(/,/g, "").trim();
+      if (raw === "") return NaN; // must return number
+      const n = Number(raw);
+      return Number.isNaN(n) ? NaN : n;
     };
 
     const handleBlur = () => {
       setIsFocused(false);
-      const num = parseNumber(displayValue);
-      if (num !== null) {
-        setDisplayValue(formatNumber(num, maxDecimal));
-      }
+      if (value === undefined || value === null) return;
+      onChange(Number(value.toFixed(maxDecimal)));
     };
 
+    const handleChange = (val: number | null) => {
+      setIsDirty(true);
+      onChange(val);
+    };
+
+    const isEmpty = value === null || value === undefined;
+
     const isError =
-      forceErrorMessage ||
-      (required && isDirty && !value) ||
-      (required && !value && submited);
+      !!forceErrorMessage ||
+      (required && isDirty && isEmpty) ||
+      (required && submited && isEmpty);
 
     return (
       <div>
         <ConfigProvider>
-          <Input
-            value={displayValue}
+          <InputNumber
+            value={value}
             placeholder={placeholder}
-            onChange={handleChange}
+            formatter={formatter}
+            parser={parser}
             onFocus={() => setIsFocused(true)}
+            onChange={handleChange}
             onBlur={handleBlur}
             disabled={disabled}
+            controls={false}
             style={{
               backgroundColor: disabled
                 ? getColorValue("BLACK.100")
                 : "#fff",
-              border: `1px solid ${
-                isError
-                  ? getColorValue("RED.600")
-                  : isFocused
+              border: `1px solid ${isError
+                ? getColorValue("RED.600")
+                : isFocused
                   ? getColorValue("GREEN.500")
                   : getColorValue("BLACK.300")
-              }`,
-              height: 38,
-              borderRadius: 6,
+                }`,
+              height: "38px",
+              borderRadius: "6px",
+              width: "100%",
+              cursor: "text",
               fontFamily: "IBM Plex Sans Thai, sans-serif",
             }}
           />

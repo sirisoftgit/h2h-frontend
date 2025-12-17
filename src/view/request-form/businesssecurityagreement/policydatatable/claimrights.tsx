@@ -7,7 +7,7 @@ import PopupDialog, {
 import { COLORS } from "../../../../const/color.const";
 import { ClaimRightsForm } from "../dataform/allclaimrightsform/claimrightsform";
 import { IAssetItemClaimRight } from "../../../../model/request-form/insuranceregistration/assetitem.model";
-import { IClaimSpecificDebtorMaster } from "../../../../model/master/masterdata.model";
+import { IClaimSpecificDebtorMaster, IContractTypeMaster } from "../../../../model/master/masterdata.model";
 import BaseForm from "../../../../component/ui/baseform.component";
 import Dropdown from "../../../../component/ui/dropdown.component";
 import InputText from "../../../../component/ui/inputtext.component";
@@ -16,6 +16,8 @@ import { ClaimRightsRadio } from "../dataform/allclaimrightsform/claimrightradio
 import { Dayjs } from "dayjs";
 import { ConsentForm } from "../dataform/consentform";
 import InputTextArea from "../../../../component/ui/inputtextarea.component";
+import CurrencyTextService from "../../../../service/currencytext.service";
+import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 interface IClaimRightsProps {
   value?: IAssetItemClaimRight[];
   onChange?: (data: IAssetItemClaimRight[]) => void;
@@ -64,6 +66,10 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
       return updated;
     });
   };
+
+  const [contractTypeDropDown, setContractTypeDropDown] = useState<
+    IContractTypeMaster[]
+  >([]);
 
   const handleSave = () => {
     setSubmited(true)
@@ -284,12 +290,11 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             <div></div>
 
             <BaseForm label="มูลค่าทรัพย์สิน (บาท)" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="มูลค่าทรัพย์สิน (บาท)"
                 value={
-                  selectedClaimRight?.assetBahtAmount?.toString() ?? undefined
+                  selectedClaimRight?.assetBahtAmount
                 }
-                maxLength={51}
                 onChange={(e) =>
                   handleChange("assetBahtAmount", Number(e) || 0)
                 }
@@ -300,7 +305,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
             <BaseForm label="มูลค่าทรัพย์สิน (ตัวอักษร)" required={true}>
               <InputText placeholder="มูลค่าทรัพย์สิน (ตัวอักษร)"
-                value={numberToThaiText(selectedClaimRight?.assetBahtAmount ?? 0)}
+                value={CurrencyTextService.numberToThaiText(selectedClaimRight?.assetBahtAmount ?? 0)}
                 disabled />
             </BaseForm>
 
@@ -320,20 +325,39 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
             <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required={true}>
               <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-                value={numberToThaiText(selectedClaimRight?.guaranteeBahtAmount ?? 0)}
+                value={CurrencyTextService.numberToThaiText(selectedClaimRight?.guaranteeBahtAmount ?? 0)}
                 disabled />
             </BaseForm>
 
             <ClaimRightsRadio check={false} />
+
+            <div className="col-span-2">
+              <DataTable
+                header="ข้อมูลผู้ให้หลักประกัน"
+                data={value ?? []}
+                columns={[
+                  { header: "ประเภทผู้ให้หลักประกัน", key: "a" },
+                  { header: "ชื่อผู้ให้หลักประกัน", key: "b" },
+                  { header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุลคล", key: "c" },
+                  { header: "CIF", key: "d" },
+
+                ]}
+                showNo
+                showAction={false}
+                showEdit={false}
+                showPagging={false}
+              />
+            </div>
           </div>
         </div>
+
         <div className="flex gap-4">
-          <div className="mt-2.5 ml-6">
+          <div className="mt-5 ml-6">
             <label>หนังสือยินยอมของผู้อนุญาติให้ใช้สิทธิ</label>
           </div>
 
           {!showForm && (
-            <div className="w-[120px] h-[40px]">
+            <div className="w-[120px] h-[40px] mt-3">
               <Button
                 text="หนังสือยินยอม"
                 outline
@@ -343,7 +367,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
           )}
           {showForm && (
             <>
-              <div className="w-[43px] h-[34px]">
+              <div className="w-[43px] h-[34px] mt-3">
                 <Button
                   outline
                   bgColor="red"
@@ -381,6 +405,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             </div>
           </>
         )}
+
 
         {/* ปุ่มด้านล่าง */}
         <div className="flex mt-6 space-x-4 mx-8 mb-4">

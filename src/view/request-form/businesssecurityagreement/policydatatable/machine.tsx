@@ -193,7 +193,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
   const handleSave = () => {
 
     setSubmited(true)
-    
+
     if (!selectedMachine?.machineName || !selectedMachine?.machineRegisteredNumber
       || !selectedMachine?.machineRegisteredNumber || !selectedMachine?.machineBrand
       || !selectedMachine?.machineModel || !selectedMachine?.yearOfManufacture
@@ -803,6 +803,23 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                 </BaseForm>
 
 
+                <div className="col-span-2">
+                  <DataTable
+                    header="ข้อมูลผู้ให้หลักประกัน"
+                    data={value ?? []}
+                    columns={[
+                      { header: "ประเภทผู้ให้หลักประกัน", key: "a" },
+                      { header: "ชื่อผู้ให้หลักประกัน", key: "b" },
+                      { header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุลคล", key: "c" },
+                      { header: "CIF", key: "d" },
+
+                    ]}
+                    showNo
+                    showAction={false}
+                    showEdit={false}
+                    showPagging={false}
+                  />
+                </div>
 
                 <div className="grid grid-cols-2 ">
                   <label className="mt-2">เจ้าหนี้บุริมสิทธิรายอื่น</label>
@@ -1600,11 +1617,30 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                   />
                 </BaseForm>
 
+                <div className="col-span-2">
+                  <DataTable
+                    header="ข้อมูลผู้ให้หลักประกัน"
+                    data={value ?? []}
+                    columns={[
+                      { header: "ประเภทผู้ให้หลักประกัน", key: "a" },
+                      { header: "ชื่อผู้ให้หลักประกัน", key: "b" },
+                      { header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุลคล", key: "c" },
+                      { header: "CIF", key: "d" },
+
+                    ]}
+                    showNo
+                    showAction={false}
+                    showEdit={false}
+                    showPagging={false}
+                  />
+                </div>
+
 
               </>
             )}
           </div>
         </div>
+
         {/* ปุ่มด้านล่าง */}
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
