@@ -72,19 +72,19 @@ const InsuranceregistrationPage: React.FC = () => {
           setCreditData(res);
           setDebtorData(res.debtorInfo);
           setGuarantorData(res.collacteralOwnerInfos || [
-            {
-            individualInfo: {
-  firstNameTh: "test",
-  lastNameTh: "test",
-  identificationDocumentValue: "test",
-            },
-},{
-            individualInfo: {
-  firstNameTh: "test2",
-  lastNameTh: "test2",
-  identificationDocumentValue: "test2",
-            },
-}
+//             {
+//             individualInfo: {
+//   firstNameTh: "test",
+//   lastNameTh: "test",
+//   identificationDocumentValue: "test",
+//             },
+// },{
+//             individualInfo: {
+//   firstNameTh: "test2",
+//   lastNameTh: "test2",
+//   identificationDocumentValue: "test2",
+//             },
+// }
 ]);
           setPolicyData(res.assetItem);
           hideLoading();
