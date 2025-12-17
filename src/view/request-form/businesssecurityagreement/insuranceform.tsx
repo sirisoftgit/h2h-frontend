@@ -2,6 +2,12 @@ import { useEffect, useState } from "react";
 import BaseForm from "../../../component/ui/baseform.component";
 import InputText from "../../../component/ui/inputtext.component";
 import Dropdown from "../../../component/ui/dropdown.component";
+import RequestFormService from "../../../service/requestform.service";
+import {
+  IRm1Props,
+  IRm2Props,
+} from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 interface IFormData {
   collateralName: string;
@@ -15,27 +21,28 @@ interface IErrorMessage {
   witnessAndCertifier1?: string;
   witnessAndCertifier2?: string;
 }
-interface IMockType {
-  value: string;
-  label: string;
-}
 interface Props {
+  value?: Partial<IFormData>;
   onChange?: (data: any) => void;
 }
 export const Insuranceform: React.FC<Props> = ({ onChange }) => {
-  const [collateralNameDropDown, setCollateralNameDropDown] = useState<
-    IMockType[]
-  >([
-    { value: "001", label: "เอก" },
-    { value: "002", label: "สุวัติ" },
-  ]);
+  const { success, error } = useToast();
+  useEffect(() => {
+    RequestFormService.getRegistrationCreate()
+      .then((res) => {
+        setRm2DropDown(res.rm2);
+        setRm1DropDown(res.rm1);
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+  }, []);
+  const [rm2DropDown, setRm2DropDown] = useState<
+    IRm2Props[]
+  >([]);
 
-  const [witnessAndCertifier1DropDown, setWitnessAndCertifier1DropDown] =
-    useState<IMockType[]>([
-      { value: "001", label: "เด่น" },
-      { value: "002", label: "สุเมต" },
-      { value: "003", label: "กฤษณา" },
-    ]);
+  const [rm1DropDown, setRm1DropDown] =
+    useState<IRm1Props[]>([]);
 
   const [formData, setFormData] = useState<IFormData>({
     collateralName: "",
@@ -62,7 +69,7 @@ export const Insuranceform: React.FC<Props> = ({ onChange }) => {
       <BaseForm label="ชื่อผู้รับหลักประกัน">
         <div className="w-full">
           <Dropdown
-            data={collateralNameDropDown}
+            data={rm2DropDown}
             value={formData.collateralName ?? undefined}
             onChange={(val) => handleChange("collateralName", val)}
             labelKey="label"
@@ -85,7 +92,7 @@ export const Insuranceform: React.FC<Props> = ({ onChange }) => {
       <BaseForm label="ชื่อพยานและผู้รับรอง (1)">
         <div className="w-full">
           <Dropdown
-            data={witnessAndCertifier1DropDown}
+            data={rm1DropDown}
             value={formData.witnessAndCertifier1 ?? undefined}
             onChange={(val) => handleChange("witnessAndCertifier1", val)}
             labelKey="label"

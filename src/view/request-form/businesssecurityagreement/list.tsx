@@ -95,6 +95,7 @@ const InsuranceregistrationPage: React.FC = () => {
     }
   }, [mode, id]);
 
+
   const { openConfirmDialog } = useDialog();
   const handleSave = (mode: string) => {
     openConfirmDialog({
@@ -134,6 +135,7 @@ const InsuranceregistrationPage: React.FC = () => {
               popupRef.current?.closePopup();
               success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
               hideLoading();
+              window.location.reload();
             })
             .catch((err) => {
               popupRef.current?.closePopup();
@@ -147,6 +149,7 @@ const InsuranceregistrationPage: React.FC = () => {
               popupRef.current?.closePopup();
               success({ title: "บันทึกข้อมูลสำเร็จ" });
               hideLoading();
+              window.location.reload();
             })
             .catch((err) => {
               popupRef.current?.closePopup();
@@ -224,7 +227,7 @@ const InsuranceregistrationPage: React.FC = () => {
           </Panel>
 
           <Panel header="ผู้ลงนาม" defaultOpen={true}>
-            <Insuranceform onChange={setInsuranceData} />
+            <Insuranceform onChange={setInsuranceData} value={insuranceData} />
           </Panel>
         </div>
 

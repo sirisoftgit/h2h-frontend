@@ -1,3 +1,4 @@
+import { IBaacBranchMaster } from "../../master/masterdata.model";
 import { IAssetItem, IAssetItemMachine } from "./assetitem.model";
 
 export interface IRegistrationGetEditResponse {
@@ -113,4 +114,25 @@ export interface IAmountProps {
 export interface IinsuranceProps {
   assignedRM2: string;
   assignedRM1: string;
+}
+
+export interface IRm1Props{
+  value?: string;
+  label?: string;
+}
+export interface IRm2Props{
+  value?: string;
+  label?: string;
+}
+
+export interface IRegistrationCreate {
+    baacBranchMasterClass: IBaacBranchMaster[],
+    rm2: IRm2Props[],
+    rm1: IRm1Props[],
+    provinces:[],
+    districts:[],
+    subDistricts:[],
+    countryClass:[],
+    assetGroupInfo:[],
+    juristic: [],
 }
