@@ -57,6 +57,8 @@ const InsuranceregistrationPage: React.FC = () => {
   const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
   const [insuranceData, setInsuranceData] = useState({}); //ผู้ลงนาม
 
+  const [status, setStatus] = useState<number>(); //doc status id 
+
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
   useEffect(() => {
@@ -64,26 +66,27 @@ const InsuranceregistrationPage: React.FC = () => {
     if (mode !== "add") {
       RequestFormService.getRegistrationById(Number(id))
         .then((res) => {
+          setStatus(res.statusId)
           setApprovalData(res);
           setCreditData(res);
           setDebtorData(res.debtorInfo || {});
           setGuarantorData(
             res.collacteralOwnerInfos ||
-              [
-                //             {
-                //             individualInfo: {
-                //   firstNameTh: "test",
-                //   lastNameTh: "test",
-                //   identificationDocumentValue: "test",
-                //             },
-                // },{
-                //             individualInfo: {
-                //   firstNameTh: "test2",
-                //   lastNameTh: "test2",
-                //   identificationDocumentValue: "test2",
-                //             },
-                // }
-              ]
+            [
+              //             {
+              //             individualInfo: {
+              //   firstNameTh: "test",
+              //   lastNameTh: "test",
+              //   identificationDocumentValue: "test",
+              //             },
+              // },{
+              //             individualInfo: {
+              //   firstNameTh: "test2",
+              //   lastNameTh: "test2",
+              //   identificationDocumentValue: "test2",
+              //             },
+              // }
+            ]
           );
           setPolicyData(res.assetItem || {});
           hideLoading();
@@ -155,7 +158,7 @@ const InsuranceregistrationPage: React.FC = () => {
             });
         }
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
 
@@ -248,18 +251,36 @@ const InsuranceregistrationPage: React.FC = () => {
             />
           </div>
           <div className="w-[90px] h-[40px]">
-            <Button
-              text="ดาวน์โหลด"
-              bgColor={`${COLORS.BLACK[400]}`}
-              textColor="#ffffffff"
-            />
+            {(status ?? 0) < 3 ?
+              <Button
+                text="ดาวน์โหลด"
+                bgColor={COLORS.BLACK[400]}
+                textColor="#ffffffff"
+                disabled={(status ?? 0) < 3}
+              /> :
+              <Button
+                text="ดาวน์โหลด"
+                bgColor={COLORS.BLACK[500]}
+                textColor="#ffffffff"
+              />
+            }
           </div>
           <div className="w-[90px] h-[40px]">
-            <Button
-              text="แบบฟอร์ม"
-              bgColor={`${COLORS.BLACK[400]}`}
-              textColor="#ffffffff"
-            />
+            {(status ?? 0) < 3 ?
+              <Button
+                text="แนบไฟล์"
+                bgColor={COLORS.BLACK[400]}
+                textColor="#ffffffff"
+                disabled={(status ?? 0) < 3}
+              /> :
+              <Link to={"/request-form/fileattachment/" + id}>
+                <Button
+                  text="แนบไฟล์"
+                  bgColor={COLORS.BLACK[500]}
+                  textColor="#ffffffff"
+                />
+              </Link>
+            }
           </div>
           <div className="w-[90px] h-[40px]">
             <Button

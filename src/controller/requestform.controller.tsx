@@ -23,7 +23,7 @@ const RequestFormController = (
 
       <Route path="/request-form/guaranteeagreement" element={<GuaranteeAgreement />} />
 
-      <Route path="/request-form/fileattachment/:mode/:id" element={<FileAttachment />} />
+      <Route path="/request-form/fileattachment/:id" element={<FileAttachment />} />
       
     </Route>
       
