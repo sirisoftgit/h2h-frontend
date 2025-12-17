@@ -13,6 +13,9 @@ export interface IFileAttachmentTemplateItem {
     requiredIfDecease: unknown
     requiredIfOverdue: unknown
     attachmentItems: IFileInfo[]
+
+    errorRequired?:boolean
+    cancelType:number[]|null
 }
 
 export interface IFileAttachmentCancelReason {

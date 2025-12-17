@@ -9,6 +9,7 @@ import { BASE_URL } from "../../service/http.service";
 interface FilesDraggerProps {
   initialFiles: IFileInfo[];
   disabled?:boolean
+  onNewfile?: ()=>void
 }
 
 const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
@@ -70,6 +71,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
     }
     if (newFilesInput.length > 0) {
       setNewFiles([...newFiles, ...newFilesInput])
+      props.onNewfile?.()
     }
     if (errorList.length !== 0) {
       let htmlString = "<div>"
