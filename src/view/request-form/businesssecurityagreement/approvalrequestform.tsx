@@ -109,6 +109,9 @@ export const Approvalrequestform: React.FC<Props> = ({
                     : undefined
                 )
               }
+            onClear={() => {
+              handleChange("createDate", undefined);
+            }}
             />
           </div>
         </BaseForm>

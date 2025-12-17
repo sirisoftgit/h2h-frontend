@@ -16,16 +16,21 @@ import {
   IAddress,
   IIndividualInfo,
   IJuristicInfo,
+  IPersonInfo,
   IPersonType,
 } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import PopupDialog, { IPopupRef } from "../../../component/ui/popupdialog.component";
+import DataTable from "../../../component/ui/datatable.component";
+import { Button } from "../../../component/ui/button.component";
+import { COLORS } from "../../../const/color.const";
 
-export interface IFormData {
-  cifNumber: string;
-  personType: IPersonType
-  address: IAddress;
-  individualInfo: IIndividualInfo;
-  juristicInfo: IJuristicInfo;
-}
+// export interface IFormData {
+//   cifNumber: string;
+//   personType: IPersonType
+//   address: IAddress;
+//   individualInfo: IIndividualInfo;
+//   juristicInfo: IJuristicInfo;
+// }
 interface IErrorMessage {
   cifNumber?: string;
   personType?: IPersonType;
@@ -38,11 +43,14 @@ interface IMockType {
   label: string;
 }
 interface Props {
-  value?: Partial<IFormData>;
+  value?: IPersonInfo[];
   mode?: string | undefined;
-  onChange?: (data: IFormData) => void;
+  onChange?: (data: IPersonInfo[]) => void;
 }
 const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
+    const popupRef = useRef<IPopupRef>(null);
+  const [editIndex, setEditIndex] = useState<number | null>(null);
+  
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IMockType[]>([
     { value: "mr", label: "นาย" },
     { value: "mrs", label: "นาง" },
@@ -68,7 +76,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
     ICountryMaster[]
   >([]);
 
-  const [formData, setFormData] = useState<Partial<IFormData>>({
+  const [formData, setFormData] = useState<Partial<IPersonInfo>>({
   });
 
   const [errorMessage, setErrorMessage] = useState<
@@ -97,26 +105,41 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
       return newErr;
     });
   };
-  const isSyncingFromParent = useRef(false);
-  useEffect(() => {
-    handleGetData();
-  }, []);
-  useEffect(() => {
-    if (value) {
-      isSyncingFromParent.current = true;
-      setFormData(value);
-    }
-  }, [value]);
+  // const isSyncingFromParent = useRef(false);
+  // useEffect(() => {
+  //   handleGetData();
+  // }, []);
+  // useEffect(() => {
+  //   if (value) {
+  //     isSyncingFromParent.current = true;
+  //     setFormData(value);
+  //   }
+  // }, [value]);
 
-  useEffect(() => {
-    if (isSyncingFromParent.current) {
-      isSyncingFromParent.current = false;
-      return;
-    }
+  // useEffect(() => {
+  //   if (isSyncingFromParent.current) {
+  //     isSyncingFromParent.current = false;
+  //     return;
+  //   }
 
-    onChange?.(formData as IFormData);
-  }, [formData]);
+  //   onChange?.(formData as IPersonInfo[]);
+  // }, [formData]);
+const handleEdit = (row: any, index: number) => {
+    setFormData(row);
+    setEditIndex(index);
+    popupRef.current?.openPopup();
+  };
+  const handleSave = () => {
+    if (!formData || editIndex === null || !value) return;
 
+    const newDeposits = [...value];
+    newDeposits[editIndex] = formData;
+
+    onChange?.(newDeposits);
+
+    console.log("test: ", newDeposits);
+    popupRef.current?.closePopup();
+  };
   const handleGetData = () => {
     showLoading();
     RequestFormService.getRegistrationCreate()
@@ -133,7 +156,36 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
       });
   };
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
+    <>
+    <div className="w-full mt-4">
+            <DataTable
+              header="ข้อมูลผู้ให้หลักประกัน"
+              data={value ?? []}
+              columns={[
+                { header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                return data.personType?.personTypeTh
+              },},
+                { header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                return data.individualInfo?.firstNameTh + ' ' +data.individualInfo?.lastNameTh
+              }, },
+                { header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "" , render: (data) => {
+                return data.individualInfo?.identificationDocumentValue
+              },},
+                { header: "CIF", key: "" , render: (data) => {
+                return data.cifNumber
+              },},
+              ]}
+              showNo
+              showAction
+              showEdit
+              editFunction={handleEdit}
+              showPagging={false}
+            />
+          </div>
+          <PopupDialog ref={popupRef} header="ข้อมูลผู้ให้หลักประกัน">
+        <div className="w-full">
+          <div className="flex gap-4 mx-8 flex-wrap">
+            <div className="w-[calc(50%-8px)]">
       <BaseForm label="ประเภทผู้ให้หลักประกัน">
         <InputText
           value={formData.personType?.personTypeTh ?? undefined}
@@ -143,6 +195,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         />
       </BaseForm>
 
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm label="คำนำหน้าชื่อ">
         <Dropdown
           data={prefixTypeDropDown}
@@ -154,6 +209,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         />
       </BaseForm>
 
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm required label="ชื่อ">
         <InputText
           placeholder="ชื่อ"
@@ -164,6 +222,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         />
       </BaseForm>
 
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm required label="นามสกุล">
         <InputText
           placeholder="นามสกุล"
@@ -174,21 +235,44 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         />
       </BaseForm>
 
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm required label="หมายเลขบัตรประจำตัวประชาชน">
         <InputText
           placeholder="13 หลัก"
           maxLength={13}
           value={
-            formData.individualInfo?.identificationDocumentId?.toString() ??
+            formData.individualInfo?.identificationDocumentValue?.toString() ??
             undefined
           }
           onChange={(e) =>
-            handleChange(["individualInfo", "identificationDocumentId"], e)
+            handleChange(["individualInfo", "identificationDocumentValue"], e)
           }
           disabled
         />
       </BaseForm>
 
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+      <BaseForm required label="กลุ่ม">
+        <InputText
+          placeholder="กลุ่ม"
+          value={
+            formData.individualInfo?.group?.toString() ??
+            undefined
+          }
+          onChange={(e) =>
+            handleChange(["individualInfo", "group"], e)
+          }
+          disabled
+        />
+      </BaseForm>
+
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm required label="CIF">
         <InputText
           placeholder="CIF"
@@ -198,9 +282,15 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           disabled
         />
       </BaseForm>
+            </div>
+            <div className="w-[calc(50%-8px)]">
+      <BaseForm></BaseForm>
 
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       {/* ที่อยู่ */}
-      <BaseForm label="เลขที่">
+      <BaseForm required label="เลขที่">
         <InputText
           placeholder="เลขที่"
           value={formData.address?.addressNumber ?? undefined}
@@ -208,6 +298,10 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           onChange={(e) => handleChange(["address", "addressNumber"], e)}
         />
       </BaseForm>
+
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm label="หมู่ที่">
         <InputText
           placeholder="หมู่ที่"
@@ -216,6 +310,10 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           onChange={(e) => handleChange(["address", "moo"], e)}
         />
       </BaseForm>
+
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm label="อาคาร">
         <InputText
           placeholder="อาคาร"
@@ -224,6 +322,10 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           onChange={(e) => handleChange(["address", "building"], e)}
         />
       </BaseForm>
+
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm label="เลขที่ห้อง">
         <InputText
           placeholder="เลขที่ห้อง"
@@ -232,6 +334,10 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           onChange={(e) => handleChange(["address", "roomNumber"], e)}
         />
       </BaseForm>
+
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm label="ชั้นที่">
         <InputText
           placeholder="ชั้นที่"
@@ -240,6 +346,10 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           onChange={(e) => handleChange(["address", "floor"], e)}
         />
       </BaseForm>
+
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm label="หมู่บ้าน">
         <InputText
           placeholder="หมู่บ้าน"
@@ -248,6 +358,10 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           onChange={(e) => handleChange(["address", "village"], e)}
         />
       </BaseForm>
+
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm label="ตรอก/ซอย">
         <InputText
           placeholder="ตรอก/ซอย"
@@ -257,6 +371,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         />
       </BaseForm>
 
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm label="ถนน">
         <InputText
           placeholder="ถนน"
@@ -266,6 +383,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         />
       </BaseForm>
 
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm required label="จังหวัด">
         <Dropdown
           data={provinceDropDown}
@@ -294,6 +414,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         />
       </BaseForm>
 
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm required label="อำเภอ/เขต">
         <Dropdown
           data={districtDropDown}
@@ -325,6 +448,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         />
       </BaseForm>
 
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm required label="ตำบล/แขวง">
         <Dropdown
           data={subDistrictDropDown}
@@ -352,6 +478,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         />
       </BaseForm>
 
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm required label="รหัสไปรษณีย์">
         <InputText
           placeholder="รหัสไปรษณีย์"
@@ -360,6 +489,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         />
       </BaseForm>
 
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm required label="โทรศัพท์">
         <InputText
           placeholder="เบอร์โทร"
@@ -369,6 +501,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         />
       </BaseForm>
 
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
       <BaseForm required label="สัญชาติ">
         <Dropdown
           data={nationalityDropDown}
@@ -382,6 +517,28 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         />
       </BaseForm>
     </div>
+    </div>
+              <div className="flex mt-6 space-x-4 mx-8 mb-4">
+                <div className="ml-auto flex space-x-4">
+                  <Button
+                    text="ยกเลิก"
+                    bgColor={`${COLORS.BLACK[500]}`}
+                    textColor="white"
+                    className="p-[12px] text-[16px]"
+                    onClick={() => {
+                      popupRef.current?.closePopup();
+                    }}
+                  />
+                  <Button
+                    text="บันทึก"
+                    className="p-[12px] text-[16px]  min-w-[100px]"
+                    onClick={handleSave}
+                  />
+                </div>
+                </div>
+    </div>
+      </PopupDialog>
+    </>
   );
 };
 

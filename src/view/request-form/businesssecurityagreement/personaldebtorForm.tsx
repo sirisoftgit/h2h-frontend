@@ -182,9 +182,23 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         <InputText
           placeholder="13 หลัก"
           maxLength={13}
-          value={formData.individualInfo?.identificationDocumentId?.toString() ?? ""}
+          value={formData.individualInfo?.identificationDocumentValue?.toString() ?? ""}
           onChange={(e) =>
-            handleChange(["individualInfo", "identificationDocumentId"], e)
+            handleChange(["individualInfo", "identificationDocumentValue"], e)
+          }
+          disabled
+        />
+      </BaseForm>
+
+      <BaseForm required label="กลุ่ม">
+        <InputText
+          placeholder="กลุ่ม"
+          value={
+            formData.individualInfo?.group?.toString() ??
+            undefined
+          }
+          onChange={(e) =>
+            handleChange(["individualInfo", "group"], e)
           }
           disabled
         />
@@ -199,6 +213,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           disabled
         />
       </BaseForm>
+      <BaseForm></BaseForm>
 
       {/* ที่อยู่ */}
       <BaseForm label="เลขที่">

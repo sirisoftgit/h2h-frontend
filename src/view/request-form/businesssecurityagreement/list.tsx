@@ -20,6 +20,7 @@ import { Button } from "../../../component/ui/button.component";
 import { COLORS } from "../../../const/color.const";
 import RequestFormService from "../../../service/requestform.service";
 import {
+  IPersonInfo,
   IRegistrationGetEditResponse,
   IRegistrationPayload,
 } from "../../../model/request-form/insuranceregistration/insuranceregistration";
@@ -53,7 +54,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const [dbdData, setDbdData] = useState({});
   const [approvalData, setApprovalData] =
     useState<IRegistrationGetEditResponse | null>(null);
-  const [guarantorData, setGuarantorData] = useState({});
+  const [guarantorData, setGuarantorData] = useState<IPersonInfo[] | null>(null);
   const [debtorData, setDebtorData] = useState({});
   const [creditData, setCreditData] = useState<ICreditData | {}>({});
   const [policyData, setPolicyData] = useState({});
@@ -70,7 +71,21 @@ const InsuranceregistrationPage: React.FC = () => {
           setApprovalData(res);
           setCreditData(res);
           setDebtorData(res.debtorInfo);
-          setGuarantorData(res.collacteralOwnerInfo);
+          setGuarantorData(res.collacteralOwnerInfos || [
+            {
+            individualInfo: {
+  firstNameTh: "test",
+  lastNameTh: "test",
+  identificationDocumentValue: "test",
+            },
+},{
+            individualInfo: {
+  firstNameTh: "test2",
+  lastNameTh: "test2",
+  identificationDocumentValue: "test2",
+            },
+}
+]);
           setPolicyData(res.assetItem);
           hideLoading();
         })
@@ -105,7 +120,7 @@ const InsuranceregistrationPage: React.FC = () => {
             assetItem: policyData,
 
             debtorInfo: debtorData,
-            collacteralOwnerInfo: guarantorData,
+            collacteralOwnerInfo: guarantorData || [],
           },
         },
       };
@@ -166,7 +181,7 @@ const InsuranceregistrationPage: React.FC = () => {
             {guarantorType === "personal" ? (
               <PersonalGuarantorForm
                 onChange={setGuarantorData}
-                value={guarantorData}
+                value={guarantorData || []}
                 mode={mode}
               />
             ) : (

@@ -7,7 +7,7 @@ export interface IRegistrationGetEditResponse {
   createDate: string;
   branchId: number;
   assetItem: IAssetItem;
-  collacteralOwnerInfo: IPersonInfo;
+  collacteralOwnerInfos: IPersonInfo[];
   debtorInfo: IPersonInfo;
 }
 
@@ -28,7 +28,7 @@ export interface IRequestForm {
 
   assetItem: IAssetItem;
 
-  collacteralOwnerInfo: IPersonInfo;
+  collacteralOwnerInfo: IPersonInfo[];
   debtorInfo: IPersonInfo;
 }
 
@@ -65,6 +65,8 @@ export interface IIndividualInfo {
   firstNameTh?: string;
   lastNameTh?: string;
   identificationDocumentId?: number;
+  identificationDocumentValue?: string;
+  group?: string;
   nationalityId?: number;
   phoneNumber?: string;
   email?: string;
