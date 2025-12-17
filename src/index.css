@@ -115,3 +115,9 @@ h2 {
 [class*="ant-"][class*="disabled"] * {
   cursor: default !important;
 }
+
+.ant-input-number,
+.ant-input-number-input-wrap,
+.ant-input-number-input {
+  width: 100%;
+}

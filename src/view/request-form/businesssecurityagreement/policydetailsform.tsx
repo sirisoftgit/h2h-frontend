@@ -1,0 +1,168 @@
+import BaseForm from "../../../component/ui/baseform.component";
+import Checkbox from "../../../component/ui/checkbox.component";
+import { useEffect, useRef, useState } from "react";
+import { COLORS } from "../../../const/color.const";
+import { Deposits } from "./policydatatable/deposits";
+import { Inventory } from "./policydatatable/inventory";
+import { Leasehold } from "./policydatatable/leasehold";
+import { ClaimRights } from "./policydatatable/claimrights";
+import { Machine } from "./policydatatable/machine";
+import {
+  IAssetItemClaimRight,
+  IAssetItemDepositAccount,
+  IAssetItemInventoryGoods,
+  IAssetItemMachine,
+  IAssetItemRentalRight,
+  IAssetItemTree,
+} from "../../../model/request-form/insuranceregistration/assetitem.model";
+import { TreeData } from "./policydatatable/treedata";
+
+interface IFormData {
+  assetItemClaimRight?: IAssetItemClaimRight[];
+  assetItemDepositAccount?: IAssetItemDepositAccount[];
+  assetItemInventoryGoods?: IAssetItemInventoryGoods[];
+  assetItemMachine?: IAssetItemMachine[];
+  assetItemRentalRight?: IAssetItemRentalRight[];
+  assetItemTree?: IAssetItemTree[];
+}
+interface Props {
+  value?: Partial<IFormData>;
+  onChange?: (data: any) => void;
+}
+export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
+  const [assetsHasData, setAssetsHasData] = useState<(keyof IFormData)[]>([]);
+
+  const getAssetKeysHasData = (value?: Partial<IFormData>) => {
+    if (!value) return [];
+
+    return (
+      Object.entries(value) as [keyof IFormData, IFormData[keyof IFormData]][]
+    )
+      .filter(([, data]) => Array.isArray(data) && data.length > 0)
+      .map(([key]) => key);
+  };
+
+  useEffect(() => {
+    const result = getAssetKeysHasData(value);
+    setAssetsHasData(result);
+  }, [value]);
+
+  const handleChange = <K extends keyof IFormData>(
+    key: K,
+    data: IFormData[K]
+  ) => {
+    // const copyArray = assetsHasData[key];
+    // copyArray[index] = data;
+    // setAssetsHasData({ ...assetsHasData, [key]: copyArray });
+
+    onChange?.({
+      ...value,
+      [key]: data,
+    });
+  };
+
+  const items = [
+    "เงินฝาก",
+    "เครื่องจักร",
+    "ไม้ยืนต้น",
+    "สินค้าคงคลัง",
+    "สิทธิเรียกร้อง",
+    "สิทธิการเช่า",
+    "กิจการ",
+    "รถยนต์",
+    "เรือ",
+    "ทรัพย์สินทางปัญญา",
+    "เครื่องบิน",
+    "สัตว์พาหนะ",
+    "ทรัพย์สินอื่น",
+  ];
+
+  const labelToAssetKeyMap: Record<string, keyof IFormData> = {
+    เงินฝาก: "assetItemDepositAccount",
+    เครื่องจักร: "assetItemMachine",
+    ไม้ยืนต้น: "assetItemTree",
+    สินค้าคงคลัง: "assetItemInventoryGoods",
+    สิทธิเรียกร้อง: "assetItemClaimRight",
+    สิทธิการเช่า: "assetItemRentalRight",
+  };
+
+  const isAssetChecked = (label: string) => {
+    const assetKey = labelToAssetKeyMap[label];
+    if (!assetKey) return false;
+
+    return assetsHasData.includes(assetKey);
+  };
+
+  return (
+    <>
+      <div className=" lg:grid-cols-2 gap-6 mt-3 mx-3">
+        {/* เช็คบ็อกซ์ด้านซ้าย */}
+        <BaseForm required label="ประเภทหลักประกัน">
+          <div className="border rounded-lg p-4 bg-[#F9FAFB]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {items.map((label) => {
+                const checked = isAssetChecked(label);
+
+                return (
+                  <Checkbox
+                    key={label}
+                    label={label}
+                    checked={checked}
+                    disabled={true}
+                    bgColor={`${COLORS.GREEN[600]}`}
+                    bgColorDisabled={
+                      checked ? `${COLORS.GREEN[600]}` : undefined
+                    }
+                  />
+                );
+              })}
+            </div>
+          </div>
+        </BaseForm>
+
+        {/* ตารางข้อมูลด้านขวา */}
+        {assetsHasData.includes("assetItemDepositAccount") && (
+          <Deposits
+            value={value?.assetItemDepositAccount}
+            onChange={(data) => handleChange("assetItemDepositAccount", data)}
+          />
+        )}
+        {assetsHasData.includes("assetItemInventoryGoods") && (
+          <Inventory
+            value={value?.assetItemInventoryGoods}
+            onChange={(data) => handleChange("assetItemInventoryGoods", data)}
+          />
+        )}
+        {assetsHasData.includes("assetItemRentalRight") && (
+          <Leasehold
+            value={value?.assetItemRentalRight}
+            onChange={(data) => handleChange("assetItemRentalRight", data)}
+          />
+        )}
+        {assetsHasData.includes("assetItemClaimRight") && (
+          <ClaimRights
+            value={value?.assetItemClaimRight}
+            onChange={(data) => handleChange("assetItemClaimRight", data)}
+          />
+        )}
+        {assetsHasData.includes("assetItemMachine") && (
+          <Machine
+            value={value?.assetItemMachine}
+            onChange={(data) => handleChange("assetItemMachine", data)}
+          />
+        )}
+        {/* <ClaimRights value={value?.assetItemClaimRight} onChange={onChange} /> */}
+        {/* <Leasehold value={value?.assetItemRentalRight} onChange={onChange} /> */}
+        {/* <Inventory value={value?.assetItemInventoryGoods} onChange={onChange} /> */}
+        {assetsHasData.includes("assetItemTree") && (
+          <TreeData
+            value={value?.assetItemTree}
+            onChange={(data) => handleChange("assetItemTree", data)}
+          />
+        )}
+
+        {/* <ClaimRights /> */}
+      </div>
+    </>
+  );
+};

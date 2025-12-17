@@ -3,6 +3,7 @@ import { COLORS } from "../../const/color.const";
 interface ICheckboxProps {
   defaultChecked?: boolean;
   bgColor?: string;
+  bgColorDisabled?: string;
   checked?: boolean;
   label?: string;
   disabled?: boolean;
@@ -12,7 +13,8 @@ interface ICheckboxProps {
 const Checkbox: React.FC<ICheckboxProps> = ({
   checked,
   label = "",
-  bgColor = "",
+  bgColor = `${COLORS.SPECIAL.OCEAN_BLUE}`,
+  bgColorDisabled = `#CED4DA`,
   disabled,
   onChange,
 }) => {
@@ -29,8 +31,12 @@ const Checkbox: React.FC<ICheckboxProps> = ({
         <span
           className={`w-[22px] h-[22px] rounded flex items-center justify-center 
       ${checked ? "" : "border-[2px] border-gray-300"}`}
-          style={{
-            backgroundColor: checked ? COLORS.BLUE[800] : "#ffffff",
+           style={{
+            backgroundColor: disabled
+              ? bgColorDisabled
+              : checked
+              ? bgColor
+              : "#ffffff",
           }}
         >
           {checked && (

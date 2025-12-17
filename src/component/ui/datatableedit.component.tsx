@@ -29,6 +29,8 @@ interface IDataTableEditProps<T> {
     deleteFunction?: (data: T, index: number) => void;
     submited?: boolean,
     disabled?: boolean,
+    
+    errorMessages?:any[],
 }
 
 export default function DataTableEdit<
@@ -47,6 +49,7 @@ export default function DataTableEdit<
     deleteFunction = () => { },
     submited = false,
     disabled = false,
+    errorMessages = undefined
 }: IDataTableEditProps<T>) {
     return (
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
@@ -127,6 +130,7 @@ export default function DataTableEdit<
                                                             submited={submited}
                                                             disabled={disabled}
                                                             maxLength={col.maxLength}
+                                                            forceErrorMessage={(errorMessages? ((errorMessages[index])?(errorMessages[index])[col.key]?? undefined : undefined): undefined)}
                                                         />
                                                     </>
                                             }

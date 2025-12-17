@@ -14,7 +14,7 @@ type IButtonProps = {
 
   onClick?: () => void;
   className?: string;
-
+  disabled?: boolean;
 };
 
 //  ฟังก์ชันดึงสีจาก COLORS
@@ -45,6 +45,7 @@ export const Button: React.FC<IButtonProps> = ({
   type = "button",        // default
   onClick,
   className,
+  disabled = false,
 }) => {
   const background = getColor(bgColor) || bgColor;
   const color = getColor(textColor) || textColor;
@@ -54,13 +55,13 @@ export const Button: React.FC<IButtonProps> = ({
       type={type}
       onClick={onClick}
       className={`h-full inline-flex items-center justify-center gap-1 w-full rounded-lg font-semibold transition-all duration-300
-        ${outline ? "bg-transparent border-2" : "border-none"}
-        hover:scale-[1.03] active:scale-[0.97] active:opacity-80 ${className || ""}`}
+        ${outline ? "bg-transparent border-2" : "border-none"} active:scale-[0.97] active:opacity-80 ${className || ""}`}
       style={{
         backgroundColor: outline ? "transparent" : background,
         borderColor: background,
         color: outline ? background : color,
       }}
+      disabled={disabled}
     >
       {iconSrc && iconPosition === "left" && (
         <img
@@ -115,7 +116,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
     <button
       type="button"
       onClick={onClick}
-      className="aspect-square flex items-center justify-center rounded-full bg-[#2e2e2e] text-white hover:scale-110 transition-transform duration-300 p-2"
+      className="aspect-square flex items-center justify-center rounded-full bg-[#2e2e2e] text-white transition-transform duration-300 p-2"
     >
       {iconName && (
         <img

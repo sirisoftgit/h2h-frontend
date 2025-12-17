@@ -127,7 +127,7 @@ export const DialogProvider: React.FC<IDialogContextProps> = ({ children }) => {
               <div className="p-[16px] flex justify-end gap-3">
                 <div className="w-[70px]">
                 <Button
-                  text="ยกเลิก"
+                  text={dialog.type === "confirm"? "ยกเลิก": "ปิด"}
                   bgColor="#6C757E"
                   textColor="white"
                   className="p-[12px] text-[16px]"

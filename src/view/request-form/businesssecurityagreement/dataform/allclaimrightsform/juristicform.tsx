@@ -1,0 +1,155 @@
+import { useEffect, useState } from "react";
+import BaseForm from "../../../../../component/ui/baseform.component";
+import Dropdown from "../../../../../component/ui/dropdown.component";
+import { ICountryMaster } from "../../../../../model/master/masterdata.model";
+import InputText from "../../../../../component/ui/inputtext.component";
+interface IFormData {
+  nationality: string;
+  identification: string;
+  identificationOther: string;
+  identificationCode: string;
+  identificationDate: string;
+  prefixTh: string;
+  firstNameTh: string;
+  lastNameTh: string;
+  prefixEng: string;
+  firstNameEng: string;
+  lastNameEng: string;
+  AssetType: string;
+  AssetCode: string;
+}
+interface IErrorMessage {
+  nationality?: string;
+  identification?: string;
+  identificationOther?: string;
+  identificationCode?: string;
+  identificationDate?: string;
+  prefixTh?: string;
+  firstNameTh?: string;
+  lastNameTh?: string;
+  prefixEng?: string;
+  firstNameEng?: string;
+  lastNameEng?: string;
+  AssetType?: string;
+  AssetCode?: string;
+}
+interface IMockType {
+  value: string;
+  label: string;
+}
+interface Props {
+  onChange?: (data: any) => void;
+}
+export const JuristicForm: React.FC<Props> = ({ onChange }) => {
+  const [nationalityDropDown, setNationalityDropDown] = useState<
+    ICountryMaster[]
+  >([]);
+
+  const [dropDown, setDropDown] = useState<IMockType[]>([
+    { value: "001", label: "บัญชีออมทรัพย์" },
+    { value: "002", label: "บัญชีเงินฝากประจำ" },
+    { value: "003", label: "อื่นๆ" },
+  ]);
+
+  const [formData, setFormData] = useState<IFormData>({
+    nationality: "",
+    identification: "",
+    identificationOther: "",
+    identificationCode: "",
+    identificationDate: "",
+    prefixTh: "",
+    firstNameTh: "",
+    lastNameTh: "",
+    prefixEng: "",
+    firstNameEng: "",
+    lastNameEng: "",
+    AssetType: "",
+    AssetCode: "",
+  });
+
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
+
+  const handleChange = (key: keyof IFormData, value: any) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+    if (errorMessage[key]) {
+      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+    }
+  };
+
+  useEffect(() => {
+    onChange?.(formData);
+  }, [formData]);
+
+  return (
+    <>
+      <div></div>
+      <BaseForm label="ประเภทนิติบุคคล">
+        <Dropdown
+          data={dropDown}
+          value={formData.identification ?? undefined}
+          onChange={(val) => handleChange("identification", val)}
+          labelKey="label"
+          valueKey="value"
+          placeholder="ประเภทนิติบุคคล"
+        />
+      </BaseForm>
+
+      <BaseForm label="ประเภทนิติบุคคล กรณีอื่นๆ">
+        <InputText
+          placeholder="ประเภทนิติบุคคล กรณีอื่นๆ"
+          value={formData.identificationOther ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("identificationOther", e)}
+          disabled
+        />
+      </BaseForm>
+
+      <BaseForm label="เลขทะเบียนนิติบุคคล">
+        <InputText
+          placeholder="เลขทะเบียนนิติบุคคล"
+          value={formData.identificationCode ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("identificationCode", e)}
+        />
+      </BaseForm>
+
+      <BaseForm label="ชื่อนิติบุคคล">
+        <InputText
+          placeholder="ชื่อนิติบุคคล"
+          value={formData.identificationCode ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("identificationCode", e)}
+        />
+      </BaseForm>
+
+      <BaseForm label="ชื่อนิติบุคคล (ภาษาอังกฤษ)">
+        <InputText
+          placeholder="ชื่อนิติบุคคล (ภาษาอังกฤษ)"
+          value={formData.identificationCode ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("identificationCode", e)}
+        />
+      </BaseForm>
+
+      <div></div>
+
+      <BaseForm label="ประเภทบัญชีเงินฝาก">
+        <InputText
+          placeholder="ประเภทบัญชีเงินฝาก"
+          value={formData.AssetType ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("AssetType", e)}
+        />
+      </BaseForm>
+
+      <BaseForm label="เลขที่บัญชีเงินฝาก">
+        <InputText
+          placeholder="เลขที่บัญชีเงินฝาก"
+          value={formData.AssetCode ?? undefined}
+          maxLength={51}
+          onChange={(e) => handleChange("AssetCode", e)}
+        />
+      </BaseForm>
+    </>
+  );
+};

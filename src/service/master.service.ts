@@ -1023,6 +1023,8 @@ const MasterService = {
     );
   },
 
+
+
   async postBaacBranchMasterByName(
     payload: IBaacBranchMasterPayload
   ): Promise<unknown> {

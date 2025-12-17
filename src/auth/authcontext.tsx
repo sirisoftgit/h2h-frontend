@@ -20,6 +20,12 @@ interface IAuthContextType {
   logout: () => void;
 }
 
+let globalLogout: () => void = () => {};
+
+export const setGlobalLogout = (fn: () => void) => {
+  globalLogout = fn;
+};
+
 const AuthContext = createContext<IAuthContextType | null>(null);
 
 interface IAuthProviderProps {
@@ -47,11 +53,7 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     return JSON.parse(storedItem ?? "{}");
   });
 
-  useEffect(() => {
-    localStorage.setItem("isAuthenticated", String(isAuthenticated));
-  }, [isAuthenticated]);
-
-  const { success } = useToast();
+  const { success,error } = useToast();
 
   const login = useCallback((userData: IUser, loginData: LoginResponse) => {
     setCurrentUserData(userData);
@@ -100,6 +102,21 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const forceLogout = useCallback(() => {
+    localStorage.removeItem("isAuthenticated");
+    localStorage.removeItem("userData");
+    localStorage.removeItem("accessCategory");
+    localStorage.removeItem("accessItem");
+    localStorage.removeItem("authToken");
+    setIsAuthenticated(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("isAuthenticated", String(isAuthenticated));
+    setGlobalLogout(forceLogout);
+  }, [isAuthenticated,forceLogout]);
+
   const value = useMemo(
     () => ({ isAuthenticated, accessibleCategory, accessibleItem, currentUserData, login, logout }),
     [isAuthenticated, accessibleCategory, accessibleItem, currentUserData, login, logout] // now safe
@@ -118,4 +135,8 @@ export const useAuth = (): IAuthContextType => {
 
 export const getAuthToken = () => {
   return localStorage.getItem("authToken");
+};
+
+export const forceLogout = () => {
+  globalLogout();
 };

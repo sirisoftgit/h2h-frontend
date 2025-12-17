@@ -3,7 +3,7 @@ import Layout from "../../component/ui/layout.component";
 import { useLoading } from "../../component/ui/loading.component";
 import { useToast } from "../../component/ui/toastnotify.component";
 import { useDialog } from "../../component/ui/dialog.component";
-import { CardDashboardProps, IRequestFormDashboard } from "../../model/request-form/dashboard.model";
+import { CardDashboardProps, IRequestFormDashboard, IRequestFormList } from "../../model/request-form/dashboard.model";
 import CardDashboard from "../../component/ui/carddashboard.component";
 import PanelSearch from "../../component/ui/panelsearch.component";
 import Checkbox from "../../component/ui/checkbox.component";
@@ -12,25 +12,43 @@ import Dropdown from "../../component/ui/dropdown.component";
 import InputText from "../../component/ui/inputtext.component";
 import { Button } from "../../component/ui/button.component";
 import DataTableSticky from "../../component/ui/datatablesticky.component";
+import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import RequestFormService from "../../service/requestform.service";
+import { IPaggingSearch } from "../../model/common.model";
+import { REQUEST_FORM_STATUS_HTML } from "../../const/requestform-status.html-const";
+import { useAuth } from "../../auth/authcontext";
+
+interface IPaggingWithCardStatus extends IPaggingSearch {
+    cardStatus?: "all" | "pending" | "inprogress" | "done"
+    isOwner: boolean
+}
 
 interface ISearch {
-    assetTypes?: any[],
-    branch?: number
-    status?: number
-    cis?: string
-    loanNumber?: string//ชื่อชั่วคราว
+    branchId?: number,
+    statusId?: number,
+    cifNumber?: string,
+    loanContractNumber?: string
+}
+
+interface ISearchAsset extends ISearch {
+    assetTypeId?: number[]
 }
 
 const RequestFormList: React.FC = () => {
+      const {currentUserData } = useAuth();
+    
     const [search, setSearch] = useState<ISearch>({})
+    const [currentSearch, setCurrentSearch] = useState<ISearchAsset>({});
+
     const [dashboardMapping, setDashboardMapping] = useState<IRequestFormDashboard>(
         {
             totalRecord: 0,
             pendingRecord: 0,
-            inprogressRecord: 0,
-            doneReocrd: 0,
+            inProgressRecord: 0,
+            doneRecord: 0,
             assetTypes: [],
-            branches: [],
+            baacBranches: [],
             statuses: []
         }
     )
@@ -40,9 +58,29 @@ const RequestFormList: React.FC = () => {
     const { success, error } = useToast();
     const { openConfirmDialog } = useDialog();
 
+    const [pagging, setPagging] = useState<IPaggingWithCardStatus>({
+        page: 1,
+        size: 20,
+        isOwner: false
+    });
+    const [totalPage, setTotalPage] = useState<number>(0);
+    const [totalItem, setTotalItem] = useState<number>(0);
+
+    const [tableData, setTableData] = useState<IRequestFormList[]>([])
+    const [assetTypeId, setAssetTypeId] = useState<number[]>([])
+    const [showOnlyMyTask, setShowOnlyMytask] = useState<boolean>(false)
+
     useEffect(() => {
         showLoading()
-        hideLoading()
+        RequestFormService.dashboardOption().then((res) => {
+            setDashboardMapping(res)
+            hideLoading()
+            handleSearch({ ...pagging, cardStatus: "all" }, { assetTypeId: assetTypeId })
+        })
+            .catch((err) => {
+                error({ title: err.error })
+                hideLoading()
+            })
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -71,7 +109,7 @@ const RequestFormList: React.FC = () => {
         },
         {
             title: "กำลังดำเนินการ",
-            value: dashboardMapping.inprogressRecord,
+            value: dashboardMapping.inProgressRecord,
             icon: "/icons/progress.svg",
             activeBgColor: "#FEF5D5",
             inactiveBgColor: "#FEF5D5",
@@ -80,7 +118,7 @@ const RequestFormList: React.FC = () => {
         },
         {
             title: "ดำเนินการแล้วเสร็จ",
-            value: dashboardMapping.doneReocrd,
+            value: dashboardMapping.doneRecord,
             icon: "/icons/completed.svg",
             activeBgColor: "#EBFFEC",
             inactiveBgColor: "#EBFFEC",
@@ -88,6 +126,84 @@ const RequestFormList: React.FC = () => {
             inactiveBorderColor: "#EBFFEC"
         },
     ];
+
+    const navigate = useNavigate();
+    const handleCancellation = () => {
+        navigate("/cancellation")
+    }
+
+    const handleGetData = (pagging: IPaggingSearch) => {
+        showLoading();
+        RequestFormService.dashboardSearch(pagging).then(res => {
+            setTotalPage(res.total_pages);
+            setTotalItem(res.total);
+            setTableData(res.data)
+            hideLoading();
+        }).catch((err) => {
+            error({ title: err.error })
+            hideLoading();
+        })
+    };
+
+    const handleSearch = (pagging: IPaggingWithCardStatus, search?: ISearchAsset, forceCardStatus?: number, forceShowOnlyMyTask?: boolean) => {
+        if (forceCardStatus !== null) {
+            switch (forceCardStatus) {
+                case 0: {
+                    pagging = { ...pagging, cardStatus: "all" }
+                    break;
+                }
+                case 1: {
+                    pagging = { ...pagging, cardStatus: "pending" }
+                    break;
+                }
+                case 2: {
+                    pagging = { ...pagging, cardStatus: "inprogress" }
+                    break;
+                }
+                case 3: {
+                    pagging = { ...pagging, cardStatus: "done" }
+                    break;
+                }
+            }
+        }
+        else {
+            switch (activeIndex) {
+                case 0: {
+                    pagging = { ...pagging, cardStatus: "all" }
+                    break;
+                }
+                case 1: {
+                    pagging = { ...pagging, cardStatus: "pending" }
+                    break;
+                }
+                case 2: {
+                    pagging = { ...pagging, cardStatus: "inprogress" }
+                    break;
+                }
+                case 3: {
+                    pagging = { ...pagging, cardStatus: "done" }
+                    break;
+                }
+            }
+        }
+
+        if (forceShowOnlyMyTask !== undefined) {
+            setShowOnlyMytask(forceShowOnlyMyTask)
+            pagging = { ...pagging, isOwner: forceShowOnlyMyTask }
+        }
+        else {
+            pagging = { ...pagging, isOwner: showOnlyMyTask }
+        }
+
+        setPagging(pagging);
+        if (search) setCurrentSearch(search);
+        handleGetData({ ...pagging, filter: search ? search : currentSearch });
+    };
+
+    const handleSearchClear = () => {
+        setSearch({});
+        setAssetTypeId([])
+    }
 
     return (
         <div>
@@ -97,7 +213,13 @@ const RequestFormList: React.FC = () => {
                         return <CardDashboard
                             key={cardData.title}
                             active={activeIndex === index}
-                            onClick={() => setActiveIndex(index)}
+                            onClick={() => {
+                                if (activeIndex !== index) {
+                                    setActiveIndex(index)
+                                    //handleSearchClear() 
+                                    handleSearch(pagging, undefined, index);
+                                }
+                            }}
                             {...cardData}
                         />
                     })}
@@ -109,23 +231,18 @@ const RequestFormList: React.FC = () => {
                             </BaseForm>
                             <div className="mt-[12px] w-full min-h-[10px] px-[16px] py-[24px] border border-[#CED4DA] rounded-[6px]">
                                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-[16px]">
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
-                                    <Checkbox label="เงินฝาก" />
                                     {
                                         dashboardMapping.assetTypes.map((assetType, index) => {
                                             return <Checkbox key={assetType.cbsAssetName}
                                                 label={assetType.cbsAssetName}
-                                                checked={assetType.isCheck}
-                                                onChange={(checked: boolean) => {
-                                                    setDashboardMapping((prev) => {
-                                                        prev.assetTypes[index].isCheck = checked
-                                                        return prev
-                                                    })
+                                                checked={assetTypeId.includes(assetType.assetTypeId)}
+                                                onChange={() => {
+                                                    const target = assetTypeId.indexOf(assetType.assetTypeId)
+                                                    if (target === -1) { setAssetTypeId([...assetTypeId, assetType.assetTypeId]) }
+                                                    else { setAssetTypeId(assetTypeId.filter((item) => { return item != assetType.assetTypeId })) }
                                                 }}
+                                                bgColor="#009640"
+                                                disabled={!assetType.isActive}
                                             />
                                         })
                                     }
@@ -135,21 +252,21 @@ const RequestFormList: React.FC = () => {
                                 <div className="w-full">
                                     <BaseForm className="text-[14px]" label="สาขาที่ทำการ">
                                         <Dropdown
-                                            data={dashboardMapping.branches}
-                                            value={search.branch}
+                                            data={dashboardMapping.baacBranches}
+                                            value={search.branchId}
                                             onChange={(val, branch) => {
                                                 if (branch) {
-                                                    handleSearchChange("branch", branch.branchCode)
+                                                    handleSearchChange("branchId", branch.baacBranchId)
                                                 } else {
-                                                    handleSearchChange("branch", undefined)
+                                                    handleSearchChange("branchId", undefined)
                                                 }
                                             }
                                             }
                                             labelKey="branchName"
-                                            valueKey="branchCode"
+                                            valueKey="baacBranchId"
                                             placeholder="สาขาที่ทำการ"
                                             onClear={() => {
-                                                handleSearchChange("branch", undefined)
+                                                handleSearchChange("branchId", undefined)
                                             }
                                             }
                                             onOpen={() => { }}
@@ -160,12 +277,12 @@ const RequestFormList: React.FC = () => {
                                     <BaseForm className="text-[14px]" label="สถานะ">
                                         <Dropdown
                                             data={dashboardMapping.statuses}
-                                            value={search.status}
+                                            value={search.statusId}
                                             onChange={(val, status) => {
                                                 if (status) {
-                                                    handleSearchChange("status", status.id)
+                                                    handleSearchChange("statusId", status.statusId)
                                                 } else {
-                                                    handleSearchChange("status", undefined)
+                                                    handleSearchChange("statusId", undefined)
                                                 }
                                             }
                                             }
@@ -173,7 +290,7 @@ const RequestFormList: React.FC = () => {
                                             valueKey="statusId"
                                             placeholder="สถานะ"
                                             onClear={() => {
-                                                handleSearchChange("status", undefined)
+                                                handleSearchChange("statusId", undefined)
                                             }
                                             }
                                             onOpen={() => { }}
@@ -184,9 +301,9 @@ const RequestFormList: React.FC = () => {
                                     <BaseForm className="text-[14px]" label="CIF">
                                         <InputText
                                             placeholder="CIF"
-                                            value={search.cis ?? undefined}
+                                            value={search.cifNumber ?? undefined}
                                             maxLength={10}
-                                            onChange={(e) => handleSearchChange("cis", e)}
+                                            onChange={(e) => handleSearchChange("cifNumber", e)}
                                         />
                                     </BaseForm>
                                 </div>
@@ -194,9 +311,9 @@ const RequestFormList: React.FC = () => {
                                     <BaseForm className="text-[14px]" label="เลขที่บัญชีเงินกู้">
                                         <InputText
                                             placeholder="เลขที่บัญชีเงินกู้"
-                                            value={search.loanNumber ?? undefined}
+                                            value={search.loanContractNumber ?? undefined}
                                             maxLength={10}
-                                            onChange={(e) => handleSearchChange("loanNumber", e)}
+                                            onChange={(e) => handleSearchChange("loanContractNumber", e)}
                                         />
                                     </BaseForm>
                                 </div>
@@ -209,7 +326,7 @@ const RequestFormList: React.FC = () => {
                                         text="ล้างการค้นหา"
                                         outline
                                         iconSrc={"/icons/cross.svg"}
-                                        onClick={() => { }}
+                                        onClick={handleSearchClear}
                                         iconSize={13}
                                     />
                                 </div>
@@ -217,7 +334,13 @@ const RequestFormList: React.FC = () => {
                                 <div className="w-[120px] h-[40px]">
                                     <Button
                                         text="ค้นหา"
-                                        onClick={() => { }}
+                                        onClick={() => {
+                                            const p = pagging;
+                                            p.page = 1;
+                                            p.sortBy = undefined;
+                                            p.order = undefined;
+                                            handleSearch(pagging, { ...search, assetTypeId: assetTypeId });
+                                        }}
                                     />
                                 </div>
                             </div>
@@ -225,10 +348,12 @@ const RequestFormList: React.FC = () => {
                     </PanelSearch>
                 </div>
                 <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
-                    <DataTableSticky
+                    <DataTableSticky<IRequestFormList>
                         header="รายการสัญญาหลักประกัน"
                         customExtendHeader={<>
-                            <Checkbox label="กรองเฉพาะงานตัวเอง" />
+                            <Checkbox checked={showOnlyMyTask} label="กรองเฉพาะงานตัวเอง" onChange={(checked) => {
+                                handleSearch(pagging, undefined, undefined, checked);
+                            }} bgColor="#009640" />
                         </>}
                         customButton={
                             <div className="flex gap-[10px]">
@@ -236,74 +361,125 @@ const RequestFormList: React.FC = () => {
                                     <Button text="จดแก้ไข" textColor="#1565C0" bgColor="#b3e5fc"></Button>
                                 </div>
                                 <div className="w-[90px] h-[40px]">
-                                    <Button text="จดยกเลิก" textColor="#EF6C00" bgColor="#FFE0B2"></Button>
+                                    <Button text="จดยกเลิก" textColor="#EF6C00" bgColor="#FFE0B2" onClick={handleCancellation}></Button>
                                 </div>
                                 <div className="w-[100px] h-[40px]">
-                                    <Button text="สร้างสัญญา" textColor="#009640" bgColor="#B2FFD3"></Button>
+                                    <Link to="/request-form/search-for-create">
+                                        <Button text="สร้างสัญญา" textColor="#009640" bgColor="#B2FFD3"></Button>
+                                    </Link>
                                 </div>
                             </div>
                         }
-                        data={[{}]}
+                        data={tableData}
                         columns={[{
                             header: "ช่องทาง",
-                            key: "a",
+                            key: "channel",
                             sort: true,
                             class: "whitespace-nowrap"
                         }, {
-                            header: "เลขที่คำขอ",
-                            key: "b",
+                            header: "เลขที่คำขอ (H2H)",
+                            key: "requestFormNumber",
                             class: "whitespace-nowrap"
                         }, {
                             header: "ประเภทจดทะเบียน",
-                            key: "d",
+                            key: "requestType",
                             class: "whitespace-nowrap"
                         }, {
                             header: "เลขที่สัญญา (CBS)",
-                            key: "d",
+                            key: "loanContractNumber",
                             class: "whitespace-nowrap"
                         }, {
+                            header: "CIF",
+                            key: "cifNumber",
+                            class: "cifNumber"
+                        }, {
                             header: "ชื่อ นามสกุล",
-                            key: "d",
+                            key: "debtorfullName",
                             class: "whitespace-nowrap"
                         }, {
                             header: "สถานะ",
-                            key: "d",
+                            key: "statusId",
                             sort: true,
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap",
+                            render: (data) => {
+                                return <>{REQUEST_FORM_STATUS_HTML[data.statusId]}</>
+                            }
                         }, {
                             header: "ผู้รับผิดชอบ",
-                            key: "d",
+                            key: "rm1FullName",
                             class: "whitespace-nowrap"
                         }, {
                             header: "วันที่สร้างคำขอ",
-                            key: "d",
+                            key: "createDate",
                             sort: true,
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap",
+                            type: "datetime"
                         }, {
                             header: "วันที่ในเอกสาร",
-                            key: "d",
+                            key: "loanContractDate",
                             sort: true,
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap",
+                            type: "date"
                         }, {
                             header: "แก้ไขล่าสุด",
-                            key: "d",
+                            key: "updateDate",
                             sort: true,
-                            class: "whitespace-nowrap mr-[10px]"
+                            class: "whitespace-nowrap",
+                            type: "datetime"
                         }, {
                             header: "จัดการ",
                             key: "x",
-                            class: "whitespace-nowrap sticky right-0",
+                            class: "whitespace-nowrap sticky right-0 bg-[#ffffff]",
                             render: (data) => {
                                 return <div className="flex justify-center">
-                                    <Button
-                                        iconSrc="/icons/edit.svg"
-                                        outline
-                                        bgColor="GREEN.500"
-                                        className="!w-[42px] !h-[32px]"
-                                    />
+                                    {data.isEdit ?
+                                        <Link to={"/request-form/insuranceregistration/edit/"+data.requestFormId}>
+                                            <Button
+                                                iconSrc="/icons/edit.svg"
+                                                outline
+                                                bgColor="GREEN.500"
+                                                className="!w-[42px] !h-[32px]"
+                                            />
+                                        </Link>
+                                        :
+                                        <Link to={"/request-form/insuranceregistration/view/"+data.requestFormId}>
+                                            <Button
+                                                iconSrc="/icons/view.svg"
+                                                outline
+                                                bgColor="BLUE.500"
+                                                className="!w-[42px] !h-[32px]"
+                                            />
+                                        </Link>
+                                    }
                                 </div>
                             }
                         }]}
+
+                        onSort={(sortKey, sortMode) => {
+                            handleSearch({
+                                ...pagging,
+                                sortBy: sortMode ? sortKey : undefined,
+                                order: sortMode,
+                            });
+                        }}
+
+                        onPageChange={(newPage) => {
+                            const p = pagging;
+                            p.page = newPage;
+                            setPagging({ ...pagging, page: newPage });
+                            handleSearch(p);
+                        }}
+                        onSizeChange={(newSize) => {
+                            const p = pagging;
+                            p.page = 1;
+                            p.size = newSize;
+                            setPagging({ ...pagging, page: 1, size: newSize });
+                            handleGetData(p);
+                        }}
+                        totalItem={totalItem}
+                        totalPage={totalPage}
+                        page={pagging.page}
+                        itemsPerPage={pagging.size}
                     />
                 </div>
             </Layout>
