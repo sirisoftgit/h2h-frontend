@@ -25,6 +25,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   value,
   onChange,
 }) => {
+  const [submited, setSubmited] = useState<boolean>(false);
   const popupRef = useRef<IPopupRef>(null);
   const [selectedClaimRight, setSelectedClaimRight] =
     useState<IAssetItemClaimRight | null>(null);
@@ -36,14 +37,43 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   };
   const [showForm, setShowForm] = useState(false);
 
-  const handleChange = <K extends keyof IAssetItemClaimRight>(
-    key: K,
-    value: IAssetItemClaimRight[K]
-  ) => {
-    setSelectedClaimRight((prev) => (prev ? { ...prev, [key]: value } : prev));
+  const handleChange = (path: string | string[], value: any) => {
+
+    setSelectedClaimRight((prev) => {
+      if (!prev) return prev;
+
+      const keys = Array.isArray(path) ? path : [path];
+
+      const updated = { ...prev };
+      let current: any = updated;
+
+      for (let i = 0; i < keys.length - 1; i++) {
+        const key = keys[i];
+
+        // ถ้ายังไม่มี object ให้สร้างก่อน
+        if (!current[key]) {
+          current[key] = {};
+        } else {
+          current[key] = { ...current[key] };
+        }
+
+        current = current[key];
+      }
+
+      current[keys[keys.length - 1]] = value;
+      return updated;
+    });
   };
 
   const handleSave = () => {
+    setSubmited(true)
+
+    if (!selectedClaimRight?.guaranteeBahtAmount || !selectedClaimRight?.contractDate
+      || !selectedClaimRight?.clainRightAssetQuantity || !selectedClaimRight?.assetBahtAmount
+    ) {
+      return
+    }
+
     if (!selectedClaimRight || editIndex === null || !value) return;
 
     const newClaimRight = [...value];
@@ -54,6 +84,51 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
     console.log("test: ", newClaimRight);
     popupRef.current?.closePopup();
   };
+
+  const thNum = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
+  const thUnit = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน"];
+
+  function convertUnderMillion(num: number): string {
+    let str = "";
+    const digits = num.toString().split("").reverse();
+
+    for (let i = 0; i < digits.length; i++) {
+      const n = Number(digits[i]);
+      if (n === 0) continue;
+
+      if (i === 1 && n === 1) str = "สิบ" + str;
+      else if (i === 1 && n === 2) str = "ยี่สิบ" + str;
+      else if (i === 0 && n === 1 && digits.length > 1) str = "เอ็ด" + str;
+      else str = thNum[n] + thUnit[i] + str;
+    }
+    return str;
+  }
+
+  function numberToThaiText(num: number): string {
+    if (!num) return "ศูนย์บาทถ้วน";
+
+    let n = Math.floor(Math.abs(num));
+    let result = "";
+    let unitCount = 0;
+
+    while (n > 0) {
+      const block = n % 1_000_000;
+      if (block > 0) {
+        const text = convertUnderMillion(block);
+        if (unitCount === 0) result = text + result;
+        else result = text + "ล้าน".repeat(unitCount) + result;
+      }
+      n = Math.floor(n / 1_000_000);
+      unitCount++;
+    }
+
+    // ✅ เงื่อนไขที่คุณต้องการ: ถ้าลงท้ายด้วย 1 ให้เป็น "เอ็ด" ตลอด
+    if (Math.floor(Math.abs(num)) % 10 === 1 && result.endsWith("หนึ่ง")) {
+      result = result.slice(0, -"หนึ่ง".length) + "เอ็ด";
+    }
+
+    return result + "บาทถ้วน";
+  }
 
   return (
     <>
@@ -91,7 +166,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
       <PopupDialog ref={popupRef} header="สิทธิเรียกร้อง">
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
-            <BaseForm label="Collateral Number (สินค้าคงคลัง)" required>
+            <BaseForm label="Collateral Number (สินค้าคงคลัง)" >
               <InputText
                 placeholder="Collateral Number (สินค้าคงคลัง)"
                 value={
@@ -106,23 +181,24 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             </BaseForm>
 
             <div></div>
-            <BaseForm label="ขนิด/ประเภทเอกสารสิทธิเรียกร้อง" required>
+            <BaseForm label="ชนิด/ประเภทเอกสารสิทธิเรียกร้อง" required={true}>
               <Dropdown
                 data={[]}
                 value={""}
-                onChange={(val) => {}}
+                onChange={(val) => { }}
                 labelKey="label"
                 valueKey="value"
-                placeholder="ขนิด/ประเภทสิทธิเรียกร้อง"
+                placeholder="ชนิด/ประเภทสิทธิเรียกร้อง"
+                required
+                submited={submited}
               />
             </BaseForm>
 
             <BaseForm
-              label="ระบุขนิด/ประเภทเอกสารสิทธิเรียกร้อง กรณีอื่นๆ"
-              required
+              label="ระบุชนิด/ประเภทเอกสาร สิทธิเรียกร้อง กรณีอื่นๆ"
             >
               <InputText
-                placeholder="ระบุขนิด/ประเภทเอกสารสิทธิเรียกร้อง กรณีอื่นๆ"
+                placeholder="ระบุชนิด/ประเภทเอกสาร สิทธิเรียกร้อง กรณีอื่นๆ"
                 value={selectedClaimRight?.contractTypeOtherDetail ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange("contractTypeOtherDetail", e)}
@@ -130,20 +206,22 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               />
             </BaseForm>
 
-            <BaseForm label="ขนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง" required>
+            <BaseForm label="ชนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง" required={true}>
               <Dropdown
                 data={[]}
                 value={""}
-                onChange={(val) => {}}
+                onChange={(val) => { }}
                 labelKey="label"
                 valueKey="value"
-                placeholder="ขนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง"
+                placeholder="ชนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง"
+                required
+                submited={submited}
               />
             </BaseForm>
 
             <div></div>
 
-            <BaseForm label="เลขที่สัญญา/เอกสารสิทธิ" required>
+            <BaseForm label="เลขที่สัญญา/เอกสารสิทธิ" >
               <InputText
                 placeholder="เลขที่สัญญา/เอกสารสิทธิ"
                 value={selectedClaimRight?.contractNumber ?? undefined}
@@ -152,16 +230,18 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               />
             </BaseForm>
 
-            <BaseForm label="ชื่่อลูกหนี้แห่งสิทธิ" required>
+            <BaseForm label="ชื่อลูกหนี้แห่งสิทธิ" required={true}>
               <InputText
-                placeholder="ชื่่อลูกหนี้แห่งสิทธิ"
+                placeholder="ชื่อลูกหนี้แห่งสิทธิ"
                 value={""}
                 maxLength={51}
-                onChange={(e) => {}}
+                onChange={(e) => { }}
+                required
+                submited={submited}
               />
             </BaseForm>
 
-            <BaseForm label="วันที่ทำสัญญา/เอกสารสิทธิ" required>
+            <BaseForm label="วันที่ทำสัญญา/เอกสารสิทธิ" required={true}>
               <DatePicker
                 pickerType="date"
                 value={selectedClaimRight?.contractDate}
@@ -172,30 +252,38 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 onClear={() => {
                   handleChange("contractDate", undefined);
                 }}
+                required
+                submited={submited}
+
               />
             </BaseForm>
 
-            <BaseForm label="ชื่่อสัญญา/เอกสารสิทธิ" required>
+            <BaseForm label="ชื่อสัญญา/เอกสารสิทธิ" required={true}>
               <InputText
-                placeholder="ชื่่อสัญญา/เอกสารสิทธิ"
+                placeholder="การจดทะเบียนกับสำนักงานที่ดิน"
                 value={""}
                 maxLength={51}
-                onChange={(e) => {}}
+                onChange={(e) => { }}
+                required
+                submited={submited}
               />
             </BaseForm>
 
-            <BaseForm label="จำนวน/ ปริมาณ" required>
+
+            <BaseForm label="จำนวน/ ปริมาณ" required={true}>
               <InputText
-                placeholder="ปริมาณ"
+                placeholder="จำนวน/ ปริมาณ"
                 value={selectedClaimRight?.clainRightAssetQuantity ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange("clainRightAssetQuantity", e)}
+                required
+                submited={submited}
               />
             </BaseForm>
 
             <div></div>
 
-            <BaseForm label="มูลค่าทรัพย์สิน (บาท)" required>
+            <BaseForm label="มูลค่าทรัพย์สิน (บาท)" required={true}>
               <InputText
                 placeholder="มูลค่าทรัพย์สิน (บาท)"
                 value={
@@ -205,14 +293,18 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 onChange={(e) =>
                   handleChange("assetBahtAmount", Number(e) || 0)
                 }
+                required
+                submited={submited}
               />
             </BaseForm>
 
-            <BaseForm label="มูลค่าทรัพย์สิน (ตัวอักษร)" required>
-              <InputText placeholder="มูลค่าทรัพย์สิน (ตัวอักษร)" disabled />
+            <BaseForm label="มูลค่าทรัพย์สิน (ตัวอักษร)" required={true}>
+              <InputText placeholder="มูลค่าทรัพย์สิน (ตัวอักษร)"
+                value={numberToThaiText(selectedClaimRight?.assetBahtAmount ?? 0)}
+                disabled />
             </BaseForm>
 
-            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required>
+            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required={true}>
               <InputText
                 placeholder="จำนวนเงินที่เป็นหลักประกัน (บาท)"
                 value={
@@ -226,67 +318,69 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               />
             </BaseForm>
 
-            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required>
-              <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน" disabled />
+            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required={true}>
+              <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
+                value={numberToThaiText(selectedClaimRight?.guaranteeBahtAmount ?? 0)}
+                disabled />
             </BaseForm>
 
             <ClaimRightsRadio check={false} />
           </div>
         </div>
-            <div className="flex gap-4">
-              <div className="mt-2.5 ml-6">
-                <label>หนังสือยินยอมของผู้อนุญาติให้ใช้สิทธิ</label>
-              </div>
+        <div className="flex gap-4">
+          <div className="mt-2.5 ml-6">
+            <label>หนังสือยินยอมของผู้อนุญาติให้ใช้สิทธิ</label>
+          </div>
 
-              {!showForm && (
-                <div className="w-[120px] h-[40px]">
-                  <Button
-                    text="หนังสือยินยอม"
-                    outline
-                    onClick={() => setShowForm(true)}
-                  />
-                </div>
-              )}
-              {showForm && (
-                <>
-                  <div className="w-[43px] h-[34px]">
-                    <Button
-                      outline
-                      bgColor="red"
-                      iconSrc="/icons/delete.svg"
-                      onClick={() => setShowForm(false)}
-                    />
-                  </div>
-                </>
-              )}
+          {!showForm && (
+            <div className="w-[120px] h-[40px]">
+              <Button
+                text="หนังสือยินยอม"
+                outline
+                onClick={() => setShowForm(true)}
+              />
             </div>
+          )}
+          {showForm && (
+            <>
+              <div className="w-[43px] h-[34px]">
+                <Button
+                  outline
+                  bgColor="red"
+                  iconSrc="/icons/delete.svg"
+                  onClick={() => setShowForm(false)}
+                />
+              </div>
+            </>
+          )}
+        </div>
 
-            {showForm && (
-              <>
-                <div className="grid grid-cols-2 gap-4 px-6">
-                  <BaseForm label="ชื่อหน่วยงาน">
-                    <InputText placeholder="ชื่อหน่วยงาน" />
-                  </BaseForm>
+        {showForm && (
+          <>
+            <div className="grid grid-cols-2 gap-4 px-6">
+              <BaseForm label="ชื่อหน่วยงาน">
+                <InputText placeholder="ชื่อหน่วยงาน" />
+              </BaseForm>
 
-                  <BaseForm label="ชื่อหนังสือ">
-                    <InputText placeholder="ชื่อหนังสือ" />
-                  </BaseForm>
+              <BaseForm label="ชื่อหนังสือ">
+                <InputText placeholder="ชื่อหนังสือ" />
+              </BaseForm>
 
-                  <BaseForm label="เลขที่หนังสือ">
-                    <InputText placeholder="เลขที่หนังสือ" />
-                  </BaseForm>
+              <BaseForm label="เลขที่หนังสือ">
+                <InputText placeholder="เลขที่หนังสือ" />
+              </BaseForm>
 
-                  <BaseForm label="วันที่หนังสือ">
-                    <DatePicker pickerType="date" />
-                  </BaseForm>
-                </div>
-                <div className="px-6">
-                  <BaseForm label="รายละเอียดอื่น">
-                    <InputTextArea placeholder="รายละเอียดอื่น" />
-                  </BaseForm>
-                </div>
-              </>
-            )}
+              <BaseForm label="วันที่หนังสือ">
+                <DatePicker pickerType="date" />
+              </BaseForm>
+            </div>
+            <div className="px-6">
+              <BaseForm label="รายละเอียดอื่น">
+                <InputTextArea placeholder="รายละเอียดอื่น" />
+              </BaseForm>
+            </div>
+          </>
+        )}
 
         {/* ปุ่มด้านล่าง */}
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
