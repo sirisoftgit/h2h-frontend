@@ -114,7 +114,11 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
               header: "สถานะการกรอกข้อมูล",
               key: "status",
               render: (data) => {
-                return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                if ((data.assetBahtAmount || 0) == 0 || (data.guaranteeBahtAmount || 0) == 0) {
+                  return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                }else{
+                  return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                }
               },
             },
           ]}
@@ -233,7 +237,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
           ]}
           showNo
           showAction={false}
-          
+
           showEdit={false}
           showPagging={false}
         />
