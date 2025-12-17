@@ -420,10 +420,9 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
 
             <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-                value={selectedInventory?.guaranteeBahtAmount?.toString() ?? ""}
-                maxLength={51}
+                value={selectedInventory?.guaranteeBahtAmount ?? undefined}
                 onChange={(e) => handleChange("guaranteeBahtAmount", Number(e) || 0)}
                 required
                 submited={submited}
@@ -434,7 +433,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
             <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required>
               <InputText
                 placeholder="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)"
-                value={numberToThaiText(selectedInventory?.guaranteeBahtAmount ?? 0)}
+                value={CurrencyTextService.numberToThaiText(selectedInventory?.guaranteeBahtAmount ?? 0)}
                 maxLength={51}
                 onChange={(e) => handleChange("guaranteeBahtAmount", Number(e) || 0)}
                 disabled
