@@ -90,7 +90,7 @@ const InputNumberFormat = memo(
           theme={{
             components: {
               InputNumber: {
-                fontFamily: "IBM Plex Sans Thai, sans-serif"
+                fontFamily: "IBM Plex Sans Thai, sans-serif",
               }
             }
           }}
