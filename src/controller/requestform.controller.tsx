@@ -20,8 +20,7 @@ const RequestFormController = (
       <Route path="/request-form/insuranceregistration/:mode" element={<Insuranceregistration />} />
       <Route path="/request-form/insuranceregistration/:mode/:id" element={<Insuranceregistration />} />
 
-      <Route path="/request-form/fileattachment/:mode/:id" element={<FileAttachment />} />
-      
+      <Route path="/request-form/fileattachment/:id" element={<FileAttachment />} />
     </Route>
       
   </>

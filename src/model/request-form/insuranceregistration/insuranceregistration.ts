@@ -11,6 +11,7 @@ export interface IRegistrationGetEditResponse {
   assetItem?: IAssetItem;
   collacteralOwnerInfos?: IPersonInfo[];
   debtorInfo?: IPersonInfo;
+  statusId?:number;
 }
 
 export interface IRegistrationPayload {

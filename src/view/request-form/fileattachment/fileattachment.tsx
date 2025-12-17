@@ -12,6 +12,7 @@ import { IFileAttachmentCancelReason, IFileAttachmentTemplate, IFileAttachmentTe
 import SingleRadio from "../../../component/ui/radiobutton.component";
 import { api } from "../../../service/http.service";
 import { useDialog } from "../../../component/ui/dialog.component";
+import { COLORS } from "../../../const/color.const";
 
 type Params = {
   mode?: string;
@@ -19,7 +20,7 @@ type Params = {
 };
 
 const FileAttachment: React.FC = () => {
-  const { mode, id } = useParams<Params>();
+  const { id } = useParams<Params>();
   const [currentMode, setCurrentMode] = useState<"edit" | "view">("view")
 
   const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
@@ -27,6 +28,8 @@ const FileAttachment: React.FC = () => {
   const [selectCancelReason, setSelectCancelReason] = useState<number|undefined>(1)
   const [documentType,setDocumentType]=useState<number>()
   const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
+  const [status, setStatus] = useState<number>(); //doc status id 
+  const enebleEdit = [3]
 
   const navigate = useNavigate();
   const { success, error } = useToast();
@@ -88,7 +91,14 @@ const FileAttachment: React.FC = () => {
         recursiveGroup(res.attachmentGroups, 0, 0, 0)
         setSelectCancelReason(res.cancelReasonId??1)
         setCancelReason(res.cancelReasons)
-        setDocumentType(res.statusId)
+        setStatus(res.statusId)
+        setDocumentType(undefined)
+        if(!enebleEdit.includes(res.statusId)){
+          setCurrentMode("view")
+        }
+        else{
+          setCurrentMode("edit")
+        }
         hideLoading()
       }).catch(err => {
         error({ title: err.error })
@@ -96,16 +106,9 @@ const FileAttachment: React.FC = () => {
       })
     };
 
-    if (mode !== "edit" && mode !== "view") {
-      setCurrentMode("view")
-    }
-    else {
-      setCurrentMode(mode)
-    }
-
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, id]);
+  }, [id]);
 
   const handleSave = (mode: "draft" | "save") => {
     openConfirmDialog({
@@ -167,11 +170,19 @@ const FileAttachment: React.FC = () => {
         if(true){
           body.append("CancelReason",selectCancelReason? selectCancelReason.toString():"");
         }
+        let documentUrl:string
+        switch(documentType){
+          case 1: documentUrl="new"; break;
+          case 2: documentUrl="change"; break;
+          case 3: documentUrl="cancel"; break;
+          default: documentUrl="";
+        }
 
         showLoading()
-        RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body).then(res => {
+        RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body ,documentUrl,mode === "save",).then(res => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading()
+          window.location.reload();
         }).catch(err => {
           error({ title: err.error })
           hideLoading()
@@ -243,7 +254,7 @@ const FileAttachment: React.FC = () => {
             <div className="grid mt-6 space-x-4">
               <div className="ml-auto flex space-x-4">
                 <div className=" w-[85px] h-[40px]">
-                  <Link to={"/request-form/insuranceregistration/" + mode + "/" + id}>
+                  <Link to={"/request-form/insuranceregistration/" + "edit" + "/" + id}>
                     <Button
                       text="ย้อนกลับ"
                       bgColor={`#6C757E`}
@@ -255,10 +266,11 @@ const FileAttachment: React.FC = () => {
                 <div className=" w-[93px] h-[40px]">
                   <Button
                     text="บันทึกร่าง"
-                    bgColor="#FFE0B2"
-                    textColor="#EF6C00"
+                    bgColor={currentMode === "view"? COLORS.BLACK[400] : "#FFE0B2"}
+                    textColor={currentMode === "view"? "#ffffff" : "#EF6C00"}
                     className="text-[16px] font-bold"
                     onClick={() => { handleSave("draft") }}
+                    disabled={currentMode === "view"}
                   />
                 </div>
                 <div className=" w-[100px] h-[40px]">
@@ -266,6 +278,8 @@ const FileAttachment: React.FC = () => {
                     text="บันทึก"
                     className="text-[16px] font-bold"
                     onClick={() => { handleSave("save") }}
+                    bgColor={currentMode === "view"? COLORS.BLACK[400] : undefined}
+                    disabled={currentMode === "view"}
                   />
                 </div>
               </div>
