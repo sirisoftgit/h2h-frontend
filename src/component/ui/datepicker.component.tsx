@@ -14,6 +14,7 @@ import {
 } from "@ant-design/icons";
 import type { DatePickerProps } from "antd";
 import buddhistEra from "dayjs/plugin/buddhistEra";
+import { COLORS } from "../../const/color.const";
 
 dayjs.extend(buddhistEra);
 dayjs.locale("th");
@@ -26,6 +27,10 @@ interface ICalendarOptionsProps {
   placeholder?: string;
   value?: string | Dayjs | null;
   onClear?: () => void;
+  required?: boolean,
+  errorColor?: string,
+  submited?: boolean,
+  forceErrorMessage?: string;
 }
 
 // Locale Buddhist
@@ -51,21 +56,35 @@ const globalBuddhistLocale: typeof thTH = {
 const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
   pickerType = "date",
   showTime = false,
-  onChange,
+  onChange = (val: Dayjs | null)=> {},
   className,
   placeholder,
   value,
-  onClear = () => {},
+  onClear = () => { },
+  required = false,
+  errorColor = "RED.600",
+  submited = false,
+  forceErrorMessage = undefined,
 }) => {
+  const [isDirty, setIsDirty] = React.useState(false);
+  
+    const getColorValue = (colorKey?: string): string | undefined => {
+      if (!colorKey) return undefined;
+      const [group, shade] = colorKey.split(".");
+      const colorGroup = (COLORS as any)[group];
+      if (!colorGroup) return colorKey;
+      return colorGroup[shade] || colorGroup;
+    };
+    
   const placeholderText =
     placeholder ??
     (pickerType === "date"
       ? "วันที่เปิดบัญชีเงินกู้"
       : pickerType === "month"
-      ? "วันที่เปิดบัญชีเงินกู้เฉพาะเดือน"
-      : pickerType === "year"
-      ? "เลือกวันที่เปิดบัญชีเงินกู้เฉพาะปี"
-      : "เลือกเวลาเปิดบัญชีเงินกู้");
+        ? "วันที่เปิดบัญชีเงินกู้เฉพาะเดือน"
+        : pickerType === "year"
+          ? "เลือกวันที่เปิดบัญชีเงินกู้เฉพาะปี"
+          : "เลือกเวลาเปิดบัญชีเงินกู้");
 
   const pickerValue: Dayjs | null =
     typeof value === "string"
@@ -99,6 +118,10 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
     }
   };
 
+  const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited))
+    ? getColorValue(errorColor)
+      : undefined;
+
   return (
     <Space direction="vertical" className={`w-full h-full ${className}`}>
       <ConfigProvider
@@ -106,6 +129,8 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
         theme={{
           components: {
             DatePicker: {
+              colorBorder: currentBorderColor,
+              borderRadius: 6,
               zIndexPopup: 2010
             },
           },
@@ -121,7 +146,10 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
             <TimePicker
               value={pickerValue}
               placeholder={placeholderText}
-              onChange={onChange}
+              onChange={(date: dayjs.Dayjs, dateString: string | string[])=>{
+                setIsDirty(true)
+                onChange(date,dateString)
+              }}
               className="w-full text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300 "
               format="HH:mm"
             />
@@ -133,16 +161,19 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
               defaultValue={null}
               picker={pickerType === "date" ? undefined : pickerType}
               showTime={pickerType === "date" ? showTime : false}
-              onChange={onChange}
+              onChange={(date: dayjs.Dayjs, dateString: string | string[])=>{
+                setIsDirty(true)
+                onChange(date,dateString)
+              }}
               onOpenChange={onOpenChange}
               className="w-full h-full text-base !text-gray-700 placeholder:!text-gray-400 "
               suffixIcon={null}
               locale={locale}
               format={(value) => {
                 if (pickerType === "date") {
-                  return value.format("DD MMM BBBB");
+                  return value.format("DD/MM/BBBB");
                 } else if (pickerType === "month") {
-                  return value.format("MMM BBBB");
+                  return value.format("MM/BBBB");
                 } else return value.format("BBBB");
               }}
             />
@@ -160,6 +191,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
             <div className="absolute right-11 h-full w-5 flex items-center justify-center text-[#BFBFBF] cursor-pointer">
               <CloseCircleFilled
                 onClick={() => {
+                  setIsDirty(true)
                   onClear();
                 }}
               />
@@ -168,6 +200,22 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
             <></>
           )}
         </div>
+        {((required && isDirty && !(value)) || (required && !(value) && submited)) && (
+        <div
+          className="mt-[5px] text-[10px] font-normal"
+          style={{ color: getColorValue(errorColor) }}
+        >
+          กรุณากรอกข้อมูล
+        </div>
+      )}
+      {
+        forceErrorMessage && <div
+          className="mt-[5px] text-[10px] font-normal"
+          style={{ color: getColorValue(errorColor) }}
+        >
+          {forceErrorMessage}
+        </div>
+      }
       </ConfigProvider>
     </Space>
   );

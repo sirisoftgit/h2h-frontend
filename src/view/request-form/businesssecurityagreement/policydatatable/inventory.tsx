@@ -52,6 +52,8 @@ interface IInventoryProps {
 export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
   const popupRef = useRef<IPopupRef>(null);
 
+  const [submited, setSubmited] = useState<boolean>(false);
+
   const [selectedInventory, setSelectedInventory] =
     useState<IAssetItemInventoryGoods | null>(null);
 
@@ -84,12 +86,12 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
         error({ title: err.error });
         hideLoading();
       });
-    MasterService.getInventoryGoodsTypeMaster().then((res) => {
-      setInventoryGoodsTypeDropDown(res);
-    });
-    MasterService.getInventoryGoodsUnitMaster().then((res) => {
-      setInventoryGoodsUnitDropDown(res);
-    });
+    // MasterService.getInventoryGoodsTypeMaster().then((res) => {
+    //   setInventoryGoodsTypeDropDown(res);
+    // });
+    // MasterService.getInventoryGoodsUnitMaster().then((res) => {
+    //   setInventoryGoodsUnitDropDown(res);
+    // });
   };
 
   useEffect(() => {
@@ -98,6 +100,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
   }, []);
 
   const handleChange = (path: string | string[], value: any) => {
+
     setSelectedInventory((prev) => {
       if (!prev) return prev;
 
@@ -125,6 +128,13 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
+    if (!selectedInventory?.guaranteeBahtAmount || !selectedInventory?.assetBahtAmount
+      || !selectedInventory?.inventoryGoodsQuantity || !selectedInventory?.address?.addressNumber
+      || !selectedInventory?.address?.provinceId || !selectedInventory?.address?.districtId
+      || !selectedInventory?.address?.subDistrictId) {
+      return
+    }
     if (!selectedInventory || editIndex === null || !value) return;
     const newInventory = [...value];
     newInventory[editIndex] = selectedInventory;
@@ -215,33 +225,40 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
   function convertUnderMillion(num: number): string {
     let str = "";
     const digits = num.toString().split("").reverse();
+
     for (let i = 0; i < digits.length; i++) {
-      const n = parseInt(digits[i]);
-      if (n !== 0) {
-        if (i === 1 && n === 1) str = "สิบ" + str;
-        else if (i === 1 && n === 2) str = "ยี่สิบ" + str;
-        else if (i === 0 && n === 1 && digits.length > 1) str = "เอ็ด" + str;
-        else str = thNum[n] + thUnit[i] + str;
-      }
+      const n = Number(digits[i]);
+      if (n === 0) continue;
+
+      if (i === 1 && n === 1) str = "สิบ" + str;
+      else if (i === 1 && n === 2) str = "ยี่สิบ" + str;
+      else if (i === 0 && n === 1 && digits.length > 1) str = "เอ็ด" + str;
+      else str = thNum[n] + thUnit[i] + str;
     }
     return str;
   }
 
   function numberToThaiText(num: number): string {
-    if (!num) return "ศูนย์บาท";
+    if (!num) return "ศูนย์บาทถ้วน";
 
+    let n = Math.floor(Math.abs(num));
     let result = "";
     let unitCount = 0;
 
-    while (num > 0) {
-      const block = num % 1000000; // แบ่งเป็น block ละล้าน
+    while (n > 0) {
+      const block = n % 1_000_000;
       if (block > 0) {
         const text = convertUnderMillion(block);
         if (unitCount === 0) result = text + result;
         else result = text + "ล้าน".repeat(unitCount) + result;
       }
-      num = Math.floor(num / 1000000);
+      n = Math.floor(n / 1_000_000);
       unitCount++;
+    }
+
+    // ✅ เงื่อนไขที่คุณต้องการ: ถ้าลงท้ายด้วย 1 ให้เป็น "เอ็ด" ตลอด
+    if (Math.floor(Math.abs(num)) % 10 === 1 && result.endsWith("หนึ่ง")) {
+      result = result.slice(0, -"หนึ่ง".length) + "เอ็ด";
     }
 
     return result + "บาทถ้วน";
@@ -280,7 +297,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
 
-            <BaseForm label="Collateral Number" required>
+            <BaseForm label="Collateral Number">
               <InputText
                 placeholder="Collateral Number"
                 value={selectedInventory?.assetCurrencyCode ?? undefined}
@@ -290,12 +307,14 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
               />
             </BaseForm>
 
-            <BaseForm label="รายละเอียดชนิด/ประเภท" required>
+            <BaseForm label="รายละเอียดชนิด/ประเภท" required={true}>
               <InputText
                 placeholder="รายละเอียดชนิด/ประเภท"
                 value={selectedInventory?.assetCurrencyCode ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange("assetCurrencyCode", e)}
+                required
+                submited={submited}
               />
             </BaseForm>
 
@@ -303,20 +322,22 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
 
 
-            <BaseForm label="ชนิด/ประเภท" required>
+            <BaseForm label="ชนิด/ประเภท" required={true}>
               <Dropdown
-                data={inventoryGoodsTypeDropDown}
-                value={selectedInventory?.inventoryGoodsTypeId ?? undefined}
+                data={[]}
+                // value={selectedInventory?.inventoryGoodsTypeId ?? undefined}
                 onChange={(val) => handleChange("inventoryGoodsTypeId", val)}
                 labelKey="dbdInventoryGoodsTypeName"
                 valueKey="inventoryGoodsTypeId"
                 placeholder="ชนิด/ประเภท"
+                required
+                submited={submited}
               />
             </BaseForm>
 
 
 
-            <BaseForm label="ชนิดประเภทอื่นๆ" required>
+            <BaseForm label="ชนิดประเภทอื่นๆ" >
               <InputText
                 placeholder="ชนิดประเภทอื่นๆ"
                 value={selectedInventory?.inventoryGoodsTypeOtherDetail ?? undefined}
@@ -328,7 +349,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
 
 
-            <BaseForm label="ชั้น/เกรด" required>
+            <BaseForm label="ชั้น/เกรด" >
               <InputText
                 placeholder="ชั้น/เกรด"
                 value={selectedInventory?.inventoryGoodsQuality ?? undefined}
@@ -340,36 +361,42 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
 
 
-            <BaseForm label="จำนวน/ปริมาณ" required>
+            <BaseForm label="จำนวน/ปริมาณ" required={true}>
               <InputText
                 placeholder="จำนวน/ปริมาณ"
                 value={selectedInventory?.inventoryGoodsQuantity?.toString() ?? ""}
                 maxLength={51}
                 onChange={(e) => handleChange("inventoryGoodsQuantity", Number(e) || 0)}
+                required
+                submited={submited}
               />
             </BaseForm>
 
 
 
-            <BaseForm label="หน่วยนับ" required>
+            <BaseForm label="หน่วยนับ" required={true}>
               <Dropdown
-                data={inventoryGoodsUnitDropDown}
-                value={selectedInventory?.inventoryGoodsUnitId ?? undefined}
+                data={[]}
+                // value={selectedInventory?.inventoryGoodsUnitId ?? undefined}
                 onChange={(val) => handleChange("inventoryGoodsUnitId", val)}
                 labelKey="dbdInventoryGoodsUnitName"
                 valueKey="inventoryGoodsUnitId"
                 placeholder="หน่วยนับ"
+                required
+                submited={submited}
               />
             </BaseForm>
 
             <div></div>
 
-            <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)" required>
+            <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)" required={true}>
               <InputText
                 placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)"
                 value={selectedInventory?.assetBahtAmount?.toString() ?? ""}
                 maxLength={51}
                 onChange={(e) => handleChange("assetBahtAmount", Number(e) || 0)}
+                required
+                submited={submited}
               />
             </BaseForm>
 
@@ -381,22 +408,25 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                 maxLength={51}
                 onChange={(e) => handleChange("assetBahtAmount", Number(e) || 0)}
                 disabled
+
               />
             </BaseForm>
 
 
 
-            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required>
+            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required={true}>
               <InputText
                 placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
                 value={selectedInventory?.guaranteeBahtAmount?.toString() ?? ""}
                 maxLength={51}
                 onChange={(e) => handleChange("guaranteeBahtAmount", Number(e) || 0)}
+                required
+                submited={submited}
               />
             </BaseForm>
 
 
-           <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required>
+            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required>
               <InputText
                 placeholder="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)"
                 value={numberToThaiText(selectedInventory?.guaranteeBahtAmount ?? 0)}
@@ -410,9 +440,9 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
 
 
-{/* 
+            {/* 
 
-            <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลังรวมทั้งหมด" required>
+            <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลังรวมทั้งหมด" required={true}>
               <InputText
                 placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลังรวมทั้งหมด"
                 value={selectedInventory?.assetBahtAmount?.toString() ?? ""}
@@ -425,7 +455,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
 
 
-            <BaseForm label="เลขที่">
+            <BaseForm label="เลขที่" required={true}>
               <InputText
                 placeholder="เลขที่"
                 value={selectedInventory?.address?.addressNumber ?? undefined}
@@ -433,6 +463,8 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                 onChange={(val) =>
                   handleChange(["address", "addressNumber"], val)
                 }
+                required
+                submited={submited}
               />
             </BaseForm>
 
@@ -448,7 +480,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
 
 
-            <BaseForm required label="จังหวัด">
+            <BaseForm required={true} label="จังหวัด">
               <Dropdown
                 data={provinceDropDown}
                 value={
@@ -500,12 +532,14 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                     undefined
                   );
                 }}
+                required
+                submited={submited}
               />
             </BaseForm>
 
 
 
-            <BaseForm required label="อำเภอ/เขต">
+            <BaseForm required={true} label="อำเภอ/เขต">
               <Dropdown
                 data={districtDropDown}
                 value={
@@ -549,12 +583,14 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                       });
                   }
                 }}
+                required
+                submited={submited}
               />
             </BaseForm>
 
 
 
-            <BaseForm required label="ตำบล/แขวง">
+            <BaseForm required={true} label="ตำบล/แขวง">
               <Dropdown
                 data={subDistrictDropDown}
                 value={
@@ -593,18 +629,22 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                       });
                   }
                 }}
+                required
+                submited={submited}
               />
             </BaseForm>
 
 
 
-            <BaseForm required label="รหัสไปรษณีย์">
+            <BaseForm required={true} label="รหัสไปรษณีย์">
               <InputText
                 placeholder="รหัสไปรษณีย์"
                 value={selectedInventory?.address?.postalCode ?? undefined}
                 onChange={(e) =>
                   handleChange(["address", "postalCode"], e)
                 }
+                required
+                submited={submited}
               />
             </BaseForm>
 
