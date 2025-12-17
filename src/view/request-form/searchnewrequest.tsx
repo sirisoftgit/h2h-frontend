@@ -13,7 +13,7 @@ import { useDialog } from "../../component/ui/dialog.component";
 import RequestFormService from "../../service/requestform.service";
 import { useNavigate } from "react-router-dom";
 
-const RequestFormSearch: React.FC = () => {
+const RequestFormSearchCreateNew: React.FC = () => {
     const [search, setSearch] = useState<string>()
     const [currentSearch, setCurrentSearch] = useState<string>()
     const [searchResult, setSearchResult] = useState<IRequestFormSearchResult[]>([])
@@ -187,7 +187,8 @@ const RequestFormSearch: React.FC = () => {
             }
 
             <div className="mt-[20px]">
-                <div className="ml-auto flex space-x-4 w-[190px] h-[40px]">
+                <div className="ml-auto flex justify-end space-x-4 h-[40px]">
+                    <div className="w-[85px]">
                     <Button
                         text="ย้อนกลับ"
                         textColor="white"
@@ -195,15 +196,17 @@ const RequestFormSearch: React.FC = () => {
                         onClick={() => navigate(-1)}
                         className="p-[12px] text-[16px]"
                     />
-                    <Button text="บันทึก"
+                    </div>
+                    {(searchResult.length > 0) && <div className="w-[100px]"><Button text="บันทึก"
                         className="p-[12px] text-[16px]"
                         onClick={handleSave}
                         bgColor={selectAssets.length === 0 ? "#A4A4A4" : undefined}
-                        disabled={selectAssets.length === 0} />
+                        disabled={selectAssets.length === 0} /></div>
+                    }
                 </div>
             </div>
         </Layout>
     </div>
 }
 
-export default RequestFormSearch;
+export default RequestFormSearchCreateNew;

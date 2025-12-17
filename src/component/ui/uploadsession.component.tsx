@@ -9,11 +9,16 @@ import { IFileInfo } from "../../model/file.model";
 interface UploadSessionProps {
   initialFiles: IFileInfo[];
   disabled?:boolean
+  required?:boolean
+  onNewfile?: ()=>void
+  ignore?:boolean
 }
 
 export interface IUploadSessionRef {
   getOldFiles: () => IFileInfo[];
   getNewFiles: () => IFileInfo[];
+  getIsRequired: () => boolean;
+  getIsIgnore: () => boolean;
 }
 
 export const UploadSession = forwardRef<IUploadSessionRef, UploadSessionProps>(
@@ -26,6 +31,12 @@ export const UploadSession = forwardRef<IUploadSessionRef, UploadSessionProps>(
       },
       getNewFiles: () => {
         return (draggerRef.current?.getNewFiles() as IFileInfo[]) ?? []
+      },
+      getIsRequired: ()=>{
+        return (props.required? props.required : false)
+      },
+      getIsIgnore: ()=>{
+        return (props.ignore? props.ignore : false)
       }
     }));
 
@@ -43,7 +54,8 @@ export const UploadSession = forwardRef<IUploadSessionRef, UploadSessionProps>(
           </div>}
 
           <div className="mt-2">
-            <UploadField ref={draggerRef} initialFiles={props.initialFiles} disabled={props.disabled}/>
+            <UploadField ref={draggerRef} initialFiles={props.initialFiles} disabled={props.disabled}
+            onNewfile={props.onNewfile}/>
           </div>
         </BaseForm>
       </div>

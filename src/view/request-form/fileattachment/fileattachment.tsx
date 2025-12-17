@@ -2,12 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../component/ui/button.component";
 import Layout from "../../../component/ui/layout.component";
 import Panel from "../../../component/ui/panel.component";
-import { COLORS } from "../../../const/color.const";
-import PopupDialog, {
-  IPopupRef,
-} from "../../../component/ui/popupdialog.component";
 import BaseForm from "../../../component/ui/baseform.component";
-import { UploadSession } from "../../../component/ui/uploadsession.component";
+import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
 import { IFileInfo } from "../../../model/file.model";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useToast } from "../../../component/ui/toastnotify.component";
@@ -16,16 +12,12 @@ import RequestFormFileAttachmentService from "../../../service/requestform-filea
 import { IFileAttachmentCancelReason, IFileAttachmentTemplate, IFileAttachmentTemplateItem } from "../../../model/request-form/fileattachment.model";
 import SingleRadio from "../../../component/ui/radiobutton.component";
 import { api } from "../../../service/http.service";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 type Params = {
   mode?: string;
   id?: string;
 };
-
-interface IUploadSessionRef {
-  getOldFiles: () => IFileInfo[],
-  getNewFiles: () => IFileInfo[]
-}
 
 const FileAttachment: React.FC = () => {
   const { mode, id } = useParams<Params>();
@@ -33,11 +25,15 @@ const FileAttachment: React.FC = () => {
 
   const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
   const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
-  const [selectCancelReason, setSelectCancelReason] = useState<number>()
+  const [selectCancelReason, setSelectCancelReason] = useState<number>(1)
+  const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
 
   const navigate = useNavigate();
   const { success, error } = useToast();
   const { showLoading, hideLoading } = useLoading();
+  const { openConfirmDialog } = useDialog();
+
+  const [submited, setSubmited] = useState<boolean>(false);
 
   const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
 
@@ -54,46 +50,42 @@ const FileAttachment: React.FC = () => {
               if (templateIndex < group[groupIndex].templates.length) {
                 if (group[groupIndex].templates[templateIndex].attachmentItems.length > 0) {
                   if (fileIndex < group[groupIndex].templates[templateIndex].attachmentItems.length) {
-                    if(group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].isDelete === true){
-                      recursiveGroup(group, groupIndex, templateIndex, fileIndex+1)
+                    if (group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].isDelete === true) {
+                      recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                       return
                     }
                     api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
                       group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                       console.log("finishFile")
-                      recursiveGroup(group, groupIndex, templateIndex, fileIndex+1)
+                      recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                     }).catch(error => {
                       console.error(error)
-                      recursiveGroup(group, groupIndex, templateIndex, fileIndex+1)
+                      recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                     })
                   }
                   else {
                     console.log("finishTem")
-                    recursiveGroup(group, groupIndex, templateIndex+1, 0)
+                    recursiveGroup(group, groupIndex, templateIndex + 1, 0)
                   }
                 }
-                else{
-                  recursiveGroup(group, groupIndex, templateIndex+1, 0)
+                else {
+                  recursiveGroup(group, groupIndex, templateIndex + 1, 0)
                 }
               }
               else {
                 console.log("finishGroup")
-                recursiveGroup(group, groupIndex+1, 0, 0)
+                recursiveGroup(group, groupIndex + 1, 0, 0)
               }
             }
-            else{
-              recursiveGroup(group, groupIndex+1, 0, 0)
+            else {
+              recursiveGroup(group, groupIndex + 1, 0, 0)
             }
           }
           else {
-            console.log("here")
-            console.log(convertLink)
             setTemplate(convertLink)
           }
         }
-
         recursiveGroup(res.attachmentGroups, 0, 0, 0)
-
         setCancelReason(res.cancelReasons)
         hideLoading()
       }).catch(err => {
@@ -113,52 +105,72 @@ const FileAttachment: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, id]);
 
-  const popupRef = useRef<IPopupRef>(null);
-
-  const handlePopup = () => {
-    popupRef.current?.openPopup();
-  };
-
-  const handleSave = () => {
-    const body = new FormData();
-    const deleteFileIds: number[] = []
-
-    Object.entries(uploadRefs.current).forEach(([templateNameEn, ref]) => {
-      const newFileList = ref?.getNewFiles()
-      if (newFileList) {
-        newFileList.forEach((fileInfo) => {
-          if (fileInfo.file) {
-            body.append(
-              `${templateNameEn}`,
-              fileInfo.file
-            );
+  const handleSave = (mode: "draft" | "save") => {
+    openConfirmDialog({
+      title: mode === "save" ? "ยืนยันการบันทึกแนบไฟล์สัญญาหลักประกัน" : "ยืนยันการบันทึกร่างแนบไฟล์สัญญาหลักประกัน",
+      message: mode === "save" ? "ยืนยันการบันทึกแนบไฟล์สัญญาหลักประกันใช่หรือไม่ ?" : "ยืนยันการบันทึกร่างแนบไฟล์สัญญาหลักประกันใช่หรือไม่ ?",
+      onClose: () => { },
+      onConfirm: () => {
+        //validate
+        if (mode === "save") {
+          setSubmited(true)
+          const errorTemplates: string[] = []
+          Object.entries(uploadRefs.current).forEach(([templateNameEn, ref]) => {
+            const newFileListCount = ref?.getNewFiles().length
+            const oldFileListCount = ref?.getOldFiles().filter(oldfile => (oldfile.isDelete === false)).length
+            const totalCount = (newFileListCount ?? 0) + (oldFileListCount ?? 0)
+            if ((totalCount === 0) && (ref?.getIsRequired() && (!(ref?.getIsIgnore())))) {
+              errorTemplates.push(templateNameEn)
+            }
+          })
+          if (errorTemplates.length > 0) {
+            setErrorTemplateName([...errorTemplates])
+            return
           }
-        });
-      }
-
-      const oldFileList = ref?.getOldFiles()
-      if (oldFileList) {
-        oldFileList.forEach((fileInfo) => {
-          if (fileInfo.isDelete === true) {
-            deleteFileIds.push(fileInfo.fileId as number)
+          else {
+            setErrorTemplateName([])
           }
-        });
+        }
+        const body = new FormData();
+        const deleteFileIds: number[] = []
+
+        Object.entries(uploadRefs.current).forEach(([templateNameEn, ref]) => {
+          const newFileList = ref?.getNewFiles()
+          if (newFileList) {
+            newFileList.forEach((fileInfo) => {
+              if (fileInfo.file) {
+                body.append(
+                  `${templateNameEn}`,
+                  fileInfo.file
+                );
+              }
+            });
+          }
+
+          const oldFileList = ref?.getOldFiles()
+          if (oldFileList) {
+            oldFileList.forEach((fileInfo) => {
+              if (fileInfo.isDelete === true) {
+                deleteFileIds.push(fileInfo.fileId as number)
+              }
+            });
+          }
+        })
+
+        if (deleteFileIds.length > 0) {
+          console.log(deleteFileIds.toString())
+          body.append("DeleteFiles", "[" + deleteFileIds.toString() + "]");
+        }
+
+        showLoading()
+        RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body).then(res => {
+          success({ title: "บันทึกสำเร็จ" })
+          hideLoading()
+        }).catch(err => {
+          error({ title: err.error })
+          hideLoading()
+        })
       }
-    })
-
-    if (deleteFileIds.length > 0) {
-      console.log(deleteFileIds.toString())
-      body.append("DeleteFiles", "[" + deleteFileIds.toString() + "]");
-    }
-
-
-    showLoading()
-    RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body).then(res => {
-      success({ title: "บันทึกสำเร็จ" })
-      hideLoading()
-    }).catch(err => {
-      error({ title: err.error })
-      hideLoading()
     })
   };
 
@@ -166,38 +178,13 @@ const FileAttachment: React.FC = () => {
     <div>
       <Layout header="แนบไฟล์สัญญาหลักประกัน">
         <>
-          <PopupDialog
-            header="ยืนยันการบันทึก"
-            ref={popupRef}
-            onClose={() => { }}
-          >
-            <div className="flex mt-6 space-x-4 mx-8 mb-4">
-              <div className="ml-auto flex space-x-4">
-                <Button
-                  text="ยกเลิก"
-                  bgColor={`${COLORS.BLACK[500]}`}
-                  textColor="white"
-                  className="p-[12px] text-[16px]"
-                  onClick={() => {
-                    popupRef.current?.closePopup();
-                  }}
-                />
-                <Button
-                  text="บันทึก"
-                  className="p-[12px] text-[16px]  min-w-[100px]"
-                  onClick={() => handleSave()}
-                />
-              </div>
-            </div>
-          </PopupDialog>
-
           <div className="grid grid-cols-1 gap-[1rem]">
             {template.map((templateGroup, index) => {
               return <div key={index}>
                 <div className="space-y-[1.5rem]">
                   <Panel header={templateGroup.attachmentGroupName}>
                     {
-                      (index === (template.length-1)) && cancelReason.length > 0 && <BaseForm key={index}
+                      (index === (template.length - 1)) && cancelReason.length > 0 && <BaseForm key={index}
                         label={"กรณีลูกค้ามีเหตุผิดปกติ"}
                         required={true}
                       ><div className="flex gap-[2rem] mt-[0.5rem]">
@@ -215,12 +202,29 @@ const FileAttachment: React.FC = () => {
                         </div></BaseForm>
                     }
                     {templateGroup.templates.map((template, index) => {
-                      return <div key={index} className={`${false ? "hidden" : ""}`}><BaseForm
+                      return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason)) ? "hidden" : ""}`}><BaseForm
                         label={template.templateNameTh}
                         required={template.isRequired}
                       >
                         <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
-                          initialFiles={template.attachmentItems} disabled={currentMode === "view"} />
+                          initialFiles={template.attachmentItems} disabled={currentMode === "view"}
+                          required={template.isRequired} ignore={(template.cancelType && template.cancelType.includes(selectCancelReason)) ? true : false}
+                          onNewfile={() => {
+                            const targetIndex = errorTemplateName.findIndex((name) => name === template.templateNameEn)
+                            if (targetIndex !== -1) {
+                              setErrorTemplateName(prev =>
+                                prev.filter(name => name !== template.templateNameEn)
+                              );
+                            }
+                          }} />
+                        {((template.isRequired && (errorTemplateName.includes(template.templateNameEn) ? true : false) && submited)) && (
+                          <div
+                            className="mt-[5px] text-[10px] font-normal"
+                            style={{ color: "#dc2626" }}
+                          >
+                            กรุณาแนบไฟล์
+                          </div>
+                        )}
                       </BaseForm></div>
                     })}
                   </Panel>
@@ -235,7 +239,7 @@ const FileAttachment: React.FC = () => {
                 <div className=" w-[85px] h-[40px]">
                   <Link to={"/request-form/insuranceregistration/" + mode + "/" + id}>
                     <Button
-                      text="ยกเลิก"
+                      text="ย้อนกลับ"
                       bgColor={`#6C757E`}
                       textColor="white"
                       className="text-[16px] font-bold"
@@ -248,14 +252,14 @@ const FileAttachment: React.FC = () => {
                     bgColor="#FFE0B2"
                     textColor="#EF6C00"
                     className="text-[16px] font-bold"
-                    onClick={() => { handleSave() }}
+                    onClick={() => { handleSave("draft") }}
                   />
                 </div>
                 <div className=" w-[100px] h-[40px]">
                   <Button
                     text="บันทึก"
                     className="text-[16px] font-bold"
-                    onClick={() => handlePopup()}
+                    onClick={() => { handleSave("save") }}
                   />
                 </div>
               </div>

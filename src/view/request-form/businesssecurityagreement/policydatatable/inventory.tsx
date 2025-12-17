@@ -20,6 +20,8 @@ import MasterService from "../../../../service/master.service";
 import { render } from "@testing-library/react";
 import { IRegistrationCreate } from "../../../../model/request-form/approvalrequest.model";
 import InventoryService from "../../../../service/inventory.service";
+import InputNumberFormat from "../../../../component/ui/inputnumber.component";
+import CurrencyTextService from "../../../../service/currencytext.service";
 
 // const mockData = [
 //   {
@@ -394,21 +396,20 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
             <div></div>
 
             <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)" required={true}>
-              <InputText
-                placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)"
-                value={selectedInventory?.assetBahtAmount?.toString() ?? ""}
-                maxLength={51}
-                onChange={(e) => handleChange("assetBahtAmount", Number(e) || 0)}
-                required
-                submited={submited}
-              />
+              <InputNumberFormat
+              placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)"
+              value={selectedInventory?.assetBahtAmount ?? undefined}
+              onChange={(e) => handleChange("assetBahtAmount", e)}
+              required
+              submited={submited}
+            />
             </BaseForm>
 
 
             <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลัง (ตัวอักษร)" required>
               <InputText
                 placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (ตัวอักษร)"
-                value={numberToThaiText(selectedInventory?.assetBahtAmount ?? 0)}
+                value={CurrencyTextService.numberToThaiText(selectedInventory?.assetBahtAmount ?? 0)}
                 maxLength={51}
                 onChange={(e) => handleChange("assetBahtAmount", Number(e) || 0)}
                 disabled
