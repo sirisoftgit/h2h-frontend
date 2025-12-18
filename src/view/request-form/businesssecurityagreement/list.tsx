@@ -239,7 +239,7 @@ const InsuranceregistrationPage: React.FC = () => {
             header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์"
             defaultOpen={true}
           >
-            <Amountinputform onChange={setAmountData} />
+            <Amountinputform value={policyData} onChange={setAmountData} />
           </Panel>
 
           <Panel header="ผู้ลงนาม" defaultOpen={true}>

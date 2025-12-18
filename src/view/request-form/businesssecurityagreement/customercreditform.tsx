@@ -5,6 +5,8 @@ import DatePicker from "../../../component/ui/datepicker.component";
 import { Dayjs } from "dayjs";
 import { ICreditProps } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
+import InputNumberFormat from "../../../component/ui/inputnumber.component";
+import CurrencyTextService from "../../../service/currencytext.service";
 
 interface IErrorMessage {
   DebtorName?: string;
@@ -99,10 +101,9 @@ console.log("hasDepositAccount:", hasDepositAccount);
       </BaseForm>
       <BaseForm label="Credit Limit (บาท)">
         <div className="w-full">
-          <InputText
+          <InputNumberFormat
             placeholder="100,000.00"
-            value={formData.creditLimit?.toString() ?? undefined}
-            maxLength={51}
+            value={formData.creditLimit}
             onChange={(e) => handleChange("creditLimit", e)}
             disabled
           />
@@ -112,7 +113,7 @@ console.log("hasDepositAccount:", hasDepositAccount);
         <div className="w-full">
           <InputText
             placeholder="หนึ่งแสนบาท"
-            value={formData.creditLimit?.toString() ?? undefined}
+            value={CurrencyTextService.numberToThaiText(formData.creditLimit || 0)}
             maxLength={51}
             onChange={(e) => handleChange("creditLimit", e)}
             disabled

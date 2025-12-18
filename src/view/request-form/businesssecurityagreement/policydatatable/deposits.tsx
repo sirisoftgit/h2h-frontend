@@ -10,6 +10,7 @@ import BaseForm from "../../../../component/ui/baseform.component";
 import Dropdown from "../../../../component/ui/dropdown.component";
 import InputText from "../../../../component/ui/inputtext.component";
 import InputNumberFormat from "../../../../component/ui/inputnumber.component";
+import CurrencyTextService from "../../../../service/currencytext.service";
 
 interface IDepositProps {
   value?: IAssetItemDepositAccount[];
@@ -130,6 +131,24 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
         />
       </div>
 
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
+      <BaseForm required label="มูลค่าหลักประกันรวม (บาท)">
+          <div className="w-full">
+            <InputNumberFormat
+             value={(value?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
+              disabled
+            />
+          </div>
+        </BaseForm>
+        <BaseForm required label="มูลค่าหลักประกันรวม (ตัวอักษร)">
+          <div className="w-full">
+            <InputText
+                value={CurrencyTextService.numberToThaiText((value?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0))}
+              disabled
+            />
+          </div>
+        </BaseForm>
+        </div>
       <PopupDialog ref={popupRef} header="บัญชีเงินฝาก">
         <div className="w-full">
           <div className="flex gap-4 mx-8 flex-wrap">
@@ -197,7 +216,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
               <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
                 <InputText
                   placeholder="มูลค่าหลักประกัน (ตัวอักษร)"
-                value={numberToThaiText(selectedDeposit?.assetBahtAmount ?? 0)}
+                value={CurrencyTextService.numberToThaiText(selectedDeposit?.assetBahtAmount ?? 0)}
                 disabled
                 />
               </BaseForm>
@@ -219,7 +238,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
               <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
                 <InputText
                   placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
-                value={numberToThaiText(selectedDeposit?.guaranteeBahtAmount ?? 0)}
+                value={CurrencyTextService.numberToThaiText(selectedDeposit?.guaranteeBahtAmount ?? 0)}
                 disabled
                 />
               </BaseForm>

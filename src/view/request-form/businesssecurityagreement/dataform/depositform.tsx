@@ -2,22 +2,24 @@ import { useEffect, useState } from "react";
 import BaseForm from "../../../../component/ui/baseform.component";
 import InputText from "../../../../component/ui/inputtext.component";
 import Dropdown from "../../../../component/ui/dropdown.component";
+import InputNumberFormat from "../../../../component/ui/inputnumber.component";
+import CurrencyTextService from "../../../../service/currencytext.service";
 
 interface IFormData {
   depositType: string;
   depositNumber: string;
   jointName: string;
   depositBranch: string;
-  collateralValue: string;
-  collateralAmount: string;
+  collateralValue: number;
+  collateralAmount: number;
 }
 interface IErrorMessage {
   depositType?: string;
   depositNumber?: string;
   jointName?: string;
   depositBranch?: string;
-  collateralValue?: string;
-  collateralAmount?: string;
+  collateralValue?: number;
+  collateralAmount?: number;
 }
 interface IMockType {
   value: string;
@@ -42,8 +44,8 @@ export const DepositForm: React.FC<Props> = ({ onChange }) => {
     depositNumber: "",
     jointName: "",
     depositBranch: "",
-    collateralValue: "",
-    collateralAmount: "",
+    collateralValue: 0,
+    collateralAmount: 0,
   });
 
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
@@ -110,27 +112,50 @@ export const DepositForm: React.FC<Props> = ({ onChange }) => {
           </BaseForm>
         </div>
 
-        <div className="w-[calc(50%-8px)]">
-          <BaseForm label="มูลค่าหลักประกัน (บาท)" required>
-            <InputText
-              placeholder="มูลค่าหลักประกัน"
-              value={formData.collateralValue ?? undefined}
-              maxLength={51}
-              onChange={(e) => handleChange("collateralValue", e)}
-            />
-          </BaseForm>
-        </div>
 
-        <div className="w-[calc(50%-8px)]">
-          <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน" required>
-            <InputText
-              placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-              value={formData.collateralAmount ?? undefined}
-              maxLength={51}
-              onChange={(e) => handleChange("collateralAmount", e)}
-            />
-          </BaseForm>
-        </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="มูลค่าหลักประกัน (บาท)" required>
+                <InputNumberFormat
+                  placeholder="มูลค่าหลักประกัน"
+                  value={formData?.collateralValue}
+                  onChange={(val) =>
+                    handleChange("collateralValue", Number(val) || 0)
+                  }
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
+                <InputText
+                  placeholder="มูลค่าหลักประกัน (ตัวอักษร)"
+                value={CurrencyTextService.numberToThaiText(formData?.collateralValue ?? 0)}
+                disabled
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required>
+                <InputNumberFormat
+                  placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
+                  value={formData?.collateralAmount}
+                  onChange={(val) =>
+                    handleChange("collateralAmount", Number(val) || 0)
+                  }
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
+                <InputText
+                  placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
+                value={CurrencyTextService.numberToThaiText(formData?.collateralAmount ?? 0)}
+                disabled
+                />
+              </BaseForm>
+            </div>
       </div>
     </div>
   );

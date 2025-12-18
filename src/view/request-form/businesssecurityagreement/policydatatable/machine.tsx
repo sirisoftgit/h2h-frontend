@@ -24,6 +24,8 @@ import { useToast } from "../../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../../component/ui/loading.component";
 import RequestFormService from "../../../../service/requestform.service";
 import DatePickerComponent from "../../../../component/ui/datepicker.component";
+import InputNumberFormat from "../../../../component/ui/inputnumber.component";
+import CurrencyTextService from "../../../../service/currencytext.service";
 
 interface IMachineProps {
   value?: IAssetItemMachine[];
@@ -251,6 +253,25 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
         />
       </div>
 
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
+      <BaseForm required label="มูลค่าหลักประกันรวม (บาท)">
+          <div className="w-full">
+            <InputNumberFormat
+             value={(value?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
+              disabled
+            />
+          </div>
+        </BaseForm>
+        <BaseForm required label="มูลค่าหลักประกันรวม (ตัวอักษร)">
+          <div className="w-full">
+            <InputText
+                value={CurrencyTextService.numberToThaiText((value?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0))}
+              disabled
+            />
+          </div>
+        </BaseForm>
+        </div>
       <PopupDialog ref={popupRef} header="เครื่องจักร">
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">

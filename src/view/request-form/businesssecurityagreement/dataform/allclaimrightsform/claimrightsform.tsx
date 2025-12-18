@@ -10,6 +10,8 @@ import SingleRadio from "../../../../../component/ui/radiobutton.component";
 import { IndividualForm } from "./individualform";
 import { JuristicForm } from "./juristicform";
 import { ClaimRightsRadio } from "./claimrightradio";
+import CurrencyTextService from "../../../../../service/currencytext.service";
+import InputNumberFormat from "../../../../../component/ui/inputnumber.component";
 
 interface IFormData {
   dbdContractTypeName: string;
@@ -20,8 +22,8 @@ interface IFormData {
   contractDate: string;
   dbdDocumentRights: string;
   claimRightAssetQuatity: string;
-  assetBahtAmount: string;
-  guaranteeBahtAmount: string;
+  assetBahtAmount: number;
+  guaranteeBahtAmount: number;
   guaranteeBahtAmountletter: string;
 
   houseNumber: string;
@@ -81,8 +83,8 @@ export const ClaimRightsForm: React.FC<Props> = ({ onChange }) => {
     contractDate: "",
     dbdDocumentRights: "",
     claimRightAssetQuatity: "",
-    assetBahtAmount: "",
-    guaranteeBahtAmount: "",
+    assetBahtAmount: 0,
+    guaranteeBahtAmount: 0,
     guaranteeBahtAmountletter: "",
 
     houseNumber: "",
@@ -206,37 +208,36 @@ export const ClaimRightsForm: React.FC<Props> = ({ onChange }) => {
         </div>
         <div className="w-[calc(50%-8px)]">
           <BaseForm label="มูลค่าทรัพย์สิน (บาท)" required>
-            <InputText
+            <InputNumberFormat
               placeholder="มูลค่าทรัพย์สิน (บาท)"
               value={formData.assetBahtAmount ?? undefined}
-              maxLength={51}
               onChange={(e) => handleChange("assetBahtAmount", e)}
               disabled
             />
           </BaseForm>
         </div>
-        <div className="w-[calc(50%-8px)]">
-          <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required>
-            <InputText
-              placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-              value={formData.guaranteeBahtAmount ?? undefined}
-              maxLength={51}
-              onChange={(e) => handleChange("guaranteeBahtAmount", e)}
-              disabled
-            />
-          </BaseForm>
-        </div>
-        <div className="w-[calc(50%-8px)]">
-          <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required>
-            <InputText
-              placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-              value={formData.guaranteeBahtAmountletter ?? undefined}
-              maxLength={51}
-              onChange={(e) => handleChange("guaranteeBahtAmountletter", e)}
-              disabled
-            />
-          </BaseForm>
-        </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required>
+                <InputNumberFormat
+                  placeholder="จำนวนเงินที่เป็นหลักประกัน (บาท)"
+                  value={formData.guaranteeBahtAmount}
+                  onChange={(val) =>
+                    handleChange("guaranteeBahtAmount", Number(val) || 0)
+                  }
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required>
+                <InputText
+                  placeholder="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)"
+                value={CurrencyTextService.numberToThaiText(formData.guaranteeBahtAmount ?? 0)}
+                disabled
+                />
+              </BaseForm>
+            </div>
         <ClaimRightsRadio check={isDbdContractTypeName}/>
 
         <div className="w-[calc(50%-8px)] flex items-center gap-2">

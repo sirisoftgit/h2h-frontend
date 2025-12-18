@@ -16,6 +16,9 @@ import {
   IAssetItemTree,
 } from "../../../model/request-form/insuranceregistration/assetitem.model";
 import { TreeData } from "./policydatatable/treedata";
+import InputText from "../../../component/ui/inputtext.component";
+import InputNumberFormat from "../../../component/ui/inputnumber.component";
+import CurrencyTextService from "../../../service/currencytext.service";
 
 interface IFormData {
   assetItemClaimRight?: IAssetItemClaimRight[];
@@ -99,7 +102,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
         {/* เช็คบ็อกซ์ด้านซ้าย */}
         <BaseForm required label="ประเภทหลักประกัน">
           <div className="border rounded-lg p-4 bg-[#F9FAFB]">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {items.map((label) => {
                 const checked = isAssetChecked(label);
 
