@@ -383,7 +383,19 @@ const RequestFormList: React.FC = () => {
                         }, {
                             header: "ประเภทจดทะเบียน",
                             key: "requestType",
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap",
+                            render: (data) => {
+                                switch (data.requestType) {
+                                    case "new":
+                                        return "จดทะเบียนใหม่"
+                                    case "change":
+                                        return "จดแก้ไข"
+                                    case "cancel":
+                                        return "ยกเลิก"
+                                    default:
+                                        return "-"
+                                }
+                            }
                         }, {
                             header: "เลขที่สัญญา (CBS)",
                             key: "loanContractNumber",
