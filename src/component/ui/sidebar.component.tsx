@@ -157,8 +157,8 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/setting.svg",
       label: "การตั้งค่า",
-      accessCategoryId: undefined,
-      bypass: true,
+      accessCategoryId: [1],
+      bypass: undefined,
       children: [
         {
           label: "การจัดการสิทธิผู้ใช้งาน",

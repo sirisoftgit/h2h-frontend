@@ -31,4 +31,5 @@ export interface IFileAttachmentForRender {
     cancelReasonId?:number
     statusName: string
     statusId: number
+    requestType: string
 }

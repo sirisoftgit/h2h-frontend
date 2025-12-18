@@ -29,6 +29,7 @@ import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useDialog } from "../../../component/ui/dialog.component";
 import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
+import { api } from "../../../service/http.service";
 
 type Params = {
   mode?: string;
@@ -58,6 +59,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const [insuranceData, setInsuranceData] = useState({}); //ผู้ลงนาม
 
   const [status, setStatus] = useState<number>(); //doc status id 
+  const [downloadUrl, setDownloadUrl] = useState<string>("");
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
@@ -90,6 +92,17 @@ const InsuranceregistrationPage: React.FC = () => {
           );
           setPolicyData(res.assetItem || {});
           hideLoading();
+
+          if ((res.statusId ?? 0) >= 2 || (res.statusId ?? 4) <= 3) {
+            showLoading()
+            api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
+              setDownloadUrl(newlink)
+              hideLoading()
+            }).catch(error => {
+              console.error(error)
+              hideLoading()
+            })
+          }
         })
         .catch((err) => {
           error({ title: err.error });
@@ -152,7 +165,7 @@ const InsuranceregistrationPage: React.FC = () => {
               popupRef.current?.closePopup();
               success({ title: "บันทึกข้อมูลสำเร็จ" });
               hideLoading();
-              window.location.reload();
+              //window.location.reload();
             })
             .catch((err) => {
               popupRef.current?.closePopup();
@@ -254,18 +267,21 @@ const InsuranceregistrationPage: React.FC = () => {
             />
           </div>
           <div className="w-[90px] h-[40px]">
-            {(status ?? 0) < 3 ?
+            {(!((status ?? 0) >= 2) && ((status ?? 4) <= 3)) ?
               <Button
                 text="ดาวน์โหลด"
                 bgColor={COLORS.BLACK[400]}
                 textColor="#ffffffff"
                 disabled={(status ?? 0) < 3}
               /> :
-              <Button
-                text="ดาวน์โหลด"
-                bgColor={COLORS.BLACK[500]}
-                textColor="#ffffffff"
-              />
+              <a href={downloadUrl} target="_blank" rel="noopener noreferrer" download={"สัญญาหลักประกันทางธุรกิจ"}>
+                <Button
+                  text="ดาวน์โหลด"
+                  bgColor={COLORS.BLACK[500]}
+                  textColor="#ffffffff"
+                />
+              </a>
+
             }
           </div>
           <div className="w-[90px] h-[40px]">

@@ -359,14 +359,21 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             <div className="col-span-2">
               <DataTable
                 header="ข้อมูลผู้ให้หลักประกัน"
-                data={value ?? []}
-                columns={[
-                  { header: "ประเภทผู้ให้หลักประกัน", key: "a" },
-                  { header: "ชื่อผู้ให้หลักประกัน", key: "b" },
-                  { header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุลคล", key: "c" },
-                  { header: "CIF", key: "d" },
-
-                ]}
+                data={selectedClaimRight?.collacteralOwnerInfos ?? []}
+         columns={[
+                { header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                return data.personType?.personTypeTh
+              },},
+                { header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                return data.individualInfo?.firstNameTh + ' ' +data.individualInfo?.lastNameTh
+              }, },
+                { header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "" , render: (data) => {
+                return data.individualInfo?.identificationDocumentValue
+              },},
+                { header: "CIF", key: "" , render: (data) => {
+                return data.cifNumber
+              },},
+              ]}
                 showNo
                 showAction={false}
                 showEdit={false}
