@@ -15,7 +15,6 @@ import { useDialog } from "../../../component/ui/dialog.component";
 import { COLORS } from "../../../const/color.const";
 
 type Params = {
-  mode?: string;
   id?: string;
 };
 

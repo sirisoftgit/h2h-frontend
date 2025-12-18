@@ -3,6 +3,7 @@ import { IRequestFormDashboard, IRequestFormList } from "../model/request-form/d
 import {  IRegistrationCreate } from "../model/request-form/insuranceregistration/insuranceregistration";
 import {
   IAssetItemForCreate,
+  IDataForCreate,
   IRequestFormSearchResult,
 } from "../model/request-form/search.model";
 import { api } from "./http.service";
@@ -17,6 +18,13 @@ const RequestFormService = {
 
   async registration(payload:IRequestFormSearchResult[]): Promise<{requestFormId:string|null}> {
     return api.post(`/api/registeration/new`, payload);
+  },
+
+  //search for change or cancel
+  async searchAssetByNo(
+    requestFormNumber: string
+  ): Promise<IDataForCreate[]> {
+    return api.get(`/api/registeration/search/${requestFormNumber}`);
   },
 
   //dashboard
