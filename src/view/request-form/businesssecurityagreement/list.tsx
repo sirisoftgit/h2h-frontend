@@ -303,24 +303,24 @@ const InsuranceregistrationPage: React.FC = () => {
                 </Link>
               }
             </div>
-          </>}
-          <div className="w-[90px] h-[40px]">
-            <Button
-              text="บันทึกร่าง"
-              bgColor="#ffe0b2"
-              textColor="#f17e1c"
-              onClick={() => handleSave("draft")}
-            />
-          </div>
+            <div className="w-[90px] h-[40px]">
+              <Button
+                text="บันทึกร่าง"
+                bgColor="#ffe0b2"
+                textColor="#f17e1c"
+                onClick={() => handleSave("draft")}
+              />
+            </div>
 
-          <div className="w-[90px] h-[40px]">
-            <Button
-              text="บันทึก"
-              bgColor={`${COLORS.GREEN[600]}`}
-              textColor="#ffffff"
-              onClick={() => handleSave("save")}
-            />
-          </div>
+            <div className="w-[90px] h-[40px]">
+              <Button
+                text="บันทึก"
+                bgColor={`${COLORS.GREEN[600]}`}
+                textColor="#ffffff"
+                onClick={() => handleSave("save")}
+              />
+            </div>
+          </>}
         </div>
       </>
     </Layout>
