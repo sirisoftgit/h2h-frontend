@@ -98,12 +98,12 @@ export const Amountinputform: React.FC<Props> = ({ onChange, value }) => {
         <BaseForm required label="จำนวนเงินที่ใช้เป็นหลักประกันรวม (บาท)">
           <div className="w-full">
             <InputNumberFormat
-             value={(value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
+             value={(value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)}
               disabled
             />
           </div>
@@ -111,12 +111,12 @@ export const Amountinputform: React.FC<Props> = ({ onChange, value }) => {
         <BaseForm required label="จำนวนเงินที่ใช้เป็นหลักประกันรวม (ตัวอักษร)">
           <div className="w-full">
             <InputText
-                value={CurrencyTextService.numberToThaiText((value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0))}
+                value={CurrencyTextService.numberToThaiText((value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0))}
               disabled
             />
           </div>

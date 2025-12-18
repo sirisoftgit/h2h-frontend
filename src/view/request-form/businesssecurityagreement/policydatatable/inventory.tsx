@@ -300,24 +300,6 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
       </div>
 
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
-      <BaseForm required label="มูลค่าหลักประกันรวม (บาท)">
-          <div className="w-full">
-            <InputNumberFormat
-             value={(value?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
-              disabled
-            />
-          </div>
-        </BaseForm>
-        <BaseForm required label="มูลค่าหลักประกันรวม (ตัวอักษร)">
-          <div className="w-full">
-            <InputText
-                value={CurrencyTextService.numberToThaiText((value?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0))}
-              disabled
-            />
-          </div>
-        </BaseForm>
-        </div>
       <PopupDialog ref={popupRef} header="สินค้าคงคลัง">
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
