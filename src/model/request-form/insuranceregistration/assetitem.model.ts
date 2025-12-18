@@ -54,7 +54,7 @@ export interface IAssetItemClaimRight {
   snapDbdClaimSpecificDebtorName?: string;
   snapDbdContactTypeCode?: string;
   snapDbdContactTypeName?: string;
-  collacteralOwnerInfos?:IPersonInfo[];
+  collacteralOwnerInfos?: IPersonInfo[];
 }
 
 export interface IAssetItemDepositAccount {
@@ -88,7 +88,7 @@ export interface IAssetItemDepositAccount {
   snapCbsProductTypeName?: string;
   snapDbdDepositAccountTypeCode?: string;
   snapDbdDepositAccountTypeName?: string;
-  collacteralOwnerInfos?:IPersonInfo[];
+  collacteralOwnerInfos?: IPersonInfo[];
 }
 
 export interface IAssetItemInventoryGoods {
@@ -132,7 +132,7 @@ export interface IAssetItemInventoryGoods {
   snapDbdInventoryGoodsTypeName?: string;
   snapDbdInventoryGoodsUnitCode?: string;
   snapDbdInventoryGoodsUnitName?: string;
-  collacteralOwnerInfos?:IPersonInfo[];
+  collacteralOwnerInfos?: IPersonInfo[];
 }
 
 export interface IAssetItemMachine {
@@ -195,7 +195,7 @@ export interface IAssetItemMachine {
 
   snapDbdMachineDocumentTypeCode?: string;
   snapDbdMachineDocumentTypeName?: string;
-  collacteralOwnerInfos?:IPersonInfo[];
+  collacteralOwnerInfos?: IPersonInfo[];
 }
 
 export interface IAssetItemRentalRight {
@@ -251,7 +251,7 @@ export interface IAssetItemRentalRight {
   snapDbdRentalAssetTypeName?: string;
   snapDbdRentalTypeCode?: string;
   snapDbdRentalTypeName?: string;
-  collacteralOwnerInfos?:IPersonInfo[];
+  collacteralOwnerInfos?: IPersonInfo[];
 }
 
 export interface IAssetItemTree {
@@ -286,5 +286,6 @@ export interface IAssetItemTree {
   treeQuantity: number;
   treeTypeId: number;
   treeTypeOtherDetail: string;
-  collacteralOwnerInfos?:IPersonInfo[];
+  collacteralOwnerInfos?: IPersonInfo[];
 }
+

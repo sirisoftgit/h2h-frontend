@@ -6,32 +6,31 @@ import RequestFormService from "../../../service/requestform.service";
 import {
   IRm1Props,
   IRm2Props,
+  IinsuranceProps,
 } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { IEmployee } from "../../../model/employee.model";
 
-interface IFormData {
-  collateralName: string;
-  collateralPosition: string;
-  witnessAndCertifier1: string;
-  witnessAndCertifier2: string;
-}
-interface IErrorMessage {
-  collateralName?: string;
-  collateralPosition?: string;
-  witnessAndCertifier1?: string;
-  witnessAndCertifier2?: string;
-}
+// interface IErrorMessage {
+//   employee: IEmployee;
+//   collateralName?: string;
+//   collateralPosition?: string;
+//   witnessAndCertifier1?: string;
+//   witnessAndCertifier2?: string;
+// }
 interface Props {
-  value?: Partial<IFormData>;
-  onChange?: (data: any) => void;
+  value?: Partial<IinsuranceProps>;
+  onChange: (data: IinsuranceProps) => void;
 }
-export const Insuranceform: React.FC<Props> = ({ onChange }) => {
+export const Insuranceform: React.FC<Props> = ({ value={},onChange }) => {
   const { success, error } = useToast();
   useEffect(() => {
     RequestFormService.getRegistrationCreate()
       .then((res) => {
         setRm2DropDown(res.rm2);
         setRm1DropDown(res.rm1);
+
+        
       })
       .catch((err) => {
         error({ title: err.error });
@@ -41,28 +40,18 @@ export const Insuranceform: React.FC<Props> = ({ onChange }) => {
     IRm2Props[]
   >([]);
 
+
+
   const [rm1DropDown, setRm1DropDown] =
     useState<IRm1Props[]>([]);
 
-  const [formData, setFormData] = useState<IFormData>({
-    collateralName: "",
-    collateralPosition: "",
-    witnessAndCertifier1: "",
-    witnessAndCertifier2: "นางสาว สราวลี นันทภักดิ์",
-  });
 
-  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
+  // const [errorMessage, setErrorMessage] = useState<Partial<IErrorMessage>>({});
 
-  const handleChange = (key: keyof IFormData, value: any) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-    if (errorMessage[key]) {
-      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
-    }
+  const handleChange = (key: keyof IinsuranceProps, value: any) => {
+    const copyData:IinsuranceProps = {...value,[key]:value}
+    onChange(copyData)
   };
-
-  useEffect(() => {
-    onChange?.(formData);
-  }, [formData]);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
@@ -70,21 +59,23 @@ export const Insuranceform: React.FC<Props> = ({ onChange }) => {
         <div className="w-full">
           <Dropdown
             data={rm2DropDown}
-            value={formData.collateralName ?? undefined}
-            onChange={(val) => handleChange("collateralName", val)}
-            labelKey="label"
-            valueKey="value"
+            value={value.assignedRM2 ?? undefined}
+            onChange={(val) => handleChange("assignedRM2", val)}
+            labelKey="employee"
+            valueKey="assignedRM2"
             placeholder="ระบุชื่อผู้รับหลักประกัน"
           />
         </div>
       </BaseForm>
       <BaseForm label="ตำแหน่งผู้รับหลักประกัน">
         <div className="w-full">
-          <InputText
-            value={formData.collateralPosition ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("collateralPosition", e)}
-            placeholder="ไม่ระบุ"
+          <Dropdown
+            data={rm2DropDown}
+            value={value.assignedRM2 ?? undefined}
+            onChange={(val) => handleChange("assignedRM2", val)}
+            labelKey="roleName"
+            valueKey="assignedRM2"
+            placeholder="ระบุชื่อผู้รับหลักประกัน"
             disabled
           />
         </div>
@@ -93,10 +84,10 @@ export const Insuranceform: React.FC<Props> = ({ onChange }) => {
         <div className="w-full">
           <Dropdown
             data={rm1DropDown}
-            value={formData.witnessAndCertifier1 ?? undefined}
-            onChange={(val) => handleChange("witnessAndCertifier1", val)}
-            labelKey="label"
-            valueKey="value"
+            value={value.payarn ?? undefined}
+            onChange={(val) => handleChange("payarn", val)}
+            labelKey="employee"
+            valueKey="assignedRM1"
             placeholder="ระบุชื่อพยานและผู้รับรอง"
           />
         </div>
@@ -104,9 +95,9 @@ export const Insuranceform: React.FC<Props> = ({ onChange }) => {
       <BaseForm label="ชื่อพยานและผู้รับรอง (2)">
         <div className="w-full">
           <InputText
-            value={formData.witnessAndCertifier2 ?? undefined}
+            value={value.assignedRM1?.toString() ?? undefined}
             maxLength={51}
-            onChange={(e) => handleChange("witnessAndCertifier2", e)}
+            onChange={(e) => handleChange("assignedRM1", e)}
             disabled
           />
         </div>

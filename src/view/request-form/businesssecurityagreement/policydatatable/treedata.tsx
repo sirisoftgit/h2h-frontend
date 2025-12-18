@@ -20,10 +20,15 @@ import {
   IDistrictMaster,
   IProvinceMaster,
   ISubDistrictMaster,
+  ITitleDeedTypeMaster,
 } from "../../../../model/master/masterdata.model";
 import { useToast } from "../../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../../component/ui/loading.component";
 import RequestFormService from "../../../../service/requestform.service";
+import CurrencyTextService from "../../../../service/currencytext.service";
+import InputNumberFormat from "../../../../component/ui/inputnumber.component";
+import TreeTypeService from "../../../../service/treedata.service";
+import ITitleDeedTypeMasterService from "../../../../service/treedata.service";
 
 interface ITreeProps {
   value?: IAssetItemTree[];
@@ -62,6 +67,10 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
     ISubDistrictMaster[]
   >([]);
 
+  const [titleDeed, setTitleDeedDropDown] = useState<
+    ITitleDeedTypeMaster[]
+  >([]);
+
   const { success, error } = useToast();
   const { showLoading, hideLoading } = useLoading();
 
@@ -78,6 +87,9 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
         error({ title: err.error });
         hideLoading();
       });
+    ITitleDeedTypeMasterService.getDropDownITitleDeedTypeMaster().then((res) => {
+      setTitleDeedDropDown(res);
+    });
   };
 
   const handleChange = (path: string | string[], value: any) => {
@@ -129,52 +141,6 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
     popupRef.current?.closePopup();
   };
 
-  //ฟังชั่นคิดเงินเป็นตัวอักษร
-  const thNum = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
-  const thUnit = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน"];
-
-  function convertUnderMillion(num: number): string {
-    let str = "";
-    const digits = num.toString().split("").reverse();
-
-    for (let i = 0; i < digits.length; i++) {
-      const n = Number(digits[i]);
-      if (n === 0) continue;
-
-      if (i === 1 && n === 1) str = "สิบ" + str;
-      else if (i === 1 && n === 2) str = "ยี่สิบ" + str;
-      else if (i === 0 && n === 1 && digits.length > 1) str = "เอ็ด" + str;
-      else str = thNum[n] + thUnit[i] + str;
-    }
-    return str;
-  }
-
-  function numberToThaiText(num: number): string {
-    if (!num) return "ศูนย์บาทถ้วน";
-
-    let n = Math.floor(Math.abs(num));
-    let result = "";
-    let unitCount = 0;
-
-    while (n > 0) {
-      const block = n % 1_000_000;
-      if (block > 0) {
-        const text = convertUnderMillion(block);
-        if (unitCount === 0) result = text + result;
-        else result = text + "ล้าน".repeat(unitCount) + result;
-      }
-      n = Math.floor(n / 1_000_000);
-      unitCount++;
-    }
-
-    // ✅ เงื่อนไขที่คุณต้องการ: ถ้าลงท้ายด้วย 1 ให้เป็น "เอ็ด" ตลอด
-    if (Math.floor(Math.abs(num)) % 10 === 1 && result.endsWith("หนึ่ง")) {
-      result = result.slice(0, -"หนึ่ง".length) + "เอ็ด";
-    }
-
-    return result + "บาทถ้วน";
-  }
-  //จบฟังชั่นคิดเงินเป็นตัวอักษร
 
   const isTitleDeedOther = selectedTree?.titleDeedTypeId === 7;
 
@@ -218,10 +184,13 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
 
             <BaseForm label="ประเภทเอกสารสิทธิ" required={true}>
               <Dropdown
-                data={[]}
-                labelKey="label"
-                valueKey="value"
-                onChange={() => { }}
+                data={titleDeed}
+                value={selectedTree?.titleDeedTypeId ?? undefined}
+                onChange={(val) =>
+                  handleChange("titleDeedTypeId", val)
+                }
+                labelKey="dbdTitleDeedTypeName"
+                valueKey="titleDeedTypeId"
                 required
                 submited={submited}
               />
@@ -450,11 +419,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
             {/* ================= มูลค่าหลักประกัน ================= */}
 
             <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
-                value={selectedTree?.guaranteeBahtAmount?.toString() ?? ""}
+                value={selectedTree?.guaranteeBahtAmount ?? undefined}
                 onChange={(val) =>
-                  handleChange("guaranteeBahtAmount", Number(val) || 0)
+                  handleChange("guaranteeBahtAmount", val)
                 }
                 required
                 submited={submited}
@@ -465,16 +434,16 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
             <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
               <InputText
                 placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
-                value={numberToThaiText(selectedTree?.guaranteeBahtAmount ?? 0)} disabled />
+                value={CurrencyTextService.numberToThaiText(selectedTree?.guaranteeBahtAmount ?? 0)} disabled />
             </BaseForm>
 
 
             <BaseForm label="มูลค่าหลักประกันรวม (บาท)" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="มูลค่าหลักประกันรวม (บาท) "
-                value={selectedTree?.assetBahtAmount?.toString() ?? ""}
+                value={selectedTree?.assetBahtAmount ?? undefined}
                 onChange={(val) =>
-                  handleChange("assetBahtAmount", Number(val) || 0)
+                  handleChange("assetBahtAmount", val)
                 }
                 required
                 submited={submited}
@@ -487,27 +456,35 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
               required
             >
               <InputText placeholder="มูลค่าหลักประกันรวม (ตัวอักษร)"
-                value={numberToThaiText(selectedTree?.assetBahtAmount ?? 0)} disabled />
+                value={CurrencyTextService.numberToThaiText(selectedTree?.assetBahtAmount ?? 0)} disabled />
             </BaseForm>
 
             <div className="col-span-2">
               <DataTable
                 header="ข้อมูลผู้ให้หลักประกัน"
-               data={selectedTree?.collacteralOwnerInfos ?? []}
-         columns={[
-                { header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.personType?.personTypeTh
-              },},
-                { header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.individualInfo?.firstNameTh + ' ' +data.individualInfo?.lastNameTh
-              }, },
-                { header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "" , render: (data) => {
-                return data.individualInfo?.identificationDocumentValue
-              },},
-                { header: "CIF", key: "" , render: (data) => {
-                return data.cifNumber
-              },},
-              ]}
+                data={selectedTree?.collacteralOwnerInfos ?? []}
+                columns={[
+                  {
+                    header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.personType?.personTypeTh
+                    },
+                  },
+                  {
+                    header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                    },
+                  },
+                  {
+                    header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                      return data.individualInfo?.identificationDocumentValue
+                    },
+                  },
+                  {
+                    header: "CIF", key: "", render: (data) => {
+                      return data.cifNumber
+                    },
+                  },
+                ]}
                 showNo
                 showAction={false}
                 showEdit={false}

@@ -1,3 +1,4 @@
+import { IEmployee } from "../../employee.model";
 import { IBaacBranchMaster } from "../../master/masterdata.model";
 import { IAssetItem, IAssetItemMachine } from "./assetitem.model";
 
@@ -12,6 +13,8 @@ export interface IRegistrationGetEditResponse {
   collacteralOwnerInfos?: IPersonInfo[];
   debtorInfo?: IPersonInfo;
   statusId?:number;
+  assignedRM1?: number;
+  assignedRM2?: number;
 }
 
 export interface IRegistrationPayload {
@@ -112,19 +115,12 @@ export interface IAmountProps {
   DebtorName?: string;
 }
 
-export interface IinsuranceProps {
-  assignedRM2: string;
-  assignedRM1: string;
-}
+// export interface IinsuranceProps {
+//   assignedRM2: string;
+//   assignedRM1: string;
+// }
 
-export interface IRm1Props{
-  value?: string;
-  label?: string;
-}
-export interface IRm2Props{
-  value?: string;
-  label?: string;
-}
+
 
 export interface IRegistrationCreate {
     baacBranchMasterClass: IBaacBranchMaster[],
@@ -136,4 +132,20 @@ export interface IRegistrationCreate {
     countryClass:[],
     assetGroupInfo:[],
     juristic: [],
+}
+
+export interface IinsuranceProps {
+  assignedRM2?:number
+  payarn?:string
+  assignedRM1?:number
+}
+
+export interface IRm1Props{
+  employee?: string;
+  assignedRM1?:number
+}
+export interface IRm2Props{
+  employee?: string;
+  assignedRM2?:number
+  roleName?:string
 }

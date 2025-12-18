@@ -24,6 +24,8 @@ import { useToast } from "../../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../../component/ui/loading.component";
 import RequestFormService from "../../../../service/requestform.service";
 import DatePickerComponent from "../../../../component/ui/datepicker.component";
+import CurrencyTextService from "../../../../service/currencytext.service";
+import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 
 interface IMachineProps {
   value?: IAssetItemMachine[];
@@ -102,50 +104,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
 
   const [showForm, setShowForm] = useState(false);
 
-  const thNum = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
-  const thUnit = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน"];
-
-  function convertUnderMillion(num: number): string {
-    let str = "";
-    const digits = num.toString().split("").reverse();
-
-    for (let i = 0; i < digits.length; i++) {
-      const n = Number(digits[i]);
-      if (n === 0) continue;
-
-      if (i === 1 && n === 1) str = "สิบ" + str;
-      else if (i === 1 && n === 2) str = "ยี่สิบ" + str;
-      else if (i === 0 && n === 1 && digits.length > 1) str = "เอ็ด" + str;
-      else str = thNum[n] + thUnit[i] + str;
-    }
-    return str;
-  }
-
-  function numberToThaiText(num: number): string {
-    if (!num) return "ศูนย์บาทถ้วน";
-
-    let n = Math.floor(Math.abs(num));
-    let result = "";
-    let unitCount = 0;
-
-    while (n > 0) {
-      const block = n % 1_000_000;
-      if (block > 0) {
-        const text = convertUnderMillion(block);
-        if (unitCount === 0) result = text + result;
-        else result = text + "ล้าน".repeat(unitCount) + result;
-      }
-      n = Math.floor(n / 1_000_000);
-      unitCount++;
-    }
-
-    // ✅ เงื่อนไขที่คุณต้องการ: ถ้าลงท้ายด้วย 1 ให้เป็น "เอ็ด" ตลอด
-    if (Math.floor(Math.abs(num)) % 10 === 1 && result.endsWith("หนึ่ง")) {
-      result = result.slice(0, -"หนึ่ง".length) + "เอ็ด";
-    }
-
-    return result + "บาทถ้วน";
-  }
 
   const handleChange = (path: string | string[], value: any) => {
     setSelectedMachine((prev) => {
@@ -199,6 +157,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
       || !selectedMachine?.machineModel || !selectedMachine?.yearOfManufacture
       || !selectedMachine?.machineSerialNumber || !selectedMachine?.machineQuantity
       || !selectedMachine?.assetBahtAmount || selectedMachine?.guaranteeBahtAmount
+      || !selectedMachine?.referenceMachineDocumentTypeId || selectedMachine?.machineType
       || !selectedMachine?.registraName || !selectedMachine?.otherCreditorAddress?.addressNumber
       || !selectedMachine?.otherCreditorAddress?.moo || !selectedMachine?.otherCreditorAddress?.building
       || !selectedMachine?.otherCreditorAddress?.roomNumber || !selectedMachine?.otherCreditorAddress?.floor
@@ -394,11 +353,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
 
 
                 <BaseForm label="มูลค่าหลักประกัน (บาท)" required={true}>
-                  <InputText
+                  <InputNumberFormat
                     placeholder="มูลค่าหลักประกัน (บาท)"
-                    value={selectedMachine?.assetBahtAmount?.toString() ?? ""}
+                    value={selectedMachine?.assetBahtAmount ?? undefined}
                     onChange={(val) =>
-                      handleChange("assetBahtAmount", Number(val) || 0)
+                      handleChange("assetBahtAmount", val)
                     }
                     required
                     submited={submited}
@@ -409,7 +368,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
 
                 <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
                   <InputText placeholder="มูลค่าหลักประกัน (ตัวอักษร)"
-                    value={numberToThaiText(selectedMachine?.assetBahtAmount ?? 0)}
+                    value={CurrencyTextService.numberToThaiText(selectedMachine?.assetBahtAmount ?? 0)}
                     disabled />
                 </BaseForm>
 
@@ -419,13 +378,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                   label="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
                   required={true}
                 >
-                  <InputText
+                  <InputNumberFormat
                     placeholder="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
                     value={
-                      selectedMachine?.guaranteeBahtAmount?.toString() ?? ""
+                      selectedMachine?.guaranteeBahtAmount ?? undefined
                     }
                     onChange={(val) =>
-                      handleChange("guaranteeBahtAmount", Number(val) || 0)
+                      handleChange("guaranteeBahtAmount", val)
                     }
                     required
                     submited={submited}
@@ -436,7 +395,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
 
                 <BaseForm label="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)" required>
                   <InputText placeholder="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)"
-                    value={numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)} disabled />
+                    value={CurrencyTextService.numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)} disabled />
                 </BaseForm>
 
 
@@ -458,12 +417,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                   <InputText
                     placeholder="ประเภทจดทะเบียน"
                     value={
-                      selectedMachine?.snapDbdMachineDocumentTypeName ??
+                      selectedMachine?.machineryOwnerShipDocument ??
                       undefined
                     }
                     maxLength={51}
                     onChange={(val) =>
-                      handleChange("snapDbdMachineDocumentTypeName", val)
+                      handleChange("machineryOwnerShipDocument", val)
                     }
                   />
                 </BaseForm>
@@ -807,20 +766,28 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                   <DataTable
                     header="ข้อมูลผู้ให้หลักประกัน"
                     data={selectedMachine?.collacteralOwnerInfos ?? []}
-         columns={[
-                { header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.personType?.personTypeTh
-              },},
-                { header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.individualInfo?.firstNameTh + ' ' +data.individualInfo?.lastNameTh
-              }, },
-                { header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "" , render: (data) => {
-                return data.individualInfo?.identificationDocumentValue
-              },},
-                { header: "CIF", key: "" , render: (data) => {
-                return data.cifNumber
-              },},
-              ]}
+                    columns={[
+                      {
+                        header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                          return data.personType?.personTypeTh
+                        },
+                      },
+                      {
+                        header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                          return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                        },
+                      },
+                      {
+                        header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                          return data.individualInfo?.identificationDocumentValue
+                        },
+                      },
+                      {
+                        header: "CIF", key: "", render: (data) => {
+                          return data.cifNumber
+                        },
+                      },
+                    ]}
                     showNo
                     showAction={false}
                     showEdit={false}
@@ -1247,11 +1214,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
 
 
                 <BaseForm label="มูลค่าหลักประกัน (บาท)" required={true}>
-                  <InputText
+                  <InputNumberFormat
                     placeholder="จำนวนเครื่อง"
-                    value={selectedMachine?.assetBahtAmount?.toString() ?? ""}
+                    value={selectedMachine?.assetBahtAmount ?? undefined}
                     onChange={(val) =>
-                      handleChange("assetBahtAmount", Number(val) || 0)
+                      handleChange("assetBahtAmount", val)
                     }
                     required
                     submited={submited}
@@ -1262,7 +1229,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
 
                 <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
                   <InputText placeholder="มูลค่าหลักประกัน (ตัวอักษร)"
-                    value={numberToThaiText(selectedMachine?.assetBahtAmount ?? 0)} disabled />
+                    value={CurrencyTextService.numberToThaiText(selectedMachine?.assetBahtAmount ?? 0)} disabled />
                 </BaseForm>
 
 
@@ -1270,13 +1237,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                   label="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
                   required={true}
                 >
-                  <InputText
+                  <InputNumberFormat
                     placeholder="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
                     value={
-                      selectedMachine?.guaranteeBahtAmount?.toString() ?? ""
+                      selectedMachine?.guaranteeBahtAmount ?? undefined
                     }
                     onChange={(val) =>
-                      handleChange("guaranteeBahtAmount", Number(val) || 0)
+                      handleChange("guaranteeBahtAmount", val)
                     }
                     required
                     submited={submited}
@@ -1287,7 +1254,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
 
                 <BaseForm label="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)" required>
                   <InputText placeholder="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)"
-                    value={numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)} disabled />
+                    value={CurrencyTextService.numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)} disabled />
                 </BaseForm>
 
 
@@ -1596,13 +1563,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                 <BaseForm label="ประเภทเอกสารสิทธิอ้างอิง" required={true}>
                   <InputText
                     placeholder="ประเภทเอกสารสิทธิอ้างอิง"
-                    // value={
-                    //   selectedMachine?.referenceMachineDocumentNumber ??
-                    //   undefined
-                    // }
-                    // onChange={(e) =>
-                    //   handleChange("referenceMachineDocumentNumber", e)
-                    // }
+                    value={
+                      selectedMachine?.referenceMachineDocumentNumber ??
+                      undefined
+                    }
+                    onChange={(e) =>
+                      handleChange("referenceMachineDocumentNumber", e)
+                    }
                     required
                     submited={submited}
                   />
@@ -1612,13 +1579,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                 <BaseForm label="ชนิด/ประเภทเครื่องจักร" required={true}>
                   <InputText
                     placeholder="ชนิด/ประเภทเครื่องจักร"
-                    // value={
-                    //   selectedMachine?.referenceMachineDocumentNumber ??
-                    //   undefined
-                    // }
-                    // onChange={(e) =>
-                    //   handleChange("referenceMachineDocumentNumber", e)
-                    // }
+                    value={
+                      selectedMachine?.machineType ??
+                      undefined
+                    }
+                    onChange={(e) =>
+                      handleChange("machineType", e)
+                    }
                     required
                     submited={submited}
                   />
@@ -1628,20 +1595,28 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
                   <DataTable
                     header="ข้อมูลผู้ให้หลักประกัน"
                     data={selectedMachine?.collacteralOwnerInfos ?? []}
-         columns={[
-                { header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.personType?.personTypeTh
-              },},
-                { header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.individualInfo?.firstNameTh + ' ' +data.individualInfo?.lastNameTh
-              }, },
-                { header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "" , render: (data) => {
-                return data.individualInfo?.identificationDocumentValue
-              },},
-                { header: "CIF", key: "" , render: (data) => {
-                return data.cifNumber
-              },},
-              ]}
+                    columns={[
+                      {
+                        header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                          return data.personType?.personTypeTh
+                        },
+                      },
+                      {
+                        header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                          return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                        },
+                      },
+                      {
+                        header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                          return data.individualInfo?.identificationDocumentValue
+                        },
+                      },
+                      {
+                        header: "CIF", key: "", render: (data) => {
+                          return data.cifNumber
+                        },
+                      },
+                    ]}
                     showNo
                     showAction={false}
                     showEdit={false}

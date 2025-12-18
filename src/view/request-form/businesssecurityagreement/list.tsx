@@ -24,6 +24,7 @@ import {
   IPersonInfo,
   IRegistrationGetEditResponse,
   IRegistrationPayload,
+  IinsuranceProps,
 } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
@@ -56,7 +57,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
   const [policyData, setPolicyData] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
   const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
-  const [insuranceData, setInsuranceData] = useState({}); //ผู้ลงนาม
+  const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
 
   const [status, setStatus] = useState<number>(); //doc status id 
   const [downloadUrl, setDownloadUrl] = useState<string>("");
@@ -74,22 +75,13 @@ const InsuranceregistrationPage: React.FC = () => {
           setDebtorData(res.debtorInfo || {});
           setGuarantorData(
             res.collacteralOwnerInfos ||
-            [
-              //             {
-              //             individualInfo: {
-              //   firstNameTh: "test",
-              //   lastNameTh: "test",
-              //   identificationDocumentValue: "test",
-              //             },
-              // },{
-              //             individualInfo: {
-              //   firstNameTh: "test2",
-              //   lastNameTh: "test2",
-              //   identificationDocumentValue: "test2",
-              //             },
-              // }
-            ]
+            []
           );
+          setInsuranceData({
+            assignedRM2: res.assignedRM2,
+            payarn: undefined,
+            assignedRM1: res.assignedRM1,
+          })
           setPolicyData(res.assetItem || {});
           hideLoading();
 
