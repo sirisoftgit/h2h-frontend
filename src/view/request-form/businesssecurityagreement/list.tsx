@@ -93,7 +93,7 @@ const InsuranceregistrationPage: React.FC = () => {
           setPolicyData(res.assetItem || {});
           hideLoading();
 
-          if ((res.statusId ?? 0) >= 2 || (res.statusId ?? 4) <= 3) {
+          if ((res.statusId ?? 0) >= 2) {
             showLoading()
             api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
               setDownloadUrl(newlink)
@@ -259,15 +259,18 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </Link>
           </div>
+          {true&&<>
           <div className="w-[90px] h-[40px]">
-            <Button
-              text="ดูตัวอย่าง"
-              bgColor={`${COLORS.BLUE[300]}`}
-              textColor="#1565c0"
-            />
+            <a href={downloadUrl} target="_blank">
+                <Button
+                  text="ดูตัวอย่าง"
+                  bgColor={`#B3E5FC`}
+                  textColor="#1565C0"
+                />
+              </a>
           </div>
           <div className="w-[90px] h-[40px]">
-            {(!((status ?? 0) >= 2) && ((status ?? 4) <= 3)) ?
+            {((status ?? 0) < 3) ?
               <Button
                 text="ดาวน์โหลด"
                 bgColor={COLORS.BLACK[400]}
@@ -277,11 +280,10 @@ const InsuranceregistrationPage: React.FC = () => {
               <a href={downloadUrl} target="_blank" rel="noopener noreferrer" download={"สัญญาหลักประกันทางธุรกิจ"}>
                 <Button
                   text="ดาวน์โหลด"
-                  bgColor={COLORS.BLACK[500]}
-                  textColor="#ffffffff"
+                  bgColor={"#D7FFD8"}
+                  textColor="#006064"
                 />
               </a>
-
             }
           </div>
           <div className="w-[90px] h-[40px]">
@@ -295,8 +297,8 @@ const InsuranceregistrationPage: React.FC = () => {
               <Link to={"/request-form/fileattachment/" + id}>
                 <Button
                   text="แนบไฟล์"
-                  bgColor={COLORS.BLACK[500]}
-                  textColor="#ffffffff"
+                  bgColor={"#FFEBAC"}
+                  textColor="#404040"
                 />
               </Link>
             }
@@ -318,6 +320,7 @@ const InsuranceregistrationPage: React.FC = () => {
               onClick={() => handleSave("save")}
             />
           </div>
+          </>}
         </div>
       </>
     </Layout>
