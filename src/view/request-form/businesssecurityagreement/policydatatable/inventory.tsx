@@ -286,7 +286,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
   return (
     <>
-      <div className="w-full mt-4">
+      <div className="w-full mt-4 border rounded-lg">
         <DataTable
           header="หลักทรัพย์ประเภทสินค้าคงคลัง"
           data={value ?? []}

@@ -74,10 +74,12 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
     "กิจการ",
     "รถยนต์",
     "เรือ",
+    "อสังหาริมทรัพย์",
     "ทรัพย์สินทางปัญญา",
     "เครื่องบิน",
     "สัตว์พาหนะ",
     "ทรัพย์สินอื่น",
+    "ทรัพย์สินรวม",
   ];
 
   const labelToAssetKeyMap: Record<string, keyof IFormData> = {
@@ -101,7 +103,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
       <div className=" lg:grid-cols-2 gap-6 mt-3 mx-3">
         {/* เช็คบ็อกซ์ด้านซ้าย */}
         <BaseForm required label="ประเภทหลักประกัน">
-          <div className="border rounded-lg p-4 bg-[#F9FAFB]">
+          <div className="border rounded-lg p-4">
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {items.map((label) => {
                 const checked = isAssetChecked(label);

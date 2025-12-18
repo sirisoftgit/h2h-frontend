@@ -210,7 +210,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
   }
   return (
     <>
-      <div className="w-full mt-4">
+      <div className="w-full mt-4 border rounded-lg">
         <DataTable
           header="หลักทรัพย์ประเภทสิทธิการเช่า"
           data={value ?? []}
