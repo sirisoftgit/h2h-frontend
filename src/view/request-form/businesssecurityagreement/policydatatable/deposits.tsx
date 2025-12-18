@@ -103,9 +103,9 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
           header="หลักทรัพย์ประเภทเงินฝาก"
           data={value ?? []}
           columns={[
-            { header: "ประเภทของบัญชีเงินฝาก", key: "accountNumber" },
-            { header: "เลขที่บัญชีเงินฝาก", key: "accountName" },
-            { header: "ชื่อบัญชีเงินฝาก", key: "branchName" },
+            { header: "ประเภทของบัญชีเงินฝาก", key: "snapDbdDepositAccountTypeName" },
+            { header: "เลขที่บัญชีเงินฝาก", key: "accountNumber" },
+            { header: "ชื่อบัญชีเงินฝาก", key: "accountName" },
             { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" },
             {
               header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
@@ -156,9 +156,8 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
               <BaseForm label="ประเภทของบัญชีเงินฝาก" required>
                 <InputText
                   placeholder="ประเภทของบัญชีเงินฝาก"
-                  value={selectedDeposit?.depositAccountTypeId?.toString() ?? ""}
+                  value={selectedDeposit?.snapDbdDepositAccountTypeName ?? ""}
                   maxLength={51}
-                  onChange={(val) => handleChange("depositAccountTypeId", Number(val) || 0)}
                   disabled
                 />
               </BaseForm>
