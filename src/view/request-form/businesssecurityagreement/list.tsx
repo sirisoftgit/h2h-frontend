@@ -259,7 +259,7 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </Link>
           </div>
-          {(((status ?? 0) >= 2) && ((status ?? 0) <= 2)) && <>
+          {(((status ?? 0) >= 2) && ((status ?? 0) <= 3)) && <>
             <div className="w-[90px] h-[40px]">
               <a href={downloadUrl} target="_blank">
                 <Button
