@@ -259,50 +259,51 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </Link>
           </div>
-          {true&&<>
-          <div className="w-[90px] h-[40px]">
-            <a href={downloadUrl} target="_blank">
+          {(((status ?? 0) >= 2) && ((status ?? 0) <= 2)) && <>
+            <div className="w-[90px] h-[40px]">
+              <a href={downloadUrl} target="_blank">
                 <Button
                   text="ดูตัวอย่าง"
                   bgColor={`#B3E5FC`}
                   textColor="#1565C0"
                 />
               </a>
-          </div>
-          <div className="w-[90px] h-[40px]">
-            {((status ?? 0) < 3) ?
-              <Button
-                text="ดาวน์โหลด"
-                bgColor={COLORS.BLACK[400]}
-                textColor="#ffffffff"
-                disabled={(status ?? 0) < 3}
-              /> :
-              <a href={downloadUrl} target="_blank" rel="noopener noreferrer" download={"สัญญาหลักประกันทางธุรกิจ"}>
+            </div>
+            <div className="w-[90px] h-[40px]">
+              {((status ?? 0) < 3) ?
                 <Button
                   text="ดาวน์โหลด"
-                  bgColor={"#D7FFD8"}
-                  textColor="#006064"
-                />
-              </a>
-            }
-          </div>
-          <div className="w-[90px] h-[40px]">
-            {(status ?? 0) < 3 ?
-              <Button
-                text="แนบไฟล์"
-                bgColor={COLORS.BLACK[400]}
-                textColor="#ffffffff"
-                disabled={(status ?? 0) < 3}
-              /> :
-              <Link to={"/request-form/fileattachment/" + id}>
+                  bgColor={COLORS.BLACK[400]}
+                  textColor="#ffffffff"
+                  disabled={(status ?? 0) < 3}
+                /> :
+                <a href={downloadUrl} target="_blank" rel="noopener noreferrer" download={"สัญญาหลักประกันทางธุรกิจ"}>
+                  <Button
+                    text="ดาวน์โหลด"
+                    bgColor={"#D7FFD8"}
+                    textColor="#006064"
+                  />
+                </a>
+              }
+            </div>
+            <div className="w-[90px] h-[40px]">
+              {(status ?? 0) < 3 ?
                 <Button
                   text="แนบไฟล์"
-                  bgColor={"#FFEBAC"}
-                  textColor="#404040"
-                />
-              </Link>
-            }
-          </div>
+                  bgColor={COLORS.BLACK[400]}
+                  textColor="#ffffffff"
+                  disabled={(status ?? 0) < 3}
+                /> :
+                <Link to={"/request-form/fileattachment/" + id}>
+                  <Button
+                    text="แนบไฟล์"
+                    bgColor={"#FFEBAC"}
+                    textColor="#404040"
+                  />
+                </Link>
+              }
+            </div>
+          </>}
           <div className="w-[90px] h-[40px]">
             <Button
               text="บันทึกร่าง"
@@ -320,7 +321,6 @@ const InsuranceregistrationPage: React.FC = () => {
               onClick={() => handleSave("save")}
             />
           </div>
-          </>}
         </div>
       </>
     </Layout>
