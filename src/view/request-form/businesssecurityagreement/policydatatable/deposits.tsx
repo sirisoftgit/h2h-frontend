@@ -10,6 +10,7 @@ import BaseForm from "../../../../component/ui/baseform.component";
 import Dropdown from "../../../../component/ui/dropdown.component";
 import InputText from "../../../../component/ui/inputtext.component";
 import InputNumberFormat from "../../../../component/ui/inputnumber.component";
+import CurrencyTextService from "../../../../service/currencytext.service";
 
 interface IDepositProps {
   value?: IAssetItemDepositAccount[];
@@ -97,14 +98,14 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
   }
   return (
     <>
-      <div className="w-full mt-4">
+      <div className="w-full mt-4 border rounded-lg">
         <DataTable
           header="หลักทรัพย์ประเภทเงินฝาก"
           data={value ?? []}
           columns={[
-            { header: "ประเภทของบัญชีเงินฝาก", key: "accountNumber" },
-            { header: "เลขที่บัญชีเงินฝาก", key: "accountName" },
-            { header: "ชื่อบัญชีเงินฝาก", key: "branchName" },
+            { header: "ประเภทของบัญชีเงินฝาก", key: "snapDbdDepositAccountTypeName" },
+            { header: "เลขที่บัญชีเงินฝาก", key: "accountNumber" },
+            { header: "ชื่อบัญชีเงินฝาก", key: "accountName" },
             { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" },
             {
               header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
@@ -137,9 +138,8 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
               <BaseForm label="ประเภทของบัญชีเงินฝาก" required>
                 <InputText
                   placeholder="ประเภทของบัญชีเงินฝาก"
-                  value={selectedDeposit?.depositAccountTypeId?.toString() ?? ""}
+                  value={selectedDeposit?.snapDbdDepositAccountTypeName ?? ""}
                   maxLength={51}
-                  onChange={(val) => handleChange("depositAccountTypeId", Number(val) || 0)}
                   disabled
                 />
               </BaseForm>
@@ -197,7 +197,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
               <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
                 <InputText
                   placeholder="มูลค่าหลักประกัน (ตัวอักษร)"
-                value={numberToThaiText(selectedDeposit?.assetBahtAmount ?? 0)}
+                value={CurrencyTextService.numberToThaiText(selectedDeposit?.assetBahtAmount ?? 0)}
                 disabled
                 />
               </BaseForm>
@@ -219,7 +219,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
               <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
                 <InputText
                   placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
-                value={numberToThaiText(selectedDeposit?.guaranteeBahtAmount ?? 0)}
+                value={CurrencyTextService.numberToThaiText(selectedDeposit?.guaranteeBahtAmount ?? 0)}
                 disabled
                 />
               </BaseForm>

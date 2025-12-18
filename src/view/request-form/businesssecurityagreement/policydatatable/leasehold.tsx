@@ -21,6 +21,8 @@ import AddressService from "../../../../service/address.service";
 import { ConsentForm } from "../dataform/consentform";
 import InputTextArea from "../../../../component/ui/inputtextarea.component";
 import LeaseholdService from "../../../../service/leasehold.service";
+import InputNumberFormat from "../../../../component/ui/inputnumber.component";
+import CurrencyTextService from "../../../../service/currencytext.service";
 
 interface ILeaseholdProps {
   value?: IAssetItemRentalRight[];
@@ -209,7 +211,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
   }
   return (
     <>
-      <div className="w-full mt-4">
+      <div className="w-full mt-4 border rounded-lg">
         <DataTable
           header="หลักทรัพย์ประเภทสิทธิการเช่า"
           data={value ?? []}
@@ -221,6 +223,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
           showPagging={false}
         />
       </div>
+
 
       <PopupDialog ref={popupRef} header="สิทธิการเช่า">
 

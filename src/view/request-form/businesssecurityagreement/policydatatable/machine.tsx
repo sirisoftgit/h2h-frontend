@@ -24,8 +24,8 @@ import { useToast } from "../../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../../component/ui/loading.component";
 import RequestFormService from "../../../../service/requestform.service";
 import DatePickerComponent from "../../../../component/ui/datepicker.component";
-import CurrencyTextService from "../../../../service/currencytext.service";
 import InputNumberFormat from "../../../../component/ui/inputnumber.component";
+import CurrencyTextService from "../../../../service/currencytext.service";
 
 interface IMachineProps {
   value?: IAssetItemMachine[];
@@ -180,7 +180,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
 
   return (
     <>
-      <div className="w-full mt-4">
+      <div className="w-full mt-4  border rounded-lg">
         <DataTable
           header="หลักทรัพย์ประเภทเครื่องจักร"
           data={value ?? []}
@@ -209,6 +209,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
           showPagging={false}
         />
       </div>
+
 
       <PopupDialog ref={popupRef} header="เครื่องจักร">
         <div className="w-full">

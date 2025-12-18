@@ -163,7 +163,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
   return (
     <>
-      <div className="w-full mt-4">
+      <div className="w-full mt-4 border rounded-lg">
         <DataTable
           header="หลักทรัพย์ประเภทสิทธิเรียกร้อง"
           data={value ?? []}
@@ -193,6 +193,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
           showPagging={false}
         />
       </div>
+
 
       <PopupDialog ref={popupRef} header="สิทธิเรียกร้อง">
         <div className="w-full">

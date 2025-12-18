@@ -85,7 +85,7 @@ const InsuranceregistrationPage: React.FC = () => {
           setPolicyData(res.assetItem || {});
           hideLoading();
 
-          if ((res.statusId ?? 0) >= 2 || (res.statusId ?? 4) <= 3) {
+          if ((res.statusId ?? 0) >= 2) {
             showLoading()
             api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
               setDownloadUrl(newlink)
@@ -231,7 +231,7 @@ const InsuranceregistrationPage: React.FC = () => {
             header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์"
             defaultOpen={true}
           >
-            <Amountinputform onChange={setAmountData} />
+            <Amountinputform value={policyData} onChange={setAmountData} />
           </Panel>
 
           <Panel header="ผู้ลงนาม" defaultOpen={true}>
@@ -251,48 +251,51 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </Link>
           </div>
-          <div className="w-[90px] h-[40px]">
-            <Button
-              text="ดูตัวอย่าง"
-              bgColor={`${COLORS.BLUE[300]}`}
-              textColor="#1565c0"
-            />
-          </div>
-          <div className="w-[90px] h-[40px]">
-            {(!((status ?? 0) >= 2) && ((status ?? 4) <= 3)) ?
-              <Button
-                text="ดาวน์โหลด"
-                bgColor={COLORS.BLACK[400]}
-                textColor="#ffffffff"
-                disabled={(status ?? 0) < 3}
-              /> :
-              <a href={downloadUrl} target="_blank" rel="noopener noreferrer" download={"สัญญาหลักประกันทางธุรกิจ"}>
+          {(((status ?? 0) >= 2) && ((status ?? 0) <= 2)) && <>
+            <div className="w-[90px] h-[40px]">
+              <a href={downloadUrl} target="_blank">
                 <Button
-                  text="ดาวน์โหลด"
-                  bgColor={COLORS.BLACK[500]}
-                  textColor="#ffffffff"
+                  text="ดูตัวอย่าง"
+                  bgColor={`#B3E5FC`}
+                  textColor="#1565C0"
                 />
               </a>
-
-            }
-          </div>
-          <div className="w-[90px] h-[40px]">
-            {(status ?? 0) < 3 ?
-              <Button
-                text="แนบไฟล์"
-                bgColor={COLORS.BLACK[400]}
-                textColor="#ffffffff"
-                disabled={(status ?? 0) < 3}
-              /> :
-              <Link to={"/request-form/fileattachment/" + id}>
+            </div>
+            <div className="w-[90px] h-[40px]">
+              {((status ?? 0) < 3) ?
+                <Button
+                  text="ดาวน์โหลด"
+                  bgColor={COLORS.BLACK[400]}
+                  textColor="#ffffffff"
+                  disabled={(status ?? 0) < 3}
+                /> :
+                <a href={downloadUrl} target="_blank" rel="noopener noreferrer" download={"สัญญาหลักประกันทางธุรกิจ"}>
+                  <Button
+                    text="ดาวน์โหลด"
+                    bgColor={"#D7FFD8"}
+                    textColor="#006064"
+                  />
+                </a>
+              }
+            </div>
+            <div className="w-[90px] h-[40px]">
+              {(status ?? 0) < 3 ?
                 <Button
                   text="แนบไฟล์"
-                  bgColor={COLORS.BLACK[500]}
+                  bgColor={COLORS.BLACK[400]}
                   textColor="#ffffffff"
-                />
-              </Link>
-            }
-          </div>
+                  disabled={(status ?? 0) < 3}
+                /> :
+                <Link to={"/request-form/fileattachment/" + id}>
+                  <Button
+                    text="แนบไฟล์"
+                    bgColor={"#FFEBAC"}
+                    textColor="#404040"
+                  />
+                </Link>
+              }
+            </div>
+          </>}
           <div className="w-[90px] h-[40px]">
             <Button
               text="บันทึกร่าง"

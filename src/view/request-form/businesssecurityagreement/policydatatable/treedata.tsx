@@ -30,6 +30,7 @@ import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import TreeTypeService from "../../../../service/treedata.service";
 import ITitleDeedTypeMasterService from "../../../../service/treedata.service";
 
+
 interface ITreeProps {
   value?: IAssetItemTree[];
   onChange?: (data: IAssetItemTree[]) => void;

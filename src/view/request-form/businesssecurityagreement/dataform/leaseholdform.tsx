@@ -14,6 +14,8 @@ import DatePicker from "../../../../component/ui/datepicker.component";
 import { Dayjs } from "dayjs";
 import { Button } from "../../../../component/ui/button.component";
 import { ConsentForm } from "./consentform";
+import InputNumberFormat from "../../../../component/ui/inputnumber.component";
+import CurrencyTextService from "../../../../service/currencytext.service";
 
 interface IFormData {
   dbdRentalTypeName: string;
@@ -27,7 +29,7 @@ interface IFormData {
   rentalAssetSize: string;
   contractPeriod: string;
   assetBahtAmount: string;
-  guaranteeBahtAmount: string;
+  guaranteeBahtAmount: number;
   amount: string,
   documentDate: string;
   organizationName: string;
@@ -109,7 +111,7 @@ export const LeaseholdForm: React.FC<Props> = ({ onChange }) => {
     rentalAssetSize: "",
     contractPeriod: "",
     assetBahtAmount: "",
-    guaranteeBahtAmount: "",
+    guaranteeBahtAmount: 0,
     amount: "",
     documentDate: "",
     organizationName: "",
@@ -294,27 +296,26 @@ export const LeaseholdForm: React.FC<Props> = ({ onChange }) => {
         </div>
 
         <div className="w-[calc(50%-8px)]">
-          <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required>
-            <InputText
-              placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-              value={formData.guaranteeBahtAmount ?? undefined}
-              maxLength={51}
-              onChange={(e) => handleChange("guaranteeBahtAmount", e)}
-            />
-          </BaseForm>
-        </div>
+              <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required>
+                <InputNumberFormat
+                  placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
+                  value={formData?.guaranteeBahtAmount}
+                  onChange={(val) =>
+                    handleChange("guaranteeBahtAmount", Number(val) || 0)
+                  }
+                />
+              </BaseForm>
+            </div>
 
-        <div className="w-[calc(50%-8px)]">
-          <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required>
-            <InputText
-              placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-              value={formData.amount ?? undefined}
-              maxLength={51}
-              onChange={(e) => handleChange("amount", e)}
-              disabled
-            />
-          </BaseForm>
-        </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
+                <InputText
+                  placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
+                value={CurrencyTextService.numberToThaiText(formData?.guaranteeBahtAmount ?? 0)}
+                disabled
+                />
+              </BaseForm>
+            </div>
 
         <div className="w-[calc(50%-8px)]">
           <BaseForm label="วันที่ตำแหน่ง" required>
