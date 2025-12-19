@@ -207,7 +207,7 @@ export const EmployeeRoleList: React.FC = () => {
   const handleDelete = (data: IEmployee) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
-      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      message: "ยืนยันการลบข้อมูลใช่หรือไม่ ?",
       onConfirm: () => {
         showLoading();
         EmployeeService.deleteEmployee(data.employeeRoleId)

@@ -49,7 +49,7 @@ const RoleList: React.FC = () => {
   const handleDelete = async (row: IRoleData, index: number) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
-      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      message: "ยืนยันการลบข้อมูลใช่หรือไม่ ?",
       onConfirm: () => {
         showLoading();
         RoleService.deleteRole(row.roleId)
