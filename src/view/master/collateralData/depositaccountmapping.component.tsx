@@ -226,7 +226,7 @@ export const DepositAccountMapping: React.FC = () => {
     const handleDelete = (data: IDepositAccountMapping) => {
         openConfirmDialog({
             title: "ยืนยันการลบข้อมูล",
-            message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+            message: "ยืนยันการลบข้อมูลใช่หรือไม่ ?",
             onConfirm: () => {
                 showLoading();
                 MasterService.deleteDepositAccountTypeMasterById(data.depositAccountTypeId)

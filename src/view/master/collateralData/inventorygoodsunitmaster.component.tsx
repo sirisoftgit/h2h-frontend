@@ -174,7 +174,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
   const handleDelete = (data: IInventoryGoodsUnitMaster) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
-      message: "คุณต้องการลบข้อมูลนี้หรือไม่?",
+      message: "ยืนยันการลบข้อมูลใช่หรือไม่ ?",
       onConfirm: () => {
         showLoading();
         MasterService.deleteInventoryGoodsUnitMaster(data.inventoryGoodsUnitId)

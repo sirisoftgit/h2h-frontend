@@ -5,6 +5,7 @@ interface IPopupProps {
   header?: string;
   children?: ReactNode;
   onClose?: () => void;
+  width?:string
 }
 
 export interface IPopupRef {
@@ -13,7 +14,7 @@ export interface IPopupRef {
 }
 
 const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
-  ({ header = "HEAD", children, onClose }, ref) => {
+  ({ header = "HEAD", children, onClose ,width = undefined}, ref) => {
     const [open, setOpen] = useState(false);
     const overlayRef = useRef<HTMLDivElement | null>(null);
 
@@ -38,7 +39,7 @@ const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
 
     return (
       <div ref={overlayRef} className="fixed inset-0 flex items-start justify-center bg-black/40 z-[2001]">
-        <div className="bg-white rounded-xl w-[1041px] max-w-[90vw] mt-8">
+        <div className={`bg-white rounded-xl ${width? width:"w-[1041px]"} max-w-[90vw] mt-8`}>
           {/* Header */}
           <div style={{ backgroundColor: COLORS.BLACK[100] }}
             className="p-2 flex justify-between items-center rounded-t-lg">

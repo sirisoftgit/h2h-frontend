@@ -9,6 +9,7 @@ type IButtonProps = {
   iconSrc?: string;
   iconPosition?: "left" | "right";
   iconSize?: number;
+  textSize?:number;
 
   type?: "button" | "submit" | "reset"
 
@@ -46,6 +47,7 @@ export const Button: React.FC<IButtonProps> = ({
   onClick,
   className,
   disabled = false,
+  textSize = 16,
 }) => {
   const background = getColor(bgColor) || bgColor;
   const color = getColor(textColor) || textColor;
@@ -73,7 +75,7 @@ export const Button: React.FC<IButtonProps> = ({
         />
       )}
 
-      {text && <span className="leading-none text-[16px]">{text}</span>}
+      {text && <span className={`leading-none text-[${textSize}px]`}>{text}</span>}
 
       {iconSrc && iconPosition === "right" && (
         <img
