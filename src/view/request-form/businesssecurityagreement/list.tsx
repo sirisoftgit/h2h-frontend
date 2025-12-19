@@ -110,10 +110,15 @@ const InsuranceregistrationPage: React.FC = () => {
 
 
   const { openConfirmDialog } = useDialog();
-  const handleSave = (saveMode: string) => {
+  const handleSave = (saveMode: "save" | "draft"|"cancel") => {
     openConfirmDialog({
-      title: "ยืนยันการบันทึกสัญญาหลักประกัน",
-      message: "ยืนยันการบันทึกร่างหลักประกันสัญญาใช่หรือไม่?",
+      title: saveMode === "save"? "ยืนยันการบันทึกสัญญาหลักประกัน":
+      saveMode === "draft"? "ยืนยันการบันทึกร่างสัญญาหลักประกัน":
+      "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน",
+      message: saveMode === "save"? "ยืนยันการบันทึกสัญญาหลักประกันใช่หรือไม่ ?":
+      saveMode === "draft"? "ยืนยันการบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?":
+      "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?",
+      
       onConfirm: () => {
         showLoading();
         if (!saveMode) return;
@@ -141,12 +146,15 @@ const InsuranceregistrationPage: React.FC = () => {
           },
         };
         console.log("what is mode:", saveMode);
-        if (saveMode === "draft") {
+        if (saveMode === "draft" || saveMode === "cancel") {
           console.log("payload:", payload);
           RequestFormService.putRegistrationMode(saveMode, payload)
             .then(() => {
               popupRef.current?.closePopup();
-              success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
+              if(saveMode ==="draft")success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
+              else{
+                success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
+              }
               hideLoading();
               window.location.reload();
             })
@@ -256,7 +264,7 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </Link>
           </div>
-          {(((status ?? 0) >= 2) && ((status ?? 0) <= 3)) && <>
+          {([2,3,5,10].includes(status??0)) && <>
             <div className="w-[90px] h-[40px]">
               <a href={downloadUrl} target="_blank">
                 <Button
@@ -306,6 +314,15 @@ const InsuranceregistrationPage: React.FC = () => {
                 bgColor="#ffe0b2"
                 textColor="#f17e1c"
                 onClick={() => handleSave("draft")}
+              />
+            </div>
+
+            <div className="w-[100px] h-[40px]">
+              <Button
+                text="ยกเลิกร่าง"
+                bgColor={`#FFA4A7`}
+                textColor="#CF171D"
+                onClick={() => handleSave("cancel")}
               />
             </div>
 
