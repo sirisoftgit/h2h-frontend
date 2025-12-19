@@ -34,11 +34,13 @@ import ITitleDeedTypeMasterService from "../../../../service/treedata.service";
 interface ITreeProps {
   value?: IAssetItemTree[];
   onChange?: (data: IAssetItemTree[]) => void;
+  id?: number[]
 }
 
-export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
+export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedTree, setSelectedTree] = useState<IAssetItemTree | null>(null);
+
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -50,7 +52,27 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
     popupRef.current?.openPopup();
   };
 
-  console.log("Tree: ", value);
+  const handleGetData = () => {
+    showLoading();
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(itemId)
+          .then((res) => {
+            setProvinceDropDown(res.provinces);
+            setDistrictTypeDropDown(res.districts);
+            setSubDistrictDropDown(res.subDistricts);
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+        ITitleDeedTypeMasterService.getDropDownITitleDeedTypeMaster().then((res) => {
+          setTitleDeedDropDown(res);
+        });
+      })
+    };
+  }
 
   useEffect(() => {
     handleGetData();
@@ -75,23 +97,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
   const { success, error } = useToast();
   const { showLoading, hideLoading } = useLoading();
 
-  const handleGetData = () => {
-    showLoading();
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        setProvinceDropDown(res.provinces);
-        setDistrictTypeDropDown(res.districts);
-        setSubDistrictDropDown(res.subDistricts);
-        hideLoading();
-      })
-      .catch((err) => {
-        error({ title: err.error });
-        hideLoading();
-      });
-    ITitleDeedTypeMasterService.getDropDownITitleDeedTypeMaster().then((res) => {
-      setTitleDeedDropDown(res);
-    });
-  };
+
 
   const handleChange = (path: string | string[], value: any) => {
 
@@ -157,7 +163,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
             { header: "ไร่", key: "raiQuantity" },
             { header: "งาน", key: "nganQuantity" },
             { header: "ตารางวา", key: "squareWaQuantity" },
-            { header: "ชนิดพันธุ์ไม้", key: "snapDbdTreeTypeName" },
+            { header: "ชนิดพันธุ์ไม้", key: "treeTypeId" },
             { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" },
             {
               header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
@@ -392,7 +398,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
             <div></div>
             {/* ================= ข้อมูลไม้ ================= */}
 
-            //ชนิดพันธุ์ไม้
+            {/* //ชนิดพันธุ์ไม้ */}
             <BaseForm label="ชนิดพันธุ์ไม้" required={true}>
               <Dropdown
                 data={[]}

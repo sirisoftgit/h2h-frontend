@@ -27,6 +27,7 @@ import CurrencyTextService from "../../../../service/currencytext.service";
 interface ILeaseholdProps {
   value?: IAssetItemRentalRight[];
   onChange?: (data: IAssetItemRentalRight[]) => void;
+  id?: number[]
 }
 
 const mockrentalContractNumberType = [
@@ -51,7 +52,7 @@ const mockisRegisteredWithLandOffice = [
   },
 ];
 
-export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
+export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id }) => {
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -88,22 +89,26 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
   const handleGetData = () => {
     showLoading();
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        setProvinceDropDown(res.provinces);
-        setDistrictTypeDropDown(res.districts);
-        setSubDistrictDropDown(res.subDistricts);
-        setRentalAssetTypeMasterDropDown(res.rentalAssetType)
-        hideLoading();
-      })
-      .catch((err) => {
-        error({ title: err.error });
-        hideLoading();
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(itemId)
+          .then((res) => {
+            setProvinceDropDown(res.provinces);
+            setDistrictTypeDropDown(res.districts);
+            setSubDistrictDropDown(res.subDistricts);
+            setRentalAssetTypeMasterDropDown(res.rentalAssetType)
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+        // LeaseholdService.getDropDownRentalAssetType().then((res) => {
+        //   setRentalAssetTypeMasterDropDown(res);
+        // });
       });
-    // LeaseholdService.getDropDownRentalAssetType().then((res) => {
-    //   setRentalAssetTypeMasterDropDown(res);
-    // });
-  };
+    };
+  }
 
   useEffect(() => {
     handleGetData();
@@ -250,7 +255,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                 value={selectedLeasehold?.rentalContractNumberType ?? undefined}
                 onChange={(val) => handleChange("rentalContractNumberType", val)}
                 labelKey="option"
-                valueKey="id"
+                valueKey="option"
                 placeholder="ประเภทเลขที่สัญญาเช่า"
                 required
                 submited={submited}
@@ -310,8 +315,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
               <div ></div>
             )}
 
-            {isrentalContractNumberType && (
-              <BaseForm label="ปริมาณ (แปลง)" required={true}>
+            {<BaseForm label={"ปริมาณ "+(selectedLeasehold?.rentalContractNumberType === "ที่ดินราชพัชดุ"?"(แปลง)":selectedLeasehold?.rentalContractNumberType === "อาคารราชพัสดุ"?"(หลัง)":"")}  required={true}>
                 <InputText
                   placeholder="ปริมาณ (แปลง)"
                   value={selectedLeasehold?.rentalUnitQuantity?.toString() ?? ""}
@@ -321,22 +325,8 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                   submited={submited}
                 />
               </BaseForm>
-            )}
-            {!isrentalContractNumberType && (
-              <BaseForm label="ปริมาณ (หลัง)" required={true}>
-                <InputText
-                  placeholder="ปริมาณ (หลัง)"
-                  value={selectedLeasehold?.rentalUnitQuantity?.toString() ?? ""}
-                  maxLength={51}
-                  onChange={(e) => handleChange("rentalUnitQuantity", e)}
-                  required
-                  submited={submited}
-                />
-              </BaseForm>
-            )}
-
-
-
+            }
+            
             <BaseForm label="ขนาดพื้นที่ (ไร่)" >
               <InputText
                 placeholder="ขนาดพื้นที่ (ไร่)"
@@ -347,8 +337,6 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                 submited={submited}
               />
             </BaseForm>
-
-
 
             <BaseForm label="อายุสัญญาเช่า" required={true}>
               <InputText

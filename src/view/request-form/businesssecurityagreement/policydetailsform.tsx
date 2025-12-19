@@ -30,11 +30,13 @@ interface IFormData {
 }
 interface Props {
   value?: Partial<IFormData>;
+  id?: number[]
   onChange?: (data: any) => void;
 }
-export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
+export const Policydetailsform: React.FC<Props> = ({ onChange, value, id }) => {
   const [assetsHasData, setAssetsHasData] = useState<(keyof IFormData)[]>([]);
 
+  console.log("-----------------------------------------------------------------", id)
   const getAssetKeysHasData = (value?: Partial<IFormData>) => {
     if (!value) return [];
 
@@ -130,30 +132,35 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
           <Deposits
             value={value?.assetItemDepositAccount}
             onChange={(data) => handleChange("assetItemDepositAccount", data)}
+            id={id}
           />
         )}
         {assetsHasData.includes("assetItemInventoryGoods") && (
           <Inventory
             value={value?.assetItemInventoryGoods}
             onChange={(data) => handleChange("assetItemInventoryGoods", data)}
+            id={id}
           />
         )}
         {assetsHasData.includes("assetItemRentalRight") && (
           <Leasehold
             value={value?.assetItemRentalRight}
             onChange={(data) => handleChange("assetItemRentalRight", data)}
+            id={id}
           />
         )}
         {assetsHasData.includes("assetItemClaimRight") && (
           <ClaimRights
             value={value?.assetItemClaimRight}
             onChange={(data) => handleChange("assetItemClaimRight", data)}
+            id={id}
           />
         )}
         {assetsHasData.includes("assetItemMachine") && (
           <Machine
             value={value?.assetItemMachine}
             onChange={(data) => handleChange("assetItemMachine", data)}
+            id={id}
           />
         )}
         {/* <ClaimRights value={value?.assetItemClaimRight} onChange={onChange} /> */}
@@ -163,38 +170,39 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
           <TreeData
             value={value?.assetItemTree}
             onChange={(data) => handleChange("assetItemTree", data)}
+            id={id}
           />
         )}
 
         {/* <ClaimRights /> */}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
-      <BaseForm required label="มูลค่าหลักประกันรวม (บาท)">
-          <div className="w-full">
-            <InputNumberFormat
-             value={(value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
-              disabled
-            />
-          </div>
-        </BaseForm>
-        <BaseForm required label="มูลค่าหลักประกันรวม (ตัวอักษร)">
-          <div className="w-full">
-            <InputText
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
+          <BaseForm required label="มูลค่าหลักประกันรวม (บาท)">
+            <div className="w-full">
+              <InputNumberFormat
+                value={(value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
+                disabled
+              />
+            </div>
+          </BaseForm>
+          <BaseForm required label="มูลค่าหลักประกันรวม (ตัวอักษร)">
+            <div className="w-full">
+              <InputText
                 value={CurrencyTextService.numberToThaiText((value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0))}
-              disabled
-            />
-          </div>
-        </BaseForm>
+                  + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0))}
+                disabled
+              />
+            </div>
+          </BaseForm>
         </div>
 
       </div>

@@ -13,7 +13,7 @@ export interface IRegistrationGetEditResponse {
   collacteralOwnerInfos?: IPersonInfo[];
   debtorInfo?: IPersonInfo;
   statusId?: number;
-  assignedRM1?: IEmployeeProps;
+  assignedRM1?: IEmployeeProps; 
   assignedRM2?: number;
 }
 
@@ -149,12 +149,15 @@ export interface IRegistrationCreate {
   districts: [],
   subDistricts: [],
   countryClass: [],
+  inventoryGoodTypes:[],
+  inventoryGoodUnits:[],
   assetGroupInfo: [],
   juristic: [],
   contracts:[]
   rentalAssetType: []
   claimspecificDebtor:[]
-  identificationDocumentTypeMaster:[]
+  identificationDocumentType:[]
+  prefixs:[]
 }
 
 export interface IEmployeeProps {

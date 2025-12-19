@@ -45,15 +45,13 @@ import CurrencyTextService from "../../../../service/currencytext.service";
 interface IInventoryProps {
   value?: IAssetItemInventoryGoods[];
   onChange?: (data: IAssetItemInventoryGoods[]) => void;
+  id?: number[]
 }
 
 
-interface IInventoryProps {
-  value?: IAssetItemInventoryGoods[];
-  onChange?: (data: IAssetItemInventoryGoods[]) => void;
-}
 
-export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
+
+export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) => {
   const popupRef = useRef<IPopupRef>(null);
 
   const [submited, setSubmited] = useState<boolean>(false);
@@ -79,26 +77,30 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
   const handleGetData = () => {
     showLoading();
-    console.log(RequestFormService.getRegistrationCreate())
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        setProvinceDropDown(res.provinces);
-        setDistrictTypeDropDown(res.districts);
-        setSubDistrictDropDown(res.subDistricts);
-        hideLoading();
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(4)
+          .then((res) => {
+            setProvinceDropDown(res.provinces);
+            setDistrictTypeDropDown(res.districts);
+            setSubDistrictDropDown(res.subDistricts);
+            setInventoryGoodsTypeDropDown(res.inventoryGoodTypes);
+            setInventoryGoodsUnitDropDown(res.inventoryGoodUnits);
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+
+        // InventoryService.getDropdownInventoryGoodsType().then((res) => {
+        //   setInventoryGoodsTypeDropDown(res);
+        // });
+        // InventoryService.getDropdownInventoryGoodsUnit().then((res) => {
+        //   setInventoryGoodsUnitDropDown(res);
+        // });
       })
-      .catch((err) => {
-        error({ title: err.error });
-        hideLoading();
-      });
-
-    InventoryService.getDropdownInventoryGoodsType().then((res) => {
-      setInventoryGoodsTypeDropDown(res);
-    });
-    InventoryService.getDropdownInventoryGoodsUnit().then((res) => {
-      setInventoryGoodsUnitDropDown(res);
-    });
-
+    }
   };
 
   useEffect(() => {

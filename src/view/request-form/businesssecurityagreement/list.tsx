@@ -38,6 +38,11 @@ type Params = {
 
 const InsuranceregistrationPage: React.FC = () => {
   const { id } = useParams<Params>();
+
+  const [assetId, setAssetId] = useState<number[]>([]);
+
+
+
   const [mode, setMode] = useState<"edit" | "view">("view");
   const [guarantorType, setGuarantorType] = useState<"personal" | "corporate">(
     "personal"
@@ -76,7 +81,13 @@ const InsuranceregistrationPage: React.FC = () => {
           res.collacteralOwnerInfos ||
           []
         );
+        setInsuranceData({
+          assignedRM1: res.assignedRM1,
+          assignedRM2: res.assignedRM2,
+          // payarn: ... (ถ้ามีใน res ก็ใส่)
+        });
         setPolicyData(res.assetItem || {});
+        setAssetId(res.assetItem?.assetTypeId || [])
         hideLoading();
 
         if ((res.statusId ?? 0) >= 2) {
@@ -215,8 +226,10 @@ const InsuranceregistrationPage: React.FC = () => {
             />
           </Panel>
 
+
+
           <Panel header="รายละเอียดหลักประกัน" defaultOpen={true}>
-            <Policydetailsform value={policyData} onChange={setPolicyData} />
+            <Policydetailsform value={policyData} onChange={setPolicyData} id={assetId} />
           </Panel>
 
           <Panel
@@ -227,7 +240,7 @@ const InsuranceregistrationPage: React.FC = () => {
           </Panel>
 
           <Panel header="ผู้ลงนาม" defaultOpen={true}>
-            <Insuranceform onChange={setInsuranceData} value={insuranceData} />
+            <Insuranceform onChange={setInsuranceData} value={insuranceData} id={assetId} />
           </Panel>
         </div>
 

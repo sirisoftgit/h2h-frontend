@@ -21,11 +21,14 @@ import { IEmployee } from "../../../model/employee.model";
 interface Props {
   value?: Partial<IinsuranceProps>;
   onChange: (data: IinsuranceProps) => void;
+  id?: number[]
 }
-export const Insuranceform: React.FC<Props> = ({ value = {}, onChange }) => {
+export const Insuranceform: React.FC<Props> = ({ value = {}, onChange ,id}) => {
   const { success, error } = useToast();
   useEffect(() => {
-    RequestFormService.getRegistrationCreate()
+     if (id && id.length > 0) {
+      id.forEach((itemId) => {
+    RequestFormService.getRegistrationCreate(itemId)
       .then((res) => {
         setRm2DropDown(res.rm2);
         setRm1DropDown(res.rm1);
@@ -33,7 +36,7 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange }) => {
       .catch((err) => {
         error({ title: err.error });
       });
-  }, []);
+     })}}, []);
   const [rm2DropDown, setRm2DropDown] = useState<
     IRm2Props[]
   >([]);

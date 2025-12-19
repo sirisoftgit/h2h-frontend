@@ -1,6 +1,6 @@
 import { IPaggingSearch, IResPagging } from "../model/common.model";
 import { IRequestFormDashboard, IRequestFormList } from "../model/request-form/dashboard.model";
-import {  IRegistrationCreate } from "../model/request-form/insuranceregistration/insuranceregistration";
+import { IRegistrationCreate } from "../model/request-form/insuranceregistration/insuranceregistration";
 import {
   IAssetItemForCreate,
   IDataForCreate,
@@ -16,7 +16,7 @@ const RequestFormService = {
     return api.get(`/api/registeration/search-loan-contract/${loanContractNo}`);
   },
 
-  async registration(payload:IRequestFormSearchResult[]): Promise<{requestFormId:string|null}> {
+  async registration(payload: IRequestFormSearchResult[]): Promise<{ requestFormId: string | null }> {
     return api.post(`/api/registeration/new`, payload);
   },
 
@@ -28,25 +28,32 @@ const RequestFormService = {
   },
 
   //dashboard
-  async dashboardOption(): Promise<IRequestFormDashboard>{
+  async dashboardOption(): Promise<IRequestFormDashboard> {
     return api.get(`/api/registeration/filter-option`);
   },
 
-  async dashboardSearch(paging:IPaggingSearch): Promise<IResPagging<IRequestFormList>>{
-    return api.post(`/api/registeration/getsome`,{...paging});
+  async dashboardSearch(paging: IPaggingSearch): Promise<IResPagging<IRequestFormList>> {
+    return api.post(`/api/registeration/getsome`, { ...paging });
   },
 
-    async getRegistrationCreate(): Promise<IRegistrationCreate> {
-    return api.get(`/api/registeration/create`,)
+  // async getRegistrationCreate(id: number): Promise<IRegistrationCreate> {
+  //   return api.get(`/api/registeration/create/${id}`,)
+  // },
+  async getRegistrationCreate(
+    id: number,
+  ): Promise<IRegistrationCreate> {
+    return api.get(`/api/registeration/create?assetTypeId=${id}`);
   },
+
+
 
   async getRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
     return api.get(`/api/registeration/edit/${id}`,)
   },
 
-async putRegistrationMode(mode: "save" | "draft", payload: IRegistrationPayload): Promise<IRegistrationPayload> {
-  return api.put(`/api/registeration/new?mode=${mode}`, payload);
-},
+  async putRegistrationMode(mode: "save" | "draft", payload: IRegistrationPayload): Promise<IRegistrationPayload> {
+    return api.put(`/api/registeration/new?mode=${mode}`, payload);
+  },
 
 
 };

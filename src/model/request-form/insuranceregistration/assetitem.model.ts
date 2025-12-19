@@ -2,6 +2,7 @@ import { ILetterOfConsentMaster, IRentalTypeMaster } from "../../master/masterda
 import { IAddress, IIndividualInfo, IJuristicInfo, IPersonInfo, IPersonType } from "./insuranceregistration";
 
 export interface IAssetItem {
+  assetTypeId?: number[]
   assetItemClaimRight?: IAssetItemClaimRight[];
   assetItemDepositAccount?: IAssetItemDepositAccount[];
   assetItemInventoryGoods?: IAssetItemInventoryGoods[];

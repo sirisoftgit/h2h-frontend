@@ -7,7 +7,7 @@ import PopupDialog, {
 import { COLORS } from "../../../../const/color.const";
 import { ClaimRightsForm } from "../dataform/allclaimrightsform/claimrightsform";
 import { IAssetItemClaimRight } from "../../../../model/request-form/insuranceregistration/assetitem.model";
-import { IClaimSpecificDebtorMaster, IContractTypeMaster, ICountryMaster, IIdentificationDocumentType, IJuristicType } from "../../../../model/master/masterdata.model";
+import { IClaimSpecificDebtorMaster, IContractTypeMaster, ICountryMaster, IIdentificationDocumentType, IJuristicType, IPrefixMaster } from "../../../../model/master/masterdata.model";
 import BaseForm from "../../../../component/ui/baseform.component";
 import Dropdown from "../../../../component/ui/dropdown.component";
 import InputText from "../../../../component/ui/inputtext.component";
@@ -26,12 +26,14 @@ import React from "react";
 import { IJuristicInfo } from "../../../../model/request-form/insuranceregistration/insuranceregistration";
 interface IClaimRightsProps {
   value?: IAssetItemClaimRight[];
+  id?: number[]
   onChange?: (data: IAssetItemClaimRight[]) => void;
 }
 
 export const ClaimRights: React.FC<IClaimRightsProps> = ({
   value,
   onChange,
+  id
 }) => {
   const [submited, setSubmited] = useState<boolean>(false);
   const popupRef = useRef<IPopupRef>(null);
@@ -47,15 +49,21 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   const { showLoading, hideLoading } = useLoading();
   const handleGetData = () => {
     showLoading();
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        setNationalityDropDown(res.countryClass);
-        setjuristicDropDown(res.juristic)
-        setContractTypeDropDown(res.contracts);
-        // setClaimSpecificDebtorropDown(res.claimspecificDebtor)
-       
-      })
-      .catch(() => { });
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(5)
+          .then((res) => {
+            setNationalityDropDown(res.countryClass);
+            setjuristicDropDown(res.juristic);
+            setContractTypeDropDown(res.contracts);
+            setClaimSpecificDebtorropDown(res.claimspecificDebtor);
+            setPrefixDropDown(res.prefixs);
+            setIdentificationDocumentTypeMasterDropDown(res.identificationDocumentType)
+          })
+          .catch(() => { });
+      });
+    }
+
     // ClaimRightsService.getDropDownContractType().then((res) => {
     //   setContractTypeDropDown(res);
     // });
@@ -107,7 +115,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
     ICountryMaster[]
   >([]);
 
-  const [ClaimSpecificDebtorDropDown, setClaimSpecificDebtorropDown] = useState<
+  const [claimSpecificDebtorDropDown, setClaimSpecificDebtorropDown] = useState<
     IClaimSpecificDebtorMaster[]
   >([]);
 
@@ -117,6 +125,10 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
   const [juristicDropDown, setjuristicDropDown] = useState<
     IJuristicType[]
+  >([]);
+
+  const [prefixDropDown, setPrefixDropDown] = useState<
+    IPrefixMaster[]
   >([]);
 
   const [selectedType, setSelectedType] = useState<string>("บุคคลธรรมดา");
@@ -197,7 +209,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             <div></div>
             <BaseForm label="ชนิด/ประเภทเอกสารสิทธิเรียกร้อง" required={true}>
               <Dropdown
-                data={ClaimSpecificDebtorDropDown}
+                data={claimSpecificDebtorDropDown}
                 value={selectedClaimRight?.claimSpecificDebtorId ?? undefined}
                 onChange={(val) => handleChange("claimSpecificDebtorId", val)}
                 labelKey="dbdClaimSpecificDebtorName"
@@ -426,7 +438,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <BaseForm label="วันที่หมดอายุหลักฐานแสดงตัวตน">
                 <DatePicker
                   pickerType="date"
-                  // value={selectedClaimRight.identificationDate}
+                    value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.expiredDate ?? ""}
                   onChange={(val: Dayjs | null) =>
                     handleChange(["rightDebtorIndividual", "identificationDocument", "expiredDate"], val?.format("YYYY-MM-DD") ?? "")
                   }
@@ -439,7 +451,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
               <BaseForm label="คำนำหน้าชื่อ">
                 <Dropdown
-                  data={[]}
+                  data={prefixDropDown}
                   value={selectedClaimRight?.rightDebtorIndividual?.prefixId ?? undefined}
                   onChange={(val) => handleChange(["rightDebtorIndividual", "prefixId"], val)}
                   labelKey="dbdPrefixNameTh"
@@ -470,7 +482,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
               <BaseForm label="คำนำหน้าชื่อ (ภาษาอังกฤษ)">
                 <Dropdown
-                  data={[]}
+                  data={prefixDropDown}
                   value={selectedClaimRight?.rightDebtorIndividual?.prefixId ?? undefined}
                   onChange={(val) => handleChange(["rightDebtorIndividual", "prefixId"], val)}
                   labelKey="dbdPrefixNameEn"

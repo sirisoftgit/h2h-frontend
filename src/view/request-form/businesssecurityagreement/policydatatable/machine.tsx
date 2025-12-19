@@ -18,6 +18,7 @@ import {
   ICountryMaster,
   IDistrictMaster,
   IIdentificationDocumentType,
+  IPrefixMaster,
   IProvinceMaster,
   ISubDistrictMaster,
 } from "../../../../model/master/masterdata.model";
@@ -32,9 +33,10 @@ import { Dayjs } from "dayjs";
 interface IMachineProps {
   value?: IAssetItemMachine[];
   onChange?: (data: IAssetItemMachine[]) => void;
+  id?: number[]
 }
 
-export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
+export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
   const popupRef = useRef<IPopupRef>(null);
 
   const [submited, setSubmited] = useState<boolean>(false);
@@ -94,28 +96,36 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
     IIdentificationDocumentType[]
   >([]);
 
+  const [prefixDropDown, setPrefixDropDown] = useState<
+    IPrefixMaster[]
+  >([]);
 
   const { success, error } = useToast();
   const { showLoading, hideLoading } = useLoading();
 
   const handleGetData = () => {
     showLoading();
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        setProvinceDropDown(res.provinces);
-        setDistrictTypeDropDown(res.districts);
-        setSubDistrictDropDown(res.subDistricts);
-        setNationalityDropDown(res.countryClass);
-        hideLoading();
-      })
-      .catch((err) => {
-        error({ title: err.error });
-        hideLoading();
-      });
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(itemId)
+          .then((res) => {
+            setProvinceDropDown(res.provinces);
+            setDistrictTypeDropDown(res.districts);
+            setSubDistrictDropDown(res.subDistricts);
+            setNationalityDropDown(res.countryClass);
+            setPrefixDropDown(res.prefixs)
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
 
-    IdentificationDocumentTypeService.getDropDownIdentificationDocumentType().then((res) => {
-      setidentificationDropDown(res);
-    });
+        // IdentificationDocumentTypeService.getDropDownIdentificationDocumentType().then((res) => {
+        //   setidentificationDropDown(res);
+        // });
+      })
+    }
   };
 
   const [showForm, setShowForm] = useState(false);
@@ -977,7 +987,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange }) => {
 
                     <BaseForm label="คำนำหน้า">
                       <Dropdown
-                        data={[]}
+                        data={prefixDropDown}
                         value={selectedMachine?.otherCreditorIndividual?.prefixId ?? undefined}
                         labelKey="dbdPrefixNameTh"
                         valueKey="prefixId"
