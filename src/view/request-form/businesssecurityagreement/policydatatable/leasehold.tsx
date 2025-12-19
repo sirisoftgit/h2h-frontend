@@ -285,7 +285,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id }) =>
                 value={selectedLeasehold?.contractDate}
 
                 onChange={(val: Dayjs | null) =>
-                  handleChange("contractDate", val?.format("YYYY-MM-DD") ?? "")
+                  handleChange("contractDate", val?.format("YYYY-MM-DDTHH:mm:ssZ")?? "")
                 }
 
                 placeholder="วันที่ทำสัญญาเช่า"
@@ -306,7 +306,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id }) =>
                   value={selectedLeasehold?.isRegisteredWithLandOffice ?? undefined}
                   onChange={(val) => handleChange("isRegisteredWithLandOffice", val)}
                   labelKey="option"
-                  valueKey="id"
+                  valueKey="option"
                   placeholder="การจดทะเบียนและสำนักงานที่ดิน"
                   required
                   submited={submited}
@@ -318,13 +318,13 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id }) =>
             )}
 
             {<BaseForm label={"ปริมาณ "+(selectedLeasehold?.rentalContractNumberType === "ที่ดินราชพัชดุ"?"(แปลง)":selectedLeasehold?.rentalContractNumberType === "อาคารราชพัสดุ"?"(หลัง)":"")}  required={true}>
-                <InputText
+                <InputNumberFormat
                   placeholder="ปริมาณ (แปลง)"
-                  value={selectedLeasehold?.rentalUnitQuantity?.toString() ?? ""}
-                  maxLength={51}
+                  value={selectedLeasehold?.rentalUnitQuantity ?? undefined}
                   onChange={(e) => handleChange("rentalUnitQuantity", e)}
                   required
                   submited={submited}
+                  maxDecimal={0}
                 />
               </BaseForm>
             }
@@ -341,12 +341,12 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id }) =>
             </BaseForm>
 
             <BaseForm label="อายุสัญญาเช่า" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="อายุสัญญาเช่า"
-                value={selectedLeasehold?.contractPeriod?.toString() ?? ""}
-                maxLength={51}
+                value={selectedLeasehold?.contractPeriod ?? undefined}
                 onChange={(e) => handleChange("contractPeriod", e)}
                 required
+                maxDecimal={0}
                 submited={submited}
               />
             </BaseForm>
@@ -716,7 +716,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id }) =>
                 placeholder="วันที่หนังสือ"
                 value={selectedLeasehold?.letterOfConsent?.documentDate ?? undefined}
                 onChange={(val: Dayjs | null) =>
-                  handleChange(["letterOfConsent", "documentDate"], val?.format("YYYY-MM-DD") ?? "")
+                  handleChange(["letterOfConsent", "documentDate"], val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                 }
                 onClear={() => {
                   handleChange(["letterOfConsent", "documentDate"], undefined);
