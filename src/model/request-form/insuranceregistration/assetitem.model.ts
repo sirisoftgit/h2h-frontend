@@ -233,7 +233,7 @@ export interface IAssetItemRentalRight {
   rentalAssetOtherDetail?: string;
   rentalUnitQuantity?: number;
 
-  isRegisteredWithLandOffice?: boolean;
+  isRegisteredWithLandOffice?: string;
   rentalContractNumberType?: string;
 
   assetBahtAmount?: number;

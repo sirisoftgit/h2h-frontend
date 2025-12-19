@@ -158,35 +158,43 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   return (
     <>
       <div className="w-full mt-4 px-[25px] ">
-            <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
-        <DataTable
-          header="หลักทรัพย์ประเภทสิทธิเรียกร้อง"
-          data={value ?? []}
-          columns={[
-            { header: "ชนิด/ประเภทเอกสารสิทธิเรียกร้อง", key: "contractName" },
-            {
-              header: "ชนิด/ประเภทสิทธิเรียกร้อง แบบเจาะจง/ไม่เจาะจง",
-              key: "snapDbdClaimSpecificDebtorCode",
-            },
-            { header: "เลขที่สัญญา/เอกสารสิทธิ", key: "contractNumber" },
-            {
-              header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
-              key: "guaranteeBahtAmount",
-            },
-            {
-              header: "สถานะการกรอกข้อมูล",
-              key: "status",
-              render: () => (
-                <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-              ),
-            },
-          ]}
-          showNo
-          showAction
-          showEdit
-          editFunction={handleEdit}
-          showPagging={false}
-        />
+        <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
+          <DataTable
+            header="หลักทรัพย์ประเภทสิทธิเรียกร้อง"
+            data={value ?? []}
+            columns={[
+              {
+                header: "ชนิด/ประเภทเอกสารสิทธิเรียกร้อง", key: "claimSpecificDebtorId"
+                , render: (row: IAssetItemClaimRight  ) => {
+                  const type = claimSpecificDebtorDropDown.find(
+                    (type) => type.claimSpecificDebtorId === row.claimSpecificDebtorId
+                  );
+                  return type ? type.dbdClaimSpecificDebtorName : "-";
+                }
+              },
+              {
+                header: "ชนิด/ประเภทสิทธิเรียกร้อง แบบเจาะจง/ไม่เจาะจง",
+                key: "snapDbdClaimSpecificDebtorCode",
+              },
+              { header: "เลขที่สัญญา/เอกสารสิทธิ", key: "contractNumber" },
+              {
+                header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
+                key: "guaranteeBahtAmount",
+              },
+              {
+                header: "สถานะการกรอกข้อมูล",
+                key: "status",
+                render: () => (
+                  <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                ),
+              },
+            ]}
+            showNo
+            showAction
+            showEdit
+            editFunction={handleEdit}
+            showPagging={false}
+          />
         </div>
       </div>
 
@@ -286,7 +294,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 pickerType="date"
                 value={selectedClaimRight?.contractDate}
                 onChange={(val: Dayjs | null) =>
-                  handleChange("contractDate", val?.format("YYYY-MM-DD") ?? "")
+                  handleChange("contractDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                 }
                 placeholder="วันที่ทำสัญญา/เอกสารสิทธิ"
                 onClear={() => {
@@ -302,9 +310,9 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <InputText
 
                 placeholder="ชื่อสัญญา/เอกสารสิทธิ"
-                value={selectedClaimRight?.contractNumber ?? undefined}
+                value={selectedClaimRight?.contractName ?? undefined}
                 maxLength={51}
-                onChange={(e) => handleChange("contractNumber", e)}
+                onChange={(e) => handleChange("contractName", e)}
                 required
                 submited={submited}
               />
@@ -440,9 +448,9 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <BaseForm label="วันที่หมดอายุหลักฐานแสดงตัวตน">
                 <DatePicker
                   pickerType="date"
-                    value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.expiredDate ?? ""}
+                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.expiredDate ?? ""}
                   onChange={(val: Dayjs | null) =>
-                    handleChange(["rightDebtorIndividual", "identificationDocument", "expiredDate"], val?.format("YYYY-MM-DD") ?? "")
+                    handleChange(["rightDebtorIndividual", "identificationDocument", "expiredDate"], val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                   }
                   onClear={() => {
                     handleChange(["rightDebtorIndividual", "identificationDocument", "expiredDate"], undefined);
@@ -707,7 +715,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   placeholder="วันที่หนังสือ"
                   value={selectedClaimRight?.letterOfConsent?.documentDate ?? undefined}
                   onChange={(val: Dayjs | null) =>
-                    handleChange(["letterOfConsent", "documentDate"], val?.format("YYYY-MM-DD") ?? "")
+                    handleChange(["letterOfConsent", "documentDate"], val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                   }
                   onClear={() => {
                     handleChange(["letterOfConsent", "documentDate"], undefined);

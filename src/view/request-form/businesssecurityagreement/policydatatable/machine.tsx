@@ -181,11 +181,10 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
     setSubmited(true)
 
     if (!selectedMachine?.machineName || !selectedMachine?.machineRegisteredNumber
-      || !selectedMachine?.machineRegisteredNumber || !selectedMachine?.machineBrand
-      || !selectedMachine?.machineModel || !selectedMachine?.yearOfManufacture
+      || !selectedMachine?.machineBrand || !selectedMachine?.machineModel || !selectedMachine?.yearOfManufacture
       || !selectedMachine?.machineSerialNumber || !selectedMachine?.machineQuantity
       || !selectedMachine?.assetBahtAmount || selectedMachine?.guaranteeBahtAmount
-      || !selectedMachine?.referenceMachineDocumentTypeId || selectedMachine?.machineType
+      || selectedMachine?.machineType
       || !selectedMachine?.registraName || !selectedMachine?.otherCreditorAddress?.addressNumber
       || !selectedMachine?.otherCreditorAddress?.moo || !selectedMachine?.otherCreditorAddress?.building
       || !selectedMachine?.otherCreditorAddress?.roomNumber || !selectedMachine?.otherCreditorAddress?.floor
@@ -209,35 +208,35 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
   return (
     <>
       <div className="w-full mt-4 px-[25px] ">
-            <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
-        <DataTable
-          header="หลักทรัพย์ประเภทเครื่องจักร"
-          data={value ?? []}
-          columns={[
-            { header: "ชื่อเครื่องจักร", key: "machineName" },
-            { header: "เลขทะเบียนเครื่องจักร", key: "machineRegisteredNumber" },
-            { header: "ชื่อยี่ห้อ", key: "machineBrand" },
-            { header: "รุ่น", key: "machineModel" },
-            { header: "มูลค่าหลักประกัน", key: "assetBahtAmount" },
-            {
-              header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
-              key: "guaranteeBahtAmount",
-            },
-            {
-              header: "สถานะการกรอกข้อมูล",
-              key: "status",
-              render: () => (
-                <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-              ),
-            },
-          ]}
-          showNo
-          showAction
-          showEdit
-          editFunction={handleEdit}
-          showPagging={false}
-        />
-      </div>
+        <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
+          <DataTable
+            header="หลักทรัพย์ประเภทเครื่องจักร"
+            data={value ?? []}
+            columns={[
+              { header: "ชื่อเครื่องจักร", key: "machineName" },
+              { header: "เลขทะเบียนเครื่องจักร", key: "machineRegisteredNumber" },
+              { header: "ชื่อยี่ห้อ", key: "machineBrand" },
+              { header: "รุ่น", key: "machineModel" },
+              { header: "มูลค่าหลักประกัน", key: "assetBahtAmount" },
+              {
+                header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
+                key: "guaranteeBahtAmount",
+              },
+              {
+                header: "สถานะการกรอกข้อมูล",
+                key: "status",
+                render: () => (
+                  <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                ),
+              },
+            ]}
+            showNo
+            showAction
+            showEdit
+            editFunction={handleEdit}
+            showPagging={false}
+          />
+        </div>
       </div>
 
 
@@ -979,7 +978,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
                         placeholder="วันหมดอายุหลักฐานแสดงตัวตน"
                         value={selectedMachine?.otherCreditorIndividual?.identificationDocument?.expiredDate ?? ""}
                         onChange={(date: Dayjs, dateString: string | string[]) =>
-                          handleChange(["otherCreditorIndividual", "identificationDocument", "expiredDate"], date?.format("YYYY-MM-DD") ?? "")
+                          handleChange(["otherCreditorIndividual", "identificationDocument", "expiredDate"], date?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                         }
                         onClear={() => {
                           handleChange(["otherCreditorIndividual", "identificationDocument", "expiredDate"], undefined);
