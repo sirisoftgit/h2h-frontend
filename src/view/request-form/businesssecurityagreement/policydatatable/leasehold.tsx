@@ -70,17 +70,18 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id }) =>
 
   const { showLoading, hideLoading } = useLoading();
 
-  const columns = [
-    { header: "ชื่อสิทธิการเช่า", key: "inventoryName" },
-    { header: "เลขทะเบียนสิทธิการเช่า", key: "inventoryNo" },
-    { header: "มูลค่าหลักประกัน (บาท)", key: "policyValue" },
-    { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "usedAsCollateral" },
-    {
-      header: "สถานะการกรอกข้อมูล",
-      key: "status",
-      render: () => <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>,
-    },
-  ];
+  // const columns = [
+  //   { header: "ชื่อสิทธิการเช่า", key: "inventoryName" },
+  //   { header: "เลขทะเบียนสิทธิการเช่า", key: "inventoryNo" },
+  //   { header: "มูลค่าหลักประกัน (บาท)", key: "policyValue" },
+  //   { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "usedAsCollateral" },
+  //   {
+  //     header: "สถานะการกรอกข้อมูล",
+  //     key: "status",
+  //     render: () => {
+  //     }
+  //   },
+  // ];
   const handleEdit = (row: any, index: number) => {
     setSelectedLeasehold(value?.[index] ?? null);
     setEditIndex(index);
@@ -187,18 +188,39 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id }) =>
   return (
     <>
       <div className="w-full mt-4 px-[25px] ">
-            <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
-        <DataTable
-          header="หลักทรัพย์ประเภทสิทธิการเช่า"
-          data={value ?? []}
-          columns={columns}
-          showNo
-          showAction
-          showEdit
-          editFunction={handleEdit}
-          showPagging={false}
-        />
-      </div>
+        <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
+          <DataTable
+            header="หลักทรัพย์ประเภทสิทธิการเช่า"
+            data={value ?? []}
+            columns={[
+              { header: "ชื่อสิทธิการเช่า", key: "inventoryName" },
+              { header: "เลขทะเบียนสิทธิการเช่า", key: "inventoryNo" },
+              { header: "มูลค่าหลักประกัน (บาท)", key: "policyValue" },
+              { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "usedAsCollateral" },
+              {
+                header: "สถานะการกรอกข้อมูล",
+                key: "status",
+                render: (data) => {
+                  if (data.guaranteeBahtAmount || data.rentalType?.dbdRentalTypeName
+                    || data.contractNumber || data.contractDate
+                    || data.rentalUnitQuantity || data.contractPeriod
+                    || data.assetBahtAmount || data.address?.addressNumber
+                    || data.address?.provinceId || data.address?.districtId
+                    || data.address?.subDistrictId) {
+                    return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                  } else {
+                    return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                  }
+                }
+              },
+            ]}
+            showNo
+            showAction
+            showEdit
+            editFunction={handleEdit}
+            showPagging={false}
+          />
+        </div>
       </div>
 
 
@@ -285,7 +307,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id }) =>
                 value={selectedLeasehold?.contractDate}
 
                 onChange={(val: Dayjs | null) =>
-                  handleChange("contractDate", val?.format("YYYY-MM-DDTHH:mm:ssZ")?? "")
+                  handleChange("contractDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                 }
 
                 placeholder="วันที่ทำสัญญาเช่า"
@@ -317,18 +339,18 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id }) =>
               <div ></div>
             )}
 
-            {<BaseForm label={"ปริมาณ "+(selectedLeasehold?.rentalContractNumberType === "ที่ดินราชพัชดุ"?"(แปลง)":selectedLeasehold?.rentalContractNumberType === "อาคารราชพัสดุ"?"(หลัง)":"")}  required={true}>
-                <InputNumberFormat
-                  placeholder="ปริมาณ (แปลง)"
-                  value={selectedLeasehold?.rentalUnitQuantity ?? undefined}
-                  onChange={(e) => handleChange("rentalUnitQuantity", e)}
-                  required
-                  submited={submited}
-                  maxDecimal={0}
-                />
-              </BaseForm>
+            {<BaseForm label={"ปริมาณ " + (selectedLeasehold?.rentalContractNumberType === "ที่ดินราชพัชดุ" ? "(แปลง)" : selectedLeasehold?.rentalContractNumberType === "อาคารราชพัสดุ" ? "(หลัง)" : "")} required={true}>
+              <InputNumberFormat
+                placeholder="ปริมาณ (แปลง)"
+                value={selectedLeasehold?.rentalUnitQuantity ?? undefined}
+                onChange={(e) => handleChange("rentalUnitQuantity", e)}
+                required
+                submited={submited}
+                maxDecimal={0}
+              />
+            </BaseForm>
             }
-            
+
             <BaseForm label="ขนาดพื้นที่ (ไร่)" >
               <InputText
                 placeholder="ขนาดพื้นที่ (ไร่)"

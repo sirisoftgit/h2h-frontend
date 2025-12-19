@@ -85,11 +85,11 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
   }, [formData]);
 
   const handleGetData = () => {
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        setNationalityDropDown(res.countryClass);
-      })
-      .catch(() => {});
+    // RequestFormService.getRegistrationCreate()
+    //   .then((res) => {
+    //     setNationalityDropDown(res.countryClass);
+    //   })
+    //   .catch(() => {});
   };
   return (
     <>

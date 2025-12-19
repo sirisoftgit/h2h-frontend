@@ -5,6 +5,7 @@ import Dropdown from "../../../component/ui/dropdown.component";
 import {
   ICountryMaster,
   IDistrictMaster,
+  IPrefixMaster,
   IProvinceMaster,
   ISubDistrictMaster,
 } from "../../../model/master/masterdata.model";
@@ -45,18 +46,14 @@ interface Props {
   value?: Partial<IPersonInfo>;
   onChange?: (data: IPersonInfo) => void;
   mode?: "edit" | "view" | undefined;
+  id?: number[]
 }
-const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
-  const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IMockType[]>([
-    { value: "mr", label: "นาย" },
-    { value: "mrs", label: "นาง" },
-    { value: "ms", label: "นางสาว" },
-  ]);
+const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id }) => {
+
+  const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([]);
 
   const [submited, setSubmited] = useState<boolean>(false);
 
-  console.log("Depter:", value);
-  console.log("mode Depter:", mode);
   const { success, error } = useToast();
   const { showLoading, hideLoading } = useLoading();
 
@@ -107,35 +104,44 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
 
   const isSyncingFromParent = useRef(false);
 
+  const handleGetData = () => {
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(itemId)
+          .then((res) => {
+            setProvinceDropDown(res.provinces);
+            setDistrictTypeDropDown(res.districts);
+            setSubDistrictDropDown(res.subDistricts);
+            setNationalityDropDown(res.countryClass);
+            setPrefixTypeDropDown(res.prefixs)
+          })
+          .catch(() => { });
+      })
+    }
+  };
+
+
+
+
   useEffect(() => {
-    handleGetData();
-  }, []);
-  useEffect(() => {
+     handleGetData();
     if (value) {
       isSyncingFromParent.current = true;
       setFormData(value);
     }
   }, [value]);
 
-  useEffect(() => {
-    if (isSyncingFromParent.current) {
-      isSyncingFromParent.current = false;
-      return;
-    }
+  // useEffect(() => {
+  //    handleGetData();
+  //   if (isSyncingFromParent.current) {
+  //     isSyncingFromParent.current = false;
+  //     return;
+  //   }
 
-    onChange?.(formData as IPersonInfo);
-  }, [formData]);
+  //   onChange?.(formData as IPersonInfo);
+  // }, [formData]);
 
-  const handleGetData = () => {
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        setProvinceDropDown(res.provinces);
-        setDistrictTypeDropDown(res.districts);
-        setSubDistrictDropDown(res.subDistricts);
-        setNationalityDropDown(res.countryClass);
-      })
-      .catch(() => { });
-  };
+
 
   console.log("nationalityId: ", formData.individualInfo?.nationalityId);
 
@@ -156,10 +162,10 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           data={prefixTypeDropDown}
           value={formData.individualInfo?.prefixId ?? undefined}
           onChange={(val) =>
-            handleChange(["individualInfo", "prefixThId"], val)
+            handleChange(["individualInfo", "prefixId"], val)
           }
-          labelKey="label"
-          valueKey="value"
+          labelKey="dbdPrefixNameTh"
+          valueKey="prefixId"
           disabled
         />
       </BaseForm>

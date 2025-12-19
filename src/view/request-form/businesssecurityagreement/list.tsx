@@ -41,6 +41,9 @@ const InsuranceregistrationPage: React.FC = () => {
 
   const [assetId, setAssetId] = useState<number[]>([]);
 
+  const [cbsLoanProductSubTypeId, setCbsLoanProductSubTypeId] = useState<number>();
+  const [cbsLoanProductTypeId, setCbsLoanProductTypeId] = useState<number>();
+
 
 
   const [mode, setMode] = useState<"edit" | "view">("view");
@@ -87,6 +90,8 @@ const InsuranceregistrationPage: React.FC = () => {
           // payarn: ... (ถ้ามีใน res ก็ใส่)
         });
         setPolicyData(res.assetItem || {});
+        setCbsLoanProductSubTypeId(res.cbsLoanProductSubTypeId)
+        setCbsLoanProductTypeId(res.cbsLoanProductTypeId)
         setAssetId(res.assetItem?.assetTypeId || [])
         hideLoading();
 
@@ -110,15 +115,15 @@ const InsuranceregistrationPage: React.FC = () => {
 
 
   const { openConfirmDialog } = useDialog();
-  const handleSave = (saveMode: "save" | "draft"|"cancel") => {
+  const handleSave = (saveMode: "save" | "draft" | "cancel") => {
     openConfirmDialog({
-      title: saveMode === "save"? "ยืนยันการบันทึกสัญญาหลักประกัน":
-      saveMode === "draft"? "ยืนยันการบันทึกร่างสัญญาหลักประกัน":
-      "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน",
-      message: saveMode === "save"? "ยืนยันการบันทึกสัญญาหลักประกันใช่หรือไม่ ?":
-      saveMode === "draft"? "ยืนยันการบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?":
-      "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?",
-      
+      title: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกัน" :
+        saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกัน" :
+          "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน",
+      message: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกันใช่หรือไม่ ?" :
+        saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
+          "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?",
+
       onConfirm: () => {
         showLoading();
         if (!saveMode) return;
@@ -151,8 +156,8 @@ const InsuranceregistrationPage: React.FC = () => {
           RequestFormService.putRegistrationMode(saveMode, payload)
             .then(() => {
               popupRef.current?.closePopup();
-              if(saveMode ==="draft")success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
-              else{
+              if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
+              else {
                 success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
               }
               hideLoading();
@@ -183,6 +188,7 @@ const InsuranceregistrationPage: React.FC = () => {
     });
   };
 
+
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
       <>
@@ -196,6 +202,7 @@ const InsuranceregistrationPage: React.FC = () => {
               onChange={setApprovalData}
               value={approvalData}
               mode={mode}
+              id={assetId}
             />
           </Panel>
 
@@ -206,6 +213,7 @@ const InsuranceregistrationPage: React.FC = () => {
                 onChange={setGuarantorData}
                 value={guarantorData || []}
                 mode={mode}
+                id={assetId}
               />
             ) : (
               <CorporateGuarantorForm />
@@ -219,6 +227,7 @@ const InsuranceregistrationPage: React.FC = () => {
                 onChange={setDebtorData}
                 value={debtorData}
                 mode={mode}
+                id={assetId}
               />
             ) : (
               <CorporateDebtorForm />
@@ -231,6 +240,8 @@ const InsuranceregistrationPage: React.FC = () => {
               onChange={setCreditData}
               value={creditData}
               mode={mode}
+              cbsLoanProductTypeId={cbsLoanProductTypeId}
+              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
             />
           </Panel>
 
@@ -248,7 +259,9 @@ const InsuranceregistrationPage: React.FC = () => {
           </Panel>
 
           <Panel header="ผู้ลงนาม" defaultOpen={true}>
-            <Insuranceform onChange={setInsuranceData} value={insuranceData} id={assetId} />
+            <Insuranceform onChange={setInsuranceData} value={insuranceData} id={assetId}  
+            cbsLoanProductTypeId={cbsLoanProductTypeId}
+              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} />
           </Panel>
         </div>
 
@@ -264,7 +277,7 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </Link>
           </div>
-          {([2,3,5,10].includes(status??0)) && <>
+          {([2, 3, 5, 10].includes(status ?? 0)) && <>
             <div className="w-[90px] h-[40px]">
               <a href={downloadUrl} target="_blank">
                 <Button

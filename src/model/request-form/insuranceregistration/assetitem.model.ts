@@ -9,6 +9,7 @@ export interface IAssetItem {
   assetItemMachine?: IAssetItemMachine[];
   assetItemRentalRight?: IAssetItemRentalRight[];
   assetItemTree?: IAssetItemTree[];
+
 }
 
 export interface IAssetItemClaimRight {
@@ -74,6 +75,7 @@ export interface IAssetItemDepositAccount {
 
   financialInstituteId?: number;
   depositAccountTypeId?: number;
+
 
   assetBahtAmount?: number;
   assetCurrencyAmount?: number;

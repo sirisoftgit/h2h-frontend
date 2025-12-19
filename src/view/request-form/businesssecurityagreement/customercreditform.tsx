@@ -22,12 +22,16 @@ interface Props {
   value?: Partial<ICreditProps>;
   mode?: "edit" | "view" | undefined;
   onChange?: (data: ICreditProps) => void;
+  cbsLoanProductSubTypeId?: number
+  cbsLoanProductTypeId?: number
 }
 export const Customercreditform: React.FC<Props> = ({
   assetChecked,
   onChange,
   mode,
   value,
+  cbsLoanProductSubTypeId,
+  cbsLoanProductTypeId,
 }) => {
   const [formData, setFormData] = useState<Partial<ICreditProps>>({});
 
@@ -35,9 +39,7 @@ export const Customercreditform: React.FC<Props> = ({
 
   const handleChange = (key: keyof ICreditProps, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if (errorMessage[key]) {
-      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
-    }
+
   };
   const isSyncingFromParent = useRef(false);
   useEffect(() => {
@@ -54,12 +56,44 @@ export const Customercreditform: React.FC<Props> = ({
     }
     onChange?.(formData as ICreditProps);
   }, [formData]);
-  const hasDepositAccount = !!assetChecked?.assetItemDepositAccount?.length;
-  
-console.log("hasDepositAccount:", hasDepositAccount);
+
+  const Is = cbsLoanProductTypeId === 8200 && cbsLoanProductSubTypeId === 50008 || cbsLoanProductTypeId === 7200 && cbsLoanProductSubTypeId === 20003
+
+
   return (
+
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
-      <BaseForm required label="เจ้าหนี้ตามหนังสือค้ำประกัน">
+      {Is && (
+        <BaseForm required label="เจ้าหนี้ตามหนังสือค้ำประกัน">
+          <div className="w-full">
+            <InputText
+              placeholder="เจ้าหนี้ตามหนังสือค้ำประกัน"
+              value={formData.guaranteeOfficer ?? undefined}
+              maxLength={51}
+              onChange={(e) => handleChange("guaranteeOfficer", e)}
+            />
+          </div>
+        </BaseForm>
+      )}
+      {!Is && (
+        <BaseForm required label="ชื่อหนังสือสัญญาเงินกู้">
+          <div className="w-full">
+            <InputText
+              placeholder="ชื่อหนังสือสัญญาเงินกู้"
+              value={formData.loanContractDocumentName ?? undefined}
+              maxLength={51}
+              onChange={(e) => handleChange("loanContractDocumentName", e)}
+            />
+          </div>
+        </BaseForm>
+
+      )}
+
+      {!Is && (
+        <div></div>
+      )}
+
+      {/* <BaseForm required label="เจ้าหนี้ตามหนังสือค้ำประกัน">
         <div className="w-full">
           <InputText
             placeholder="เจ้าหนี้ตามหนังสือค้ำประกัน"
@@ -68,7 +102,7 @@ console.log("hasDepositAccount:", hasDepositAccount);
             onChange={(e) => handleChange("guaranteeOfficer", e)}
           />
         </div>
-      </BaseForm>
+      </BaseForm> */}
       <BaseForm required label="เลขบัญชีเงินกู้">
         <div className="w-full">
           <InputText
@@ -120,17 +154,19 @@ console.log("hasDepositAccount:", hasDepositAccount);
           />
         </div>
       </BaseForm>
-      <BaseForm required label="อัตราดอกเบี้ย">
-        <div className="w-full">
-          <InputText
-            placeholder="6.2955 %"
-            value={formData.interestRate ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("interestRate", e)}
-            disabled
-          />
-        </div>
-      </BaseForm>
+      {Is && (
+        <BaseForm required label="อัตราดอกเบี้ย">
+          <div className="w-full">
+            <InputText
+              placeholder="6.2955 %"
+              value={formData.interestRate ?? undefined}
+              maxLength={51}
+              onChange={(e) => handleChange("interestRate", e)}
+              disabled
+            />
+          </div>
+        </BaseForm>
+      )}
     </div>
   );
 };

@@ -165,7 +165,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             columns={[
               {
                 header: "ชนิด/ประเภทเอกสารสิทธิเรียกร้อง", key: "claimSpecificDebtorId"
-                , render: (row: IAssetItemClaimRight  ) => {
+                , render: (row: IAssetItemClaimRight) => {
                   const type = claimSpecificDebtorDropDown.find(
                     (type) => type.claimSpecificDebtorId === row.claimSpecificDebtorId
                   );
@@ -184,9 +184,14 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               {
                 header: "สถานะการกรอกข้อมูล",
                 key: "status",
-                render: () => (
-                  <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-                ),
+                render: (data) => {
+                  if (data.guaranteeBahtAmount || data.clainRightAssetQuantity
+                    || data.contractNumber || data.contractDate) {
+                    return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                  } else {
+                    return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                  }
+                },
               },
             ]}
             showNo

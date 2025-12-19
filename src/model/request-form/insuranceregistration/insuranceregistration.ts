@@ -13,8 +13,10 @@ export interface IRegistrationGetEditResponse {
   collacteralOwnerInfos?: IPersonInfo[];
   debtorInfo?: IPersonInfo;
   statusId?: number;
-  assignedRM1?: IEmployeeProps; 
+  assignedRM1?: IEmployeeProps;
   assignedRM2?: number;
+  cbsLoanProductSubTypeId?: number;
+  cbsLoanProductTypeId?: number;
 }
 
 export interface IRegistrationPayload {
@@ -106,7 +108,7 @@ export interface IJuristicInfo {
   registeredCountryId?: number;
   phoneNumber?: string;
   email?: string;
-  juristicType?:IJuristicType
+  juristicType?: IJuristicType
 }
 
 export interface IPersonType {
@@ -128,6 +130,7 @@ export interface ICreditProps {
   creditLimit?: number;
   interestRate?: string;
   checked?: undefined;
+  loanContractDocumentName?: string
 }
 
 export interface IAmountProps {
@@ -149,15 +152,15 @@ export interface IRegistrationCreate {
   districts: [],
   subDistricts: [],
   countryClass: [],
-  inventoryGoodTypes:[],
-  inventoryGoodUnits:[],
+  inventoryGoodTypes: [],
+  inventoryGoodUnits: [],
   assetGroupInfo: [],
   juristic: [],
-  contracts:[]
+  contracts: []
   rentalAssetType: []
-  claimspecificDebtor:[]
-  identificationDocumentType:[]
-  prefixs:[]
+  claimspecificDebtor: []
+  identificationDocumentType: []
+  prefixs: []
 }
 
 export interface IEmployeeProps {
@@ -174,7 +177,7 @@ export interface IinsuranceProps {
   assignedRM2?: number
   payarn?: string
   assignedRM1?: IEmployeeProps
-
+  collacteralOwnerPartner?: string
 }
 
 export interface IRm1Props {

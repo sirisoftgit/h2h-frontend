@@ -244,18 +244,56 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
   return (
     <>
       <div className="w-full mt-4 px-[25px] ">
-            <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
-        <DataTable
-          header="หลักทรัพย์ประเภทสินค้าคงคลัง"
-          data={value ?? []}
-          columns={columns}
-          showNo
-          showAction
-          showEdit
-          editFunction={handleEdit}
-          showPagging={false}
-        />
-      </div>
+        <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
+          <DataTable
+            header="หลักทรัพย์ประเภทสินค้าคงคลัง"
+            data={value ?? []}
+            columns={[
+              { header: "รายละเอียดชนิด/ประเภท", key: "typeDetails" },
+              {
+                header: "ชนิด/ประเภท", key: "inventoryGoodsTypeId"
+                , render: (row: IAssetItemInventoryGoods) => {
+                  const type = inventoryGoodsTypeDropDown.find(
+                    (type) => type.inventoryGoodsTypeId === row.inventoryGoodsTypeId
+                  );
+                  return type ? type.dbdInventoryGoodsTypeName : "-";
+                }
+              },
+              { header: "ชั้น/เกรด", key: "inventoryGoodsQuality" },
+              { header: "จำนวน/ปริมาณ", key: "inventoryGoodsQuantity" },
+              {
+                header: "หน่วยนับ", key: "inventoryGoodsUnitId"
+                , render: (row: IAssetItemInventoryGoods) => {
+                  const unit = inventoryGoodsUnitDropDown.find(
+                    (unit) => unit.inventoryGoodsUnitId === row.inventoryGoodsUnitId
+                  );
+                  return unit ? unit.dbdInventoryGoodsUnitName : "-";
+                }
+              },
+              { header: "มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)", key: "assetBahtAmount" },
+              { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "guaranteeBahtAmount" },
+              {
+                header: "สถานะการกรอกข้อมูล",
+                key: "status",
+                render: (data) => {
+                  if (data.guaranteeBahtAmount || data.assetBahtAmount
+                    || data.inventoryGoodsQuantity || data.address?.addressNumber
+                    || data.address?.provinceId || data.address?.districtId
+                    || data.address?.subDistrictId) {
+                    return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                  } else {
+                    return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                  }
+                },
+              },
+            ]}
+            showNo
+            showAction
+            showEdit
+            editFunction={handleEdit}
+            showPagging={false}
+          />
+        </div>
       </div>
 
 

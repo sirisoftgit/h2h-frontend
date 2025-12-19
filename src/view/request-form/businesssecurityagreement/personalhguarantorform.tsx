@@ -6,6 +6,7 @@ import RequestFormService from "../../../service/requestform.service";
 import {
   ICountryMaster,
   IDistrictMaster,
+  IPrefixMaster,
   IProvinceMaster,
   ISubDistrictMaster,
 } from "../../../model/master/masterdata.model";
@@ -46,8 +47,9 @@ interface Props {
   value?: IPersonInfo[];
   mode?: "edit" | "view" | undefined;
   onChange?: (data: IPersonInfo[]) => void;
+  id?: number[]
 }
-const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
+const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) => {
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -55,10 +57,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
   const popupRef = useRef<IPopupRef>(null);
   const [editIndex, setEditIndex] = useState<number | null>(null);
 
-  const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IMockType[]>([
-    { value: "mr", label: "นาย" },
-    { value: "mrs", label: "นาง" },
-    { value: "ms", label: "นางสาว" },
+  const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([
   ]);
 
   const { success, error } = useToast();
@@ -147,18 +146,23 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
   };
   const handleGetData = () => {
     showLoading();
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        setProvinceDropDown(res.provinces);
-        setDistrictTypeDropDown(res.districts);
-        setSubDistrictDropDown(res.subDistricts);
-        setNationalityDropDown(res.countryClass);
-        hideLoading();
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(itemId)
+          .then((res) => {
+            setProvinceDropDown(res.provinces);
+            setDistrictTypeDropDown(res.districts);
+            setSubDistrictDropDown(res.subDistricts);
+            setNationalityDropDown(res.countryClass);
+            setPrefixTypeDropDown(res.prefixs)
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
       })
-      .catch((err) => {
-        error({ title: err.error });
-        hideLoading();
-      });
+    }
   };
 
   useEffect(() => {
@@ -195,12 +199,13 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           showNo
           showAction
           showEdit
-              showHeader={false}
+          showHeader={false}
           editFunction={handleEdit}
           showPagging={false}
         />
-      </div>
 
+      </div>
+      
       <PopupDialog ref={popupRef} header="ข้อมูลผู้ให้หลักประกัน">
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
@@ -221,9 +226,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
               <Dropdown
                 data={prefixTypeDropDown}
                 value={formData.individualInfo?.prefixId ?? ""}
-                onChange={(val) => handleChange(["individualInfo", "prefixTh"], val)}
-                labelKey="label"
-                valueKey="value"
+                onChange={(val) => handleChange(["individualInfo", "prefixId"], val)}
+                labelKey="dbdPrefixNameTh"
+                valueKey="prefixId"
                 disabled
               />
             </BaseForm>
@@ -566,6 +571,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           </div>
         </div>
       </PopupDialog >
+
     </>
   );
 };

@@ -154,37 +154,46 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
   return (
     <>
       <div className="w-full mt-4 px-[25px] ">
-            <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
-        <DataTable
-          header="หลักทรัพย์ประเภทไม้ยืนต้น"
-          data={value ?? []}
-          columns={[
-            { header: "ประเภทเอกสารสิทธิ", key: "snapDbdTitleDeedTypeName" },
-            { header: "เลขที่เอกสารสิทธิ", key: "snapDbdTitleDeedTypeCode" },
-            { header: "ไร่", key: "raiQuantity" },
-            { header: "งาน", key: "nganQuantity" },
-            { header: "ตารางวา", key: "squareWaQuantity" },
-            { header: "ชนิดพันธุ์ไม้", key: "treeTypeId" },
-            { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" },
-            {
-              header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
-              key: "guaranteeBahtAmount",
-            },
-            {
-              header: "สถานะการกรอกข้อมูล",
-              key: "status",
-              render: () => (
-                <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-              ),
-            },
-          ]}
-          showNo
-          showAction
-          showEdit
-          editFunction={handleEdit}
-          showPagging={false}
-        />
-      </div>
+        <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
+          <DataTable
+            header="หลักทรัพย์ประเภทไม้ยืนต้น"
+            data={value ?? []}
+            columns={[
+              { header: "ประเภทเอกสารสิทธิ", key: "snapDbdTitleDeedTypeName" },
+              { header: "เลขที่เอกสารสิทธิ", key: "snapDbdTitleDeedTypeCode" },
+              { header: "ไร่", key: "raiQuantity" },
+              { header: "งาน", key: "nganQuantity" },
+              { header: "ตารางวา", key: "squareWaQuantity" },
+              { header: "ชนิดพันธุ์ไม้", key: "treeTypeId" },
+              { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" },
+              {
+                header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
+                key: "guaranteeBahtAmount",
+              },
+              {
+                header: "สถานะการกรอกข้อมูล",
+                key: "status",
+                render: (data) => {
+                  if (data.guaranteeBahtAmount || data.raiQuantity
+                    || data.squareWaQuantity || data.assetBahtAmount
+                    || data.nganQuantity || data.provinceId
+                    || data.districtId || data.subDistrictId
+                    || data.treeQuantity
+                  ) {
+                    return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                  } else {
+                    return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                  }
+                },
+              },
+            ]}
+            showNo
+            showAction
+            showEdit
+            editFunction={handleEdit}
+            showPagging={false}
+          />
+        </div>
       </div>
 
       <PopupDialog ref={popupRef} header="ไม้ยืนต้น">

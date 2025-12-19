@@ -17,13 +17,16 @@ interface Props {
   value?: IRegistrationGetEditResponse | null;
   mode?: "edit" | "view";
   onChange?: (data: IRegistrationGetEditResponse) => void;
+  id?: number[]
 }
 
 export const Approvalrequestform: React.FC<Props> = ({
   onChange,
   mode,
   value,
+  id
 }) => {
+
   const [branchDropDown, setBranchDropDown] = useState<IBaacBranchMaster[]>([]);
   const [placeDropDown, setPlaceDropDown] = useState<IBaacBranchMaster[]>([]);
 
@@ -42,32 +45,38 @@ export const Approvalrequestform: React.FC<Props> = ({
 
   const isSyncingFromParent = useRef(false);
 
+  // useEffect(() => {
+  //   handleGetData();
+  // }, []);
   useEffect(() => {
     handleGetData();
-  }, []);
-  useEffect(() => {
     if (value) {
       isSyncingFromParent.current = true;
       setFormData(value);
     }
   }, [value]);
 
-  useEffect(() => {
-    if (isSyncingFromParent.current) {
-      isSyncingFromParent.current = false;
-      return;
-    }
-    onChange?.(formData as IRegistrationGetEditResponse);
-  }, [formData]);
+  // useEffect(() => {
+    
+  //   if (isSyncingFromParent.current) {
+  //     isSyncingFromParent.current = false;
+  //     return;
+  //   }
+  //   onChange?.(formData as IRegistrationGetEditResponse);
+  // }, [formData]);
 
   const handleGetData = () => {
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        console.log("Branch: ", res);
-        setBranchDropDown(res.baacBranchMasterClass);
-        setPlaceDropDown(res.baacBranchMasterClass);
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(itemId)
+          .then((res) => {
+            console.log("Branch: ", itemId);
+            setBranchDropDown(res.baacBranchMasterClass);
+            setPlaceDropDown(res.baacBranchMasterClass);
+          })
+          .catch(() => { });
       })
-      .catch(() => {});
+    }
   };
 
   return (

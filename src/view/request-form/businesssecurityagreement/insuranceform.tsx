@@ -22,21 +22,25 @@ interface Props {
   value?: Partial<IinsuranceProps>;
   onChange: (data: IinsuranceProps) => void;
   id?: number[]
+  cbsLoanProductTypeId?: number
+  cbsLoanProductSubTypeId?: number
 }
-export const Insuranceform: React.FC<Props> = ({ value = {}, onChange ,id}) => {
+export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLoanProductTypeId, cbsLoanProductSubTypeId }) => {
   const { success, error } = useToast();
   useEffect(() => {
-     if (id && id.length > 0) {
+    if (id && id.length > 0) {
       id.forEach((itemId) => {
-    RequestFormService.getRegistrationCreate(itemId)
-      .then((res) => {
-        setRm2DropDown(res.rm2);
-        setRm1DropDown(res.rm1);
+        RequestFormService.getRegistrationCreate(itemId)
+          .then((res) => {
+            setRm2DropDown(res.rm2);
+            setRm1DropDown(res.rm1);
+          })
+          .catch((err) => {
+            error({ title: err.error });
+          });
       })
-      .catch((err) => {
-        error({ title: err.error });
-      });
-     })}}, []);
+    }
+  }, []);
   const [rm2DropDown, setRm2DropDown] = useState<
     IRm2Props[]
   >([]);
@@ -53,6 +57,8 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange ,id}) => {
     const copyData: IinsuranceProps = { ...value, [key]: value }
     onChange(copyData)
   };
+
+  const Is = cbsLoanProductTypeId === 8200 && cbsLoanProductSubTypeId === 50008 || cbsLoanProductTypeId === 7200 && cbsLoanProductSubTypeId === 20003
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
@@ -74,7 +80,7 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange ,id}) => {
             data={rm2DropDown}
             value={value.assignedRM2 ?? undefined}
             onChange={(val) => handleChange("assignedRM2", val)}
-            labelKey="roleName"
+            labelKey="employee"
             valueKey="assignedRM2"
             placeholder="ระบุชื่อผู้รับหลักประกัน"
             disabled
@@ -104,6 +110,19 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange ,id}) => {
           />
         </div>
       </BaseForm>
+
+      {!Is && (
+        <BaseForm label="คู่สมรสผู้ให้หลักประกัน">
+          <div className="w-full">
+            <InputText
+              placeholder="คู่สมรสผู้ให้หลักประกัน"
+              value={value?.collacteralOwnerPartner ?? undefined}
+              // onChange={(e) => handleChange("assignedRM1", e)}
+              disabled
+            />
+          </div>
+        </BaseForm>
+      )}
     </div>
   );
 };
