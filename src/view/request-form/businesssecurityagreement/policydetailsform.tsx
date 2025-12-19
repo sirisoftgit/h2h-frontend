@@ -176,23 +176,23 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, id }) => {
 
         {/* <ClaimRights /> */}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
-          <BaseForm required label="มูลค่าหลักประกันรวม (บาท)">
-            <div className="w-full">
-              <InputNumberFormat
-                value={(value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-                  + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-                  + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-                  + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-                  + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-                  + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
-                disabled
-              />
-            </div>
-          </BaseForm>
-          <BaseForm required label="มูลค่าหลักประกันรวม (ตัวอักษร)">
-            <div className="w-full">
-              <InputText
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3 ml-[25px] mr-[25px]">
+      <BaseForm required label="มูลค่าหลักประกันรวม (บาท)">
+          <div className="w-full">
+            <InputNumberFormat
+             value={(value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
+              disabled
+            />
+          </div>
+        </BaseForm>
+        <BaseForm required label="มูลค่าหลักประกันรวม (ตัวอักษร)">
+          <div className="w-full">
+            <InputText
                 value={CurrencyTextService.numberToThaiText((value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
                   + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
                   + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
