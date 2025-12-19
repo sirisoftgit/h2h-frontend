@@ -54,7 +54,7 @@ export interface IAssetItemClaimRight {
 
   rightDebtorJuristicId?: number;
   rightDebtorJuristic?: IJuristicInfo;
-
+  letterOfConsent?: ILetterOfConsentMaster
   snapDbdClaimSpecificDebtorCode?: string;
   snapDbdClaimSpecificDebtorName?: string;
   snapDbdContactTypeCode?: string;

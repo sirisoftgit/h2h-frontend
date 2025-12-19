@@ -7,7 +7,7 @@ import PopupDialog, {
 import { COLORS } from "../../../../const/color.const";
 import { ClaimRightsForm } from "../dataform/allclaimrightsform/claimrightsform";
 import { IAssetItemClaimRight } from "../../../../model/request-form/insuranceregistration/assetitem.model";
-import { IClaimSpecificDebtorMaster, IContractTypeMaster, ICountryMaster, IIdentificationDocumentType } from "../../../../model/master/masterdata.model";
+import { IClaimSpecificDebtorMaster, IContractTypeMaster, ICountryMaster, IIdentificationDocumentType, IJuristicType } from "../../../../model/master/masterdata.model";
 import BaseForm from "../../../../component/ui/baseform.component";
 import Dropdown from "../../../../component/ui/dropdown.component";
 import InputText from "../../../../component/ui/inputtext.component";
@@ -23,6 +23,7 @@ import ClaimRightsService from "../../../../service/claimrights.service";
 import SingleRadio from "../../../../component/ui/radiobutton.component";
 import RequestFormService from "../../../../service/requestform.service";
 import React from "react";
+import { IJuristicInfo } from "../../../../model/request-form/insuranceregistration/insuranceregistration";
 interface IClaimRightsProps {
   value?: IAssetItemClaimRight[];
   onChange?: (data: IAssetItemClaimRight[]) => void;
@@ -49,16 +50,19 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
     RequestFormService.getRegistrationCreate()
       .then((res) => {
         setNationalityDropDown(res.countryClass);
-
+        setjuristicDropDown(res.juristic)
+        setContractTypeDropDown(res.contracts);
+        // setClaimSpecificDebtorropDown(res.claimspecificDebtor)
+       
       })
       .catch(() => { });
-    ClaimRightsService.getDropDownContractType().then((res) => {
-      setContractTypeDropDown(res);
-    });
+    // ClaimRightsService.getDropDownContractType().then((res) => {
+    //   setContractTypeDropDown(res);
+    // });
 
-    ClaimRightsService.getDropDownClaimSpecificDebtor().then((res) => {
-      setClaimSpecificDebtorropDown(res);
-    });
+    // ClaimRightsService.getDropDownClaimSpecificDebtor().then((res) => {
+    //   setClaimSpecificDebtorropDown(res);
+    // });
 
   };
 
@@ -109,6 +113,10 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
   const [IdentificationDocumentTypeMasterDropDown, setIdentificationDocumentTypeMasterDropDown] = useState<
     IIdentificationDocumentType[]
+  >([]);
+
+  const [juristicDropDown, setjuristicDropDown] = useState<
+    IJuristicType[]
   >([]);
 
   const [selectedType, setSelectedType] = useState<string>("บุคคลธรรมดา");
@@ -390,7 +398,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 <Dropdown
                   data={IdentificationDocumentTypeMasterDropDown}
                   value={selectedClaimRight?.rightDebtorIndividual?.identificationDocumentTypeMasterId ?? undefined}
-                  onChange={(val) => handleChange(["rightDebtorIndividual", "nationalityId"], val)}
+                  onChange={(val) => handleChange(["rightDebtorIndividual", "identificationDocumentTypeMasterId"], val)}
                   labelKey="identificationDocumentTypeTh"
                   valueKey="identificationDocumentTypeId"
                   placeholder="หลักฐานแสดงตัวตน"
@@ -514,11 +522,11 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <div></div>
               <BaseForm label="ประเภทนิติบุคคล">
                 <Dropdown
-                  data={[]}
-                  value={selectedClaimRight?.rightDebtorJuristic?.juristicId ?? undefined}
-                  onChange={(val) => handleChange(["rightDebtorJuristic", "juristicId"], val)}
+                  data={juristicDropDown}
+                  value={selectedClaimRight?.rightDebtorJuristic?.juristicTypeId ?? undefined}
+                  onChange={(val) => handleChange(["rightDebtorJuristic", "juristicTypeId"], val)}
                   labelKey="dbdJuristicTypeName"
-                  valueKey="juristicId"
+                  valueKey="juristicTypeId"
                   placeholder="ประเภทนิติบุคคล"
                 />
               </BaseForm>
@@ -650,28 +658,62 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
           <>
             <div className="grid grid-cols-2 gap-4 px-6">
               <BaseForm label="ชื่อหน่วยงาน">
-                <InputText placeholder="ชื่อหน่วยงาน" />
+                <InputText
+                  placeholder="ชื่อหน่วยงาน"
+                  value={selectedClaimRight?.letterOfConsent?.organizationName ?? undefined}
+                  onChange={(e) => handleChange(["letterOfConsent", "organizationName"], e)}
+                />
               </BaseForm>
+
+
 
               <BaseForm label="ชื่อหนังสือ">
-                <InputText placeholder="ชื่อหนังสือ" />
+                <InputText
+                  placeholder="ชื่อหนังสือ"
+                  value={selectedClaimRight?.letterOfConsent?.documentName ?? undefined}
+                  onChange={(e) => handleChange(["letterOfConsent", "documentName"], e)}
+                />
               </BaseForm>
+
+
 
               <BaseForm label="เลขที่หนังสือ">
-                <InputText placeholder="เลขที่หนังสือ" />
+                <InputText
+                  placeholder="เลขที่หนังสือ"
+                  value={selectedClaimRight?.letterOfConsent?.documentNumber ?? undefined}
+                  onChange={(e) => handleChange(["letterOfConsent", "documentNumber"], e)}
+                />
               </BaseForm>
 
+
+
               <BaseForm label="วันที่หนังสือ">
-                <DatePicker pickerType="date" />
+                <DatePicker
+                  pickerType="date"
+                  placeholder="วันที่หนังสือ"
+                  value={selectedClaimRight?.letterOfConsent?.documentDate ?? undefined}
+                  onChange={(val: Dayjs | null) =>
+                    handleChange(["letterOfConsent", "documentDate"], val?.format("YYYY-MM-DD") ?? "")
+                  }
+                  onClear={() => {
+                    handleChange(["letterOfConsent", "documentDate"], undefined);
+                  }}
+
+                />
               </BaseForm>
+
+
             </div>
             <div className="px-6">
               <BaseForm label="รายละเอียดอื่น">
-                <InputTextArea placeholder="รายละเอียดอื่น" />
+                <InputTextArea
+                  placeholder="รายละเอียดอื่น"
+                  value={selectedClaimRight?.letterOfConsent?.remark ?? undefined}
+                  onChange={(e) => handleChange(["letterOfConsent", "remark"], e)}
+                />
               </BaseForm>
             </div>
-          </>
-        )}
+          </>)}
 
 
         {/* ปุ่มด้านล่าง */}

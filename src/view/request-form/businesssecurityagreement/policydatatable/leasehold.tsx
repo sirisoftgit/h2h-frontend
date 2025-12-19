@@ -93,15 +93,16 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
         setProvinceDropDown(res.provinces);
         setDistrictTypeDropDown(res.districts);
         setSubDistrictDropDown(res.subDistricts);
+        setRentalAssetTypeMasterDropDown(res.rentalAssetType)
         hideLoading();
       })
       .catch((err) => {
         error({ title: err.error });
         hideLoading();
       });
-    LeaseholdService.getDropDownRentalAssetType().then((res) => {
-      setRentalAssetTypeMasterDropDown(res);
-    });
+    // LeaseholdService.getDropDownRentalAssetType().then((res) => {
+    //   setRentalAssetTypeMasterDropDown(res);
+    // });
   };
 
   useEffect(() => {

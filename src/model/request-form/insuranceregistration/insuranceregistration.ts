@@ -1,5 +1,5 @@
 import { IEmployee } from "../../employee.model";
-import { IBaacBranchMaster, ICountryMaster, IIdentificationDocumentType, IPrefixMaster } from "../../master/masterdata.model";
+import { IBaacBranchMaster, ICountryMaster, IIdentificationDocumentType, IJuristicType, IPrefixMaster, IRentalAssetTypeMaster } from "../../master/masterdata.model";
 import { IAssetItem, IAssetItemMachine } from "./assetitem.model";
 
 export interface IRegistrationGetEditResponse {
@@ -100,12 +100,13 @@ export interface IJuristicInfo {
   juristicId?: number;
   juristicNameTh?: string;
   juristicNameEn?: string;
-  juristicType?: number;
+  juristicTypeId?: number;
   juristicTypeOtherValue?: string;
   registrationNumber?: string;
   registeredCountryId?: number;
   phoneNumber?: string;
   email?: string;
+  juristicType?:IJuristicType
 }
 
 export interface IPersonType {
@@ -150,6 +151,10 @@ export interface IRegistrationCreate {
   countryClass: [],
   assetGroupInfo: [],
   juristic: [],
+  contracts:[]
+  rentalAssetType: []
+  claimspecificDebtor:[]
+  identificationDocumentTypeMaster:[]
 }
 
 export interface IEmployeeProps {
