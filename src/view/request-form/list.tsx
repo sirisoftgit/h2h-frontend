@@ -444,7 +444,7 @@ const RequestFormList: React.FC = () => {
                             render: (data) => {
                                 return <div className="flex justify-center">
                                     {data.isEdit ?
-                                        <Link to={"/request-form/insuranceregistration/edit/"+data.requestFormId}>
+                                        <Link to={"/request-form/insuranceregistration/"+data.requestFormId}>
                                             <Button
                                                 iconSrc="/icons/edit.svg"
                                                 outline
@@ -453,7 +453,7 @@ const RequestFormList: React.FC = () => {
                                             />
                                         </Link>
                                         :
-                                        <Link to={"/request-form/insuranceregistration/view/"+data.requestFormId}>
+                                        <Link to={"/request-form/insuranceregistration/"+data.requestFormId}>
                                             <Button
                                                 iconSrc="/icons/view.svg"
                                                 outline

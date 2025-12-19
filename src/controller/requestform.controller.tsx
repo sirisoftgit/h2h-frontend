@@ -3,7 +3,6 @@ import ProtectedRoute from "../auth/protectroute";
 import RequestFormList from "../view/request-form/list";
 import RequestFormSearchCreateNew from "../view/request-form/searchnewrequest";
 import Insuranceregistration from "../view/request-form/businesssecurityagreement/list";
-import { SearchBusinessGuaranteeContract } from "../view/rm1-cancelcontract/searchBusinessGuaranteeContract";
 import FileAttachment from "../view/request-form/fileattachment/fileattachment";
 import RequestFormSearchCreateEdit from "../view/request-form/searcheditrequest";
 
@@ -14,10 +13,7 @@ const RequestFormController = (
       <Route path="/request-form/search-for-create" element={<RequestFormSearchCreateNew />} />
       <Route path="/request-form/search-for-create/:mode" element={<RequestFormSearchCreateEdit />} />
 
-      <Route path="/searchbusinessguaranteecontract" element={<SearchBusinessGuaranteeContract />} />
-      <Route path="/request-form/insuranceregistration/:mode" element={<Insuranceregistration />} />
-      <Route path="/request-form/insuranceregistration/:mode/:id" element={<Insuranceregistration />} />
-
+      <Route path="/request-form/insuranceregistration/:id" element={<Insuranceregistration />} />
       <Route path="/request-form/fileattachment/:id" element={<FileAttachment />} />
     </Route>
       

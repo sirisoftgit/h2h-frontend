@@ -32,12 +32,12 @@ import { IAssetItem } from "../../../model/request-form/insuranceregistration/as
 import { api } from "../../../service/http.service";
 
 type Params = {
-  mode?: string;
   id?: string;
 };
 
 const InsuranceregistrationPage: React.FC = () => {
-  const { mode, id } = useParams<Params>();
+  const { id } = useParams<Params>();
+  const [mode, setMode] = useState<"edit" | "view">("view");
   const [guarantorType, setGuarantorType] = useState<"personal" | "corporate">(
     "personal"
   );
@@ -65,61 +65,46 @@ const InsuranceregistrationPage: React.FC = () => {
   const { success, error } = useToast();
   useEffect(() => {
     showLoading();
-    if (mode !== "add") {
-      RequestFormService.getRegistrationById(Number(id))
-        .then((res) => {
-          setStatus(res.statusId)
-          setApprovalData(res);
-          setCreditData(res);
-          setDebtorData(res.debtorInfo || {});
-          setGuarantorData(
-            res.collacteralOwnerInfos ||
-            [
-              //             {
-              //             individualInfo: {
-              //   firstNameTh: "test",
-              //   lastNameTh: "test",
-              //   identificationDocumentValue: "test",
-              //             },
-              // },{
-              //             individualInfo: {
-              //   firstNameTh: "test2",
-              //   lastNameTh: "test2",
-              //   identificationDocumentValue: "test2",
-              //             },
-              // }
-            ]
-          );
-          setPolicyData(res.assetItem || {});
-          hideLoading();
+    RequestFormService.getRegistrationById(Number(id))
+      .then((res) => {
+        setStatus(res.statusId)
+        setApprovalData(res);
+        setCreditData(res);
+        setDebtorData(res.debtorInfo || {});
+        setGuarantorData(
+          res.collacteralOwnerInfos ||
+          []
+        );
+        setPolicyData(res.assetItem || {});
+        hideLoading();
 
-          if ((res.statusId ?? 0) >= 2) {
-            showLoading()
-            api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
-              setDownloadUrl(newlink)
-              hideLoading()
-            }).catch(error => {
-              console.error(error)
-              hideLoading()
-            })
-          }
-        })
-        .catch((err) => {
-          error({ title: err.error });
-          hideLoading();
-        });
-    }
+        if ((res.statusId ?? 0) >= 2) {
+          showLoading()
+          api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
+            setDownloadUrl(newlink)
+            hideLoading()
+          }).catch(error => {
+            console.error(error)
+            hideLoading()
+          })
+        }
+      })
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      });
+
   }, [mode, id]);
 
 
   const { openConfirmDialog } = useDialog();
-  const handleSave = (mode: string) => {
+  const handleSave = (saveMode: string) => {
     openConfirmDialog({
       title: "ยืนยันการบันทึกสัญญาหลักประกัน",
       message: "ยืนยันการบันทึกร่างหลักประกันสัญญาใช่หรือไม่?",
       onConfirm: () => {
         showLoading();
-        if (!mode) return;
+        if (!saveMode) return;
         const payload: IRegistrationPayload = {
           request: {
             requestForm: {
@@ -143,10 +128,10 @@ const InsuranceregistrationPage: React.FC = () => {
             },
           },
         };
-        console.log("what is mode:", mode);
-        if (mode === "draft") {
+        console.log("what is mode:", saveMode);
+        if (saveMode === "draft") {
           console.log("payload:", payload);
-          RequestFormService.putRegistrationMode(mode, payload)
+          RequestFormService.putRegistrationMode(saveMode, payload)
             .then(() => {
               popupRef.current?.closePopup();
               success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
@@ -158,14 +143,14 @@ const InsuranceregistrationPage: React.FC = () => {
               error({ title: err.error });
               hideLoading();
             });
-        } else if (mode === "save") {
+        } else if (saveMode === "save") {
           console.log("payload:", payload);
-          RequestFormService.putRegistrationMode(mode, payload)
+          RequestFormService.putRegistrationMode(saveMode, payload)
             .then(() => {
               popupRef.current?.closePopup();
               success({ title: "บันทึกข้อมูลสำเร็จ" });
               hideLoading();
-              //window.location.reload();
+              window.location.reload();
             })
             .catch((err) => {
               popupRef.current?.closePopup();
@@ -177,8 +162,6 @@ const InsuranceregistrationPage: React.FC = () => {
       onClose: () => { },
     });
   };
-
-  console.log(mode);
 
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">

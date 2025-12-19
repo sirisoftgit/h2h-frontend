@@ -40,7 +40,7 @@ interface IMockType {
 }
 interface Props {
   value?: Partial<IFormData>;
-  mode?: string | undefined;
+  mode?: "edit" | "view" | undefined;
   onChange?: (data: IFormData) => void;
 }
 const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {

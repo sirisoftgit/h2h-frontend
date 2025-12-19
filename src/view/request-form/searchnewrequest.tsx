@@ -60,7 +60,7 @@ const RequestFormSearchCreateNew: React.FC = () => {
         RequestFormService.registration(payload)
             .then((res:{requestFormId:string|null}) => {
                 hideLoading()
-                navigate("/request-form/insuranceregistration/edit/"+res.requestFormId)
+                navigate("/request-form/insuranceregistration/"+res.requestFormId)
             })
             .catch(err => {
                 error({ title: err.error })

@@ -47,6 +47,7 @@ const FileAttachment: React.FC = () => {
         const convertLink = [...res.attachmentGroups]
 
         const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
+          showLoading()
           if (groupIndex < group.length) {
             if (group[groupIndex].templates.length > 0) {
               if (templateIndex < group[groupIndex].templates.length) {
@@ -58,7 +59,6 @@ const FileAttachment: React.FC = () => {
                     }
                     api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
                       group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
-                      console.log("finishFile")
                       recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                     }).catch(error => {
                       console.error(error)
@@ -86,6 +86,7 @@ const FileAttachment: React.FC = () => {
           else {
             setTemplate(convertLink)
           }
+          hideLoading()
         }
         recursiveGroup(res.attachmentGroups, 0, 0, 0)
         setSelectCancelReason(res.cancelReasonId??1)
@@ -246,7 +247,7 @@ const FileAttachment: React.FC = () => {
             <div className="grid mt-6 space-x-4">
               <div className="ml-auto flex space-x-4">
                 <div className=" w-[85px] h-[40px]">
-                  <Link to={"/request-form/insuranceregistration/" + "edit" + "/" + id}>
+                  <Link to={"/request-form/insuranceregistration/"+ id}>
                     <Button
                       text="ย้อนกลับ"
                       bgColor={`#6C757E`}
