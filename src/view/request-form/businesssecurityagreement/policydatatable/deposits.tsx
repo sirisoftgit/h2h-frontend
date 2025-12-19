@@ -237,7 +237,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
                 return data.individualInfo?.firstNameTh + ' ' +data.individualInfo?.lastNameTh
               }, },
                 { header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "" , render: (data) => {
-                return data.individualInfo?.identificationDocumentValue
+                return data.individualInfo?.identificationDocument?.value
               },},
                 { header: "CIF", key: "" , render: (data) => {
                 return data.cifNumber

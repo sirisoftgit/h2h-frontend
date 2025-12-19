@@ -1,5 +1,5 @@
 import { IEmployee } from "../../employee.model";
-import { IBaacBranchMaster } from "../../master/masterdata.model";
+import { IBaacBranchMaster, ICountryMaster, IIdentificationDocumentType, IPrefixMaster } from "../../master/masterdata.model";
 import { IAssetItem, IAssetItemMachine } from "./assetitem.model";
 
 export interface IRegistrationGetEditResponse {
@@ -12,8 +12,8 @@ export interface IRegistrationGetEditResponse {
   assetItem?: IAssetItem;
   collacteralOwnerInfos?: IPersonInfo[];
   debtorInfo?: IPersonInfo;
-  statusId?:number;
-  assignedRM1?: number;
+  statusId?: number;
+  assignedRM1?: IEmployeeProps;
   assignedRM2?: number;
 }
 
@@ -39,6 +39,7 @@ export interface IRequestForm {
 }
 
 export interface IPersonInfo {
+  cbsCustomerGroup?: string
   debtorId?: number;
   collateralOwnerInfoId?: number;
   cifNumber?: string;
@@ -66,16 +67,33 @@ export interface IAddress {
 }
 
 export interface IIndividualInfo {
+  expiredDate?: Date
   individualId?: number;
-  prefixThId?: number;
+  prefixId?: number;
+  prefixMaster?: IPrefixMaster
+  fristNameEn?: string;
+  lastNameEn?: string;
   firstNameTh?: string;
   lastNameTh?: string;
+  countryMaster?: ICountryMaster
   identificationDocumentId?: number;
-  identificationDocumentValue?: string;
+  identificationDocumentTypeMasterId?: number;
+  identificationDocumentTypeMaster?: IIdentificationDocumentType
+  identificationDocument?: IdentificationDocument
   group?: string;
   nationalityId?: number;
   phoneNumber?: string;
   email?: string;
+}
+
+export interface IdentificationDocument {
+  identificationDocumentId?: number
+  identificationDocumentTypeId?: number
+  value?: string
+  expiredDate?: string
+  identificationDocumentTypeOthervalue?: string
+  identificationDocumentType?: IIdentificationDocumentType
+
 }
 
 export interface IJuristicInfo {
@@ -123,29 +141,40 @@ export interface IAmountProps {
 
 
 export interface IRegistrationCreate {
-    baacBranchMasterClass: IBaacBranchMaster[],
-    rm2: IRm2Props[],
-    rm1: IRm1Props[],
-    provinces:[],
-    districts:[],
-    subDistricts:[],
-    countryClass:[],
-    assetGroupInfo:[],
-    juristic: [],
+  baacBranchMasterClass: IBaacBranchMaster[],
+  rm2: IRm2Props[],
+  rm1: IRm1Props[],
+  provinces: [],
+  districts: [],
+  subDistricts: [],
+  countryClass: [],
+  assetGroupInfo: [],
+  juristic: [],
+}
+
+export interface IEmployeeProps {
+  employeeCode?: string
+  employeeId?: number
+  firstnameTh?: string
+  jobCode?: string
+  jobName?: string
+  lastnameTh?: string
+  prefixTh?: string
 }
 
 export interface IinsuranceProps {
-  assignedRM2?:number
-  payarn?:string
-  assignedRM1?:number
+  assignedRM2?: number
+  payarn?: string
+  assignedRM1?: IEmployeeProps
+
 }
 
-export interface IRm1Props{
+export interface IRm1Props {
   employee?: string;
-  assignedRM1?:number
+  assignedRM1?: number
 }
-export interface IRm2Props{
+export interface IRm2Props {
   employee?: string;
-  assignedRM2?:number
-  roleName?:string
+  assignedRM2?: number
+  roleName?: string
 }

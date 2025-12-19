@@ -34,6 +34,7 @@ const InputText = memo(({
   required = false,
   maxLength = undefined,
   bgColor = "white",
+  
   textColor = "BLACK.800",
   borderColor = "BLACK.300",
   focusColor = "GREEN.500",

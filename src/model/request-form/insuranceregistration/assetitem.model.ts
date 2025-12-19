@@ -1,4 +1,4 @@
-import { IRentalTypeMaster } from "../../master/masterdata.model";
+import { ILetterOfConsentMaster, IRentalTypeMaster } from "../../master/masterdata.model";
 import { IAddress, IIndividualInfo, IJuristicInfo, IPersonInfo, IPersonType } from "./insuranceregistration";
 
 export interface IAssetItem {
@@ -14,7 +14,10 @@ export interface IAssetItemClaimRight {
   assetItemClaimRightId?: number;
   assetGroupId?: number;
   collateralOwnerId?: number;
+  claimAccountType?: string;
+  claimAccountNumber?: string;
 
+  cbsCollateralNumber?: number
   contractName?: string;
   contractNumber?: string;
   contractDate?: string;
@@ -35,6 +38,7 @@ export interface IAssetItemClaimRight {
 
   clainRightAssetQuantity?: string;
   claimSpecificDebtorId?: number;
+  claimSpecificDebtorOtherValue?: string
   nonSpecificDebtorDetail?: string;
   letterOfConsentId?: number;
 
@@ -45,6 +49,7 @@ export interface IAssetItemClaimRight {
   rightDebtorPersonType?: IPersonType;
 
   rightDebtorIndividualId?: number;
+
   rightDebtorIndividual?: IIndividualInfo;
 
   rightDebtorJuristicId?: number;
@@ -95,6 +100,8 @@ export interface IAssetItemInventoryGoods {
   assetItemInventoryGoodsId?: number;
   assetGroupId?: number;
   collateralOwnerId?: number;
+  cbsCollateralNumber?: number
+
 
   address?: IAddress;
 
@@ -157,6 +164,10 @@ export interface IAssetItemMachine {
   machineRegisteredNumber?: string;
   machineRegisteredDate?: string;
 
+
+
+
+
   checkType?: boolean;
   machineOtherLocation?: string;
 
@@ -189,6 +200,8 @@ export interface IAssetItemMachine {
   otherCreditorAddressId?: number;
   otherCreditorAddress?: IAddress;
 
+
+
   machineryOwnerShipDocument?: string;
   registraName?: string;
   remark?: string;
@@ -203,6 +216,7 @@ export interface IAssetItemRentalRight {
   address?: IAddress;
   assetGroupId?: number;
   collateralOwnerId?: number;
+  // expiredDate?: Date;
 
   contractName?: string;
   contractNumber?: string;
@@ -234,6 +248,7 @@ export interface IAssetItemRentalRight {
   guaranteeExchangeDate?: string;
 
 
+  letterOfConsent?: ILetterOfConsentMaster
   letterOfConsentId?: number;
   dbdAssetNumber?: string;
   remark?: string;
@@ -255,6 +270,7 @@ export interface IAssetItemRentalRight {
 }
 
 export interface IAssetItemTree {
+  iAssetTree?: IAssetItemTree[]
   assetBahtAmount: number;
   assetCurrencyAmount: number;
   assetCurrencyCode: string;
@@ -287,5 +303,7 @@ export interface IAssetItemTree {
   treeTypeId: number;
   treeTypeOtherDetail: string;
   collacteralOwnerInfos?: IPersonInfo[];
+  moo?: string;
+  village?: string;
 }
 

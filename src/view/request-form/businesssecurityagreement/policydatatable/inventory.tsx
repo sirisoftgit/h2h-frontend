@@ -79,7 +79,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
   const handleGetData = () => {
     showLoading();
-    console.log( RequestFormService.getRegistrationCreate())
+    console.log(RequestFormService.getRegistrationCreate())
     RequestFormService.getRegistrationCreate()
       .then((res) => {
         setProvinceDropDown(res.provinces);
@@ -91,7 +91,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
         error({ title: err.error });
         hideLoading();
       });
-    
+
     InventoryService.getDropdownInventoryGoodsType().then((res) => {
       setInventoryGoodsTypeDropDown(res);
     });
@@ -262,9 +262,9 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
             <BaseForm label="Collateral Number">
               <InputText
                 placeholder="Collateral Number"
-                value={selectedInventory?.assetCurrencyCode ?? undefined}
+                value={selectedInventory?.cbsCollateralNumber?.toString() ?? undefined}
                 maxLength={51}
-                onChange={(e) => handleChange("assetCurrencyCode", e)}
+                onChange={(e) => handleChange("cbsCollateralNumber", e)}
                 disabled
               />
             </BaseForm>
@@ -353,12 +353,12 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
             <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)" required={true}>
               <InputNumberFormat
-              placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)"
-              value={selectedInventory?.assetBahtAmount ?? undefined}
-              onChange={(e) => handleChange("assetBahtAmount", e)}
-              required
-              submited={submited}
-            />
+                placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)"
+                value={selectedInventory?.assetBahtAmount ?? undefined}
+                onChange={(e) => handleChange("assetBahtAmount", e)}
+                required
+                submited={submited}
+              />
             </BaseForm>
 
 
@@ -491,6 +491,10 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                     ["address", "subDistrictId"],
                     undefined
                   );
+                  handleChange(
+                    ["address", "postalCode"],
+                    undefined
+                  );
                 }}
                 required
                 submited={submited}
@@ -522,6 +526,10 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                   );
                   handleChange(
                     ["address", "subDistrictId"],
+                    undefined
+                  );
+                  handleChange(
+                    ["address", "postalCode"],
                     undefined
                   );
                 }}
@@ -566,12 +574,16 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                 labelKey="dbdSubDistrictName"
                 valueKey="subDistrictId"
                 placeholder="เลือกตำบล/แขวง"
-                onClear={() =>
+                onClear={() => {
                   handleChange(
                     ["address", "subDistrictId"],
                     undefined
-                  )
-                }
+                  );
+                  handleChange(
+                    ["address", "postalCode"],
+                    undefined
+                  );
+                }}
                 onOpen={() => {
                   if (
                     !selectedInventory?.address?.districtId
@@ -610,21 +622,29 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
             <div className="col-span-2">
               <DataTable
                 header="ข้อมูลผู้ให้หลักประกัน"
-               data={selectedInventory?.collacteralOwnerInfos ?? []}
-         columns={[
-                { header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.personType?.personTypeTh
-              },},
-                { header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.individualInfo?.firstNameTh + ' ' +data.individualInfo?.lastNameTh
-              }, },
-                { header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "" , render: (data) => {
-                return data.individualInfo?.identificationDocumentValue
-              },},
-                { header: "CIF", key: "" , render: (data) => {
-                return data.cifNumber
-              },},
-              ]}
+                data={selectedInventory?.collacteralOwnerInfos ?? []}
+                columns={[
+                  {
+                    header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.personType?.personTypeTh
+                    },
+                  },
+                  {
+                    header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                    },
+                  },
+                  {
+                    header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                      return data.individualInfo?.identificationDocument?.value
+                    },
+                  },
+                  {
+                    header: "CIF", key: "", render: (data) => {
+                      return data.cifNumber
+                    },
+                  },
+                ]}
                 showNo
                 showAction={false}
                 showEdit={false}

@@ -22,15 +22,13 @@ interface Props {
   value?: Partial<IinsuranceProps>;
   onChange: (data: IinsuranceProps) => void;
 }
-export const Insuranceform: React.FC<Props> = ({ value={},onChange }) => {
+export const Insuranceform: React.FC<Props> = ({ value = {}, onChange }) => {
   const { success, error } = useToast();
   useEffect(() => {
     RequestFormService.getRegistrationCreate()
       .then((res) => {
         setRm2DropDown(res.rm2);
         setRm1DropDown(res.rm1);
-
-        
       })
       .catch((err) => {
         error({ title: err.error });
@@ -49,7 +47,7 @@ export const Insuranceform: React.FC<Props> = ({ value={},onChange }) => {
   // const [errorMessage, setErrorMessage] = useState<Partial<IErrorMessage>>({});
 
   const handleChange = (key: keyof IinsuranceProps, value: any) => {
-    const copyData:IinsuranceProps = {...value,[key]:value}
+    const copyData: IinsuranceProps = { ...value, [key]: value }
     onChange(copyData)
   };
 
@@ -95,9 +93,10 @@ export const Insuranceform: React.FC<Props> = ({ value={},onChange }) => {
       <BaseForm label="ชื่อพยานและผู้รับรอง (2)">
         <div className="w-full">
           <InputText
-            value={value.assignedRM1?.toString() ?? undefined}
+            placeholder="ชื่อพยานและผู้รับรอง (2)"
+            value={`${value.assignedRM1?.prefixTh ?? ""} ${value.assignedRM1?.firstnameTh ?? ""} ${value.assignedRM1?.lastnameTh ?? ""}`}
             maxLength={51}
-            onChange={(e) => handleChange("assignedRM1", e)}
+            // onChange={(e) => handleChange("assignedRM1", e)}
             disabled
           />
         </div>

@@ -268,11 +268,25 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
             {/* ================= ที่ตั้งไม้ยืนต้น ================= */}
 
             <BaseForm label="ชื่อหมู่บ้าน">
-              <InputText />
+              <InputText
+                placeholder="ชื่อหมู่บ้าน"
+                value={selectedTree?.village ?? undefined}
+                maxLength={51}
+                onChange={(val) =>
+                  handleChange("village", val)
+                }
+              />
             </BaseForm>
 
             <BaseForm label="หมู่ที่">
-              <InputText />
+              <InputText
+                placeholder="หมู่ที่"
+                value={selectedTree?.moo ?? undefined}
+                maxLength={51}
+                onChange={(val) =>
+                  handleChange("moo", val)
+                }
+              />
             </BaseForm>
 
 
@@ -297,9 +311,9 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                 valueKey="provinceId"
                 placeholder="เลือกจังหวัด"
                 onClear={() => {
-                  handleChange("provinceId", 0);
-                  handleChange("districtId", 0);
-                  handleChange("subDistrictId", 0);
+                  handleChange("provinceId", undefined);
+                  handleChange("districtId", undefined);
+                  handleChange("subDistrictId", undefined);
                 }}
                 required
                 submited={submited}
@@ -378,11 +392,16 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
             <div></div>
             {/* ================= ข้อมูลไม้ ================= */}
 
+            //ชนิดพันธุ์ไม้
             <BaseForm label="ชนิดพันธุ์ไม้" required={true}>
               <Dropdown
                 data={[]}
-                labelKey="label"
-                valueKey="value"
+                value={
+                  selectedTree?.treeTypeId ??
+                  undefined
+                }
+                labelKey="dbdTreeTypeName"
+                valueKey="treeTypeId"
                 onChange={() => { }}
                 required
                 submited={submited}
@@ -412,8 +431,13 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
             </BaseForm>
 
 
-            <BaseForm label="มูลค่าไม้ยืนต้นรวม (บาท)">
-              <InputText disabled />
+            <BaseForm label="จำนวนรวม (ต้น)">
+              <InputNumberFormat
+                value={selectedTree?.iAssetTree?.reduce(
+                  (acc, cur) => acc + (cur.treeQuantity ?? 0),
+                  0
+                ) ?? 0}
+                disabled />
             </BaseForm>
 
 
@@ -477,7 +501,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   },
                   {
                     header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                      return data.individualInfo?.identificationDocumentValue
+                      return data.individualInfo?.identificationDocument?.value
                     },
                   },
                   {

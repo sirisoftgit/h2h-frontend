@@ -80,7 +80,7 @@ const InsuranceregistrationPage: React.FC = () => {
           setInsuranceData({
             assignedRM2: res.assignedRM2,
             payarn: undefined,
-            assignedRM1: res.assignedRM1,
+            assignedRM1: res.assignedRM1 ,
           })
           setPolicyData(res.assetItem || {});
           hideLoading();

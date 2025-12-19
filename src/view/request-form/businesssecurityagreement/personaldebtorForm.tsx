@@ -16,10 +16,12 @@ import {
   IAddress,
   IIndividualInfo,
   IJuristicInfo,
+  IPersonInfo,
   IPersonType,
 } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 
 export interface IFormData {
+  cbsCustomerGroup?: string
   cifNumber: string;
   personType: IPersonType;
   address: IAddress;
@@ -28,6 +30,7 @@ export interface IFormData {
 }
 
 interface IErrorMessage {
+  cbsCustomerGroup?: string
   cifNumber?: string;
   personType?: IPersonType;
   address?: IAddress;
@@ -39,9 +42,9 @@ interface IMockType {
   label: string;
 }
 interface Props {
-  value?: Partial<IFormData>;
+  value?: Partial<IPersonInfo>;
   mode?: string | undefined;
-  onChange?: (data: IFormData) => void;
+  onChange?: (data: IPersonInfo) => void;
 }
 const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IMockType[]>([
@@ -49,6 +52,8 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
     { value: "mrs", label: "นาง" },
     { value: "ms", label: "นางสาว" },
   ]);
+
+  const [submited, setSubmited] = useState<boolean>(false);
 
   console.log("Depter:", value);
   console.log("mode Depter:", mode);
@@ -71,7 +76,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
     ICountryMaster[]
   >([]);
 
-  const [formData, setFormData] = useState<Partial<IFormData>>({});
+  const [formData, setFormData] = useState<Partial<IPersonInfo>>({});
 
   const [errorMessage, setErrorMessage] = useState<
     Record<string, string | undefined>
@@ -101,6 +106,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
   };
 
   const isSyncingFromParent = useRef(false);
+
   useEffect(() => {
     handleGetData();
   }, []);
@@ -128,7 +134,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         setSubDistrictDropDown(res.subDistricts);
         setNationalityDropDown(res.countryClass);
       })
-      .catch(() => {});
+      .catch(() => { });
   };
 
   console.log("nationalityId: ", formData.individualInfo?.nationalityId);
@@ -148,7 +154,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
       <BaseForm required label="คำนำหน้าชื่อ">
         <Dropdown
           data={prefixTypeDropDown}
-          value={formData.individualInfo?.prefixThId ?? undefined}
+          value={formData.individualInfo?.prefixId ?? undefined}
           onChange={(val) =>
             handleChange(["individualInfo", "prefixThId"], val)
           }
@@ -182,9 +188,9 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         <InputText
           placeholder="13 หลัก"
           maxLength={13}
-          value={formData.individualInfo?.identificationDocumentValue?.toString() ?? ""}
+          value={formData.individualInfo?.identificationDocument?.value ?? undefined}
           onChange={(e) =>
-            handleChange(["individualInfo", "identificationDocumentValue"], e)
+            handleChange(["individualInfo", "identificationDocument", "value"], e)
           }
           disabled
         />
@@ -194,22 +200,22 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         <InputText
           placeholder="กลุ่ม"
           value={
-            formData.individualInfo?.group?.toString() ??
+            formData.cbsCustomerGroup ??
             undefined
           }
           onChange={(e) =>
-            handleChange(["individualInfo", "group"], e)
+            handleChange(["cbsCustomerGroup"], e)
           }
           disabled
         />
       </BaseForm>
 
-      <BaseForm required label="CIF (ลูกหนี้)">
+      <BaseForm required label="CIF">
         <InputText
           placeholder="CIF"
           value={formData.cifNumber ?? undefined}
           maxLength={51}
-          onChange={(e) => handleChange(["cifNumber"], e)}
+          onChange={(e) => handleChange(["CIF"], e)}
           disabled
         />
       </BaseForm>
@@ -282,7 +288,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
         />
       </BaseForm>
 
-      <BaseForm required label="จังหวัด">
+      {/* <BaseForm required label="จังหวัด">
         <Dropdown
           data={provinceDropDown}
           value={formData.address?.provinceId ?? undefined}
@@ -373,6 +379,187 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           placeholder="รหัสไปรษณีย์"
           value={formData.address?.postalCode ?? undefined}
           onChange={(e) => handleChange(["address", "postalCode"], e)}
+        />
+      </BaseForm> */}
+
+      <BaseForm required={true} label="จังหวัด">
+        <Dropdown
+          data={provinceDropDown}
+          value={
+            formData?.address?.provinceId ??
+            undefined
+          }
+          onChange={(val, data) => {
+            if (data) {
+              handleChange(
+                ["address", "provinceId"],
+                data.provinceId
+              );
+              if (
+                data.provinceId !==
+                formData?.address?.provinceId
+              ) {
+                handleChange(
+                  ["address", "districtId"],
+                  undefined
+                );
+                setDistrictTypeDropDown([]);
+              }
+            } else {
+              handleChange(
+                ["address", "provinceId"],
+                undefined
+              );
+              handleChange(
+                ["address", "districtId"],
+                undefined
+              );
+              setDistrictTypeDropDown([]);
+            }
+          }}
+          labelKey="dbdProvinceName"
+          valueKey="provinceId"
+          placeholder="เลือกจังหวัด"
+          onClear={() => {
+            handleChange(
+              ["address", "provinceId"],
+              undefined
+            );
+            handleChange(
+              ["address", "districtId"],
+              undefined
+            );
+            handleChange(
+              ["address", "subDistrictId"],
+              undefined
+            );
+            handleChange(
+              ["address", "postalCode"],
+              undefined
+            );
+          }}
+          required
+          submited={submited}
+        />
+      </BaseForm>
+
+
+
+      <BaseForm required={true} label="อำเภอ/เขต">
+        <Dropdown
+          data={districtDropDown}
+          value={
+            formData?.address?.districtId ??
+            undefined
+          }
+          onChange={(val) =>
+            handleChange(
+              ["address", "districtId"],
+              val
+            )
+          }
+          labelKey="dbdDistrictName"
+          valueKey="districtId"
+          placeholder="เลือกอำเภอ/เขต"
+          onClear={() => {
+            handleChange(
+              ["address", "districtId"],
+              undefined
+            );
+            handleChange(
+              ["address", "subDistrictId"],
+              undefined
+            );
+            handleChange(
+              ["address", "postalCode"],
+              undefined
+            );
+          }}
+          onOpen={() => {
+            if (
+              !formData?.address?.provinceId
+            ) {
+              setDistrictTypeDropDown([]);
+              setSubDistrictDropDown([]);
+            } else {
+              AddressService.getDistrictMasterByProvinceId(
+                formData?.address?.provinceId
+              )
+                .then((res) => {
+                  setDistrictTypeDropDown(res.district);
+                })
+                .catch((err) => {
+                  error({ title: err.error });
+                });
+            }
+          }}
+          required
+          submited={submited}
+        />
+      </BaseForm>
+
+
+
+      <BaseForm required={true} label="ตำบล/แขวง">
+        <Dropdown
+          data={subDistrictDropDown}
+          value={
+            formData?.address?.subDistrictId ??
+            undefined
+          }
+          onChange={(val) =>
+            handleChange(
+              ["address", "subDistrictId"],
+              val
+            )
+          }
+          labelKey="dbdSubDistrictName"
+          valueKey="subDistrictId"
+          placeholder="เลือกตำบล/แขวง"
+          onClear={() => {
+            handleChange(
+              ["address", "subDistrictId"],
+              undefined
+            );
+            handleChange(
+              ["address", "postalCode"],
+              undefined
+            );
+          }}
+          onOpen={() => {
+            if (
+              !formData?.address?.districtId
+            ) {
+              setSubDistrictDropDown([]);
+            } else {
+              AddressService.getSubDistrictByDistrictId(
+                formData?.address?.districtId
+              )
+                .then((res) => {
+                  setSubDistrictDropDown(res.subDistricts);
+                })
+                .catch((err) => {
+                  error({ title: err.error });
+                });
+            }
+          }}
+          required
+          submited={submited}
+        />
+      </BaseForm>
+
+
+
+      <BaseForm required={true} label="รหัสไปรษณีย์">
+        <InputText
+          placeholder="รหัสไปรษณีย์"
+          value={formData?.address?.postalCode ?? undefined}
+          maxLength={5}
+          onChange={(e) =>
+            handleChange(["address", "postalCode"], e)
+          }
+          required
+          submited={submited}
         />
       </BaseForm>
 

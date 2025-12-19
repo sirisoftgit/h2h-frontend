@@ -7,7 +7,7 @@ import PopupDialog, {
 import { COLORS } from "../../../../const/color.const";
 import { ClaimRightsForm } from "../dataform/allclaimrightsform/claimrightsform";
 import { IAssetItemClaimRight } from "../../../../model/request-form/insuranceregistration/assetitem.model";
-import { IClaimSpecificDebtorMaster, IContractTypeMaster } from "../../../../model/master/masterdata.model";
+import { IClaimSpecificDebtorMaster, IContractTypeMaster, ICountryMaster, IIdentificationDocumentType } from "../../../../model/master/masterdata.model";
 import BaseForm from "../../../../component/ui/baseform.component";
 import Dropdown from "../../../../component/ui/dropdown.component";
 import InputText from "../../../../component/ui/inputtext.component";
@@ -20,6 +20,9 @@ import CurrencyTextService from "../../../../service/currencytext.service";
 import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import { useLoading } from "../../../../component/ui/loading.component";
 import ClaimRightsService from "../../../../service/claimrights.service";
+import SingleRadio from "../../../../component/ui/radiobutton.component";
+import RequestFormService from "../../../../service/requestform.service";
+import React from "react";
 interface IClaimRightsProps {
   value?: IAssetItemClaimRight[];
   onChange?: (data: IAssetItemClaimRight[]) => void;
@@ -43,7 +46,12 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   const { showLoading, hideLoading } = useLoading();
   const handleGetData = () => {
     showLoading();
+    RequestFormService.getRegistrationCreate()
+      .then((res) => {
+        setNationalityDropDown(res.countryClass);
 
+      })
+      .catch(() => { });
     ClaimRightsService.getDropDownContractType().then((res) => {
       setContractTypeDropDown(res);
     });
@@ -91,10 +99,19 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
     IContractTypeMaster[]
   >([]);
 
+  const [nationalityDropDown, setNationalityDropDown] = useState<
+    ICountryMaster[]
+  >([]);
+
   const [ClaimSpecificDebtorDropDown, setClaimSpecificDebtorropDown] = useState<
     IClaimSpecificDebtorMaster[]
   >([]);
 
+  const [IdentificationDocumentTypeMasterDropDown, setIdentificationDocumentTypeMasterDropDown] = useState<
+    IIdentificationDocumentType[]
+  >([]);
+
+  const [selectedType, setSelectedType] = useState<string>("บุคคลธรรมดา");
 
   const handleSave = () => {
     setSubmited(true)
@@ -116,50 +133,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
     popupRef.current?.closePopup();
   };
 
-  const thNum = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
-  const thUnit = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน"];
-
-  function convertUnderMillion(num: number): string {
-    let str = "";
-    const digits = num.toString().split("").reverse();
-
-    for (let i = 0; i < digits.length; i++) {
-      const n = Number(digits[i]);
-      if (n === 0) continue;
-
-      if (i === 1 && n === 1) str = "สิบ" + str;
-      else if (i === 1 && n === 2) str = "ยี่สิบ" + str;
-      else if (i === 0 && n === 1 && digits.length > 1) str = "เอ็ด" + str;
-      else str = thNum[n] + thUnit[i] + str;
-    }
-    return str;
-  }
-
-  function numberToThaiText(num: number): string {
-    if (!num) return "ศูนย์บาทถ้วน";
-
-    let n = Math.floor(Math.abs(num));
-    let result = "";
-    let unitCount = 0;
-
-    while (n > 0) {
-      const block = n % 1_000_000;
-      if (block > 0) {
-        const text = convertUnderMillion(block);
-        if (unitCount === 0) result = text + result;
-        else result = text + "ล้าน".repeat(unitCount) + result;
-      }
-      n = Math.floor(n / 1_000_000);
-      unitCount++;
-    }
-
-    // ✅ เงื่อนไขที่คุณต้องการ: ถ้าลงท้ายด้วย 1 ให้เป็น "เอ็ด" ตลอด
-    if (Math.floor(Math.abs(num)) % 10 === 1 && result.endsWith("หนึ่ง")) {
-      result = result.slice(0, -"หนึ่ง".length) + "เอ็ด";
-    }
-
-    return result + "บาทถ้วน";
-  }
+  const iscontractType = selectedClaimRight?.contractTypeId === 2;
 
   return (
     <>
@@ -202,11 +176,11 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <InputText
                 placeholder="Collateral Number (สินค้าคงคลัง)"
                 value={
-                  selectedClaimRight?.collateralOwnerId?.toString() ?? undefined
+                  selectedClaimRight?.cbsCollateralNumber?.toString() ?? undefined
                 }
                 maxLength={51}
                 onChange={(e) =>
-                  handleChange("collateralOwnerId", Number(e) || 0)
+                  handleChange("cbsCollateralNumber", Number(e) || 0)
                 }
                 disabled
               />
@@ -215,11 +189,11 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             <div></div>
             <BaseForm label="ชนิด/ประเภทเอกสารสิทธิเรียกร้อง" required={true}>
               <Dropdown
-                data={contractTypeDropDown}
-                value={selectedClaimRight?.contractTypeId ?? undefined}
-                onChange={(val) => handleChange("contractTypeId", val)}
-                labelKey="dbdContractTypeName"
-                valueKey="contractTypeId"
+                data={ClaimSpecificDebtorDropDown}
+                value={selectedClaimRight?.claimSpecificDebtorId ?? undefined}
+                onChange={(val) => handleChange("claimSpecificDebtorId", val)}
+                labelKey="dbdClaimSpecificDebtorName"
+                valueKey="claimSpecificDebtorId"
                 placeholder="ชนิด/ประเภทสิทธิเรียกร้อง"
                 required
                 submited={submited}
@@ -231,27 +205,39 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             >
               <InputText
                 placeholder="ระบุชนิด/ประเภทเอกสาร สิทธิเรียกร้อง กรณีอื่นๆ"
-                value={selectedClaimRight?.contractTypeOtherDetail ?? undefined}
+                value={selectedClaimRight?.claimSpecificDebtorOtherValue ?? undefined}
                 maxLength={51}
-                onChange={(e) => handleChange("contractTypeOtherDetail", e)}
+                onChange={(e) => handleChange("claimSpecificDebtorOtherValue", e)}
                 disabled
               />
             </BaseForm>
 
             <BaseForm label="ชนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง" required={true}>
               <Dropdown
-                data={ClaimSpecificDebtorDropDown}
-                value={selectedClaimRight?.claimSpecificDebtorId}
-                onChange={(val) => handleChange("claimSpecificDebtorId", val)}
-                labelKey="dbdClaimSpecificDebtorName"
-                valueKey="claimSpecificDebtorId"
+                data={contractTypeDropDown}
+                value={selectedClaimRight?.contractTypeId}
+                onChange={(val) => handleChange("contractTypeId", val)}
+                labelKey="dbdContractTypeName"
+                valueKey="contractTypeId"
                 placeholder="ชนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง"
                 required
                 submited={submited}
               />
             </BaseForm>
 
-            <div></div>
+
+            {iscontractType && (
+              <BaseForm label="หมายเหตุชนิด/ประเภทเรียกร้อง แบบไม่เจาะจง" >
+                <InputText
+                  value={selectedClaimRight?.nonSpecificDebtorDetail}
+                  onChange={(val) => handleChange("nonSpecificDebtorDetail", val)}
+                  placeholder="หมายเหตุชนิด/ประเภทเรียกร้อง แบบไม่เจาะจง"
+                />
+              </BaseForm>
+            )}
+            {!iscontractType && (
+              <div></div>
+            )}
 
             <BaseForm label="เลขที่สัญญา/เอกสารสิทธิ" >
               <InputText
@@ -265,9 +251,9 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             <BaseForm label="ชื่อลูกหนี้แห่งสิทธิ" required={true}>
               <InputText
                 placeholder="ชื่อลูกหนี้แห่งสิทธิ"
-                value={""}
+                value={selectedClaimRight?.contractName ?? undefined}
                 maxLength={51}
-                onChange={(e) => { }}
+                onChange={(e) => handleChange("contractName", e)}
                 required
                 submited={submited}
               />
@@ -292,10 +278,11 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
             <BaseForm label="ชื่อสัญญา/เอกสารสิทธิ" required={true}>
               <InputText
-                placeholder="การจดทะเบียนกับสำนักงานที่ดิน"
-                value={""}
+
+                placeholder="ชื่อสัญญา/เอกสารสิทธิ"
+                value={selectedClaimRight?.contractNumber ?? undefined}
                 maxLength={51}
-                onChange={(e) => { }}
+                onChange={(e) => handleChange("contractNumber", e)}
                 required
                 submited={submited}
               />
@@ -336,13 +323,12 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             </BaseForm>
 
             <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="จำนวนเงินที่เป็นหลักประกัน (บาท)"
                 value={
-                  selectedClaimRight?.guaranteeBahtAmount?.toString() ??
+                  selectedClaimRight?.guaranteeBahtAmount ??
                   undefined
                 }
-                maxLength={51}
                 onChange={(e) =>
                   handleChange("guaranteeBahtAmount", Number(e) || 0)
                 }
@@ -355,26 +341,274 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 disabled />
             </BaseForm>
 
-            <ClaimRightsRadio check={false} />
+            {/* <ClaimRightsRadio check={false} /> */}
+
+            <BaseForm label="ประเภทลูกหนี้แห่งสิทธิ/ลูกหนี้การค้า">
+              <div className="flex">
+                <SingleRadio
+                  label="บุคคลธรรมดา"
+                  value="บุคคลธรรมดา"
+                  selectedValue={selectedType}
+                  onChange={(e) => {
+                    setSelectedType(e.target.value)
+                    setSelectedClaimRight((prev) =>
+                      prev ? { ...prev, rightDebtorPersonTypeId: 1 } : prev
+                    );
+                  }}
+                />
+
+                <SingleRadio
+                  label="นิติบุคคล"
+                  value="นิติบุคคล"
+                  selectedValue={selectedType}
+                  onChange={(e) => {
+                    setSelectedType(e.target.value)
+                    setSelectedClaimRight((prev) =>
+                      prev ? { ...prev, rightDebtorPersonTypeId: 2 } : prev
+                    );
+                  }}
+                />
+              </div>
+            </BaseForm>
+
+            {selectedType === "บุคคลธรรมดา" && <>
+              <div></div>
+              <BaseForm label="สัญชาติ">
+                <Dropdown
+                  data={nationalityDropDown}
+                  value={selectedClaimRight?.rightDebtorIndividual?.nationalityId ?? undefined}
+                  onChange={(val) => handleChange(["rightDebtorIndividual", "nationalityId"], val)}
+                  labelKey="nationalityTh"
+                  valueKey="countryId"
+                  placeholder="เลือกสัญชาติ"
+                />
+              </BaseForm>
+
+              <div></div>
+
+              <BaseForm label="หลักฐานแสดงตัวตน">
+                <Dropdown
+                  data={IdentificationDocumentTypeMasterDropDown}
+                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocumentTypeMasterId ?? undefined}
+                  onChange={(val) => handleChange(["rightDebtorIndividual", "nationalityId"], val)}
+                  labelKey="identificationDocumentTypeTh"
+                  valueKey="identificationDocumentTypeId"
+                  placeholder="หลักฐานแสดงตัวตน"
+                />
+              </BaseForm>
+
+              <BaseForm label="หลักฐานแสดงตัวตน กรณีอื่น">
+                <InputText
+                  placeholder="หลักฐานแสดงตัวตน กรณีอื่น"
+                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeOthervalue ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], e)}
+                />
+              </BaseForm>
+
+              <BaseForm label="เลขที่หลักฐานแสดงตัวตน">
+                <InputText
+                  placeholder="เลขที่หลักฐานแสดงตัวตน"
+                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.value ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "value"], e)}
+                />
+              </BaseForm>
+
+              <BaseForm label="วันที่หมดอายุหลักฐานแสดงตัวตน">
+                <DatePicker
+                  pickerType="date"
+                  // value={selectedClaimRight.identificationDate}
+                  onChange={(val: Dayjs | null) =>
+                    handleChange(["rightDebtorIndividual", "identificationDocument", "expiredDate"], val?.format("YYYY-MM-DD") ?? "")
+                  }
+                  onClear={() => {
+                    handleChange(["rightDebtorIndividual", "identificationDocument", "expiredDate"], undefined);
+                  }}
+                  placeholder="วันที่หมดอายุหลักฐานแสดงตัวตน"
+                />
+              </BaseForm>
+
+              <BaseForm label="คำนำหน้าชื่อ">
+                <Dropdown
+                  data={[]}
+                  value={selectedClaimRight?.rightDebtorIndividual?.prefixId ?? undefined}
+                  onChange={(val) => handleChange(["rightDebtorIndividual", "prefixId"], val)}
+                  labelKey="dbdPrefixNameTh"
+                  valueKey="prefixId"
+                  placeholder="คำนำหน้าชื่อ"
+                />
+              </BaseForm>
+
+              <div></div>
+
+              <BaseForm label="ชื่อ">
+                <InputText
+                  placeholder="ชื่อ"
+                  value={selectedClaimRight?.rightDebtorIndividual?.firstNameTh ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["rightDebtorIndividual", "firstNameTh"], e)}
+                />
+              </BaseForm>
+
+              <BaseForm label="นามสกุล">
+                <InputText
+                  placeholder="นามสกุล"
+                  value={selectedClaimRight?.rightDebtorIndividual?.lastNameTh ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["rightDebtorIndividual", "lastNameTh"], e)}
+                />
+              </BaseForm>
+
+              <BaseForm label="คำนำหน้าชื่อ (ภาษาอังกฤษ)">
+                <Dropdown
+                  data={[]}
+                  value={selectedClaimRight?.rightDebtorIndividual?.prefixId ?? undefined}
+                  onChange={(val) => handleChange(["rightDebtorIndividual", "prefixId"], val)}
+                  labelKey="dbdPrefixNameEn"
+                  valueKey="prefixId"
+                  placeholder="คำนำหน้าชื่อ (ภาษาอังกฤษ)"
+                />
+              </BaseForm>
+
+              <div></div>
+
+              <BaseForm label="ชื่อ (ภาษาอังกฤษ)">
+                <InputText
+                  placeholder="ชื่อ (ภาษาอังกฤษ)"
+                  value={selectedClaimRight?.rightDebtorIndividual?.fristNameEn ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["rightDebtorIndividual", "fristNameEn"], e)}
+                />
+              </BaseForm>
+
+              <BaseForm label="นามสกุล (ภาษาอังกฤษ)">
+                <InputText
+                  placeholder="นามสกุล (ภาษาอังกฤษ)"
+                  value={selectedClaimRight?.rightDebtorIndividual?.lastNameEn ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["rightDebtorIndividual", "lastNameEn"], e)}
+                />
+              </BaseForm>
+
+              <BaseForm label="ประเภทบัญชีเงินฝาก">
+                <InputText
+                  placeholder="ประเภทบัญชีเงินฝาก"
+                  value={selectedClaimRight?.claimAccountType ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange("claimAccountType", e)}
+                />
+              </BaseForm>
+
+              <BaseForm label="เลขที่บัญชีเงินฝาก">
+                <InputText
+                  placeholder="เลขที่บัญชีเงินฝาก"
+                  value={selectedClaimRight?.claimAccountNumber ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange("claimAccountNumber", e)}
+                />
+              </BaseForm>
+            </>}
+
+            {selectedType === "นิติบุคคล" && <>
+              <div></div>
+              <BaseForm label="ประเภทนิติบุคคล">
+                <Dropdown
+                  data={[]}
+                  value={selectedClaimRight?.rightDebtorJuristic?.juristicId ?? undefined}
+                  onChange={(val) => handleChange(["rightDebtorJuristic", "juristicId"], val)}
+                  labelKey="dbdJuristicTypeName"
+                  valueKey="juristicId"
+                  placeholder="ประเภทนิติบุคคล"
+                />
+              </BaseForm>
+
+              <BaseForm label="ประเภทนิติบุคคล กรณีอื่นๆ">
+                <InputText
+                  placeholder="ประเภทนิติบุคคล กรณีอื่นๆ"
+                  value={selectedClaimRight?.rightDebtorJuristic?.juristicTypeOtherValue ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["rightDebtorJuristic", "juristicTypeOtherValue"], e)}
+                  disabled
+                />
+              </BaseForm>
+
+              <BaseForm label="เลขทะเบียนนิติบุคคล">
+                <InputText
+                  placeholder="เลขทะเบียนนิติบุคคล"
+                  value={selectedClaimRight?.rightDebtorJuristic?.registrationNumber ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["rightDebtorJuristic", "registrationNumber"], e)}
+                />
+              </BaseForm>
+
+              <BaseForm label="ชื่อนิติบุคคล">
+                <InputText
+                  placeholder="ชื่อนิติบุคคล"
+                  value={selectedClaimRight?.rightDebtorJuristic?.juristicNameTh ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["rightDebtorJuristic", "juristicNameTh"], e)}
+                />
+              </BaseForm>
+
+              <BaseForm label="ชื่อนิติบุคคล (ภาษาอังกฤษ)">
+                <InputText
+                  placeholder="ชื่อนิติบุคคล (ภาษาอังกฤษ)"
+                  value={selectedClaimRight?.rightDebtorJuristic?.juristicNameEn ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["rightDebtorJuristic", "juristicNameEn"], e)}
+                />
+              </BaseForm>
+
+              <div></div>
+
+              <BaseForm label="ประเภทบัญชีเงินฝาก">
+                <InputText
+                  placeholder="ประเภทบัญชีเงินฝาก"
+                  value={selectedClaimRight?.claimAccountType ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange("claimAccountType", e)}
+                />
+              </BaseForm>
+
+              <BaseForm label="เลขที่บัญชีเงินฝาก">
+                <InputText
+                  placeholder="เลขที่บัญชีเงินฝาก"
+                  value={selectedClaimRight?.claimAccountNumber ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange("claimAccountNumber", e)}
+                />
+              </BaseForm>
+            </>}
+
+
 
             <div className="col-span-2">
               <DataTable
                 header="ข้อมูลผู้ให้หลักประกัน"
                 data={selectedClaimRight?.collacteralOwnerInfos ?? []}
-         columns={[
-                { header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.personType?.personTypeTh
-              },},
-                { header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.individualInfo?.firstNameTh + ' ' +data.individualInfo?.lastNameTh
-              }, },
-                { header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "" , render: (data) => {
-                return data.individualInfo?.identificationDocumentValue
-              },},
-                { header: "CIF", key: "" , render: (data) => {
-                return data.cifNumber
-              },},
-              ]}
+                columns={[
+                  {
+                    header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.personType?.personTypeTh
+                    },
+                  },
+                  {
+                    header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                    },
+                  },
+                  {
+                    header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                      return data.individualInfo?.identificationDocument?.value
+                    },
+                  },
+                  {
+                    header: "CIF", key: "", render: (data) => {
+                      return data.cifNumber
+                    },
+                  },
+                ]}
                 showNo
                 showAction={false}
                 showEdit={false}

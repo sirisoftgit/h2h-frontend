@@ -48,9 +48,13 @@ interface Props {
   onChange?: (data: IPersonInfo[]) => void;
 }
 const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
-    const popupRef = useRef<IPopupRef>(null);
+
+  const [submited, setSubmited] = useState<boolean>(false);
+
+
+  const popupRef = useRef<IPopupRef>(null);
   const [editIndex, setEditIndex] = useState<number | null>(null);
-  
+
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IMockType[]>([
     { value: "mr", label: "นาย" },
     { value: "mrs", label: "นาง" },
@@ -124,12 +128,13 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
 
   //   onChange?.(formData as IPersonInfo[]);
   // }, [formData]);
-const handleEdit = (row: any, index: number) => {
+  const handleEdit = (row: any, index: number) => {
     setFormData(row);
     setEditIndex(index);
     popupRef.current?.openPopup();
   };
   const handleSave = () => {
+    setSubmited(true)
     if (!formData || editIndex === null || !value) return;
 
     const newDeposits = [...value];
@@ -155,389 +160,411 @@ const handleEdit = (row: any, index: number) => {
         hideLoading();
       });
   };
+
+  useEffect(() => {
+    handleGetData();
+  }, []);
   return (
     <>
-    <div className="w-full mt-4">
-            <DataTable
-              header="ข้อมูลผู้ให้หลักประกัน"
-              data={value ?? []}
-              columns={[
-                { header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+      <div className="w-full  ">
+        <DataTable
+          header="ข้อมูลผู้ให้หลักประกัน"
+          data={value ?? []}
+          columns={[
+            {
+              header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
                 return data.personType?.personTypeTh
-              },},
-                { header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.individualInfo?.firstNameTh + ' ' +data.individualInfo?.lastNameTh
-              }, },
-                { header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "" , render: (data) => {
+              },
+            },
+            {
+              header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+              },
+            },
+            {
+              header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
                 return data.individualInfo?.identificationDocumentValue
-              },},
-                { header: "CIF", key: "" , render: (data) => {
+              },
+            },
+            {
+              header: "CIF", key: "", render: (data) => {
                 return data.cifNumber
-              },},
-              ]}
-              showNo
-              showAction
-              showEdit
-              editFunction={handleEdit}
-              showPagging={false}
-            />
-          </div>
-          <PopupDialog ref={popupRef} header="ข้อมูลผู้ให้หลักประกัน">
+              },
+            },
+          ]}
+          showNo
+          showAction
+          showEdit
+          editFunction={handleEdit}
+          showPagging={false}
+        />
+      </div>
+
+      <PopupDialog ref={popupRef} header="ข้อมูลผู้ให้หลักประกัน">
         <div className="w-full">
-          <div className="flex gap-4 mx-8 flex-wrap">
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm label="ประเภทผู้ให้หลักประกัน">
-        <InputText
-          value={formData.personType?.personTypeTh ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["personType", "personTypeTh"], e)}
-          disabled
-        />
-      </BaseForm>
+          <div className="grid grid-cols-2 gap-4 px-6">
 
+            <BaseForm label="ประเภทผู้ให้หลักประกัน">
+              <InputText
+                value={formData.personType?.personTypeTh ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange(["personType", "personTypeTh"], e)}
+                disabled
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm label="คำนำหน้าชื่อ">
+              <Dropdown
+                data={prefixTypeDropDown}
+                value={formData.individualInfo?.prefixThId ?? ""}
+                onChange={(val) => handleChange(["individualInfo", "prefixTh"], val)}
+                labelKey="label"
+                valueKey="value"
+                disabled
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm required label="ชื่อ">
+              <InputText
+                placeholder="ชื่อ"
+                value={formData.individualInfo?.firstNameTh ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
+                disabled
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm required label="นามสกุล">
+              <InputText
+                placeholder="นามสกุล"
+                value={formData.individualInfo?.lastNameTh ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
+                disabled
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm required label="หมายเลขบัตรประจำตัวประชาชน">
+              <InputText
+                placeholder="13 หลัก"
+                maxLength={13}
+                value={
+                  formData.individualInfo?.identificationDocumentValue?.toString() ??
+                  undefined
+                }
+                onChange={(e) =>
+                  handleChange(["individualInfo", "identificationDocumentValue"], e)
+                }
+                disabled
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm required label="กลุ่ม">
+              <InputText
+                placeholder="กลุ่ม"
+                value={
+                  formData.cbsCustomerGroup?.toString() ??
+                  undefined
+                }
+                onChange={(e) =>
+                  handleChange(["individualInfo", "group"], e)
+                }
+                disabled
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm required label="CIF">
+              <InputText
+                placeholder="CIF"
+                value={formData.cifNumber ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange(["cifNumber"], e)}
+                disabled
+              />
+            </BaseForm>
+
+
+            <BaseForm></BaseForm>
+
+
+
+
+            {/* ที่อยู่ */}
+            <BaseForm required={true} label="เลขที่">
+              <InputText
+                placeholder="เลขที่"
+                value={formData.address?.addressNumber ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange(["address", "addressNumber"], e)}
+                required
+                submited={submited}
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm label="หมู่ที่">
+              <InputText
+                placeholder="หมู่ที่"
+                value={formData.address?.moo ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange(["address", "moo"], e)}
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm label="อาคาร">
+              <InputText
+                placeholder="อาคาร"
+                value={formData.address?.building ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange(["address", "building"], e)}
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm label="เลขที่ห้อง">
+              <InputText
+                placeholder="เลขที่ห้อง"
+                value={formData.address?.roomNumber ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange(["address", "roomNumber"], e)}
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm label="ชั้นที่">
+              <InputText
+                placeholder="ชั้นที่"
+                value={formData.address?.floor ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange(["address", "floor"], e)}
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm label="หมู่บ้าน">
+              <InputText
+                placeholder="หมู่บ้าน"
+                value={formData.address?.village ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange(["address", "village"], e)}
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm label="ตรอก/ซอย">
+              <InputText
+                placeholder="ตรอก/ซอย"
+                value={formData.address?.alley ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange(["address", "alley"], e)}
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm label="ถนน">
+              <InputText
+                placeholder="ถนน"
+                value={formData.address?.road ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange(["address", "road"], e)}
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm required={true} label="จังหวัด">
+              <Dropdown
+                data={provinceDropDown}
+                value={formData.address?.provinceId ?? undefined}
+                onChange={(val, data) => {
+                  if (data) {
+                    handleChange(["address", "provinceId"], data.provinceId);
+                    if (data.provinceId !== formData.address?.provinceId) {
+                      handleChange(["address", "districtId"], undefined);
+                      setDistrictTypeDropDown([]);
+                    }
+                  } else {
+                    handleChange(["address", "provinceId"], undefined);
+                    handleChange(["address", "districtId"], undefined);
+                    setDistrictTypeDropDown([]);
+                  }
+                }}
+                labelKey="dbdProvinceName"
+                valueKey="provinceId"
+                placeholder="เลือกจังหวัด"
+                onClear={() => {
+                  handleChange(["address", "provinceId"], undefined);
+                  handleChange(["address", "districtId"], undefined);
+                  handleChange(["address", "subDistrictId"], undefined);
+                  handleChange(["address", "postalCode"], undefined);
+                }}
+                required
+                submited={submited}
+              />
+            </BaseForm>
+
+
+
+
+            <BaseForm required={true} label="อำเภอ/เขต">
+              <Dropdown
+                data={districtDropDown}
+                value={formData.address?.districtId ?? undefined}
+                onChange={(val) => handleChange(["address", "districtId"], val)}
+                labelKey="dbdDistrictName"
+                valueKey="districtId"
+                placeholder="เลือกอำเภอ/เขต"
+                onClear={() => {
+                  handleChange(["address", "districtId"], undefined);
+                  handleChange(["address", "subDistrictId"], undefined);
+                  handleChange(["address", "postalCode"], undefined);
+                }}
+                onOpen={() => {
+                  if (!formData.address?.provinceId) {
+                    setDistrictTypeDropDown([]);
+                    setSubDistrictDropDown([]);
+                  } else {
+                    AddressService.getDistrictMasterByProvinceId(
+                      formData.address.provinceId
+                    )
+                      .then((res) => {
+                        setDistrictTypeDropDown(res.district);
+                      })
+                      .catch((err) => {
+                        error({ title: err.error });
+                      });
+                  }
+                }}
+                required
+                submited={submited}
+              />
+            </BaseForm>
+
+
+            <BaseForm required={true} label="ตำบล/แขวง">
+              <Dropdown
+                data={subDistrictDropDown}
+                value={formData.address?.subDistrictId ?? undefined}
+                onChange={(val) => handleChange(["address", "subDistrictId"], val)}
+                labelKey="dbdSubDistrictName"
+                valueKey="subDistrictId"
+                placeholder="เลือกตำบล/แขวง"
+                onClear={() => { handleChange(["address", "subDistrictId"], undefined); handleChange(["address", "postalCode"], undefined); }}
+                onOpen={() => {
+                  if (!formData.address?.districtId) {
+                    setSubDistrictDropDown([]);
+                  } else {
+                    AddressService.getSubDistrictByDistrictId(
+                      formData.address?.districtId
+                    )
+                      .then((res) => {
+                        setSubDistrictDropDown(res.subDistricts);
+                      })
+                      .catch((err) => {
+                        error({ title: err.error });
+                      });
+                  }
+                }}
+                required
+                submited={submited}
+              />
+            </BaseForm>
+
+
+            <BaseForm required={true} label="รหัสไปรษณีย์">
+              <InputText
+                placeholder="รหัสไปรษณีย์"
+                maxLength={5}
+                value={formData.address?.postalCode ?? undefined}
+                onChange={(e) => handleChange(["address", "postalCode"], e)}
+                required
+                submited={submited}
+              />
+            </BaseForm>
+
+
+            <BaseForm required={true} label="โทรศัพท์">
+              <InputText
+                placeholder="เบอร์โทร"
+                maxLength={10}
+                value={formData.individualInfo?.phoneNumber ?? undefined}
+                onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
+                required
+                submited={submited}
+              />
+            </BaseForm>
+
+
+            <BaseForm required={true} label="สัญชาติ">
+              <Dropdown
+                data={nationalityDropDown}
+                value={formData.individualInfo?.nationalityId ?? undefined}
+                onChange={(val) =>
+                  handleChange(["individualInfo", "nationalityId"], val)
+                }
+                labelKey="nationalityTh"
+                valueKey="countryId"
+                placeholder="เลือกสัญชาติ"
+                required
+                submited={submited}
+              />
+            </BaseForm>
+
+          </div>
+          <div className="flex mt-6 space-x-4 mx-8 mb-4">
+            <div className="ml-auto flex space-x-4">
+              <Button
+                text="ยกเลิก"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
+                className="p-[12px] text-[16px]"
+                onClick={() => {
+                  popupRef.current?.closePopup();
+                }}
+              />
+              <Button
+                text="บันทึก"
+                className="p-[12px] text-[16px]  min-w-[100px]"
+                onClick={handleSave}
+              />
             </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm label="คำนำหน้าชื่อ">
-        <Dropdown
-          data={prefixTypeDropDown}
-          value={formData.individualInfo?.prefixThId ?? ""}
-          onChange={(val) => handleChange(["individualInfo", "prefixTh"], val)}
-          labelKey="label"
-          valueKey="value"
-          disabled
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm required label="ชื่อ">
-        <InputText
-          placeholder="ชื่อ"
-          value={formData.individualInfo?.firstNameTh ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
-          disabled
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm required label="นามสกุล">
-        <InputText
-          placeholder="นามสกุล"
-          value={formData.individualInfo?.lastNameTh ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
-          disabled
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm required label="หมายเลขบัตรประจำตัวประชาชน">
-        <InputText
-          placeholder="13 หลัก"
-          maxLength={13}
-          value={
-            formData.individualInfo?.identificationDocumentValue?.toString() ??
-            undefined
-          }
-          onChange={(e) =>
-            handleChange(["individualInfo", "identificationDocumentValue"], e)
-          }
-          disabled
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm required label="กลุ่ม">
-        <InputText
-          placeholder="กลุ่ม"
-          value={
-            formData.individualInfo?.group?.toString() ??
-            undefined
-          }
-          onChange={(e) =>
-            handleChange(["individualInfo", "group"], e)
-          }
-          disabled
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm required label="CIF">
-        <InputText
-          placeholder="CIF"
-          value={formData.cifNumber ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["cifNumber"], e)}
-          disabled
-        />
-      </BaseForm>
-            </div>
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm></BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      {/* ที่อยู่ */}
-      <BaseForm required label="เลขที่">
-        <InputText
-          placeholder="เลขที่"
-          value={formData.address?.addressNumber ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["address", "addressNumber"], e)}
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm label="หมู่ที่">
-        <InputText
-          placeholder="หมู่ที่"
-          value={formData.address?.moo ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["address", "moo"], e)}
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm label="อาคาร">
-        <InputText
-          placeholder="อาคาร"
-          value={formData.address?.building ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["address", "building"], e)}
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm label="เลขที่ห้อง">
-        <InputText
-          placeholder="เลขที่ห้อง"
-          value={formData.address?.roomNumber ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["address", "roomNumber"], e)}
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm label="ชั้นที่">
-        <InputText
-          placeholder="ชั้นที่"
-          value={formData.address?.floor ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["address", "floor"], e)}
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm label="หมู่บ้าน">
-        <InputText
-          placeholder="หมู่บ้าน"
-          value={formData.address?.village ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["address", "village"], e)}
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm label="ตรอก/ซอย">
-        <InputText
-          placeholder="ตรอก/ซอย"
-          value={formData.address?.alley ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["address", "alley"], e)}
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm label="ถนน">
-        <InputText
-          placeholder="ถนน"
-          value={formData.address?.road ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["address", "road"], e)}
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm required label="จังหวัด">
-        <Dropdown
-          data={provinceDropDown}
-          value={formData.address?.provinceId ?? undefined}
-          onChange={(val, data) => {
-            if (data) {
-              handleChange(["address", "provinceId"], data.provinceId);
-              if (data.provinceId !== formData.address?.provinceId) {
-                handleChange(["address", "districtId"], undefined);
-                setDistrictTypeDropDown([]);
-              }
-            } else {
-              handleChange(["address", "provinceId"], undefined);
-              handleChange(["address", "districtId"], undefined);
-              setDistrictTypeDropDown([]);
-            }
-          }}
-          labelKey="dbdProvinceName"
-          valueKey="provinceId"
-          placeholder="เลือกจังหวัด"
-          onClear={() => {
-            handleChange(["address", "provinceId"], undefined);
-            handleChange(["address", "districtId"], undefined);
-            handleChange(["address", "subDistrictId"], undefined);
-          }}
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm required label="อำเภอ/เขต">
-        <Dropdown
-          data={districtDropDown}
-          value={formData.address?.districtId ?? undefined}
-          onChange={(val) => handleChange(["address", "districtId"], val)}
-          labelKey="dbdDistrictName"
-          valueKey="districtId"
-          placeholder="เลือกอำเภอ/เขต"
-          onClear={() => {
-            handleChange(["address", "districtId"], undefined);
-            handleChange(["address", "subDistrictId"], undefined);
-          }}
-          onOpen={() => {
-            if (!formData.address?.provinceId) {
-              setDistrictTypeDropDown([]);
-              setSubDistrictDropDown([]);
-            } else {
-              AddressService.getDistrictMasterByProvinceId(
-                formData.address.provinceId
-              )
-                .then((res) => {
-                  setDistrictTypeDropDown(res.district);
-                })
-                .catch((err) => {
-                  error({ title: err.error });
-                });
-            }
-          }}
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm required label="ตำบล/แขวง">
-        <Dropdown
-          data={subDistrictDropDown}
-          value={formData.address?.subDistrictId ?? undefined}
-          onChange={(val) => handleChange(["address", "subDistrictId"], val)}
-          labelKey="dbdSubDistrictName"
-          valueKey="subDistrictId"
-          placeholder="เลือกตำบล/แขวง"
-          onClear={() => handleChange(["address", "subDistrictId"], undefined)}
-          onOpen={() => {
-            if (!formData.address?.districtId) {
-              setSubDistrictDropDown([]);
-            } else {
-              AddressService.getSubDistrictByDistrictId(
-                formData.address?.districtId
-              )
-                .then((res) => {
-                  setSubDistrictDropDown(res.subDistricts);
-                })
-                .catch((err) => {
-                  error({ title: err.error });
-                });
-            }
-          }}
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm required label="รหัสไปรษณีย์">
-        <InputText
-          placeholder="รหัสไปรษณีย์"
-          value={formData.address?.postalCode ?? undefined}
-          onChange={(e) => handleChange(["address", "postalCode"], e)}
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm required label="โทรศัพท์">
-        <InputText
-          placeholder="เบอร์โทร"
-          maxLength={10}
-          value={formData.individualInfo?.phoneNumber ?? undefined}
-          onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
-        />
-      </BaseForm>
-
-            </div>
-
-            <div className="w-[calc(50%-8px)]">
-      <BaseForm required label="สัญชาติ">
-        <Dropdown
-          data={nationalityDropDown}
-          value={formData.individualInfo?.nationalityId ?? undefined}
-          onChange={(val) =>
-            handleChange(["individualInfo", "nationalityId"], val)
-          }
-          labelKey="nationalityTh"
-          valueKey="countryId"
-          placeholder="เลือกสัญชาติ"
-        />
-      </BaseForm>
-    </div>
-    </div>
-              <div className="flex mt-6 space-x-4 mx-8 mb-4">
-                <div className="ml-auto flex space-x-4">
-                  <Button
-                    text="ยกเลิก"
-                    bgColor={`${COLORS.BLACK[500]}`}
-                    textColor="white"
-                    className="p-[12px] text-[16px]"
-                    onClick={() => {
-                      popupRef.current?.closePopup();
-                    }}
-                  />
-                  <Button
-                    text="บันทึก"
-                    className="p-[12px] text-[16px]  min-w-[100px]"
-                    onClick={handleSave}
-                  />
-                </div>
-                </div>
-    </div>
-      </PopupDialog>
+          </div>
+        </div>
+      </PopupDialog >
     </>
   );
 };
