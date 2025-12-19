@@ -229,7 +229,7 @@ const FileAttachment: React.FC = () => {
                           }} />
                         {((template.isRequired && (errorTemplateName.includes(template.templateNameEn) ? true : false) && submited)) && (
                           <div
-                            className="mt-[5px] text-[10px] font-normal"
+                            className="mt-[5px] text-[14px] font-normal"
                             style={{ color: "#dc2626" }}
                           >
                             กรุณาแนบไฟล์
