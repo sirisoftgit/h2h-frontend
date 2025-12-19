@@ -15,7 +15,7 @@ interface IErrorMessage {
 
 interface Props {
   value?: IRegistrationGetEditResponse | null;
-  mode?: string;
+  mode?: "edit" | "view";
   onChange?: (data: IRegistrationGetEditResponse) => void;
 }
 

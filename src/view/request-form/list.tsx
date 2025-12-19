@@ -127,11 +127,6 @@ const RequestFormList: React.FC = () => {
         },
     ];
 
-    const navigate = useNavigate();
-    const handleCancellation = () => {
-        navigate("/cancellation")
-    }
-
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();
         RequestFormService.dashboardSearch(pagging).then(res => {
@@ -358,10 +353,14 @@ const RequestFormList: React.FC = () => {
                         customButton={
                             <div className="flex gap-[10px]">
                                 <div className="w-[80px] h-[40px]">
-                                    <Button text="จดแก้ไข" textColor="#1565C0" bgColor="#b3e5fc"></Button>
+                                    <Link to="/request-form/search-for-create/change">
+                                        <Button text="จดแก้ไข" textColor="#1565C0" bgColor="#b3e5fc"></Button>
+                                    </Link>
                                 </div>
                                 <div className="w-[90px] h-[40px]">
-                                    <Button text="จดยกเลิก" textColor="#EF6C00" bgColor="#FFE0B2" onClick={handleCancellation}></Button>
+                                    <Link to="/request-form/search-for-create/cancel">
+                                        <Button text="จดยกเลิก" textColor="#EF6C00" bgColor="#FFE0B2"></Button>
+                                    </Link>
                                 </div>
                                 <div className="w-[100px] h-[40px]">
                                     <Link to="/request-form/search-for-create">
@@ -445,7 +444,7 @@ const RequestFormList: React.FC = () => {
                             render: (data) => {
                                 return <div className="flex justify-center">
                                     {data.isEdit ?
-                                        <Link to={"/request-form/insuranceregistration/edit/"+data.requestFormId}>
+                                        <Link to={"/request-form/insuranceregistration/"+data.requestFormId}>
                                             <Button
                                                 iconSrc="/icons/edit.svg"
                                                 outline
@@ -454,7 +453,7 @@ const RequestFormList: React.FC = () => {
                                             />
                                         </Link>
                                         :
-                                        <Link to={"/request-form/insuranceregistration/view/"+data.requestFormId}>
+                                        <Link to={"/request-form/insuranceregistration/"+data.requestFormId}>
                                             <Button
                                                 iconSrc="/icons/view.svg"
                                                 outline

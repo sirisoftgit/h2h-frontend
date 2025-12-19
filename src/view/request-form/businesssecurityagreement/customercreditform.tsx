@@ -20,7 +20,7 @@ interface IErrorMessage {
 interface Props {
   assetChecked?: IAssetItem;
   value?: Partial<ICreditProps>;
-  mode?: string | undefined;
+  mode?: "edit" | "view" | undefined;
   onChange?: (data: ICreditProps) => void;
 }
 export const Customercreditform: React.FC<Props> = ({

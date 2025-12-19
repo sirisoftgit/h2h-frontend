@@ -44,7 +44,7 @@ interface IMockType {
 }
 interface Props {
   value?: IPersonInfo[];
-  mode?: string | undefined;
+  mode?: "edit" | "view" | undefined;
   onChange?: (data: IPersonInfo[]) => void;
 }
 const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {

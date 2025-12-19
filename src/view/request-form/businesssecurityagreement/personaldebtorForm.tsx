@@ -20,14 +20,14 @@ import {
   IPersonType,
 } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 
-export interface IFormData {
-  cbsCustomerGroup?: string
-  cifNumber: string;
-  personType: IPersonType;
-  address: IAddress;
-  individualInfo: IIndividualInfo;
-  juristicInfo: IJuristicInfo;
-}
+// export interface IFormData {
+//   cbsCustomerGroup?: string
+//   cifNumber: string;
+//   personType: IPersonType;
+//   address: IAddress;
+//   individualInfo: IIndividualInfo;
+//   juristicInfo: IJuristicInfo;
+// }
 
 interface IErrorMessage {
   cbsCustomerGroup?: string
@@ -43,8 +43,8 @@ interface IMockType {
 }
 interface Props {
   value?: Partial<IPersonInfo>;
-  mode?: string | undefined;
   onChange?: (data: IPersonInfo) => void;
+  mode?: "edit" | "view" | undefined;
 }
 const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IMockType[]>([
@@ -123,7 +123,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
       return;
     }
 
-    onChange?.(formData as IFormData);
+    onChange?.(formData as IPersonInfo);
   }, [formData]);
 
   const handleGetData = () => {
