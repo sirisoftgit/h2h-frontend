@@ -98,7 +98,8 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
   }
   return (
     <>
-      <div className="w-full mt-4 border rounded-lg">
+      <div className="w-full mt-4 px-[25px]">
+            <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-[1px_1px_6px_rgba(0,0,0,0.15)] px-[25px]">
         <DataTable
           header="หลักทรัพย์ประเภทเงินฝาก"
           data={value ?? []}
@@ -129,6 +130,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
           editFunction={handleEdit}
           showPagging={false}
         />
+      </div>
       </div>
 
       <PopupDialog ref={popupRef} header="บัญชีเงินฝาก">

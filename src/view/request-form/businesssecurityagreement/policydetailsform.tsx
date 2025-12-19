@@ -168,7 +168,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
 
         {/* <ClaimRights /> */}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3 ml-[25px] mr-[25px]">
       <BaseForm required label="มูลค่าหลักประกันรวม (บาท)">
           <div className="w-full">
             <InputNumberFormat

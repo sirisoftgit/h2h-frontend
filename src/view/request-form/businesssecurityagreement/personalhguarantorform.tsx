@@ -183,7 +183,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
             },
             {
               header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                return data.individualInfo?.identificationDocumentValue
+                return data.individualInfo?.identificationDocument?.value
               },
             },
             {
@@ -195,6 +195,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           showNo
           showAction
           showEdit
+              showHeader={false}
           editFunction={handleEdit}
           showPagging={false}
         />
@@ -219,7 +220,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
             <BaseForm label="คำนำหน้าชื่อ">
               <Dropdown
                 data={prefixTypeDropDown}
-                value={formData.individualInfo?.prefixThId ?? ""}
+                value={formData.individualInfo?.prefixId ?? ""}
                 onChange={(val) => handleChange(["individualInfo", "prefixTh"], val)}
                 labelKey="label"
                 valueKey="value"
@@ -261,7 +262,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value }) => {
                 placeholder="13 หลัก"
                 maxLength={13}
                 value={
-                  formData.individualInfo?.identificationDocumentValue?.toString() ??
+                  formData.individualInfo?.identificationDocument?.value?.toString() ??
                   undefined
                 }
                 onChange={(e) =>

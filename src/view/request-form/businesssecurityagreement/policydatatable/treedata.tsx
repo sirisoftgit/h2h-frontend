@@ -147,7 +147,8 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
 
   return (
     <>
-      <div className="w-full mt-4">
+      <div className="w-full mt-4 px-[25px] ">
+            <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
         <DataTable
           header="หลักทรัพย์ประเภทไม้ยืนต้น"
           data={value ?? []}
@@ -177,6 +178,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
           editFunction={handleEdit}
           showPagging={false}
         />
+      </div>
       </div>
 
       <PopupDialog ref={popupRef} header="ไม้ยืนต้น">
