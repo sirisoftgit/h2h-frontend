@@ -8,8 +8,9 @@ import { BASE_URL } from "../../service/http.service";
 
 interface FilesDraggerProps {
   initialFiles: IFileInfo[];
-  disabled?:boolean
-  onNewfile?: ()=>void
+  disabled?: boolean
+  onNewfile?: () => void
+  hideUploadArea?: boolean
 }
 
 const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
@@ -23,12 +24,12 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
 
   const MAX_MB = 20;
 
-  useEffect(()=>{
-    if(props.initialFiles.length > 0){
+  useEffect(() => {
+    if (props.initialFiles.length > 0) {
       setOldFiles(props.initialFiles)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[])
+  }, [])
 
   const validateFile = (file: File) => {
     if (file.type !== "application/pdf") {
@@ -41,7 +42,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
   };
 
   const handleFile = (files: FileList) => {
-    if(props.disabled === true){return}
+    if (props.disabled === true) { return }
     const errorList: { fileName: string, index: number, errorMessage: string }[] = []
     const newFilesInput: IFileInfo[] = []
     for (let index = 0; index < files.length; index++) {
@@ -90,7 +91,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
   };
 
   const openFileDialog = () => {
-    if(props.disabled === true){return}
+    if (props.disabled === true) { return }
     inputRef.current?.click();
   };
 
@@ -107,23 +108,23 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
   return (
     <div>
       <div className="bg-white border rounded-md border-gray-300">
-        <div
+        {props.hideUploadArea !== true ? <><div
           onClick={openFileDialog}
           onDrop={(e) => {
-            if(props.disabled === true){return}
+            if (props.disabled === true) { return }
             e.preventDefault();
             setIsDragging(false);
             const f = e.dataTransfer.files
             if (f) handleFile(f);
           }}
           onDragOver={(e) => {
-            if(props.disabled === true){return}
+            if (props.disabled === true) { return }
             e.preventDefault();
             setIsDragging(true);
           }}
           onDragLeave={() => setIsDragging(false)}
           className={`flex flex-col justify-center items-center h-[200px] rounded-md cursor-pointer transition 
-          ${(isDragging &&(props.disabled !== true)) ? "bg-gray-100 border-blue-500 border" : "border border-transparent"} `}
+          ${(isDragging && (props.disabled !== true)) ? "bg-gray-100 border-blue-500 border" : "border border-transparent"} `}
         >
           <img src="/icons/upload.svg" />
 
@@ -132,8 +133,104 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
           {<p className="text-red-500 text-sm mt-2 mb-8">* แนบไฟล์ได้เฉพาะไฟล์สกุล PDF และมีขนาดไม่เกิน 20 MB</p>}
 
         </div>
-        {
-          ((newFiles.length > 0) || (oldFiles.length > 0)) && <div className="p-[1rem]">
+          {
+            ((newFiles.length > 0) || (oldFiles.length > 0)) && <div className="p-[1rem]">
+              <div className="w-full bg-white border rounded-md border-gray-300 overflow-hidden">
+                <table>
+                  <thead>
+                    <tr>
+                      <th className="text-left text-[14px] font-bold whitespace-nowrap p-[0.5rem] w-full">ชื่อไฟล์</th>
+                      <th className="text-left text-[14px] font-bold whitespace-nowrap p-[0.5rem] min-w-[7rem]">จัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {
+                      oldFiles.map((oldfile, index) => {
+                        return <tr className={`${oldfile.isDelete ? "hidden" : ""}`} key={index}>
+                          <td className="text-left text-[14px] whitespace-nowrap p-[0.5rem] border-t border-gray-300">{oldfile.name}</td>
+                          <td className="p-[0.5rem] border-t border-gray-300">
+                            <div className="flex gap-[1rem]">
+                              <TooltipCustom title="ดูไฟล์">
+                                <a href={oldfile.link} target="_blank" rel="noopener noreferrer">
+                                  <Button
+                                    iconSrc="/icons/view.svg"
+                                    outline
+                                    bgColor="BLUE.500"
+                                    className="!w-[42px] !h-[32px]"
+                                  />
+                                </a>
+                              </TooltipCustom>
+                              {props.disabled !== true && <TooltipCustom title="ลบไฟล์">
+                                <Button
+                                  iconSrc="/icons/delete.svg"
+                                  outline
+                                  bgColor="RED.500"
+                                  className="!w-[42px] !h-[32px]"
+                                  onClick={() =>
+                                    openConfirmDialog({
+                                      title: "ยันยันการลบไฟล์?",
+                                      message: "ต้องการลบไฟล์ " + oldfile.name + " ใช่หรือไม่",
+                                      onClose: () => { },
+                                      onConfirm: () => {
+                                        setOldFiles([...oldFiles.map((item, oldFIlesIndex) => {
+                                          const deleteItem = { ...item }
+                                          if (oldFIlesIndex === index) deleteItem.isDelete = true
+                                          return deleteItem
+                                        })])
+                                      },
+                                    })
+                                  }
+                                />
+                              </TooltipCustom>}
+                            </div>
+                          </td>
+                        </tr>
+                      })
+                    }
+                    {
+                      newFiles.map((newfile, index) => {
+                        return <tr key={index}>
+                          <td className="text-left text-[14px] whitespace-nowrap p-[0.5rem] border-t border-gray-300">{newfile.name}</td>
+                          <td className="p-[0.5rem] border-t border-gray-300">
+                            <div className="flex gap-[1rem]">
+                              <TooltipCustom title="ดูไฟล์">
+                                <Link to={newfile.link} target="_blank">
+                                  <Button
+                                    iconSrc="/icons/view.svg"
+                                    outline
+                                    bgColor="BLUE.500"
+                                    className="!w-[42px] !h-[32px]"
+                                  />
+                                </Link>
+                              </TooltipCustom>
+                              {props.disabled !== true && <TooltipCustom title="ลบไฟล์">
+                                <Button
+                                  iconSrc="/icons/delete.svg"
+                                  outline
+                                  bgColor="RED.500"
+                                  className="!w-[42px] !h-[32px]"
+                                  onClick={() => {
+                                    openConfirmDialog({
+                                      title: "ยันยันการลบไฟล์?",
+                                      message: "ต้องการลบไฟล์ " + newfile.name + " ใช่หรือไม่",
+                                      onClose: () => { },
+                                      onConfirm: () => { setNewFiles([...newFiles.filter((_Item, newFIlesIndex) => (index !== newFIlesIndex))]) },
+                                    })
+                                  }
+                                  }
+                                />
+                              </TooltipCustom>}
+                            </div>
+                          </td>
+                        </tr>
+                      })
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }</> :
+          <>
             <div className="w-full bg-white border rounded-md border-gray-300 overflow-hidden">
               <table>
                 <thead>
@@ -145,7 +242,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                 <tbody>
                   {
                     oldFiles.map((oldfile, index) => {
-                      return <tr className={`${oldfile.isDelete?"hidden":""}`} key={index}>
+                      return <tr className={`${oldfile.isDelete ? "hidden" : ""}`} key={index}>
                         <td className="text-left text-[14px] whitespace-nowrap p-[0.5rem] border-t border-gray-300">{oldfile.name}</td>
                         <td className="p-[0.5rem] border-t border-gray-300">
                           <div className="flex gap-[1rem]">
@@ -159,7 +256,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                                 />
                               </a>
                             </TooltipCustom>
-                            {props.disabled !== true &&<TooltipCustom title="ลบไฟล์">
+                            {props.disabled !== true && <TooltipCustom title="ลบไฟล์">
                               <Button
                                 iconSrc="/icons/delete.svg"
                                 outline
@@ -186,48 +283,10 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                       </tr>
                     })
                   }
-                  {
-                    newFiles.map((newfile, index) => {
-                      return <tr key={index}>
-                        <td className="text-left text-[14px] whitespace-nowrap p-[0.5rem] border-t border-gray-300">{newfile.name}</td>
-                        <td className="p-[0.5rem] border-t border-gray-300">
-                          <div className="flex gap-[1rem]">
-                            <TooltipCustom title="ดูไฟล์">
-                              <Link to={newfile.link} target="_blank">
-                                <Button
-                                  iconSrc="/icons/view.svg"
-                                  outline
-                                  bgColor="BLUE.500"
-                                  className="!w-[42px] !h-[32px]"
-                                />
-                              </Link>
-                            </TooltipCustom>
-                            {props.disabled !== true &&<TooltipCustom title="ลบไฟล์">
-                              <Button
-                                iconSrc="/icons/delete.svg"
-                                outline
-                                bgColor="RED.500"
-                                className="!w-[42px] !h-[32px]"
-                                onClick={() => {
-                                  openConfirmDialog({
-                                    title: "ยันยันการลบไฟล์?",
-                                    message: "ต้องการลบไฟล์ " + newfile.name + " ใช่หรือไม่",
-                                    onClose: () => { },
-                                    onConfirm: () => { setNewFiles([...newFiles.filter((_Item, newFIlesIndex) => (index !== newFIlesIndex))]) },
-                                  })
-                                }
-                                }
-                              />
-                            </TooltipCustom>}
-                          </div>
-                        </td>
-                      </tr>
-                    })
-                  }
                 </tbody>
               </table>
             </div>
-          </div>
+          </>
         }
       </div>
 
@@ -241,7 +300,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
         }}
         className="hidden"
         multiple
-        disabled={props.disabled === true? true:false}
+        disabled={props.disabled === true ? true : false}
       />
     </div>
   );
