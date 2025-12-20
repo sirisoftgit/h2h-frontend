@@ -14,7 +14,7 @@ interface IErrorMessage {
 }
 
 interface Props {
-  value?: IRegistrationGetEditResponse | null;
+  value: IRegistrationGetEditResponse ;
   mode?: "edit" | "view";
   onChange?: (data: IRegistrationGetEditResponse) => void;
   id?: number[]
@@ -31,17 +31,13 @@ export const Approvalrequestform: React.FC<Props> = ({
   const [branchDropDown, setBranchDropDown] = useState<IBaacBranchMaster[]>([]);
   const [placeDropDown, setPlaceDropDown] = useState<IBaacBranchMaster[]>([]);
 
-  const [formData, setFormData] = useState<IRegistrationGetEditResponse | null>(
-    null
-  );
-
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
   const handleChange = (
     key: keyof IRegistrationGetEditResponse,
-    value: any
+    valueInput: any
   ) => {
-    setFormData((prev) => (prev ? { ...prev, [key]: value } : prev));
+    onChange?.({...value,[key]:valueInput})
   };
 
   const isSyncingFromParent = useRef(false);
@@ -51,11 +47,7 @@ export const Approvalrequestform: React.FC<Props> = ({
   // }, []);
   useEffect(() => {
     handleGetData();
-    if (value) {
-      isSyncingFromParent.current = true;
-      setFormData(value);
-    }
-  }, [value]);
+  }, [id]);
 
   // useEffect(() => {
 
@@ -87,7 +79,7 @@ export const Approvalrequestform: React.FC<Props> = ({
           <div className="w-full">
             <Dropdown
               data={branchDropDown}
-              value={formData?.branchId}
+              value={value.branchId}
               onChange={(val) => handleChange("branchId", val)}
               labelKey="branchName"
               valueKey="baacBranchId"
@@ -102,7 +94,7 @@ export const Approvalrequestform: React.FC<Props> = ({
           <div className="w-full">
             <InputText
               placeholder="สถานที่จัดทำ"
-              value={formData?.createAt ?? undefined}
+              value={value.createAt ?? undefined}
               maxLength={51}
               onChange={(e) =>
                 handleChange("createAt", e)
@@ -117,7 +109,7 @@ export const Approvalrequestform: React.FC<Props> = ({
           <div className="w-full">
             <DatePicker
               pickerType="date"
-              value={formData?.dateOfIssue}
+              value={value.dateOfIssue}
               onChange={(val) =>
                 handleChange(
                   "dateOfIssue",

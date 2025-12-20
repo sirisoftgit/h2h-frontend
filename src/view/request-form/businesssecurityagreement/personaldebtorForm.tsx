@@ -5,6 +5,7 @@ import Dropdown from "../../../component/ui/dropdown.component";
 import {
   ICountryMaster,
   IDistrictMaster,
+  IJuristicType,
   IPrefixMaster,
   IProvinceMaster,
   ISubDistrictMaster,
@@ -20,6 +21,7 @@ import {
   IPersonInfo,
   IPersonType,
 } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import DataTable from "../../../component/ui/datatable.component";
 
 // export interface IFormData {
 //   cbsCustomerGroup?: string
@@ -38,18 +40,20 @@ interface IErrorMessage {
   individualInfo?: IIndividualInfo;
   juristicInfo?: IJuristicInfo;
 }
-interface IMockType {
-  value: string;
-  label: string;
-}
+// interface IMockType {
+//   value: string;
+//   label: string;
+// }
 interface Props {
-  value?: Partial<IPersonInfo>;
+  value: Partial<IPersonInfo>;
   onChange?: (data: IPersonInfo) => void;
   mode?: "edit" | "view" | undefined;
   id?: number[]
-  submited?:boolean
+  submited?: boolean
+  cbsLoanProductTypeId?: number
+  cbsLoanProductSubTypeId?: number
 }
-const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submited}) => {
+const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id, submited, cbsLoanProductTypeId, cbsLoanProductSubTypeId }) => {
 
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([]);
 
@@ -73,34 +77,32 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
     ICountryMaster[]
   >([]);
 
-  const [formData, setFormData] = useState<Partial<IPersonInfo>>({});
+  const [juristicTypeDropDown, setJuristicTypeDropDown] = useState<
+    IJuristicType[]
+  >([]);
+
+  // const [formData, setFormData] = useState<Partial<IPersonInfo>>({});
 
   const [errorMessage, setErrorMessage] = useState<
     Record<string, string | undefined>
   >({});
 
-  const handleChange = (path: (string | number)[], value: any) => {
-    setFormData((prev) => {
-      const newData = structuredClone(prev);
-      let current: any = newData;
 
-      for (let i = 0; i < path.length - 1; i++) {
-        const key = path[i];
-        if (!current[key]) current[key] = {};
-        current = current[key];
-      }
+  const handleChange = (
+    path: string[],
+    valueInput: any
+  ) => {
+    const newValue = structuredClone(value)
 
-      current[path[path.length - 1]] = value;
-      return newData;
-    });
+    let obj: any = newValue
+    for (let i = 0; i < path.length - 1; i++) {
+      obj[path[i]] ??= {}
+      obj = obj[path[i]]
+    }
 
-    setErrorMessage((prev) => {
-      const newErr = { ...prev };
-      const key = path.join(".");
-      if (newErr[key]) newErr[key] = undefined;
-      return newErr;
-    });
-  };
+    obj[path[path.length - 1]] = valueInput
+    onChange?.(newValue)
+  }
 
   const isSyncingFromParent = useRef(false);
 
@@ -113,6 +115,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
             setDistrictTypeDropDown(res.districts);
             setSubDistrictDropDown(res.subDistricts);
             setNationalityDropDown(res.countryClass);
+            setJuristicTypeDropDown(res.juristic)
             setPrefixTypeDropDown(res.prefixs)
           })
           .catch(() => { });
@@ -124,11 +127,11 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
 
 
   useEffect(() => {
-     handleGetData();
-    if (value) {
-      isSyncingFromParent.current = true;
-      setFormData(value);
-    }
+    handleGetData();
+    // if (value) {
+    //   isSyncingFromParent.current = true;
+    //   setFormData(value);
+    // }
   }, [value]);
 
   // useEffect(() => {
@@ -142,84 +145,153 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
   // }, [formData]);
 
 
+  const Is = value.personType?.personTypeId === 2
 
-  console.log("nationalityId: ", formData.individualInfo?.nationalityId);
+  const Isju = value.juristicInfo?.juristicTypeId === 10
+
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
       <BaseForm required label="ประเภทลูกหนี้">
         <InputText
           placeholder="ประเภทลูกหนี้"
-          value={formData.personType?.personTypeTh ?? undefined}
+          value={value.personType?.personTypeTh ?? undefined}
           maxLength={51}
           onChange={(val) => handleChange(["personType", "personTypeTh"], val)}
           disabled
         />
       </BaseForm>
+      {!Is && (
+        <BaseForm required label="คำนำหน้าชื่อ">
+          <Dropdown
+            data={prefixTypeDropDown}
+            value={value.individualInfo?.prefixId ?? undefined}
+            onChange={(val) =>
+              handleChange(["individualInfo", "prefixId"], val)
+            }
+            labelKey="dbdPrefixNameTh"
+            valueKey="prefixId"
+            disabled
+          />
+        </BaseForm>
+      )}
+      {Is && (
+        <div> </div>
+      )}
+      {Is && (
+        <BaseForm required label="ประเภทนิติบุคคล">
+          <Dropdown
+            data={juristicTypeDropDown}
+            placeholder="ประเภทนิติบุคคล"
+            value={value.juristicInfo?.juristicTypeId}
+            onChange={(e) => handleChange(["juristicInfo", "juristicTypeId"], e)}
+            labelKey="juristicName"
+            valueKey="juristicTypeId"
+          />
+        </BaseForm>
+      )}
+      {!Is && (
+        <BaseForm required label="ชื่อ">
+          <InputText
+            placeholder="ชื่อ"
+            value={value.individualInfo?.firstNameTh ?? undefined}
+            maxLength={51}
+            onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
+            disabled
+          />
+        </BaseForm>
+      )}
+      {Is && (
+        <BaseForm required label="ประเภทนิติบุคคลอื่นๆ">
+          <InputText
+            placeholder="ประเภทนิติบุคคลอื่นๆ"
+            value={value.juristicInfo?.juristicTypeOtherValue ?? undefined}
+            maxLength={51}
+            onChange={(e) => handleChange(["juristicInfo", "juristicTypeOtherValue"], e)}
+            disabled={!Isju}
+          />
+        </BaseForm>
+      )}
+      {!Is && (
+        <BaseForm required label="นามสกุล">
+          <InputText
+            placeholder="นามสกุล"
+            value={value.individualInfo?.lastNameTh ?? undefined}
+            maxLength={51}
+            onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
+            disabled
+          />
+        </BaseForm>
+      )}
 
-      <BaseForm required label="คำนำหน้าชื่อ">
-        <Dropdown
-          data={prefixTypeDropDown}
-          value={formData.individualInfo?.prefixId ?? undefined}
-          onChange={(val) =>
-            handleChange(["individualInfo", "prefixId"], val)
-          }
-          labelKey="dbdPrefixNameTh"
-          valueKey="prefixId"
-          disabled
-        />
-      </BaseForm>
+      {Is && (
+        <BaseForm required label="ชื่อนิติบุคคล">
+          <InputText
+            placeholder="ชื่อนิติบุคคล"
+            value={value.juristicInfo?.juristicNameTh ?? undefined}
+            maxLength={51}
+            onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
+          />
+        </BaseForm>
+      )}
+      {!Is && (
+        <BaseForm required label="หมายเลขบัตรประจำตัวประชาชน">
+          <InputText
+            placeholder="13 หลัก"
+            maxLength={13}
+            value={value.individualInfo?.identificationDocument?.value ?? undefined}
+            onChange={(e) =>
+              handleChange(["individualInfo", "identificationDocument", "value"], e)
+            }
+            disabled
+          />
+        </BaseForm>
+      )}
 
-      <BaseForm required label="ชื่อ">
-        <InputText
-          placeholder="ชื่อ"
-          value={formData.individualInfo?.firstNameTh ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
-          disabled
-        />
-      </BaseForm>
 
-      <BaseForm required label="นามสกุล">
-        <InputText
-          placeholder="นามสกุล"
-          value={formData.individualInfo?.lastNameTh ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
-          disabled
-        />
-      </BaseForm>
+      {!Is && (
+        <BaseForm required label="กลุ่ม">
+          <InputText
+            placeholder="กลุ่ม"
+            value={
+              value.cbsCustomerGroup ??
+              undefined
+            }
+            onChange={(e) =>
+              handleChange(["cbsCustomerGroup"], e)
+            }
+            disabled
+          />
+        </BaseForm>
+      )}
 
-      <BaseForm required label="หมายเลขบัตรประจำตัวประชาชน">
-        <InputText
-          placeholder="13 หลัก"
-          maxLength={13}
-          value={formData.individualInfo?.identificationDocument?.value ?? undefined}
-          onChange={(e) =>
-            handleChange(["individualInfo", "identificationDocument", "value"], e)
-          }
-          disabled
-        />
-      </BaseForm>
+      {Is && (
+        <div> </div>
+      )}
 
-      <BaseForm required label="กลุ่ม">
-        <InputText
-          placeholder="กลุ่ม"
-          value={
-            formData.cbsCustomerGroup ??
-            undefined
-          }
-          onChange={(e) =>
-            handleChange(["cbsCustomerGroup"], e)
-          }
-          disabled
-        />
-      </BaseForm>
+      {/* {Is && (
+        <InputText />
+      )} */}
+
+      {Is && (
+        <BaseForm required label="ชื่อผู้มีอำนาจ">
+          <InputText
+            placeholder="ชื่อผู้มีอำนาจ"
+            // value={value.cifNumber ?? undefined}
+            maxLength={51}
+            // onChange={(e) => handleChange(["CIF"], e)}
+            // disabled
+          />
+        </BaseForm>
+      )}
+      {Is && (
+        <div> </div>
+      )}
 
       <BaseForm required label="CIF">
         <InputText
           placeholder="CIF"
-          value={formData.cifNumber ?? undefined}
+          value={value.cifNumber ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["CIF"], e)}
           disabled
@@ -228,20 +300,20 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
       <BaseForm></BaseForm>
 
       {/* ที่อยู่ */}
-      <BaseForm required = {true} label="เลขที่">
+      <BaseForm required={true} label="เลขที่">
         <InputText
           placeholder="เลขที่"
-          value={formData.address?.addressNumber ?? undefined}
+          value={value.address?.addressNumber ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "addressNumber"], e)}
           required
           submited={submited}
         />
       </BaseForm>
-      <BaseForm  label="หมู่ที่">
+      <BaseForm label="หมู่ที่">
         <InputText
           placeholder="หมู่ที่"
-          value={formData.address?.moo ?? undefined}
+          value={value.address?.moo ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "moo"], e)}
         />
@@ -249,7 +321,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
       <BaseForm label="อาคาร">
         <InputText
           placeholder="อาคาร"
-          value={formData.address?.building ?? undefined}
+          value={value.address?.building ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "building"], e)}
         />
@@ -257,7 +329,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
       <BaseForm label="เลขที่ห้อง">
         <InputText
           placeholder="เลขที่ห้อง"
-          value={formData.address?.roomNumber ?? undefined}
+          value={value.address?.roomNumber ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "roomNumber"], e)}
         />
@@ -265,7 +337,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
       <BaseForm label="ชั้นที่">
         <InputText
           placeholder="ชั้นที่"
-          value={formData.address?.floor ?? undefined}
+          value={value.address?.floor ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "floor"], e)}
         />
@@ -273,7 +345,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
       <BaseForm label="หมู่บ้าน">
         <InputText
           placeholder="หมู่บ้าน"
-          value={formData.address?.village ?? undefined}
+          value={value.address?.village ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "village"], e)}
         />
@@ -281,7 +353,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
       <BaseForm label="ตรอก/ซอย">
         <InputText
           placeholder="ตรอก/ซอย"
-          value={formData.address?.alley ?? undefined}
+          value={value.address?.alley ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "alley"], e)}
         />
@@ -290,7 +362,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
       <BaseForm label="ถนน">
         <InputText
           placeholder="ถนน"
-          value={formData.address?.road ?? undefined}
+          value={value.address?.road ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "road"], e)}
         />
@@ -394,7 +466,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
         <Dropdown
           data={provinceDropDown}
           value={
-            formData?.address?.provinceId ??
+            value?.address?.provinceId ??
             undefined
           }
           onChange={(val, data) => {
@@ -405,7 +477,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
               );
               if (
                 data.provinceId !==
-                formData?.address?.provinceId
+                value?.address?.provinceId
               ) {
                 handleChange(
                   ["address", "districtId"],
@@ -457,7 +529,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
         <Dropdown
           data={districtDropDown}
           value={
-            formData?.address?.districtId ??
+            value?.address?.districtId ??
             undefined
           }
           onChange={(val) =>
@@ -485,13 +557,13 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
           }}
           onOpen={() => {
             if (
-              !formData?.address?.provinceId
+              !value?.address?.provinceId
             ) {
               setDistrictTypeDropDown([]);
               setSubDistrictDropDown([]);
             } else {
               AddressService.getDistrictMasterByProvinceId(
-                formData?.address?.provinceId
+                value?.address?.provinceId
               )
                 .then((res) => {
                   setDistrictTypeDropDown(res.district);
@@ -512,7 +584,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
         <Dropdown
           data={subDistrictDropDown}
           value={
-            formData?.address?.subDistrictId ??
+            value?.address?.subDistrictId ??
             undefined
           }
           onChange={(val) =>
@@ -536,12 +608,12 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
           }}
           onOpen={() => {
             if (
-              !formData?.address?.districtId
+              !value?.address?.districtId
             ) {
               setSubDistrictDropDown([]);
             } else {
               AddressService.getSubDistrictByDistrictId(
-                formData?.address?.districtId
+                value?.address?.districtId
               )
                 .then((res) => {
                   setSubDistrictDropDown(res.subDistricts);
@@ -561,7 +633,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
       <BaseForm required={true} label="รหัสไปรษณีย์">
         <InputText
           placeholder="รหัสไปรษณีย์"
-          value={formData?.address?.postalCode ?? undefined}
+          value={value?.address?.postalCode ?? undefined}
           maxLength={5}
           onChange={(e) =>
             handleChange(["address", "postalCode"], e)
@@ -575,7 +647,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
         <InputText
           placeholder="เบอร์โทร"
           maxLength={10}
-          value={formData.individualInfo?.phoneNumber ?? undefined}
+          value={value.individualInfo?.phoneNumber ?? undefined}
           onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
         />
       </BaseForm>
@@ -583,7 +655,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submi
       <BaseForm label="สัญชาติ">
         <Dropdown
           data={nationalityDropDown}
-          value={formData.individualInfo?.nationalityId ?? undefined}
+          value={value.individualInfo?.nationalityId ?? undefined}
           onChange={(val) =>
             handleChange(["individualInfo", "nationalityId"], val)
           }

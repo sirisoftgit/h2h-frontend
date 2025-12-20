@@ -18,6 +18,7 @@ import {
   ICountryMaster,
   IDistrictMaster,
   IIdentificationDocumentType,
+  IJuristicType,
   IPrefixMaster,
   IProvinceMaster,
   ISubDistrictMaster,
@@ -92,6 +93,10 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
     ICountryMaster[]
   >([]);
 
+  const [juristicTypeDropDown, setJuristicTypeDropDown] = useState<
+    IJuristicType[]
+  >([]);
+
   const [identificationDropDown, setidentificationDropDown] = useState<
     IIdentificationDocumentType[]
   >([]);
@@ -114,6 +119,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
             setSubDistrictDropDown(res.subDistricts);
             setNationalityDropDown(res.countryClass);
             setPrefixDropDown(res.prefixs)
+            setJuristicTypeDropDown(res.juristic)
             hideLoading();
           })
           .catch((err) => {
@@ -205,6 +211,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
     console.log("test: ", newMachines);
     popupRef.current?.closePopup();
   };
+
+  const Is = selectedMachine?.otherCreditorJuristicId === 10
 
   return (
     <>
@@ -1324,14 +1332,14 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
 
                     <BaseForm label="ประเภทนิติบุคคล" >
                       <Dropdown
-                        data={[]}
+                        data={juristicTypeDropDown}
                         placeholder="เลือกประเภทนิติบุคคล"
                         value={
                           selectedMachine?.otherCreditorJuristicId ??
                           undefined
                         }
-                        labelKey="juristicType"
-                        valueKey="otherCreditorJuristicId"
+                        labelKey="juristicName"
+                        valueKey="juristicTypeId"
                         onChange={(val) => handleChange("otherCreditorJuristicId", val)}
                       />
                     </BaseForm>
@@ -1346,11 +1354,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
                           undefined
                         }
                         onChange={(val) => handleChange(["otherCreditorJuristic", "juristicTypeOtherValue"], val)}
-                        disabled />
+                        disabled={!Is}
+                        />
                     </BaseForm>
 
 
-                    <BaseForm label="ประเทศที่จดทะเบียนนิติบุลคล" >
+                    <BaseForm label="ประเทศที่จดทะเบียนนิติบุคคล" >
                       <InputText />
                     </BaseForm>
 

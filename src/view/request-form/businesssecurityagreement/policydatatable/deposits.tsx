@@ -23,6 +23,8 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
   const [selectedDeposit, setselectedDeposits] =
     useState<IAssetItemDepositAccount | null>(null);
 
+  const [submited, setSubmited] = useState<boolean>(false);
+
   const [editIndex, setEditIndex] = useState<number | null>(null);
 
   const handleEdit = (row: any, index: number) => {
@@ -49,6 +51,12 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
   };
 
   const handleSave = () => {
+    setSubmited(true)
+
+    if (!selectedDeposit?.guaranteeBahtAmount  || !selectedDeposit?.assetBahtAmount
+    ) {
+      return
+    }
     if (!selectedDeposit || editIndex === null || !value) return;
 
     const newDeposits = [...value];
@@ -63,38 +71,38 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
   return (
     <>
       <div className="w-full mt-4 px-[25px]">
-            <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-[1px_1px_6px_rgba(0,0,0,0.15)] px-[25px]">
-        <DataTable
-          header="หลักทรัพย์ประเภทเงินฝาก"
-          data={value ?? []}
-          columns={[
-            { header: "ประเภทของบัญชีเงินฝาก", key: "snapDbdDepositAccountTypeName" },
-            { header: "เลขที่บัญชีเงินฝาก", key: "accountNumber" },
-            { header: "ชื่อบัญชีเงินฝาก", key: "accountName" },
-            { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" },
-            {
-              header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
-              key: "guaranteeBahtAmount",
-            },
-            {
-              header: "สถานะการกรอกข้อมูล",
-              key: "status",
-              render: (data) => {
-                if ((data.assetBahtAmount || 0) == 0 || (data.guaranteeBahtAmount || 0) == 0) {
-                  return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-                }else{
-                  return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
-                }
+        <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-[1px_1px_6px_rgba(0,0,0,0.15)] px-[25px]">
+          <DataTable
+            header="หลักทรัพย์ประเภทเงินฝาก"
+            data={value ?? []}
+            columns={[
+              { header: "ประเภทของบัญชีเงินฝาก", key: "snapDbdDepositAccountTypeName" },
+              { header: "เลขที่บัญชีเงินฝาก", key: "accountNumber" },
+              { header: "ชื่อบัญชีเงินฝาก", key: "accountName" },
+              { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" },
+              {
+                header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
+                key: "guaranteeBahtAmount",
               },
-            },
-          ]}
-          showNo
-          showAction
-          showEdit
-          editFunction={handleEdit}
-          showPagging={false}
-        />
-      </div>
+              {
+                header: "สถานะการกรอกข้อมูล",
+                key: "status",
+                render: (data) => {
+                  if ((data.assetBahtAmount || 0) == 0 || (data.guaranteeBahtAmount || 0) == 0) {
+                    return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                  } else {
+                    return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                  }
+                },
+              },
+            ]}
+            showNo
+            showAction
+            showEdit
+            editFunction={handleEdit}
+            showPagging={false}
+          />
+        </div>
       </div>
 
       <PopupDialog ref={popupRef} header="บัญชีเงินฝาก">
@@ -148,13 +156,15 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="มูลค่าหลักประกัน (บาท)" required>
+              <BaseForm label="มูลค่าหลักประกัน (บาท)" required={true}>
                 <InputNumberFormat
                   placeholder="มูลค่าหลักประกัน"
                   value={selectedDeposit?.assetBahtAmount}
                   onChange={(val) =>
                     handleChange("assetBahtAmount", Number(val) || 0)
                   }
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -163,20 +173,22 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
               <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
                 <InputText
                   placeholder="มูลค่าหลักประกัน (ตัวอักษร)"
-                value={CurrencyTextService.numberToThaiText(selectedDeposit?.assetBahtAmount ?? 0)}
-                disabled
+                  value={CurrencyTextService.numberToThaiText(selectedDeposit?.assetBahtAmount ?? 0)}
+                  disabled
                 />
               </BaseForm>
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required>
+              <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required={true}>
                 <InputNumberFormat
                   placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
                   value={selectedDeposit?.guaranteeBahtAmount}
                   onChange={(val) =>
                     handleChange("guaranteeBahtAmount", Number(val) || 0)
                   }
+                  required
+                  submited={submited}
                 />
               </BaseForm>
             </div>
@@ -185,37 +197,45 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
               <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
                 <InputText
                   placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
-                value={CurrencyTextService.numberToThaiText(selectedDeposit?.guaranteeBahtAmount ?? 0)}
-                disabled
+                  value={CurrencyTextService.numberToThaiText(selectedDeposit?.guaranteeBahtAmount ?? 0)}
+                  disabled
                 />
               </BaseForm>
             </div>
 
-         <div className="w-full mt-4">
-        <DataTable
-          header="ข้อมูลผู้ให้หลักประกัน"
-          data={selectedDeposit?.collacteralOwnerInfos ?? []}
-         columns={[
-                { header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.personType?.personTypeTh
-              },},
-                { header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.individualInfo?.firstNameTh + ' ' +data.individualInfo?.lastNameTh
-              }, },
-                { header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "" , render: (data) => {
-                return data.individualInfo?.identificationDocument?.value
-              },},
-                { header: "CIF", key: "" , render: (data) => {
-                return data.cifNumber
-              },},
-              ]}
-          showNo
-          showAction={false}
+            <div className="w-full mt-4">
+              <DataTable
+                header="ข้อมูลผู้ให้หลักประกัน"
+                data={selectedDeposit?.collacteralOwnerInfos ?? []}
+                columns={[
+                  {
+                    header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.personType?.personTypeTh
+                    },
+                  },
+                  {
+                    header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                    },
+                  },
+                  {
+                    header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                      return data.individualInfo?.identificationDocument?.value
+                    },
+                  },
+                  {
+                    header: "CIF", key: "", render: (data) => {
+                      return data.cifNumber
+                    },
+                  },
+                ]}
+                showNo
+                showAction={false}
 
-          showEdit={false}
-          showPagging={false}
-        />
-      </div>
+                showEdit={false}
+                showPagging={false}
+              />
+            </div>
           </div>
         </div>
         {/* ปุ่มด้านล่าง */}
@@ -236,7 +256,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
               onClick={handleSave}
             />
           </div>
-          
+
         </div>
       </PopupDialog>
     </>

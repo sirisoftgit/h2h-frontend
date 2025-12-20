@@ -60,8 +60,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, id }) => {
     // copyArray[index] = data;
     // setAssetsHasData({ ...assetsHasData, [key]: copyArray });
 
-    onChange?.({
-      ...value,
+    onChange?.({...value,
       [key]: data,
     });
   };

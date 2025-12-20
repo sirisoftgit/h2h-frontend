@@ -98,6 +98,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
       }
 
       current[path[path.length - 1]] = value;
+
       return newData;
     });
 
@@ -107,6 +108,8 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
       if (newErr[key]) newErr[key] = undefined;
       return newErr;
     });
+
+
   };
   // const isSyncingFromParent = useRef(false);
   // useEffect(() => {
@@ -176,7 +179,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
 
   useEffect(() => {
     handleGetData();
-  }, []);
+  }, [value]);
   return (
     <>
       <div className="w-full  ">

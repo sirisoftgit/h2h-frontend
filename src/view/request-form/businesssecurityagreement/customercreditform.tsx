@@ -19,12 +19,12 @@ interface IErrorMessage {
 }
 interface Props {
   assetChecked?: IAssetItem;
-  value?: Partial<ICreditProps>;
+  value: Partial<ICreditProps>;
   mode?: "edit" | "view" | undefined;
   onChange?: (data: ICreditProps) => void;
   cbsLoanProductSubTypeId?: number
   cbsLoanProductTypeId?: number
-  submited?:boolean
+  submited?: boolean
 }
 export const Customercreditform: React.FC<Props> = ({
   assetChecked,
@@ -35,30 +35,32 @@ export const Customercreditform: React.FC<Props> = ({
   cbsLoanProductTypeId,
   submited
 }) => {
-  const [formData, setFormData] = useState<Partial<ICreditProps>>({});
+  // const [formData, setFormData] = useState<Partial<ICreditProps>>({});
 
 
-  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
+  // const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
-  const handleChange = (key: keyof ICreditProps, value: any) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-
+  const handleChange = (key: keyof ICreditProps, valueInput: any) => {
+    // setFormData((prev) => ({ ...prev, [key]: value }));
+    onChange?.({ ...value, [key]: valueInput })
   };
+  
   const isSyncingFromParent = useRef(false);
-  useEffect(() => {
-    if (value) {
-      isSyncingFromParent.current = true;
-      setFormData(value);
-    }
-  }, [value]);
 
-  useEffect(() => {
-    if (isSyncingFromParent.current) {
-      isSyncingFromParent.current = false;
-      return;
-    }
-    onChange?.(formData as ICreditProps);
-  }, [formData]);
+  // useEffect(() => {
+  //   if (value) {
+  //     isSyncingFromParent.current = true;
+  //     setFormData(value);
+  //   }
+  // }, [value]);
+
+  // useEffect(() => {
+  //   if (isSyncingFromParent.current) {
+  //     isSyncingFromParent.current = false;
+  //     return;
+  //   }
+  //   onChange?.(formData as ICreditProps);
+  // }, [formData]);
 
   const Is = cbsLoanProductTypeId === 8200 && cbsLoanProductSubTypeId === 50008 || cbsLoanProductTypeId === 7200 && cbsLoanProductSubTypeId === 20003
 
@@ -71,7 +73,7 @@ export const Customercreditform: React.FC<Props> = ({
           <div className="w-full">
             <InputText
               placeholder="เจ้าหนี้ตามหนังสือค้ำประกัน"
-              value={formData.guaranteeOfficer ?? undefined}
+              value={value.guaranteeOfficer ?? undefined}
               maxLength={51}
               onChange={(e) => handleChange("guaranteeOfficer", e)}
               required
@@ -85,7 +87,7 @@ export const Customercreditform: React.FC<Props> = ({
           <div className="w-full">
             <InputText
               placeholder="ชื่อหนังสือสัญญาเงินกู้"
-              value={formData.loanContractDocumentName ?? undefined}
+              value={value.loanContractDocumentName ?? undefined}
               maxLength={51}
               onChange={(e) => handleChange("loanContractDocumentName", e)}
               required
@@ -114,7 +116,7 @@ export const Customercreditform: React.FC<Props> = ({
         <div className="w-full">
           <InputText
             placeholder="เลขบัญชีเงินกู้"
-            value={formData.loanContractNumber ?? undefined}
+            value={value.loanContractNumber ?? undefined}
             maxLength={51}
             onChange={(e) => handleChange("loanContractNumber", e)}
             disabled
@@ -126,7 +128,7 @@ export const Customercreditform: React.FC<Props> = ({
         <div className="w-full">
           <DatePicker
             pickerType="date"
-            value={formData.loanContractDate}
+            value={value.loanContractDate}
             onChange={(val: Dayjs | null) =>
               handleChange(
                 "loanContractDate",
@@ -146,7 +148,7 @@ export const Customercreditform: React.FC<Props> = ({
         <div className="w-full">
           <InputNumberFormat
             placeholder="100,000.00"
-            value={formData.creditLimit}
+            value={value.creditLimit}
             onChange={(e) => handleChange("creditLimit", e)}
             disabled
           />
@@ -156,7 +158,7 @@ export const Customercreditform: React.FC<Props> = ({
         <div className="w-full">
           <InputText
             placeholder="หนึ่งแสนบาท"
-            value={CurrencyTextService.numberToThaiText(formData.creditLimit || 0)}
+            value={CurrencyTextService.numberToThaiText(value.creditLimit || 0)}
             maxLength={51}
             onChange={(e) => handleChange("creditLimit", e)}
             disabled
@@ -168,7 +170,7 @@ export const Customercreditform: React.FC<Props> = ({
           <div className="w-full">
             <InputText
               placeholder="6.2955 %"
-              value={formData.interestRate ?? undefined}
+              value={value.interestRate ?? undefined}
               maxLength={51}
               onChange={(e) => handleChange("interestRate", e)}
               disabled
