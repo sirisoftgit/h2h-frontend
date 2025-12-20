@@ -20,10 +20,16 @@ const RequestFormService = {
     return api.post(`/api/registeration/new`, payload);
   },
 
+  async registrationChange(
+    id: number,
+  ): Promise<{ requestFormId: string | null }> {
+    return api.post(`/api/registeration/change/${id}`);
+  },
+
   //search for change or cancel
   async searchAssetByNo(
     requestFormNumber: string
-  ): Promise<IDataForCreate[]> {
+  ): Promise<IResPagging<IDataForCreate>> {
     return api.get(`/api/registeration/search/${requestFormNumber}`);
   },
 
@@ -44,8 +50,6 @@ const RequestFormService = {
   ): Promise<IRegistrationCreate> {
     return api.get(`/api/registeration/create?assetTypeId=${id}`);
   },
-
-
 
   async getRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
     return api.get(`/api/registeration/edit/${id}`,)

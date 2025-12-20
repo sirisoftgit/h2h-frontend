@@ -79,4 +79,12 @@ export interface IDataForCreate {
     rm1FullName: string
     createByName: string
     updateByName: string
+    createAt: unknown
+    dateOfIssue: unknown
+    guaranteeOfficer: unknown
+    loanContractDocumentName: unknown
+    collacteralOwnerPartner: unknown
+    cbsLoanProductTypeId: unknown
+    cbsLoanProductSubTypeId: unknown
+    debtorName: string
 }
