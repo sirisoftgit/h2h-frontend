@@ -31,6 +31,11 @@ import { useLoading } from "../../../component/ui/loading.component";
 import { useDialog } from "../../../component/ui/dialog.component";
 import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
 import { api } from "../../../service/http.service";
+import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
+import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
+import SingleRadio from "../../../component/ui/radiobutton.component";
+import BaseForm from "../../../component/ui/baseform.component";
+import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
 
 type Params = {
   id?: string;
@@ -72,6 +77,15 @@ const InsuranceregistrationPage: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
+
+  //for files section
+  const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
+  const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
+  const [selectCancelReason, setSelectCancelReason] = useState<number | undefined>(1)
+  const [documentType, setDocumentType] = useState<string>()
+  const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
+  const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
+
   useEffect(() => {
     showLoading();
     RequestFormService.getRegistrationById(Number(id))
@@ -102,6 +116,69 @@ const InsuranceregistrationPage: React.FC = () => {
             hideLoading()
           }).catch(error => {
             console.error(error)
+            hideLoading()
+          })
+
+          showLoading();
+          RequestFormFileAttachmentService.getFileAttachmentTemplate(id ?? "").then(res => {
+            const convertLink = [...res.attachmentGroups]
+            const errorTemplates: string[] = []
+
+            const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
+              showLoading()
+              if (groupIndex < group.length) {
+                if (group[groupIndex].templates.length > 0) {
+                  if (templateIndex < group[groupIndex].templates.length) {
+                    if (group[groupIndex].templates[templateIndex].attachmentItems.length > 0) {
+                      if (fileIndex < group[groupIndex].templates[templateIndex].attachmentItems.length) {
+                        if (group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].isDelete === true) {
+                          recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                          return
+                        }
+                        api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                          group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
+                          recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                        }).catch(error => {
+                          console.error(error)
+                          recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                        })
+                      }
+                      else {
+                        recursiveGroup(group, groupIndex, templateIndex + 1, 0)
+                      }
+                    }
+                    else {
+                      if (group[groupIndex].templates[templateIndex].isRequired) {
+                        errorTemplates.push(group[groupIndex].templates[templateIndex].templateNameEn)
+                      }
+                      recursiveGroup(group, groupIndex, templateIndex + 1, 0)
+                    }
+                  }
+                  else {
+                    recursiveGroup(group, groupIndex + 1, 0, 0)
+                  }
+                }
+                else {
+                  recursiveGroup(group, groupIndex + 1, 0, 0)
+                }
+              }
+              else {
+                setTemplate(convertLink)
+                if (errorTemplates.length) {
+                  setErrorTemplateName([...errorTemplates])
+                }
+              }
+              hideLoading()
+            }
+
+            recursiveGroup(res.attachmentGroups, 0, 0, 0)
+            setSelectCancelReason(res.cancelReasonId ?? 1)
+            setCancelReason(res.cancelReasons)
+            setStatus(res.statusId)
+            setDocumentType(res.requestType)
+            hideLoading()
+          }).catch(err => {
+            error({ title: err.error })
             hideLoading()
           })
         }
@@ -150,9 +227,8 @@ const InsuranceregistrationPage: React.FC = () => {
             },
           },
         };
-        console.log("what is mode:", saveMode);
+
         if (saveMode === "draft" || saveMode === "cancel") {
-          console.log("payload:", payload);
           RequestFormService.putRegistrationMode(saveMode, payload)
             .then(() => {
               popupRef.current?.closePopup();
@@ -161,7 +237,9 @@ const InsuranceregistrationPage: React.FC = () => {
                 success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
               }
               hideLoading();
-              window.location.reload();
+              setTimeout(() => {
+                window.location.reload();
+              }, 500)
             })
             .catch((err) => {
               popupRef.current?.closePopup();
@@ -245,7 +323,9 @@ const InsuranceregistrationPage: React.FC = () => {
               popupRef.current?.closePopup();
               success({ title: "บันทึกข้อมูลสำเร็จ" });
               hideLoading();
-              window.location.reload();
+              setTimeout(() => {
+                window.location.reload();
+              }, 500)
             })
             .catch((err) => {
               popupRef.current?.closePopup();
@@ -336,6 +416,50 @@ const InsuranceregistrationPage: React.FC = () => {
               cbsLoanProductTypeId={cbsLoanProductTypeId}
               cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} />
           </Panel>
+
+          {/*ไฟล์ที่แนบแล้ว*/}
+          { ((status ?? 0) >= 3) && template.map((templateGroup, index) => {
+            return <div key={index}>
+              <div className="space-y-[1.5rem]">
+                <Panel header={templateGroup.attachmentGroupName}>
+                  {
+                    (index === (template.length - 1)) && cancelReason.length > 0 && <BaseForm key={index}
+                      label={"กรณีลูกค้ามีเหตุผิดปกติ"}
+                      required={true}
+                    ><div className="flex gap-[2rem] mt-[0.5rem]">
+                        {
+                          cancelReason.map((reason, index) => {
+                            return <SingleRadio key={index}
+                              selectedValue={selectCancelReason ?? undefined} value={reason.cancelReasonId} label={reason.cancelReasonTh}
+                              disabled={true}
+                              onChange={() => { }}
+                            ></SingleRadio>
+                          })
+                        }
+                      </div></BaseForm>
+                  }
+                  {templateGroup.templates.map((template, index) => {
+                    return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? "hidden" : ""}`}><BaseForm
+                      label={template.templateNameTh}
+                      required={template.isRequired}
+                    >
+                      <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
+                        initialFiles={template.attachmentItems} disabled={true} hideUploadArea={true}
+                        required={template.isRequired} ignore={(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? true : false} />
+                      {((template.isRequired && (errorTemplateName.includes(template.templateNameEn) ? true : false))) && (
+                        <div
+                          className="mt-[5px] text-[14px] font-normal"
+                          style={{ color: "#dc2626" }}
+                        >
+                          กรุณาแนบไฟล์
+                        </div>
+                      )}
+                    </BaseForm></div>
+                  })}
+                </Panel>
+              </div>
+            </div>
+          })}
         </div>
 
         {/* ปุ่มด้านล่าง */}
