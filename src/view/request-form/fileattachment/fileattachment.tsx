@@ -66,7 +66,6 @@ const FileAttachment: React.FC = () => {
                     })
                   }
                   else {
-                    console.log("finishTem")
                     recursiveGroup(group, groupIndex, templateIndex + 1, 0)
                   }
                 }
@@ -75,7 +74,6 @@ const FileAttachment: React.FC = () => {
                 }
               }
               else {
-                console.log("finishGroup")
                 recursiveGroup(group, groupIndex + 1, 0, 0)
               }
             }
@@ -163,7 +161,6 @@ const FileAttachment: React.FC = () => {
         })
 
         if (deleteFileIds.length > 0) {
-          console.log(deleteFileIds.toString())
           body.append("DeleteFiles", "[" + deleteFileIds.toString() + "]");
         }
 
@@ -175,7 +172,7 @@ const FileAttachment: React.FC = () => {
         RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body ,documentType??"",mode === "save",).then(res => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading()
-          window.location.reload();
+          //window.location.reload();
         }).catch(err => {
           error({ title: err.error })
           hideLoading()

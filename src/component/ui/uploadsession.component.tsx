@@ -12,6 +12,7 @@ interface UploadSessionProps {
   required?:boolean
   onNewfile?: ()=>void
   ignore?:boolean
+  hideUploadArea?:boolean
 }
 
 export interface IUploadSessionRef {
@@ -43,7 +44,7 @@ export const UploadSession = forwardRef<IUploadSessionRef, UploadSessionProps>(
     return (
       <div className="mt-3">
         <BaseForm>
-          {props.disabled !== true &&<div className="w-[116px] h-[38px]">
+          {props.hideUploadArea !== true && props.disabled !== true &&<div className="w-[116px] h-[38px]">
             <Button
               text="เลือก"
               bgColor={`${COLORS.GREEN[600]}`}
@@ -54,7 +55,7 @@ export const UploadSession = forwardRef<IUploadSessionRef, UploadSessionProps>(
           </div>}
 
           <div className="mt-2">
-            <UploadField ref={draggerRef} initialFiles={props.initialFiles} disabled={props.disabled}
+            <UploadField ref={draggerRef} initialFiles={props.initialFiles} disabled={props.disabled} hideUploadArea={props.hideUploadArea}
             onNewfile={props.onNewfile}/>
           </div>
         </BaseForm>
