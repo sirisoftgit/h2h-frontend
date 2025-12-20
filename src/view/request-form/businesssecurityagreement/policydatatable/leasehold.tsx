@@ -201,12 +201,19 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id }) =>
                 header: "สถานะการกรอกข้อมูล",
                 key: "status",
                 render: (data) => {
-                  if (data.guaranteeBahtAmount || data.rentalType?.dbdRentalTypeName
-                    || data.contractNumber || data.contractDate
-                    || data.rentalUnitQuantity || data.contractPeriod
-                    || data.assetBahtAmount || data.address?.addressNumber
-                    || data.address?.provinceId || data.address?.districtId
-                    || data.address?.subDistrictId) {
+                  if (
+                    (data.guaranteeBahtAmount || 0) == 0 ||
+                    (data.rentalType?.dbdRentalTypeName || 0) == 0 ||
+                    (data.contractNumber || 0) == 0 ||
+                    (data.contractDate || 0) == 0 ||
+                    (data.rentalUnitQuantity || 0) == 0 ||
+                    (data.contractPeriod || 0) == 0 ||
+                    (data.assetBahtAmount || 0) == 0 ||
+                    (data.address?.addressNumber || 0) == 0 ||
+                    (data.address?.provinceId || 0) == 0 ||
+                    (data.address?.districtId || 0) == 0 ||
+                    (data.address?.subDistrictId || 0) == 0
+                  ) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
                   } else {
                     return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>

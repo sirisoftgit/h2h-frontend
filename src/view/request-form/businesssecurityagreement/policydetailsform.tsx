@@ -104,7 +104,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, id }) => {
     <>
       <div className=" lg:grid-cols-2 gap-6 mt-3 mx-3">
         {/* เช็คบ็อกซ์ด้านซ้าย */}
-        <BaseForm required label="ประเภทหลักประกัน">
+        <BaseForm required  label="ประเภทหลักประกัน">
           <div className="border rounded-lg p-4">
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {items.map((label) => {
@@ -120,9 +120,12 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, id }) => {
                     bgColorDisabled={
                       checked ? `${COLORS.GREEN[600]}` : undefined
                     }
+                    
                   />
                 );
+                
               })}
+              
             </div>
           </div>
         </BaseForm>

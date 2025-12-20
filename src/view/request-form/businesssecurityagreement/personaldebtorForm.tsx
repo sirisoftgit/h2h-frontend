@@ -47,12 +47,12 @@ interface Props {
   onChange?: (data: IPersonInfo) => void;
   mode?: "edit" | "view" | undefined;
   id?: number[]
+  submited?:boolean
 }
-const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id }) => {
+const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id , submited}) => {
 
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([]);
 
-  const [submited, setSubmited] = useState<boolean>(false);
 
   const { success, error } = useToast();
   const { showLoading, hideLoading } = useLoading();
@@ -228,15 +228,17 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id }) => {
       <BaseForm></BaseForm>
 
       {/* ที่อยู่ */}
-      <BaseForm label="เลขที่">
+      <BaseForm required = {true} label="เลขที่">
         <InputText
           placeholder="เลขที่"
           value={formData.address?.addressNumber ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "addressNumber"], e)}
+          required
+          submited={submited}
         />
       </BaseForm>
-      <BaseForm label="หมู่ที่">
+      <BaseForm  label="หมู่ที่">
         <InputText
           placeholder="หมู่ที่"
           value={formData.address?.moo ?? undefined}
@@ -578,7 +580,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id }) => {
         />
       </BaseForm>
 
-      <BaseForm required label="สัญชาติ">
+      <BaseForm label="สัญชาติ">
         <Dropdown
           data={nationalityDropDown}
           value={formData.individualInfo?.nationalityId ?? undefined}

@@ -3,6 +3,7 @@ import { IBaacBranchMaster, ICountryMaster, IIdentificationDocumentType, IJurist
 import { IAssetItem, IAssetItemMachine } from "./assetitem.model";
 
 export interface IRegistrationGetEditResponse {
+  guaranteeOfficer?: string
   loanContractDate?: string;
   loanContractNumber?: string;
   requestFormId?: number;

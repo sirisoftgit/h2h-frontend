@@ -134,6 +134,15 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
   };
   const handleSave = () => {
     setSubmited(true)
+
+    if (!formData?.address?.addressNumber || !formData?.address?.provinceId
+      || !formData?.address?.districtId || !formData?.address?.subDistrictId
+      || !formData?.address?.postalCode || !formData?.individualInfo?.phoneNumber
+      || !formData?.individualInfo?.nationalityId
+    ) {
+      return
+    }
+
     if (!formData || editIndex === null || !value) return;
 
     const newDeposits = [...value];
@@ -205,7 +214,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
         />
 
       </div>
-      
+
       <PopupDialog ref={popupRef} header="ข้อมูลผู้ให้หลักประกัน">
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">

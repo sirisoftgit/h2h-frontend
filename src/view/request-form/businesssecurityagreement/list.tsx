@@ -43,7 +43,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
   const [cbsLoanProductSubTypeId, setCbsLoanProductSubTypeId] = useState<number>();
   const [cbsLoanProductTypeId, setCbsLoanProductTypeId] = useState<number>();
-
+  const [errorInputList, setErrorInputList] = useState<string[]>([])
 
 
   const [mode, setMode] = useState<"edit" | "view">("view");
@@ -66,7 +66,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const [policyData, setPolicyData] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
   const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
   const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
-
+  const [submited, setSubmited] = useState<boolean>(false);
   const [status, setStatus] = useState<number>(); //doc status id 
   const [downloadUrl, setDownloadUrl] = useState<string>("");
 
@@ -169,6 +169,76 @@ const InsuranceregistrationPage: React.FC = () => {
               hideLoading();
             });
         } else if (saveMode === "save") {
+          //---
+
+          console.log("what is modeadsadas:", approvalData);
+          setSubmited(true)
+          const errorInput: string[] = []
+          if (!approvalData.branchId) {
+            errorInput.push("branchId")
+          }
+
+          if (!approvalData.dateOfIssue) {
+            errorInput.push("dateOfIssue")
+          }
+
+          if (!approvalData.createAt) {
+            errorInput.push("createAt")
+          }
+
+          if (!approvalData.guaranteeOfficer) {
+            errorInput.push("guaranteeOfficer")
+          }
+          if (approvalData.collacteralOwnerInfos) {
+            approvalData.collacteralOwnerInfos.forEach((data, index) => {
+              if (!data) {
+                errorInput.push(`collacteralOwnerInfos[${index}]`)
+                return
+              }
+
+              if (!data.address?.addressNumber) {
+                errorInput.push(
+                  `collacteralOwnerInfos[${index}].address.addressNumber`
+                )
+              }
+
+              if (!data.address?.provinceId) {
+                errorInput.push(
+                  `collacteralOwnerInfos[${index}].address.provinceId`
+                )
+              }
+
+              if (!data.address?.districtId) {
+                errorInput.push(
+                  `collacteralOwnerInfos[${index}].address.districtId`
+                )
+              }
+
+              if (!data.address?.subDistrictId) {
+                errorInput.push(
+                  `collacteralOwnerInfos[${index}].address.subDistrictId`
+                )
+              }
+
+              if (!data.address?.postalCode) {
+                errorInput.push(
+                  `collacteralOwnerInfos[${index}].address.postalCode`
+                )
+              }
+
+              if (!data.individualInfo?.phoneNumber) {
+                errorInput.push(
+                  `collacteralOwnerInfos[${index}].individualInfo.phoneNumber`
+                )
+              }
+
+            })
+          }
+          if (errorInput.length > 0) {
+            hideLoading();
+            return
+          }
+          //---
           console.log("payload:", payload);
           RequestFormService.putRegistrationMode(saveMode, payload)
             .then(() => {
@@ -203,6 +273,7 @@ const InsuranceregistrationPage: React.FC = () => {
               value={approvalData}
               mode={mode}
               id={assetId}
+              submited={submited}
             />
           </Panel>
 
@@ -228,6 +299,7 @@ const InsuranceregistrationPage: React.FC = () => {
                 value={debtorData}
                 mode={mode}
                 id={assetId}
+                submited={submited}
               />
             ) : (
               <CorporateDebtorForm />
@@ -242,6 +314,7 @@ const InsuranceregistrationPage: React.FC = () => {
               mode={mode}
               cbsLoanProductTypeId={cbsLoanProductTypeId}
               cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
+              submited={submited}
             />
           </Panel>
 
@@ -259,8 +332,8 @@ const InsuranceregistrationPage: React.FC = () => {
           </Panel>
 
           <Panel header="ผู้ลงนาม" defaultOpen={true}>
-            <Insuranceform onChange={setInsuranceData} value={insuranceData} id={assetId}  
-            cbsLoanProductTypeId={cbsLoanProductTypeId}
+            <Insuranceform onChange={setInsuranceData} value={insuranceData} id={assetId}
+              cbsLoanProductTypeId={cbsLoanProductTypeId}
               cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} />
           </Panel>
         </div>

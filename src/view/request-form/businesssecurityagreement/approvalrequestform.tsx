@@ -18,15 +18,16 @@ interface Props {
   mode?: "edit" | "view";
   onChange?: (data: IRegistrationGetEditResponse) => void;
   id?: number[]
+  submited?: boolean
 }
 
 export const Approvalrequestform: React.FC<Props> = ({
   onChange,
   mode,
   value,
-  id
+  id,
+  submited
 }) => {
-
   const [branchDropDown, setBranchDropDown] = useState<IBaacBranchMaster[]>([]);
   const [placeDropDown, setPlaceDropDown] = useState<IBaacBranchMaster[]>([]);
 
@@ -57,7 +58,7 @@ export const Approvalrequestform: React.FC<Props> = ({
   }, [value]);
 
   // useEffect(() => {
-    
+
   //   if (isSyncingFromParent.current) {
   //     isSyncingFromParent.current = false;
   //     return;
@@ -82,7 +83,7 @@ export const Approvalrequestform: React.FC<Props> = ({
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
-        <BaseForm required label="สาขา">
+        <BaseForm required={true} label="สาขา">
           <div className="w-full">
             <Dropdown
               data={branchDropDown}
@@ -90,11 +91,14 @@ export const Approvalrequestform: React.FC<Props> = ({
               onChange={(val) => handleChange("branchId", val)}
               labelKey="branchName"
               valueKey="baacBranchId"
+              // required
+              // submited={submited}
+              disabled
             />
           </div>
         </BaseForm>
 
-        <BaseForm required label="สถานที่จัดทำ">
+        <BaseForm required={true} label="สถานที่จัดทำ">
           <div className="w-full">
             <InputText
               placeholder="สถานที่จัดทำ"
@@ -103,11 +107,13 @@ export const Approvalrequestform: React.FC<Props> = ({
               onChange={(e) =>
                 handleChange("createAt", e)
               }
+              required
+              submited={submited}
             />
           </div>
         </BaseForm>
 
-        <BaseForm required label="วันที่จัดทำ">
+        <BaseForm required={true} label="วันที่จัดทำ">
           <div className="w-full">
             <DatePicker
               pickerType="date"
@@ -123,6 +129,8 @@ export const Approvalrequestform: React.FC<Props> = ({
               onClear={() => {
                 handleChange("dateOfIssue", undefined);
               }}
+              required
+              submited={submited}
             />
           </div>
         </BaseForm>

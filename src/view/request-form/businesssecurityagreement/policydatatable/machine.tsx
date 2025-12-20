@@ -181,7 +181,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
     setSubmited(true)
 
     if (!selectedMachine?.machineName || !selectedMachine?.machineRegisteredNumber
-      || !selectedMachine?.machineBrand || !selectedMachine?.machineModel 
+      || !selectedMachine?.machineBrand || !selectedMachine?.machineModel
       || !selectedMachine?.machineSerialNumber || !selectedMachine?.machineQuantity
       || !selectedMachine?.assetBahtAmount || !selectedMachine?.guaranteeBahtAmount
       || !selectedMachine?.machineType || !selectedMachine?.yearOfManufacture
@@ -227,18 +227,32 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
                 header: "สถานะการกรอกข้อมูล",
                 key: "status",
                 render: (data) => {
-                  if (data.machineName || data.machineRegisteredNumber
-                    || data.machineBrand || data.machineModel || data.yearOfManufacture
-                    || data.machineSerialNumber || data.machineQuantity
-                    || data.assetBahtAmount || data.guaranteeBahtAmount
-                    || data.machineType
-                    || data.registraName || data.otherCreditorAddress?.addressNumber
-                    || data.otherCreditorAddress?.moo || data.otherCreditorAddress?.building
-                    || data.otherCreditorAddress?.roomNumber || data.otherCreditorAddress?.floor
-                    || data.otherCreditorAddress?.village || data.otherCreditorAddress?.alley
-                    || data.otherCreditorAddress?.road || data.otherCreditorAddress?.provinceId
-                    || data.otherCreditorAddress?.districtId || data.otherCreditorAddress?.subDistrictId
-                    || data.otherCreditorAddress?.postalCode || data.referenceMachineDocumentNumber) {
+                  if (
+                    (data.machineName || 0) == 0 ||
+                    (data.machineRegisteredNumber || 0) == 0 ||
+                    (data.machineBrand || 0) == 0 ||
+                    (data.machineModel || 0) == 0 ||
+                    (data.yearOfManufacture || 0) == 0 ||
+                    (data.machineSerialNumber || 0) == 0 ||
+                    (data.machineQuantity || 0) == 0 ||
+                    (data.assetBahtAmount || 0) == 0 ||
+                    (data.guaranteeBahtAmount || 0) == 0 ||
+                    (data.machineType || 0) == 0 ||
+                    (data.registraName || 0) == 0 ||
+                    (data.otherCreditorAddress?.addressNumber || 0) == 0 ||
+                    (data.otherCreditorAddress?.moo || 0) == 0 ||
+                    (data.otherCreditorAddress?.building || 0) == 0 ||
+                    (data.otherCreditorAddress?.roomNumber || 0) == 0 ||
+                    (data.otherCreditorAddress?.floor || 0) == 0 ||
+                    (data.otherCreditorAddress?.village || 0) == 0 ||
+                    (data.otherCreditorAddress?.alley || 0) == 0 ||
+                    (data.otherCreditorAddress?.road || 0) == 0 ||
+                    (data.otherCreditorAddress?.provinceId || 0) == 0 ||
+                    (data.otherCreditorAddress?.districtId || 0) == 0 ||
+                    (data.otherCreditorAddress?.subDistrictId || 0) == 0 ||
+                    (data.otherCreditorAddress?.postalCode || 0) == 0 ||
+                    (data.referenceMachineDocumentNumber || 0) == 0
+                  ) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
                   } else {
                     return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>

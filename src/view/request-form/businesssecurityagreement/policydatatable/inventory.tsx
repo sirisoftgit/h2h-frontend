@@ -276,10 +276,10 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 header: "สถานะการกรอกข้อมูล",
                 key: "status",
                 render: (data) => {
-                  if (data.guaranteeBahtAmount || data.assetBahtAmount
-                    || data.inventoryGoodsQuantity || data.address?.addressNumber
-                    || data.address?.provinceId || data.address?.districtId
-                    || data.address?.subDistrictId) {
+                  if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
+                    || (data.inventoryGoodsQuantity || 0) == 0 || (data.address?.addressNumber || 0) == 0
+                    || (data.address?.provinceId || 0) == 0 || (data.address?.districtId || 0) == 0
+                    || (data.address?.subDistrictId || 0) == 0 ) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
                   } else {
                     return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
@@ -287,11 +287,11 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 },
               },
             ]}
-            showNo
-            showAction
-            showEdit
-            editFunction={handleEdit}
-            showPagging={false}
+          showNo
+          showAction
+          showEdit
+          editFunction={handleEdit}
+          showPagging={false}
           />
         </div>
       </div>
@@ -658,6 +658,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                   handleChange(["address", "postalCode"], e)
                 }
                 required
+                maxLength={5}
                 submited={submited}
               />
             </BaseForm>

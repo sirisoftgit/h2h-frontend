@@ -24,6 +24,7 @@ interface Props {
   onChange?: (data: ICreditProps) => void;
   cbsLoanProductSubTypeId?: number
   cbsLoanProductTypeId?: number
+  submited?:boolean
 }
 export const Customercreditform: React.FC<Props> = ({
   assetChecked,
@@ -32,8 +33,10 @@ export const Customercreditform: React.FC<Props> = ({
   value,
   cbsLoanProductSubTypeId,
   cbsLoanProductTypeId,
+  submited
 }) => {
   const [formData, setFormData] = useState<Partial<ICreditProps>>({});
+
 
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
@@ -64,25 +67,29 @@ export const Customercreditform: React.FC<Props> = ({
 
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
       {Is && (
-        <BaseForm required label="เจ้าหนี้ตามหนังสือค้ำประกัน">
+        <BaseForm required={true} label="เจ้าหนี้ตามหนังสือค้ำประกัน">
           <div className="w-full">
             <InputText
               placeholder="เจ้าหนี้ตามหนังสือค้ำประกัน"
               value={formData.guaranteeOfficer ?? undefined}
               maxLength={51}
               onChange={(e) => handleChange("guaranteeOfficer", e)}
+              required
+              submited={submited}
             />
           </div>
         </BaseForm>
       )}
       {!Is && (
-        <BaseForm required label="ชื่อหนังสือสัญญาเงินกู้">
+        <BaseForm required={true} label="ชื่อหนังสือสัญญาเงินกู้">
           <div className="w-full">
             <InputText
               placeholder="ชื่อหนังสือสัญญาเงินกู้"
               value={formData.loanContractDocumentName ?? undefined}
               maxLength={51}
               onChange={(e) => handleChange("loanContractDocumentName", e)}
+              required
+              submited={submited}
             />
           </div>
         </BaseForm>
@@ -115,7 +122,7 @@ export const Customercreditform: React.FC<Props> = ({
         </div>
       </BaseForm>
 
-      <BaseForm required label="วันที่เปิดบัญชีเงินกู้">
+      <BaseForm required={true} label="วันที่เปิดบัญชีเงินกู้">
         <div className="w-full">
           <DatePicker
             pickerType="date"
@@ -130,6 +137,8 @@ export const Customercreditform: React.FC<Props> = ({
             onClear={() => {
               handleChange("loanContractDate", undefined);
             }}
+            required
+            submited={submited}
           />
         </div>
       </BaseForm>

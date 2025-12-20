@@ -138,6 +138,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
     if (!selectedClaimRight?.guaranteeBahtAmount || !selectedClaimRight?.contractDate
       || !selectedClaimRight?.clainRightAssetQuantity || !selectedClaimRight?.assetBahtAmount
+      || !selectedClaimRight?.contractTypeId
     ) {
       return
     }
@@ -185,8 +186,9 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 header: "สถานะการกรอกข้อมูล",
                 key: "status",
                 render: (data) => {
-                  if (data.guaranteeBahtAmount || data.clainRightAssetQuantity
-                    || data.contractNumber || data.contractDate) {
+                  if ((data.guaranteeBahtAmount || 0 ) == 0 || (data.clainRightAssetQuantity|| 0 ) == 0
+                    || (data.contractNumber || 0 ) == 0 || (data.contractDate|| 0 ) == 0 
+                    || (data.contractTypeId || 0) == 0) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
                   } else {
                     return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>

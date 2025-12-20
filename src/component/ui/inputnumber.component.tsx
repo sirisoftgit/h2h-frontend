@@ -91,6 +91,7 @@ const InputNumberFormat = memo(
             components: {
               InputNumber: {
                 fontFamily: "IBM Plex Sans Thai, sans-serif",
+                
               }
             }
           }}

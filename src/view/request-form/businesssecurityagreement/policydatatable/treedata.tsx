@@ -174,11 +174,16 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 header: "สถานะการกรอกข้อมูล",
                 key: "status",
                 render: (data) => {
-                  if (data.guaranteeBahtAmount || data.raiQuantity
-                    || data.squareWaQuantity || data.assetBahtAmount
-                    || data.nganQuantity || data.provinceId
-                    || data.districtId || data.subDistrictId
-                    || data.treeQuantity
+                  if (
+                    (data.guaranteeBahtAmount || 0) == 0 ||
+                    (data.raiQuantity || 0) == 0 ||
+                    (data.squareWaQuantity || 0) == 0 ||
+                    (data.assetBahtAmount || 0) == 0 ||
+                    (data.nganQuantity || 0) == 0 ||
+                    (data.provinceId || 0) == 0 ||
+                    (data.districtId || 0) == 0 ||
+                    (data.subDistrictId || 0) == 0 ||
+                    (data.treeQuantity || 0) == 0
                   ) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
                   } else {
