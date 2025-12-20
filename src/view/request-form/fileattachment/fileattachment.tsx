@@ -172,7 +172,9 @@ const FileAttachment: React.FC = () => {
         RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body ,documentType??"",mode === "save",).then(res => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading()
-          //window.location.reload();
+          setTimeout(() => {
+            window.location.reload();
+          }, 500);
         }).catch(err => {
           error({ title: err.error })
           hideLoading()
