@@ -33,7 +33,7 @@ const RequestFormSearchCreateEdit: React.FC = () => {
             showLoading()
             RequestFormService.searchAssetByNo(search)
                 .then(res => {
-                    setSearchResult(res)
+                    setSearchResult(res.data)
                     setCurrentSearch(search)
                     hideLoading()
                 })
@@ -55,7 +55,16 @@ const RequestFormSearchCreateEdit: React.FC = () => {
         if (!mode) {
             return
         } else {
-            console.log(mode)
+            if (mode === "change") {
+                showLoading()
+                RequestFormService.registrationChange(searchResult[0].requestFormId).then((res: { requestFormId: string | null }) => {
+                    hideLoading()
+                    navigate("/request-form/insuranceregistration-change/" + res.requestFormId)
+                }).catch(err => {
+                    error({ title: err.error })
+                    hideLoading()
+                })
+            }
         }
     }
 
@@ -123,7 +132,7 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                                 class: "cifNumber"
                             }, {
                                 header: "ชื่อ นามสกุล",
-                                key: "d",
+                                key: "debtorName",
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "ประเภทผลิตภัณฑ์",
@@ -135,7 +144,7 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "เลขที่สัญญาหลักประกัน",
-                                key: "a",
+                                key: "dbdRequestFormNumber",
                                 class: "whitespace-nowrap"
                             }
                         ]}
