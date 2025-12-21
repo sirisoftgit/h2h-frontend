@@ -101,7 +101,8 @@ const InsuranceregistrationPage: React.FC = () => {
         );
         setInsuranceData({
           assignedRM1: res.assignedRM1,
-          assignedRM2: res.assignedRM2,
+          assignedRm2: res.assignedRm2,
+          witness1: res.witness1,
           // payarn: ... (ถ้ามีใน res ก็ใส่)
         });
         setPolicyData(res.assetItem || {});
@@ -232,6 +233,12 @@ const InsuranceregistrationPage: React.FC = () => {
                   ?.dateOfIssue ?? "",
               debtorInfo: debtorData,
               collacteralOwnerInfos: guarantorData || [],
+              assignedRm2:
+                (insuranceData as IinsuranceProps)
+                  ?.assignedRm2,
+              witness1:
+                (insuranceData as IinsuranceProps)
+                  ?.witness1,
             },
           },
         };

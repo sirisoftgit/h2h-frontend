@@ -27,7 +27,16 @@ interface Props {
 }
 export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLoanProductTypeId, cbsLoanProductSubTypeId }) => {
   const { success, error } = useToast();
+
   useEffect(() => {
+    handleGetData();
+    // if (value) {
+    //   isSyncingFromParent.current = true;
+    //   setFormData(value);
+    // }
+  }, [value]);
+
+  const handleGetData = () => {
     if (id && id.length > 0) {
       id.forEach((itemId) => {
         RequestFormService.getRegistrationCreate(itemId)
@@ -40,12 +49,11 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
           });
       })
     }
-  }, []);
+  };
+
   const [rm2DropDown, setRm2DropDown] = useState<
     IRm2Props[]
   >([]);
-
-
 
   const [rm1DropDown, setRm1DropDown] =
     useState<IRm1Props[]>([]);
@@ -53,10 +61,13 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
 
   // const [errorMessage, setErrorMessage] = useState<Partial<IErrorMessage>>({});
 
-  const handleChange = (key: keyof IinsuranceProps, value: any) => {
-    const copyData: IinsuranceProps = { ...value, [key]: value }
-    onChange(copyData)
+const handleChange = (key: keyof IinsuranceProps, val: any) => {
+  const copyData: IinsuranceProps = {
+    ...(value as IinsuranceProps),
+    [key]: val,
   };
+  onChange(copyData);
+};
 
   const Is = cbsLoanProductTypeId === 8200 && cbsLoanProductSubTypeId === 50008 || cbsLoanProductTypeId === 7200 && cbsLoanProductSubTypeId === 20003
 
@@ -66,10 +77,10 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
         <div className="w-full">
           <Dropdown
             data={rm2DropDown}
-            value={value.assignedRM2 ?? undefined}
-            onChange={(val) => handleChange("assignedRM2", val)}
-            labelKey="employee"
-            valueKey="assignedRM2"
+            value={value.assignedRm2 ?? undefined}
+            onChange={(val) => handleChange("assignedRm2", val)}
+            labelKey="employeeName"
+            valueKey="employeeId"
             placeholder="ระบุชื่อผู้รับหลักประกัน"
           />
         </div>
@@ -78,11 +89,14 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
         <div className="w-full">
           <Dropdown
             data={rm2DropDown}
-            value={value.assignedRM2 ?? undefined}
-            onChange={(val) => handleChange("assignedRM2", val)}
-            labelKey="employee"
-            valueKey="assignedRM2"
+            value={value.assignedRm2 ?? undefined}
+            onChange={(val) => handleChange("assignedRm2", val)}
+            labelKey="employeeName"
+            valueKey="employeeId"
             placeholder="ระบุชื่อผู้รับหลักประกัน"
+            render={(data)=>{
+              return data.employeePosition?.name
+            }}
             disabled
           />
         </div>
@@ -91,10 +105,10 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
         <div className="w-full">
           <Dropdown
             data={rm1DropDown}
-            value={value.payarn ?? undefined}
-            onChange={(val) => handleChange("payarn", val)}
-            labelKey="employee"
-            valueKey="assignedRM1"
+            value={value.witness1 ?? undefined}
+            onChange={(val) => handleChange("witness1", val)}
+            labelKey={"employeeName"}
+            valueKey="employeeId"
             placeholder="ระบุชื่อพยานและผู้รับรอง"
           />
         </div>
