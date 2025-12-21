@@ -36,6 +36,7 @@ import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../m
 import SingleRadio from "../../../component/ui/radiobutton.component";
 import BaseForm from "../../../component/ui/baseform.component";
 import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
+import { create } from "domain";
 
 type Params = {
   id?: string;
@@ -214,14 +215,21 @@ const InsuranceregistrationPage: React.FC = () => {
                 (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
               createDate: approvalData?.dateOfIssue ?? "",
               loanContractDate:
-                (approvalData as IRegistrationGetEditResponse)
+                (creditData as ICreditProps)
                   ?.loanContractDate ?? "",
               loanContractNumber:
                 (approvalData as IRegistrationGetEditResponse)
                   ?.loanContractNumber ?? "",
-
+              loanContractDocumentName:
+                (creditData as ICreditProps)
+                  ?.loanContractDocumentName ?? "",
               assetItem: policyData,
-
+              createAt:
+                (approvalData as IRegistrationGetEditResponse)
+                  ?.createAt ?? "",
+              dateOfIssue:
+                (approvalData as IRegistrationGetEditResponse)
+                  ?.dateOfIssue ?? "",
               debtorInfo: debtorData,
               collacteralOwnerInfos: guarantorData || [],
             },
@@ -271,6 +279,9 @@ const InsuranceregistrationPage: React.FC = () => {
               errorInput.push("guaranteeOfficer")
             }
           }
+            if (!creditData.loanContractDocumentName) {
+              errorInput.push("loanContractDocumentName")
+            }
 
           if (!Is) {
             if (!creditData.loanContractDate) {
@@ -567,7 +578,7 @@ const InsuranceregistrationPage: React.FC = () => {
                 return
               }
               if (!data.guaranteeBahtAmount) {
-                errorInput.push(
+                errorInput.push( 
                   `assetItemInventoryGoods[${index}].guaranteeBahtAmount`
                 )
               }

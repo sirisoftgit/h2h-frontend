@@ -314,7 +314,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
               <InputText
                 placeholder="หมู่ที่"
                 value={selectedTree?.moo ?? undefined}
-                maxLength={51}
+                maxLength={3}
                 onChange={(val) =>
                   handleChange("moo", val)
                 }

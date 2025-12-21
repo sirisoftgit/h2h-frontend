@@ -477,7 +477,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id }) =>
               <InputText
                 placeholder="หมู่ที่"
                 value={selectedLeasehold?.address?.moo ?? undefined}
-                maxLength={51}
+                maxLength={3}
                 onChange={(e) => handleChange(["address", "moo"], e)}
               />
             </BaseForm>

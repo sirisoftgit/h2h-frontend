@@ -378,7 +378,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id, submit
         <InputText
           placeholder="หมู่ที่"
           value={value.address?.moo ?? undefined}
-          maxLength={51}
+          maxLength={3}
           onChange={(e) => handleChange(["address", "moo"], e)}
         />
       </BaseForm>

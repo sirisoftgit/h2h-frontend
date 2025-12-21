@@ -475,7 +475,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
               <InputText
                 placeholder="หมู่ที่"
                 value={selectedInventory?.address?.moo ?? undefined}
-                maxLength={51}
+                maxLength={3}
                 onChange={(e) => handleChange(["address", "moo"], e)}
               />
             </BaseForm>

@@ -555,7 +555,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
                     value={
                       selectedMachine?.otherCreditorAddress?.moo ?? undefined
                     }
-                    maxLength={51}
+                    maxLength={3}
                     onChange={(val) =>
                       handleChange(["otherCreditorAddress", "moo"], val)
                     }
@@ -1848,7 +1848,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
                     value={
                       selectedMachine?.otherCreditorAddress?.moo ?? undefined
                     }
-                    maxLength={51}
+                    maxLength={3}
                     onChange={(val) =>
                       handleChange(["otherCreditorAddress", "moo"], val)
                     }
