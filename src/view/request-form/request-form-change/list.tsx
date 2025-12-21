@@ -84,6 +84,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const [downloadUrl, setDownloadUrl] = useState<string>("");
     const [submited, setSubmited] = useState<boolean>(false);
 
+    const [policyDataChangeDetail,setPolicyDataChangeDetail]= useState<string>("");
+
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
     const { openConfirmDialog } = useDialog();
@@ -273,6 +275,10 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             <ShareSection header={"ข้อมูลผู้ให้หลักประกัน"} defaultOpen={true}
                                 onDelete={() => { handleConfirmDelete((currentEditTarget.includes(2) ? 2 : 3)) }}>
                                 This is Section 1 Body
+                                <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลผู้ให้หลักประกัน</div>
+                                <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
+
+                                </div>
                             </ShareSection>
                         </div>
                         <div className={`${currentEditTarget.includes(4) ? "" : "hidden"} w-full`}>
@@ -284,6 +290,10 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     mode={mode}
                                     id={assetId}
                                     submited={submited} />
+                                <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลลูกหนี้</div>
+                                <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
+
+                                </div>
                             </ShareSection>
                         </div>
                         <div className={`${currentEditTarget.includes(5) ? "" : "hidden"} w-full`}>
@@ -295,12 +305,21 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     mode={mode}
                                     id={assetId}
                                     submited={submited} />
+                                <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลที่อยู่ลูกหนี้</div>
+                                <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
+                                    <p>YYY แก้ไขจากเดิม XXX เป็น ZZZ</p>
+                                </div>
                             </ShareSection>
                         </div>
                         <div className={`${currentEditTarget.includes(1) ? "" : "hidden"} w-full`}>
                             <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true}
                                 onDelete={() => { handleConfirmDelete(1) }}>
                                 <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} />
+                                <div className="mt-[12px]">รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน</div>
+                                <textarea value={policyDataChangeDetail} onChange={(e)=>setPolicyDataChangeDetail(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                                    placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
+
+                                </textarea>
                             </ShareSection>
                         </div>
                     </div>
