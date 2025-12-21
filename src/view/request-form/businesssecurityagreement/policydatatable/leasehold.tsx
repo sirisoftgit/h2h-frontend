@@ -655,7 +655,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id }) =>
                   },
                   {
                     header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                      return data.individualInfo?.identificationDocument?.value
+                      return data.individualInfo?.identificationDocumentValue
                     },
                   },
                   {

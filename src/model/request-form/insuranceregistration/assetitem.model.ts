@@ -274,6 +274,7 @@ export interface IAssetItemRentalRight {
 
 export interface IAssetItemTree {
   iAssetTree?: IAssetItemTree[]
+  treeTypes:ITreeType[];
   assetBahtAmount: number;
   assetCurrencyAmount: number;
   assetCurrencyCode: string;
@@ -310,3 +311,18 @@ export interface IAssetItemTree {
   village?: string;
 }
 
+export interface ITreeType {
+  assetItemTreeId: number
+  treeTypeId: number | null
+  treeTypeOtherDetail: string | null
+  treeQuantity: number | null
+  isDisable: boolean
+}
+
+export interface IAssetItemTreeType {
+  assetItemTreeId: number
+  treeTypeId: number | null
+  treeTypeOtherDetail: string | null
+  treeQuantity: number | null
+  isDisable: boolean
+}

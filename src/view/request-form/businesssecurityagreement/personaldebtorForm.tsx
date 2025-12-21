@@ -18,10 +18,12 @@ import {
   IAddress,
   IIndividualInfo,
   IJuristicInfo,
+  IJuristicSignatory,
   IPersonInfo,
   IPersonType,
 } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import DataTable from "../../../component/ui/datatable.component";
+import DataTableEdit from "../../../component/ui/datatableedit.component";
 
 // export interface IFormData {
 //   cbsCustomerGroup?: string
@@ -46,16 +48,19 @@ interface IErrorMessage {
 // }
 interface Props {
   value: Partial<IPersonInfo>;
-  onChange?: (data: IPersonInfo) => void;
+  onChange?: React.Dispatch<React.SetStateAction<IPersonInfo>>;
   mode?: "edit" | "view" | undefined;
   id?: number[]
   submited?: boolean
-  cbsLoanProductTypeId?: number
-  cbsLoanProductSubTypeId?: number
 }
-const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id, submited, cbsLoanProductTypeId, cbsLoanProductSubTypeId }) => {
+const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id, submited,}) => {
 
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([]);
+
+
+
+  const [juristicSignatories, setJuristicSignatories] = useState<IJuristicSignatory[]>([])
+
 
 
   const { success, error } = useToast();
@@ -88,21 +93,46 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id, submit
   >({});
 
 
-  const handleChange = (
-    path: string[],
-    valueInput: any
-  ) => {
-    const newValue = structuredClone(value)
+  // const handleChange = (
+  //   path: string[],
+  //   valueInput: any
+  // ) => {
+  //   const newValue = structuredClone(value)
 
-    let obj: any = newValue
-    for (let i = 0; i < path.length - 1; i++) {
-      obj[path[i]] ??= {}
-      obj = obj[path[i]]
-    }
+  //   let obj: any = newValue
+  //   for (let i = 0; i < path.length - 1; i++) {
+  //     obj[path[i]] ??= {}
+  //     obj = obj[path[i]]
+  //   }
 
-    obj[path[path.length - 1]] = valueInput
-    onChange?.(newValue)
-  }
+  //   obj[path[path.length - 1]] = valueInput
+  //   onChange?.(newValue)
+  // }
+  const handleChange = (path: string | string[], valueInput: any) => {
+    const keys = Array.isArray(path) ? path : [path];
+
+    onChange?.((prev) => {
+      const updated: any = { ...(prev ?? {}) };
+      let current: any = updated;
+
+      for (let i = 0; i < keys.length - 1; i++) {
+        const k = keys[i];
+
+        if (!current[k] || typeof current[k] !== "object") {
+          current[k] = {};
+        } else {
+          current[k] = { ...current[k] };
+        }
+
+        current = current[k];
+      }
+
+      current[keys[keys.length - 1]] = valueInput;
+
+      return updated;
+    });
+  };
+
 
   const isSyncingFromParent = useRef(false);
 
@@ -179,7 +209,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id, submit
         <div> </div>
       )}
       {Is && (
-        <BaseForm required label="ประเภทนิติบุคคล">
+        <BaseForm required={true} label="ประเภทนิติบุคคล">
           <Dropdown
             data={juristicTypeDropDown}
             placeholder="ประเภทนิติบุคคล"
@@ -187,9 +217,12 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id, submit
             onChange={(e) => handleChange(["juristicInfo", "juristicTypeId"], e)}
             labelKey="juristicName"
             valueKey="juristicTypeId"
+            required
+            submited={submited}
           />
         </BaseForm>
       )}
+      
       {!Is && (
         <BaseForm required label="ชื่อ">
           <InputText
@@ -202,7 +235,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id, submit
         </BaseForm>
       )}
       {Is && (
-        <BaseForm required label="ประเภทนิติบุคคลอื่นๆ">
+        <BaseForm label="ประเภทนิติบุคคลอื่นๆ">
           <InputText
             placeholder="ประเภทนิติบุคคลอื่นๆ"
             value={value.juristicInfo?.juristicTypeOtherValue ?? undefined}
@@ -225,12 +258,14 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id, submit
       )}
 
       {Is && (
-        <BaseForm required label="ชื่อนิติบุคคล">
+        <BaseForm required={true} label="ชื่อนิติบุคคล">
           <InputText
             placeholder="ชื่อนิติบุคคล"
             value={value.juristicInfo?.juristicNameTh ?? undefined}
             maxLength={51}
             onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
+            required
+            submited={submited}
           />
         </BaseForm>
       )}
@@ -274,19 +309,48 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id, submit
       )} */}
 
       {Is && (
-        <BaseForm required label="ชื่อผู้มีอำนาจ">
-          <InputText
-            placeholder="ชื่อผู้มีอำนาจ"
-            // value={value.cifNumber ?? undefined}
-            maxLength={51}
-            // onChange={(e) => handleChange(["CIF"], e)}
-            // disabled
+        <div className="w-full col-span-2">
+          <DataTableEdit
+            addButtonText="เพิ่ม"
+            showAdd
+            showAction
+            addFunction={() => {
+              const prev = value?.juristicInfo?.juristicSignatory ?? []
+              handleChange(["juristicInfo","juristicSignatory"], [
+                ...prev,
+                { juristicSignatoryID: 0, signatoryName: "", juristicInfoID: 0 },
+              ])
+            }}
+            showDelete
+            deleteFunction={(_, index) => {
+              const prev = value?.juristicInfo?.juristicSignatory ?? []
+              const next = prev.slice()
+              next.splice(index, 1)
+              handleChange(["juristicInfo","juristicSignatory"], next)
+            }}
+            onChange={(newRow, index) => {
+              const prev = value?.juristicInfo?.juristicSignatory ?? []
+              const next = [...prev]
+              next[index] = newRow
+              handleChange(["juristicInfo","juristicSignatory"], next)
+            }}
+            data={value?.juristicInfo?.juristicSignatory ?? []}
+            columns={[
+              {
+                header: "ชื่อผู้มีอำนาจลงนาม",
+                key: "signatoryName",
+                required: true,
+                class: "font-medium whitespace-nowrap min-w-[800px]",
+                placeHolder: "ชื่อผู้มีอำนาจลงนาม",
+                maxLength: 51,
+              },
+            ]}
+            submited={submited}
           />
-        </BaseForm>
+        </div>
       )}
-      {Is && (
-        <div> </div>
-      )}
+
+
 
       <BaseForm required label="CIF">
         <InputText

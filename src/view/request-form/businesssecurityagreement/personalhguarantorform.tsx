@@ -6,6 +6,7 @@ import RequestFormService from "../../../service/requestform.service";
 import {
   ICountryMaster,
   IDistrictMaster,
+  IJuristicType,
   IPrefixMaster,
   IProvinceMaster,
   ISubDistrictMaster,
@@ -24,6 +25,7 @@ import PopupDialog, { IPopupRef } from "../../../component/ui/popupdialog.compon
 import DataTable from "../../../component/ui/datatable.component";
 import { Button } from "../../../component/ui/button.component";
 import { COLORS } from "../../../const/color.const";
+import DataTableEdit from "../../../component/ui/datatableedit.component";
 
 // export interface IFormData {
 //   cifNumber: string;
@@ -81,6 +83,10 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
 
   const [formData, setFormData] = useState<Partial<IPersonInfo>>({
   });
+
+  const [juristicTypeDropDown, setJuristicTypeDropDown] = useState<
+    IJuristicType[]
+  >([]);
 
   const [errorMessage, setErrorMessage] = useState<
     Record<string, string | undefined>
@@ -167,6 +173,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
             setSubDistrictDropDown(res.subDistricts);
             setNationalityDropDown(res.countryClass);
             setPrefixTypeDropDown(res.prefixs)
+            setJuristicTypeDropDown(res.juristic)
             hideLoading();
           })
           .catch((err) => {
@@ -180,6 +187,12 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
   useEffect(() => {
     handleGetData();
   }, [value]);
+
+  const Is = formData.personType?.personTypeId === 2
+
+  const Isju = formData.juristicInfo?.juristicTypeId === 10
+
+
   return (
     <>
       <div className="w-full  ">
@@ -199,7 +212,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
             },
             {
               header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                return data.individualInfo?.identificationDocument?.value
+                return data.individualInfo?.identificationDocumentValue
               },
             },
             {
@@ -231,10 +244,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
               />
             </BaseForm>
 
-
-
-
-            <BaseForm label="คำนำหน้าชื่อ">
+            {/* <BaseForm label="คำนำหน้าชื่อ">
               <Dropdown
                 data={prefixTypeDropDown}
                 value={formData.individualInfo?.prefixId ?? ""}
@@ -279,7 +289,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 placeholder="13 หลัก"
                 maxLength={13}
                 value={
-                  formData.individualInfo?.identificationDocument?.value?.toString() ??
+                  formData.individualInfo?.identificationDocumentValue?.toString() ??
                   undefined
                 }
                 onChange={(e) =>
@@ -304,10 +314,163 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 }
                 disabled
               />
-            </BaseForm>
+            </BaseForm> */}
+
+            {!Is && (
+              <BaseForm required label="คำนำหน้าชื่อ">
+                <Dropdown
+                  data={prefixTypeDropDown}
+                  value={formData.individualInfo?.prefixId ?? undefined}
+                  onChange={(val) =>
+                    handleChange(["individualInfo", "prefixId"], val)
+                  }
+                  labelKey="dbdPrefixNameTh"
+                  valueKey="prefixId"
+                  disabled
+                />
+              </BaseForm>
+            )}
+            {Is && (
+              <div> </div>
+            )}
+            {Is && (
+              <BaseForm required={true} label="ประเภทนิติบุคคล">
+                <Dropdown
+                  data={juristicTypeDropDown}
+                  placeholder="ประเภทนิติบุคคล"
+                  value={formData.juristicInfo?.juristicTypeId}
+                  onChange={(e) => handleChange(["juristicInfo", "juristicTypeId"], e)}
+                  labelKey="juristicName"
+                  valueKey="juristicTypeId"
+                  required
+                  submited={submited}
+                />
+              </BaseForm>
+            )}
+
+            {!Is && (
+              <BaseForm required label="ชื่อ">
+                <InputText
+                  placeholder="ชื่อ"
+                  value={formData.individualInfo?.firstNameTh ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
+                  disabled
+                />
+              </BaseForm>
+            )}
+            {Is && (
+              <BaseForm label="ประเภทนิติบุคคลอื่นๆ">
+                <InputText
+                  placeholder="ประเภทนิติบุคคลอื่นๆ"
+                  value={formData.juristicInfo?.juristicTypeOtherValue ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["juristicInfo", "juristicTypeOtherValue"], e)}
+                  disabled={!Isju}
+                />
+              </BaseForm>
+            )}
+            {!Is && (
+              <BaseForm required label="นามสกุล">
+                <InputText
+                  placeholder="นามสกุล"
+                  value={formData.individualInfo?.lastNameTh ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
+                  disabled
+                />
+              </BaseForm>
+            )}
+
+            {Is && (
+              <BaseForm required={true} label="ชื่อนิติบุคคล">
+                <InputText
+                  placeholder="ชื่อนิติบุคคล"
+                  value={formData.juristicInfo?.juristicNameTh ?? undefined}
+                  maxLength={51}
+                  onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
+                  required
+                  submited={submited}
+                />
+              </BaseForm>
+            )}
+            {!Is && (
+              <BaseForm required label="หมายเลขบัตรประจำตัวประชาชน">
+                <InputText
+                  placeholder="13 หลัก"
+                  maxLength={13}
+                  value={formData.individualInfo?.identificationDocumentValue ?? undefined}
+                  onChange={(e) =>
+                    handleChange(["individualInfo", "identificationDocument", "value"], e)
+                  }
+                  disabled
+                />
+              </BaseForm>
+            )}
 
 
+            {!Is && (
+              <BaseForm required label="กลุ่ม">
+                <InputText
+                  placeholder="กลุ่ม"
+                  value={
+                    formData.cbsCustomerGroup ??
+                    undefined
+                  }
+                  onChange={(e) =>
+                    handleChange(["cbsCustomerGroup"], e)
+                  }
+                  disabled
+                />
+              </BaseForm>
+            )}
 
+            {Is && (
+              <div> </div>
+            )}
+
+
+            {Is && (
+              <div className="w-full col-span-2">
+                <DataTableEdit
+                  addButtonText="เพิ่ม"
+                  showAdd
+                  showAction
+                  addFunction={() => {
+                    const prev = formData?.juristicInfo?.juristicSignatory ?? []
+                    handleChange(["juristicInfo", "juristicSignatory"], [
+                      ...prev,
+                      { juristicSignatoryID: 0, signatoryName: "", juristicInfoID: 0 },
+                    ])
+                  }}
+                  showDelete
+                  deleteFunction={(_, index) => {
+                    const prev = formData?.juristicInfo?.juristicSignatory ?? []
+                    const next = prev.slice()
+                    next.splice(index, 1)
+                    handleChange(["juristicInfo", "juristicSignatory"], next)
+                  }}
+                  onChange={(newRow, index) => {
+                    const prev = formData?.juristicInfo?.juristicSignatory ?? []
+                    const next = [...prev]
+                    next[index] = newRow
+                    handleChange(["juristicInfo", "juristicSignatory"], next)
+                  }}
+                  data={formData?.juristicInfo?.juristicSignatory ?? []}
+                  columns={[
+                    {
+                      header: "ชื่อผู้มีอำนาจลงนาม",
+                      key: "signatoryName",
+                      required: true,
+                      class: "font-medium whitespace-nowrap min-w-[800px]",
+                      placeHolder: "ชื่อผู้มีอำนาจลงนาม",
+                      maxLength: 51,
+                    },
+                  ]}
+                  submited={submited}
+                />
+              </div>
+            )}
 
             <BaseForm required label="CIF">
               <InputText

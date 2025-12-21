@@ -67,8 +67,11 @@ const InputNumberFormat = memo(
     };
 
     const handleBlur = () => {
+      console.log()
       setIsFocused(false);
-      if (value === undefined || value === null) return;
+      if (value === undefined || value === null) {
+        onChange(null); 
+        return;}
       onChange(Number(value.toFixed(maxDecimal)));
     };
 
@@ -76,6 +79,12 @@ const InputNumberFormat = memo(
       setIsDirty(true);
       onChange(val);
     };
+
+    const handleInput = (val: any)=>{
+      if(val === ''){
+        onChange(null);
+      }
+    }
 
     const isEmpty = value === null || value === undefined;
 
@@ -104,6 +113,7 @@ const InputNumberFormat = memo(
             onFocus={() => setIsFocused(true)}
             onChange={handleChange}
             onBlur={handleBlur}
+            onInput={handleInput}
             disabled={disabled}
             controls={false}
             className={`border rounded py-5 flex items-center bg-white text-black`}

@@ -37,7 +37,7 @@ export interface IRequestForm {
 
   assetItem: IAssetItem;
 
-  collacteralOwnerInfo: IPersonInfo[];
+  collacteralOwnerInfos: IPersonInfo[];
   debtorInfo: IPersonInfo;
 }
 
@@ -80,6 +80,7 @@ export interface IIndividualInfo {
   lastNameTh?: string;
   countryMaster?: ICountryMaster
   identificationDocumentId?: number;
+  identificationDocumentValue?: string;
   identificationDocumentTypeMasterId?: number;
   identificationDocumentTypeMaster?: IIdentificationDocumentType
   identificationDocument?: IdentificationDocument
@@ -109,6 +110,7 @@ export interface IJuristicInfo {
   registeredCountryId?: number;
   phoneNumber?: string;
   email?: string;
+  juristicSignatory?: IJuristicSignatory[];
   juristicType?: IJuristicType
 }
 
@@ -138,6 +140,12 @@ export interface IAmountProps {
   DebtorName?: string;
 }
 
+export interface IJuristicSignatory {
+  juristicSignatoryID: number
+  signatoryName: string
+  juristicInfoID: number
+}
+
 // export interface IinsuranceProps {
 //   assignedRM2: string;
 //   assignedRM1: string;
@@ -162,6 +170,8 @@ export interface IRegistrationCreate {
   claimspecificDebtor: []
   identificationDocumentType: []
   prefixs: []
+  titleDeeds:[]
+  treeTypeOption:[]
 }
 
 export interface IEmployeeProps {

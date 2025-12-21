@@ -289,7 +289,6 @@ export interface IDepositAccountTypePayload {
   dbdAccountTypeId: number;
   depositAccountTypeId: number;
 }
-
 export interface ICbsAccountType {
   cbsAccountTypeId: number;
   cbsAccountTypeName: string;

@@ -1270,7 +1270,7 @@ const MasterService = {
 
   async getDepositAccountTypeMasterEdit(
     depositAccountTypeId: number
-  ): Promise<IDepositAccountTypePayload> {
+  ): Promise<any> {
     return api.get(`/api/master/deposit-account-type-master/${depositAccountTypeId}`);
   },
 
