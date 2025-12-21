@@ -107,6 +107,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 });
                 setPolicyDataChange(res.assetItem || {});
 
+                setAssetId(res.assetItem?.assetTypeId || [])
                 hideLoading();
 
                 if ((res.statusId ?? 0) >= 2) { }
@@ -390,7 +391,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     >
                         <Amountinputform value={policyData} />
                     </Panel>
-                    <Panel header="ผู้ลงนาม" defaultOpen={true}>
+                    <Panel header="ผู้ลงนาม" defaultOpen={false}>
                         <Insuranceform onChange={setInsuranceData} value={insuranceData} id={assetId}
                             cbsLoanProductTypeId={cbsLoanProductTypeId}
                             cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} />
