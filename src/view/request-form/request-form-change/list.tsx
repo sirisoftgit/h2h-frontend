@@ -11,7 +11,7 @@ import { useDialog } from "../../../component/ui/dialog.component";
 import Panel from "../../../component/ui/panel.component";
 import { DBDresponseform } from "../businesssecurityagreement/dbdresponseform";
 import { Insuranceform } from "../businesssecurityagreement/insuranceform";
-import { ICreditProps, IinsuranceProps, IPersonInfo, IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { ICreditProps, IinsuranceProps, IPersonInfo, IRegistrationGetEditResponse, IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { RequestFormChangeForm } from "./requestformchangeform";
 import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
 import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
@@ -31,6 +31,8 @@ import RequestFormService from "../../../service/requestform.service";
 import { api } from "../../../service/http.service";
 import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
 import { IChangeRegistrationOption } from "../../../model/request-form/change/requestformchange.model";
+import PersonalDebtorForm from "../businesssecurityagreement/personaldebtorForm";
+import PersonalGuarantorInfoForm from "./guarantorinfo-section.component";
 
 type Params = {
     id?: string;
@@ -84,7 +86,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const [downloadUrl, setDownloadUrl] = useState<string>("");
     const [submited, setSubmited] = useState<boolean>(false);
 
-    const [policyDataChangeDetail,setPolicyDataChangeDetail]= useState<string>("");
+    const [policyDataChangeDetail, setPolicyDataChangeDetail] = useState<string>("");
 
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
@@ -98,12 +100,26 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 setCheckBox(res.changeRegistrationOptions)
                 setCurrentEditTarget(res.selectedChangeOptions)
 
+                //fortest
+                setGuarantorData(res.collacteralOwnerInfos || []);
+                setDebtorData(res.debtorInfo || {});
+                setApprovalData(res);
+                setCreditData(res.oldRequestForm);
+                setInsuranceData({
+                    assignedRM1: res.assignedRM1,
+                    assignedRM2: res.assignedRM2,
+                });
+                setPolicyData(res.assetItem || {});
+                if (true) {//download old files
+
+                }
+                //---------
+
+                setCbsLoanProductSubTypeId(res.cbsLoanProductSubTypeId)
+                setCbsLoanProductTypeId(res.cbsLoanProductTypeId)
+
+                setGuarantorDataChange(res.collacteralOwnerInfos || []);
                 setDebtorDataChange(res.debtorInfo || {});
-                setDebtorData(res.debtorInfo || {});//for test
-                setGuarantorDataChange(
-                    res.collacteralOwnerInfos ||
-                    []
-                );
                 setInsuranceDataChange({
                     assignedRM1: res.assignedRM1,
                     assignedRM2: res.assignedRM2,
@@ -141,7 +157,52 @@ const InsuranceregistrationChangePage: React.FC = () => {
         })
     }
 
-    const handleSave = (saveMode: "save" | "draft" | "cancel") => { }
+    const handleSave = (saveMode: "save" | "draft" | "cancel") => {
+        openConfirmDialog({
+            title: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกัน" :
+                saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกัน" :
+                    "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน",
+            message: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกันใช่หรือไม่ ?" :
+                saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
+                    "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?",
+
+            onConfirm: () => {
+                if (!saveMode) return;
+                const payload: IRegistrationPayload = {
+                    request: {
+                        requestForm: {
+                            requestFormId:
+                                (approvalData as IRegistrationGetEditResponse)?.requestFormId ??
+                                0,
+                            branchId:
+                                (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
+                            createDate: approvalData?.dateOfIssue ?? "",
+                            loanContractDate:
+                                (creditData as ICreditProps)
+                                    ?.loanContractDate ?? "",
+                            loanContractNumber:
+                                (approvalData as IRegistrationGetEditResponse)
+                                    ?.loanContractNumber ?? "",
+                            loanContractDocumentName:
+                                (creditData as ICreditProps)
+                                    ?.loanContractDocumentName ?? "",
+                            assetItem: currentEditTarget.includes(1) ? policyDataChange : policyData,
+                            createAt:
+                                (approvalData as IRegistrationGetEditResponse)
+                                    ?.createAt ?? "",
+                            dateOfIssue:
+                                (approvalData as IRegistrationGetEditResponse)
+                                    ?.dateOfIssue ?? "",
+                            debtorInfo: (currentEditTarget.includes(4) || currentEditTarget.includes(5)) ? debtorDataChange : debtorData,
+                            collacteralOwnerInfos: ((currentEditTarget.includes(2) || currentEditTarget.includes(3)) ? (guarantorDataChange || []) : (guarantorData || [])),
+                        },
+                    },
+                };
+                console.log(payload)
+            },
+            onClose: () => { },
+        });
+    }
 
     const handleResetField = (checkBoxId: number) => {
         //reset logic here
@@ -275,10 +336,50 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <div className={`${currentEditTarget.includes(2) || (currentEditTarget.includes(3)) ? "" : "hidden"} w-full`}>
                             <ShareSection header={"ข้อมูลผู้ให้หลักประกัน"} defaultOpen={true}
                                 onDelete={() => { handleConfirmDelete((currentEditTarget.includes(2) ? 2 : 3)) }}>
-                                This is Section 1 Body
+                                {/*control by 3add 6pre 7fn 8ln 12jur */}
+                                <PersonalGuarantorInfoForm
+                                    onChange={setGuarantorDataChange}
+                                    value={guarantorDataChange || []}
+                                    mode={mode}
+                                    id={assetId}
+                                    control={currentEditTarget}
+                                />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลผู้ให้หลักประกัน</div>
                                 <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
-
+                                    {
+                                        guarantorDataChange.map((personInfo, index) => {
+                                            return <div className="mb-[1rem]" key={index}>
+                                                <p className="font-bold">CIF : {personInfo.cifNumber}</p>
+                                                {/*logic here*/}
+                                                {
+                                                    /*info*/
+                                                    <>
+                                                        {(guarantorData[index].individualInfo?.prefixId !== personInfo.individualInfo?.prefixId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {guarantorData[index].individualInfo?.prefixId ?? "-"} เป็น {personInfo.individualInfo?.prefixId ?? "-"}</p> : <></>}
+                                                        {(guarantorData[index].individualInfo?.firstNameTh !== personInfo.individualInfo?.firstNameTh) ? <p>ชื่อ แก้ไขจากเดิม {guarantorData[index].individualInfo?.firstNameTh ?? "-"} เป็น {personInfo.individualInfo?.firstNameTh ?? "-"}</p> : <></>}
+                                                        {(guarantorData[index].individualInfo?.lastNameTh !== personInfo.individualInfo?.lastNameTh) ? <p>นามสกุล แก้ไขจากเดิม {guarantorData[index].individualInfo?.lastNameTh ?? "-"} เป็น {personInfo.individualInfo?.lastNameTh ?? "-"}</p> : <></>}
+                                                        {(guarantorData[index].juristicInfo?.juristicNameTh !== personInfo.juristicInfo?.juristicNameTh) ? <p>นามสกุล แก้ไขจากเดิม {guarantorData[index].juristicInfo?.juristicNameTh ?? "-"} เป็น {personInfo.juristicInfo?.juristicNameTh ?? "-"}</p> : <></>}
+                                                    </>
+                                                }
+                                                {
+                                                    /*address */
+                                                    <>
+                                                        {guarantorData[index].address?.addressNumber !== personInfo.address?.addressNumber ? <p>เลขที่ แก้ไขจากเดิม {guarantorData[index].address?.addressNumber ?? "-"} เป็น {personInfo.address?.addressNumber ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.moo !== personInfo.address?.moo ? <p>หมู่ที่ แก้ไขจากเดิม {guarantorData[index].address?.moo ?? "-"} เป็น {personInfo.address?.moo ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.building !== personInfo.address?.building ? <p>อาคาร แก้ไขจากเดิม {guarantorData[index].address?.building ?? "-"} เป็น {personInfo.address?.building ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.roomNumber !== personInfo.address?.roomNumber ? <p>เลขที่ห้อง แก้ไขจากเดิม {guarantorData[index].address?.roomNumber ?? "-"} เป็น {personInfo.address?.roomNumber ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.floor !== personInfo.address?.floor ? <p>ชั้นที่ แก้ไขจากเดิม {guarantorData[index].address?.floor ?? "-"} เป็น {personInfo.address?.floor ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.village !== personInfo.address?.village ? <p>หมู่บ้าน แก้ไขจากเดิม {guarantorData[index].address?.village ?? "-"} เป็น {personInfo.address?.village ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.alley !== personInfo.address?.alley ? <p>ตรอก/ซอย แก้ไขจากเดิม {guarantorData[index].address?.alley ?? "-"} เป็น {personInfo.address?.alley ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.road !== personInfo.address?.road ? <p>ถนน แก้ไขจากเดิม {guarantorData[index].address?.road ?? "-"} เป็น {personInfo.address?.road ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.provinceId !== personInfo.address?.provinceId ? <p>จังหวัด แก้ไขจากเดิม {guarantorData[index].address?.provinceId ?? "-"} เป็น {personInfo.address?.provinceId ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.districtId !== personInfo.address?.districtId ? <p>อำเภอ/เขต แก้ไขจากเดิม {guarantorData[index].address?.districtId ?? "-"} เป็น {personInfo.address?.districtId ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.subDistrictId !== personInfo.address?.subDistrictId ? <p>ตำบล/แขวง แก้ไขจากเดิม {guarantorData[index].address?.subDistrictId ?? "-"} เป็น {personInfo.address?.subDistrictId ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.postalCode !== personInfo.address?.postalCode ? <p>รหัสไปรษณีย์ แก้ไขจากเดิม {guarantorData[index].address?.postalCode ?? "-"} เป็น {personInfo.address?.postalCode ?? "-"}</p> : <></>}
+                                                    </>
+                                                }
+                                            </div>
+                                        })
+                                    }
                                 </div>
                             </ShareSection>
                         </div>
@@ -287,13 +388,18 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 onDelete={() => { handleConfirmDelete(4) }}>
                                 <PersonalInfoForm
                                     value={debtorDataChange}
+                                    oldValue={debtorData}
                                     onChange={setDebtorDataChange}
                                     mode={mode}
                                     id={assetId}
-                                    submited={submited} />
+                                    submited={submited}
+                                    control={currentEditTarget} />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลลูกหนี้</div>
                                 <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
-
+                                    {(currentEditTarget.includes(9)) && (debtorData.individualInfo?.prefixId !== debtorDataChange.individualInfo?.prefixId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {debtorData.individualInfo?.prefixId ?? "-"} เป็น {debtorDataChange.individualInfo?.prefixId ?? "-"}</p> : <></>}
+                                    {(currentEditTarget.includes(10)) && (debtorData.individualInfo?.firstNameTh !== debtorDataChange.individualInfo?.firstNameTh) ? <p>ชื่อ แก้ไขจากเดิม {debtorData.individualInfo?.firstNameTh ?? "-"} เป็น {debtorDataChange.individualInfo?.firstNameTh ?? "-"}</p> : <></>}
+                                    {(currentEditTarget.includes(11)) && (debtorData.individualInfo?.lastNameTh !== debtorDataChange.individualInfo?.lastNameTh) ? <p>นามสกุล แก้ไขจากเดิม {debtorData.individualInfo?.lastNameTh ?? "-"} เป็น {debtorDataChange.individualInfo?.lastNameTh ?? "-"}</p> : <></>}
+                                    {(currentEditTarget.includes(13)) && (debtorData.juristicInfo?.juristicNameTh !== debtorDataChange.juristicInfo?.juristicNameTh) ? <p>นามสกุล แก้ไขจากเดิม {debtorData.juristicInfo?.juristicNameTh ?? "-"} เป็น {debtorDataChange.juristicInfo?.juristicNameTh ?? "-"}</p> : <></>}
                                 </div>
                             </ShareSection>
                         </div>
@@ -308,18 +414,18 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     submited={submited} />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลที่อยู่ลูกหนี้</div>
                                 <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
-                                    {debtorData.address?.addressNumber !== debtorDataChange.address?.addressNumber ? <p>เลขที่ แก้ไขจากเดิม {debtorData.address?.addressNumber ?? "-"} เป็น {debtorDataChange.address?.addressNumber?? "-"}</p>:<></>}
-                                    {debtorData.address?.moo !== debtorDataChange.address?.moo ? <p>หมู่ที่ แก้ไขจากเดิม {debtorData.address?.moo?? "-"} เป็น {debtorDataChange.address?.moo?? "-"}</p>:<></>}
-                                    {debtorData.address?.building !== debtorDataChange.address?.building ? <p>อาคาร แก้ไขจากเดิม {debtorData.address?.building?? "-"} เป็น {debtorDataChange.address?.building?? "-"}</p>:<></>}
-                                    {debtorData.address?.roomNumber !== debtorDataChange.address?.roomNumber ? <p>เลขที่ห้อง แก้ไขจากเดิม {debtorData.address?.roomNumber?? "-"} เป็น {debtorDataChange.address?.roomNumber?? "-"}</p>:<></>}
-                                    {debtorData.address?.floor !== debtorDataChange.address?.floor ? <p>ชั้นที่ แก้ไขจากเดิม {debtorData.address?.floor?? "-"} เป็น {debtorDataChange.address?.floor?? "-"}</p>:<></>}
-                                    {debtorData.address?.village !== debtorDataChange.address?.village ? <p>หมู่บ้าน แก้ไขจากเดิม {debtorData.address?.village?? "-"} เป็น {debtorDataChange.address?.village?? "-"}</p>:<></>}
-                                    {debtorData.address?.alley !== debtorDataChange.address?.alley ? <p>ตรอก/ซอย แก้ไขจากเดิม {debtorData.address?.alley?? "-"} เป็น {debtorDataChange.address?.alley?? "-"}</p>:<></>}
-                                    {debtorData.address?.road !== debtorDataChange.address?.road ? <p>ถนน แก้ไขจากเดิม {debtorData.address?.road?? "-"} เป็น {debtorDataChange.address?.road?? "-"}</p>:<></>}
-                                    {debtorData.address?.provinceId !== debtorDataChange.address?.provinceId ? <p>จังหวัด แก้ไขจากเดิม {debtorData.address?.provinceId?? "-"} เป็น {debtorDataChange.address?.provinceId?? "-"}</p>:<></>}
-                                    {debtorData.address?.districtId !== debtorDataChange.address?.districtId ? <p>อำเภอ/เขต แก้ไขจากเดิม {debtorData.address?.districtId?? "-"} เป็น {debtorDataChange.address?.districtId?? "-"}</p>:<></>}
-                                    {debtorData.address?.subDistrictId !== debtorDataChange.address?.subDistrictId ? <p>ตำบล/แขวง แก้ไขจากเดิม {debtorData.address?.subDistrictId?? "-"} เป็น {debtorDataChange.address?.subDistrictId?? "-"}</p>:<></>}
-                                    {debtorData.address?.postalCode !== debtorDataChange.address?.postalCode ? <p>รหัสไปรษณีย์ แก้ไขจากเดิม {debtorData.address?.postalCode?? "-"} เป็น {debtorDataChange.address?.postalCode?? "-"}</p>:<></>}
+                                    {debtorData.address?.addressNumber !== debtorDataChange.address?.addressNumber ? <p>เลขที่ แก้ไขจากเดิม {debtorData.address?.addressNumber ?? "-"} เป็น {debtorDataChange.address?.addressNumber ?? "-"}</p> : <></>}
+                                    {debtorData.address?.moo !== debtorDataChange.address?.moo ? <p>หมู่ที่ แก้ไขจากเดิม {debtorData.address?.moo ?? "-"} เป็น {debtorDataChange.address?.moo ?? "-"}</p> : <></>}
+                                    {debtorData.address?.building !== debtorDataChange.address?.building ? <p>อาคาร แก้ไขจากเดิม {debtorData.address?.building ?? "-"} เป็น {debtorDataChange.address?.building ?? "-"}</p> : <></>}
+                                    {debtorData.address?.roomNumber !== debtorDataChange.address?.roomNumber ? <p>เลขที่ห้อง แก้ไขจากเดิม {debtorData.address?.roomNumber ?? "-"} เป็น {debtorDataChange.address?.roomNumber ?? "-"}</p> : <></>}
+                                    {debtorData.address?.floor !== debtorDataChange.address?.floor ? <p>ชั้นที่ แก้ไขจากเดิม {debtorData.address?.floor ?? "-"} เป็น {debtorDataChange.address?.floor ?? "-"}</p> : <></>}
+                                    {debtorData.address?.village !== debtorDataChange.address?.village ? <p>หมู่บ้าน แก้ไขจากเดิม {debtorData.address?.village ?? "-"} เป็น {debtorDataChange.address?.village ?? "-"}</p> : <></>}
+                                    {debtorData.address?.alley !== debtorDataChange.address?.alley ? <p>ตรอก/ซอย แก้ไขจากเดิม {debtorData.address?.alley ?? "-"} เป็น {debtorDataChange.address?.alley ?? "-"}</p> : <></>}
+                                    {debtorData.address?.road !== debtorDataChange.address?.road ? <p>ถนน แก้ไขจากเดิม {debtorData.address?.road ?? "-"} เป็น {debtorDataChange.address?.road ?? "-"}</p> : <></>}
+                                    {debtorData.address?.provinceId !== debtorDataChange.address?.provinceId ? <p>จังหวัด แก้ไขจากเดิม {debtorData.address?.provinceId ?? "-"} เป็น {debtorDataChange.address?.provinceId ?? "-"}</p> : <></>}
+                                    {debtorData.address?.districtId !== debtorDataChange.address?.districtId ? <p>อำเภอ/เขต แก้ไขจากเดิม {debtorData.address?.districtId ?? "-"} เป็น {debtorDataChange.address?.districtId ?? "-"}</p> : <></>}
+                                    {debtorData.address?.subDistrictId !== debtorDataChange.address?.subDistrictId ? <p>ตำบล/แขวง แก้ไขจากเดิม {debtorData.address?.subDistrictId ?? "-"} เป็น {debtorDataChange.address?.subDistrictId ?? "-"}</p> : <></>}
+                                    {debtorData.address?.postalCode !== debtorDataChange.address?.postalCode ? <p>รหัสไปรษณีย์ แก้ไขจากเดิม {debtorData.address?.postalCode ?? "-"} เป็น {debtorDataChange.address?.postalCode ?? "-"}</p> : <></>}
                                 </div>
                             </ShareSection>
                         </div>
@@ -328,7 +434,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 onDelete={() => { handleConfirmDelete(1) }}>
                                 <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน</div>
-                                <textarea value={policyDataChangeDetail} onChange={(e)=>setPolicyDataChangeDetail(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                                <textarea value={policyDataChangeDetail} onChange={(e) => setPolicyDataChangeDetail(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
                                     placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
                                 </textarea>
                             </ShareSection>
@@ -390,22 +496,32 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 <div className="space-y-8 mt-8 px-4">
                     <Panel header="รายละเอียดสัญญาหลักประกันทางธุรกิจ" defaultOpen={false}>
                         <Approvalrequestform
-                            onChange={setApprovalData}
+                            onChange={(data) => { }}
                             value={approvalData}
                             mode={mode}
                             id={assetId}
                         />
                     </Panel>
                     <Panel header="ข้อมูลผู้ให้หลักประกัน" defaultOpen={false}>
-                        <></>
+                        <PersonalGuarantorForm
+                            onChange={(data) => { }}
+                            value={guarantorData || []}
+                            mode={mode}
+                            id={assetId}
+                        />
                     </Panel>
                     <Panel header="ข้อมูลลูกหนี้" defaultOpen={false}>
-                        <></>
+                        <PersonalDebtorForm
+                            onChange={(data) => { }}
+                            value={debtorData}
+                            mode={mode}
+                            id={assetId}
+                        />
                     </Panel>
                     <Panel header="ข้อมูลสัญญาเงินกู้" defaultOpen={false}>
                         <Customercreditform
                             assetChecked={policyData}
-                            onChange={setCreditData}
+                            onChange={(data) => { }}
                             value={creditData}
                             mode={mode}
                             cbsLoanProductTypeId={cbsLoanProductTypeId}
@@ -422,7 +538,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <Amountinputform value={policyData} />
                     </Panel>
                     <Panel header="ผู้ลงนาม" defaultOpen={false}>
-                        <Insuranceform onChange={setInsuranceData} value={insuranceData} id={assetId}
+                        <Insuranceform onChange={(data) => { }} value={insuranceData} id={assetId}
                             cbsLoanProductTypeId={cbsLoanProductTypeId}
                             cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} />
                     </Panel>

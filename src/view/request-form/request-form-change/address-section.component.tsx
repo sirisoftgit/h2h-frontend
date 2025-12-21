@@ -52,27 +52,25 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
     const handleGetData = () => {
         if (id && id.length > 0) {
             id.forEach((itemId) => {
-                showLoading()
                 RequestFormService.getRegistrationCreate(itemId)
                     .then((res) => {
-                        hideLoading()
                         setProvinceDropDown(res.provinces);
                         setDistrictTypeDropDown(res.districts);
                         setSubDistrictDropDown(res.subDistricts);
                     })
                     .catch((err) => {
                         error({title:err.error})
-                        hideLoading() });
+                    });
             })
         }
     };
 
     useEffect(() => {
         handleGetData();
-    }, []);
+    }, [value]);
 
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
             <BaseForm required={true} label="เลขที่">
                 <InputText
                     placeholder="เลขที่"
