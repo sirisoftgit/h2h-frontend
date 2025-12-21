@@ -284,7 +284,7 @@ export const InventoryForm: React.FC<Props> = ({ onChange }) => {
             <InputText
               placeholder="หมู่ที่"
               value={formData.village ?? undefined}
-              maxLength={51}
+              maxLength={3}
               onChange={(e) => handleChange("village", e)}
             />
           </BaseForm>

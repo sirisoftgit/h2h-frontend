@@ -507,7 +507,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
               <InputText
                 placeholder="หมู่ที่"
                 value={formData.address?.moo ?? undefined}
-                maxLength={51}
+                maxLength={3}
                 onChange={(e) => handleChange(["address", "moo"], e)}
               />
             </BaseForm>
