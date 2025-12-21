@@ -186,18 +186,27 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
 
     setSubmited(true)
 
-    if (!selectedMachine?.machineName || !selectedMachine?.machineRegisteredNumber
-      || !selectedMachine?.machineBrand || !selectedMachine?.machineModel
-      || !selectedMachine?.machineSerialNumber || !selectedMachine?.machineQuantity
-      || !selectedMachine?.assetBahtAmount || !selectedMachine?.guaranteeBahtAmount
-      || !selectedMachine?.machineType || !selectedMachine?.yearOfManufacture
-      || !selectedMachine?.registraName || !selectedMachine?.otherCreditorAddress?.addressNumber
-      || !selectedMachine?.otherCreditorAddress?.moo || !selectedMachine?.otherCreditorAddress?.building
-      || !selectedMachine?.otherCreditorAddress?.roomNumber || !selectedMachine?.otherCreditorAddress?.floor
-      || !selectedMachine?.otherCreditorAddress?.village || !selectedMachine?.otherCreditorAddress?.alley
-      || !selectedMachine?.otherCreditorAddress?.road || !selectedMachine?.otherCreditorAddress?.provinceId
-      || !selectedMachine?.otherCreditorAddress?.districtId || !selectedMachine?.otherCreditorAddress?.subDistrictId
-      || !selectedMachine?.otherCreditorAddress?.postalCode || !selectedMachine?.referenceMachineDocumentNumber) {
+
+    if (!selectedMachine?.machineName
+      || !selectedMachine?.machineBrand
+      || !selectedMachine?.machineModel
+      || !selectedMachine?.machineSerialNumber
+      || !selectedMachine?.yearOfManufacture
+      || !selectedMachine?.machineQuantity
+      || !selectedMachine?.assetBahtAmount
+      || !selectedMachine?.guaranteeBahtAmount
+      || !selectedMachine?.registraName
+      || !selectedMachine?.otherCreditorAddress?.addressNumber
+      || !selectedMachine?.otherCreditorAddress?.moo
+      || !selectedMachine?.otherCreditorAddress?.provinceId
+      || !selectedMachine?.otherCreditorAddress?.districtId
+      || !selectedMachine?.otherCreditorAddress?.subDistrictId
+      || !selectedMachine?.otherCreditorAddress?.postalCode
+      || !selectedMachine?.referenceMachineDocumentNumber) {
+      return
+    }
+
+    if (selectedMachine.isRegisteredNumber === false && !selectedMachine?.machineType) {
       return
     }
 
@@ -236,36 +245,57 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
                 key: "status",
                 render: (data) => {
                   if (
-                    (data.machineName || 0) == 0 ||
-                    (data.machineRegisteredNumber || 0) == 0 ||
-                    (data.machineBrand || 0) == 0 ||
-                    (data.machineModel || 0) == 0 ||
-                    (data.yearOfManufacture || 0) == 0 ||
-                    (data.machineSerialNumber || 0) == 0 ||
-                    (data.machineQuantity || 0) == 0 ||
-                    (data.assetBahtAmount || 0) == 0 ||
-                    (data.guaranteeBahtAmount || 0) == 0 ||
-                    (data.machineType || 0) == 0 ||
-                    (data.registraName || 0) == 0 ||
-                    (data.otherCreditorAddress?.addressNumber || 0) == 0 ||
-                    (data.otherCreditorAddress?.moo || 0) == 0 ||
-                    (data.otherCreditorAddress?.building || 0) == 0 ||
-                    (data.otherCreditorAddress?.roomNumber || 0) == 0 ||
-                    (data.otherCreditorAddress?.floor || 0) == 0 ||
-                    (data.otherCreditorAddress?.village || 0) == 0 ||
-                    (data.otherCreditorAddress?.alley || 0) == 0 ||
-                    (data.otherCreditorAddress?.road || 0) == 0 ||
-                    (data.otherCreditorAddress?.provinceId || 0) == 0 ||
-                    (data.otherCreditorAddress?.districtId || 0) == 0 ||
-                    (data.otherCreditorAddress?.subDistrictId || 0) == 0 ||
-                    (data.otherCreditorAddress?.postalCode || 0) == 0 ||
-                    (data.referenceMachineDocumentNumber || 0) == 0
+                    registerType === "YES" &&
+                    (
+                      (data.machineName || 0) == 0 ||
+                      (data.machineBrand || 0) == 0 ||
+                      (data.machineModel || 0) == 0 ||
+                      (data.yearOfManufacture || 0) == 0 ||
+                      (data.machineSerialNumber || 0) == 0 ||
+                      (data.machineQuantity || 0) == 0 ||
+                      (data.assetBahtAmount || 0) == 0 ||
+                      (data.guaranteeBahtAmount || 0) == 0 ||
+                      (data.registraName || 0) == 0 ||
+                      (data.otherCreditorAddress?.addressNumber || 0) == 0 ||
+                      (data.otherCreditorAddress?.moo || 0) == 0 ||
+                      (data.otherCreditorAddress?.provinceId || 0) == 0 ||
+                      (data.otherCreditorAddress?.districtId || 0) == 0 ||
+                      (data.otherCreditorAddress?.subDistrictId || 0) == 0 ||
+                      (data.otherCreditorAddress?.postalCode || 0) == 0 ||
+                      (data.referenceMachineDocumentNumber || 0) == 0
+                    )
                   ) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-                  } else {
-                    return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
                   }
+
+                  if (
+                    registerType === "NO" &&
+                    (
+                      (data.machineName || 0) == 0 ||
+                      (data.machineBrand || 0) == 0 ||
+                      (data.machineModel || 0) == 0 ||
+                      (data.yearOfManufacture || 0) == 0 ||
+                      (data.machineSerialNumber || 0) == 0 ||
+                      (data.machineQuantity || 0) == 0 ||
+                      (data.assetBahtAmount || 0) == 0 ||
+                      (data.guaranteeBahtAmount || 0) == 0 ||
+                      (data.registraName || 0) == 0 ||
+                      (data.machineType || 0) == 0 ||
+                      (data.otherCreditorAddress?.addressNumber || 0) == 0 ||
+                      (data.otherCreditorAddress?.moo || 0) == 0 ||
+                      (data.otherCreditorAddress?.provinceId || 0) == 0 ||
+                      (data.otherCreditorAddress?.districtId || 0) == 0 ||
+                      (data.otherCreditorAddress?.subDistrictId || 0) == 0 ||
+                      (data.otherCreditorAddress?.postalCode || 0) == 0 ||
+                      (data.referenceMachineDocumentNumber || 0) == 0
+                    )
+                  ) {
+                    return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                  }
+
+                  return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
                 },
+
               },
             ]}
             showNo
@@ -1355,7 +1385,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
                         }
                         onChange={(val) => handleChange(["otherCreditorJuristic", "juristicTypeOtherValue"], val)}
                         disabled={!Is}
-                        />
+                      />
                     </BaseForm>
 
 
