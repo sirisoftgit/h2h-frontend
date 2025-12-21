@@ -107,7 +107,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 setCreditData(res.oldRequestForm);
                 setInsuranceData({
                     assignedRM1: res.assignedRM1,
-                    assignedRM2: res.assignedRM2,
+                    assignedRm2: res.assignedRm2,
+                    witness1: res.witness1,
                 });
                 setPolicyData(res.assetItem || {});
                 if (true) {//download old files
@@ -122,7 +123,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 setDebtorDataChange(res.debtorInfo || {});
                 setInsuranceDataChange({
                     assignedRM1: res.assignedRM1,
-                    assignedRM2: res.assignedRM2,
+                    assignedRm2: res.assignedRm2,
+                    witness1: res.witness1,
                 });
                 setPolicyDataChange(res.assetItem || {});
 
@@ -195,6 +197,12 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     ?.dateOfIssue ?? "",
                             debtorInfo: (currentEditTarget.includes(4) || currentEditTarget.includes(5)) ? debtorDataChange : debtorData,
                             collacteralOwnerInfos: ((currentEditTarget.includes(2) || currentEditTarget.includes(3)) ? (guarantorDataChange || []) : (guarantorData || [])),
+                            assignedRm2:
+                                (insuranceDataChange as IinsuranceProps)
+                                    ?.assignedRm2,
+                            witness1:
+                                (insuranceDataChange as IinsuranceProps)
+                                    ?.witness1,
                         },
                     },
                 };
