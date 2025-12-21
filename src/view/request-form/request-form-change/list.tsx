@@ -73,6 +73,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
 
     //new data set
+    const [approvalDataChange, setApprovalDataChange] =useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
     const [guarantorDataChange, setGuarantorDataChange] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
     const [debtorDataChange, setDebtorDataChange] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
     const [policyDataChange, setPolicyDataChange] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
@@ -120,6 +121,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 setCbsLoanProductSubTypeId(res.cbsLoanProductSubTypeId)
                 setCbsLoanProductTypeId(res.cbsLoanProductTypeId)
 
+                setApprovalDataChange(res)
                 setGuarantorDataChange(res.collacteralOwnerInfos || []);
                 setDebtorDataChange(res.debtorInfo || {});
                 setInsuranceDataChange({
@@ -212,7 +214,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                 const payload: IRegistrationPayloadForChange = {
                     requestFormId:
-                        (approvalData as IRegistrationGetEditResponse)?.requestFormId ??
+                        (approvalDataChange as IRegistrationGetEditResponse)?.requestFormId ??
                         0,
                     branchId:
                         (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
