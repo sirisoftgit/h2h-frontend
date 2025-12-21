@@ -176,7 +176,6 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
               { header: "ไร่", key: "raiQuantity" },
               { header: "งาน", key: "nganQuantity" },
               { header: "ตารางวา", key: "squareWaQuantity" },
-              { header: "ชนิดพันธุ์ไม้", key: "treeTypeId" },
               { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" },
               {
                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
