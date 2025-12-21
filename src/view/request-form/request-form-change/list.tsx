@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import PopupDialog, { IPopupRef } from "../../../component/ui/popupdialog.component";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
@@ -11,8 +11,26 @@ import { useDialog } from "../../../component/ui/dialog.component";
 import Panel from "../../../component/ui/panel.component";
 import { DBDresponseform } from "../businesssecurityagreement/dbdresponseform";
 import { Insuranceform } from "../businesssecurityagreement/insuranceform";
-import { IinsuranceProps } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { ICreditProps, IinsuranceProps, IPersonInfo, IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { RequestFormChangeForm } from "./requestformchangeform";
+import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
+import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
+import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
+import { Approvalrequestform } from "../businesssecurityagreement/approvalrequestform";
+import PersonalGuarantorForm from "../businesssecurityagreement/personalhguarantorform";
+import CorporateGuarantorForm from "../businesssecurityagreement/corporateguarantorform";
+import { Customercreditform } from "../businesssecurityagreement/customercreditform";
+import { Policydetailsform } from "../businesssecurityagreement/policydetailsform";
+import { Amountinputform } from "../businesssecurityagreement/amountInputform";
+import BaseForm from "../../../component/ui/baseform.component";
+import SingleRadio from "../../../component/ui/radiobutton.component";
+import { COLORS } from "../../../const/color.const";
+import PersonalAddressForm from "./address-section.component";
+import PersonalInfoForm from "./personalinfo-section.component";
+import RequestFormService from "../../../service/requestform.service";
+import { api } from "../../../service/http.service";
+import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
+import { IChangeRegistrationOption } from "../../../model/request-form/change/requestformchange.model";
 
 type Params = {
     id?: string;
@@ -25,48 +43,80 @@ const InsuranceregistrationChangePage: React.FC = () => {
     //edit popup ref
     const popupRef = useRef<IPopupRef>(null);
 
-    //old data set
-    const [prevData, setPrevDate] = useState<any>({});
-
-    //new data set
-    const [editData, setEditData] = useState<any>({});
-
     //control prev or edit
     const [currentEditTarget, setCurrentEditTarget] = useState<number[]>([])
     const [currentEditTargetDialog, setCurrentEditTargetDialog] = useState<number[]>([])
 
-    const [listCkeckBox, setCheckBox] = useState<{ id: number, text: string, children?: any[] }[]>([
-        {
-            id: 1,
-            text: "section 1",
-            children: [
-                {
-                    id: 5,
-                    text: "section 5"
-                },
-                {
-                    id: 6,
-                    text: "section 6"
-                }
-            ]
-        },
-        {
-            id: 2,
-            text: "section 2"
-        },
-        {
-            id: 3,
-            text: "section 3"
-        },
-        {
-            id: 4,
-            text: "section 4"
-        }
-    ])
+    const [listCkeckBox, setCheckBox] = useState<IChangeRegistrationOption[]>([])
+
+    const [status, setStatus] = useState<number>(); //doc status id
+
+    //old data set
+    const [assetId, setAssetId] = useState<number[]>([]);
+    const [cbsLoanProductSubTypeId, setCbsLoanProductSubTypeId] = useState<number>();
+    const [cbsLoanProductTypeId, setCbsLoanProductTypeId] = useState<number>();
+
+    const [dbdData, setDbdData] = useState({}); //ผลการตอบกลับจาก DBD
+    const [approvalData, setApprovalData] =
+        useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
+    const [guarantorData, setGuarantorData] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
+    const [debtorData, setDebtorData] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
+    const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
+    const [policyData, setPolicyData] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
+    const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
+    const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
+
+    const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
+    const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
+
+    //new data set
+    const [guarantorDataChange, setGuarantorDataChange] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
+    const [debtorDataChange, setDebtorDataChange] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
+    const [policyDataChange, setPolicyDataChange] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
+    const [insuranceDataChange, setInsuranceDataChange] = useState<IinsuranceProps>({}); //ผู้ลงนาม
+
+    const [templateChange, setTemplateChange] = useState<IFileAttachmentTemplate[]>([])
+    const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
+    const [selectCancelReason, setSelectCancelReason] = useState<number | undefined>(1)
+    const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
+    const uploadRefsChange = useRef<Record<string, IUploadSessionRef | null>>({});
+
+    const [downloadUrl, setDownloadUrl] = useState<string>("");
+    const [submited, setSubmited] = useState<boolean>(false);
 
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
     const { openConfirmDialog } = useDialog();
+
+    useEffect(() => {
+        showLoading();
+        RequestFormService.getRegistrationChangeById(Number(id))
+            .then((res) => {
+                console.log(res)
+                setCheckBox(res.changeRegistrationOptions)
+                setCurrentEditTarget(res.selectedChangeOptions)
+
+                setDebtorDataChange(res.debtorInfo || {});
+                setGuarantorDataChange(
+                    res.collacteralOwnerInfos ||
+                    []
+                );
+                setInsuranceDataChange({
+                    assignedRM1: res.assignedRM1,
+                    assignedRM2: res.assignedRM2,
+                });
+                setPolicyDataChange(res.assetItem || {});
+
+                hideLoading();
+
+                if ((res.statusId ?? 0) >= 2) { }
+            })
+            .catch((err) => {
+                error({ title: err.error });
+                hideLoading();
+            });
+
+    }, [mode, id]);
 
     const handleConfirmDelete = (section: number) => {
         openConfirmDialog({
@@ -74,17 +124,23 @@ const InsuranceregistrationChangePage: React.FC = () => {
             message: "ยืนยันการลบข้อมูลใช่หรือไม่ ?",
             onClose: () => { },
             onConfirm: () => {
-                const removeTarget = listCkeckBox.find((target) => (target.id === section))
+                const removeTarget = listCkeckBox.find((target) => (target.changeRegistrationOptionId === section))
                 if (removeTarget) {
                     const removeArray: number[] = []
                     removeArray.push(section)
-                    removeTarget.children?.forEach((child) => {
-                        removeArray.push(child.id)
+                    removeTarget.subChangeRegistrationOptions?.forEach((child) => {
+                        removeArray.push(child.changeRegistrationOptionId)
                     })
                     setCurrentEditTarget(currentEditTarget.filter((item) => { return !removeArray.includes(item) }))
                 }
             },
         })
+    }
+
+    const handleSave = (saveMode: "save" | "draft" | "cancel") => { }
+
+    const handleResetField = (checkBoxId: number) => {
+        //reset logic here
     }
 
     return (
@@ -95,57 +151,61 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         {listCkeckBox.map((list, index) => {
                             return <div key={index}>
                                 <Checkbox
-                                    label={list.text}
-                                    checked={currentEditTargetDialog.includes(list.id)} bgColor="#009640"
+                                    label={list.optionName}
+                                    checked={currentEditTargetDialog.includes(list.changeRegistrationOptionId)} bgColor="#009640"
                                     onChange={() => {
-                                        if (currentEditTargetDialog.indexOf(list.id) === -1) {
+                                        if (currentEditTargetDialog.indexOf(list.changeRegistrationOptionId) === -1) {
                                             const checkArray: number[] = []
-                                            list.children?.forEach((localChild) => {
-                                                checkArray.push(localChild.id)
+                                            list.subChangeRegistrationOptions?.forEach((localChild) => {
+                                                checkArray.push(localChild.changeRegistrationOptionId)
                                             })
-                                            setCurrentEditTargetDialog([...currentEditTargetDialog, list.id,...checkArray]);
+                                            setCurrentEditTargetDialog([...currentEditTargetDialog, list.changeRegistrationOptionId, ...checkArray]);
                                         }
                                         else {
                                             const checkArray: number[] = []
-                                            list.children?.forEach((localChild) => {
-                                                checkArray.push(localChild.id)
+                                            list.subChangeRegistrationOptions?.forEach((localChild) => {
+                                                checkArray.push(localChild.changeRegistrationOptionId)
                                             })
-                                            setCurrentEditTargetDialog(currentEditTargetDialog.filter((item) => { return item != list.id && !checkArray.includes(item) }))
+                                            setCurrentEditTargetDialog(currentEditTargetDialog.filter((item) => { return item != list.changeRegistrationOptionId && !checkArray.includes(item) }))
+                                            //clear all child field
+                                            handleResetField(list.changeRegistrationOptionId)
                                         }
                                     }}
                                 />
                                 {
-                                    list.children && <div className="pl-[2rem] pt-[0.7rem] grid grid-cols-1 gap-[0.7rem]">
+                                    list.subChangeRegistrationOptions && <div className="pl-[2rem] pt-[0.7rem] grid grid-cols-1 gap-[0.7rem]">
                                         {
-                                            list.children.map((child, index) => {
+                                            list.subChangeRegistrationOptions.map((child, index) => {
                                                 return <div key={index}>
                                                     <Checkbox
-                                                        label={child.text}
-                                                        checked={currentEditTargetDialog.includes(child.id)} bgColor="#009640"
+                                                        label={child.optionName}
+                                                        checked={currentEditTargetDialog.includes(child.changeRegistrationOptionId)} bgColor="#009640"
                                                         onChange={() => {
-                                                            if (currentEditTargetDialog.indexOf(child.id) === -1) {
-                                                                if (currentEditTargetDialog.indexOf(list.id) === -1) {
-                                                                    setCurrentEditTargetDialog([...currentEditTargetDialog, list.id, child.id]);
+                                                            if (currentEditTargetDialog.indexOf(child.changeRegistrationOptionId) === -1) {
+                                                                if (currentEditTargetDialog.indexOf(list.changeRegistrationOptionId) === -1) {
+                                                                    setCurrentEditTargetDialog([...currentEditTargetDialog, list.changeRegistrationOptionId, child.changeRegistrationOptionId]);
                                                                 }
                                                                 else {
-                                                                    setCurrentEditTargetDialog([...currentEditTargetDialog, child.id]);
+                                                                    setCurrentEditTargetDialog([...currentEditTargetDialog, child.changeRegistrationOptionId]);
                                                                 }
                                                             }
                                                             else {
                                                                 const bufferList = [...currentEditTargetDialog]
                                                                 const checkArray: number[] = []
-                                                                list.children?.forEach((localChild) => {
-                                                                    if (child.id !== localChild.id) checkArray.push(localChild.id)
+                                                                list.subChangeRegistrationOptions?.forEach((localChild) => {
+                                                                    if (child.changeRegistrationOptionId !== localChild.changeRegistrationOptionId) checkArray.push(localChild.changeRegistrationOptionId)
                                                                 })
 
                                                                 const hasSome = checkArray.some((id) => bufferList.includes(id));
 
                                                                 if (!hasSome) {
-                                                                    setCurrentEditTargetDialog(currentEditTargetDialog.filter((item) => { return (item != child.id) && (item != list.id) }))
+                                                                    setCurrentEditTargetDialog(currentEditTargetDialog.filter((item) => { return (item != child.changeRegistrationOptionId) && (item != list.changeRegistrationOptionId) }))
                                                                 }
                                                                 else {
-                                                                    setCurrentEditTargetDialog(currentEditTargetDialog.filter((item) => { return item != child.id }))
+                                                                    setCurrentEditTargetDialog(currentEditTargetDialog.filter((item) => { return item != child.changeRegistrationOptionId }))
                                                                 }
+                                                                //clearfield
+                                                                handleResetField(child.changeRegistrationOptionId)
                                                             }
                                                         }}
                                                     />
@@ -208,39 +268,239 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             </div>
                         </div>
                         {/*all section*/}
-                        <div className={`${currentEditTarget.includes(1) ? "" : "hidden"} w-full`}>
-                            <ShareSection header={"Section 1"}
-                                onDelete={() => { handleConfirmDelete(1) }}>
+                        <div className={`${currentEditTarget.includes(2) || (currentEditTarget.includes(3)) ? "" : "hidden"} w-full`}>
+                            <ShareSection header={"ข้อมูลผู้ให้หลักประกัน"} defaultOpen={true}
+                                onDelete={() => { handleConfirmDelete((currentEditTarget.includes(2) ? 2 : 3)) }}>
                                 This is Section 1 Body
                             </ShareSection>
                         </div>
-                        <div className={`${currentEditTarget.includes(2) ? "" : "hidden"} w-full`}>
-                            <ShareSection header={"Section 2"}
-                                onDelete={() => { handleConfirmDelete(2) }}>
-                                This is Section 2 Body
-                            </ShareSection>
-                        </div>
-                        <div className={`${currentEditTarget.includes(3) ? "" : "hidden"} w-full`}>
-                            <ShareSection header={"Section 3"}
-                                onDelete={() => { handleConfirmDelete(3) }}>
-                                This is Section 3 Body
-                            </ShareSection>
-                        </div>
                         <div className={`${currentEditTarget.includes(4) ? "" : "hidden"} w-full`}>
-                            <ShareSection header={"Section 4"}
+                            <ShareSection header={"ข้อมูลลูกหนี้"} defaultOpen={true}
                                 onDelete={() => { handleConfirmDelete(4) }}>
-                                This is Section 4 Body
+                                <PersonalInfoForm
+                                    value={debtorDataChange}
+                                    onChange={setDebtorDataChange}
+                                    mode={mode}
+                                    id={assetId}
+                                    submited={submited} />
+                            </ShareSection>
+                        </div>
+                        <div className={`${currentEditTarget.includes(5) ? "" : "hidden"} w-full`}>
+                            <ShareSection header={"ข้อมูลที่อยู่ลูกหนี้"} defaultOpen={true}
+                                onDelete={() => { handleConfirmDelete(5) }}>
+                                <PersonalAddressForm
+                                    value={debtorDataChange}
+                                    onChange={setDebtorDataChange}
+                                    mode={mode}
+                                    id={assetId}
+                                    submited={submited} />
+                            </ShareSection>
+                        </div>
+                        <div className={`${currentEditTarget.includes(1) ? "" : "hidden"} w-full`}>
+                            <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true}
+                                onDelete={() => { handleConfirmDelete(1) }}>
+                                <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} />
                             </ShareSection>
                         </div>
                     </div>
 
                     <Panel header="ผู้ลงนาม" defaultOpen={true}>
-                        <Insuranceform onChange={() => { }} />
+                        <Insuranceform onChange={setInsuranceDataChange} value={insuranceDataChange} id={assetId}
+                            cbsLoanProductTypeId={cbsLoanProductTypeId}
+                            cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} />
                     </Panel>
+
+                    {/*ไฟล์ที่แนบแล้ว*/}
+                    {((status ?? 0) >= 3) && templateChange.map((templateGroup, index) => {
+                        return <div key={index}>
+                            <div className="space-y-[1.5rem]">
+                                <Panel header={templateGroup.attachmentGroupName} defaultOpen={true}>
+                                    {
+                                        (index === (templateChange.length - 1)) && cancelReason.length > 0 && <BaseForm key={index}
+                                            label={"กรณีลูกค้ามีเหตุผิดปกติ"}
+                                            required={true}
+                                        ><div className="flex gap-[2rem] mt-[0.5rem]">
+                                                {
+                                                    cancelReason.map((reason, index) => {
+                                                        return <SingleRadio key={index}
+                                                            selectedValue={selectCancelReason ?? undefined} value={reason.cancelReasonId} label={reason.cancelReasonTh}
+                                                            disabled={true}
+                                                            onChange={() => { }}
+                                                        ></SingleRadio>
+                                                    })
+                                                }
+                                            </div></BaseForm>
+                                    }
+                                    {templateGroup.templates.map((template, index) => {
+                                        return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? "hidden" : ""}`}><BaseForm
+                                            label={template.templateNameTh}
+                                            required={template.isRequired}
+                                        >
+                                            <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
+                                                initialFiles={template.attachmentItems} disabled={true} hideUploadArea={true}
+                                                required={template.isRequired} ignore={(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? true : false} />
+                                            {((template.isRequired && (errorTemplateName.includes(template.templateNameEn) ? true : false))) && (
+                                                <div
+                                                    className="mt-[5px] text-[14px] font-normal"
+                                                    style={{ color: "#dc2626" }}
+                                                >
+                                                    กรุณาแนบไฟล์
+                                                </div>
+                                            )}
+                                        </BaseForm></div>
+                                    })}
+                                </Panel>
+                            </div>
+                        </div>
+                    })}
                 </div>
             </Layout>
             <Layout header="ข้อมูลสัญญาหลักประกัน">
-                {"ข้อมูลเก่า"}
+                <div className="space-y-8 mt-8 px-4">
+                    <Panel header="รายละเอียดสัญญาหลักประกันทางธุรกิจ" defaultOpen={false}>
+                        <Approvalrequestform
+                            onChange={setApprovalData}
+                            value={approvalData}
+                            mode={mode}
+                            id={assetId}
+                        />
+                    </Panel>
+                    <Panel header="ข้อมูลผู้ให้หลักประกัน" defaultOpen={false}>
+                        <></>
+                    </Panel>
+                    <Panel header="ข้อมูลลูกหนี้" defaultOpen={false}>
+                        <></>
+                    </Panel>
+                    <Panel header="ข้อมูลสัญญาเงินกู้" defaultOpen={false}>
+                        <Customercreditform
+                            assetChecked={policyData}
+                            onChange={setCreditData}
+                            value={creditData}
+                            mode={mode}
+                            cbsLoanProductTypeId={cbsLoanProductTypeId}
+                            cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
+                        />
+                    </Panel>
+                    <Panel header="รายละเอียดหลักประกัน" defaultOpen={false}>
+                        <Policydetailsform value={policyData} id={assetId} />
+                    </Panel>
+                    <Panel
+                        header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์"
+                        defaultOpen={false}
+                    >
+                        <Amountinputform value={policyData} />
+                    </Panel>
+                    <Panel header="ผู้ลงนาม" defaultOpen={true}>
+                        <Insuranceform onChange={setInsuranceData} value={insuranceData} id={assetId}
+                            cbsLoanProductTypeId={cbsLoanProductTypeId}
+                            cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} />
+                    </Panel>
+                    {/*Old Files Upload */}
+                    {
+                        template.map((templateGroup, index) => {
+                            return <div key={index}>
+                                <div className="space-y-[1.5rem]">
+                                    <Panel header={templateGroup.attachmentGroupName}>
+                                        {templateGroup.templates.map((template, index) => {
+                                            return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? "hidden" : ""}`}><BaseForm
+                                                label={template.templateNameTh}
+                                                required={template.isRequired}
+                                            >
+                                                <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
+                                                    initialFiles={template.attachmentItems} disabled={true} hideUploadArea={true}
+                                                    required={template.isRequired} ignore={(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? true : false} />
+                                            </BaseForm></div>
+                                        })}
+                                    </Panel>
+                                </div>
+                            </div>
+                        })
+                    }
+                </div>
+                {/* ปุ่มด้านล่าง */}
+                <div className="flex justify-end gap-3 mt-8 px-4">
+                    <div className="w-[90px] h-[40px]">
+                        <Link to={"/request-form"}>
+                            <Button
+                                text="ย้อนกลับ"
+                                bgColor={`${COLORS.BLACK[500]}`}
+                                textColor="#ffffffff"
+                                className="w-[140px] h-[34px]"
+                            />
+                        </Link>
+                    </div>
+                    {([2, 3, 5, 10].includes(status ?? 0)) && <>
+                        <div className="w-[90px] h-[40px]">
+                            <a href={downloadUrl} target="_blank">
+                                <Button
+                                    text="ดูตัวอย่าง"
+                                    bgColor={`#B3E5FC`}
+                                    textColor="#1565C0"
+                                />
+                            </a>
+                        </div>
+                        <div className="w-[90px] h-[40px]">
+                            {((status ?? 0) < 3) ?
+                                <Button
+                                    text="ดาวน์โหลด"
+                                    bgColor={COLORS.BLACK[400]}
+                                    textColor="#ffffffff"
+                                    disabled={(status ?? 0) < 3}
+                                /> :
+                                <a href={downloadUrl} target="_blank" rel="noopener noreferrer" download={"สัญญาหลักประกันทางธุรกิจ"}>
+                                    <Button
+                                        text="ดาวน์โหลด"
+                                        bgColor={"#D7FFD8"}
+                                        textColor="#006064"
+                                    />
+                                </a>
+                            }
+                        </div>
+                        <div className="w-[90px] h-[40px]">
+                            {(status ?? 0) < 3 ?
+                                <Button
+                                    text="แนบไฟล์"
+                                    bgColor={COLORS.BLACK[400]}
+                                    textColor="#ffffffff"
+                                    disabled={(status ?? 0) < 3}
+                                /> :
+                                <Link to={"/request-form/fileattachment/" + id}>
+                                    <Button
+                                        text="แนบไฟล์"
+                                        bgColor={"#FFEBAC"}
+                                        textColor="#404040"
+                                    />
+                                </Link>
+                            }
+                        </div>
+                        <div className="w-[90px] h-[40px]">
+                            <Button
+                                text="บันทึกร่าง"
+                                bgColor="#ffe0b2"
+                                textColor="#f17e1c"
+                                onClick={() => handleSave("draft")}
+                            />
+                        </div>
+
+                        <div className="w-[100px] h-[40px]">
+                            <Button
+                                text="ยกเลิกร่าง"
+                                bgColor={`#FFA4A7`}
+                                textColor="#CF171D"
+                                onClick={() => handleSave("cancel")}
+                            />
+                        </div>
+
+                        <div className="w-[90px] h-[40px]">
+                            <Button
+                                text="บันทึก"
+                                bgColor={`${COLORS.GREEN[600]}`}
+                                textColor="#ffffff"
+                                onClick={() => handleSave("save")}
+                            />
+                        </div>
+                    </>}
+                </div>
             </Layout>
         </>)
 }
