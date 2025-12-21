@@ -223,7 +223,7 @@ const InsuranceregistrationPage: React.FC = () => {
               assetItem: policyData,
 
               debtorInfo: debtorData,
-              collacteralOwnerInfo: guarantorData || [],
+              collacteralOwnerInfos: guarantorData || [],
             },
           },
         };

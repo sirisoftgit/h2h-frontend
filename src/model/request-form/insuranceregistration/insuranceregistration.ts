@@ -37,7 +37,7 @@ export interface IRequestForm {
 
   assetItem: IAssetItem;
 
-  collacteralOwnerInfo: IPersonInfo[];
+  collacteralOwnerInfos: IPersonInfo[];
   debtorInfo: IPersonInfo;
 }
 
