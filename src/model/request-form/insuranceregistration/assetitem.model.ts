@@ -310,3 +310,10 @@ export interface IAssetItemTree {
   village?: string;
 }
 
+export interface IAssetItemTreeType {
+    assetItemTreeId: number
+    treeTypeId: number | null
+    treeTypeOtherDetail: string | null
+    treeQuantity: number | null
+    isDisable: boolean
+}
