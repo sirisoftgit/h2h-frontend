@@ -156,6 +156,8 @@ export const CustomerJuristicMapping: React.FC = () => {
             suffix: data.suffix,
         });
         setErrorMessage({})
+                    handleGetDbd();
+                    handleGetCbs();
         popupRef.current?.openPopup();
     };
 

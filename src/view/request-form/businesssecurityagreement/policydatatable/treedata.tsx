@@ -8,6 +8,7 @@ import { COLORS } from "../../../../const/color.const";
 import {
   IAssetItemMachine,
   IAssetItemTree,
+  IAssetItemTreeType,
 } from "../../../../model/request-form/insuranceregistration/assetitem.model";
 import BaseForm from "../../../../component/ui/baseform.component";
 import SingleRadio from "../../../../component/ui/radiobutton.component";
@@ -29,6 +30,7 @@ import CurrencyTextService from "../../../../service/currencytext.service";
 import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import TreeTypeService from "../../../../service/treedata.service";
 import ITitleDeedTypeMasterService from "../../../../service/treedata.service";
+import DataTableEdit from "../../../../component/ui/datatableedit.component";
 
 
 interface ITreeProps {
@@ -36,11 +38,18 @@ interface ITreeProps {
   onChange?: (data: IAssetItemTree[]) => void;
   id?: number[]
 }
-
+interface IFormDataArray extends IAssetItemTreeType {
+    assetItemTreeId: number
+    treeTypeId: number | null
+    treeTypeOtherDetail: string | null
+    treeQuantity: number | null
+    isDisable: boolean
+}
 export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedTree, setSelectedTree] = useState<IAssetItemTree | null>(null);
 
+  const [formDataArray, setFormDataArray] = useState<IFormDataArray[]>([]);
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -453,6 +462,55 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
             </BaseForm>
 
 
+            <div className="w-full">
+              <DataTableEdit
+                header="รายการประเภทผลิตภัณฑ์"
+                addButtonText="เพิ่ม"
+                showAdd
+                showAction
+                addFunction={() => {
+                  setFormDataArray([...formDataArray, {
+    assetItemTreeId: 0,
+    treeTypeId: null,
+    treeTypeOtherDetail: null,
+    treeQuantity: null,
+    isDisable: false
+                  }])
+                }}
+                showDelete
+                deleteFunction={(data: IFormDataArray, index) => {
+                  setFormDataArray(prevItems => {
+                    const newItems = prevItems.slice();
+                    newItems.splice(index, 1);
+                    return newItems;
+                  })
+                }}
+                onChange={(newRow, index) => {
+                  setFormDataArray(prev => {
+                    const Buffer = [...prev]
+                    Buffer[index] = newRow
+                    return Buffer
+                  })
+                }}
+                data={formDataArray}
+                columns={[{
+                  header: "ชนิดพันธุ์ไม้",
+                  key: "cbsProductTypeCode",
+                  required: true,
+                  class: "font-medium whitespace-nowrap min-w-[200px]",
+                  placeHolder: "รหัสประเภทผลิตภัณฑ์",
+                  maxLength: 4,
+                }, {
+                  header: "ประเภทผลิตภัณฑ์",
+                  key: "cbsProductTypeName",
+                  required: true,
+                  class: "font-medium whitespace-nowrap min-w-[200px]",
+                  placeHolder: "ประเภทผลิตภัณฑ์",
+                  maxLength: 100,
+                }]}
+                submited={submited}
+              />
+            </div>
             <BaseForm label="จำนวนรวม (ต้น)">
               <InputNumberFormat
                 value={selectedTree?.iAssetTree?.reduce(
