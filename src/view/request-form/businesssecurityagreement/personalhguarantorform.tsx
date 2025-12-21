@@ -199,7 +199,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
             },
             {
               header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                return data.individualInfo?.identificationDocument?.value
+                return data.individualInfo?.identificationDocumentValue
               },
             },
             {
@@ -279,7 +279,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 placeholder="13 หลัก"
                 maxLength={13}
                 value={
-                  formData.individualInfo?.identificationDocument?.value?.toString() ??
+                  formData.individualInfo?.identificationDocumentValue?.toString() ??
                   undefined
                 }
                 onChange={(e) =>

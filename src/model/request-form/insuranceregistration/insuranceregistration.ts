@@ -80,9 +80,10 @@ export interface IIndividualInfo {
   lastNameTh?: string;
   countryMaster?: ICountryMaster
   identificationDocumentId?: number;
+  identificationDocumentValue?: string;
   identificationDocumentTypeMasterId?: number;
   identificationDocumentTypeMaster?: IIdentificationDocumentType
-  identificationDocument?: IdentificationDocument
+  // identificationDocument?: IdentificationDocument
   group?: string;
   nationalityId?: number;
   phoneNumber?: string;

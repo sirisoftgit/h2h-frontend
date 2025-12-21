@@ -220,7 +220,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
                   },
                   {
                     header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                      return data.individualInfo?.identificationDocument?.value
+                      return data.individualInfo?.identificationDocumentValue
                     },
                   },
                   {
