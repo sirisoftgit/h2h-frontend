@@ -9,7 +9,8 @@ export interface IAssetItemForCreate {
     assetTypeId: number
     assetType: string,
     collateralNumber: string,
-    collateralValue: string
+    collateralValue: string,
+    isDisable: boolean
 }
 
 export interface IDataForCreate {
