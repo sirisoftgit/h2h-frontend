@@ -52,10 +52,8 @@ interface Props {
   mode?: "edit" | "view" | undefined;
   id?: number[]
   submited?: boolean
-  cbsLoanProductTypeId?: number
-  cbsLoanProductSubTypeId?: number
 }
-const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id, submited, cbsLoanProductTypeId, cbsLoanProductSubTypeId }) => {
+const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id, submited,}) => {
 
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([]);
 
@@ -224,6 +222,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value, id, submit
           />
         </BaseForm>
       )}
+      
       {!Is && (
         <BaseForm required label="ชื่อ">
           <InputText

@@ -169,6 +169,8 @@ export interface IRegistrationCreate {
   claimspecificDebtor: []
   identificationDocumentType: []
   prefixs: []
+  titleDeeds:[]
+  treeTypeOption:[]
 }
 
 export interface IEmployeeProps {

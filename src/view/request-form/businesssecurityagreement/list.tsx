@@ -340,10 +340,27 @@ const InsuranceregistrationPage: React.FC = () => {
 
           }
           if (approvalData.collacteralOwnerInfos) {
+
+            const Is = debtorData.personType?.personTypeId === 2
+
             guarantorData.forEach((data, index) => {
               if (!data) {
                 errorInput.push(`collacteralOwnerInfos[${index}]`)
                 return
+              }
+
+              if (Is) {
+                if (!data.juristicInfo?.juristicTypeId) {
+                  errorInput.push(
+                    `collacteralOwnerInfos[${index}].juristicInfo.juristicTypeId`
+                  )
+                }
+
+                if (!data.juristicInfo?.juristicNameTh) {
+                  errorInput.push(
+                    `collacteralOwnerInfos[${index}].juristicInfo.juristicNameTh`
+                  )
+                }
               }
 
               if (!data.address?.addressNumber) {
@@ -475,12 +492,6 @@ const InsuranceregistrationPage: React.FC = () => {
               if (!data.subDistrictId) {
                 errorInput.push(
                   `assetItemTree[${index}].subDistrictId`
-                )
-              }
-
-              if (!data.treeQuantity) {
-                errorInput.push(
-                  `assetItemTree[${index}].treeQuantity`
                 )
               }
             })
@@ -724,16 +735,15 @@ const InsuranceregistrationPage: React.FC = () => {
 
           {/* ---------------- ผู้ให้หลักประกัน ---------------- */}
           <Panel header="ข้อมูลผู้ให้หลักประกัน" defaultOpen={true}>
-            {guarantorType === "personal" ? (
-              <PersonalGuarantorForm
-                onChange={setGuarantorData}
-                value={guarantorData || []}
-                mode={mode}
-                id={assetId}
-              />
-            ) : (
-              <CorporateGuarantorForm />
-            )}
+
+            <PersonalGuarantorForm
+              onChange={setGuarantorData}
+              value={guarantorData || []}
+              mode={mode}
+              id={assetId}
+            />
+
+
           </Panel>
 
           {/* ---------------- ลูกหนี้ ---------------- */}
@@ -744,8 +754,6 @@ const InsuranceregistrationPage: React.FC = () => {
               mode={mode}
               id={assetId}
               submited={submited}
-              cbsLoanProductTypeId={cbsLoanProductTypeId}
-              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
             />
           </Panel>
 
