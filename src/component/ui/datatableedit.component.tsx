@@ -1,4 +1,5 @@
 import { Button } from "./button.component";
+import InputNumberFormat from "./inputnumber.component";
 import InputText from "./inputtext.component";
 import TooltipCustom from "./tooltipcustom.component";
 
@@ -8,8 +9,10 @@ interface IColumn<T> {
     placeHolder?: string
     required?: boolean;
     class?: string;
-    type?: "date" | "datetime" | "time" | "text" | "number";
-    maxLength?:number
+    type?: "date" | "datetime" | "time" | "text" | "number" | "custom";
+    maxLength?: number
+    disabled?: boolean | ((row: T, index: number) => boolean);
+    render?: (row: T, index: number) => React.ReactNode;
 }
 
 interface IDataTableEditProps<T> {
@@ -29,8 +32,8 @@ interface IDataTableEditProps<T> {
     deleteFunction?: (data: T, index: number) => void;
     submited?: boolean,
     disabled?: boolean,
-    
-    errorMessages?:any[],
+
+    errorMessages?: any[],
 }
 
 export default function DataTableEdit<
@@ -116,7 +119,24 @@ export default function DataTableEdit<
                                         >
                                             {
                                                 col.type && (col.type !== "text") ?
-                                                    <>{/*other type add it here*/}</>
+                                                    (col.type === "number") ? <>
+                                                        <InputNumberFormat
+                                                            value={row[col.key as keyof T]}
+                                                            onChange={(val: number | null) => {
+                                                                console.log("num-" , val)
+                                                                const newRow = { ...row, [col.key]: val };
+                                                                onChange(newRow, index);
+                                                            }}
+                                                            required={col.required}
+                                                            submited={submited}
+                                                            disabled={
+                                                                typeof col.disabled === "function"
+                                                                    ? col.disabled(row, index)
+                                                                    : col.disabled ?? disabled
+                                                            } />
+                                                    </> :
+                                                        (col.render !== undefined) ? <>{col.render?.(row, index)}</> :
+                                                            <></>
                                                     :
                                                     <>
                                                         <InputText
@@ -128,9 +148,13 @@ export default function DataTableEdit<
                                                             }}
                                                             required={col.required}
                                                             submited={submited}
-                                                            disabled={disabled}
+                                                            disabled={
+                                                                typeof col.disabled === "function"
+                                                                    ? col.disabled(row, index)
+                                                                    : col.disabled ?? disabled
+                                                            }
                                                             maxLength={col.maxLength}
-                                                            forceErrorMessage={(errorMessages? ((errorMessages[index])?(errorMessages[index])[col.key]?? undefined : undefined): undefined)}
+                                                            forceErrorMessage={(errorMessages ? ((errorMessages[index]) ? (errorMessages[index])[col.key] ?? undefined : undefined) : undefined)}
                                                         />
                                                     </>
                                             }

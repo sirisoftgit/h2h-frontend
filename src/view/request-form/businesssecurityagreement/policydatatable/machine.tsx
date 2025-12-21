@@ -166,6 +166,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id }) => {
       return updated;
     });
   };
+  
   const formatThaiDate = (date?: string) => {
     if (!date) return "";
 

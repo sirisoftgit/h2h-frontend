@@ -9,6 +9,7 @@ import {
   IAssetItemMachine,
   IAssetItemTree,
   IAssetItemTreeType,
+  ITreeType,
 } from "../../../../model/request-form/insuranceregistration/assetitem.model";
 import BaseForm from "../../../../component/ui/baseform.component";
 import SingleRadio from "../../../../component/ui/radiobutton.component";
@@ -22,6 +23,7 @@ import {
   IProvinceMaster,
   ISubDistrictMaster,
   ITitleDeedTypeMaster,
+  ITreeTypeMaster,
 } from "../../../../model/master/masterdata.model";
 import { useToast } from "../../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../../component/ui/loading.component";
@@ -38,18 +40,18 @@ interface ITreeProps {
   onChange?: (data: IAssetItemTree[]) => void;
   id?: number[]
 }
-interface IFormDataArray extends IAssetItemTreeType {
-    assetItemTreeId: number
-    treeTypeId: number | null
-    treeTypeOtherDetail: string | null
-    treeQuantity: number | null
-    isDisable: boolean
-}
+// interface IFormDataArray extends IAssetItemTreeType {
+//   assetItemTreeId: number
+//   treeTypeId: number | null
+//   treeTypeOtherDetail: string | null
+//   treeQuantity: number | null
+//   isDisable: boolean
+// }
 export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedTree, setSelectedTree] = useState<IAssetItemTree | null>(null);
 
-  const [formDataArray, setFormDataArray] = useState<IFormDataArray[]>([]);
+  // const [formDataArray, setFormDataArray] = useState<IFormDataArray[]>([]);
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -61,27 +63,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
     popupRef.current?.openPopup();
   };
 
-  const handleGetData = () => {
-    showLoading();
-    if (id && id.length > 0) {
-      id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(itemId)
-          .then((res) => {
-            setProvinceDropDown(res.provinces);
-            setDistrictTypeDropDown(res.districts);
-            setSubDistrictDropDown(res.subDistricts);
-            hideLoading();
-          })
-          .catch((err) => {
-            error({ title: err.error });
-            hideLoading();
-          });
-        ITitleDeedTypeMasterService.getDropDownITitleDeedTypeMaster().then((res) => {
-          setTitleDeedDropDown(res);
-        });
-      })
-    };
-  }
+
 
   useEffect(() => {
     handleGetData();
@@ -103,13 +85,35 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
     ITitleDeedTypeMaster[]
   >([]);
 
+  const [treeType, setTreeTypeDropDown] = useState<
+    ITreeTypeMaster[]
+  >([]);
+
   const { success, error } = useToast();
   const { showLoading, hideLoading } = useLoading();
 
 
-
+  const handleGetData = () => {
+    showLoading();
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(itemId)
+          .then((res) => {
+            setProvinceDropDown(res.provinces);
+            setDistrictTypeDropDown(res.districts);
+            setSubDistrictDropDown(res.subDistricts);
+            setTitleDeedDropDown(res.titleDeeds)
+            setTreeTypeDropDown(res.treeTypeOption)
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+      })
+    };
+  }
   const handleChange = (path: string | string[], value: any) => {
-
     setSelectedTree((prev) => {
       if (!prev) return prev;
 
@@ -142,7 +146,6 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
       || !selectedTree?.squareWaQuantity || !selectedTree?.assetBahtAmount
       || !selectedTree?.nganQuantity || !selectedTree?.provinceId
       || !selectedTree?.districtId || !selectedTree?.subDistrictId
-      || !selectedTree?.treeQuantity
     ) {
       return
     }
@@ -191,8 +194,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                     (data.nganQuantity || 0) == 0 ||
                     (data.provinceId || 0) == 0 ||
                     (data.districtId || 0) == 0 ||
-                    (data.subDistrictId || 0) == 0 ||
-                    (data.treeQuantity || 0) == 0
+                    (data.subDistrictId || 0) == 0
                   ) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
                   } else {
@@ -424,7 +426,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
             {/* ================= ข้อมูลไม้ ================= */}
 
             {/* //ชนิดพันธุ์ไม้ */}
-            <BaseForm label="ชนิดพันธุ์ไม้" required={true}>
+            {/* <BaseForm label="ชนิดพันธุ์ไม้" required={true}>
               <Dropdown
                 data={[]}
                 value={
@@ -459,58 +461,107 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 required
                 submited={submited}
               />
-            </BaseForm>
+            </BaseForm> */}
 
 
-            <div className="w-full">
+            <div className="w-full col-span-2">
               <DataTableEdit
                 header="รายการประเภทผลิตภัณฑ์"
                 addButtonText="เพิ่ม"
                 showAdd
                 showAction
                 addFunction={() => {
-                  setFormDataArray([...formDataArray, {
-    assetItemTreeId: 0,
-    treeTypeId: null,
-    treeTypeOtherDetail: null,
-    treeQuantity: null,
-    isDisable: false
-                  }])
+                  const prev = selectedTree?.treeTypes ?? [];
+                  handleChange(
+                    ["treeTypes"],
+                    [
+                      ...prev,
+                      {
+                        assetItemTreeId: 0,
+                        treeTypeId: null,
+                        treeTypeOtherDetail: null,
+                        treeQuantity: null,
+                        isDisable: false,
+                      },
+                    ]
+                  );
                 }}
                 showDelete
-                deleteFunction={(data: IFormDataArray, index) => {
-                  setFormDataArray(prevItems => {
-                    const newItems = prevItems.slice();
-                    newItems.splice(index, 1);
-                    return newItems;
-                  })
+                deleteFunction={(_, index) => {
+                  const prev = selectedTree?.treeTypes ?? [];
+                  const next = prev.slice();
+                  next.splice(index, 1);
+                  handleChange(["treeTypes"], next);
                 }}
                 onChange={(newRow, index) => {
-                  setFormDataArray(prev => {
-                    const Buffer = [...prev]
-                    Buffer[index] = newRow
-                    return Buffer
-                  })
+                  const prev = selectedTree?.treeTypes ?? [];
+                  const next = [...prev];
+                  next[index] = newRow;
+                  handleChange(["treeTypes"], next);
                 }}
-                data={formDataArray}
-                columns={[{
-                  header: "ชนิดพันธุ์ไม้",
-                  key: "cbsProductTypeCode",
-                  required: true,
-                  class: "font-medium whitespace-nowrap min-w-[200px]",
-                  placeHolder: "รหัสประเภทผลิตภัณฑ์",
-                  maxLength: 4,
-                }, {
-                  header: "ประเภทผลิตภัณฑ์",
-                  key: "cbsProductTypeName",
-                  required: true,
-                  class: "font-medium whitespace-nowrap min-w-[200px]",
-                  placeHolder: "ประเภทผลิตภัณฑ์",
-                  maxLength: 100,
-                }]}
+                data={selectedTree?.treeTypes ?? []}
+                columns={[
+                  {
+                    header: "ชนิดพันธุ์ไม้",
+                    key: "treeTypeId",
+                    required: true,
+                    class: "font-medium whitespace-nowrap min-w-[200px]",
+                    placeHolder: "ชนิดพันธุ์ไม้",
+                    maxLength: 51,
+                    type: "custom",
+                    render: (row, index) => {
+                      return (
+                        <Dropdown
+                          data={treeType}
+                          value={row?.treeTypeId ?? undefined}
+                          labelKey="dbdTreeTypeName"
+                          valueKey="treeTypeId"
+                          onChange={(val) => {
+                            const treeTypeId =
+                              typeof val === "number"
+                                ? val
+                                : typeof val === "string" && val !== ""
+                                  ? Number(val)
+                                  : null;
+
+                            const newRow = {
+                              ...row,
+                              treeTypeId,
+                            };
+
+                            const prev = selectedTree?.treeTypes ?? [];
+                            const next = [...prev];
+                            next[index] = newRow;
+
+                            handleChange(["treeTypes"], next);
+                          }}
+                        />
+                      );
+                    }
+                  },
+                  {
+                    header: "รายละเอียดชนิดพันธ์ุไม้",
+                    key: "treeTypeOtherDetail",
+                    class: "font-medium whitespace-nowrap min-w-[200px]",
+                    placeHolder: "รายละเอียดชนิดพันธ์ุไม้",
+                    maxLength: 100,
+                    disabled: (row) => row.treeTypeId !== 77,
+                  },
+                  {
+                    header: "จำนวน (ต้น)",
+                    key: "treeQuantity",
+                    type:"number",
+                    required: true,
+                    class: "font-medium whitespace-nowrap min-w-[200px]",
+                    placeHolder: "จำนวน (ต้น)",
+                    maxLength: 50,
+                  },
+                ]}
+
                 submited={submited}
               />
             </div>
+
             <BaseForm label="จำนวนรวม (ต้น)">
               <InputNumberFormat
                 value={selectedTree?.iAssetTree?.reduce(
