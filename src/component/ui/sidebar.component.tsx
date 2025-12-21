@@ -147,7 +147,8 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/mail.svg",
       label: "การมอบหมายงาน",
-      accessCategoryId: undefined,
+      accessCategoryId: [3],
+      href:"/super-checker-assign",
     },
     {
       icon: "/iconsidebar/search.svg",

@@ -73,7 +73,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
 
     //new data set
-    const [approvalDataChange, setApprovalDataChange] =useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
+    const [approvalDataChange, setApprovalDataChange] = useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
     const [guarantorDataChange, setGuarantorDataChange] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
     const [debtorDataChange, setDebtorDataChange] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
     const [policyDataChange, setPolicyDataChange] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
@@ -186,6 +186,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 if (currentEditTarget.includes(11)) {
                     if (debtBuffer.individualInfo) debtBuffer.individualInfo.lastNameTh = debtorDataChange.individualInfo?.lastNameTh
                 }
+                debtBuffer.individualInfo
+
                 if (currentEditTarget.includes(13)) {
                     if (debtBuffer.juristicInfo) debtBuffer.juristicInfo.juristicNameTh = debtorDataChange.juristicInfo?.juristicNameTh
                 }
@@ -193,16 +195,21 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     debtBuffer.address = debtorDataChange.address
                 }
 
+                debtBuffer.individualInfo = { ...debtBuffer.individualInfo, individualId: debtorDataChange.individualInfo?.individualId }
+                debtBuffer.juristicInfo = { ...debtBuffer.juristicInfo, juristicId: debtorDataChange.juristicInfo?.juristicId }
+                debtBuffer.address = { ...debtBuffer.address, addressId: debtorDataChange.address?.addressId }
+
+
                 const guarantorBuffer = [...guarantorData]
-                guarantorBuffer.forEach((guarantor,index) => {
+                guarantorBuffer.forEach((guarantor, index) => {
                     if (currentEditTarget.includes(6)) {
-                        if (guarantor.individualInfo) guarantor.individualInfo.prefixId =  guarantorDataChange[index].individualInfo?.prefixId
+                        if (guarantor.individualInfo) guarantor.individualInfo.prefixId = guarantorDataChange[index].individualInfo?.prefixId
                     }
                     if (currentEditTarget.includes(7)) {
-                        if (guarantor.individualInfo) guarantor.individualInfo.firstNameTh =  guarantorDataChange[index].individualInfo?.firstNameTh
+                        if (guarantor.individualInfo) guarantor.individualInfo.firstNameTh = guarantorDataChange[index].individualInfo?.firstNameTh
                     }
                     if (currentEditTarget.includes(8)) {
-                        if (guarantor.individualInfo) guarantor.individualInfo.lastNameTh =  guarantorDataChange[index].individualInfo?.lastNameTh
+                        if (guarantor.individualInfo) guarantor.individualInfo.lastNameTh = guarantorDataChange[index].individualInfo?.lastNameTh
                     }
                     if (currentEditTarget.includes(12)) {
                         if (guarantor.juristicInfo) guarantor.juristicInfo.juristicNameTh = guarantorDataChange[index].juristicInfo?.juristicNameTh
@@ -210,6 +217,10 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     if (currentEditTarget.includes(3)) {
                         guarantor.address = guarantorDataChange[index].address
                     }
+
+                    guarantor.individualInfo = { ...guarantor.individualInfo, individualId: guarantorDataChange[index].individualInfo?.individualId }
+                    guarantor.juristicInfo = { ...guarantor.juristicInfo, juristicId: guarantorDataChange[index].juristicInfo?.juristicId }
+                    guarantor.address = { ...guarantor.address, addressId: guarantorDataChange[index].address?.addressId }
                 })
 
                 const payload: IRegistrationPayloadForChange = {
