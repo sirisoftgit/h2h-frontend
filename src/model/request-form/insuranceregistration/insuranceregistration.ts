@@ -109,6 +109,7 @@ export interface IJuristicInfo {
   registeredCountryId?: number;
   phoneNumber?: string;
   email?: string;
+  juristicSignatory?: IJuristicSignatory[];
   juristicType?: IJuristicType
 }
 
@@ -136,6 +137,12 @@ export interface ICreditProps {
 
 export interface IAmountProps {
   DebtorName?: string;
+}
+
+export interface IJuristicSignatory {
+  juristicSignatoryID: number
+  signatoryName: string
+  juristicInfoID: number
 }
 
 // export interface IinsuranceProps {
