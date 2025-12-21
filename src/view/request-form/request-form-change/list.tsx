@@ -194,7 +194,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 if (currentEditTarget.includes(5)) {
                     debtBuffer.address = debtorDataChange.address
                 }
-
+                debtBuffer.debtorId = debtorDataChange.debtorId
                 debtBuffer.individualInfo = { ...debtBuffer.individualInfo, individualId: debtorDataChange.individualInfo?.individualId }
                 debtBuffer.juristicInfo = { ...debtBuffer.juristicInfo, juristicId: debtorDataChange.juristicInfo?.juristicId }
                 debtBuffer.address = { ...debtBuffer.address, addressId: debtorDataChange.address?.addressId }
@@ -217,7 +217,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     if (currentEditTarget.includes(3)) {
                         guarantor.address = guarantorDataChange[index].address
                     }
-
+                    guarantor.collateralOwnerInfoId = guarantorDataChange[index].collateralOwnerInfoId
                     guarantor.individualInfo = { ...guarantor.individualInfo, individualId: guarantorDataChange[index].individualInfo?.individualId }
                     guarantor.juristicInfo = { ...guarantor.juristicInfo, juristicId: guarantorDataChange[index].juristicInfo?.juristicId }
                     guarantor.address = { ...guarantor.address, addressId: guarantorDataChange[index].address?.addressId }
