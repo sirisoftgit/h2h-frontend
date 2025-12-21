@@ -33,6 +33,7 @@ import RequestFormFileAttachmentService from "../../../service/requestform-filea
 import { IChangeRegistrationOption } from "../../../model/request-form/change/requestformchange.model";
 import PersonalDebtorForm from "../businesssecurityagreement/personaldebtorForm";
 import PersonalGuarantorInfoForm from "./guarantorinfo-section.component";
+import { IRegistrationPayloadForChange } from "../../../model/request-form/change/formchange.model";
 
 type Params = {
     id?: string;
@@ -96,21 +97,21 @@ const InsuranceregistrationChangePage: React.FC = () => {
         showLoading();
         RequestFormService.getRegistrationChangeById(Number(id))
             .then((res) => {
-                console.log(res)
+                setStatus(res.statusId)
                 setCheckBox(res.changeRegistrationOptions)
                 setCurrentEditTarget(res.selectedChangeOptions)
 
                 //fortest
-                setGuarantorData(res.collacteralOwnerInfos || []);
-                setDebtorData(res.debtorInfo || {});
-                setApprovalData(res);
+                setGuarantorData(res.oldRequestForm.collacteralOwnerInfos || []);
+                setDebtorData(res.oldRequestForm.debtorInfo || {});
+                setApprovalData(res.oldRequestForm);
                 setCreditData(res.oldRequestForm);
                 setInsuranceData({
-                    assignedRM1: res.assignedRM1,
-                    assignedRm2: res.assignedRm2,
-                    witness1: res.witness1,
+                    assignedRM1: res.oldRequestForm.assignedRM1,
+                    assignedRm2: res.oldRequestForm.assignedRm2,
+                    witness1: res.oldRequestForm.witness1,
                 });
-                setPolicyData(res.assetItem || {});
+                setPolicyData(res.oldRequestForm.assetItem || {});
                 if (true) {//download old files
 
                 }
@@ -131,7 +132,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 setAssetId(res.assetItem?.assetTypeId || [])
                 hideLoading();
 
-                if ((res.statusId ?? 0) >= 2) { }
+                if ((res.statusId ?? 0) >= 2) {
+
+                }
             })
             .catch((err) => {
                 error({ title: err.error });
@@ -170,43 +173,60 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
             onConfirm: () => {
                 if (!saveMode) return;
-                const payload: IRegistrationPayload = {
-                    request: {
-                        requestForm: {
-                            requestFormId:
-                                (approvalData as IRegistrationGetEditResponse)?.requestFormId ??
-                                0,
-                            branchId:
-                                (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
-                            createDate: approvalData?.dateOfIssue ?? "",
-                            loanContractDate:
-                                (creditData as ICreditProps)
-                                    ?.loanContractDate ?? "",
-                            loanContractNumber:
-                                (approvalData as IRegistrationGetEditResponse)
-                                    ?.loanContractNumber ?? "",
-                            loanContractDocumentName:
-                                (creditData as ICreditProps)
-                                    ?.loanContractDocumentName ?? "",
-                            assetItem: currentEditTarget.includes(1) ? policyDataChange : policyData,
-                            createAt:
-                                (approvalData as IRegistrationGetEditResponse)
-                                    ?.createAt ?? "",
-                            dateOfIssue:
-                                (approvalData as IRegistrationGetEditResponse)
-                                    ?.dateOfIssue ?? "",
-                            debtorInfo: (currentEditTarget.includes(4) || currentEditTarget.includes(5)) ? debtorDataChange : debtorData,
-                            collacteralOwnerInfos: ((currentEditTarget.includes(2) || currentEditTarget.includes(3)) ? (guarantorDataChange || []) : (guarantorData || [])),
-                            assignedRm2:
-                                (insuranceDataChange as IinsuranceProps)
-                                    ?.assignedRm2,
-                            witness1:
-                                (insuranceDataChange as IinsuranceProps)
-                                    ?.witness1,
-                        },
-                    },
+                const payload: IRegistrationPayloadForChange = {
+                    requestFormId:
+                        (approvalData as IRegistrationGetEditResponse)?.requestFormId ??
+                        0,
+                    branchId:
+                        (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
+                    createDate: approvalData?.dateOfIssue ?? "",
+                    loanContractDate:
+                        (creditData as ICreditProps)
+                            ?.loanContractDate ?? "",
+                    loanContractNumber:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.loanContractNumber ?? "",
+                    loanContractDocumentName:
+                        (creditData as ICreditProps)
+                            ?.loanContractDocumentName ?? "",
+                    assetItem: currentEditTarget.includes(1) ? policyDataChange : policyData,
+                    createAt:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.createAt ?? "",
+                    dateOfIssue:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.dateOfIssue ?? "",
+                    debtorInfo: (currentEditTarget.includes(4) || currentEditTarget.includes(5)) ? debtorDataChange : debtorData,
+                    collacteralOwnerInfos: ((currentEditTarget.includes(2) || currentEditTarget.includes(3)) ? (guarantorDataChange || []) : (guarantorData || [])),
+                    assignedRm2:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.assignedRm2,
+                    witness1:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.witness1,
+                    selectedChangeOptions: currentEditTarget
                 };
-                console.log(payload)
+
+                if (saveMode === "draft" || saveMode === "cancel") {
+                    RequestFormService.putRegistrationModeChange(saveMode, payload)
+                        .then(() => {
+                            popupRef.current?.closePopup();
+                            if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
+                            else {
+                                success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
+                            }
+                            hideLoading();
+                            /*setTimeout(() => {
+                                window.location.reload();
+                            }, 500)*/
+                        })
+                        .catch((err) => {
+                            popupRef.current?.closePopup();
+                            error({ title: err.error });
+                            hideLoading();
+                        });
+                }
+
             },
             onClose: () => { },
         });

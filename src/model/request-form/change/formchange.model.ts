@@ -1,5 +1,5 @@
 import { IAssetItem } from "../insuranceregistration/assetitem.model"
-import { IEmployeeProps, IPersonInfo, IRegistrationGetEditResponse } from "../insuranceregistration/insuranceregistration"
+import { IEmployeeProps, IPersonInfo, IRegistrationGetEditResponse, IRequestForm } from "../insuranceregistration/insuranceregistration"
 import { IChangeRegistrationOption } from "./requestformchange.model"
 
 export interface IRegistrationGetEditChangeResponse {
@@ -28,4 +28,8 @@ export interface IRegistrationGetEditChangeResponse {
     selectedChangeOptions: number[],
     oldRequestForm: IRegistrationGetEditResponse,
     changeRegistrationOptions: IChangeRegistrationOption[]
+}
+
+export interface IRegistrationPayloadForChange extends IRequestForm{
+    selectedChangeOptions:number[]
 }

@@ -33,7 +33,6 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
     popupRef.current?.openPopup();
   };
 
-  console.log("Deposit: ", value);
   const tableData =
     value?.map((item) => ({
       accountNumber: item.accountName ?? "-",

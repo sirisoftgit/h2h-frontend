@@ -36,7 +36,6 @@ interface Props {
 export const Policydetailsform: React.FC<Props> = ({ onChange, value, id }) => {
   const [assetsHasData, setAssetsHasData] = useState<(keyof IFormData)[]>([]);
 
-  console.log("-----------------------------------------------------------------", id)
   const getAssetKeysHasData = (value?: Partial<IFormData>) => {
     if (!value) return [];
 

@@ -168,7 +168,6 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
 
         onChange?.(newDeposits);
 
-        console.log("test: ", newDeposits);
         popupRef.current?.closePopup();
     };
     const handleGetData = () => {

@@ -8,7 +8,7 @@ import {
 } from "../model/request-form/search.model";
 import { api } from "./http.service";
 import { IRegistrationGetEditResponse, IRegistrationPayload } from "../model/request-form/insuranceregistration/insuranceregistration";
-import { IRegistrationGetEditChangeResponse } from "../model/request-form/change/formchange.model";
+import { IRegistrationGetEditChangeResponse, IRegistrationPayloadForChange } from "../model/request-form/change/formchange.model";
 
 const RequestFormService = {
   async searchAssetByLoanContractNo(
@@ -62,6 +62,10 @@ const RequestFormService = {
 
   async putRegistrationMode(mode: "save" | "draft"|"cancel", payload: IRegistrationPayload): Promise<IRegistrationPayload> {
     return api.put(`/api/registeration/new?mode=${mode}`, payload);
+  },
+
+  async putRegistrationModeChange(mode: "save" | "draft"|"cancel",payload:IRegistrationPayloadForChange): Promise<IRegistrationGetEditChangeResponse> {
+    return api.put(`/api/registeration/change/edit?mode=${mode}`,payload)
   },
 
 
