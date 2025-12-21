@@ -15,7 +15,8 @@ export interface IRegistrationGetEditResponse {
   debtorInfo?: IPersonInfo;
   statusId?: number;
   assignedRM1?: IEmployeeProps;
-  assignedRM2?: number;
+  assignedRm2?: number;
+  witness1?: number;
   cbsLoanProductSubTypeId?: number;
   cbsLoanProductTypeId?: number;
 }
@@ -42,6 +43,8 @@ export interface IRequestForm {
 
   collacteralOwnerInfos: IPersonInfo[];
   debtorInfo: IPersonInfo;
+  assignedRm2?: number;
+  witness1?: number;
 }
 
 export interface IPersonInfo {
@@ -188,18 +191,19 @@ export interface IEmployeeProps {
 }
 
 export interface IinsuranceProps {
-  assignedRM2?: number
-  payarn?: string
+  assignedRm2?: number
+  witness1?: number
   assignedRM1?: IEmployeeProps
   collacteralOwnerPartner?: string
 }
 
 export interface IRm1Props {
-  employee?: string;
-  assignedRM1?: number
+  employeeName?: string;
+  employeeId?: number
+  employeePosition: any
 }
 export interface IRm2Props {
-  employee?: string;
-  assignedRM2?: number
-  roleName?: string
+  employeeName?: string;
+  employeeId?: number
+  employeePosition: any
 }
