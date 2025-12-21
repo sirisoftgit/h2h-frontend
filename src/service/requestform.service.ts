@@ -8,6 +8,7 @@ import {
 } from "../model/request-form/search.model";
 import { api } from "./http.service";
 import { IRegistrationGetEditResponse, IRegistrationPayload } from "../model/request-form/insuranceregistration/insuranceregistration";
+import { IRegistrationGetEditChangeResponse } from "../model/request-form/change/formchange.model";
 
 const RequestFormService = {
   async searchAssetByLoanContractNo(
@@ -53,6 +54,10 @@ const RequestFormService = {
 
   async getRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
     return api.get(`/api/registeration/edit/${id}`,)
+  },
+
+  async getRegistrationChangeById(id: number): Promise<IRegistrationGetEditChangeResponse> {
+    return api.get(`/api/registeration/change/edit/${id}`,)
   },
 
   async putRegistrationMode(mode: "save" | "draft"|"cancel", payload: IRegistrationPayload): Promise<IRegistrationPayload> {

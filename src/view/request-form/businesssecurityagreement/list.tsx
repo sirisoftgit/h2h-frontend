@@ -852,7 +852,7 @@ const InsuranceregistrationPage: React.FC = () => {
           {((status ?? 0) >= 3) && template.map((templateGroup, index) => {
             return <div key={index}>
               <div className="space-y-[1.5rem]">
-                <Panel header={templateGroup.attachmentGroupName}>
+                <Panel header={templateGroup.attachmentGroupName} defaultOpen={true}>
                   {
                     (index === (template.length - 1)) && cancelReason.length > 0 && <BaseForm key={index}
                       label={"กรณีลูกค้ามีเหตุผิดปกติ"}
