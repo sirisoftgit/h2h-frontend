@@ -369,6 +369,48 @@ const InsuranceregistrationPage: React.FC = () => {
                 )
               }
 
+              if (!data.address?.moo) {
+                errorInput.push(
+                  `collacteralOwnerInfos[${index}].address.moo`
+                )
+              }
+
+              if (!data.address?.building) {
+                errorInput.push(
+                  `collacteralOwnerInfos[${index}].address.building`
+                )
+              }
+
+              if (!data.address?.roomNumber) {
+                errorInput.push(
+                  `collacteralOwnerInfos[${index}].address.roomNumber`
+                )
+              }
+
+              if (!data.address?.floor) {
+                errorInput.push(
+                  `collacteralOwnerInfos[${index}].address.floor`
+                )
+              }
+
+              if (!data.address?.village) {
+                errorInput.push(
+                  `collacteralOwnerInfos[${index}].address.village`
+                )
+              }
+
+              if (!data.address?.alley) {
+                errorInput.push(
+                  `collacteralOwnerInfos[${index}].address.alley`
+                )
+              }
+
+              if (!data.address?.road) {
+                errorInput.push(
+                  `collacteralOwnerInfos[${index}].address.road`
+                )
+              }
+
               if (!data.address?.provinceId) {
                 errorInput.push(
                   `collacteralOwnerInfos[${index}].address.provinceId`
