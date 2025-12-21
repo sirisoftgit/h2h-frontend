@@ -173,6 +173,43 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
             onConfirm: () => {
                 if (!saveMode) return;
+
+                const debtBuffer = { ...debtorData }
+                if (currentEditTarget.includes(9)) {
+                    if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixId = debtorDataChange.individualInfo?.prefixId
+                }
+                if (currentEditTarget.includes(10)) {
+                    if (debtBuffer.individualInfo) debtBuffer.individualInfo.firstNameTh = debtorDataChange.individualInfo?.firstNameTh
+                }
+                if (currentEditTarget.includes(11)) {
+                    if (debtBuffer.individualInfo) debtBuffer.individualInfo.lastNameTh = debtorDataChange.individualInfo?.lastNameTh
+                }
+                if (currentEditTarget.includes(13)) {
+                    if (debtBuffer.juristicInfo) debtBuffer.juristicInfo.juristicNameTh = debtorDataChange.juristicInfo?.juristicNameTh
+                }
+                if (currentEditTarget.includes(5)) {
+                    debtBuffer.address = debtorDataChange.address
+                }
+
+                const guarantorBuffer = [...guarantorData]
+                guarantorBuffer.forEach((guarantor,index) => {
+                    if (currentEditTarget.includes(6)) {
+                        if (guarantor.individualInfo) guarantor.individualInfo.prefixId =  guarantorDataChange[index].individualInfo?.prefixId
+                    }
+                    if (currentEditTarget.includes(7)) {
+                        if (guarantor.individualInfo) guarantor.individualInfo.firstNameTh =  guarantorDataChange[index].individualInfo?.firstNameTh
+                    }
+                    if (currentEditTarget.includes(8)) {
+                        if (guarantor.individualInfo) guarantor.individualInfo.lastNameTh =  guarantorDataChange[index].individualInfo?.lastNameTh
+                    }
+                    if (currentEditTarget.includes(12)) {
+                        if (guarantor.juristicInfo) guarantor.juristicInfo.juristicNameTh = guarantorDataChange[index].juristicInfo?.juristicNameTh
+                    }
+                    if (currentEditTarget.includes(3)) {
+                        guarantor.address = guarantorDataChange[index].address
+                    }
+                })
+
                 const payload: IRegistrationPayloadForChange = {
                     requestFormId:
                         (approvalData as IRegistrationGetEditResponse)?.requestFormId ??
@@ -196,8 +233,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     dateOfIssue:
                         (approvalData as IRegistrationGetEditResponse)
                             ?.dateOfIssue ?? "",
-                    debtorInfo: (currentEditTarget.includes(4) || currentEditTarget.includes(5)) ? debtorDataChange : debtorData,
-                    collacteralOwnerInfos: ((currentEditTarget.includes(2) || currentEditTarget.includes(3)) ? (guarantorDataChange || []) : (guarantorData || [])),
+                    debtorInfo: (currentEditTarget.includes(4) || currentEditTarget.includes(5)) ? debtBuffer : debtorData,
+                    collacteralOwnerInfos: ((currentEditTarget.includes(2) || currentEditTarget.includes(3)) ? (guarantorBuffer || []) : (guarantorData || [])),
                     assignedRm2:
                         (insuranceDataChange as IinsuranceProps)
                             ?.assignedRm2,
