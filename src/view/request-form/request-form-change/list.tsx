@@ -99,6 +99,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 setCurrentEditTarget(res.selectedChangeOptions)
 
                 setDebtorDataChange(res.debtorInfo || {});
+                setDebtorData(res.debtorInfo || {});//for test
                 setGuarantorDataChange(
                     res.collacteralOwnerInfos ||
                     []
@@ -307,7 +308,18 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     submited={submited} />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลที่อยู่ลูกหนี้</div>
                                 <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
-                                    <p>YYY แก้ไขจากเดิม XXX เป็น ZZZ</p>
+                                    {debtorData.address?.addressNumber !== debtorDataChange.address?.addressNumber ? <p>เลขที่ แก้ไขจากเดิม {debtorData.address?.addressNumber ?? "-"} เป็น {debtorDataChange.address?.addressNumber?? "-"}</p>:<></>}
+                                    {debtorData.address?.moo !== debtorDataChange.address?.moo ? <p>หมู่ที่ แก้ไขจากเดิม {debtorData.address?.moo?? "-"} เป็น {debtorDataChange.address?.moo?? "-"}</p>:<></>}
+                                    {debtorData.address?.building !== debtorDataChange.address?.building ? <p>อาคาร แก้ไขจากเดิม {debtorData.address?.building?? "-"} เป็น {debtorDataChange.address?.building?? "-"}</p>:<></>}
+                                    {debtorData.address?.roomNumber !== debtorDataChange.address?.roomNumber ? <p>เลขที่ห้อง แก้ไขจากเดิม {debtorData.address?.roomNumber?? "-"} เป็น {debtorDataChange.address?.roomNumber?? "-"}</p>:<></>}
+                                    {debtorData.address?.floor !== debtorDataChange.address?.floor ? <p>ชั้นที่ แก้ไขจากเดิม {debtorData.address?.floor?? "-"} เป็น {debtorDataChange.address?.floor?? "-"}</p>:<></>}
+                                    {debtorData.address?.village !== debtorDataChange.address?.village ? <p>หมู่บ้าน แก้ไขจากเดิม {debtorData.address?.village?? "-"} เป็น {debtorDataChange.address?.village?? "-"}</p>:<></>}
+                                    {debtorData.address?.alley !== debtorDataChange.address?.alley ? <p>ตรอก/ซอย แก้ไขจากเดิม {debtorData.address?.alley?? "-"} เป็น {debtorDataChange.address?.alley?? "-"}</p>:<></>}
+                                    {debtorData.address?.road !== debtorDataChange.address?.road ? <p>ถนน แก้ไขจากเดิม {debtorData.address?.road?? "-"} เป็น {debtorDataChange.address?.road?? "-"}</p>:<></>}
+                                    {debtorData.address?.provinceId !== debtorDataChange.address?.provinceId ? <p>จังหวัด แก้ไขจากเดิม {debtorData.address?.provinceId?? "-"} เป็น {debtorDataChange.address?.provinceId?? "-"}</p>:<></>}
+                                    {debtorData.address?.districtId !== debtorDataChange.address?.districtId ? <p>อำเภอ/เขต แก้ไขจากเดิม {debtorData.address?.districtId?? "-"} เป็น {debtorDataChange.address?.districtId?? "-"}</p>:<></>}
+                                    {debtorData.address?.subDistrictId !== debtorDataChange.address?.subDistrictId ? <p>ตำบล/แขวง แก้ไขจากเดิม {debtorData.address?.subDistrictId?? "-"} เป็น {debtorDataChange.address?.subDistrictId?? "-"}</p>:<></>}
+                                    {debtorData.address?.postalCode !== debtorDataChange.address?.postalCode ? <p>รหัสไปรษณีย์ แก้ไขจากเดิม {debtorData.address?.postalCode?? "-"} เป็น {debtorDataChange.address?.postalCode?? "-"}</p>:<></>}
                                 </div>
                             </ShareSection>
                         </div>
@@ -318,7 +330,6 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน</div>
                                 <textarea value={policyDataChangeDetail} onChange={(e)=>setPolicyDataChangeDetail(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
                                     placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-
                                 </textarea>
                             </ShareSection>
                         </div>
