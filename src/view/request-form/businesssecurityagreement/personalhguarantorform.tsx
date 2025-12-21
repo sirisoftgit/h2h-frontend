@@ -399,7 +399,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 <InputText
                   placeholder="13 หลัก"
                   maxLength={13}
-                  value={formData.individualInfo?.identificationDocument?.value ?? undefined}
+                  value={formData.individualInfo?.identificationDocumentValue ?? undefined}
                   onChange={(e) =>
                     handleChange(["individualInfo", "identificationDocument", "value"], e)
                   }

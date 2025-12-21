@@ -83,7 +83,7 @@ export interface IIndividualInfo {
   identificationDocumentValue?: string;
   identificationDocumentTypeMasterId?: number;
   identificationDocumentTypeMaster?: IIdentificationDocumentType
-  // identificationDocument?: IdentificationDocument
+  identificationDocument?: IdentificationDocument
   group?: string;
   nationalityId?: number;
   phoneNumber?: string;
