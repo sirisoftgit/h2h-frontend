@@ -208,6 +208,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id ,isEdit}) =
            showEdit={isEdit}
            showView={!isEdit}
             editFunction={handleEdit}
+            viewFunction={handleEdit}
             showPagging={false}
           />
         </div>
