@@ -19,6 +19,7 @@ import {
   IDistrictMaster,
   IIdentificationDocumentType,
   IJuristicType,
+  IMachineDocumentTypeId,
   IPrefixMaster,
   IProvinceMaster,
   ISubDistrictMaster,
@@ -76,7 +77,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
     }
   }, [selectedMachine?.isRegisteredNumber]);
 
-  console.log(registerType);
 
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
     []
@@ -106,6 +106,10 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
     IPrefixMaster[]
   >([]);
 
+  const [machineDocumentDropDown, setMachineDocumentDropDown] = useState<
+    IMachineDocumentTypeId[]
+  >([]);
+
   const { success, error } = useToast();
   const { showLoading, hideLoading } = useLoading();
 
@@ -122,6 +126,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
             setPrefixDropDown(res.prefixs)
             setJuristicTypeDropDown(res.juristic)
             setidentificationDropDown(res.identificationDocumentType)
+            setMachineDocumentDropDown(res.machineDocumentType)
             hideLoading();
           })
           .catch((err) => {
@@ -190,26 +195,61 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
     setSubmited(true)
 
 
-    if (!selectedMachine?.machineName
-      || !selectedMachine?.machineBrand
-      || !selectedMachine?.machineModel
-      || !selectedMachine?.machineSerialNumber
-      || !selectedMachine?.yearOfManufacture
-      || !selectedMachine?.machineQuantity
-      || !selectedMachine?.assetBahtAmount
-      || !selectedMachine?.guaranteeBahtAmount
-      || !selectedMachine?.registraName
-      || !selectedMachine?.otherCreditorAddress?.addressNumber
-      || !selectedMachine?.otherCreditorAddress?.moo
-      || !selectedMachine?.otherCreditorAddress?.provinceId
-      || !selectedMachine?.otherCreditorAddress?.districtId
-      || !selectedMachine?.otherCreditorAddress?.subDistrictId
-      || !selectedMachine?.otherCreditorAddress?.postalCode
-      || !selectedMachine?.referenceMachineDocumentNumber) {
-      return
+    if (
+      selectedMachine?.isRegisteredNumber === true &&
+      (
+        !selectedMachine?.machineName ||
+        !selectedMachine?.machineBrand ||
+        !selectedMachine?.machineModel ||
+        !selectedMachine?.machineSerialNumber ||
+        !selectedMachine?.yearOfManufacture ||
+        !selectedMachine?.machineQuantity ||
+        !selectedMachine?.assetBahtAmount ||
+        !selectedMachine?.guaranteeBahtAmount ||
+        !selectedMachine?.registraName ||
+        !selectedMachine?.otherCreditorAddress?.addressNumber ||
+        !selectedMachine?.otherCreditorAddress?.moo ||
+        !selectedMachine?.otherCreditorAddress?.provinceId ||
+        !selectedMachine?.otherCreditorAddress?.districtId ||
+        !selectedMachine?.otherCreditorAddress?.subDistrictId ||
+        !selectedMachine?.otherCreditorAddress?.postalCode ||
+        !selectedMachine?.referenceMachineDocumentNumber || // ✅ เฉพาะมีทะเบียน
+        !selectedMachine?.countryOfManufacture ||
+        !selectedMachine?.machinePurchaseYear ||
+        !selectedMachine?.assetCategory ||
+        !selectedMachine?.machineStartDate ||
+        !selectedMachine?.machinePurchaseAmount ||
+        !selectedMachine?.machineStatus
+      )
+    ) {
+      return;
     }
 
-    if (selectedMachine.isRegisteredNumber === false && !selectedMachine?.machineType) {
+
+    if (selectedMachine?.isRegisteredNumber === false &&
+      (
+        !selectedMachine?.machineName
+        || !selectedMachine?.machineBrand
+        || !selectedMachine?.machineModel
+        || !selectedMachine?.machineSerialNumber
+        || !selectedMachine?.yearOfManufacture
+        || !selectedMachine?.machineQuantity
+        || !selectedMachine?.assetBahtAmount
+        || !selectedMachine?.guaranteeBahtAmount
+        || !selectedMachine?.registraName
+        || !selectedMachine?.otherCreditorAddress?.addressNumber
+        || !selectedMachine?.otherCreditorAddress?.moo
+        || !selectedMachine?.otherCreditorAddress?.provinceId
+        || !selectedMachine?.otherCreditorAddress?.districtId
+        || !selectedMachine?.otherCreditorAddress?.subDistrictId
+        || !selectedMachine?.otherCreditorAddress?.postalCode
+        || !selectedMachine?.machineType
+        || !selectedMachine?.countryOfManufacture
+        || !selectedMachine?.machinePurchaseYear
+        || !selectedMachine?.assetCategory
+        || !selectedMachine?.machineStartDate
+        || !selectedMachine?.machinePurchaseAmount
+        || !selectedMachine?.machineStatus)) {
       return
     }
 
@@ -265,7 +305,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                       (data.otherCreditorAddress?.districtId || 0) == 0 ||
                       (data.otherCreditorAddress?.subDistrictId || 0) == 0 ||
                       (data.otherCreditorAddress?.postalCode || 0) == 0 ||
-                      (data.referenceMachineDocumentNumber || 0) == 0
+                      (data.referenceMachineDocumentNumber || 0) == 0 ||
+                      (data?.countryOfManufacture || 0) == 0
+                      || (data?.machinePurchaseYear || 0) == 0
+                      || (data?.assetCategory || 0) == 0
+                      || (data?.machineStartDate || 0) == 0
+                      || (data?.machinePurchaseAmount || 0) == 0
+                      || (data?.machineStatus || 0) == 0
                     )
                   ) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
@@ -290,7 +336,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                       (data.otherCreditorAddress?.districtId || 0) == 0 ||
                       (data.otherCreditorAddress?.subDistrictId || 0) == 0 ||
                       (data.otherCreditorAddress?.postalCode || 0) == 0 ||
-                      (data.referenceMachineDocumentNumber || 0) == 0
+                      (data?.countryOfManufacture || 0) == 0
+                      || (data?.referenceMachineDocumentTypeId || 0) == 0
+                      || (data?.machinePurchaseYear || 0) == 0
+                      || (data?.assetCategory || 0) == 0
+                      || (data?.machineStartDate || 0) == 0
+                      || (data?.machinePurchaseAmount || 0) == 0
+                      || (data?.machineStatus || 0) == 0
                     )
                   ) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
@@ -364,7 +416,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     disabled={!isEdit}
                   />
                 </BaseForm>
-
 
 
                 <BaseForm label="เลขทะเบียนเครื่องจักร" required>
@@ -809,12 +860,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                       selectedMachine?.otherCreditorAddress?.subDistrictId ??
                       undefined
                     }
-                    onChange={(val) =>
+                    onChange={(val, data) => {
                       handleChange(
                         ["otherCreditorAddress", "subDistrictId"],
                         val
                       )
-                    }
+                      handleChange(["otherCreditorAddress", "postalCode"], data?.postalCode);
+                    }}
                     labelKey="dbdSubDistrictName"
                     valueKey="subDistrictId"
                     placeholder="เลือกตำบล/แขวง"
@@ -895,9 +947,124 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                   <InputText
                     placeholder="วันที่จดทะเบียนเครื่องจักรกับสจก."
                     value={formatThaiDate(
-                      selectedMachine?.referenceMachineDocumentDate
+                      selectedMachine?.machineRegisterationDocumentDate
                     )}
                     disabled
+                  />
+                </BaseForm>
+
+                <BaseForm label="ประเทศที่ผลิต" required={true}>
+                  <InputText
+                    placeholder="ประเทศที่ผลิต"
+                    value={
+                      selectedMachine?.countryOfManufacture ??
+                      undefined
+                    }
+                    onChange={(e) =>
+                      handleChange("countryOfManufacture", e)
+                    }
+                    required
+                    submited={submited}
+                    disabled={!isEdit}
+                  />
+                </BaseForm>
+
+                <BaseForm label="ปีที่ซื้อ (พ.ศ)" required={true}>
+                  <DatePickerComponent
+                    pickerType="date"
+                    value={selectedMachine?.machinePurchaseYear}
+                    onChange={(val: Dayjs | null) =>
+                      handleChange("machinePurchaseYear", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                    }
+                    placeholder="ปีที่ซื้อ (พ.ศ)"
+                    onClear={() => {
+                      handleChange("machinePurchaseYear", undefined);
+                    }}
+                    required
+                    submited={submited}
+                    disabled={!isEdit}
+                  />
+                </BaseForm>
+
+                <BaseForm label="หมวดหมู่ทรัพย์" required={true}>
+                  <InputText
+                    placeholder="ชนิด/ประเภทเครื่องจักร"
+                    value={
+                      selectedMachine?.assetCategory ??
+                      undefined
+                    }
+                    onChange={(e) =>
+                      handleChange("assetCategory", e)
+                    }
+                    required
+                    submited={submited}
+                    disabled={!isEdit}
+                  />
+                </BaseForm>
+
+                <BaseForm label="วันที่เริ่มใช้งาน" required={true}>
+                  <DatePickerComponent
+                    pickerType="date"
+                    value={selectedMachine?.machineStartDate}
+                    onChange={(val: Dayjs | null) =>
+                      handleChange("machineStartDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                    }
+
+                    placeholder="วันที่เริ่มใช้งาน"
+                    onClear={() => {
+                      handleChange("machineStartDate", undefined);
+                    }}
+                    required
+                    submited={submited}
+                    disabled={!isEdit}
+                  />
+                </BaseForm>
+
+                <BaseForm label="ราคาซื้อ (บาท)" required={true}>
+                  <InputNumberFormat
+                    placeholder="ราคาซื้อ (บาท)"
+                    value={
+                      selectedMachine?.machinePurchaseAmount ??
+                      undefined
+                    }
+                    onChange={(e) =>
+                      handleChange("machinePurchaseAmount", e)
+                    }
+                    required
+                    submited={submited}
+                    disabled={!isEdit}
+                  />
+                </BaseForm>
+
+                <div></div>
+
+                <BaseForm label="สถานะการใช้งาน" required={true}>
+                  <InputText
+                    placeholder="สถานะการใช้งาน"
+                    value={
+                      selectedMachine?.machineStatus ??
+                      undefined
+                    }
+                    onChange={(e) =>
+                      handleChange("machineStatus", e)
+                    }
+                    required
+                    submited={submited}
+                    disabled={!isEdit}
+                  />
+                </BaseForm>
+
+                <BaseForm label="หมายเหตุ" >
+                  <InputText
+                    placeholder="หมายเหตุ"
+                    value={
+                      selectedMachine?.remark ??
+                      undefined
+                    }
+                    onChange={(e) =>
+                      handleChange("remark", e)
+                    }
+                    disabled={!isEdit}
                   />
                 </BaseForm>
 
@@ -1337,12 +1504,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                           selectedMachine?.otherCreditorAddress?.subDistrictId ??
                           undefined
                         }
-                        onChange={(val) =>
+                        onChange={(val, data) => {
                           handleChange(
                             ["otherCreditorAddress", "subDistrictId"],
                             val
                           )
-                        }
+                          handleChange(["otherCreditorAddress", "postalCode"], data?.postalCode);
+                        }}
                         labelKey="dbdSubDistrictName"
                         valueKey="subDistrictId"
                         placeholder="เลือกตำบล/แขวง"
@@ -1739,6 +1907,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
 
                       />
                     </BaseForm>
+
+
 
                     <BaseForm label="โทรศัพท์">
                       <InputText
@@ -2230,15 +2400,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                 {/* ================= ข้อมูลการจดทะเบียน ================= */}
 
                 <BaseForm label="ประเภทเอกสารสิทธิอ้างอิง" required={true}>
-                  <InputText
-                    placeholder="ประเภทเอกสารสิทธิอ้างอิง"
-                    value={
-                      selectedMachine?.referenceMachineDocumentNumber ??
-                      undefined
-                    }
-                    onChange={(e) =>
-                      handleChange("referenceMachineDocumentNumber", e)
-                    }
+                  <Dropdown
+                    data={machineDocumentDropDown}
+                    value={selectedMachine?.referenceMachineDocumentTypeId ?? undefined}
+                    onChange={(e) => handleChange("referenceMachineDocumentTypeId", e)}
+                    labelKey="dbdMachineDocumentTypeName"
+                    valueKey="machineDocumentTypeId"
+                    placeholder="ขนิด/ประเภททรัพย์การเช่า"
                     required
                     submited={submited}
                     disabled={!isEdit}
@@ -2258,6 +2426,125 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
+                    disabled={!isEdit}
+                  />
+                </BaseForm>
+
+
+
+
+
+                <BaseForm label="ประเทศที่ผลิต" required={true}>
+                  <InputText
+                    placeholder="ประเทศที่ผลิต"
+                    value={
+                      selectedMachine?.countryOfManufacture ??
+                      undefined
+                    }
+                    onChange={(e) =>
+                      handleChange("countryOfManufacture", e)
+                    }
+                    required
+                    submited={submited}
+                    disabled={!isEdit}
+                  />
+                </BaseForm>
+
+                <BaseForm label="ปีที่ซื้อ (พ.ศ)" required={true}>
+                  <DatePickerComponent
+                    pickerType="date"
+                    value={selectedMachine?.machinePurchaseYear}
+                    onChange={(val: Dayjs | null) =>
+                      handleChange("machinePurchaseYear", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                    }
+                    placeholder="ปีที่ซื้อ (พ.ศ)"
+                    onClear={() => {
+                      handleChange("machinePurchaseYear", undefined);
+                    }}
+                    required
+                    submited={submited}
+                    disabled={!isEdit}
+                  />
+                </BaseForm>
+
+                <BaseForm label="หมวดหมู่ทรัพย์" required={true}>
+                  <InputText
+                    placeholder="ชนิด/ประเภทเครื่องจักร"
+                    value={
+                      selectedMachine?.assetCategory ??
+                      undefined
+                    }
+                    onChange={(e) =>
+                      handleChange("assetCategory", e)
+                    }
+                    required
+                    submited={submited}
+                    disabled={!isEdit}
+                  />
+                </BaseForm>
+
+                <BaseForm label="วันที่เริ่มใช้งาน" required={true}>
+                  <DatePickerComponent
+                    pickerType="date"
+                    value={selectedMachine?.machineStartDate}
+                    onChange={(val: Dayjs | null) =>
+                      handleChange("machineStartDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                    }
+
+                    placeholder="วันที่เริ่มใช้งาน"
+                    onClear={() => {
+                      handleChange("machineStartDate", undefined);
+                    }}
+                    required
+                    submited={submited}
+                    disabled={!isEdit}
+                  />
+                </BaseForm>
+
+                <BaseForm label="ราคาซื้อ (บาท)" required={true}>
+                  <InputNumberFormat
+                    placeholder="ราคาซื้อ (บาท)"
+                    value={
+                      selectedMachine?.machinePurchaseAmount ??
+                      undefined
+                    }
+                    onChange={(e) =>
+                      handleChange("machinePurchaseAmount", e)
+                    }
+                    required
+                    submited={submited}
+                    disabled={!isEdit}
+                  />
+                </BaseForm>
+
+                <div></div>
+
+                <BaseForm label="สถานะการใช้งาน" required={true}>
+                  <InputText
+                    placeholder="สถานะการใช้งาน"
+                    value={
+                      selectedMachine?.machineStatus ??
+                      undefined
+                    }
+                    onChange={(e) =>
+                      handleChange("machineStatus", e)
+                    }
+                    required
+                    submited={submited}
+                    disabled={!isEdit}
+                  />
+                </BaseForm>
+
+                <BaseForm label="หมายเหตุ" >
+                  <InputText
+                    placeholder="หมายเหตุ"
+                    value={
+                      selectedMachine?.remark ??
+                      undefined
+                    }
+                    onChange={(e) =>
+                      handleChange("remark", e)
+                    }
                     disabled={!isEdit}
                   />
                 </BaseForm>

@@ -428,6 +428,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           value={value.address?.alley ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "alley"], e)}
+          disabled={!isEdit}
         />
       </BaseForm>
 

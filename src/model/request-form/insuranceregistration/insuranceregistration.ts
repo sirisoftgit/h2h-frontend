@@ -165,6 +165,7 @@ export interface IRegistrationCreate {
   baacBranchMasterClass: IBaacBranchMaster[],
   rm2: IRm2Props[],
   rm1: IRm1Props[],
+  machineDocumentType:[]
   provinces: [],
   districts: [],
   subDistricts: [],

@@ -494,9 +494,9 @@ const InsuranceregistrationPage: React.FC = () => {
                 )
               }
 
-              if (!data.clainRightAssetQuantity) {
+              if (!data.claimRightAssetQuantity) {
                 errorInput.push(
-                  `assetItemClaimRight[${index}].clainRightAssetQuantity`
+                  `assetItemClaimRight[${index}].claimRightAssetQuantity`
                 )
               }
 
@@ -639,42 +639,56 @@ const InsuranceregistrationPage: React.FC = () => {
           if (approvalData.assetItem?.assetItemMachine) {
             policyData.assetItemMachine?.forEach((data, index) => {
               if (!data) {
-                errorInput.push(`assetItemMachine[${index}]`)
-                return
+                errorInput.push(`assetItemMachine[${index}]`);
+                return;
               }
 
-              // --- required fields (เหมือน selectedMachine) ---
-              if (!data.machineName) errorInput.push(`assetItemMachine[${index}].machineName`)
-              if (!data.machineBrand) errorInput.push(`assetItemMachine[${index}].machineBrand`)
-              if (!data.machineModel) errorInput.push(`assetItemMachine[${index}].machineModel`)
-              if (!data.machineSerialNumber) errorInput.push(`assetItemMachine[${index}].machineSerialNumber`)
-              if (!data.yearOfManufacture) errorInput.push(`assetItemMachine[${index}].yearOfManufacture`)
-              if (!data.machineQuantity) errorInput.push(`assetItemMachine[${index}].machineQuantity`)
-              if (!data.assetBahtAmount) errorInput.push(`assetItemMachine[${index}].assetBahtAmount`)
-              if (!data.guaranteeBahtAmount) errorInput.push(`assetItemMachine[${index}].guaranteeBahtAmount`)
-              if (!data.registraName) errorInput.push(`assetItemMachine[${index}].registraName`)
+              // --- base required fields ---
+              if (!data.machineName) errorInput.push(`assetItemMachine[${index}].machineName`);
+              if (!data.machineBrand) errorInput.push(`assetItemMachine[${index}].machineBrand`);
+              if (!data.machineModel) errorInput.push(`assetItemMachine[${index}].machineModel`);
+              if (!data.machineSerialNumber) errorInput.push(`assetItemMachine[${index}].machineSerialNumber`);
+              if (!data.yearOfManufacture) errorInput.push(`assetItemMachine[${index}].yearOfManufacture`);
+              if (!data.machineQuantity) errorInput.push(`assetItemMachine[${index}].machineQuantity`);
+              if (!data.assetBahtAmount) errorInput.push(`assetItemMachine[${index}].assetBahtAmount`);
+              if (!data.guaranteeBahtAmount) errorInput.push(`assetItemMachine[${index}].guaranteeBahtAmount`);
+              if (!data.registraName) errorInput.push(`assetItemMachine[${index}].registraName`);
 
               if (!data.otherCreditorAddress?.addressNumber)
-                errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.addressNumber`)
+                errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.addressNumber`);
               if (!data.otherCreditorAddress?.moo)
-                errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.moo`)
+                errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.moo`);
               if (!data.otherCreditorAddress?.provinceId)
-                errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.provinceId`)
+                errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.provinceId`);
               if (!data.otherCreditorAddress?.districtId)
-                errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.districtId`)
+                errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.districtId`);
               if (!data.otherCreditorAddress?.subDistrictId)
-                errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.subDistrictId`)
+                errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.subDistrictId`);
               if (!data.otherCreditorAddress?.postalCode)
-                errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.postalCode`)
+                errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.postalCode`);
 
-              if (!data.referenceMachineDocumentNumber)
-                errorInput.push(`assetItemMachine[${index}].referenceMachineDocumentNumber`)
+              if (!data.countryOfManufacture)
+                errorInput.push(`assetItemMachine[${index}].countryOfManufacture`);
+              if (!data.machinePurchaseYear)
+                errorInput.push(`assetItemMachine[${index}].machinePurchaseYear`);
+              if (!data.assetCategory)
+                errorInput.push(`assetItemMachine[${index}].assetCategory`);
+              if (!data.machineStartDate)
+                errorInput.push(`assetItemMachine[${index}].machineStartDate`);
+              if (!data.machinePurchaseAmount)
+                errorInput.push(`assetItemMachine[${index}].machinePurchaseAmount`);
+              if (!data.machineStatus)
+                errorInput.push(`assetItemMachine[${index}].machineStatus`);
 
-              // --- extra required when no registered number ---
-              if (data.isRegisteredNumber === false && !data.machineType) {
-                errorInput.push(`assetItemMachine[${index}].machineType`)
+              // --- conditional required fields ---
+              if (data.isRegisteredNumber === true && !data.referenceMachineDocumentNumber) {
+                errorInput.push(`assetItemMachine[${index}].referenceMachineDocumentNumber`);
               }
-            })
+
+              if (data.isRegisteredNumber === false && !data.machineType) {
+                errorInput.push(`assetItemMachine[${index}].machineType`);
+              }
+            });
           }
 
           if (approvalData.assetItem?.assetItemRentalRight) {
