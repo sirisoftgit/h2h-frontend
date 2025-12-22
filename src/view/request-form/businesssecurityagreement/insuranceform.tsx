@@ -24,8 +24,9 @@ interface Props {
   id?: number[]
   cbsLoanProductTypeId?: number
   cbsLoanProductSubTypeId?: number
+  isEdit: boolean
 }
-export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLoanProductTypeId, cbsLoanProductSubTypeId }) => {
+export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLoanProductTypeId, cbsLoanProductSubTypeId ,isEdit}) => {
   const { success, error } = useToast();
 
   useEffect(() => {
@@ -82,6 +83,7 @@ const handleChange = (key: keyof IinsuranceProps, val: any) => {
             labelKey="employeeName"
             valueKey="employeeId"
             placeholder="ระบุชื่อผู้รับหลักประกัน"
+            disabled={!isEdit}
           />
         </div>
       </BaseForm>
@@ -110,6 +112,7 @@ const handleChange = (key: keyof IinsuranceProps, val: any) => {
             labelKey={"employeeName"}
             valueKey="employeeId"
             placeholder="ระบุชื่อพยานและผู้รับรอง"
+            disabled={!isEdit}
           />
         </div>
       </BaseForm>

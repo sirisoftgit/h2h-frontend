@@ -38,7 +38,8 @@ import DataTableEdit from "../../../../component/ui/datatableedit.component";
 interface ITreeProps {
   value?: IAssetItemTree[];
   onChange?: (data: IAssetItemTree[]) => void;
-  id?: number[]
+  id?: number[],
+  isEdit: boolean
 }
 // interface IFormDataArray extends IAssetItemTreeType {
 //   assetItemTreeId: number
@@ -47,7 +48,7 @@ interface ITreeProps {
 //   treeQuantity: number | null
 //   isDisable: boolean
 // }
-export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
+export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id ,isEdit}) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedTree, setSelectedTree] = useState<IAssetItemTree | null>(null);
 
@@ -226,6 +227,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 valueKey="titleDeedTypeId"
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -238,7 +240,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 onChange={(val) =>
                   handleChange("titleDeedTypeOtherDetail", val)
                 }
-                disabled={!isTitleDeedOther}
+                disabled={!isTitleDeedOther && !isEdit}
               />
             </BaseForm>
 
@@ -251,6 +253,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 onChange={(val) => handleChange("titleDeedNumber", val)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -266,6 +269,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -279,6 +283,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -292,6 +297,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -307,6 +313,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 onChange={(val) =>
                   handleChange("village", val)
                 }
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -318,6 +325,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 onChange={(val) =>
                   handleChange("moo", val)
                 }
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -349,6 +357,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -385,6 +394,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -417,6 +427,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -480,7 +491,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                         treeTypeId: null,
                         treeTypeOtherDetail: null,
                         treeQuantity: null,
-                        isDisable: false,
+                        isDisable: !isEdit,
                       },
                     ]
                   );
@@ -544,7 +555,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                     class: "font-medium whitespace-nowrap min-w-[200px]",
                     placeHolder: "รายละเอียดชนิดพันธ์ุไม้",
                     maxLength: 100,
-                    disabled: (row) => row.treeTypeId !== 77,
+                    disabled: (row) => row.treeTypeId !== 77 && isEdit,
                   },
                   {
                     header: "จำนวน (ต้น)",
@@ -554,6 +565,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                     class: "font-medium whitespace-nowrap min-w-[200px]",
                     placeHolder: "จำนวน (ต้น)",
                     maxLength: 50,
+                    disabled: !isEdit,
                   },
                 ]}
 
@@ -582,6 +594,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -602,6 +615,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -674,7 +688,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
-              text="ยกเลิก"
+              text={isEdit ? "ปิด":"ยกเลิก"}
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"
@@ -682,11 +696,14 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id }) => {
                 popupRef.current?.closePopup();
               }}
             />
+               {isEdit && (
             <Button
               text="บันทึก"
               className="p-[12px] text-[16px]  min-w-[100px]"
               onClick={handleSave}
             />
+
+               )}
           </div>
         </div>
       </PopupDialog>

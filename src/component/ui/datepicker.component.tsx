@@ -31,6 +31,8 @@ interface ICalendarOptionsProps {
   errorColor?: string,
   submited?: boolean,
   forceErrorMessage?: string;
+  disabled?:boolean;
+
 }
 
 // Locale Buddhist
@@ -65,6 +67,8 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
   errorColor = "RED.600",
   submited = false,
   forceErrorMessage = undefined,
+  disabled = false
+  
 }) => {
   const [isDirty, setIsDirty] = React.useState(false);
   
@@ -152,6 +156,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
               }}
               className="w-full text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300 "
               format="HH:mm"
+              disabled={disabled}
             />
           ) : (
             <DatePicker
@@ -176,6 +181,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
                   return value.format("MM/BBBB");
                 } else return value.format("BBBB");
               }}
+              disabled={disabled}
             />
           )}
 

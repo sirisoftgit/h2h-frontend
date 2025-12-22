@@ -74,6 +74,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
   const [submited, setSubmited] = useState<boolean>(false);
   const [status, setStatus] = useState<number>(); //doc status id 
+  const [isEdit, setIsEdit] = useState<boolean>(); //doc status id 
   const [downloadUrl, setDownloadUrl] = useState<string>("");
 
   const { showLoading, hideLoading } = useLoading();
@@ -96,6 +97,7 @@ const InsuranceregistrationPage: React.FC = () => {
     RequestFormService.getRegistrationById(Number(id))
       .then((res) => {
         setStatus(res.statusId)
+        setIsEdit(res.isEdit)
         setApprovalData(res);
         setCreditData(res);
         setDebtorData(res.debtorInfo || {});
@@ -854,6 +856,7 @@ const InsuranceregistrationPage: React.FC = () => {
               mode={mode}
               id={assetId}
               submited={submited}
+              isEdit={isEdit || false}
             />
           </Panel>
 
@@ -863,8 +866,8 @@ const InsuranceregistrationPage: React.FC = () => {
             <PersonalGuarantorForm
               onChange={setGuarantorData}
               value={guarantorData || []}
-              mode={mode}
               id={assetId}
+              isEdit={isEdit|| false}
             />
 
 
@@ -875,9 +878,9 @@ const InsuranceregistrationPage: React.FC = () => {
             <PersonalDebtorForm
               onChange={setDebtorData}
               value={debtorData}
-              mode={mode}
               id={assetId}
               submited={submited}
+              isEdit={isEdit|| false}
             />
           </Panel>
 
@@ -890,26 +893,27 @@ const InsuranceregistrationPage: React.FC = () => {
               cbsLoanProductTypeId={cbsLoanProductTypeId}
               cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
               submited={submited}
+              isEdit={isEdit|| false}
             />
           </Panel>
 
 
 
           <Panel header="รายละเอียดหลักประกัน" defaultOpen={true}>
-            <Policydetailsform value={policyData} onChange={setPolicyData} id={assetId} />
+            <Policydetailsform value={policyData} onChange={setPolicyData} id={assetId} isEdit={isEdit} />
           </Panel>
 
           <Panel
             header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์"
             defaultOpen={true}
           >
-            <Amountinputform value={policyData} onChange={setAmountData} />
+            <Amountinputform value={policyData} onChange={setAmountData}  />
           </Panel>
 
           <Panel header="ผู้ลงนาม" defaultOpen={true}>
             <Insuranceform onChange={setInsuranceData} value={insuranceData} id={assetId}
               cbsLoanProductTypeId={cbsLoanProductTypeId}
-              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} />
+              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit|| false} />
           </Panel>
 
           {/*ไฟล์ที่แนบแล้ว*/}

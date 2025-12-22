@@ -19,6 +19,7 @@ export interface IRegistrationGetEditResponse {
   witness1?: number;
   cbsLoanProductSubTypeId?: number;
   cbsLoanProductTypeId?: number;
+  isEdit?: boolean;
 }
 
 export interface IRegistrationPayload {

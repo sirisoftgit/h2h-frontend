@@ -47,11 +47,11 @@ interface IMockType {
 }
 interface Props {
   value?: IPersonInfo[];
-  mode?: "edit" | "view" | undefined;
   onChange?: (data: IPersonInfo[]) => void;
   id?: number[]
+  isEdit: boolean
 }
-const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) => {
+const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id ,isEdit}) => {
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -344,6 +344,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                   valueKey="juristicTypeId"
                   required
                   submited={submited}
+                disabled={!isEdit}
                 />
               </BaseForm>
             )}
@@ -391,6 +392,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                   onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
                   required
                   submited={submited}
+                disabled={!isEdit}
                 />
               </BaseForm>
             )}
@@ -497,6 +499,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 onChange={(e) => handleChange(["address", "addressNumber"], e)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -509,6 +512,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 value={formData.address?.moo ?? undefined}
                 maxLength={3}
                 onChange={(e) => handleChange(["address", "moo"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -521,6 +525,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 value={formData.address?.building ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange(["address", "building"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -533,6 +538,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 value={formData.address?.roomNumber ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange(["address", "roomNumber"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -545,6 +551,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 value={formData.address?.floor ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange(["address", "floor"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -557,6 +564,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 value={formData.address?.village ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange(["address", "village"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -569,6 +577,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 value={formData.address?.alley ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange(["address", "alley"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -581,6 +590,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 value={formData.address?.road ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange(["address", "road"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -615,6 +625,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -652,6 +663,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -682,6 +694,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -694,6 +707,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 onChange={(e) => handleChange(["address", "postalCode"], e)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -706,6 +720,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -722,14 +737,17 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                 placeholder="เลือกสัญชาติ"
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
           </div>
+
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
+              
             <div className="ml-auto flex space-x-4">
               <Button
-                text="ยกเลิก"
+                text={isEdit ? "ปิด" : "ยกเลิก"}
                 bgColor={`${COLORS.BLACK[500]}`}
                 textColor="white"
                 className="p-[12px] text-[16px]"
@@ -737,11 +755,15 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, mode, value, id }) =
                   popupRef.current?.closePopup();
                 }}
               />
+              {isEdit && (
               <Button
                 text="บันทึก"
                 className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={handleSave}
               />
+              )
+              }
+
             </div>
           </div>
         </div>

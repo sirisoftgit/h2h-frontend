@@ -16,9 +16,10 @@ interface IDepositProps {
   value?: IAssetItemDepositAccount[];
   onChange?: (data: IAssetItemDepositAccount[]) => void;
   id?: number[]
+  isEdit: boolean
 }
 
-export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
+export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit}) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedDeposit, setselectedDeposits] =
     useState<IAssetItemDepositAccount | null>(null);
@@ -164,6 +165,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
                   }
                   required
                   submited={submited}
+                  disabled={!isEdit}
                 />
               </BaseForm>
             </div>
@@ -188,6 +190,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
                   }
                   required
                   submited={submited}
+                  disabled={!isEdit}
                 />
               </BaseForm>
             </div>
@@ -241,7 +244,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
-              text="ยกเลิก"
+              text={isEdit ? "ปิด":"ยกเลิก"}
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"
@@ -249,11 +252,13 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange }) => {
                 popupRef.current?.closePopup();
               }}
             />
-            <Button
-              text="บันทึก"
-              className="p-[12px] text-[16px]  min-w-[100px]"
-              onClick={handleSave}
-            />
+              {isEdit && (
+              <Button
+                text="บันทึก"
+                className="p-[12px] text-[16px]  min-w-[100px]"
+                onClick={handleSave}
+              />
+              )}
           </div>
 
         </div>

@@ -19,6 +19,7 @@ interface Props {
   onChange?: (data: IRegistrationGetEditResponse) => void;
   id?: number[]
   submited?: boolean
+  isEdit: boolean
 }
 
 export const Approvalrequestform: React.FC<Props> = ({
@@ -26,7 +27,8 @@ export const Approvalrequestform: React.FC<Props> = ({
   mode,
   value,
   id,
-  submited
+  submited,
+  isEdit
 }) => {
   const [branchDropDown, setBranchDropDown] = useState<IBaacBranchMaster[]>([]);
   const [placeDropDown, setPlaceDropDown] = useState<IBaacBranchMaster[]>([]);
@@ -100,6 +102,7 @@ export const Approvalrequestform: React.FC<Props> = ({
               }
               required
               submited={submited}
+              disabled={!isEdit}
             />
           </div>
         </BaseForm>
@@ -122,6 +125,7 @@ export const Approvalrequestform: React.FC<Props> = ({
               }}
               required
               submited={submited}
+              disabled={!isEdit}
             />
           </div>
         </BaseForm>

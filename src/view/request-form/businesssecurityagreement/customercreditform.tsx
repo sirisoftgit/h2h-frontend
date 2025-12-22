@@ -25,6 +25,7 @@ interface Props {
   cbsLoanProductSubTypeId?: number
   cbsLoanProductTypeId?: number
   submited?: boolean
+  isEdit: boolean
 }
 export const Customercreditform: React.FC<Props> = ({
   assetChecked,
@@ -33,7 +34,8 @@ export const Customercreditform: React.FC<Props> = ({
   value,
   cbsLoanProductSubTypeId,
   cbsLoanProductTypeId,
-  submited
+  submited,
+  isEdit
 }) => {
   // const [formData, setFormData] = useState<Partial<ICreditProps>>({});
 
@@ -78,6 +80,7 @@ export const Customercreditform: React.FC<Props> = ({
               onChange={(e) => handleChange("guaranteeOfficer", e)}
               required
               submited={submited}
+            disabled={!isEdit}
             />
           </div>
         </BaseForm>
@@ -92,6 +95,7 @@ export const Customercreditform: React.FC<Props> = ({
               onChange={(e) => handleChange("loanContractDocumentName", e)}
               required
               submited={submited}
+            disabled={!isEdit}
             />
           </div>
         </BaseForm>

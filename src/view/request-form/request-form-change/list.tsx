@@ -522,7 +522,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     <Panel header="ผู้ลงนาม" defaultOpen={true}>
                         <Insuranceform onChange={setInsuranceDataChange} value={insuranceDataChange} id={assetId}
                             cbsLoanProductTypeId={cbsLoanProductTypeId}
-                            cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} />
+                            cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={false} />
                     </Panel>
 
                     {/*ไฟล์ที่แนบแล้ว*/}
@@ -573,7 +573,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             <Layout header="ข้อมูลสัญญาหลักประกัน">
                 <div className="space-y-8 mt-8 px-4">
                     <Panel header="รายละเอียดสัญญาหลักประกันทางธุรกิจ" defaultOpen={false}>
-                        <Approvalrequestform
+                        <Approvalrequestform isEdit={false}
                             onChange={(data) => { }}
                             value={approvalData}
                             mode={mode}
@@ -584,16 +584,14 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <PersonalGuarantorForm
                             onChange={(data) => { }}
                             value={guarantorData || []}
-                            mode={mode}
-                            id={assetId}
+                            id={assetId} isEdit={false}
                         />
                     </Panel>
                     <Panel header="ข้อมูลลูกหนี้" defaultOpen={false}>
                         <PersonalDebtorForm
                             onChange={(data) => { }}
                             value={debtorData}
-                            mode={mode}
-                            id={assetId}
+                            id={assetId} isEdit={false}
                         />
                     </Panel>
                     <Panel header="ข้อมูลสัญญาเงินกู้" defaultOpen={false}>
@@ -602,7 +600,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             onChange={(data) => { }}
                             value={creditData}
                             mode={mode}
-                            cbsLoanProductTypeId={cbsLoanProductTypeId}
+                            cbsLoanProductTypeId={cbsLoanProductTypeId} isEdit={false}
                             cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
                         />
                     </Panel>
@@ -616,7 +614,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <Amountinputform value={policyData} />
                     </Panel>
                     <Panel header="ผู้ลงนาม" defaultOpen={false}>
-                        <Insuranceform onChange={(data) => { }} value={insuranceData} id={assetId}
+                        <Insuranceform onChange={(data) => { }} value={insuranceData} id={assetId} isEdit={false}
                             cbsLoanProductTypeId={cbsLoanProductTypeId}
                             cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} />
                     </Panel>

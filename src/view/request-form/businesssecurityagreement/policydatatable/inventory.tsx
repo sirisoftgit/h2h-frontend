@@ -46,12 +46,13 @@ interface IInventoryProps {
   value?: IAssetItemInventoryGoods[];
   onChange?: (data: IAssetItemInventoryGoods[]) => void;
   id?: number[]
+  isEdit:Boolean
 }
 
 
 
 
-export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) => {
+export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id ,isEdit}) => {
   const popupRef = useRef<IPopupRef>(null);
 
   const [submited, setSubmited] = useState<boolean>(false);
@@ -319,6 +320,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 onChange={(e) => handleChange("assetCurrencyCode", e)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -336,6 +338,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 placeholder="ชนิด/ประเภท"
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -359,7 +362,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 value={selectedInventory?.inventoryGoodsQuality ?? undefined}
                 maxLength={51}
                 onChange={(val) => handleChange("inventoryGoodsQuality", val)}
-
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -373,6 +376,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 onChange={(e) => handleChange("inventoryGoodsQuantity", Number(e) || 0)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -388,6 +392,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 placeholder="หน่วยนับ"
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -400,6 +405,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 onChange={(e) => handleChange("assetBahtAmount", e)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -424,6 +430,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 onChange={(e) => handleChange("guaranteeBahtAmount", Number(e) || 0)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -467,6 +474,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -477,6 +485,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 value={selectedInventory?.address?.moo ?? undefined}
                 maxLength={3}
                 onChange={(e) => handleChange(["address", "moo"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -540,6 +549,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -595,6 +605,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -645,6 +656,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -660,6 +672,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 required
                 maxLength={5}
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
             <div className="col-span-2">
@@ -701,7 +714,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
-              text="ยกเลิก"
+              text={isEdit ? "ปิด":"ยกเลิก"}
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"
@@ -709,11 +722,15 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id }) =>
                 popupRef.current?.closePopup();
               }}
             />
+            {
+              isEdit && (
             <Button
               text="บันทึก"
               className="p-[12px] text-[16px]  min-w-[100px]"
               onClick={handleSave}
             />
+              )
+            }
           </div>
         </div>
       </PopupDialog>
