@@ -382,11 +382,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id ,isEdit}) =
                     setDistrictTypeDropDown([]);
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getDistrictMasterByProvinceId(
-                      selectedTree?.provinceId
+                    RequestFormService.getRegistrationCreate(undefined,
+                      selectedTree?.provinceId,undefined
                     )
                       .then((res) => {
-                        setDistrictTypeDropDown(res.district);
+                        setDistrictTypeDropDown(res.districts);
                       })
                       .catch((err) => {
                         error({ title: err.error });
@@ -415,7 +415,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id ,isEdit}) =
                   if (!selectedTree?.districtId) {
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getSubDistrictByDistrictId(
+                     RequestFormService.getRegistrationCreate(undefined,undefined,
                       selectedTree?.districtId
                     )
                       .then((res) => {

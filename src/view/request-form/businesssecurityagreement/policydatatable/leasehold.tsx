@@ -53,7 +53,7 @@ const mockisRegisteredWithLandOffice = [
   },
 ];
 
-export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEdit}) => {
+export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEdit }) => {
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -152,7 +152,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
       || !selectedLeasehold?.rentalUnitQuantity || !selectedLeasehold?.contractPeriod
       || !selectedLeasehold?.assetBahtAmount || !selectedLeasehold?.address?.addressNumber
       || !selectedLeasehold?.address?.provinceId || !selectedLeasehold?.address?.districtId
-      || !selectedLeasehold?.address?.subDistrictId) {
+      || !selectedLeasehold?.address?.subDistrictId || !selectedLeasehold?.rentalBankName) {
       return
     }
     if (!selectedLeasehold || editIndex === null || !value) return;
@@ -213,7 +213,8 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
                     (data.address?.addressNumber || 0) == 0 ||
                     (data.address?.provinceId || 0) == 0 ||
                     (data.address?.districtId || 0) == 0 ||
-                    (data.address?.subDistrictId || 0) == 0
+                    (data.address?.subDistrictId || 0) == 0 ||
+                    (data.rentalBankName || 0) == 0
                   ) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
                   } else {
@@ -224,8 +225,8 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
             ]}
             showNo
             showAction
-           showEdit={isEdit}
-           showView={!isEdit}
+            showEdit={isEdit}
+            showView={!isEdit}
             editFunction={handleEdit}
             showPagging={false}
           />
@@ -346,7 +347,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
                   placeholder="การจดทะเบียนและสำนักงานที่ดิน"
                   required
                   submited={submited}
-                disabled={!isEdit}
+                  disabled={!isEdit}
                 />
               </BaseForm>
 
@@ -446,14 +447,14 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
             <BaseForm label="วันที่ทำหนังสือยินยอมให้ผู้เช่าที่ราชพัสดุนำสิทธิการเช่าไปผูกพันเงินกู้">
               <DatePicker
                 pickerType="date"
-              // value={selectedLeasehold?.le.documentDate}
-              // onChange={(val: Dayjs | null) =>
-              //   handleChange("documentDate", val?.format("YYYY-MM-DD") ?? "")
-              // }
-              // placeholder="วันที่ตำแหน่ง"
-              // onClear={() => {
-              //   handleChange("documentDate", undefined);
-              // }}
+                value={selectedLeasehold?.rentalRightLetterOfConsentDate ?? undefined}
+                onChange={(val: Dayjs | null) =>
+                  handleChange("rentalRightLetterOfConsentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                }
+                placeholder="วันที่ทำหนังสือยินยอมให้ผู้เช่าที่ราชพัสดุนำสิทธิการเช่าไปผูกพันเงินกู้"
+                onClear={() => {
+                  handleChange("rentalRightLetterOfConsentDate", undefined);
+                }}
 
                 disabled={!isEdit}
               />
@@ -464,9 +465,9 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
             <BaseForm label="ชื่อธนาคาร" required={true}>
               <InputText
                 placeholder="ชื่อธนาคาร"
-                // value={selectedLeasehold?.organizationName ?? undefined}
-                // maxLength={51}
-                // onChange={(e) => handleChange("organizationName", e)}
+                value={selectedLeasehold?.rentalBankName  ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange("rentalBankName", e)}
                 required
                 submited={submited}
                 disabled={!isEdit}
@@ -592,11 +593,11 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
                     setDistrictTypeDropDown([]);
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getDistrictMasterByProvinceId(
-                      selectedLeasehold?.address?.provinceId
+                    RequestFormService.getRegistrationCreate(undefined,
+                      selectedLeasehold?.address?.provinceId, undefined
                     )
                       .then((res) => {
-                        setDistrictTypeDropDown(res.district);
+                        setDistrictTypeDropDown(res.districts);
                       })
                       .catch((err) => {
                         error({ title: err.error });
@@ -637,7 +638,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
                   ) {
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getSubDistrictByDistrictId(
+                    RequestFormService.getRegistrationCreate(undefined, undefined,
                       selectedLeasehold?.address?.districtId
                     )
                       .then((res) => {
@@ -797,7 +798,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
-              text={isEdit ? "ปิด":"ยกเลิก"}
+              text={isEdit ? "ปิด" : "ยกเลิก"}
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"
@@ -805,13 +806,13 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
                 popupRef.current?.closePopup();
               }}
             />
-          {isEdit && (
-            <Button
-              text="บันทึก"
-              className="p-[12px] text-[16px]  min-w-[100px]"
-              onClick={handleSave}
-            />
-          )}
+            {isEdit && (
+              <Button
+                text="บันทึก"
+                className="p-[12px] text-[16px]  min-w-[100px]"
+                onClick={handleSave}
+              />
+            )}
           </div>
         </div>
       </PopupDialog>

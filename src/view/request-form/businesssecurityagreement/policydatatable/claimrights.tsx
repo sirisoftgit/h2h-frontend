@@ -297,9 +297,9 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             <BaseForm label="ชื่อลูกหนี้แห่งสิทธิ" required={true}>
               <InputText
                 placeholder="ชื่อลูกหนี้แห่งสิทธิ"
-                value={selectedClaimRight?.contractName ?? undefined}
+                value={selectedClaimRight?.debtorOfRightName ?? undefined}
                 maxLength={51}
-                onChange={(e) => handleChange("contractName", e)}
+                onChange={(e) => handleChange("debtorOfRightName", e)}
                 required
                 submited={submited}
                 disabled={!isEdit}

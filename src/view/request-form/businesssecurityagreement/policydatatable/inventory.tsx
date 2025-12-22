@@ -46,13 +46,13 @@ interface IInventoryProps {
   value?: IAssetItemInventoryGoods[];
   onChange?: (data: IAssetItemInventoryGoods[]) => void;
   id?: number[]
-  isEdit:Boolean
+  isEdit: Boolean
 }
 
 
 
 
-export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id ,isEdit}) => {
+export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEdit }) => {
   const popupRef = useRef<IPopupRef>(null);
 
   const [submited, setSubmited] = useState<boolean>(false);
@@ -80,7 +80,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id ,isEd
     showLoading();
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(4)
+        RequestFormService.getRegistrationCreate(4, undefined, undefined)
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);
@@ -280,7 +280,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id ,isEd
                   if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
                     || (data.inventoryGoodsQuantity || 0) == 0 || (data.address?.addressNumber || 0) == 0
                     || (data.address?.provinceId || 0) == 0 || (data.address?.districtId || 0) == 0
-                    || (data.address?.subDistrictId || 0) == 0 ) {
+                    || (data.address?.subDistrictId || 0) == 0) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
                   } else {
                     return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
@@ -288,12 +288,12 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id ,isEd
                 },
               },
             ]}
-          showNo
-          showAction
-           showEdit={isEdit == true}
-           showView={!isEdit}
-          editFunction={handleEdit}
-          showPagging={false}
+            showNo
+            showAction
+            showEdit={isEdit == true}
+            showView={!isEdit}
+            editFunction={handleEdit}
+            showPagging={false}
           />
         </div>
       </div>
@@ -316,11 +316,10 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id ,isEd
             <BaseForm label="รายละเอียดชนิด/ประเภท" required={true}>
               <InputText
                 placeholder="รายละเอียดชนิด/ประเภท"
-                value={selectedInventory?.assetCurrencyCode ?? undefined}
+                value={selectedInventory?.inventoryGoodsTypeDetail ?? undefined}
                 maxLength={3}
-                onChange={(e) => handleChange("assetCurrencyCode", e)}
+                onChange={(e) => handleChange("inventoryGoodsTypeDetail", e)}
                 required
-                
                 submited={submited}
                 disabled={!isEdit}
               />
@@ -491,8 +490,6 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id ,isEd
               />
             </BaseForm>
 
-
-
             <BaseForm required={true} label="จังหวัด">
               <Dropdown
                 data={provinceDropDown}
@@ -594,11 +591,11 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id ,isEd
                     setDistrictTypeDropDown([]);
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getDistrictMasterByProvinceId(
-                      selectedInventory?.address?.provinceId
+                    RequestFormService.getRegistrationCreate(undefined,
+                      selectedInventory?.address?.provinceId, undefined
                     )
                       .then((res) => {
-                        setDistrictTypeDropDown(res.district);
+                        setDistrictTypeDropDown(res.districts);
                       })
                       .catch((err) => {
                         error({ title: err.error });
@@ -616,36 +613,27 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id ,isEd
             <BaseForm required={true} label="ตำบล/แขวง">
               <Dropdown
                 data={subDistrictDropDown}
-                value={
-                  selectedInventory?.address?.subDistrictId ??
-                  undefined
-                }
-                onChange={(val) =>
-                  handleChange(
-                    ["address", "subDistrictId"],
-                    val
-                  )
-                }
+                value={selectedInventory?.address?.subDistrictId ?? undefined}
+                onChange={(val, data) => {
+
+                  handleChange(["address", "subDistrictId"], val);
+
+                  handleChange(["address", "postalCode"], data?.postalCode);
+                }}
                 labelKey="dbdSubDistrictName"
                 valueKey="subDistrictId"
                 placeholder="เลือกตำบล/แขวง"
                 onClear={() => {
-                  handleChange(
-                    ["address", "subDistrictId"],
-                    undefined
-                  );
-                  handleChange(
-                    ["address", "postalCode"],
-                    undefined
-                  );
+                  handleChange(["address", "subDistrictId"], undefined);
+                  handleChange(["address", "postalCode"], undefined);
                 }}
                 onOpen={() => {
-                  if (
-                    !selectedInventory?.address?.districtId
-                  ) {
+                  if (!selectedInventory?.address?.districtId) {
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getSubDistrictByDistrictId(
+                    RequestFormService.getRegistrationCreate(
+                      undefined,
+                      undefined,
                       selectedInventory?.address?.districtId
                     )
                       .then((res) => {
@@ -661,7 +649,6 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id ,isEd
                 disabled={!isEdit}
               />
             </BaseForm>
-
 
 
             <BaseForm required={true} label="รหัสไปรษณีย์">
@@ -716,7 +703,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id ,isEd
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
-              text={isEdit ? "ปิด":"ยกเลิก"}
+              text={isEdit ? "ปิด" : "ยกเลิก"}
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"
@@ -726,11 +713,11 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id ,isEd
             />
             {
               isEdit && (
-            <Button
-              text="บันทึก"
-              className="p-[12px] text-[16px]  min-w-[100px]"
-              onClick={handleSave}
-            />
+                <Button
+                  text="บันทึก"
+                  className="p-[12px] text-[16px]  min-w-[100px]"
+                  onClick={handleSave}
+                />
               )
             }
           </div>

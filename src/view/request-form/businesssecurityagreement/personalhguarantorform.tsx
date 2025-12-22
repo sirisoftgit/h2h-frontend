@@ -51,7 +51,7 @@ interface Props {
   id?: number[]
   isEdit: boolean
 }
-const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id ,isEdit}) => {
+const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, isEdit }) => {
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -166,7 +166,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id ,isEdit}) 
     showLoading();
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(itemId)
+        RequestFormService.getRegistrationCreate(itemId, undefined, undefined)
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);
@@ -344,7 +344,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id ,isEdit}) 
                   valueKey="juristicTypeId"
                   required
                   submited={submited}
-                disabled={!isEdit}
+                  disabled={!isEdit}
                 />
               </BaseForm>
             )}
@@ -392,7 +392,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id ,isEdit}) 
                   onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
                   required
                   submited={submited}
-                disabled={!isEdit}
+                  disabled={!isEdit}
                 />
               </BaseForm>
             )}
@@ -650,11 +650,11 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id ,isEdit}) 
                     setDistrictTypeDropDown([]);
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getDistrictMasterByProvinceId(
-                      formData.address.provinceId
+                    RequestFormService.getRegistrationCreate(undefined,
+                      formData.address.provinceId, undefined
                     )
                       .then((res) => {
-                        setDistrictTypeDropDown(res.district);
+                        setDistrictTypeDropDown(res.districts);
                       })
                       .catch((err) => {
                         error({ title: err.error });
@@ -672,7 +672,10 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id ,isEdit}) 
               <Dropdown
                 data={subDistrictDropDown}
                 value={formData.address?.subDistrictId ?? undefined}
-                onChange={(val) => handleChange(["address", "subDistrictId"], val)}
+                onChange={(val, data) => {
+                  handleChange(["address", "subDistrictId"], val)
+                  handleChange(["address", "postalCode"], data?.postalCode);
+                }}
                 labelKey="dbdSubDistrictName"
                 valueKey="subDistrictId"
                 placeholder="เลือกตำบล/แขวง"
@@ -681,7 +684,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id ,isEdit}) 
                   if (!formData.address?.districtId) {
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getSubDistrictByDistrictId(
+                    RequestFormService.getRegistrationCreate(undefined, undefined,
                       formData.address?.districtId
                     )
                       .then((res) => {
@@ -744,7 +747,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id ,isEdit}) 
           </div>
 
           <div className="flex mt-6 space-x-4 mx-8 mb-4">
-              
+
             <div className="ml-auto flex space-x-4">
               <Button
                 text={isEdit ? "ปิด" : "ยกเลิก"}
@@ -756,11 +759,11 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id ,isEdit}) 
                 }}
               />
               {isEdit && (
-              <Button
-                text="บันทึก"
-                className="p-[12px] text-[16px]  min-w-[100px]"
-                onClick={handleSave}
-              />
+                <Button
+                  text="บันทึก"
+                  className="p-[12px] text-[16px]  min-w-[100px]"
+                  onClick={handleSave}
+                />
               )
               }
 

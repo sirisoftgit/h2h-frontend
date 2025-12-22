@@ -47,9 +47,27 @@ const RequestFormService = {
   // async getRegistrationCreate(id: number): Promise<IRegistrationCreate> {
   //   return api.get(`/api/registeration/create/${id}`,)
   // },
+  // async getRegistrationCreate(
+  //   id: number,
+  // ): Promise<IRegistrationCreate> {
+  //   return api.get(`/api/registeration/create?assetTypeId=${id}`);
+  // },
+
   async getRegistrationCreate(
-    id: number,
-  ): Promise<IRegistrationCreate> {
+    id?: number,
+    provinceId?: number,
+    districtId?: number,): Promise<IRegistrationCreate> {
+      
+    if (id != null) {
+      return api.get(`/api/registeration/create?assetTypeId=${id}`);
+    }
+    if (provinceId != null) {
+      return api.get(`/api/registeration/create?provinceId=${provinceId}`);
+    }
+    if (districtId != null) {
+      return api.get(`/api/registeration/create?districtId=${districtId}`);
+    }
+
     return api.get(`/api/registeration/create?assetTypeId=${id}`);
   },
 
@@ -61,7 +79,7 @@ const RequestFormService = {
     return api.get(`/api/registeration/change/edit/${id}`,)
   },
 
-  async putRegistrationMode(mode: "save" | "draft" | "cancel"|"reject", payload: IRegistrationPayload): Promise<IRegistrationPayload> {
+  async putRegistrationMode(mode: "save" | "draft" | "cancel" | "reject", payload: IRegistrationPayload): Promise<IRegistrationPayload> {
     return api.put(`/api/registeration/new?mode=${mode}`, payload);
   },
 
@@ -77,8 +95,8 @@ const RequestFormService = {
     return api.get(`/api/registeration/taskassignment/dropdown`);
   },
 
-  async assignTask(payload:IRequestFormList[]): Promise<unknown> {
-    return api.post(`/api/registeration/taskassignment`,payload);
+  async assignTask(payload: IRequestFormList[]): Promise<unknown> {
+    return api.post(`/api/registeration/taskassignment`, payload);
   },
 };
 export default RequestFormService;

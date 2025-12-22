@@ -18,7 +18,7 @@ export interface IAssetItemClaimRight {
   collateralOwnerId?: number;
   claimAccountType?: string;
   claimAccountNumber?: string;
-
+  debtorOfRightName?: string
   cbsCollateralNumber?: number
   contractName?: string;
   contractNumber?: string;
@@ -104,7 +104,7 @@ export interface IAssetItemInventoryGoods {
   assetGroupId?: number;
   collateralOwnerId?: number;
   cbsCollateralNumber?: number
-
+  inventoryGoodsTypeDetail?: string
 
   address?: IAddress;
 
@@ -220,7 +220,8 @@ export interface IAssetItemRentalRight {
   assetGroupId?: number;
   collateralOwnerId?: number;
   // expiredDate?: Date;
-
+  rentalBankName?: string
+  rentalRightLetterOfConsentDate?: string
   contractName?: string;
   contractNumber?: string;
   contractDate?: string;
@@ -274,7 +275,7 @@ export interface IAssetItemRentalRight {
 
 export interface IAssetItemTree {
   iAssetTree?: IAssetItemTree[]
-  treeTypes:ITreeType[];
+  treeTypes: ITreeType[];
   assetBahtAmount: number;
   assetCurrencyAmount: number;
   assetCurrencyCode: string;

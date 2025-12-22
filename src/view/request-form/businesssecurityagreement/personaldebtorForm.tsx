@@ -53,7 +53,7 @@ interface Props {
   submited?: boolean
   isEdit: boolean
 }
-const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isEdit}) => {
+const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, isEdit }) => {
 
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([]);
 
@@ -223,7 +223,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           />
         </BaseForm>
       )}
-      
+
       {!Is && (
         <BaseForm required label="ชื่อ">
           <InputText
@@ -318,7 +318,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
             showAction
             addFunction={() => {
               const prev = value?.juristicInfo?.juristicSignatory ?? []
-              handleChange(["juristicInfo","juristicSignatory"], [
+              handleChange(["juristicInfo", "juristicSignatory"], [
                 ...prev,
                 { juristicSignatoryID: 0, signatoryName: "", juristicInfoID: 0 },
               ])
@@ -328,13 +328,13 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
               const prev = value?.juristicInfo?.juristicSignatory ?? []
               const next = prev.slice()
               next.splice(index, 1)
-              handleChange(["juristicInfo","juristicSignatory"], next)
+              handleChange(["juristicInfo", "juristicSignatory"], next)
             }}
             onChange={(newRow, index) => {
               const prev = value?.juristicInfo?.juristicSignatory ?? []
               const next = [...prev]
               next[index] = newRow
-              handleChange(["juristicInfo","juristicSignatory"], next)
+              handleChange(["juristicInfo", "juristicSignatory"], next)
             }}
             data={value?.juristicInfo?.juristicSignatory ?? []}
             columns={[
@@ -374,7 +374,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           onChange={(e) => handleChange(["address", "addressNumber"], e)}
           required
           submited={submited}
-            disabled={!isEdit}
+          disabled={!isEdit}
         />
       </BaseForm>
       <BaseForm label="หมู่ที่">
@@ -383,7 +383,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           value={value.address?.moo ?? undefined}
           maxLength={3}
           onChange={(e) => handleChange(["address", "moo"], e)}
-            disabled={!isEdit}
+          disabled={!isEdit}
         />
       </BaseForm>
       <BaseForm label="อาคาร">
@@ -392,7 +392,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           value={value.address?.building ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "building"], e)}
-            disabled={!isEdit}
+          disabled={!isEdit}
         />
       </BaseForm>
       <BaseForm label="เลขที่ห้อง">
@@ -401,7 +401,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           value={value.address?.roomNumber ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "roomNumber"], e)}
-            disabled={!isEdit}
+          disabled={!isEdit}
         />
       </BaseForm>
       <BaseForm label="ชั้นที่">
@@ -410,7 +410,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           value={value.address?.floor ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "floor"], e)}
-            disabled={!isEdit}
+          disabled={!isEdit}
         />
       </BaseForm>
       <BaseForm label="หมู่บ้าน">
@@ -419,7 +419,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           value={value.address?.village ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "village"], e)}
-            disabled={!isEdit}
+          disabled={!isEdit}
         />
       </BaseForm>
       <BaseForm label="ตรอก/ซอย">
@@ -437,7 +437,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           value={value.address?.road ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "road"], e)}
-            disabled={!isEdit}
+          disabled={!isEdit}
         />
       </BaseForm>
 
@@ -593,7 +593,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           }}
           required
           submited={submited}
-            disabled={!isEdit}
+          disabled={!isEdit}
         />
       </BaseForm>
 
@@ -636,11 +636,11 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
               setDistrictTypeDropDown([]);
               setSubDistrictDropDown([]);
             } else {
-              AddressService.getDistrictMasterByProvinceId(
-                value?.address?.provinceId
+              RequestFormService.getRegistrationCreate(undefined,
+                value?.address?.provinceId, undefined
               )
                 .then((res) => {
-                  setDistrictTypeDropDown(res.district);
+                  setDistrictTypeDropDown(res.districts);
                 })
                 .catch((err) => {
                   error({ title: err.error });
@@ -649,7 +649,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           }}
           required
           submited={submited}
-            disabled={!isEdit}
+          disabled={!isEdit}
         />
       </BaseForm>
 
@@ -662,12 +662,13 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
             value?.address?.subDistrictId ??
             undefined
           }
-          onChange={(val) =>
+          onChange={(val, data) => {
             handleChange(
               ["address", "subDistrictId"],
               val
             )
-          }
+            handleChange(["address", "postalCode"], data?.postalCode);
+          }}
           labelKey="dbdSubDistrictName"
           valueKey="subDistrictId"
           placeholder="เลือกตำบล/แขวง"
@@ -687,7 +688,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
             ) {
               setSubDistrictDropDown([]);
             } else {
-              AddressService.getSubDistrictByDistrictId(
+              RequestFormService.getRegistrationCreate(undefined, undefined,
                 value?.address?.districtId
               )
                 .then((res) => {
@@ -700,7 +701,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           }}
           required
           submited={submited}
-            disabled={!isEdit}
+          disabled={!isEdit}
         />
       </BaseForm>
 
@@ -716,7 +717,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           }
           required
           submited={submited}
-            disabled={!isEdit}
+          disabled={!isEdit}
         />
       </BaseForm>
 
@@ -726,7 +727,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           maxLength={10}
           value={value.individualInfo?.phoneNumber ?? undefined}
           onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
-            disabled={!isEdit}
+          disabled={!isEdit}
         />
       </BaseForm>
 
@@ -740,7 +741,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited,isE
           labelKey="nationalityTh"
           valueKey="countryId"
           placeholder="เลือกสัญชาติ"
-            disabled={!isEdit}
+          disabled={!isEdit}
         />
       </BaseForm>
     </div>
