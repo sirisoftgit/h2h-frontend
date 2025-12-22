@@ -205,6 +205,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             showEdit={isEdit}
             showView={!isEdit}
             editFunction={handleEdit}
+            viewFunction={handleEdit}
             showPagging={false}
           />
         </div>

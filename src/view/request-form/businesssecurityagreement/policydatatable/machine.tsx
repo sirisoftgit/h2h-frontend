@@ -306,6 +306,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
             showEdit={isEdit}
             showView={!isEdit}
             editFunction={handleEdit}
+            viewFunction={handleEdit}
             showPagging={false}
           />
         </div>

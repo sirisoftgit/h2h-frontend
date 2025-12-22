@@ -201,7 +201,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
 
   const { openConfirmDialog } = useDialog();
-  const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject") => {
+  const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject" | "send approve") => {
     if (saveMode === "reject") {
       popupRejectRef.current?.openPopup()
       return
@@ -209,10 +209,12 @@ const InsuranceregistrationPage: React.FC = () => {
     openConfirmDialog({
       title: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกัน" :
         saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกัน" :
-          "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน",
+          saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน" :
+            saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกัน" : "",
       message: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกันใช่หรือไม่ ?" :
         saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
-          "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?",
+          saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
+            saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" : "",
 
       onConfirm: () => {
         showLoading();
@@ -272,7 +274,8 @@ const InsuranceregistrationPage: React.FC = () => {
               error({ title: err.error });
               hideLoading();
             });
-        } else if (saveMode === "save") {
+        } else if (saveMode === "save" || saveMode === "send approve") {
+          const forceMode = "save"
           //---
 
           setSubmited(true)
@@ -765,7 +768,7 @@ const InsuranceregistrationPage: React.FC = () => {
           }
           //---
           console.log("payload:", payload);
-          RequestFormService.putRegistrationMode(saveMode, payload)
+          RequestFormService.putRegistrationMode(forceMode, payload)
             .then(() => {
               popupRef.current?.closePopup();
               success({ title: "บันทึกข้อมูลสำเร็จ" });
@@ -843,7 +846,7 @@ const InsuranceregistrationPage: React.FC = () => {
       });
   }
 
-  console.log("dasdas" , isEdit)
+  console.log("dasdas", isEdit)
 
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
@@ -1062,7 +1065,7 @@ const InsuranceregistrationPage: React.FC = () => {
                 text="ส่งสัญญา"
                 bgColor={`${COLORS.GREEN[600]}`}
                 textColor="#ffffff"
-                onClick={() => handleSave("save")}
+                onClick={() => { handleSave("send approve") }}
               />
             </div>
           </>}

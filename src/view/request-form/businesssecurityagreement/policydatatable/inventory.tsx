@@ -288,12 +288,13 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 },
               },
             ]}
-            showNo
-            showAction
-            showEdit={isEdit == true}
-            showView={!isEdit}
-            editFunction={handleEdit}
-            showPagging={false}
+          showNo
+          showAction
+           showEdit={isEdit == true}
+           showView={!isEdit}
+          editFunction={handleEdit}
+            viewFunction={handleEdit}
+          showPagging={false}
           />
         </div>
       </div>

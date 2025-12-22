@@ -94,6 +94,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const { success, error } = useToast();
     const { openConfirmDialog } = useDialog();
 
+    const popupRejectRef = useRef<IPopupRef>(null);
+    const [rejectReason, setRejectReason] = useState<string>()
+
     useEffect(() => {
         showLoading();
         RequestFormService.getRegistrationChangeById(Number(id))
@@ -164,14 +167,20 @@ const InsuranceregistrationChangePage: React.FC = () => {
         })
     }
 
-    const handleSave = (saveMode: "save" | "draft" | "cancel") => {
+    const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject" | "send approve") => {
+        if (saveMode === "reject") {
+            popupRejectRef.current?.openPopup()
+            return
+        }
         openConfirmDialog({
             title: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกัน" :
                 saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกัน" :
-                    "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน",
+                    saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน" :
+                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกัน" : "",
             message: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกันใช่หรือไม่ ?" :
                 saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
-                    "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?",
+                    saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
+                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" : "",
 
             onConfirm: () => {
                 if (!saveMode) return;
@@ -276,6 +285,17 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             hideLoading();
                         });
                 }
+                else if (saveMode === "save" || saveMode === "send approve") {
+                    const forceMode = "save"
+                    setSubmited(true)
+                    const errorInput: string[] = []
+
+                    //do validate
+
+                    //if have error return
+
+                    //call api
+                }
 
             },
             onClose: () => { },
@@ -284,6 +304,106 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
     const handleResetField = (checkBoxId: number) => {
         //reset logic here
+    }
+
+    const handleSaveReject = () => {
+        if (rejectReason === undefined || rejectReason === "") return
+        showLoading();
+        const debtBuffer = { ...debtorData }
+        if (currentEditTarget.includes(9)) {
+            if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixId = debtorDataChange.individualInfo?.prefixId
+        }
+        if (currentEditTarget.includes(10)) {
+            if (debtBuffer.individualInfo) debtBuffer.individualInfo.firstNameTh = debtorDataChange.individualInfo?.firstNameTh
+        }
+        if (currentEditTarget.includes(11)) {
+            if (debtBuffer.individualInfo) debtBuffer.individualInfo.lastNameTh = debtorDataChange.individualInfo?.lastNameTh
+        }
+        debtBuffer.individualInfo
+
+        if (currentEditTarget.includes(13)) {
+            if (debtBuffer.juristicInfo) debtBuffer.juristicInfo.juristicNameTh = debtorDataChange.juristicInfo?.juristicNameTh
+        }
+        if (currentEditTarget.includes(5)) {
+            debtBuffer.address = debtorDataChange.address
+        }
+        debtBuffer.debtorId = debtorDataChange.debtorId
+        debtBuffer.individualInfo = { ...debtBuffer.individualInfo, individualId: debtorDataChange.individualInfo?.individualId }
+        debtBuffer.juristicInfo = { ...debtBuffer.juristicInfo, juristicId: debtorDataChange.juristicInfo?.juristicId }
+        debtBuffer.address = { ...debtBuffer.address, addressId: debtorDataChange.address?.addressId }
+
+
+        const guarantorBuffer = [...guarantorData]
+        guarantorBuffer.forEach((guarantor, index) => {
+            if (currentEditTarget.includes(6)) {
+                if (guarantor.individualInfo) guarantor.individualInfo.prefixId = guarantorDataChange[index].individualInfo?.prefixId
+            }
+            if (currentEditTarget.includes(7)) {
+                if (guarantor.individualInfo) guarantor.individualInfo.firstNameTh = guarantorDataChange[index].individualInfo?.firstNameTh
+            }
+            if (currentEditTarget.includes(8)) {
+                if (guarantor.individualInfo) guarantor.individualInfo.lastNameTh = guarantorDataChange[index].individualInfo?.lastNameTh
+            }
+            if (currentEditTarget.includes(12)) {
+                if (guarantor.juristicInfo) guarantor.juristicInfo.juristicNameTh = guarantorDataChange[index].juristicInfo?.juristicNameTh
+            }
+            if (currentEditTarget.includes(3)) {
+                guarantor.address = guarantorDataChange[index].address
+            }
+            guarantor.collateralOwnerInfoId = guarantorDataChange[index].collateralOwnerInfoId
+            guarantor.individualInfo = { ...guarantor.individualInfo, individualId: guarantorDataChange[index].individualInfo?.individualId }
+            guarantor.juristicInfo = { ...guarantor.juristicInfo, juristicId: guarantorDataChange[index].juristicInfo?.juristicId }
+            guarantor.address = { ...guarantor.address, addressId: guarantorDataChange[index].address?.addressId }
+        })
+
+        const payload: IRegistrationPayloadForChange = {
+            requestFormId:
+                (approvalDataChange as IRegistrationGetEditResponse)?.requestFormId ??
+                0,
+            branchId:
+                (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
+            createDate: approvalData?.dateOfIssue ?? "",
+            loanContractDate:
+                (creditData as ICreditProps)
+                    ?.loanContractDate ?? "",
+            loanContractNumber:
+                (approvalData as IRegistrationGetEditResponse)
+                    ?.loanContractNumber ?? "",
+            loanContractDocumentName:
+                (creditData as ICreditProps)
+                    ?.loanContractDocumentName ?? "",
+            assetItem: currentEditTarget.includes(1) ? policyDataChange : policyData,
+            createAt:
+                (approvalData as IRegistrationGetEditResponse)
+                    ?.createAt ?? "",
+            dateOfIssue:
+                (approvalData as IRegistrationGetEditResponse)
+                    ?.dateOfIssue ?? "",
+            debtorInfo: (currentEditTarget.includes(4) || currentEditTarget.includes(5)) ? debtBuffer : debtorData,
+            collacteralOwnerInfos: ((currentEditTarget.includes(2) || currentEditTarget.includes(3)) ? (guarantorBuffer || []) : (guarantorData || [])),
+            assignedRm2:
+                (insuranceDataChange as IinsuranceProps)
+                    ?.assignedRm2,
+            witness1:
+                (insuranceDataChange as IinsuranceProps)
+                    ?.witness1,
+            selectedChangeOptions: currentEditTarget
+        };
+
+        RequestFormService.putRegistrationModeChange("reject", payload)
+            .then(() => {
+                popupRef.current?.closePopup();
+                success({ title: "ส่งคืนสำเร็จ" });
+                hideLoading();
+                /*setTimeout(() => {
+                    window.location.reload();
+                }, 500)*/
+            })
+            .catch((err) => {
+                popupRef.current?.closePopup();
+                error({ title: err.error });
+                hideLoading();
+            });
     }
 
     return (
@@ -723,8 +843,53 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             />
                         </div>
                     </>}
+                    {([4, 7, 8, 9].includes(status ?? 0)) && <>
+                        <div className="w-[65px] h-[40px]">
+                            <Button
+                                text="ส่งคืน"
+                                bgColor={"#FFE0B2"}
+                                textColor="#EF6C00"
+                                onClick={() => handleSave("reject")}
+                            />
+                        </div>
+                        <div className="w-[100px] h-[40px]">
+                            <Button
+                                text="ส่งสัญญา"
+                                bgColor={`${COLORS.GREEN[600]}`}
+                                textColor="#ffffff"
+                                onClick={() => { handleSave("send approve") }}
+                            />
+                        </div>
+                    </>}
                 </div>
             </Layout>
+            <PopupDialog ref={popupRejectRef} header="ยืนยันส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" width="w-[500px]">
+                <div className="w-full px-4">
+                    <BaseForm label="เหตุผลการส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" required>
+                        <textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                            placeholder="เหตุผลการส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" rows={4}>
+                        </textarea>
+                    </BaseForm>
+                    <div className="flex mt-6 space-x-4 mb-4">
+                        <div className="ml-auto flex space-x-4">
+                            <Button
+                                text="ย้อนกลับ"
+                                bgColor={`${COLORS.BLACK[500]}`}
+                                textColor="white"
+                                className="p-[12px] text-[16px]"
+                                onClick={() => {
+                                    popupRejectRef.current?.closePopup()
+                                }}
+                            />
+                            <Button
+                                text="บันทึก"
+                                className="p-[12px] text-[16px]  min-w-[100px]"
+                                onClick={handleSaveReject}
+                            />
+                        </div>
+                    </div>
+                </div>
+            </PopupDialog>
         </>)
 }
 
