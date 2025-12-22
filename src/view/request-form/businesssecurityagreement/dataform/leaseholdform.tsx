@@ -139,14 +139,14 @@ export const LeaseholdForm: React.FC<Props> = ({ onChange }) => {
   }, [formData]);
 
   const handleGetData = () => {
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        console.log("Branch: ", res);
-        setProvinceDropDown(res.provinces);
-        setDistrictTypeDropDown(res.districts);
-        setSubDistrictDropDown(res.subDistricts);
-      })
-      .catch(() => {});
+    // RequestFormService.getRegistrationCreate()
+    //   .then((res) => {
+    //     console.log("Branch: ", res);
+    //     setProvinceDropDown(res.provinces);
+    //     setDistrictTypeDropDown(res.districts);
+    //     setSubDistrictDropDown(res.subDistricts);
+    //   })
+    //   .catch(() => {});
   };
 
   const isDepositOther = formData.dbdRentalAssetTypeName === "003";
