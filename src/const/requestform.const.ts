@@ -15,6 +15,8 @@ export const REQUEST_FORM_STATUS = {
     14: "DBD ไม่อนุมัติคำขอ",
     15: "คำขอจดทะเบียนสัญญาหลักประกันทางธุรกิจสำเร็จ",
     16: "ยกเลิกคำขอโดย RM1 ",
+    17: "System Error",
+    18: "อยู่ระหว่างการยกเลิกร่างโดย RM2",
 }
 
 export const SUPER_CHECKER_ASSIGN = {
