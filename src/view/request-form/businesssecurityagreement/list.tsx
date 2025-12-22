@@ -79,6 +79,8 @@ const InsuranceregistrationPage: React.FC = () => {
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
 
+  const popupRejectRef = useRef<IPopupRef>(null);
+
   //for files section
   const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
   const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
@@ -86,6 +88,8 @@ const InsuranceregistrationPage: React.FC = () => {
   const [documentType, setDocumentType] = useState<string>()
   const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
   const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
+
+  const [rejectReason,setRejectReason] = useState<string>()
 
   useEffect(() => {
     showLoading();
@@ -194,7 +198,11 @@ const InsuranceregistrationPage: React.FC = () => {
 
 
   const { openConfirmDialog } = useDialog();
-  const handleSave = (saveMode: "save" | "draft" | "cancel") => {
+  const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject") => {
+    if (saveMode === "reject") {
+      popupRejectRef.current?.openPopup()
+      return
+    }
     openConfirmDialog({
       title: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกัน" :
         saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกัน" :
@@ -286,9 +294,9 @@ const InsuranceregistrationPage: React.FC = () => {
               errorInput.push("guaranteeOfficer")
             }
           }
-            if (!creditData.loanContractDocumentName) {
-              errorInput.push("loanContractDocumentName")
-            }
+          if (!creditData.loanContractDocumentName) {
+            errorInput.push("loanContractDocumentName")
+          }
 
           if (!Is) {
             if (!creditData.loanContractDate) {
@@ -585,7 +593,7 @@ const InsuranceregistrationPage: React.FC = () => {
                 return
               }
               if (!data.guaranteeBahtAmount) {
-                errorInput.push( 
+                errorInput.push(
                   `assetItemInventoryGoods[${index}].guaranteeBahtAmount`
                 )
               }
@@ -773,6 +781,62 @@ const InsuranceregistrationPage: React.FC = () => {
       onClose: () => { },
     });
   };
+
+  const handleSaveReject = () => {
+    if(rejectReason === undefined || rejectReason === "")return
+    showLoading();
+    const payload: IRegistrationPayload = {
+      request: {
+        requestForm: {
+          requestFormId:
+            (approvalData as IRegistrationGetEditResponse)?.requestFormId ??
+            0,
+          branchId:
+            (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
+          createDate: approvalData?.dateOfIssue ?? "",
+          loanContractDate:
+            (creditData as ICreditProps)
+              ?.loanContractDate ?? "",
+          loanContractNumber:
+            (approvalData as IRegistrationGetEditResponse)
+              ?.loanContractNumber ?? "",
+          loanContractDocumentName:
+            (creditData as ICreditProps)
+              ?.loanContractDocumentName ?? "",
+          assetItem: policyData,
+          createAt:
+            (approvalData as IRegistrationGetEditResponse)
+              ?.createAt ?? "",
+          dateOfIssue:
+            (approvalData as IRegistrationGetEditResponse)
+              ?.dateOfIssue ?? "",
+          debtorInfo: debtorData,
+          collacteralOwnerInfos: guarantorData || [],
+          assignedRm2:
+            (insuranceData as IinsuranceProps)
+              ?.assignedRm2,
+          witness1:
+            (insuranceData as IinsuranceProps)
+              ?.witness1,
+          rejectReason: rejectReason
+        },
+      },
+    };
+
+    RequestFormService.putRegistrationMode("reject", payload)
+      .then(() => {
+        popupRejectRef.current?.closePopup();
+        success({ title: "ส่งคืนสำเร็จ" });
+        hideLoading();
+        setTimeout(() => {
+          window.location.reload();
+        }, 500)
+      })
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      });
+  }
 
 
   return (
@@ -976,8 +1040,53 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </div>
           </>}
+          {([4].includes(status ?? 0)) && <>
+            <div className="w-[65px] h-[40px]">
+              <Button
+                text="ส่งคืน"
+                bgColor={"#FFE0B2"}
+                textColor="#EF6C00"
+                onClick={() => handleSave("reject")}
+              />
+            </div>
+            <div className="w-[100px] h-[40px]">
+              <Button
+                text="ส่งสัญญา"
+                bgColor={`${COLORS.GREEN[600]}`}
+                textColor="#ffffff"
+                onClick={() => handleSave("save")}
+              />
+            </div>
+          </>}
         </div>
       </>
+      <PopupDialog ref={popupRejectRef} header="ยืนยันส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" width="w-[500px]">
+        <div className="w-full px-4">
+          <BaseForm label="เหตุผลการส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" required>
+            <textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+              placeholder="เหตุผลการส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" rows={4}>
+            </textarea>
+          </BaseForm>
+          <div className="flex mt-6 space-x-4 mb-4">
+            <div className="ml-auto flex space-x-4">
+              <Button
+                text="ย้อนกลับ"
+                bgColor={`${COLORS.BLACK[500]}`}
+                textColor="white"
+                className="p-[12px] text-[16px]"
+                onClick={() => {
+                  popupRejectRef.current?.closePopup()
+                }}
+              />
+              <Button
+                text="บันทึก"
+                className="p-[12px] text-[16px]  min-w-[100px]"
+                onClick={handleSaveReject}
+              />
+            </div>
+          </div>
+        </div>
+      </PopupDialog>
     </Layout>
   );
 };

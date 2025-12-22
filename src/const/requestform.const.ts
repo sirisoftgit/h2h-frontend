@@ -16,3 +16,34 @@ export const REQUEST_FORM_STATUS = {
     15: "คำขอจดทะเบียนสัญญาหลักประกันทางธุรกิจสำเร็จ",
     16: "ยกเลิกคำขอโดย RM1 ",
 }
+
+export const SUPER_CHECKER_ASSIGN = {
+    6: "อยู่ระหว่างการมอบหมายงาน",
+    7: "ตรวจสอบและสร้างคำขอ",
+    8: "Checker ตรวจสอบคำขอ",
+    9: "คำขอถูกส่งกลับโดย Checker",
+    10: "คำขอถูกส่งกลับโดย Maker",
+}
+
+export const SUPER_CHECKER_ASSIGN_DROPDOWN =[
+    {
+        statusId:6,
+        statusName:SUPER_CHECKER_ASSIGN[6]
+    },
+    {
+        statusId:7,
+        statusName:SUPER_CHECKER_ASSIGN[7]
+    },
+    {
+        statusId:8,
+        statusName:SUPER_CHECKER_ASSIGN[8]
+    },
+    {
+        statusId:9,
+        statusName:SUPER_CHECKER_ASSIGN[9]
+    },
+    {
+        statusId:10,
+        statusName:SUPER_CHECKER_ASSIGN[10]
+    }
+]

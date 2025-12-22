@@ -45,6 +45,7 @@ export interface IRequestForm {
   debtorInfo: IPersonInfo;
   assignedRm2?: number;
   witness1?: number;
+  rejectReason?:string
 }
 
 export interface IPersonInfo {
@@ -183,6 +184,7 @@ export interface IRegistrationCreate {
 export interface IEmployeeProps {
   employeeCode?: string
   employeeId?: number
+  employeeName?: string
   firstnameTh?: string
   jobCode?: string
   jobName?: string

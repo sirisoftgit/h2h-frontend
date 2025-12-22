@@ -1,6 +1,6 @@
 import { IPaggingSearch, IResPagging } from "../model/common.model";
 import { IRequestFormDashboard, IRequestFormList } from "../model/request-form/dashboard.model";
-import { IRegistrationCreate } from "../model/request-form/insuranceregistration/insuranceregistration";
+import { IEmployeeProps, IRegistrationCreate } from "../model/request-form/insuranceregistration/insuranceregistration";
 import {
   IAssetItemForCreate,
   IDataForCreate,
@@ -9,6 +9,7 @@ import {
 import { api } from "./http.service";
 import { IRegistrationGetEditResponse, IRegistrationPayload } from "../model/request-form/insuranceregistration/insuranceregistration";
 import { IRegistrationGetEditChangeResponse, IRegistrationPayloadForChange } from "../model/request-form/change/formchange.model";
+import { IEmployee } from "../model/employee.model";
 
 const RequestFormService = {
   async searchAssetByLoanContractNo(
@@ -60,14 +61,24 @@ const RequestFormService = {
     return api.get(`/api/registeration/change/edit/${id}`,)
   },
 
-  async putRegistrationMode(mode: "save" | "draft"|"cancel", payload: IRegistrationPayload): Promise<IRegistrationPayload> {
+  async putRegistrationMode(mode: "save" | "draft" | "cancel"|"reject", payload: IRegistrationPayload): Promise<IRegistrationPayload> {
     return api.put(`/api/registeration/new?mode=${mode}`, payload);
   },
 
-  async putRegistrationModeChange(mode: "save" | "draft"|"cancel",payload:IRegistrationPayloadForChange): Promise<IRegistrationGetEditChangeResponse> {
-    return api.put(`/api/registeration/change/edit?mode=${mode}`,payload)
+  async putRegistrationModeChange(mode: "save" | "draft" | "cancel", payload: IRegistrationPayloadForChange): Promise<IRegistrationGetEditChangeResponse> {
+    return api.put(`/api/registeration/change/edit?mode=${mode}`, payload)
   },
 
+  //superchecker assign maker checker call dropdown
+  async getMakerCheckerDropdown(): Promise<{
+    maker: IEmployeeProps[],
+    checker: IEmployeeProps[]
+  }> {
+    return api.get(`/api/registeration/taskassignment/dropdown`);
+  },
 
+  async assignTask(payload:IRequestFormList[]): Promise<unknown> {
+    return api.post(`/api/registeration/taskassignment`,payload);
+  },
 };
 export default RequestFormService;

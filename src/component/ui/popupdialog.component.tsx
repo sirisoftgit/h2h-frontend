@@ -5,16 +5,18 @@ interface IPopupProps {
   header?: string;
   children?: ReactNode;
   onClose?: () => void;
+  confirmClose?:()=>void;
   width?:string
 }
 
 export interface IPopupRef {
   openPopup: () => void;
   closePopup: () => void;
+  forceClosePopup: () => void;
 }
 
 const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
-  ({ header = "HEAD", children, onClose ,width = undefined}, ref) => {
+  ({ header = "HEAD", children, onClose,confirmClose ,width = undefined}, ref) => {
     const [open, setOpen] = useState(false);
     const overlayRef = useRef<HTMLDivElement | null>(null);
 
@@ -24,8 +26,16 @@ const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
     };
     const handleClose = () => {
       document.body.style.overflow = "";
+      if(confirmClose){
+        confirmClose()
+        return;
+      }
       setOpen(false);
       if (onClose) onClose();
+    };
+
+    const handleForceClose = () => {
+      setOpen(false);
     };
 
     // expose function ให้ parent เรียก
@@ -33,6 +43,7 @@ const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
       // ตอน parent เรียกใช้ ให้ใช้ current
       openPopup: handleOpen,
       closePopup: handleClose,
+      forceClosePopup: handleForceClose,
     }));
 
     if (!open) return null;

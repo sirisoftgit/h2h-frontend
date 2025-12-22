@@ -28,6 +28,7 @@ interface IDataTableProps<T> {
     data: T[];
     columns: IColumn<T>[];
 
+    showHeader?: boolean
     showAction?: boolean;
 
     showView?: boolean;
@@ -82,6 +83,7 @@ export default function DataTableSticky<
 >({
     data,
     columns,
+    showHeader = true,
     showAction = false,
 
     showView = false,
@@ -194,7 +196,7 @@ export default function DataTableSticky<
     return (
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
             <div className="w-full bg-white rounded-lg">
-                <div className="flex flex-row justify-between items-center mt-2 gap-3 bg-white p-4 rounded-t-lg  ">
+                {showHeader && <div className="flex flex-row justify-between items-center mt-2 gap-3 bg-white p-4 rounded-t-lg  ">
                     <div className="flex gap-[20px] items-center">
                         <h2 className="text-[16px] font-bold text-gray-800 text-left ">
                             {header}
@@ -229,7 +231,7 @@ export default function DataTableSticky<
 
                         {customButton}
                     </div>
-                </div>
+                </div>}
 
                 <div className="overflow-x-auto">
                     <table className="w-full max-w-[100%] table-auto border-collapse rounded-lg text-sm sm:text-base">
@@ -238,8 +240,8 @@ export default function DataTableSticky<
                                 {columns.map((col, i) => (
                                     <th
                                         key={i}
-                                        className={`text-left py-3 px-3 ${col.class || ""} ${i === 0 ?"rounded-l-[10px]":""} ${i === (columns.length-1) ?"rounded-r-[10px]":""}`}
-                                        style={{ maxWidth: col.width, width: col.width, backgroundColor:"#009640" ,color:"#ffffff" }}
+                                        className={`text-left py-3 px-3 ${col.class || ""} ${i === 0 ? "rounded-l-[10px]" : ""} ${i === (columns.length - 1) ? "rounded-r-[10px]" : ""}`}
+                                        style={{ maxWidth: col.width, width: col.width, backgroundColor: "#009640", color: "#ffffff" }}
                                     >
                                         <div
                                             className="flex items-center justify-start gap-[10px]"
@@ -327,19 +329,19 @@ export default function DataTableSticky<
                                                                 <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.date(
                                                                     row[col.key as keyof T] as string
                                                                 )} width={col.width} />
-                                                                : <TruncatedTextWithTooltip text="-"/>}
+                                                                : <TruncatedTextWithTooltip text="-" />}
                                                     </>
                                                 ) : col.type === "datetime" ? (
                                                     <>
                                                         {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.datetime(
                                                             row[col.key as keyof T] as string
-                                                        )} width={col.width} /> : <TruncatedTextWithTooltip text="-"/>}
+                                                        )} width={col.width} /> : <TruncatedTextWithTooltip text="-" />}
                                                     </>
                                                 ) : col.type === "time" ? (
                                                     <>
                                                         {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.time(
                                                             row[col.key as keyof T] as string
-                                                        )} width={col.width} /> : <TruncatedTextWithTooltip text="-"/>}
+                                                        )} width={col.width} /> : <TruncatedTextWithTooltip text="-" />}
                                                     </>
                                                 ) : (
                                                     <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
