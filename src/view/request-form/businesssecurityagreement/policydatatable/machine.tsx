@@ -196,7 +196,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
 
 
     if (
-      selectedMachine?.isRegisteredNumber === true  &&
+      selectedMachine?.isRegisteredNumber === true &&
       (
         !selectedMachine?.machineName ||
         !selectedMachine?.machineBrand ||
@@ -860,12 +860,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                       selectedMachine?.otherCreditorAddress?.subDistrictId ??
                       undefined
                     }
-                    onChange={(val) =>
+                    onChange={(val, data) => {
                       handleChange(
                         ["otherCreditorAddress", "subDistrictId"],
                         val
                       )
-                    }
+                      handleChange(["otherCreditorAddress", "postalCode"], data?.postalCode);
+                    }}
                     labelKey="dbdSubDistrictName"
                     valueKey="subDistrictId"
                     placeholder="เลือกตำบล/แขวง"
@@ -1503,12 +1504,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                           selectedMachine?.otherCreditorAddress?.subDistrictId ??
                           undefined
                         }
-                        onChange={(val) =>
+                        onChange={(val, data) => {
                           handleChange(
                             ["otherCreditorAddress", "subDistrictId"],
                             val
                           )
-                        }
+                          handleChange(["otherCreditorAddress", "postalCode"], data?.postalCode);
+                        }}
                         labelKey="dbdSubDistrictName"
                         valueKey="subDistrictId"
                         placeholder="เลือกตำบล/แขวง"
