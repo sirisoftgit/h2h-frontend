@@ -90,14 +90,15 @@ const InsuranceregistrationPage: React.FC = () => {
   const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
   const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
 
-  const [rejectReason,setRejectReason] = useState<string>()
+  const [rejectReason, setRejectReason] = useState<string>()
 
   useEffect(() => {
     showLoading();
     RequestFormService.getRegistrationById(Number(id))
       .then((res) => {
         setStatus(res.statusId)
-        setIsEdit(res.isEdit && res.statusId != 4 && res.statusId != 6 && (res.statusId || 0) >= 11)
+
+        setIsEdit(res.isEdit && res.statusId != 4 && res.statusId != 6 && (res.statusId || 0) < 11)
         setApprovalData(res);
         setCreditData(res);
         setDebtorData(res.debtorInfo || {});
@@ -397,47 +398,47 @@ const InsuranceregistrationPage: React.FC = () => {
                 )
               }
 
-              if (!data.address?.moo) {
-                errorInput.push(
-                  `collacteralOwnerInfos[${index}].address.moo`
-                )
-              }
+              // if (!data.address?.moo) {
+              //   errorInput.push(
+              //     `collacteralOwnerInfos[${index}].address.moo`
+              //   )
+              // }
 
-              if (!data.address?.building) {
-                errorInput.push(
-                  `collacteralOwnerInfos[${index}].address.building`
-                )
-              }
+              // if (!data.address?.building) {
+              //   errorInput.push(
+              //     `collacteralOwnerInfos[${index}].address.building`
+              //   )
+              // }
 
-              if (!data.address?.roomNumber) {
-                errorInput.push(
-                  `collacteralOwnerInfos[${index}].address.roomNumber`
-                )
-              }
+              // if (!data.address?.roomNumber) {
+              //   errorInput.push(
+              //     `collacteralOwnerInfos[${index}].address.roomNumber`
+              //   )
+              // }
 
-              if (!data.address?.floor) {
-                errorInput.push(
-                  `collacteralOwnerInfos[${index}].address.floor`
-                )
-              }
+              // if (!data.address?.floor) {
+              //   errorInput.push(
+              //     `collacteralOwnerInfos[${index}].address.floor`
+              //   )
+              // }
 
-              if (!data.address?.village) {
-                errorInput.push(
-                  `collacteralOwnerInfos[${index}].address.village`
-                )
-              }
+              // if (!data.address?.village) {
+              //   errorInput.push(
+              //     `collacteralOwnerInfos[${index}].address.village`
+              //   )
+              // }
 
-              if (!data.address?.alley) {
-                errorInput.push(
-                  `collacteralOwnerInfos[${index}].address.alley`
-                )
-              }
+              // if (!data.address?.alley) {
+              //   errorInput.push(
+              //     `collacteralOwnerInfos[${index}].address.alley`
+              //   )
+              // }
 
-              if (!data.address?.road) {
-                errorInput.push(
-                  `collacteralOwnerInfos[${index}].address.road`
-                )
-              }
+              // if (!data.address?.road) {
+              //   errorInput.push(
+              //     `collacteralOwnerInfos[${index}].address.road`
+              //   )
+              // }
 
               if (!data.address?.provinceId) {
                 errorInput.push(
@@ -784,8 +785,10 @@ const InsuranceregistrationPage: React.FC = () => {
     });
   };
 
+
+
   const handleSaveReject = () => {
-    if(rejectReason === undefined || rejectReason === "")return
+    if (rejectReason === undefined || rejectReason === "") return
     showLoading();
     const payload: IRegistrationPayload = {
       request: {
@@ -840,6 +843,7 @@ const InsuranceregistrationPage: React.FC = () => {
       });
   }
 
+  console.log("dasdas" , isEdit)
 
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
@@ -867,7 +871,7 @@ const InsuranceregistrationPage: React.FC = () => {
               onChange={setGuarantorData}
               value={guarantorData || []}
               id={assetId}
-              isEdit={isEdit|| false}
+              isEdit={isEdit || false}
             />
 
 
@@ -880,7 +884,7 @@ const InsuranceregistrationPage: React.FC = () => {
               value={debtorData}
               id={assetId}
               submited={submited}
-              isEdit={isEdit|| false}
+              isEdit={isEdit || false}
             />
           </Panel>
 
@@ -893,7 +897,7 @@ const InsuranceregistrationPage: React.FC = () => {
               cbsLoanProductTypeId={cbsLoanProductTypeId}
               cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
               submited={submited}
-              isEdit={isEdit|| false}
+              isEdit={isEdit || false}
             />
           </Panel>
 
@@ -907,13 +911,13 @@ const InsuranceregistrationPage: React.FC = () => {
             header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์"
             defaultOpen={true}
           >
-            <Amountinputform value={policyData} onChange={setAmountData}  />
+            <Amountinputform value={policyData} onChange={setAmountData} />
           </Panel>
 
           <Panel header="ผู้ลงนาม" defaultOpen={true}>
             <Insuranceform onChange={setInsuranceData} value={insuranceData} id={assetId}
               cbsLoanProductTypeId={cbsLoanProductTypeId}
-              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit|| false} />
+              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit || false} />
           </Panel>
 
           {/*ไฟล์ที่แนบแล้ว*/}
@@ -1044,7 +1048,7 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </div>
           </>}
-          {([4,7,8,9].includes(status ?? 0)) && <>
+          {([4, 7, 8, 9].includes(status ?? 0)) && <>
             <div className="w-[65px] h-[40px]">
               <Button
                 text="ส่งคืน"

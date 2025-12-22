@@ -121,6 +121,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id ,isEdit})
             setNationalityDropDown(res.countryClass);
             setPrefixDropDown(res.prefixs)
             setJuristicTypeDropDown(res.juristic)
+            setidentificationDropDown(res.identificationDocumentType)
             hideLoading();
           })
           .catch((err) => {

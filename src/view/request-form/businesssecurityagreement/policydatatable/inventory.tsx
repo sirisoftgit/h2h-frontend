@@ -317,9 +317,10 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id ,isEd
               <InputText
                 placeholder="รายละเอียดชนิด/ประเภท"
                 value={selectedInventory?.assetCurrencyCode ?? undefined}
-                maxLength={51}
+                maxLength={3}
                 onChange={(e) => handleChange("assetCurrencyCode", e)}
                 required
+                
                 submited={submited}
                 disabled={!isEdit}
               />
