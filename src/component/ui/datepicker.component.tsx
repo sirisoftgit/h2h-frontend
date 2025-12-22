@@ -193,7 +193,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
             )}
           </div>
 
-          {pickerValue ? (
+          {pickerValue && !disabled ? (
             <div className="absolute right-11 h-full w-5 flex items-center justify-center text-[#BFBFBF] cursor-pointer">
               <CloseCircleFilled
                 onClick={() => {

@@ -98,7 +98,8 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit}) =>
             ]}
             showNo
             showAction
-            showEdit
+           showEdit={isEdit}
+           showView={!isEdit}
             editFunction={handleEdit}
             showPagging={false}
           />

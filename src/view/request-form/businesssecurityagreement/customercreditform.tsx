@@ -145,6 +145,7 @@ export const Customercreditform: React.FC<Props> = ({
             }}
             required
             submited={submited}
+            disabled={!isEdit}
           />
         </div>
       </BaseForm>

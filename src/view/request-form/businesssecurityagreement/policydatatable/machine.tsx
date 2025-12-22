@@ -302,7 +302,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id ,isEdit})
             ]}
             showNo
             showAction
-            showEdit
+           showEdit={isEdit}
+           showView={!isEdit}
             editFunction={handleEdit}
             showPagging={false}
           />
@@ -936,7 +937,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id ,isEdit})
                   <label className="mt-2">เจ้าหนี้บุริมสิทธิรายอื่น</label>
                   <div>
                     <div>
-                      {!showForm && (
+                      {!showForm && isEdit && (
                         <div className="w-[120px] h-[40px]">
                           <Button
                             text="เพิ่มเจ้าหนี้"
@@ -945,7 +946,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id ,isEdit})
                           />
                         </div>
                       )}
-                      {showForm && (
+                      {showForm && isEdit && (
                         <>
                           <div className="w-[43px] h-[34px]">
                             <Button

@@ -224,7 +224,8 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
             ]}
             showNo
             showAction
-            showEdit
+           showEdit={isEdit}
+           showView={!isEdit}
             editFunction={handleEdit}
             showPagging={false}
           />
