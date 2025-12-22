@@ -241,8 +241,16 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
 
             <PopupDialog ref={popupRef} header="ข้อมูลผู้ให้หลักประกัน">
                 <div className="w-full">
-                    <div className="px-6 font-semibold">ข้อมูลผู้ให้หลักประกัน</div>
                     <div className="grid grid-cols-2 gap-4 px-6">
+                        <BaseForm required label="CIF">
+                            <InputText
+                                placeholder="CIF"
+                                value={formData.cifNumber ?? undefined}
+                                maxLength={51}
+                                onChange={(e) => handleChange(["cifNumber"], e)}
+                                disabled
+                            />
+                        </BaseForm>
                         {!Is && (
                             <BaseForm required label="คำนำหน้าชื่อ">
                                 <Dropdown
@@ -256,9 +264,6 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     disabled={!control.includes(6)}
                                 />
                             </BaseForm>
-                        )}
-                        {!Is && (
-                            <div> </div>
                         )}
                         {!Is && (
                             <BaseForm required label="ชื่อ">
@@ -295,9 +300,6 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 />
                             </BaseForm>
                         )}
-                    </div>
-                    <div className="px-6 font-semibold mt-[1rem]">ข้อมูลที่อยู่ผู้ให้หลักประกัน</div>
-                    <div className="grid grid-cols-2 gap-4 px-6">
                         {/* ที่อยู่ */}
                         <BaseForm required={true} label="เลขที่">
                             <InputText

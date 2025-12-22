@@ -65,7 +65,7 @@ const RequestFormService = {
     return api.put(`/api/registeration/new?mode=${mode}`, payload);
   },
 
-  async putRegistrationModeChange(mode: "save" | "draft" | "cancel", payload: IRegistrationPayloadForChange): Promise<IRegistrationGetEditChangeResponse> {
+  async putRegistrationModeChange(mode: "save" | "draft" | "cancel"|"reject", payload: IRegistrationPayloadForChange): Promise<IRegistrationGetEditChangeResponse> {
     return api.put(`/api/registeration/change/edit?mode=${mode}`, payload)
   },
 
