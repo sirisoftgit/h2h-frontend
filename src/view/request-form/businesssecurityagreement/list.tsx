@@ -97,7 +97,7 @@ const InsuranceregistrationPage: React.FC = () => {
     RequestFormService.getRegistrationById(Number(id))
       .then((res) => {
         setStatus(res.statusId)
-        setIsEdit(res.isEdit && res.statusId != 4 && res.statusId != 6 && (res.statusId || 0) < 11)
+        setIsEdit(res.isEdit && res.statusId != 4 && res.statusId != 6 && (res.statusId || 0) >= 11)
         setApprovalData(res);
         setCreditData(res);
         setDebtorData(res.debtorInfo || {});
