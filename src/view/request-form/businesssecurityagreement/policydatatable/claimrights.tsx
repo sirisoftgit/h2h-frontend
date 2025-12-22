@@ -158,7 +158,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
   const iscontractType = selectedClaimRight?.contractTypeId === 2;
 
-  const Is = selectedClaimRight?.rightDebtorIndividual?.identificationDocumentTypeMasterId === 2
+  const Is = selectedClaimRight?.rightDebtorIndividual?.identificationDocumentId === 2
 
   return (
     <>
@@ -445,8 +445,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <BaseForm label="หลักฐานแสดงตัวตน">
                 <Dropdown
                   data={IdentificationDocumentTypeMasterDropDown}
-                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocumentTypeMasterId ?? undefined}
-                  onChange={(val) => handleChange(["rightDebtorIndividual", "identificationDocumentTypeMasterId"], val)}
+                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocumentId ?? undefined}
+                  onChange={(val) => handleChange(["rightDebtorIndividual", "identificationDocumentId"], val)}
                   labelKey="identificationDocumentTypeTh"
                   valueKey="identificationDocumentTypeId"
                   placeholder="หลักฐานแสดงตัวตน"
