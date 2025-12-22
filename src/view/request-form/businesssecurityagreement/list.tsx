@@ -1040,7 +1040,7 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </div>
           </>}
-          {([4].includes(status ?? 0)) && <>
+          {([4,7,8,9].includes(status ?? 0)) && <>
             <div className="w-[65px] h-[40px]">
               <Button
                 text="ส่งคืน"
