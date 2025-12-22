@@ -16,6 +16,9 @@ import {
   IAssetItemTree,
 } from "../../../model/request-form/insuranceregistration/assetitem.model";
 import { TreeData } from "./policydatatable/treedata";
+import InputText from "../../../component/ui/inputtext.component";
+import InputNumberFormat from "../../../component/ui/inputnumber.component";
+import CurrencyTextService from "../../../service/currencytext.service";
 
 interface IFormData {
   assetItemClaimRight?: IAssetItemClaimRight[];
@@ -27,9 +30,11 @@ interface IFormData {
 }
 interface Props {
   value?: Partial<IFormData>;
+  id?: number[]
+  isEdit?: boolean
   onChange?: (data: any) => void;
 }
-export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
+export const Policydetailsform: React.FC<Props> = ({ onChange, value, id ,isEdit}) => {
   const [assetsHasData, setAssetsHasData] = useState<(keyof IFormData)[]>([]);
 
   const getAssetKeysHasData = (value?: Partial<IFormData>) => {
@@ -55,8 +60,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
     // copyArray[index] = data;
     // setAssetsHasData({ ...assetsHasData, [key]: copyArray });
 
-    onChange?.({
-      ...value,
+    onChange?.({...value,
       [key]: data,
     });
   };
@@ -71,10 +75,12 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
     "กิจการ",
     "รถยนต์",
     "เรือ",
+    "อสังหาริมทรัพย์",
     "ทรัพย์สินทางปัญญา",
     "เครื่องบิน",
     "สัตว์พาหนะ",
     "ทรัพย์สินอื่น",
+    "ทรัพย์สินรวม",
   ];
 
   const labelToAssetKeyMap: Record<string, keyof IFormData> = {
@@ -97,9 +103,9 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
     <>
       <div className=" lg:grid-cols-2 gap-6 mt-3 mx-3">
         {/* เช็คบ็อกซ์ด้านซ้าย */}
-        <BaseForm required label="ประเภทหลักประกัน">
-          <div className="border rounded-lg p-4 bg-[#F9FAFB]">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <BaseForm required  label="ประเภทหลักประกัน">
+          <div className="border rounded-lg p-4">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {items.map((label) => {
                 const checked = isAssetChecked(label);
 
@@ -113,9 +119,12 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
                     bgColorDisabled={
                       checked ? `${COLORS.GREEN[600]}` : undefined
                     }
+                    
                   />
                 );
+                
               })}
+              
             </div>
           </div>
         </BaseForm>
@@ -125,30 +134,40 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
           <Deposits
             value={value?.assetItemDepositAccount}
             onChange={(data) => handleChange("assetItemDepositAccount", data)}
+            id={id}
+            isEdit={isEdit || false}
           />
         )}
         {assetsHasData.includes("assetItemInventoryGoods") && (
           <Inventory
             value={value?.assetItemInventoryGoods}
             onChange={(data) => handleChange("assetItemInventoryGoods", data)}
+            id={id}
+            isEdit={isEdit || false}
           />
         )}
         {assetsHasData.includes("assetItemRentalRight") && (
           <Leasehold
             value={value?.assetItemRentalRight}
             onChange={(data) => handleChange("assetItemRentalRight", data)}
+            id={id}
+            isEdit={isEdit || false}
           />
         )}
         {assetsHasData.includes("assetItemClaimRight") && (
           <ClaimRights
             value={value?.assetItemClaimRight}
             onChange={(data) => handleChange("assetItemClaimRight", data)}
+            id={id}
+            isEdit={isEdit || false}
           />
         )}
         {assetsHasData.includes("assetItemMachine") && (
           <Machine
             value={value?.assetItemMachine}
             onChange={(data) => handleChange("assetItemMachine", data)}
+            id={id}
+            isEdit={isEdit || false}
           />
         )}
         {/* <ClaimRights value={value?.assetItemClaimRight} onChange={onChange} /> */}
@@ -158,10 +177,42 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value }) => {
           <TreeData
             value={value?.assetItemTree}
             onChange={(data) => handleChange("assetItemTree", data)}
+            id={id}
+            isEdit={isEdit || false}
           />
         )}
 
         {/* <ClaimRights /> */}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3 ml-[25px] mr-[25px]">
+      <BaseForm required label="มูลค่าหลักประกันรวม (บาท)">
+          <div className="w-full">
+            <InputNumberFormat
+             value={(value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+              + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
+              disabled
+            />
+          </div>
+        </BaseForm>
+        <BaseForm required label="มูลค่าหลักประกันรวม (ตัวอักษร)">
+          <div className="w-full">
+            <InputText
+                value={CurrencyTextService.numberToThaiText((value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0))}
+                disabled
+              />
+            </div>
+          </BaseForm>
+        </div>
+
       </div>
     </>
   );

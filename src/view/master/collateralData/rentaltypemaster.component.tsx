@@ -169,7 +169,7 @@ export const RentalTypeMaster: React.FC = () => {
   const handleDelete = (data: IRentalTypeMaster) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
-      message: "คุณต้องการลบข้อมูลนี้หรือไม่?",
+      message: "ยืนยันการลบข้อมูลใช่หรือไม่ ?",
       onConfirm: () => {
         showLoading();
         MasterService.deleteRentalTypeMasterById(data.rentalTypeId)

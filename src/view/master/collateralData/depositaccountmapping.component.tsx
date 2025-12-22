@@ -18,10 +18,10 @@ import { ICBSAccountTypeList } from "../../../model/master/depositaccounttype.mo
 import { IDbdAccountType, IDepositAccountTypePayload } from "../../../model/master/masterdata.model";
 
 interface IDepositAccountMapping {
-    depositAccountTypeId: number;
     cbsAccountTypeId: number;
     cbsProductTypeId: number;
     dbdAccountTypeId: number;
+    depositAccountTypeId: number;
     isDelete: boolean;
     createBy: number;
     updateBy: number;
@@ -195,38 +195,34 @@ export const DepositAccountMapping: React.FC = () => {
             .then((res: any) => {
                 hideLoading();
 
-                const depositData = res.DepositAccountTypeMaster;
                 const cbsAccountList = res.CbsAccountTypeMaster || [];
                 const cbsProductList = res.CbsProductTypeMaster || [];
                 const dbdAccountList = res.DbdAccountTypeMaster || [];
 
-                const selectedProduct = cbsProductList.find(
-                    (p: any) => p.cbsProductTypeId === depositData.cbsProductTypeId
-                );
-                const cbsAccountTypeId = selectedProduct?.cbsAccountTypeId || 0;
+                const cbsAccountTypeId = res.cbsProductTypeMaster?.cbsAccountTypeId || 0;
 
-                setCbsAccountFormDropdown(cbsAccountList);
-                setCbsProductFormDropdown(cbsProductList);
-                setDbdAccountFormDropdown(dbdAccountList);
+                loadCbsAccountFormDropdown();
+                loadCbsProductFormDropdown(res.dbdAccountTypeId);
+                loadDbdAccountFormDropdown();
 
                 setFormData({
                     cbsAccountTypeId: cbsAccountTypeId,
-                    cbsProductTypeId: depositData.cbsProductTypeId,
-                    dbdAccountTypeId: depositData.dbdAccountTypeId,
+                    cbsProductTypeId: res.cbsProductTypeId,
+                    dbdAccountTypeId: res.dbdAccountTypeId,
                 });
 
                 popupRef.current?.openPopup();
             })
             .catch((err) => {
                 hideLoading();
-                error({ title: err.error || "เกิดข้อผิดพลาดในการดึึงข้อมูล" });
+                error({ title: err.error || "เกิดข้อผิดพลาดในการดึงข้อมูล" });
             });
     };
 
     const handleDelete = (data: IDepositAccountMapping) => {
         openConfirmDialog({
             title: "ยืนยันการลบข้อมูล",
-            message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+            message: "ยืนยันการลบข้อมูลใช่หรือไม่ ?",
             onConfirm: () => {
                 showLoading();
                 MasterService.deleteDepositAccountTypeMasterById(data.depositAccountTypeId)

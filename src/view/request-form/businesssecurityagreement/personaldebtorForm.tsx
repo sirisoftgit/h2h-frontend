@@ -5,6 +5,8 @@ import Dropdown from "../../../component/ui/dropdown.component";
 import {
   ICountryMaster,
   IDistrictMaster,
+  IJuristicType,
+  IPrefixMaster,
   IProvinceMaster,
   ISubDistrictMaster,
 } from "../../../model/master/masterdata.model";
@@ -16,42 +18,51 @@ import {
   IAddress,
   IIndividualInfo,
   IJuristicInfo,
+  IJuristicSignatory,
+  IPersonInfo,
   IPersonType,
 } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import DataTable from "../../../component/ui/datatable.component";
+import DataTableEdit from "../../../component/ui/datatableedit.component";
 
-export interface IFormData {
-  cifNumber: string;
-  personType: IPersonType;
-  address: IAddress;
-  individualInfo: IIndividualInfo;
-  juristicInfo: IJuristicInfo;
-}
+// export interface IFormData {
+//   cbsCustomerGroup?: string
+//   cifNumber: string;
+//   personType: IPersonType;
+//   address: IAddress;
+//   individualInfo: IIndividualInfo;
+//   juristicInfo: IJuristicInfo;
+// }
 
 interface IErrorMessage {
+  cbsCustomerGroup?: string
   cifNumber?: string;
   personType?: IPersonType;
   address?: IAddress;
   individualInfo?: IIndividualInfo;
   juristicInfo?: IJuristicInfo;
 }
-interface IMockType {
-  value: string;
-  label: string;
-}
+// interface IMockType {
+//   value: string;
+//   label: string;
+// }
 interface Props {
-  value?: Partial<IFormData>;
-  mode?: string | undefined;
-  onChange?: (data: IFormData) => void;
+  value: Partial<IPersonInfo>;
+  onChange?: React.Dispatch<React.SetStateAction<IPersonInfo>>;
+  id?: number[]
+  submited?: boolean
+  isEdit: boolean
 }
-const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
-  const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IMockType[]>([
-    { value: "mr", label: "นาย" },
-    { value: "mrs", label: "นาง" },
-    { value: "ms", label: "นางสาว" },
-  ]);
+const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, isEdit }) => {
 
-  console.log("Depter:", value);
-  console.log("mode Depter:", mode);
+  const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([]);
+
+
+
+  const [juristicSignatories, setJuristicSignatories] = useState<IJuristicSignatory[]>([])
+
+
+
   const { success, error } = useToast();
   const { showLoading, hideLoading } = useLoading();
 
@@ -71,203 +82,350 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
     ICountryMaster[]
   >([]);
 
-  const [formData, setFormData] = useState<Partial<IFormData>>({});
+  const [juristicTypeDropDown, setJuristicTypeDropDown] = useState<
+    IJuristicType[]
+  >([]);
+
+  // const [formData, setFormData] = useState<Partial<IPersonInfo>>({});
 
   const [errorMessage, setErrorMessage] = useState<
     Record<string, string | undefined>
   >({});
 
-  const handleChange = (path: (string | number)[], value: any) => {
-    setFormData((prev) => {
-      const newData = structuredClone(prev);
-      let current: any = newData;
 
-      for (let i = 0; i < path.length - 1; i++) {
-        const key = path[i];
-        if (!current[key]) current[key] = {};
-        current = current[key];
+  // const handleChange = (
+  //   path: string[],
+  //   valueInput: any
+  // ) => {
+  //   const newValue = structuredClone(value)
+
+  //   let obj: any = newValue
+  //   for (let i = 0; i < path.length - 1; i++) {
+  //     obj[path[i]] ??= {}
+  //     obj = obj[path[i]]
+  //   }
+
+  //   obj[path[path.length - 1]] = valueInput
+  //   onChange?.(newValue)
+  // }
+  const handleChange = (path: string | string[], valueInput: any) => {
+    const keys = Array.isArray(path) ? path : [path];
+
+    onChange?.((prev) => {
+      const updated: any = { ...(prev ?? {}) };
+      let current: any = updated;
+
+      for (let i = 0; i < keys.length - 1; i++) {
+        const k = keys[i];
+
+        if (!current[k] || typeof current[k] !== "object") {
+          current[k] = {};
+        } else {
+          current[k] = { ...current[k] };
+        }
+
+        current = current[k];
       }
 
-      current[path[path.length - 1]] = value;
-      return newData;
-    });
+      current[keys[keys.length - 1]] = valueInput;
 
-    setErrorMessage((prev) => {
-      const newErr = { ...prev };
-      const key = path.join(".");
-      if (newErr[key]) newErr[key] = undefined;
-      return newErr;
+      return updated;
     });
   };
+
 
   const isSyncingFromParent = useRef(false);
-  useEffect(() => {
-    handleGetData();
-  }, []);
-  useEffect(() => {
-    if (value) {
-      isSyncingFromParent.current = true;
-      setFormData(value);
-    }
-  }, [value]);
-
-  useEffect(() => {
-    if (isSyncingFromParent.current) {
-      isSyncingFromParent.current = false;
-      return;
-    }
-
-    onChange?.(formData as IFormData);
-  }, [formData]);
 
   const handleGetData = () => {
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        setProvinceDropDown(res.provinces);
-        setDistrictTypeDropDown(res.districts);
-        setSubDistrictDropDown(res.subDistricts);
-        setNationalityDropDown(res.countryClass);
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(itemId)
+          .then((res) => {
+            setProvinceDropDown(res.provinces);
+            setDistrictTypeDropDown(res.districts);
+            setSubDistrictDropDown(res.subDistricts);
+            setNationalityDropDown(res.countryClass);
+            setJuristicTypeDropDown(res.juristic)
+            setPrefixTypeDropDown(res.prefixs)
+          })
+          .catch(() => { });
       })
-      .catch(() => {});
+    }
   };
 
-  console.log("nationalityId: ", formData.individualInfo?.nationalityId);
+
+
+
+  useEffect(() => {
+    handleGetData();
+    // if (value) {
+    //   isSyncingFromParent.current = true;
+    //   setFormData(value);
+    // }
+  }, [value]);
+
+  // useEffect(() => {
+  //    handleGetData();
+  //   if (isSyncingFromParent.current) {
+  //     isSyncingFromParent.current = false;
+  //     return;
+  //   }
+
+  //   onChange?.(formData as IPersonInfo);
+  // }, [formData]);
+
+
+  const Is = value.personType?.personTypeId === 2
+
+  const Isju = value.juristicInfo?.juristicTypeId === 10
+
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
       <BaseForm required label="ประเภทลูกหนี้">
         <InputText
           placeholder="ประเภทลูกหนี้"
-          value={formData.personType?.personTypeTh ?? undefined}
+          value={value.personType?.personTypeTh ?? undefined}
           maxLength={51}
           onChange={(val) => handleChange(["personType", "personTypeTh"], val)}
           disabled
         />
       </BaseForm>
+      {!Is && (
+        <BaseForm required label="คำนำหน้าชื่อ">
+          <Dropdown
+            data={prefixTypeDropDown}
+            value={value.individualInfo?.prefixId ?? undefined}
+            onChange={(val) =>
+              handleChange(["individualInfo", "prefixId"], val)
+            }
+            labelKey="dbdPrefixNameTh"
+            valueKey="prefixId"
+            disabled
+          />
+        </BaseForm>
+      )}
+      {Is && (
+        <div> </div>
+      )}
+      {Is && (
+        <BaseForm required={true} label="ประเภทนิติบุคคล">
+          <Dropdown
+            data={juristicTypeDropDown}
+            placeholder="ประเภทนิติบุคคล"
+            value={value.juristicInfo?.juristicTypeId}
+            onChange={(e) => handleChange(["juristicInfo", "juristicTypeId"], e)}
+            labelKey="juristicName"
+            valueKey="juristicTypeId"
+            required
+            submited={submited}
+            disabled={!isEdit}
+          />
+        </BaseForm>
+      )}
 
-      <BaseForm required label="คำนำหน้าชื่อ">
-        <Dropdown
-          data={prefixTypeDropDown}
-          value={formData.individualInfo?.prefixThId ?? undefined}
-          onChange={(val) =>
-            handleChange(["individualInfo", "prefixThId"], val)
-          }
-          labelKey="label"
-          valueKey="value"
-          disabled
-        />
-      </BaseForm>
+      {!Is && (
+        <BaseForm required label="ชื่อ">
+          <InputText
+            placeholder="ชื่อ"
+            value={value.individualInfo?.firstNameTh ?? undefined}
+            maxLength={51}
+            onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
+            disabled
+          />
+        </BaseForm>
+      )}
+      {Is && (
+        <BaseForm label="ประเภทนิติบุคคลอื่นๆ">
+          <InputText
+            placeholder="ประเภทนิติบุคคลอื่นๆ"
+            value={value.juristicInfo?.juristicTypeOtherValue ?? undefined}
+            maxLength={51}
+            onChange={(e) => handleChange(["juristicInfo", "juristicTypeOtherValue"], e)}
+            disabled={!Isju}
+          />
+        </BaseForm>
+      )}
+      {!Is && (
+        <BaseForm required label="นามสกุล">
+          <InputText
+            placeholder="นามสกุล"
+            value={value.individualInfo?.lastNameTh ?? undefined}
+            maxLength={51}
+            onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
+            disabled
+          />
+        </BaseForm>
+      )}
 
-      <BaseForm required label="ชื่อ">
-        <InputText
-          placeholder="ชื่อ"
-          value={formData.individualInfo?.firstNameTh ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
-          disabled
-        />
-      </BaseForm>
+      {Is && (
+        <BaseForm required={true} label="ชื่อนิติบุคคล">
+          <InputText
+            placeholder="ชื่อนิติบุคคล"
+            value={value.juristicInfo?.juristicNameTh ?? undefined}
+            maxLength={51}
+            onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
+            required
+            submited={submited}
+            disabled={!isEdit}
+          />
+        </BaseForm>
+      )}
+      {!Is && (
+        <BaseForm required label="หมายเลขบัตรประจำตัวประชาชน">
+          <InputText
+            placeholder="13 หลัก"
+            maxLength={13}
+            value={value.individualInfo?.identificationDocument?.value ?? undefined}
+            onChange={(e) =>
+              handleChange(["individualInfo", "identificationDocument", "value"], e)
+            }
+            disabled
+          />
+        </BaseForm>
+      )}
 
-      <BaseForm required label="นามสกุล">
-        <InputText
-          placeholder="นามสกุล"
-          value={formData.individualInfo?.lastNameTh ?? undefined}
-          maxLength={51}
-          onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
-          disabled
-        />
-      </BaseForm>
 
-      <BaseForm required label="หมายเลขบัตรประจำตัวประชาชน">
-        <InputText
-          placeholder="13 หลัก"
-          maxLength={13}
-          value={formData.individualInfo?.identificationDocumentValue?.toString() ?? ""}
-          onChange={(e) =>
-            handleChange(["individualInfo", "identificationDocumentValue"], e)
-          }
-          disabled
-        />
-      </BaseForm>
+      {!Is && (
+        <BaseForm required label="กลุ่ม">
+          <InputText
+            placeholder="กลุ่ม"
+            value={
+              value.cbsCustomerGroup ??
+              undefined
+            }
+            onChange={(e) =>
+              handleChange(["cbsCustomerGroup"], e)
+            }
+            disabled
+          />
+        </BaseForm>
+      )}
 
-      <BaseForm required label="กลุ่ม">
-        <InputText
-          placeholder="กลุ่ม"
-          value={
-            formData.individualInfo?.group?.toString() ??
-            undefined
-          }
-          onChange={(e) =>
-            handleChange(["individualInfo", "group"], e)
-          }
-          disabled
-        />
-      </BaseForm>
+      {Is && (
+        <div> </div>
+      )}
 
-      <BaseForm required label="CIF (ลูกหนี้)">
+      {/* {Is && (
+        <InputText />
+      )} */}
+
+      {Is && (
+        <div className="w-full col-span-2">
+          <DataTableEdit
+            addButtonText="เพิ่ม"
+            showAdd
+            showAction
+            addFunction={() => {
+              const prev = value?.juristicInfo?.juristicSignatory ?? []
+              handleChange(["juristicInfo", "juristicSignatory"], [
+                ...prev,
+                { juristicSignatoryID: 0, signatoryName: "", juristicInfoID: 0 },
+              ])
+            }}
+            showDelete
+            deleteFunction={(_, index) => {
+              const prev = value?.juristicInfo?.juristicSignatory ?? []
+              const next = prev.slice()
+              next.splice(index, 1)
+              handleChange(["juristicInfo", "juristicSignatory"], next)
+            }}
+            onChange={(newRow, index) => {
+              const prev = value?.juristicInfo?.juristicSignatory ?? []
+              const next = [...prev]
+              next[index] = newRow
+              handleChange(["juristicInfo", "juristicSignatory"], next)
+            }}
+            data={value?.juristicInfo?.juristicSignatory ?? []}
+            columns={[
+              {
+                header: "ชื่อผู้มีอำนาจลงนาม",
+                key: "signatoryName",
+                required: true,
+                class: "font-medium whitespace-nowrap min-w-[800px]",
+                placeHolder: "ชื่อผู้มีอำนาจลงนาม",
+                maxLength: 51,
+              },
+            ]}
+            submited={submited}
+          />
+        </div>
+      )}
+
+
+
+      <BaseForm required label="CIF">
         <InputText
           placeholder="CIF"
-          value={formData.cifNumber ?? undefined}
+          value={value.cifNumber ?? undefined}
           maxLength={51}
-          onChange={(e) => handleChange(["cifNumber"], e)}
+          onChange={(e) => handleChange(["CIF"], e)}
           disabled
         />
       </BaseForm>
       <BaseForm></BaseForm>
 
       {/* ที่อยู่ */}
-      <BaseForm label="เลขที่">
+      <BaseForm required={true} label="เลขที่">
         <InputText
           placeholder="เลขที่"
-          value={formData.address?.addressNumber ?? undefined}
+          value={value.address?.addressNumber ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "addressNumber"], e)}
+          required
+          submited={submited}
+          disabled={!isEdit}
         />
       </BaseForm>
       <BaseForm label="หมู่ที่">
         <InputText
           placeholder="หมู่ที่"
-          value={formData.address?.moo ?? undefined}
-          maxLength={51}
+          value={value.address?.moo ?? undefined}
+          maxLength={3}
           onChange={(e) => handleChange(["address", "moo"], e)}
+          disabled={!isEdit}
         />
       </BaseForm>
       <BaseForm label="อาคาร">
         <InputText
           placeholder="อาคาร"
-          value={formData.address?.building ?? undefined}
+          value={value.address?.building ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "building"], e)}
+          disabled={!isEdit}
         />
       </BaseForm>
       <BaseForm label="เลขที่ห้อง">
         <InputText
           placeholder="เลขที่ห้อง"
-          value={formData.address?.roomNumber ?? undefined}
+          value={value.address?.roomNumber ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "roomNumber"], e)}
+          disabled={!isEdit}
         />
       </BaseForm>
       <BaseForm label="ชั้นที่">
         <InputText
           placeholder="ชั้นที่"
-          value={formData.address?.floor ?? undefined}
+          value={value.address?.floor ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "floor"], e)}
+          disabled={!isEdit}
         />
       </BaseForm>
       <BaseForm label="หมู่บ้าน">
         <InputText
           placeholder="หมู่บ้าน"
-          value={formData.address?.village ?? undefined}
+          value={value.address?.village ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "village"], e)}
+          disabled={!isEdit}
         />
       </BaseForm>
       <BaseForm label="ตรอก/ซอย">
         <InputText
           placeholder="ตรอก/ซอย"
-          value={formData.address?.alley ?? undefined}
+          value={value.address?.alley ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "alley"], e)}
         />
@@ -276,13 +434,14 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
       <BaseForm label="ถนน">
         <InputText
           placeholder="ถนน"
-          value={formData.address?.road ?? undefined}
+          value={value.address?.road ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "road"], e)}
+          disabled={!isEdit}
         />
       </BaseForm>
 
-      <BaseForm required label="จังหวัด">
+      {/* <BaseForm required label="จังหวัด">
         <Dropdown
           data={provinceDropDown}
           value={formData.address?.provinceId ?? undefined}
@@ -374,27 +533,215 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, mode, value }) => {
           value={formData.address?.postalCode ?? undefined}
           onChange={(e) => handleChange(["address", "postalCode"], e)}
         />
+      </BaseForm> */}
+
+      <BaseForm required={true} label="จังหวัด">
+        <Dropdown
+          data={provinceDropDown}
+          value={
+            value?.address?.provinceId ??
+            undefined
+          }
+          onChange={(val, data) => {
+            if (data) {
+              handleChange(
+                ["address", "provinceId"],
+                data.provinceId
+              );
+              if (
+                data.provinceId !==
+                value?.address?.provinceId
+              ) {
+                handleChange(
+                  ["address", "districtId"],
+                  undefined
+                );
+                setDistrictTypeDropDown([]);
+              }
+            } else {
+              handleChange(
+                ["address", "provinceId"],
+                undefined
+              );
+              handleChange(
+                ["address", "districtId"],
+                undefined
+              );
+              setDistrictTypeDropDown([]);
+            }
+          }}
+          labelKey="dbdProvinceName"
+          valueKey="provinceId"
+          placeholder="เลือกจังหวัด"
+          onClear={() => {
+            handleChange(
+              ["address", "provinceId"],
+              undefined
+            );
+            handleChange(
+              ["address", "districtId"],
+              undefined
+            );
+            handleChange(
+              ["address", "subDistrictId"],
+              undefined
+            );
+            handleChange(
+              ["address", "postalCode"],
+              undefined
+            );
+          }}
+          required
+          submited={submited}
+          disabled={!isEdit}
+        />
+      </BaseForm>
+
+
+
+      <BaseForm required={true} label="อำเภอ/เขต">
+        <Dropdown
+          data={districtDropDown}
+          value={
+            value?.address?.districtId ??
+            undefined
+          }
+          onChange={(val) =>
+            handleChange(
+              ["address", "districtId"],
+              val
+            )
+          }
+          labelKey="dbdDistrictName"
+          valueKey="districtId"
+          placeholder="เลือกอำเภอ/เขต"
+          onClear={() => {
+            handleChange(
+              ["address", "districtId"],
+              undefined
+            );
+            handleChange(
+              ["address", "subDistrictId"],
+              undefined
+            );
+            handleChange(
+              ["address", "postalCode"],
+              undefined
+            );
+          }}
+          onOpen={() => {
+            if (
+              !value?.address?.provinceId
+            ) {
+              setDistrictTypeDropDown([]);
+              setSubDistrictDropDown([]);
+            } else {
+              RequestFormService.getRegistrationCreate(undefined,
+                value?.address?.provinceId, undefined
+              )
+                .then((res) => {
+                  setDistrictTypeDropDown(res.districts);
+                })
+                .catch((err) => {
+                  error({ title: err.error });
+                });
+            }
+          }}
+          required
+          submited={submited}
+          disabled={!isEdit}
+        />
+      </BaseForm>
+
+
+
+      <BaseForm required={true} label="ตำบล/แขวง">
+        <Dropdown
+          data={subDistrictDropDown}
+          value={
+            value?.address?.subDistrictId ??
+            undefined
+          }
+          onChange={(val, data) => {
+            handleChange(
+              ["address", "subDistrictId"],
+              val
+            )
+            handleChange(["address", "postalCode"], data?.postalCode);
+          }}
+          labelKey="dbdSubDistrictName"
+          valueKey="subDistrictId"
+          placeholder="เลือกตำบล/แขวง"
+          onClear={() => {
+            handleChange(
+              ["address", "subDistrictId"],
+              undefined
+            );
+            handleChange(
+              ["address", "postalCode"],
+              undefined
+            );
+          }}
+          onOpen={() => {
+            if (
+              !value?.address?.districtId
+            ) {
+              setSubDistrictDropDown([]);
+            } else {
+              RequestFormService.getRegistrationCreate(undefined, undefined,
+                value?.address?.districtId
+              )
+                .then((res) => {
+                  setSubDistrictDropDown(res.subDistricts);
+                })
+                .catch((err) => {
+                  error({ title: err.error });
+                });
+            }
+          }}
+          required
+          submited={submited}
+          disabled={!isEdit}
+        />
+      </BaseForm>
+
+
+
+      <BaseForm required={true} label="รหัสไปรษณีย์">
+        <InputText
+          placeholder="รหัสไปรษณีย์"
+          value={value?.address?.postalCode ?? undefined}
+          maxLength={5}
+          onChange={(e) =>
+            handleChange(["address", "postalCode"], e)
+          }
+          required
+          submited={submited}
+          disabled={!isEdit}
+        />
       </BaseForm>
 
       <BaseForm required label="โทรศัพท์">
         <InputText
           placeholder="เบอร์โทร"
           maxLength={10}
-          value={formData.individualInfo?.phoneNumber ?? undefined}
+          value={value.individualInfo?.phoneNumber ?? undefined}
           onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
+          disabled={!isEdit}
         />
       </BaseForm>
 
-      <BaseForm required label="สัญชาติ">
+      <BaseForm label="สัญชาติ">
         <Dropdown
           data={nationalityDropDown}
-          value={formData.individualInfo?.nationalityId ?? undefined}
+          value={value.individualInfo?.nationalityId ?? undefined}
           onChange={(val) =>
             handleChange(["individualInfo", "nationalityId"], val)
           }
           labelKey="nationalityTh"
           valueKey="countryId"
           placeholder="เลือกสัญชาติ"
+          disabled={!isEdit}
         />
       </BaseForm>
     </div>

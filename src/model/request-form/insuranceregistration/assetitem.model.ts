@@ -1,20 +1,25 @@
-import { IRentalTypeMaster } from "../../master/masterdata.model";
-import { IAddress, IIndividualInfo, IJuristicInfo, IPersonType } from "./insuranceregistration";
+import { ILetterOfConsentMaster, IRentalTypeMaster } from "../../master/masterdata.model";
+import { IAddress, IIndividualInfo, IJuristicInfo, IPersonInfo, IPersonType } from "./insuranceregistration";
 
 export interface IAssetItem {
+  assetTypeId?: number[]
   assetItemClaimRight?: IAssetItemClaimRight[];
   assetItemDepositAccount?: IAssetItemDepositAccount[];
   assetItemInventoryGoods?: IAssetItemInventoryGoods[];
   assetItemMachine?: IAssetItemMachine[];
   assetItemRentalRight?: IAssetItemRentalRight[];
   assetItemTree?: IAssetItemTree[];
+
 }
 
 export interface IAssetItemClaimRight {
   assetItemClaimRightId?: number;
   assetGroupId?: number;
   collateralOwnerId?: number;
-
+  claimAccountType?: string;
+  claimAccountNumber?: string;
+  debtorOfRightName?: string
+  cbsCollateralNumber?: number
   contractName?: string;
   contractNumber?: string;
   contractDate?: string;
@@ -35,6 +40,7 @@ export interface IAssetItemClaimRight {
 
   clainRightAssetQuantity?: string;
   claimSpecificDebtorId?: number;
+  claimSpecificDebtorOtherValue?: string
   nonSpecificDebtorDetail?: string;
   letterOfConsentId?: number;
 
@@ -45,15 +51,17 @@ export interface IAssetItemClaimRight {
   rightDebtorPersonType?: IPersonType;
 
   rightDebtorIndividualId?: number;
+
   rightDebtorIndividual?: IIndividualInfo;
 
   rightDebtorJuristicId?: number;
   rightDebtorJuristic?: IJuristicInfo;
-
+  letterOfConsent?: ILetterOfConsentMaster
   snapDbdClaimSpecificDebtorCode?: string;
   snapDbdClaimSpecificDebtorName?: string;
   snapDbdContactTypeCode?: string;
   snapDbdContactTypeName?: string;
+  collacteralOwnerInfos?: IPersonInfo[];
 }
 
 export interface IAssetItemDepositAccount {
@@ -67,6 +75,7 @@ export interface IAssetItemDepositAccount {
 
   financialInstituteId?: number;
   depositAccountTypeId?: number;
+
 
   assetBahtAmount?: number;
   assetCurrencyAmount?: number;
@@ -87,12 +96,15 @@ export interface IAssetItemDepositAccount {
   snapCbsProductTypeName?: string;
   snapDbdDepositAccountTypeCode?: string;
   snapDbdDepositAccountTypeName?: string;
+  collacteralOwnerInfos?: IPersonInfo[];
 }
 
 export interface IAssetItemInventoryGoods {
   assetItemInventoryGoodsId?: number;
   assetGroupId?: number;
   collateralOwnerId?: number;
+  cbsCollateralNumber?: number
+  inventoryGoodsTypeDetail?: string
 
   address?: IAddress;
 
@@ -130,6 +142,7 @@ export interface IAssetItemInventoryGoods {
   snapDbdInventoryGoodsTypeName?: string;
   snapDbdInventoryGoodsUnitCode?: string;
   snapDbdInventoryGoodsUnitName?: string;
+  collacteralOwnerInfos?: IPersonInfo[];
 }
 
 export interface IAssetItemMachine {
@@ -153,6 +166,10 @@ export interface IAssetItemMachine {
   isRegisteredNumber?: boolean;
   machineRegisteredNumber?: string;
   machineRegisteredDate?: string;
+
+
+
+
 
   checkType?: boolean;
   machineOtherLocation?: string;
@@ -186,12 +203,15 @@ export interface IAssetItemMachine {
   otherCreditorAddressId?: number;
   otherCreditorAddress?: IAddress;
 
+
+
   machineryOwnerShipDocument?: string;
   registraName?: string;
   remark?: string;
 
   snapDbdMachineDocumentTypeCode?: string;
   snapDbdMachineDocumentTypeName?: string;
+  collacteralOwnerInfos?: IPersonInfo[];
 }
 
 export interface IAssetItemRentalRight {
@@ -199,7 +219,9 @@ export interface IAssetItemRentalRight {
   address?: IAddress;
   assetGroupId?: number;
   collateralOwnerId?: number;
-
+  // expiredDate?: Date;
+  rentalBankName?: string
+  rentalRightLetterOfConsentDate?: string
   contractName?: string;
   contractNumber?: string;
   contractDate?: string;
@@ -214,7 +236,7 @@ export interface IAssetItemRentalRight {
   rentalAssetOtherDetail?: string;
   rentalUnitQuantity?: number;
 
-  isRegisteredWithLandOffice?: boolean;
+  isRegisteredWithLandOffice?: string;
   rentalContractNumberType?: string;
 
   assetBahtAmount?: number;
@@ -230,6 +252,7 @@ export interface IAssetItemRentalRight {
   guaranteeExchangeDate?: string;
 
 
+  letterOfConsent?: ILetterOfConsentMaster
   letterOfConsentId?: number;
   dbdAssetNumber?: string;
   remark?: string;
@@ -247,9 +270,12 @@ export interface IAssetItemRentalRight {
   snapDbdRentalAssetTypeName?: string;
   snapDbdRentalTypeCode?: string;
   snapDbdRentalTypeName?: string;
+  collacteralOwnerInfos?: IPersonInfo[];
 }
 
 export interface IAssetItemTree {
+  iAssetTree?: IAssetItemTree[]
+  treeTypes: ITreeType[];
   assetBahtAmount: number;
   assetCurrencyAmount: number;
   assetCurrencyCode: string;
@@ -281,4 +307,23 @@ export interface IAssetItemTree {
   treeQuantity: number;
   treeTypeId: number;
   treeTypeOtherDetail: string;
+  collacteralOwnerInfos?: IPersonInfo[];
+  moo?: string;
+  village?: string;
+}
+
+export interface ITreeType {
+  assetItemTreeId: number
+  treeTypeId: number | null
+  treeTypeOtherDetail: string | null
+  treeQuantity: number | null
+  isDisable: boolean
+}
+
+export interface IAssetItemTreeType {
+  assetItemTreeId: number
+  treeTypeId: number | null
+  treeTypeOtherDetail: string | null
+  treeQuantity: number | null
+  isDisable: boolean
 }

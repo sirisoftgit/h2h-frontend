@@ -231,7 +231,7 @@ export const CountryMaster: React.FC = () => {
   const handleDelete = (data: ICountryMaster) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
-      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      message: "ยืนยันการลบข้อมูลใช่หรือไม่ ?",
       onConfirm: () => {
         showLoading();
         MasterService.deleteCountryMasterById(data.countryId)

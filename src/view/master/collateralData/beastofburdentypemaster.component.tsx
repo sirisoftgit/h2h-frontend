@@ -164,7 +164,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
   const handleDelete = (data: IBeastOfBurdenTypeMaster) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
-      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      message: "ยืนยันการลบข้อมูลใช่หรือไม่ ?",
       onConfirm: () => {
         showLoading();
         MasterService.deleteBeastOfBurdenTypeMasterById(

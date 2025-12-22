@@ -6,6 +6,7 @@ import BaseForm from "../../../component/ui/baseform.component";
 import Dropdown from "../../../component/ui/dropdown.component";
 import DatePicker from "../../../component/ui/datepicker.component";
 import { IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import InputText from "../../../component/ui/inputtext.component";
 
 interface IErrorMessage {
   branchId?: string;
@@ -13,105 +14,120 @@ interface IErrorMessage {
 }
 
 interface Props {
-  value?: IRegistrationGetEditResponse | null;
-  mode?: string;
-  onChange?: (data: IRegistrationGetEditResponse | null) => void;
+  value: IRegistrationGetEditResponse ;
+  mode?: "edit" | "view";
+  onChange?: (data: IRegistrationGetEditResponse) => void;
+  id?: number[]
+  submited?: boolean
+  isEdit: boolean
 }
 
 export const Approvalrequestform: React.FC<Props> = ({
   onChange,
   mode,
   value,
+  id,
+  submited,
+  isEdit
 }) => {
   const [branchDropDown, setBranchDropDown] = useState<IBaacBranchMaster[]>([]);
   const [placeDropDown, setPlaceDropDown] = useState<IBaacBranchMaster[]>([]);
-
-  const [formData, setFormData] = useState<IRegistrationGetEditResponse | null>(
-    null
-  );
 
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
   const handleChange = (
     key: keyof IRegistrationGetEditResponse,
-    value: any
+    valueInput: any
   ) => {
-    setFormData((prev) => (prev ? { ...prev, [key]: value } : prev));
+    onChange?.({...value,[key]:valueInput})
   };
 
   const isSyncingFromParent = useRef(false);
 
+  // useEffect(() => {
+  //   handleGetData();
+  // }, []);
   useEffect(() => {
     handleGetData();
-  }, []);
-  useEffect(() => {
-    if (value) {
-      isSyncingFromParent.current = true;
-      setFormData(value);
-    }
-  }, [value]);
+  }, [id]);
 
-  useEffect(() => {
-    if (isSyncingFromParent.current) {
-      isSyncingFromParent.current = false;
-      return;
-    }
-    onChange?.(formData ?? null);
-  }, [formData]);
+  // useEffect(() => {
+
+  //   if (isSyncingFromParent.current) {
+  //     isSyncingFromParent.current = false;
+  //     return;
+  //   }
+  //   onChange?.(formData as IRegistrationGetEditResponse);
+  // }, [formData]);
 
   const handleGetData = () => {
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        console.log("Branch: ", res);
-        setBranchDropDown(res.baacBranchMasterClass);
-        setPlaceDropDown(res.baacBranchMasterClass);
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(itemId)
+          .then((res) => {
+            setBranchDropDown(res.baacBranchMasterClass);
+            setPlaceDropDown(res.baacBranchMasterClass);
+          })
+          .catch(() => { });
       })
-      .catch(() => {});
+    }
   };
+
+  console.log("IsEdit" , isEdit)
 
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
-        <BaseForm required label="สาขา">
+        <BaseForm required={true} label="สาขา">
           <div className="w-full">
             <Dropdown
               data={branchDropDown}
-              value={formData?.branchId}
+              value={value.branchId}
               onChange={(val) => handleChange("branchId", val)}
               labelKey="branchName"
               valueKey="baacBranchId"
+              // required
+              // submited={submited}
+              disabled
             />
           </div>
         </BaseForm>
 
-        <BaseForm required label="สถานที่จัดทำ">
+        <BaseForm required={true} label="สถานที่จัดทำ">
           <div className="w-full">
-            <Dropdown
-              data={branchDropDown}
-              value={formData?.branchId}
-              onChange={(val) => handleChange("branchId", val)}
-              labelKey="branchName"
-              valueKey="baacBranchId"
+            <InputText
+              placeholder="สถานที่จัดทำ"
+              value={value.createAt ?? undefined}
+              maxLength={51}
+              onChange={(e) =>
+                handleChange("createAt", e)
+              }
+              required
+              submited={submited}
+              disabled={!isEdit}
             />
           </div>
         </BaseForm>
 
-        <BaseForm required label="วันที่จัดทำ">
+        <BaseForm required={true} label="วันที่จัดทำ">
           <div className="w-full">
             <DatePicker
               pickerType="date"
-              value={formData?.createDate}
+              value={value.dateOfIssue}
               onChange={(val) =>
                 handleChange(
-                  "createDate",
+                  "dateOfIssue",
                   val
                     ? val.startOf("day").format("YYYY-MM-DDTHH:mm:ssZ")
                     : undefined
                 )
               }
-            onClear={() => {
-              handleChange("createDate", undefined);
-            }}
+              onClear={() => {
+                handleChange("dateOfIssue", undefined);
+              }}
+              required
+              submited={submited}
+              disabled={!isEdit}
             />
           </div>
         </BaseForm>

@@ -3,83 +3,124 @@ import BaseForm from "../../../component/ui/baseform.component";
 import InputText from "../../../component/ui/inputtext.component";
 import DatePicker from "../../../component/ui/datepicker.component";
 import { Dayjs } from "dayjs";
+import { ICreditProps } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
+import InputNumberFormat from "../../../component/ui/inputnumber.component";
+import CurrencyTextService from "../../../service/currencytext.service";
 
-interface IFormData {
-  loanContractDate: string;
-  loanContractNumber: string;
-  requestFormId: number;
-  createDate: string;
-  branchId: number;
-
-  creditor: string;
-  creditLimit: string;
-  amount: string;
-  interestRate: string;
-}
 interface IErrorMessage {
+  DebtorName?: string;
+  guaranteeOfficer?: string;
   loanContractDate?: string;
   loanContractNumber?: string;
-  requestFormId?: string;
-  createDate?: string;
-  branchId?: number;
-
-  creditor?: string;
-  creditLimit?: string;
-  amount?: string;
+  creditLimit?: number;
   interestRate?: string;
+  checked?: undefined;
 }
 interface Props {
-  value?: Partial<IFormData>;
-  mode?: string | undefined;
-  onChange?: (data: IFormData) => void;
+  assetChecked?: IAssetItem;
+  value: Partial<ICreditProps>;
+  mode?: "edit" | "view" | undefined;
+  onChange?: (data: ICreditProps) => void;
+  cbsLoanProductSubTypeId?: number
+  cbsLoanProductTypeId?: number
+  submited?: boolean
+  isEdit: boolean
 }
 export const Customercreditform: React.FC<Props> = ({
+  assetChecked,
   onChange,
   mode,
   value,
+  cbsLoanProductSubTypeId,
+  cbsLoanProductTypeId,
+  submited,
+  isEdit
 }) => {
-  const [formData, setFormData] = useState<Partial<IFormData>>({});
+  // const [formData, setFormData] = useState<Partial<ICreditProps>>({});
 
-  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
-  const handleChange = (key: keyof IFormData, value: any) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-    if (errorMessage[key]) {
-      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
-    }
+  // const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
+
+  const handleChange = (key: keyof ICreditProps, valueInput: any) => {
+    // setFormData((prev) => ({ ...prev, [key]: value }));
+    onChange?.({ ...value, [key]: valueInput })
   };
+  
   const isSyncingFromParent = useRef(false);
-  useEffect(() => {
-    if (value) {
-      isSyncingFromParent.current = true;
-      setFormData(value);
-    }
-  }, [value]);
 
-  useEffect(() => {
-    if (isSyncingFromParent.current) {
-      isSyncingFromParent.current = false;
-      return;
-    }
-    onChange?.(formData as IFormData);
-  }, [formData]);
+  // useEffect(() => {
+  //   if (value) {
+  //     isSyncingFromParent.current = true;
+  //     setFormData(value);
+  //   }
+  // }, [value]);
+
+  // useEffect(() => {
+  //   if (isSyncingFromParent.current) {
+  //     isSyncingFromParent.current = false;
+  //     return;
+  //   }
+  //   onChange?.(formData as ICreditProps);
+  // }, [formData]);
+
+  const Is = cbsLoanProductTypeId === 8200 && cbsLoanProductSubTypeId === 50008 || cbsLoanProductTypeId === 7200 && cbsLoanProductSubTypeId === 20003
+
+
   return (
+
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
-      <BaseForm required label="เจ้าหนี้ตามหนังสือค้ำประกัน">
+      {Is && (
+        <BaseForm required={true} label="เจ้าหนี้ตามหนังสือค้ำประกัน">
+          <div className="w-full">
+            <InputText
+              placeholder="เจ้าหนี้ตามหนังสือค้ำประกัน"
+              value={value.guaranteeOfficer ?? undefined}
+              maxLength={51}
+              onChange={(e) => handleChange("guaranteeOfficer", e)}
+              required
+              submited={submited}
+            disabled={!isEdit}
+            />
+          </div>
+        </BaseForm>
+      )}
+      {!Is && (
+        <BaseForm required={true} label="ชื่อหนังสือสัญญาเงินกู้">
+          <div className="w-full">
+            <InputText
+              placeholder="ชื่อหนังสือสัญญาเงินกู้"
+              value={value.loanContractDocumentName ?? undefined}
+              maxLength={51}
+              onChange={(e) => handleChange("loanContractDocumentName", e)}
+              required
+              submited={submited}
+            disabled={!isEdit}
+            />
+          </div>
+        </BaseForm>
+
+      )}
+
+      {!Is && (
+        <div></div>
+      )}
+
+      {/* <BaseForm required label="เจ้าหนี้ตามหนังสือค้ำประกัน">
         <div className="w-full">
           <InputText
             placeholder="เจ้าหนี้ตามหนังสือค้ำประกัน"
-            value={formData.creditor ?? undefined}
+            value={formData.guaranteeOfficer ?? undefined}
             maxLength={51}
-            onChange={(e) => handleChange("creditor", e)}
+            onChange={(e) => handleChange("guaranteeOfficer", e)}
           />
         </div>
-      </BaseForm>
+      </BaseForm> */}
       <BaseForm required label="เลขบัญชีเงินกู้">
         <div className="w-full">
           <InputText
             placeholder="เลขบัญชีเงินกู้"
-            value={formData.loanContractNumber ?? undefined}
+            value={value.loanContractNumber ?? undefined}
             maxLength={51}
             onChange={(e) => handleChange("loanContractNumber", e)}
             disabled
@@ -87,11 +128,11 @@ export const Customercreditform: React.FC<Props> = ({
         </div>
       </BaseForm>
 
-      <BaseForm required label="วันที่เปิดบัญชีเงินกู้">
+      <BaseForm required={true} label="วันที่เปิดบัญชีเงินกู้">
         <div className="w-full">
           <DatePicker
             pickerType="date"
-            value={formData.loanContractDate}
+            value={value.loanContractDate}
             onChange={(val: Dayjs | null) =>
               handleChange(
                 "loanContractDate",
@@ -102,15 +143,17 @@ export const Customercreditform: React.FC<Props> = ({
             onClear={() => {
               handleChange("loanContractDate", undefined);
             }}
+            required
+            submited={submited}
+            disabled={!isEdit}
           />
         </div>
       </BaseForm>
       <BaseForm label="Credit Limit (บาท)">
         <div className="w-full">
-          <InputText
+          <InputNumberFormat
             placeholder="100,000.00"
-            value={formData.creditLimit ?? undefined}
-            maxLength={51}
+            value={value.creditLimit}
             onChange={(e) => handleChange("creditLimit", e)}
             disabled
           />
@@ -120,24 +163,26 @@ export const Customercreditform: React.FC<Props> = ({
         <div className="w-full">
           <InputText
             placeholder="หนึ่งแสนบาท"
-            value={formData.amount ?? undefined}
+            value={CurrencyTextService.numberToThaiText(value.creditLimit || 0)}
             maxLength={51}
-            onChange={(e) => handleChange("amount", e)}
+            onChange={(e) => handleChange("creditLimit", e)}
             disabled
           />
         </div>
       </BaseForm>
-      <BaseForm required label="อัตราดอกเบี้ย">
-        <div className="w-full">
-          <InputText
-            placeholder="6.2955 %"
-            value={formData.interestRate ?? undefined}
-            maxLength={51}
-            onChange={(e) => handleChange("interestRate", e)}
-            disabled
-          />
-        </div>
-      </BaseForm>
+      {Is && (
+        <BaseForm required label="อัตราดอกเบี้ย">
+          <div className="w-full">
+            <InputText
+              placeholder="6.2955 %"
+              value={value.interestRate ?? undefined}
+              maxLength={51}
+              onChange={(e) => handleChange("interestRate", e)}
+              disabled
+            />
+          </div>
+        </BaseForm>
+      )}
     </div>
   );
 };

@@ -1,12 +1,15 @@
 import { IPaggingSearch, IResPagging } from "../model/common.model";
 import { IRequestFormDashboard, IRequestFormList } from "../model/request-form/dashboard.model";
-import {  IRegistrationCreate } from "../model/request-form/approvalrequest.model";
+import { IEmployeeProps, IRegistrationCreate } from "../model/request-form/insuranceregistration/insuranceregistration";
 import {
   IAssetItemForCreate,
+  IDataForCreate,
   IRequestFormSearchResult,
 } from "../model/request-form/search.model";
 import { api } from "./http.service";
 import { IRegistrationGetEditResponse, IRegistrationPayload } from "../model/request-form/insuranceregistration/insuranceregistration";
+import { IRegistrationGetEditChangeResponse, IRegistrationPayloadForChange } from "../model/request-form/change/formchange.model";
+import { IEmployee } from "../model/employee.model";
 
 const RequestFormService = {
   async searchAssetByLoanContractNo(
@@ -15,31 +18,85 @@ const RequestFormService = {
     return api.get(`/api/registeration/search-loan-contract/${loanContractNo}`);
   },
 
-  async registration(payload:IRequestFormSearchResult[]): Promise<{requestFormId:string|null}> {
+  async registration(payload: IRequestFormSearchResult[]): Promise<{ requestFormId: string | null }> {
     return api.post(`/api/registeration/new`, payload);
   },
 
+  async registrationChange(
+    id: number,
+  ): Promise<{ requestFormId: string | null }> {
+    return api.post(`/api/registeration/change/${id}`);
+  },
+
+  //search for change or cancel
+  async searchAssetByNo(
+    requestFormNumber: string
+  ): Promise<IResPagging<IDataForCreate>> {
+    return api.get(`/api/registeration/search/${requestFormNumber}`);
+  },
+
   //dashboard
-  async dashboardOption(): Promise<IRequestFormDashboard>{
+  async dashboardOption(): Promise<IRequestFormDashboard> {
     return api.get(`/api/registeration/filter-option`);
   },
 
-  async dashboardSearch(paging:IPaggingSearch): Promise<IResPagging<IRequestFormList>>{
-    return api.post(`/api/registeration/getsome`,{...paging});
+  async dashboardSearch(paging: IPaggingSearch): Promise<IResPagging<IRequestFormList>> {
+    return api.post(`/api/registeration/getsome`, { ...paging });
   },
 
-    async getRegistrationCreate(): Promise<IRegistrationCreate> {
-    return api.get(`/api/registeration/create`,)
+  // async getRegistrationCreate(id: number): Promise<IRegistrationCreate> {
+  //   return api.get(`/api/registeration/create/${id}`,)
+  // },
+  // async getRegistrationCreate(
+  //   id: number,
+  // ): Promise<IRegistrationCreate> {
+  //   return api.get(`/api/registeration/create?assetTypeId=${id}`);
+  // },
+
+  async getRegistrationCreate(
+    id?: number,
+    provinceId?: number,
+    districtId?: number,): Promise<IRegistrationCreate> {
+      
+    if (id != null) {
+      return api.get(`/api/registeration/create?assetTypeId=${id}`);
+    }
+    if (provinceId != null) {
+      return api.get(`/api/registeration/create?provinceId=${provinceId}`);
+    }
+    if (districtId != null) {
+      return api.get(`/api/registeration/create?districtId=${districtId}`);
+    }
+
+    return api.get(`/api/registeration/create?assetTypeId=${id}`);
   },
 
   async getRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
     return api.get(`/api/registeration/edit/${id}`,)
   },
 
-async putRegistrationMode(mode: string, payload: IRegistrationPayload): Promise<IRegistrationPayload> {
-  const queryMode = mode === "edit" ? "edit" : "draft";
-  return api.put(`/api/registeration/new?mode=${queryMode}`, payload);
-}
+  async getRegistrationChangeById(id: number): Promise<IRegistrationGetEditChangeResponse> {
+    return api.get(`/api/registeration/change/edit/${id}`,)
+  },
 
+  async putRegistrationMode(mode: "save" | "draft" | "cancel" | "reject", payload: IRegistrationPayload): Promise<IRegistrationPayload> {
+    return api.put(`/api/registeration/new?mode=${mode}`, payload);
+  },
+
+  async putRegistrationModeChange(mode: "save" | "draft" | "cancel"|"reject", payload: IRegistrationPayloadForChange): Promise<IRegistrationGetEditChangeResponse> {
+    return api.put(`/api/registeration/change/edit?mode=${mode}`, payload)
+  },
+
+  //superchecker assign maker checker call dropdown
+  async getMakerCheckerDropdown(): Promise<{
+    maker: IEmployeeProps[],
+    checker: IEmployeeProps[]
+  }> {
+    return api.get(`/api/registeration/taskassignment/dropdown`);
+  },
+
+  async assignTask(payload: IRequestFormList[]): Promise<unknown> {
+    return api.post(`/api/registeration/taskassignment`, payload);
+  },
 };
 export default RequestFormService;

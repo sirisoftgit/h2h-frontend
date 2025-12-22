@@ -10,14 +10,16 @@ import {
 import RequestFormService from "../../../../service/requestform.service";
 import AddressService from "../../../../service/address.service";
 import { useToast } from "../../../../component/ui/toastnotify.component";
+import CurrencyTextService from "../../../../service/currencytext.service";
+import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 
 interface IFormData {
   depositType: string;
   depositNumber: string;
   jointName: string;
   depositBranch: string;
-  collateralValue: string;
-  collateralAmount: string;
+  collateralValue: number;
+  collateralAmount: number;
 
   houseNumber: string;
   village: string;
@@ -78,8 +80,8 @@ export const InventoryForm: React.FC<Props> = ({ onChange }) => {
     depositNumber: "",
     jointName: "",
     depositBranch: "",
-    collateralValue: "",
-    collateralAmount: "",
+    collateralValue: 0,
+    collateralAmount: 0,
 
     houseNumber: "",
     village: "",
@@ -104,14 +106,14 @@ export const InventoryForm: React.FC<Props> = ({ onChange }) => {
   }, [formData]);
 
   const handleGetData = () => {
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        console.log("Branch: ", res);
-        setProvinceDropDown(res.provinces);
-        setDistrictTypeDropDown(res.districts);
-        setSubDistrictDropDown(res.subDistricts);
-      })
-      .catch(() => {});
+    // RequestFormService.getRegistrationCreate()
+    //   .then((res) => {
+    //     console.log("Branch: ", res);
+    //     setProvinceDropDown(res.provinces);
+    //     setDistrictTypeDropDown(res.districts);
+    //     setSubDistrictDropDown(res.subDistricts);
+    //   })
+    //   .catch(() => {});
   };
 
   return (
@@ -193,36 +195,66 @@ export const InventoryForm: React.FC<Props> = ({ onChange }) => {
 
         <div className="w-[calc(50%-8px)]">
           <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)" required>
-            <InputText
+            <InputNumberFormat
               placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)"
-              value={formData.depositBranch ?? undefined}
-              maxLength={51}
-              onChange={(e) => handleChange("depositBranch", e)}
+              value={formData?.collateralValue}
+              onChange={(e) => handleChange("collateralValue", e)}
             />
           </BaseForm>
         </div>
 
-        <div className="w-[calc(50%-8px)]">
-          <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required>
-            <InputText
-              placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-              value={formData.collateralAmount ?? undefined}
-              maxLength={51}
-              onChange={(e) => handleChange("collateralAmount", e)}
-            />
-          </BaseForm>
-        </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลัง (ตัวอักษร)" required>
+                <InputText
+                  placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (ตัวอักษร)"
+                value={CurrencyTextService.numberToThaiText(formData?.collateralValue ?? 0)}
+                disabled
+                />
+              </BaseForm>
+            </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="มูลค่าหลักประกัน (บาท)" required>
+                <InputNumberFormat
+                  placeholder="มูลค่าหลักประกัน"
+                  value={formData?.collateralValue}
+                  onChange={(val) =>
+                    handleChange("collateralValue", Number(val) || 0)
+                  }
+                />
+              </BaseForm>
+            </div>
 
-        <div className="w-[calc(50%-8px)]">
-          <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required>
-            <InputText
-              placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-              value={formData.collateralAmount ?? undefined}
-              maxLength={51}
-              onChange={(e) => handleChange("collateralAmount", e)}
-            />
-          </BaseForm>
-        </div>
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
+                <InputText
+                  placeholder="มูลค่าหลักประกัน (ตัวอักษร)"
+                value={CurrencyTextService.numberToThaiText(formData?.collateralValue ?? 0)}
+                disabled
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required>
+                <InputNumberFormat
+                  placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
+                  value={formData?.collateralAmount}
+                  onChange={(val) =>
+                    handleChange("collateralAmount", Number(val) || 0)
+                  }
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
+                <InputText
+                  placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
+                value={CurrencyTextService.numberToThaiText(formData?.collateralAmount ?? 0)}
+                disabled
+                />
+              </BaseForm>
+            </div>
 
         <div className="w-[calc(50%-8px)]">
           <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลังรวมทั้งหมด" required>
@@ -252,7 +284,7 @@ export const InventoryForm: React.FC<Props> = ({ onChange }) => {
             <InputText
               placeholder="หมู่ที่"
               value={formData.village ?? undefined}
-              maxLength={51}
+              maxLength={3}
               onChange={(e) => handleChange("village", e)}
             />
           </BaseForm>

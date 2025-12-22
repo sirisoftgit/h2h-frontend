@@ -147,7 +147,8 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/mail.svg",
       label: "การมอบหมายงาน",
-      accessCategoryId: undefined,
+      accessCategoryId: [3],
+      href:"/super-checker-assign",
     },
     {
       icon: "/iconsidebar/search.svg",
@@ -157,8 +158,8 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/setting.svg",
       label: "การตั้งค่า",
-      accessCategoryId: undefined,
-      bypass: true,
+      accessCategoryId: [1],
+      bypass: undefined,
       children: [
         {
           label: "การจัดการสิทธิผู้ใช้งาน",

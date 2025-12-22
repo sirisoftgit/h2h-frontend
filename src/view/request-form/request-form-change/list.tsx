@@ -1,0 +1,896 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import PopupDialog, { IPopupRef } from "../../../component/ui/popupdialog.component";
+import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import Layout from "../../../component/ui/layout.component";
+import { Button } from "../../../component/ui/button.component";
+import Checkbox from "../../../component/ui/checkbox.component";
+import ShareSection from "./share-section.component";
+import { useDialog } from "../../../component/ui/dialog.component";
+import Panel from "../../../component/ui/panel.component";
+import { DBDresponseform } from "../businesssecurityagreement/dbdresponseform";
+import { Insuranceform } from "../businesssecurityagreement/insuranceform";
+import { ICreditProps, IinsuranceProps, IPersonInfo, IRegistrationGetEditResponse, IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { RequestFormChangeForm } from "./requestformchangeform";
+import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
+import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
+import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
+import { Approvalrequestform } from "../businesssecurityagreement/approvalrequestform";
+import PersonalGuarantorForm from "../businesssecurityagreement/personalhguarantorform";
+import CorporateGuarantorForm from "../businesssecurityagreement/corporateguarantorform";
+import { Customercreditform } from "../businesssecurityagreement/customercreditform";
+import { Policydetailsform } from "../businesssecurityagreement/policydetailsform";
+import { Amountinputform } from "../businesssecurityagreement/amountInputform";
+import BaseForm from "../../../component/ui/baseform.component";
+import SingleRadio from "../../../component/ui/radiobutton.component";
+import { COLORS } from "../../../const/color.const";
+import PersonalAddressForm from "./address-section.component";
+import PersonalInfoForm from "./personalinfo-section.component";
+import RequestFormService from "../../../service/requestform.service";
+import { api } from "../../../service/http.service";
+import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
+import { IChangeRegistrationOption } from "../../../model/request-form/change/requestformchange.model";
+import PersonalDebtorForm from "../businesssecurityagreement/personaldebtorForm";
+import PersonalGuarantorInfoForm from "./guarantorinfo-section.component";
+import { IRegistrationPayloadForChange } from "../../../model/request-form/change/formchange.model";
+
+type Params = {
+    id?: string;
+};
+
+const InsuranceregistrationChangePage: React.FC = () => {
+    const { id } = useParams<Params>();
+    const [mode, setMode] = useState<"edit" | "view">("view");
+
+    //edit popup ref
+    const popupRef = useRef<IPopupRef>(null);
+
+    //control prev or edit
+    const [currentEditTarget, setCurrentEditTarget] = useState<number[]>([])
+    const [currentEditTargetDialog, setCurrentEditTargetDialog] = useState<number[]>([])
+
+    const [listCkeckBox, setCheckBox] = useState<IChangeRegistrationOption[]>([])
+
+    const [status, setStatus] = useState<number>(); //doc status id
+
+    //old data set
+    const [assetId, setAssetId] = useState<number[]>([]);
+    const [cbsLoanProductSubTypeId, setCbsLoanProductSubTypeId] = useState<number>();
+    const [cbsLoanProductTypeId, setCbsLoanProductTypeId] = useState<number>();
+
+    const [dbdData, setDbdData] = useState({}); //ผลการตอบกลับจาก DBD
+    const [approvalData, setApprovalData] =
+        useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
+    const [guarantorData, setGuarantorData] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
+    const [debtorData, setDebtorData] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
+    const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
+    const [policyData, setPolicyData] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
+    const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
+    const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
+
+    const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
+    const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
+
+    //new data set
+    const [approvalDataChange, setApprovalDataChange] = useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
+    const [guarantorDataChange, setGuarantorDataChange] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
+    const [debtorDataChange, setDebtorDataChange] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
+    const [policyDataChange, setPolicyDataChange] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
+    const [insuranceDataChange, setInsuranceDataChange] = useState<IinsuranceProps>({}); //ผู้ลงนาม
+
+    const [templateChange, setTemplateChange] = useState<IFileAttachmentTemplate[]>([])
+    const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
+    const [selectCancelReason, setSelectCancelReason] = useState<number | undefined>(1)
+    const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
+    const uploadRefsChange = useRef<Record<string, IUploadSessionRef | null>>({});
+
+    const [downloadUrl, setDownloadUrl] = useState<string>("");
+    const [submited, setSubmited] = useState<boolean>(false);
+
+    const [policyDataChangeDetail, setPolicyDataChangeDetail] = useState<string>("");
+
+    const { showLoading, hideLoading } = useLoading();
+    const { success, error } = useToast();
+    const { openConfirmDialog } = useDialog();
+
+    const popupRejectRef = useRef<IPopupRef>(null);
+    const [rejectReason, setRejectReason] = useState<string>()
+
+    useEffect(() => {
+        showLoading();
+        RequestFormService.getRegistrationChangeById(Number(id))
+            .then((res) => {
+                setStatus(res.statusId)
+                setCheckBox(res.changeRegistrationOptions)
+                setCurrentEditTarget(res.selectedChangeOptions)
+
+                //fortest
+                setGuarantorData(res.oldRequestForm.collacteralOwnerInfos || []);
+                setDebtorData(res.oldRequestForm.debtorInfo || {});
+                setApprovalData(res.oldRequestForm);
+                setCreditData(res.oldRequestForm);
+                setInsuranceData({
+                    assignedRM1: res.oldRequestForm.assignedRM1,
+                    assignedRm2: res.oldRequestForm.assignedRm2,
+                    witness1: res.oldRequestForm.witness1,
+                });
+                setPolicyData(res.oldRequestForm.assetItem || {});
+                if (true) {//download old files
+
+                }
+                //---------
+
+                setCbsLoanProductSubTypeId(res.cbsLoanProductSubTypeId)
+                setCbsLoanProductTypeId(res.cbsLoanProductTypeId)
+
+                setApprovalDataChange(res)
+                setGuarantorDataChange(res.collacteralOwnerInfos || []);
+                setDebtorDataChange(res.debtorInfo || {});
+                setInsuranceDataChange({
+                    assignedRM1: res.assignedRM1,
+                    assignedRm2: res.assignedRm2,
+                    witness1: res.witness1,
+                });
+                setPolicyDataChange(res.assetItem || {});
+
+                setAssetId(res.assetItem?.assetTypeId || [])
+                hideLoading();
+
+                if ((res.statusId ?? 0) >= 2) {
+
+                }
+            })
+            .catch((err) => {
+                error({ title: err.error });
+                hideLoading();
+            });
+
+    }, [mode, id]);
+
+    const handleConfirmDelete = (section: number) => {
+        openConfirmDialog({
+            title: "ยืนยันการลบข้อมูล",
+            message: "ยืนยันการลบข้อมูลใช่หรือไม่ ?",
+            onClose: () => { },
+            onConfirm: () => {
+                const removeTarget = listCkeckBox.find((target) => (target.changeRegistrationOptionId === section))
+                if (removeTarget) {
+                    const removeArray: number[] = []
+                    removeArray.push(section)
+                    removeTarget.subChangeRegistrationOptions?.forEach((child) => {
+                        removeArray.push(child.changeRegistrationOptionId)
+                    })
+                    setCurrentEditTarget(currentEditTarget.filter((item) => { return !removeArray.includes(item) }))
+                }
+            },
+        })
+    }
+
+    const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject" | "send approve") => {
+        if (saveMode === "reject") {
+            popupRejectRef.current?.openPopup()
+            return
+        }
+        openConfirmDialog({
+            title: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกัน" :
+                saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกัน" :
+                    saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน" :
+                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกัน" : "",
+            message: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกันใช่หรือไม่ ?" :
+                saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
+                    saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
+                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" : "",
+
+            onConfirm: () => {
+                if (!saveMode) return;
+
+                const debtBuffer = { ...debtorData }
+                if (currentEditTarget.includes(9)) {
+                    if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixId = debtorDataChange.individualInfo?.prefixId
+                }
+                if (currentEditTarget.includes(10)) {
+                    if (debtBuffer.individualInfo) debtBuffer.individualInfo.firstNameTh = debtorDataChange.individualInfo?.firstNameTh
+                }
+                if (currentEditTarget.includes(11)) {
+                    if (debtBuffer.individualInfo) debtBuffer.individualInfo.lastNameTh = debtorDataChange.individualInfo?.lastNameTh
+                }
+                debtBuffer.individualInfo
+
+                if (currentEditTarget.includes(13)) {
+                    if (debtBuffer.juristicInfo) debtBuffer.juristicInfo.juristicNameTh = debtorDataChange.juristicInfo?.juristicNameTh
+                }
+                if (currentEditTarget.includes(5)) {
+                    debtBuffer.address = debtorDataChange.address
+                }
+                debtBuffer.debtorId = debtorDataChange.debtorId
+                debtBuffer.individualInfo = { ...debtBuffer.individualInfo, individualId: debtorDataChange.individualInfo?.individualId }
+                debtBuffer.juristicInfo = { ...debtBuffer.juristicInfo, juristicId: debtorDataChange.juristicInfo?.juristicId }
+                debtBuffer.address = { ...debtBuffer.address, addressId: debtorDataChange.address?.addressId }
+
+
+                const guarantorBuffer = [...guarantorData]
+                guarantorBuffer.forEach((guarantor, index) => {
+                    if (currentEditTarget.includes(6)) {
+                        if (guarantor.individualInfo) guarantor.individualInfo.prefixId = guarantorDataChange[index].individualInfo?.prefixId
+                    }
+                    if (currentEditTarget.includes(7)) {
+                        if (guarantor.individualInfo) guarantor.individualInfo.firstNameTh = guarantorDataChange[index].individualInfo?.firstNameTh
+                    }
+                    if (currentEditTarget.includes(8)) {
+                        if (guarantor.individualInfo) guarantor.individualInfo.lastNameTh = guarantorDataChange[index].individualInfo?.lastNameTh
+                    }
+                    if (currentEditTarget.includes(12)) {
+                        if (guarantor.juristicInfo) guarantor.juristicInfo.juristicNameTh = guarantorDataChange[index].juristicInfo?.juristicNameTh
+                    }
+                    if (currentEditTarget.includes(3)) {
+                        guarantor.address = guarantorDataChange[index].address
+                    }
+                    guarantor.collateralOwnerInfoId = guarantorDataChange[index].collateralOwnerInfoId
+                    guarantor.individualInfo = { ...guarantor.individualInfo, individualId: guarantorDataChange[index].individualInfo?.individualId }
+                    guarantor.juristicInfo = { ...guarantor.juristicInfo, juristicId: guarantorDataChange[index].juristicInfo?.juristicId }
+                    guarantor.address = { ...guarantor.address, addressId: guarantorDataChange[index].address?.addressId }
+                })
+
+                const payload: IRegistrationPayloadForChange = {
+                    requestFormId:
+                        (approvalDataChange as IRegistrationGetEditResponse)?.requestFormId ??
+                        0,
+                    branchId:
+                        (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
+                    createDate: approvalData?.dateOfIssue ?? "",
+                    loanContractDate:
+                        (creditData as ICreditProps)
+                            ?.loanContractDate ?? "",
+                    loanContractNumber:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.loanContractNumber ?? "",
+                    loanContractDocumentName:
+                        (creditData as ICreditProps)
+                            ?.loanContractDocumentName ?? "",
+                    assetItem: currentEditTarget.includes(1) ? policyDataChange : policyData,
+                    createAt:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.createAt ?? "",
+                    dateOfIssue:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.dateOfIssue ?? "",
+                    debtorInfo: (currentEditTarget.includes(4) || currentEditTarget.includes(5)) ? debtBuffer : debtorData,
+                    collacteralOwnerInfos: ((currentEditTarget.includes(2) || currentEditTarget.includes(3)) ? (guarantorBuffer || []) : (guarantorData || [])),
+                    assignedRm2:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.assignedRm2,
+                    witness1:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.witness1,
+                    selectedChangeOptions: currentEditTarget
+                };
+
+                if (saveMode === "draft" || saveMode === "cancel") {
+                    RequestFormService.putRegistrationModeChange(saveMode, payload)
+                        .then(() => {
+                            popupRef.current?.closePopup();
+                            if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
+                            else {
+                                success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
+                            }
+                            hideLoading();
+                            /*setTimeout(() => {
+                                window.location.reload();
+                            }, 500)*/
+                        })
+                        .catch((err) => {
+                            popupRef.current?.closePopup();
+                            error({ title: err.error });
+                            hideLoading();
+                        });
+                }
+                else if (saveMode === "save" || saveMode === "send approve") {
+                    const forceMode = "save"
+                    setSubmited(true)
+                    const errorInput: string[] = []
+
+                    //do validate
+
+                    //if have error return
+
+                    //call api
+                }
+
+            },
+            onClose: () => { },
+        });
+    }
+
+    const handleResetField = (checkBoxId: number) => {
+        //reset logic here
+    }
+
+    const handleSaveReject = () => {
+        if (rejectReason === undefined || rejectReason === "") return
+        showLoading();
+        const debtBuffer = { ...debtorData }
+        if (currentEditTarget.includes(9)) {
+            if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixId = debtorDataChange.individualInfo?.prefixId
+        }
+        if (currentEditTarget.includes(10)) {
+            if (debtBuffer.individualInfo) debtBuffer.individualInfo.firstNameTh = debtorDataChange.individualInfo?.firstNameTh
+        }
+        if (currentEditTarget.includes(11)) {
+            if (debtBuffer.individualInfo) debtBuffer.individualInfo.lastNameTh = debtorDataChange.individualInfo?.lastNameTh
+        }
+        debtBuffer.individualInfo
+
+        if (currentEditTarget.includes(13)) {
+            if (debtBuffer.juristicInfo) debtBuffer.juristicInfo.juristicNameTh = debtorDataChange.juristicInfo?.juristicNameTh
+        }
+        if (currentEditTarget.includes(5)) {
+            debtBuffer.address = debtorDataChange.address
+        }
+        debtBuffer.debtorId = debtorDataChange.debtorId
+        debtBuffer.individualInfo = { ...debtBuffer.individualInfo, individualId: debtorDataChange.individualInfo?.individualId }
+        debtBuffer.juristicInfo = { ...debtBuffer.juristicInfo, juristicId: debtorDataChange.juristicInfo?.juristicId }
+        debtBuffer.address = { ...debtBuffer.address, addressId: debtorDataChange.address?.addressId }
+
+
+        const guarantorBuffer = [...guarantorData]
+        guarantorBuffer.forEach((guarantor, index) => {
+            if (currentEditTarget.includes(6)) {
+                if (guarantor.individualInfo) guarantor.individualInfo.prefixId = guarantorDataChange[index].individualInfo?.prefixId
+            }
+            if (currentEditTarget.includes(7)) {
+                if (guarantor.individualInfo) guarantor.individualInfo.firstNameTh = guarantorDataChange[index].individualInfo?.firstNameTh
+            }
+            if (currentEditTarget.includes(8)) {
+                if (guarantor.individualInfo) guarantor.individualInfo.lastNameTh = guarantorDataChange[index].individualInfo?.lastNameTh
+            }
+            if (currentEditTarget.includes(12)) {
+                if (guarantor.juristicInfo) guarantor.juristicInfo.juristicNameTh = guarantorDataChange[index].juristicInfo?.juristicNameTh
+            }
+            if (currentEditTarget.includes(3)) {
+                guarantor.address = guarantorDataChange[index].address
+            }
+            guarantor.collateralOwnerInfoId = guarantorDataChange[index].collateralOwnerInfoId
+            guarantor.individualInfo = { ...guarantor.individualInfo, individualId: guarantorDataChange[index].individualInfo?.individualId }
+            guarantor.juristicInfo = { ...guarantor.juristicInfo, juristicId: guarantorDataChange[index].juristicInfo?.juristicId }
+            guarantor.address = { ...guarantor.address, addressId: guarantorDataChange[index].address?.addressId }
+        })
+
+        const payload: IRegistrationPayloadForChange = {
+            requestFormId:
+                (approvalDataChange as IRegistrationGetEditResponse)?.requestFormId ??
+                0,
+            branchId:
+                (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
+            createDate: approvalData?.dateOfIssue ?? "",
+            loanContractDate:
+                (creditData as ICreditProps)
+                    ?.loanContractDate ?? "",
+            loanContractNumber:
+                (approvalData as IRegistrationGetEditResponse)
+                    ?.loanContractNumber ?? "",
+            loanContractDocumentName:
+                (creditData as ICreditProps)
+                    ?.loanContractDocumentName ?? "",
+            assetItem: currentEditTarget.includes(1) ? policyDataChange : policyData,
+            createAt:
+                (approvalData as IRegistrationGetEditResponse)
+                    ?.createAt ?? "",
+            dateOfIssue:
+                (approvalData as IRegistrationGetEditResponse)
+                    ?.dateOfIssue ?? "",
+            debtorInfo: (currentEditTarget.includes(4) || currentEditTarget.includes(5)) ? debtBuffer : debtorData,
+            collacteralOwnerInfos: ((currentEditTarget.includes(2) || currentEditTarget.includes(3)) ? (guarantorBuffer || []) : (guarantorData || [])),
+            assignedRm2:
+                (insuranceDataChange as IinsuranceProps)
+                    ?.assignedRm2,
+            witness1:
+                (insuranceDataChange as IinsuranceProps)
+                    ?.witness1,
+            selectedChangeOptions: currentEditTarget
+        };
+
+        RequestFormService.putRegistrationModeChange("reject", payload)
+            .then(() => {
+                popupRef.current?.closePopup();
+                success({ title: "ส่งคืนสำเร็จ" });
+                hideLoading();
+                /*setTimeout(() => {
+                    window.location.reload();
+                }, 500)*/
+            })
+            .catch((err) => {
+                popupRef.current?.closePopup();
+                error({ title: err.error });
+                hideLoading();
+            });
+    }
+
+    return (
+        <>
+            <Layout header="จดแก้ไข/เปลี่ยนแปลงสัญญาหลักประกัน">
+                <PopupDialog ref={popupRef} header="รายการแก้ไขสัญญาหลักประกัน" width={"min-w-[500px]"}>
+                    <div className="px-[1.5rem] pb-[1.5rem] grid grid-cols-1 gap-[0.7rem]">
+                        {listCkeckBox.map((list, index) => {
+                            return <div key={index}>
+                                <Checkbox
+                                    label={list.optionName}
+                                    checked={currentEditTargetDialog.includes(list.changeRegistrationOptionId)} bgColor="#009640"
+                                    onChange={() => {
+                                        if (currentEditTargetDialog.indexOf(list.changeRegistrationOptionId) === -1) {
+                                            const checkArray: number[] = []
+                                            list.subChangeRegistrationOptions?.forEach((localChild) => {
+                                                checkArray.push(localChild.changeRegistrationOptionId)
+                                            })
+                                            setCurrentEditTargetDialog([...currentEditTargetDialog, list.changeRegistrationOptionId, ...checkArray]);
+                                        }
+                                        else {
+                                            const checkArray: number[] = []
+                                            list.subChangeRegistrationOptions?.forEach((localChild) => {
+                                                checkArray.push(localChild.changeRegistrationOptionId)
+                                            })
+                                            setCurrentEditTargetDialog(currentEditTargetDialog.filter((item) => { return item != list.changeRegistrationOptionId && !checkArray.includes(item) }))
+                                            //clear all child field
+                                            handleResetField(list.changeRegistrationOptionId)
+                                        }
+                                    }}
+                                />
+                                {
+                                    list.subChangeRegistrationOptions && <div className="pl-[2rem] pt-[0.7rem] grid grid-cols-1 gap-[0.7rem]">
+                                        {
+                                            list.subChangeRegistrationOptions.map((child, index) => {
+                                                return <div key={index}>
+                                                    <Checkbox
+                                                        label={child.optionName}
+                                                        checked={currentEditTargetDialog.includes(child.changeRegistrationOptionId)} bgColor="#009640"
+                                                        onChange={() => {
+                                                            if (currentEditTargetDialog.indexOf(child.changeRegistrationOptionId) === -1) {
+                                                                if (currentEditTargetDialog.indexOf(list.changeRegistrationOptionId) === -1) {
+                                                                    setCurrentEditTargetDialog([...currentEditTargetDialog, list.changeRegistrationOptionId, child.changeRegistrationOptionId]);
+                                                                }
+                                                                else {
+                                                                    setCurrentEditTargetDialog([...currentEditTargetDialog, child.changeRegistrationOptionId]);
+                                                                }
+                                                            }
+                                                            else {
+                                                                const bufferList = [...currentEditTargetDialog]
+                                                                const checkArray: number[] = []
+                                                                list.subChangeRegistrationOptions?.forEach((localChild) => {
+                                                                    if (child.changeRegistrationOptionId !== localChild.changeRegistrationOptionId) checkArray.push(localChild.changeRegistrationOptionId)
+                                                                })
+
+                                                                const hasSome = checkArray.some((id) => bufferList.includes(id));
+
+                                                                if (!hasSome) {
+                                                                    setCurrentEditTargetDialog(currentEditTargetDialog.filter((item) => { return (item != child.changeRegistrationOptionId) && (item != list.changeRegistrationOptionId) }))
+                                                                }
+                                                                else {
+                                                                    setCurrentEditTargetDialog(currentEditTargetDialog.filter((item) => { return item != child.changeRegistrationOptionId }))
+                                                                }
+                                                                //clearfield
+                                                                handleResetField(child.changeRegistrationOptionId)
+                                                            }
+                                                        }}
+                                                    />
+                                                </div>
+                                            })
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        })}
+                        <div className="w-full flex justify-end items-center gap-[1rem]">
+                            <div className="w-[71px]">
+                                <Button
+                                    text={"ยกเลิก"}
+                                    bgColor="#6C757E"
+                                    textColor="white"
+                                    className="p-[12px] text-[16px]"
+                                    onClick={() => {
+                                        popupRef.current?.closePopup()
+                                    }}
+                                />
+                            </div>
+                            <div className="w-[100px]">
+                                <Button
+                                    text="บันทึก"
+                                    className="p-[12px] text-[16px]"
+                                    onClick={() => {
+                                        setCurrentEditTarget(currentEditTargetDialog)
+                                        popupRef.current?.closePopup()
+                                    }}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </PopupDialog>
+                <div className="space-y-8 mt-8 px-4">
+                    <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
+                        <DBDresponseform />
+                    </Panel>
+
+                    <Panel header="แก้ไข/เปลี่ยนแปลงสัญญาหลักประกัน" defaultOpen={true}>
+                        <RequestFormChangeForm />
+                    </Panel>
+
+                    <div className="bg-white border rounded-[12px] overflow-hidden">
+                        <div className="flex items-center justify-between cursor-pointer select-none h-[94px]">
+                            <div className="w-full flex items-center gap-2 mx-[20px] justify-between">
+                                <h3 className="font-bold">การแก้ไขรายการจดทะเบียนสัญญาหลักประกันทางธุรกิจ โดยขอแก้ไขรายการต่าง ดังนี้</h3>
+                                <div className="w-[131px] h-[34px]">
+                                    <Button
+                                        text="เพิ่มรายการแก้ไข"
+                                        textColor="#ffffff"
+                                        textSize={14}
+                                        onClick={() => {
+                                            setCurrentEditTargetDialog(currentEditTarget)
+                                            popupRef.current?.openPopup()
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                        {/*all section*/}
+                        <div className={`${currentEditTarget.includes(2) || (currentEditTarget.includes(3)) ? "" : "hidden"} w-full`}>
+                            <ShareSection header={"ข้อมูลผู้ให้หลักประกัน"} defaultOpen={true}
+                                onDelete={() => { handleConfirmDelete((currentEditTarget.includes(2) ? 2 : 3)) }}>
+                                {/*control by 3add 6pre 7fn 8ln 12jur */}
+                                <PersonalGuarantorInfoForm
+                                    onChange={setGuarantorDataChange}
+                                    value={guarantorDataChange || []}
+                                    mode={mode}
+                                    id={assetId}
+                                    control={currentEditTarget}
+                                />
+                                <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลผู้ให้หลักประกัน</div>
+                                <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
+                                    {
+                                        guarantorDataChange.map((personInfo, index) => {
+                                            return <div className="mb-[1rem]" key={index}>
+                                                <p className="font-bold">CIF : {personInfo.cifNumber}</p>
+                                                {/*logic here*/}
+                                                {
+                                                    /*info*/
+                                                    <>
+                                                        {(guarantorData[index].individualInfo?.prefixId !== personInfo.individualInfo?.prefixId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {guarantorData[index].individualInfo?.prefixId ?? "-"} เป็น {personInfo.individualInfo?.prefixId ?? "-"}</p> : <></>}
+                                                        {(guarantorData[index].individualInfo?.firstNameTh !== personInfo.individualInfo?.firstNameTh) ? <p>ชื่อ แก้ไขจากเดิม {guarantorData[index].individualInfo?.firstNameTh ?? "-"} เป็น {personInfo.individualInfo?.firstNameTh ?? "-"}</p> : <></>}
+                                                        {(guarantorData[index].individualInfo?.lastNameTh !== personInfo.individualInfo?.lastNameTh) ? <p>นามสกุล แก้ไขจากเดิม {guarantorData[index].individualInfo?.lastNameTh ?? "-"} เป็น {personInfo.individualInfo?.lastNameTh ?? "-"}</p> : <></>}
+                                                        {(guarantorData[index].juristicInfo?.juristicNameTh !== personInfo.juristicInfo?.juristicNameTh) ? <p>นามสกุล แก้ไขจากเดิม {guarantorData[index].juristicInfo?.juristicNameTh ?? "-"} เป็น {personInfo.juristicInfo?.juristicNameTh ?? "-"}</p> : <></>}
+                                                    </>
+                                                }
+                                                {
+                                                    /*address */
+                                                    <>
+                                                        {guarantorData[index].address?.addressNumber !== personInfo.address?.addressNumber ? <p>เลขที่ แก้ไขจากเดิม {guarantorData[index].address?.addressNumber ?? "-"} เป็น {personInfo.address?.addressNumber ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.moo !== personInfo.address?.moo ? <p>หมู่ที่ แก้ไขจากเดิม {guarantorData[index].address?.moo ?? "-"} เป็น {personInfo.address?.moo ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.building !== personInfo.address?.building ? <p>อาคาร แก้ไขจากเดิม {guarantorData[index].address?.building ?? "-"} เป็น {personInfo.address?.building ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.roomNumber !== personInfo.address?.roomNumber ? <p>เลขที่ห้อง แก้ไขจากเดิม {guarantorData[index].address?.roomNumber ?? "-"} เป็น {personInfo.address?.roomNumber ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.floor !== personInfo.address?.floor ? <p>ชั้นที่ แก้ไขจากเดิม {guarantorData[index].address?.floor ?? "-"} เป็น {personInfo.address?.floor ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.village !== personInfo.address?.village ? <p>หมู่บ้าน แก้ไขจากเดิม {guarantorData[index].address?.village ?? "-"} เป็น {personInfo.address?.village ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.alley !== personInfo.address?.alley ? <p>ตรอก/ซอย แก้ไขจากเดิม {guarantorData[index].address?.alley ?? "-"} เป็น {personInfo.address?.alley ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.road !== personInfo.address?.road ? <p>ถนน แก้ไขจากเดิม {guarantorData[index].address?.road ?? "-"} เป็น {personInfo.address?.road ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.provinceId !== personInfo.address?.provinceId ? <p>จังหวัด แก้ไขจากเดิม {guarantorData[index].address?.provinceId ?? "-"} เป็น {personInfo.address?.provinceId ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.districtId !== personInfo.address?.districtId ? <p>อำเภอ/เขต แก้ไขจากเดิม {guarantorData[index].address?.districtId ?? "-"} เป็น {personInfo.address?.districtId ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.subDistrictId !== personInfo.address?.subDistrictId ? <p>ตำบล/แขวง แก้ไขจากเดิม {guarantorData[index].address?.subDistrictId ?? "-"} เป็น {personInfo.address?.subDistrictId ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.postalCode !== personInfo.address?.postalCode ? <p>รหัสไปรษณีย์ แก้ไขจากเดิม {guarantorData[index].address?.postalCode ?? "-"} เป็น {personInfo.address?.postalCode ?? "-"}</p> : <></>}
+                                                    </>
+                                                }
+                                            </div>
+                                        })
+                                    }
+                                </div>
+                            </ShareSection>
+                        </div>
+                        <div className={`${currentEditTarget.includes(4) ? "" : "hidden"} w-full`}>
+                            <ShareSection header={"ข้อมูลลูกหนี้"} defaultOpen={true}
+                                onDelete={() => { handleConfirmDelete(4) }}>
+                                <PersonalInfoForm
+                                    value={debtorDataChange}
+                                    oldValue={debtorData}
+                                    onChange={setDebtorDataChange}
+                                    mode={mode}
+                                    id={assetId}
+                                    submited={submited}
+                                    control={currentEditTarget} />
+                                <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลลูกหนี้</div>
+                                <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
+                                    {(currentEditTarget.includes(9)) && (debtorData.individualInfo?.prefixId !== debtorDataChange.individualInfo?.prefixId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {debtorData.individualInfo?.prefixId ?? "-"} เป็น {debtorDataChange.individualInfo?.prefixId ?? "-"}</p> : <></>}
+                                    {(currentEditTarget.includes(10)) && (debtorData.individualInfo?.firstNameTh !== debtorDataChange.individualInfo?.firstNameTh) ? <p>ชื่อ แก้ไขจากเดิม {debtorData.individualInfo?.firstNameTh ?? "-"} เป็น {debtorDataChange.individualInfo?.firstNameTh ?? "-"}</p> : <></>}
+                                    {(currentEditTarget.includes(11)) && (debtorData.individualInfo?.lastNameTh !== debtorDataChange.individualInfo?.lastNameTh) ? <p>นามสกุล แก้ไขจากเดิม {debtorData.individualInfo?.lastNameTh ?? "-"} เป็น {debtorDataChange.individualInfo?.lastNameTh ?? "-"}</p> : <></>}
+                                    {(currentEditTarget.includes(13)) && (debtorData.juristicInfo?.juristicNameTh !== debtorDataChange.juristicInfo?.juristicNameTh) ? <p>นามสกุล แก้ไขจากเดิม {debtorData.juristicInfo?.juristicNameTh ?? "-"} เป็น {debtorDataChange.juristicInfo?.juristicNameTh ?? "-"}</p> : <></>}
+                                </div>
+                            </ShareSection>
+                        </div>
+                        <div className={`${currentEditTarget.includes(5) ? "" : "hidden"} w-full`}>
+                            <ShareSection header={"ข้อมูลที่อยู่ลูกหนี้"} defaultOpen={true}
+                                onDelete={() => { handleConfirmDelete(5) }}>
+                                <PersonalAddressForm
+                                    value={debtorDataChange}
+                                    onChange={setDebtorDataChange}
+                                    mode={mode}
+                                    id={assetId}
+                                    submited={submited} />
+                                <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลที่อยู่ลูกหนี้</div>
+                                <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
+                                    {debtorData.address?.addressNumber !== debtorDataChange.address?.addressNumber ? <p>เลขที่ แก้ไขจากเดิม {debtorData.address?.addressNumber ?? "-"} เป็น {debtorDataChange.address?.addressNumber ?? "-"}</p> : <></>}
+                                    {debtorData.address?.moo !== debtorDataChange.address?.moo ? <p>หมู่ที่ แก้ไขจากเดิม {debtorData.address?.moo ?? "-"} เป็น {debtorDataChange.address?.moo ?? "-"}</p> : <></>}
+                                    {debtorData.address?.building !== debtorDataChange.address?.building ? <p>อาคาร แก้ไขจากเดิม {debtorData.address?.building ?? "-"} เป็น {debtorDataChange.address?.building ?? "-"}</p> : <></>}
+                                    {debtorData.address?.roomNumber !== debtorDataChange.address?.roomNumber ? <p>เลขที่ห้อง แก้ไขจากเดิม {debtorData.address?.roomNumber ?? "-"} เป็น {debtorDataChange.address?.roomNumber ?? "-"}</p> : <></>}
+                                    {debtorData.address?.floor !== debtorDataChange.address?.floor ? <p>ชั้นที่ แก้ไขจากเดิม {debtorData.address?.floor ?? "-"} เป็น {debtorDataChange.address?.floor ?? "-"}</p> : <></>}
+                                    {debtorData.address?.village !== debtorDataChange.address?.village ? <p>หมู่บ้าน แก้ไขจากเดิม {debtorData.address?.village ?? "-"} เป็น {debtorDataChange.address?.village ?? "-"}</p> : <></>}
+                                    {debtorData.address?.alley !== debtorDataChange.address?.alley ? <p>ตรอก/ซอย แก้ไขจากเดิม {debtorData.address?.alley ?? "-"} เป็น {debtorDataChange.address?.alley ?? "-"}</p> : <></>}
+                                    {debtorData.address?.road !== debtorDataChange.address?.road ? <p>ถนน แก้ไขจากเดิม {debtorData.address?.road ?? "-"} เป็น {debtorDataChange.address?.road ?? "-"}</p> : <></>}
+                                    {debtorData.address?.provinceId !== debtorDataChange.address?.provinceId ? <p>จังหวัด แก้ไขจากเดิม {debtorData.address?.provinceId ?? "-"} เป็น {debtorDataChange.address?.provinceId ?? "-"}</p> : <></>}
+                                    {debtorData.address?.districtId !== debtorDataChange.address?.districtId ? <p>อำเภอ/เขต แก้ไขจากเดิม {debtorData.address?.districtId ?? "-"} เป็น {debtorDataChange.address?.districtId ?? "-"}</p> : <></>}
+                                    {debtorData.address?.subDistrictId !== debtorDataChange.address?.subDistrictId ? <p>ตำบล/แขวง แก้ไขจากเดิม {debtorData.address?.subDistrictId ?? "-"} เป็น {debtorDataChange.address?.subDistrictId ?? "-"}</p> : <></>}
+                                    {debtorData.address?.postalCode !== debtorDataChange.address?.postalCode ? <p>รหัสไปรษณีย์ แก้ไขจากเดิม {debtorData.address?.postalCode ?? "-"} เป็น {debtorDataChange.address?.postalCode ?? "-"}</p> : <></>}
+                                </div>
+                            </ShareSection>
+                        </div>
+                        <div className={`${currentEditTarget.includes(1) ? "" : "hidden"} w-full`}>
+                            <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true}
+                                onDelete={() => { handleConfirmDelete(1) }}>
+                                <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} />
+                                <div className="mt-[12px]">รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน</div>
+                                <textarea value={policyDataChangeDetail} onChange={(e) => setPolicyDataChangeDetail(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                                    placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
+                                </textarea>
+                            </ShareSection>
+                        </div>
+                    </div>
+
+                    <Panel header="ผู้ลงนาม" defaultOpen={true}>
+                        <Insuranceform onChange={setInsuranceDataChange} value={insuranceDataChange} id={assetId}
+                            cbsLoanProductTypeId={cbsLoanProductTypeId}
+                            cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={false} />
+                    </Panel>
+
+                    {/*ไฟล์ที่แนบแล้ว*/}
+                    {((status ?? 0) >= 3) && templateChange.map((templateGroup, index) => {
+                        return <div key={index}>
+                            <div className="space-y-[1.5rem]">
+                                <Panel header={templateGroup.attachmentGroupName} defaultOpen={true}>
+                                    {
+                                        (index === (templateChange.length - 1)) && cancelReason.length > 0 && <BaseForm key={index}
+                                            label={"กรณีลูกค้ามีเหตุผิดปกติ"}
+                                            required={true}
+                                        ><div className="flex gap-[2rem] mt-[0.5rem]">
+                                                {
+                                                    cancelReason.map((reason, index) => {
+                                                        return <SingleRadio key={index}
+                                                            selectedValue={selectCancelReason ?? undefined} value={reason.cancelReasonId} label={reason.cancelReasonTh}
+                                                            disabled={true}
+                                                            onChange={() => { }}
+                                                        ></SingleRadio>
+                                                    })
+                                                }
+                                            </div></BaseForm>
+                                    }
+                                    {templateGroup.templates.map((template, index) => {
+                                        return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? "hidden" : ""}`}><BaseForm
+                                            label={template.templateNameTh}
+                                            required={template.isRequired}
+                                        >
+                                            <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
+                                                initialFiles={template.attachmentItems} disabled={true} hideUploadArea={true}
+                                                required={template.isRequired} ignore={(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? true : false} />
+                                            {((template.isRequired && (errorTemplateName.includes(template.templateNameEn) ? true : false))) && (
+                                                <div
+                                                    className="mt-[5px] text-[14px] font-normal"
+                                                    style={{ color: "#dc2626" }}
+                                                >
+                                                    กรุณาแนบไฟล์
+                                                </div>
+                                            )}
+                                        </BaseForm></div>
+                                    })}
+                                </Panel>
+                            </div>
+                        </div>
+                    })}
+                </div>
+            </Layout>
+            <Layout header="ข้อมูลสัญญาหลักประกัน">
+                <div className="space-y-8 mt-8 px-4">
+                    <Panel header="รายละเอียดสัญญาหลักประกันทางธุรกิจ" defaultOpen={false}>
+                        <Approvalrequestform isEdit={false}
+                            onChange={(data) => { }}
+                            value={approvalData}
+                            mode={mode}
+                            id={assetId}
+                        />
+                    </Panel>
+                    <Panel header="ข้อมูลผู้ให้หลักประกัน" defaultOpen={false}>
+                        <PersonalGuarantorForm
+                            onChange={(data) => { }}
+                            value={guarantorData || []}
+                            id={assetId} isEdit={false}
+                        />
+                    </Panel>
+                    <Panel header="ข้อมูลลูกหนี้" defaultOpen={false}>
+                        <PersonalDebtorForm
+                            onChange={(data) => { }}
+                            value={debtorData}
+                            id={assetId} isEdit={false}
+                        />
+                    </Panel>
+                    <Panel header="ข้อมูลสัญญาเงินกู้" defaultOpen={false}>
+                        <Customercreditform
+                            assetChecked={policyData}
+                            onChange={(data) => { }}
+                            value={creditData}
+                            mode={mode}
+                            cbsLoanProductTypeId={cbsLoanProductTypeId} isEdit={false}
+                            cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
+                        />
+                    </Panel>
+                    <Panel header="รายละเอียดหลักประกัน" defaultOpen={false}>
+                        <Policydetailsform value={policyData} id={assetId} />
+                    </Panel>
+                    <Panel
+                        header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์"
+                        defaultOpen={false}
+                    >
+                        <Amountinputform value={policyData} />
+                    </Panel>
+                    <Panel header="ผู้ลงนาม" defaultOpen={false}>
+                        <Insuranceform onChange={(data) => { }} value={insuranceData} id={assetId} isEdit={false}
+                            cbsLoanProductTypeId={cbsLoanProductTypeId}
+                            cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} />
+                    </Panel>
+                    {/*Old Files Upload */}
+                    {
+                        template.map((templateGroup, index) => {
+                            return <div key={index}>
+                                <div className="space-y-[1.5rem]">
+                                    <Panel header={templateGroup.attachmentGroupName}>
+                                        {templateGroup.templates.map((template, index) => {
+                                            return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? "hidden" : ""}`}><BaseForm
+                                                label={template.templateNameTh}
+                                                required={template.isRequired}
+                                            >
+                                                <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
+                                                    initialFiles={template.attachmentItems} disabled={true} hideUploadArea={true}
+                                                    required={template.isRequired} ignore={(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? true : false} />
+                                            </BaseForm></div>
+                                        })}
+                                    </Panel>
+                                </div>
+                            </div>
+                        })
+                    }
+                </div>
+                {/* ปุ่มด้านล่าง */}
+                <div className="flex justify-end gap-3 mt-8 px-4">
+                    <div className="w-[90px] h-[40px]">
+                        <Link to={"/request-form"}>
+                            <Button
+                                text="ย้อนกลับ"
+                                bgColor={`${COLORS.BLACK[500]}`}
+                                textColor="#ffffffff"
+                                className="w-[140px] h-[34px]"
+                            />
+                        </Link>
+                    </div>
+                    {([2, 3, 5, 10].includes(status ?? 0)) && <>
+                        <div className="w-[90px] h-[40px]">
+                            <a href={downloadUrl} target="_blank">
+                                <Button
+                                    text="ดูตัวอย่าง"
+                                    bgColor={`#B3E5FC`}
+                                    textColor="#1565C0"
+                                />
+                            </a>
+                        </div>
+                        <div className="w-[90px] h-[40px]">
+                            {((status ?? 0) < 3) ?
+                                <Button
+                                    text="ดาวน์โหลด"
+                                    bgColor={COLORS.BLACK[400]}
+                                    textColor="#ffffffff"
+                                    disabled={(status ?? 0) < 3}
+                                /> :
+                                <a href={downloadUrl} target="_blank" rel="noopener noreferrer" download={"สัญญาหลักประกันทางธุรกิจ"}>
+                                    <Button
+                                        text="ดาวน์โหลด"
+                                        bgColor={"#D7FFD8"}
+                                        textColor="#006064"
+                                    />
+                                </a>
+                            }
+                        </div>
+                        <div className="w-[90px] h-[40px]">
+                            {(status ?? 0) < 3 ?
+                                <Button
+                                    text="แนบไฟล์"
+                                    bgColor={COLORS.BLACK[400]}
+                                    textColor="#ffffffff"
+                                    disabled={(status ?? 0) < 3}
+                                /> :
+                                <Link to={"/request-form/fileattachment/" + id}>
+                                    <Button
+                                        text="แนบไฟล์"
+                                        bgColor={"#FFEBAC"}
+                                        textColor="#404040"
+                                    />
+                                </Link>
+                            }
+                        </div>
+                        <div className="w-[90px] h-[40px]">
+                            <Button
+                                text="บันทึกร่าง"
+                                bgColor="#ffe0b2"
+                                textColor="#f17e1c"
+                                onClick={() => handleSave("draft")}
+                            />
+                        </div>
+
+                        <div className="w-[100px] h-[40px]">
+                            <Button
+                                text="ยกเลิกร่าง"
+                                bgColor={`#FFA4A7`}
+                                textColor="#CF171D"
+                                onClick={() => handleSave("cancel")}
+                            />
+                        </div>
+
+                        <div className="w-[90px] h-[40px]">
+                            <Button
+                                text="บันทึก"
+                                bgColor={`${COLORS.GREEN[600]}`}
+                                textColor="#ffffff"
+                                onClick={() => handleSave("save")}
+                            />
+                        </div>
+                    </>}
+                    {([4, 7, 8, 9].includes(status ?? 0)) && <>
+                        <div className="w-[65px] h-[40px]">
+                            <Button
+                                text="ส่งคืน"
+                                bgColor={"#FFE0B2"}
+                                textColor="#EF6C00"
+                                onClick={() => handleSave("reject")}
+                            />
+                        </div>
+                        <div className="w-[100px] h-[40px]">
+                            <Button
+                                text="ส่งสัญญา"
+                                bgColor={`${COLORS.GREEN[600]}`}
+                                textColor="#ffffff"
+                                onClick={() => { handleSave("send approve") }}
+                            />
+                        </div>
+                    </>}
+                </div>
+            </Layout>
+            <PopupDialog ref={popupRejectRef} header="ยืนยันส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" width="w-[500px]">
+                <div className="w-full px-4">
+                    <BaseForm label="เหตุผลการส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" required>
+                        <textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                            placeholder="เหตุผลการส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" rows={4}>
+                        </textarea>
+                    </BaseForm>
+                    <div className="flex mt-6 space-x-4 mb-4">
+                        <div className="ml-auto flex space-x-4">
+                            <Button
+                                text="ย้อนกลับ"
+                                bgColor={`${COLORS.BLACK[500]}`}
+                                textColor="white"
+                                className="p-[12px] text-[16px]"
+                                onClick={() => {
+                                    popupRejectRef.current?.closePopup()
+                                }}
+                            />
+                            <Button
+                                text="บันทึก"
+                                className="p-[12px] text-[16px]  min-w-[100px]"
+                                onClick={handleSaveReject}
+                            />
+                        </div>
+                    </div>
+                </div>
+            </PopupDialog>
+        </>)
+}
+
+export default InsuranceregistrationChangePage;

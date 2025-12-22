@@ -4,7 +4,6 @@ import Layout from "../../../component/ui/layout.component";
 import Panel from "../../../component/ui/panel.component";
 import BaseForm from "../../../component/ui/baseform.component";
 import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
-import { IFileInfo } from "../../../model/file.model";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
@@ -13,20 +12,23 @@ import { IFileAttachmentCancelReason, IFileAttachmentTemplate, IFileAttachmentTe
 import SingleRadio from "../../../component/ui/radiobutton.component";
 import { api } from "../../../service/http.service";
 import { useDialog } from "../../../component/ui/dialog.component";
+import { COLORS } from "../../../const/color.const";
 
 type Params = {
-  mode?: string;
   id?: string;
 };
 
 const FileAttachment: React.FC = () => {
-  const { mode, id } = useParams<Params>();
+  const { id } = useParams<Params>();
   const [currentMode, setCurrentMode] = useState<"edit" | "view">("view")
 
   const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
   const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
-  const [selectCancelReason, setSelectCancelReason] = useState<number>(1)
+  const [selectCancelReason, setSelectCancelReason] = useState<number|undefined>(1)
+  const [documentType,setDocumentType]=useState<string>()
   const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
+  const [status, setStatus] = useState<number>(); //doc status id 
+  const enebleEdit = [3]
 
   const navigate = useNavigate();
   const { success, error } = useToast();
@@ -45,6 +47,7 @@ const FileAttachment: React.FC = () => {
         const convertLink = [...res.attachmentGroups]
 
         const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
+          showLoading()
           if (groupIndex < group.length) {
             if (group[groupIndex].templates.length > 0) {
               if (templateIndex < group[groupIndex].templates.length) {
@@ -56,7 +59,6 @@ const FileAttachment: React.FC = () => {
                     }
                     api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
                       group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
-                      console.log("finishFile")
                       recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                     }).catch(error => {
                       console.error(error)
@@ -64,7 +66,6 @@ const FileAttachment: React.FC = () => {
                     })
                   }
                   else {
-                    console.log("finishTem")
                     recursiveGroup(group, groupIndex, templateIndex + 1, 0)
                   }
                 }
@@ -73,7 +74,6 @@ const FileAttachment: React.FC = () => {
                 }
               }
               else {
-                console.log("finishGroup")
                 recursiveGroup(group, groupIndex + 1, 0, 0)
               }
             }
@@ -84,9 +84,19 @@ const FileAttachment: React.FC = () => {
           else {
             setTemplate(convertLink)
           }
+          hideLoading()
         }
         recursiveGroup(res.attachmentGroups, 0, 0, 0)
+        setSelectCancelReason(res.cancelReasonId??1)
         setCancelReason(res.cancelReasons)
+        setStatus(res.statusId)
+        setDocumentType(res.requestType)
+        if(!enebleEdit.includes(res.statusId)){
+          setCurrentMode("view")
+        }
+        else{
+          setCurrentMode("edit")
+        }
         hideLoading()
       }).catch(err => {
         error({ title: err.error })
@@ -94,16 +104,9 @@ const FileAttachment: React.FC = () => {
       })
     };
 
-    if (mode !== "edit" && mode !== "view") {
-      setCurrentMode("view")
-    }
-    else {
-      setCurrentMode(mode)
-    }
-
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, id]);
+  }, [id]);
 
   const handleSave = (mode: "draft" | "save") => {
     openConfirmDialog({
@@ -158,14 +161,20 @@ const FileAttachment: React.FC = () => {
         })
 
         if (deleteFileIds.length > 0) {
-          console.log(deleteFileIds.toString())
           body.append("DeleteFiles", "[" + deleteFileIds.toString() + "]");
         }
 
+        if(true){
+          body.append("CancelReason",selectCancelReason? selectCancelReason.toString():"");
+        }
+
         showLoading()
-        RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body).then(res => {
+        RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body ,documentType??"",mode === "save",).then(res => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading()
+          setTimeout(() => {
+            window.location.reload();
+          }, 500);
         }).catch(err => {
           error({ title: err.error })
           hideLoading()
@@ -191,7 +200,7 @@ const FileAttachment: React.FC = () => {
                           {
                             cancelReason.map((reason, index) => {
                               return <SingleRadio key={index}
-                                selectedValue={selectCancelReason} value={reason.cancelReasonId} label={reason.cancelReasonTh}
+                                selectedValue={selectCancelReason??undefined} value={reason.cancelReasonId} label={reason.cancelReasonTh}
                                 onChange={() => {
                                   setSelectCancelReason(reason.cancelReasonId);
                                 }}
@@ -202,13 +211,13 @@ const FileAttachment: React.FC = () => {
                         </div></BaseForm>
                     }
                     {templateGroup.templates.map((template, index) => {
-                      return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason)) ? "hidden" : ""}`}><BaseForm
+                      return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason??0)) ? "hidden" : ""}`}><BaseForm
                         label={template.templateNameTh}
                         required={template.isRequired}
                       >
                         <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
                           initialFiles={template.attachmentItems} disabled={currentMode === "view"}
-                          required={template.isRequired} ignore={(template.cancelType && template.cancelType.includes(selectCancelReason)) ? true : false}
+                          required={template.isRequired} ignore={(template.cancelType && template.cancelType.includes(selectCancelReason??0)) ? true : false}
                           onNewfile={() => {
                             const targetIndex = errorTemplateName.findIndex((name) => name === template.templateNameEn)
                             if (targetIndex !== -1) {
@@ -219,7 +228,7 @@ const FileAttachment: React.FC = () => {
                           }} />
                         {((template.isRequired && (errorTemplateName.includes(template.templateNameEn) ? true : false) && submited)) && (
                           <div
-                            className="mt-[5px] text-[10px] font-normal"
+                            className="mt-[5px] text-[14px] font-normal"
                             style={{ color: "#dc2626" }}
                           >
                             กรุณาแนบไฟล์
@@ -237,7 +246,7 @@ const FileAttachment: React.FC = () => {
             <div className="grid mt-6 space-x-4">
               <div className="ml-auto flex space-x-4">
                 <div className=" w-[85px] h-[40px]">
-                  <Link to={"/request-form/insuranceregistration/" + mode + "/" + id}>
+                  <Link to={"/request-form/insuranceregistration/"+ id}>
                     <Button
                       text="ย้อนกลับ"
                       bgColor={`#6C757E`}
@@ -249,10 +258,11 @@ const FileAttachment: React.FC = () => {
                 <div className=" w-[93px] h-[40px]">
                   <Button
                     text="บันทึกร่าง"
-                    bgColor="#FFE0B2"
-                    textColor="#EF6C00"
+                    bgColor={currentMode === "view"? COLORS.BLACK[400] : "#FFE0B2"}
+                    textColor={currentMode === "view"? "#ffffff" : "#EF6C00"}
                     className="text-[16px] font-bold"
                     onClick={() => { handleSave("draft") }}
+                    disabled={currentMode === "view"}
                   />
                 </div>
                 <div className=" w-[100px] h-[40px]">
@@ -260,6 +270,8 @@ const FileAttachment: React.FC = () => {
                     text="บันทึก"
                     className="text-[16px] font-bold"
                     onClick={() => { handleSave("save") }}
+                    bgColor={currentMode === "view"? COLORS.BLACK[400] : undefined}
+                    disabled={currentMode === "view"}
                   />
                 </div>
               </div>

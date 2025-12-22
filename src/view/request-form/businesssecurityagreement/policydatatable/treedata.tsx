@@ -8,6 +8,8 @@ import { COLORS } from "../../../../const/color.const";
 import {
   IAssetItemMachine,
   IAssetItemTree,
+  IAssetItemTreeType,
+  ITreeType,
 } from "../../../../model/request-form/insuranceregistration/assetitem.model";
 import BaseForm from "../../../../component/ui/baseform.component";
 import SingleRadio from "../../../../component/ui/radiobutton.component";
@@ -20,19 +22,37 @@ import {
   IDistrictMaster,
   IProvinceMaster,
   ISubDistrictMaster,
+  ITitleDeedTypeMaster,
+  ITreeTypeMaster,
 } from "../../../../model/master/masterdata.model";
 import { useToast } from "../../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../../component/ui/loading.component";
 import RequestFormService from "../../../../service/requestform.service";
+import CurrencyTextService from "../../../../service/currencytext.service";
+import InputNumberFormat from "../../../../component/ui/inputnumber.component";
+import TreeTypeService from "../../../../service/treedata.service";
+import ITitleDeedTypeMasterService from "../../../../service/treedata.service";
+import DataTableEdit from "../../../../component/ui/datatableedit.component";
+
 
 interface ITreeProps {
   value?: IAssetItemTree[];
   onChange?: (data: IAssetItemTree[]) => void;
+  id?: number[],
+  isEdit: boolean
 }
-
-export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
+// interface IFormDataArray extends IAssetItemTreeType {
+//   assetItemTreeId: number
+//   treeTypeId: number | null
+//   treeTypeOtherDetail: string | null
+//   treeQuantity: number | null
+//   isDisable: boolean
+// }
+export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id ,isEdit}) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedTree, setSelectedTree] = useState<IAssetItemTree | null>(null);
+
+  // const [formDataArray, setFormDataArray] = useState<IFormDataArray[]>([]);
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -44,7 +64,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
     popupRef.current?.openPopup();
   };
 
-  console.log("Tree: ", value);
+
 
   useEffect(() => {
     handleGetData();
@@ -62,26 +82,39 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
     ISubDistrictMaster[]
   >([]);
 
+  const [titleDeed, setTitleDeedDropDown] = useState<
+    ITitleDeedTypeMaster[]
+  >([]);
+
+  const [treeType, setTreeTypeDropDown] = useState<
+    ITreeTypeMaster[]
+  >([]);
+
   const { success, error } = useToast();
   const { showLoading, hideLoading } = useLoading();
 
+
   const handleGetData = () => {
     showLoading();
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        setProvinceDropDown(res.provinces);
-        setDistrictTypeDropDown(res.districts);
-        setSubDistrictDropDown(res.subDistricts);
-        hideLoading();
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(itemId)
+          .then((res) => {
+            setProvinceDropDown(res.provinces);
+            setDistrictTypeDropDown(res.districts);
+            setSubDistrictDropDown(res.subDistricts);
+            setTitleDeedDropDown(res.titleDeeds)
+            setTreeTypeDropDown(res.treeTypeOption)
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
       })
-      .catch((err) => {
-        error({ title: err.error });
-        hideLoading();
-      });
-  };
-
+    };
+  }
   const handleChange = (path: string | string[], value: any) => {
-
     setSelectedTree((prev) => {
       if (!prev) return prev;
 
@@ -114,7 +147,6 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
       || !selectedTree?.squareWaQuantity || !selectedTree?.assetBahtAmount
       || !selectedTree?.nganQuantity || !selectedTree?.provinceId
       || !selectedTree?.districtId || !selectedTree?.subDistrictId
-      || !selectedTree?.treeQuantity
     ) {
       return
     }
@@ -129,87 +161,57 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
     popupRef.current?.closePopup();
   };
 
-  //ฟังชั่นคิดเงินเป็นตัวอักษร
-  const thNum = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
-  const thUnit = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน"];
-
-  function convertUnderMillion(num: number): string {
-    let str = "";
-    const digits = num.toString().split("").reverse();
-
-    for (let i = 0; i < digits.length; i++) {
-      const n = Number(digits[i]);
-      if (n === 0) continue;
-
-      if (i === 1 && n === 1) str = "สิบ" + str;
-      else if (i === 1 && n === 2) str = "ยี่สิบ" + str;
-      else if (i === 0 && n === 1 && digits.length > 1) str = "เอ็ด" + str;
-      else str = thNum[n] + thUnit[i] + str;
-    }
-    return str;
-  }
-
-  function numberToThaiText(num: number): string {
-    if (!num) return "ศูนย์บาทถ้วน";
-
-    let n = Math.floor(Math.abs(num));
-    let result = "";
-    let unitCount = 0;
-
-    while (n > 0) {
-      const block = n % 1_000_000;
-      if (block > 0) {
-        const text = convertUnderMillion(block);
-        if (unitCount === 0) result = text + result;
-        else result = text + "ล้าน".repeat(unitCount) + result;
-      }
-      n = Math.floor(n / 1_000_000);
-      unitCount++;
-    }
-
-    // ✅ เงื่อนไขที่คุณต้องการ: ถ้าลงท้ายด้วย 1 ให้เป็น "เอ็ด" ตลอด
-    if (Math.floor(Math.abs(num)) % 10 === 1 && result.endsWith("หนึ่ง")) {
-      result = result.slice(0, -"หนึ่ง".length) + "เอ็ด";
-    }
-
-    return result + "บาทถ้วน";
-  }
-  //จบฟังชั่นคิดเงินเป็นตัวอักษร
 
   const isTitleDeedOther = selectedTree?.titleDeedTypeId === 7;
 
   return (
     <>
-      <div className="w-full mt-4">
-        <DataTable
-          header="หลักทรัพย์ประเภทไม้ยืนต้น"
-          data={value ?? []}
-          columns={[
-            { header: "ประเภทเอกสารสิทธิ", key: "snapDbdTitleDeedTypeName" },
-            { header: "เลขที่เอกสารสิทธิ", key: "snapDbdTitleDeedTypeCode" },
-            { header: "ไร่", key: "raiQuantity" },
-            { header: "งาน", key: "nganQuantity" },
-            { header: "ตารางวา", key: "squareWaQuantity" },
-            { header: "ชนิดพันธุ์ไม้", key: "snapDbdTreeTypeName" },
-            { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" },
-            {
-              header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
-              key: "guaranteeBahtAmount",
-            },
-            {
-              header: "สถานะการกรอกข้อมูล",
-              key: "status",
-              render: () => (
-                <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-              ),
-            },
-          ]}
-          showNo
-          showAction
-          showEdit
-          editFunction={handleEdit}
-          showPagging={false}
-        />
+      <div className="w-full mt-4 px-[25px] ">
+        <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
+          <DataTable
+            header="หลักทรัพย์ประเภทไม้ยืนต้น"
+            data={value ?? []}
+            columns={[
+              { header: "ประเภทเอกสารสิทธิ", key: "snapDbdTitleDeedTypeName" },
+              { header: "เลขที่เอกสารสิทธิ", key: "snapDbdTitleDeedTypeCode" },
+              { header: "ไร่", key: "raiQuantity" },
+              { header: "งาน", key: "nganQuantity" },
+              { header: "ตารางวา", key: "squareWaQuantity" },
+              { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" },
+              {
+                header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
+                key: "guaranteeBahtAmount",
+              },
+              {
+                header: "สถานะการกรอกข้อมูล",
+                key: "status",
+                render: (data) => {
+                  if (
+                    (data.guaranteeBahtAmount || 0) == 0 ||
+                    (data.raiQuantity || 0) == 0 ||
+                    (data.squareWaQuantity || 0) == 0 ||
+                    (data.assetBahtAmount || 0) == 0 ||
+                    (data.nganQuantity || 0) == 0 ||
+                    (data.provinceId || 0) == 0 ||
+                    (data.districtId || 0) == 0 ||
+                    (data.subDistrictId || 0) == 0
+                  ) {
+                    return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                  } else {
+                    return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                  }
+                },
+              },
+            ]}
+            showNo
+            showAction
+           showEdit={isEdit}
+           showView={!isEdit}
+            editFunction={handleEdit}
+            viewFunction={handleEdit}
+            showPagging={false}
+          />
+        </div>
       </div>
 
       <PopupDialog ref={popupRef} header="ไม้ยืนต้น">
@@ -218,12 +220,16 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
 
             <BaseForm label="ประเภทเอกสารสิทธิ" required={true}>
               <Dropdown
-                data={[]}
-                labelKey="label"
-                valueKey="value"
-                onChange={() => { }}
+                data={titleDeed}
+                value={selectedTree?.titleDeedTypeId ?? undefined}
+                onChange={(val) =>
+                  handleChange("titleDeedTypeId", val)
+                }
+                labelKey="dbdTitleDeedTypeName"
+                valueKey="titleDeedTypeId"
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -236,7 +242,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                 onChange={(val) =>
                   handleChange("titleDeedTypeOtherDetail", val)
                 }
-                disabled={!isTitleDeedOther}
+                disabled={!isTitleDeedOther && !isEdit}
               />
             </BaseForm>
 
@@ -249,6 +255,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                 onChange={(val) => handleChange("titleDeedNumber", val)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -264,6 +271,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -277,6 +285,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -290,6 +299,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -298,11 +308,27 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
             {/* ================= ที่ตั้งไม้ยืนต้น ================= */}
 
             <BaseForm label="ชื่อหมู่บ้าน">
-              <InputText />
+              <InputText
+                placeholder="ชื่อหมู่บ้าน"
+                value={selectedTree?.village ?? undefined}
+                maxLength={51}
+                onChange={(val) =>
+                  handleChange("village", val)
+                }
+                disabled={!isEdit}
+              />
             </BaseForm>
 
             <BaseForm label="หมู่ที่">
-              <InputText />
+              <InputText
+                placeholder="หมู่ที่"
+                value={selectedTree?.moo ?? undefined}
+                maxLength={3}
+                onChange={(val) =>
+                  handleChange("moo", val)
+                }
+                disabled={!isEdit}
+              />
             </BaseForm>
 
 
@@ -327,12 +353,13 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                 valueKey="provinceId"
                 placeholder="เลือกจังหวัด"
                 onClear={() => {
-                  handleChange("provinceId", 0);
-                  handleChange("districtId", 0);
-                  handleChange("subDistrictId", 0);
+                  handleChange("provinceId", undefined);
+                  handleChange("districtId", undefined);
+                  handleChange("subDistrictId", undefined);
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -356,11 +383,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                     setDistrictTypeDropDown([]);
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getDistrictMasterByProvinceId(
-                      selectedTree?.provinceId
+                    RequestFormService.getRegistrationCreate(undefined,
+                      selectedTree?.provinceId,undefined
                     )
                       .then((res) => {
-                        setDistrictTypeDropDown(res.district);
+                        setDistrictTypeDropDown(res.districts);
                       })
                       .catch((err) => {
                         error({ title: err.error });
@@ -369,6 +396,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -388,7 +416,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                   if (!selectedTree?.districtId) {
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getSubDistrictByDistrictId(
+                     RequestFormService.getRegistrationCreate(undefined,undefined,
                       selectedTree?.districtId
                     )
                       .then((res) => {
@@ -401,6 +429,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -408,11 +437,16 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
             <div></div>
             {/* ================= ข้อมูลไม้ ================= */}
 
-            <BaseForm label="ชนิดพันธุ์ไม้" required={true}>
+            {/* //ชนิดพันธุ์ไม้ */}
+            {/* <BaseForm label="ชนิดพันธุ์ไม้" required={true}>
               <Dropdown
                 data={[]}
-                labelKey="label"
-                valueKey="value"
+                value={
+                  selectedTree?.treeTypeId ??
+                  undefined
+                }
+                labelKey="dbdTreeTypeName"
+                valueKey="treeTypeId"
                 onChange={() => { }}
                 required
                 submited={submited}
@@ -439,25 +473,130 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                 required
                 submited={submited}
               />
-            </BaseForm>
+            </BaseForm> */}
 
 
-            <BaseForm label="มูลค่าไม้ยืนต้นรวม (บาท)">
-              <InputText disabled />
+            <div className="w-full col-span-2">
+              <DataTableEdit
+                header="รายการประเภทผลิตภัณฑ์"
+                addButtonText="เพิ่ม"
+                showAdd
+                showAction
+                addFunction={() => {
+                  const prev = selectedTree?.treeTypes ?? [];
+                  handleChange(
+                    ["treeTypes"],
+                    [
+                      ...prev,
+                      {
+                        assetItemTreeId: 0,
+                        treeTypeId: null,
+                        treeTypeOtherDetail: null,
+                        treeQuantity: null,
+                        isDisable: !isEdit,
+                      },
+                    ]
+                  );
+                }}
+                showDelete
+                deleteFunction={(_, index) => {
+                  const prev = selectedTree?.treeTypes ?? [];
+                  const next = prev.slice();
+                  next.splice(index, 1);
+                  handleChange(["treeTypes"], next);
+                }}
+                onChange={(newRow, index) => {
+                  const prev = selectedTree?.treeTypes ?? [];
+                  const next = [...prev];
+                  next[index] = newRow;
+                  handleChange(["treeTypes"], next);
+                }}
+                data={selectedTree?.treeTypes ?? []}
+                columns={[
+                  {
+                    header: "ชนิดพันธุ์ไม้",
+                    key: "treeTypeId",
+                    required: true,
+                    class: "font-medium whitespace-nowrap min-w-[200px]",
+                    placeHolder: "ชนิดพันธุ์ไม้",
+                    maxLength: 51,
+                    type: "custom",
+                    render: (row, index) => {
+                      return (
+                        <Dropdown
+                          data={treeType}
+                          value={row?.treeTypeId ?? undefined}
+                          labelKey="dbdTreeTypeName"
+                          valueKey="treeTypeId"
+                          onChange={(val) => {
+                            const treeTypeId =
+                              typeof val === "number"
+                                ? val
+                                : typeof val === "string" && val !== ""
+                                  ? Number(val)
+                                  : null;
+
+                            const newRow = {
+                              ...row,
+                              treeTypeId,
+                            };
+
+                            const prev = selectedTree?.treeTypes ?? [];
+                            const next = [...prev];
+                            next[index] = newRow;
+
+                            handleChange(["treeTypes"], next);
+                          }}
+                        />
+                      );
+                    }
+                  },
+                  {
+                    header: "รายละเอียดชนิดพันธ์ุไม้",
+                    key: "treeTypeOtherDetail",
+                    class: "font-medium whitespace-nowrap min-w-[200px]",
+                    placeHolder: "รายละเอียดชนิดพันธ์ุไม้",
+                    maxLength: 100,
+                    disabled: (row) => row.treeTypeId !== 77 && isEdit,
+                  },
+                  {
+                    header: "จำนวน (ต้น)",
+                    key: "treeQuantity",
+                    type:"number",
+                    required: true,
+                    class: "font-medium whitespace-nowrap min-w-[200px]",
+                    placeHolder: "จำนวน (ต้น)",
+                    maxLength: 50,
+                    disabled: !isEdit,
+                  },
+                ]}
+
+                submited={submited}
+              />
+            </div>
+
+            <BaseForm label="จำนวนรวม (ต้น)">
+              <InputNumberFormat
+                value={selectedTree?.iAssetTree?.reduce(
+                  (acc, cur) => acc + (cur.treeQuantity ?? 0),
+                  0
+                ) ?? 0}
+                disabled />
             </BaseForm>
 
 
             {/* ================= มูลค่าหลักประกัน ================= */}
 
             <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
-                value={selectedTree?.guaranteeBahtAmount?.toString() ?? ""}
+                value={selectedTree?.guaranteeBahtAmount ?? undefined}
                 onChange={(val) =>
-                  handleChange("guaranteeBahtAmount", Number(val) || 0)
+                  handleChange("guaranteeBahtAmount", val)
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -465,19 +604,20 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
             <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
               <InputText
                 placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
-                value={numberToThaiText(selectedTree?.guaranteeBahtAmount ?? 0)} disabled />
+                value={CurrencyTextService.numberToThaiText(selectedTree?.guaranteeBahtAmount ?? 0)} disabled />
             </BaseForm>
 
 
             <BaseForm label="มูลค่าหลักประกันรวม (บาท)" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="มูลค่าหลักประกันรวม (บาท) "
-                value={selectedTree?.assetBahtAmount?.toString() ?? ""}
+                value={selectedTree?.assetBahtAmount ?? undefined}
                 onChange={(val) =>
-                  handleChange("assetBahtAmount", Number(val) || 0)
+                  handleChange("assetBahtAmount", val)
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -487,19 +627,34 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
               required
             >
               <InputText placeholder="มูลค่าหลักประกันรวม (ตัวอักษร)"
-                value={numberToThaiText(selectedTree?.assetBahtAmount ?? 0)} disabled />
+                value={CurrencyTextService.numberToThaiText(selectedTree?.assetBahtAmount ?? 0)} disabled />
             </BaseForm>
 
             <div className="col-span-2">
               <DataTable
                 header="ข้อมูลผู้ให้หลักประกัน"
-                data={value ?? []}
+                data={selectedTree?.collacteralOwnerInfos ?? []}
                 columns={[
-                  { header: "ประเภทผู้ให้หลักประกัน", key: "a" },
-                  { header: "ชื่อผู้ให้หลักประกัน", key: "b" },
-                  { header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุลคล", key: "c" },
-                  { header: "CIF", key: "d" },
-
+                  {
+                    header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.personType?.personTypeTh
+                    },
+                  },
+                  {
+                    header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                    },
+                  },
+                  {
+                    header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                      return data.individualInfo?.identificationDocumentValue
+                    },
+                  },
+                  {
+                    header: "CIF", key: "", render: (data) => {
+                      return data.cifNumber
+                    },
+                  },
                 ]}
                 showNo
                 showAction={false}
@@ -535,7 +690,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
-              text="ยกเลิก"
+              text={isEdit ? "ปิด":"ยกเลิก"}
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"
@@ -543,11 +698,14 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange }) => {
                 popupRef.current?.closePopup();
               }}
             />
+               {isEdit && (
             <Button
               text="บันทึก"
               className="p-[12px] text-[16px]  min-w-[100px]"
               onClick={handleSave}
             />
+
+               )}
           </div>
         </div>
       </PopupDialog>

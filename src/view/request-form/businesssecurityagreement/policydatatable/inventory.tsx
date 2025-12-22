@@ -18,7 +18,7 @@ import { useLoading } from "../../../../component/ui/loading.component";
 import RequestFormService from "../../../../service/requestform.service";
 import MasterService from "../../../../service/master.service";
 import { render } from "@testing-library/react";
-import { IRegistrationCreate } from "../../../../model/request-form/approvalrequest.model";
+//import { IRegistrationCreate } from "../../../../model/request-form/approvalrequest.model";
 import InventoryService from "../../../../service/inventory.service";
 import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import CurrencyTextService from "../../../../service/currencytext.service";
@@ -45,15 +45,14 @@ import CurrencyTextService from "../../../../service/currencytext.service";
 interface IInventoryProps {
   value?: IAssetItemInventoryGoods[];
   onChange?: (data: IAssetItemInventoryGoods[]) => void;
+  id?: number[]
+  isEdit: Boolean
 }
 
 
-interface IInventoryProps {
-  value?: IAssetItemInventoryGoods[];
-  onChange?: (data: IAssetItemInventoryGoods[]) => void;
-}
 
-export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
+
+export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEdit }) => {
   const popupRef = useRef<IPopupRef>(null);
 
   const [submited, setSubmited] = useState<boolean>(false);
@@ -79,26 +78,30 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
   const handleGetData = () => {
     showLoading();
-    console.log( RequestFormService.getRegistrationCreate())
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        setProvinceDropDown(res.provinces);
-        setDistrictTypeDropDown(res.districts);
-        setSubDistrictDropDown(res.subDistricts);
-        hideLoading();
-      })
-      .catch((err) => {
-        error({ title: err.error });
-        hideLoading();
-      });
-    
-    InventoryService.getDropdownInventoryGoodsType().then((res) => {
-      setInventoryGoodsTypeDropDown(res);
-    });
-    InventoryService.getDropdownInventoryGoodsUnit().then((res) => {
-      setInventoryGoodsUnitDropDown(res);
-    });
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(4, undefined, undefined)
+          .then((res) => {
+            setProvinceDropDown(res.provinces);
+            setDistrictTypeDropDown(res.districts);
+            setSubDistrictDropDown(res.subDistricts);
+            setInventoryGoodsTypeDropDown(res.inventoryGoodTypes);
+            setInventoryGoodsUnitDropDown(res.inventoryGoodUnits);
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
 
+        // InventoryService.getDropdownInventoryGoodsType().then((res) => {
+        //   setInventoryGoodsTypeDropDown(res);
+        // });
+        // InventoryService.getDropdownInventoryGoodsUnit().then((res) => {
+        //   setInventoryGoodsUnitDropDown(res);
+        // });
+      })
+    }
   };
 
   useEffect(() => {
@@ -224,52 +227,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
   ];
 
 
-  //ฟังชั่นคิดเงินเป็นตัวอักษร
-  const thNum = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
-  const thUnit = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน"];
 
-  function convertUnderMillion(num: number): string {
-    let str = "";
-    const digits = num.toString().split("").reverse();
-
-    for (let i = 0; i < digits.length; i++) {
-      const n = Number(digits[i]);
-      if (n === 0) continue;
-
-      if (i === 1 && n === 1) str = "สิบ" + str;
-      else if (i === 1 && n === 2) str = "ยี่สิบ" + str;
-      else if (i === 0 && n === 1 && digits.length > 1) str = "เอ็ด" + str;
-      else str = thNum[n] + thUnit[i] + str;
-    }
-    return str;
-  }
-
-  function numberToThaiText(num: number): string {
-    if (!num) return "ศูนย์บาทถ้วน";
-
-    let n = Math.floor(Math.abs(num));
-    let result = "";
-    let unitCount = 0;
-
-    while (n > 0) {
-      const block = n % 1_000_000;
-      if (block > 0) {
-        const text = convertUnderMillion(block);
-        if (unitCount === 0) result = text + result;
-        else result = text + "ล้าน".repeat(unitCount) + result;
-      }
-      n = Math.floor(n / 1_000_000);
-      unitCount++;
-    }
-
-    // ✅ เงื่อนไขที่คุณต้องการ: ถ้าลงท้ายด้วย 1 ให้เป็น "เอ็ด" ตลอด
-    if (Math.floor(Math.abs(num)) % 10 === 1 && result.endsWith("หนึ่ง")) {
-      result = result.slice(0, -"หนึ่ง".length) + "เอ็ด";
-    }
-
-    return result + "บาทถ้วน";
-  }
-  //จบฟังชั่นคิดเงินเป็นตัวอักษร
 
 
 
@@ -286,18 +244,61 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
   return (
     <>
-      <div className="w-full mt-4">
-        <DataTable
-          header="หลักทรัพย์ประเภทสินค้าคงคลัง"
-          data={value ?? []}
-          columns={columns}
+      <div className="w-full mt-4 px-[25px] ">
+        <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
+          <DataTable
+            header="หลักทรัพย์ประเภทสินค้าคงคลัง"
+            data={value ?? []}
+            columns={[
+              { header: "รายละเอียดชนิด/ประเภท", key: "typeDetails" },
+              {
+                header: "ชนิด/ประเภท", key: "inventoryGoodsTypeId"
+                , render: (row: IAssetItemInventoryGoods) => {
+                  const type = inventoryGoodsTypeDropDown.find(
+                    (type) => type.inventoryGoodsTypeId === row.inventoryGoodsTypeId
+                  );
+                  return type ? type.dbdInventoryGoodsTypeName : "-";
+                }
+              },
+              { header: "ชั้น/เกรด", key: "inventoryGoodsQuality" },
+              { header: "จำนวน/ปริมาณ", key: "inventoryGoodsQuantity" },
+              {
+                header: "หน่วยนับ", key: "inventoryGoodsUnitId"
+                , render: (row: IAssetItemInventoryGoods) => {
+                  const unit = inventoryGoodsUnitDropDown.find(
+                    (unit) => unit.inventoryGoodsUnitId === row.inventoryGoodsUnitId
+                  );
+                  return unit ? unit.dbdInventoryGoodsUnitName : "-";
+                }
+              },
+              { header: "มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)", key: "assetBahtAmount" },
+              { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "guaranteeBahtAmount" },
+              {
+                header: "สถานะการกรอกข้อมูล",
+                key: "status",
+                render: (data) => {
+                  if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
+                    || (data.inventoryGoodsQuantity || 0) == 0 || (data.address?.addressNumber || 0) == 0
+                    || (data.address?.provinceId || 0) == 0 || (data.address?.districtId || 0) == 0
+                    || (data.address?.subDistrictId || 0) == 0) {
+                    return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                  } else {
+                    return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                  }
+                },
+              },
+            ]}
           showNo
           showAction
-          showEdit
+           showEdit={isEdit == true}
+           showView={!isEdit}
           editFunction={handleEdit}
+            viewFunction={handleEdit}
           showPagging={false}
-        />
+          />
+        </div>
       </div>
+
 
       <PopupDialog ref={popupRef} header="สินค้าคงคลัง">
         <div className="w-full">
@@ -306,9 +307,9 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
             <BaseForm label="Collateral Number">
               <InputText
                 placeholder="Collateral Number"
-                value={selectedInventory?.assetCurrencyCode ?? undefined}
+                value={selectedInventory?.cbsCollateralNumber?.toString() ?? undefined}
                 maxLength={51}
-                onChange={(e) => handleChange("assetCurrencyCode", e)}
+                onChange={(e) => handleChange("cbsCollateralNumber", e)}
                 disabled
               />
             </BaseForm>
@@ -316,11 +317,12 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
             <BaseForm label="รายละเอียดชนิด/ประเภท" required={true}>
               <InputText
                 placeholder="รายละเอียดชนิด/ประเภท"
-                value={selectedInventory?.assetCurrencyCode ?? undefined}
-                maxLength={51}
-                onChange={(e) => handleChange("assetCurrencyCode", e)}
+                value={selectedInventory?.inventoryGoodsTypeDetail ?? undefined}
+                maxLength={3}
+                onChange={(e) => handleChange("inventoryGoodsTypeDetail", e)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -338,6 +340,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                 placeholder="ชนิด/ประเภท"
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -361,7 +364,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                 value={selectedInventory?.inventoryGoodsQuality ?? undefined}
                 maxLength={51}
                 onChange={(val) => handleChange("inventoryGoodsQuality", val)}
-
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -375,6 +378,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                 onChange={(e) => handleChange("inventoryGoodsQuantity", Number(e) || 0)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -390,6 +394,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                 placeholder="หน่วยนับ"
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -397,12 +402,13 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
             <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)" required={true}>
               <InputNumberFormat
-              placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)"
-              value={selectedInventory?.assetBahtAmount ?? undefined}
-              onChange={(e) => handleChange("assetBahtAmount", e)}
-              required
-              submited={submited}
-            />
+                placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)"
+                value={selectedInventory?.assetBahtAmount ?? undefined}
+                onChange={(e) => handleChange("assetBahtAmount", e)}
+                required
+                submited={submited}
+                disabled={!isEdit}
+              />
             </BaseForm>
 
 
@@ -420,13 +426,13 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
 
 
             <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-                value={selectedInventory?.guaranteeBahtAmount?.toString() ?? ""}
-                maxLength={51}
+                value={selectedInventory?.guaranteeBahtAmount ?? undefined}
                 onChange={(e) => handleChange("guaranteeBahtAmount", Number(e) || 0)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -434,7 +440,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
             <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required>
               <InputText
                 placeholder="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)"
-                value={numberToThaiText(selectedInventory?.guaranteeBahtAmount ?? 0)}
+                value={CurrencyTextService.numberToThaiText(selectedInventory?.guaranteeBahtAmount ?? 0)}
                 maxLength={51}
                 onChange={(e) => handleChange("guaranteeBahtAmount", Number(e) || 0)}
                 disabled
@@ -470,6 +476,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -478,12 +485,11 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
               <InputText
                 placeholder="หมู่ที่"
                 value={selectedInventory?.address?.moo ?? undefined}
-                maxLength={51}
+                maxLength={3}
                 onChange={(e) => handleChange(["address", "moo"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
-
-
 
             <BaseForm required={true} label="จังหวัด">
               <Dropdown
@@ -536,9 +542,14 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                     ["address", "subDistrictId"],
                     undefined
                   );
+                  handleChange(
+                    ["address", "postalCode"],
+                    undefined
+                  );
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -569,6 +580,10 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                     ["address", "subDistrictId"],
                     undefined
                   );
+                  handleChange(
+                    ["address", "postalCode"],
+                    undefined
+                  );
                 }}
                 onOpen={() => {
                   if (
@@ -577,11 +592,11 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                     setDistrictTypeDropDown([]);
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getDistrictMasterByProvinceId(
-                      selectedInventory?.address?.provinceId
+                    RequestFormService.getRegistrationCreate(undefined,
+                      selectedInventory?.address?.provinceId, undefined
                     )
                       .then((res) => {
-                        setDistrictTypeDropDown(res.district);
+                        setDistrictTypeDropDown(res.districts);
                       })
                       .catch((err) => {
                         error({ title: err.error });
@@ -590,6 +605,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -598,32 +614,27 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
             <BaseForm required={true} label="ตำบล/แขวง">
               <Dropdown
                 data={subDistrictDropDown}
-                value={
-                  selectedInventory?.address?.subDistrictId ??
-                  undefined
-                }
-                onChange={(val) =>
-                  handleChange(
-                    ["address", "subDistrictId"],
-                    val
-                  )
-                }
+                value={selectedInventory?.address?.subDistrictId ?? undefined}
+                onChange={(val, data) => {
+
+                  handleChange(["address", "subDistrictId"], val);
+
+                  handleChange(["address", "postalCode"], data?.postalCode);
+                }}
                 labelKey="dbdSubDistrictName"
                 valueKey="subDistrictId"
                 placeholder="เลือกตำบล/แขวง"
-                onClear={() =>
-                  handleChange(
-                    ["address", "subDistrictId"],
-                    undefined
-                  )
-                }
+                onClear={() => {
+                  handleChange(["address", "subDistrictId"], undefined);
+                  handleChange(["address", "postalCode"], undefined);
+                }}
                 onOpen={() => {
-                  if (
-                    !selectedInventory?.address?.districtId
-                  ) {
+                  if (!selectedInventory?.address?.districtId) {
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getSubDistrictByDistrictId(
+                    RequestFormService.getRegistrationCreate(
+                      undefined,
+                      undefined,
                       selectedInventory?.address?.districtId
                     )
                       .then((res) => {
@@ -636,9 +647,9 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
-
 
 
             <BaseForm required={true} label="รหัสไปรษณีย์">
@@ -649,19 +660,36 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                   handleChange(["address", "postalCode"], e)
                 }
                 required
+                maxLength={5}
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
             <div className="col-span-2">
               <DataTable
                 header="ข้อมูลผู้ให้หลักประกัน"
-                data={value ?? []}
+                data={selectedInventory?.collacteralOwnerInfos ?? []}
                 columns={[
-                  { header: "ประเภทผู้ให้หลักประกัน", key: "a" },
-                  { header: "ชื่อผู้ให้หลักประกัน", key: "b" },
-                  { header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุลคล", key: "c" },
-                  { header: "CIF", key: "d" },
-
+                  {
+                    header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.personType?.personTypeTh
+                    },
+                  },
+                  {
+                    header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                    },
+                  },
+                  {
+                    header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                      return data.individualInfo?.identificationDocument?.value
+                    },
+                  },
+                  {
+                    header: "CIF", key: "", render: (data) => {
+                      return data.cifNumber
+                    },
+                  },
                 ]}
                 showNo
                 showAction={false}
@@ -676,7 +704,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
-              text="ยกเลิก"
+              text={isEdit ? "ปิด" : "ยกเลิก"}
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"
@@ -684,11 +712,15 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange }) => {
                 popupRef.current?.closePopup();
               }}
             />
-            <Button
-              text="บันทึก"
-              className="p-[12px] text-[16px]  min-w-[100px]"
-              onClick={handleSave}
-            />
+            {
+              isEdit && (
+                <Button
+                  text="บันทึก"
+                  className="p-[12px] text-[16px]  min-w-[100px]"
+                  onClick={handleSave}
+                />
+              )
+            }
           </div>
         </div>
       </PopupDialog>

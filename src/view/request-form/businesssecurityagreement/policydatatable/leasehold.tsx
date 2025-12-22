@@ -20,23 +20,40 @@ import { Dayjs } from "dayjs";
 import AddressService from "../../../../service/address.service";
 import { ConsentForm } from "../dataform/consentform";
 import InputTextArea from "../../../../component/ui/inputtextarea.component";
+import LeaseholdService from "../../../../service/leasehold.service";
+import InputNumberFormat from "../../../../component/ui/inputnumber.component";
+import CurrencyTextService from "../../../../service/currencytext.service";
 
 interface ILeaseholdProps {
   value?: IAssetItemRentalRight[];
   onChange?: (data: IAssetItemRentalRight[]) => void;
+  id?: number[]
+  isEdit: boolean
 }
 
-// const mockData = [
-//   {
-//     id: 1,
-//     inventoryName: "สิทธิการเช่า1",
-//     inventoryNo: "6692885225",
-//     policyValue: "1,000,000.00",
-//     usedAsCollateral: "1,000,000.00",
-//   },
-// ];
+const mockrentalContractNumberType = [
+  {
+    id: 1,
+    option: "ที่ดินราชพัชดุ"
+  },
+  {
+    id: 2,
+    option: "อาคารราชพัสดุ"
+  },
+];
 
-export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
+const mockisRegisteredWithLandOffice = [
+  {
+    id: 1,
+    option: "มิได้จดทะเบียนกับสำนักงานที่ดิน"
+  },
+  {
+    id: 2,
+    option: "จดทะเบียนกับสำนักงานที่ดิน"
+  },
+];
+
+export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEdit }) => {
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -54,17 +71,18 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
   const { showLoading, hideLoading } = useLoading();
 
-  const columns = [
-    { header: "ชื่อสิทธิการเช่า", key: "inventoryName" },
-    { header: "เลขทะเบียนสิทธิการเช่า", key: "inventoryNo" },
-    { header: "มูลค่าหลักประกัน (บาท)", key: "policyValue" },
-    { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "usedAsCollateral" },
-    {
-      header: "สถานะการกรอกข้อมูล",
-      key: "status",
-      render: () => <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>,
-    },
-  ];
+  // const columns = [
+  //   { header: "ชื่อสิทธิการเช่า", key: "inventoryName" },
+  //   { header: "เลขทะเบียนสิทธิการเช่า", key: "inventoryNo" },
+  //   { header: "มูลค่าหลักประกัน (บาท)", key: "policyValue" },
+  //   { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "usedAsCollateral" },
+  //   {
+  //     header: "สถานะการกรอกข้อมูล",
+  //     key: "status",
+  //     render: () => {
+  //     }
+  //   },
+  // ];
   const handleEdit = (row: any, index: number) => {
     setSelectedLeasehold(value?.[index] ?? null);
     setEditIndex(index);
@@ -73,21 +91,26 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
   const handleGetData = () => {
     showLoading();
-    RequestFormService.getRegistrationCreate()
-      .then((res) => {
-        setProvinceDropDown(res.provinces);
-        setDistrictTypeDropDown(res.districts);
-        setSubDistrictDropDown(res.subDistricts);
-        hideLoading();
-      })
-      .catch((err) => {
-        error({ title: err.error });
-        hideLoading();
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(itemId)
+          .then((res) => {
+            setProvinceDropDown(res.provinces);
+            setDistrictTypeDropDown(res.districts);
+            setSubDistrictDropDown(res.subDistricts);
+            setRentalAssetTypeMasterDropDown(res.rentalAssetType)
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+        // LeaseholdService.getDropDownRentalAssetType().then((res) => {
+        //   setRentalAssetTypeMasterDropDown(res);
+        // });
       });
-    // MasterService.getRentalAssetTypeMaster().then((res) => {
-    //   setRentalAssetTypeMasterDropDown(res);
-    // });
-  };
+    };
+  }
 
   useEffect(() => {
     handleGetData();
@@ -129,7 +152,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
       || !selectedLeasehold?.rentalUnitQuantity || !selectedLeasehold?.contractPeriod
       || !selectedLeasehold?.assetBahtAmount || !selectedLeasehold?.address?.addressNumber
       || !selectedLeasehold?.address?.provinceId || !selectedLeasehold?.address?.districtId
-      || !selectedLeasehold?.address?.subDistrictId) {
+      || !selectedLeasehold?.address?.subDistrictId || !selectedLeasehold?.rentalBankName) {
       return
     }
     if (!selectedLeasehold || editIndex === null || !value) return;
@@ -161,71 +184,61 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
   const isDepositOther = selectedLeasehold?.rentalAssetTypeId === 6;
 
+  const isrentalContractNumberType = selectedLeasehold?.rentalContractNumberType === "ที่ดินราชพัชดุ";
 
-  const thNum = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
-  const thUnit = ["", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน"];
-
-  function convertUnderMillion(num: number): string {
-    let str = "";
-    const digits = num.toString().split("").reverse();
-
-    for (let i = 0; i < digits.length; i++) {
-      const n = Number(digits[i]);
-      if (n === 0) continue;
-
-      if (i === 1 && n === 1) str = "สิบ" + str;
-      else if (i === 1 && n === 2) str = "ยี่สิบ" + str;
-      else if (i === 0 && n === 1 && digits.length > 1) str = "เอ็ด" + str;
-      else str = thNum[n] + thUnit[i] + str;
-    }
-    return str;
-  }
-
-  function numberToThaiText(num: number): string {
-    if (!num) return "ศูนย์บาทถ้วน";
-
-    let n = Math.floor(Math.abs(num));
-    let result = "";
-    let unitCount = 0;
-
-    while (n > 0) {
-      const block = n % 1_000_000;
-      if (block > 0) {
-        const text = convertUnderMillion(block);
-        if (unitCount === 0) result = text + result;
-        else result = text + "ล้าน".repeat(unitCount) + result;
-      }
-      n = Math.floor(n / 1_000_000);
-      unitCount++;
-    }
-
-    // ✅ เงื่อนไขที่คุณต้องการ: ถ้าลงท้ายด้วย 1 ให้เป็น "เอ็ด" ตลอด
-    if (Math.floor(Math.abs(num)) % 10 === 1 && result.endsWith("หนึ่ง")) {
-      result = result.slice(0, -"หนึ่ง".length) + "เอ็ด";
-    }
-
-    return result + "บาทถ้วน";
-  }
   return (
     <>
-      <div className="w-full mt-4">
-        <DataTable
-          header="หลักทรัพย์ประเภทสิทธิการเช่า"
-          data={value ?? []}
-          columns={columns}
-          showNo
-          showAction
-          showEdit
-          editFunction={handleEdit}
-          showPagging={false}
-        />
+      <div className="w-full mt-4 px-[25px] ">
+        <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-lg p-[25px]">
+          <DataTable
+            header="หลักทรัพย์ประเภทสิทธิการเช่า"
+            data={value ?? []}
+            columns={[
+              { header: "ชื่อสิทธิการเช่า", key: "inventoryName" },
+              { header: "เลขทะเบียนสิทธิการเช่า", key: "inventoryNo" },
+              { header: "มูลค่าหลักประกัน (บาท)", key: "policyValue" },
+              { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "usedAsCollateral" },
+              {
+                header: "สถานะการกรอกข้อมูล",
+                key: "status",
+                render: (data) => {
+                  if (
+                    (data.guaranteeBahtAmount || 0) == 0 ||
+                    (data.rentalType?.dbdRentalTypeName || 0) == 0 ||
+                    (data.contractNumber || 0) == 0 ||
+                    (data.contractDate || 0) == 0 ||
+                    (data.rentalUnitQuantity || 0) == 0 ||
+                    (data.contractPeriod || 0) == 0 ||
+                    (data.assetBahtAmount || 0) == 0 ||
+                    (data.address?.addressNumber || 0) == 0 ||
+                    (data.address?.provinceId || 0) == 0 ||
+                    (data.address?.districtId || 0) == 0 ||
+                    (data.address?.subDistrictId || 0) == 0 ||
+                    (data.rentalBankName || 0) == 0
+                  ) {
+                    return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                  } else {
+                    return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                  }
+                }
+              },
+            ]}
+            showNo
+            showAction
+            showEdit={isEdit}
+            showView={!isEdit}
+            editFunction={handleEdit}
+            viewFunction={handleEdit}
+            showPagging={false}
+          />
+        </div>
       </div>
+
 
       <PopupDialog ref={popupRef} header="สิทธิการเช่า">
 
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
-
             <BaseForm label="ขนิด/ประเภทสิทธิการเช่า" required={true}>
               <InputText
                 placeholder="ขนิด/ประเภทสิทธิการเช่า"
@@ -236,6 +249,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -245,14 +259,15 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
             <BaseForm label="ขนิด/ประเภททรัพย์การเช่า" required={true}>
               <Dropdown
-                data={[]}
-                // value={selectedLeasehold?.rentalAssetTypeId ?? undefined}
+                data={rentalAssetTypeMasterDropDown}
+                value={selectedLeasehold?.rentalAssetTypeId ?? undefined}
                 onChange={(e) => handleChange("rentalAssetTypeId", e)}
                 labelKey="dbdRentalAssetTypeName"
                 valueKey="rentalAssetTypeId"
                 placeholder="ขนิด/ประเภททรัพย์การเช่า"
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -264,7 +279,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                 value={selectedLeasehold?.rentalAssetTypeOtherDetail ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange("rentalAssetTypeOtherDetail", e)}
-                disabled={!isDepositOther}
+                disabled={!isDepositOther && !isEdit}
 
               />
             </BaseForm>
@@ -273,14 +288,15 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
             <BaseForm label="ประเภทเลขที่สัญญาเช่า" required={true}>
               <Dropdown
-                data={[]}
-                // value={formData.rentalContractNumberType ?? undefined}
+                data={mockrentalContractNumberType}
+                value={selectedLeasehold?.rentalContractNumberType ?? undefined}
                 onChange={(val) => handleChange("rentalContractNumberType", val)}
-                labelKey="label"
-                valueKey="value"
+                labelKey="option"
+                valueKey="option"
                 placeholder="ประเภทเลขที่สัญญาเช่า"
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -294,6 +310,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                 onChange={(e) => handleChange("contractNumber", e)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -305,7 +322,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                 value={selectedLeasehold?.contractDate}
 
                 onChange={(val: Dayjs | null) =>
-                  handleChange("contractDate", val?.format("YYYY-MM-DD") ?? "")
+                  handleChange("contractDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                 }
 
                 placeholder="วันที่ทำสัญญาเช่า"
@@ -314,6 +331,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -322,14 +340,15 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
               <BaseForm label="การจดทะเบียนและสำนักงานที่ดิน" required={true}>
                 <Dropdown
-                  data={[]}
-                  // value={formData.isRegisteredWithLandOffice ?? undefined}
+                  data={mockisRegisteredWithLandOffice}
+                  value={selectedLeasehold?.isRegisteredWithLandOffice ?? undefined}
                   onChange={(val) => handleChange("isRegisteredWithLandOffice", val)}
-                  labelKey="label"
-                  valueKey="value"
-                  // placeholder="การจดทะเบียนและสำนักงานที่ดิน"
+                  labelKey="option"
+                  valueKey="option"
+                  placeholder="การจดทะเบียนและสำนักงานที่ดิน"
                   required
                   submited={submited}
+                  disabled={!isEdit}
                 />
               </BaseForm>
 
@@ -337,18 +356,18 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
               <div ></div>
             )}
 
-
-            <BaseForm label="ปริมาณ (แปลง)" required={true}>
-              <InputText
+            {<BaseForm label={"ปริมาณ " + (selectedLeasehold?.rentalContractNumberType === "ที่ดินราชพัชดุ" ? "(แปลง)" : selectedLeasehold?.rentalContractNumberType === "อาคารราชพัสดุ" ? "(หลัง)" : "")} required={true}>
+              <InputNumberFormat
                 placeholder="ปริมาณ (แปลง)"
-                value={selectedLeasehold?.rentalUnitQuantity?.toString() ?? ""}
-                maxLength={51}
+                value={selectedLeasehold?.rentalUnitQuantity ?? undefined}
                 onChange={(e) => handleChange("rentalUnitQuantity", e)}
                 required
                 submited={submited}
+                maxDecimal={0}
+                disabled={!isEdit}
               />
             </BaseForm>
-
+            }
 
             <BaseForm label="ขนาดพื้นที่ (ไร่)" >
               <InputText
@@ -358,19 +377,19 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                 onChange={(e) => handleChange("rentalAssetSize", e)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
-
-
             <BaseForm label="อายุสัญญาเช่า" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="อายุสัญญาเช่า"
-                value={selectedLeasehold?.contractPeriod?.toString() ?? ""}
-                maxLength={51}
+                value={selectedLeasehold?.contractPeriod ?? undefined}
                 onChange={(e) => handleChange("contractPeriod", e)}
                 required
+                maxDecimal={0}
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -379,13 +398,13 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
 
             <BaseForm label="มูลค่า (บาท)" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="มูลค่า (บาท)"
-                value={selectedLeasehold?.assetBahtAmount?.toString() ?? ""}
+                value={selectedLeasehold?.assetBahtAmount ?? undefined}
                 onChange={(val) => handleChange("assetBahtAmount", val)}
-                maxLength={51}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -394,7 +413,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
             <BaseForm label="มูลค่า (ตัวอักษร)" required>
               <InputText
                 placeholder="มูลค่า (ตัวอักษร)"
-                value={numberToThaiText(selectedLeasehold?.assetBahtAmount ?? 0)}
+                value={CurrencyTextService.numberToThaiText(selectedLeasehold?.assetBahtAmount ?? 0)}
                 disabled
               />
             </BaseForm>
@@ -402,13 +421,13 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
 
             <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required={true}>
-              <InputText
-                placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-                value={selectedLeasehold?.guaranteeBahtAmount?.toString() ?? ""}
-                maxLength={51}
+              <InputNumberFormat
+                placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
+                value={selectedLeasehold?.guaranteeBahtAmount ?? undefined}
                 onChange={(e) => handleChange("guaranteeBahtAmount", e)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -418,7 +437,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
               <InputText
                 placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
                 value={
-                  numberToThaiText(selectedLeasehold?.guaranteeBahtAmount ?? 0)
+                  CurrencyTextService.numberToThaiText(selectedLeasehold?.guaranteeBahtAmount ?? 0)
                 }
                 disabled
               />
@@ -429,15 +448,16 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
             <BaseForm label="วันที่ทำหนังสือยินยอมให้ผู้เช่าที่ราชพัสดุนำสิทธิการเช่าไปผูกพันเงินกู้">
               <DatePicker
                 pickerType="date"
-              // value={selectedLeasehold?.le.documentDate}
-              // onChange={(val: Dayjs | null) =>
-              //   handleChange("documentDate", val?.format("YYYY-MM-DD") ?? "")
-              // }
-              // placeholder="วันที่ตำแหน่ง"
-              // onClear={() => {
-              //   handleChange("documentDate", undefined);
-              // }}
+                value={selectedLeasehold?.rentalRightLetterOfConsentDate ?? undefined}
+                onChange={(val: Dayjs | null) =>
+                  handleChange("rentalRightLetterOfConsentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                }
+                placeholder="วันที่ทำหนังสือยินยอมให้ผู้เช่าที่ราชพัสดุนำสิทธิการเช่าไปผูกพันเงินกู้"
+                onClear={() => {
+                  handleChange("rentalRightLetterOfConsentDate", undefined);
+                }}
 
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -446,11 +466,12 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
             <BaseForm label="ชื่อธนาคาร" required={true}>
               <InputText
                 placeholder="ชื่อธนาคาร"
-                // value={selectedLeasehold?.organizationName ?? undefined}
-                // maxLength={51}
-                // onChange={(e) => handleChange("organizationName", e)}
+                value={selectedLeasehold?.rentalBankName  ?? undefined}
+                maxLength={51}
+                onChange={(e) => handleChange("rentalBankName", e)}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -466,6 +487,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                 }
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -473,8 +495,9 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
               <InputText
                 placeholder="หมู่ที่"
                 value={selectedLeasehold?.address?.moo ?? undefined}
-                maxLength={51}
+                maxLength={3}
                 onChange={(e) => handleChange(["address", "moo"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -534,6 +557,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -570,11 +594,11 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                     setDistrictTypeDropDown([]);
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getDistrictMasterByProvinceId(
-                      selectedLeasehold?.address?.provinceId
+                    RequestFormService.getRegistrationCreate(undefined,
+                      selectedLeasehold?.address?.provinceId, undefined
                     )
                       .then((res) => {
-                        setDistrictTypeDropDown(res.district);
+                        setDistrictTypeDropDown(res.districts);
                       })
                       .catch((err) => {
                         error({ title: err.error });
@@ -583,6 +607,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -614,7 +639,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                   ) {
                     setSubDistrictDropDown([]);
                   } else {
-                    AddressService.getSubDistrictByDistrictId(
+                    RequestFormService.getRegistrationCreate(undefined, undefined,
                       selectedLeasehold?.address?.districtId
                     )
                       .then((res) => {
@@ -627,6 +652,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                 }}
                 required
                 submited={submited}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -637,13 +663,28 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
             <div className="col-span-2">
               <DataTable
                 header="ข้อมูลผู้ให้หลักประกัน"
-                data={value ?? []}
+                data={selectedLeasehold?.collacteralOwnerInfos ?? []}
                 columns={[
-                  { header: "ประเภทผู้ให้หลักประกัน", key: "a" },
-                  { header: "ชื่อผู้ให้หลักประกัน", key: "b" },
-                  { header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุลคล", key: "c" },
-                  { header: "CIF", key: "d" },
-
+                  {
+                    header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.personType?.personTypeTh
+                    },
+                  },
+                  {
+                    header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                    },
+                  },
+                  {
+                    header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                      return data.individualInfo?.identificationDocumentValue
+                    },
+                  },
+                  {
+                    header: "CIF", key: "", render: (data) => {
+                      return data.cifNumber
+                    },
+                  },
                 ]}
                 showNo
                 showAction={false}
@@ -663,7 +704,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
 
 
 
-          {!showForm && (
+          {!showForm && isEdit && (
             <div className="w-[120px] h-[40px] mt-3">
               <Button
                 text="หนังสือยินยอม"
@@ -672,7 +713,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
               />
             </div>
           )}
-          {showForm && (
+          {showForm && isEdit && (
             <>
               <div className="w-[43px] h-[34px]  mt-3">
                 <Button
@@ -693,6 +734,9 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
             <BaseForm label="ชื่อหน่วยงาน">
               <InputText
                 placeholder="ชื่อหน่วยงาน"
+                value={selectedLeasehold?.letterOfConsent?.organizationName ?? undefined}
+                onChange={(e) => handleChange(["letterOfConsent", "organizationName"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -701,7 +745,9 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
             <BaseForm label="ชื่อหนังสือ">
               <InputText
                 placeholder="ชื่อหนังสือ"
-
+                value={selectedLeasehold?.letterOfConsent?.documentName ?? undefined}
+                onChange={(e) => handleChange(["letterOfConsent", "documentName"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -710,7 +756,9 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
             <BaseForm label="เลขที่หนังสือ">
               <InputText
                 placeholder="เลขที่หนังสือ"
-
+                value={selectedLeasehold?.letterOfConsent?.documentNumber ?? undefined}
+                onChange={(e) => handleChange(["letterOfConsent", "documentNumber"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -719,7 +767,16 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
             <BaseForm label="วันที่หนังสือ">
               <DatePicker
                 pickerType="date"
+                placeholder="วันที่หนังสือ"
+                value={selectedLeasehold?.letterOfConsent?.documentDate ?? undefined}
+                onChange={(val: Dayjs | null) =>
+                  handleChange(["letterOfConsent", "documentDate"], val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                }
+                onClear={() => {
+                  handleChange(["letterOfConsent", "documentDate"], undefined);
+                }}
 
+                disabled={!isEdit}
               />
             </BaseForm>
 
@@ -729,7 +786,9 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
             <BaseForm label="รายละเอียดอื่น">
               <InputTextArea
                 placeholder="รายละเอียดอื่น"
-
+                value={selectedLeasehold?.letterOfConsent?.remark ?? undefined}
+                onChange={(e) => handleChange(["letterOfConsent", "remark"], e)}
+                disabled={!isEdit}
               />
             </BaseForm>
           </div>
@@ -740,7 +799,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
-              text="ยกเลิก"
+              text={isEdit ? "ปิด" : "ยกเลิก"}
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"
@@ -748,11 +807,13 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange }) => {
                 popupRef.current?.closePopup();
               }}
             />
-            <Button
-              text="บันทึก"
-              className="p-[12px] text-[16px]  min-w-[100px]"
-              onClick={handleSave}
-            />
+            {isEdit && (
+              <Button
+                text="บันทึก"
+                className="p-[12px] text-[16px]  min-w-[100px]"
+                onClick={handleSave}
+              />
+            )}
           </div>
         </div>
       </PopupDialog>

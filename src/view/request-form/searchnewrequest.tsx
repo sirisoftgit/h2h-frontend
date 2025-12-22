@@ -60,7 +60,7 @@ const RequestFormSearchCreateNew: React.FC = () => {
         RequestFormService.registration(payload)
             .then((res:{requestFormId:string|null}) => {
                 hideLoading()
-                navigate("/request-form/insuranceregistration/edit/"+res.requestFormId)
+                navigate("/request-form/insuranceregistration/"+res.requestFormId)
             })
             .catch(err => {
                 error({ title: err.error })
@@ -141,7 +141,7 @@ const RequestFormSearchCreateNew: React.FC = () => {
                                                         {
                                                             assetType.assetTypeId !== 3 ?
                                                                 <Checkbox
-                                                                    checked={selectAssets.includes(row)} disabled={selectAssetType !== assetType.assetType} bgColor="#009640"
+                                                                    checked={selectAssets.includes(row)} disabled={selectAssetType !== assetType.assetType || row.isDisable} bgColor="#009640"
                                                                     onChange={() => {
                                                                         if (selectAssets.indexOf(row) === -1) {
                                                                             setSelectAssets([...selectAssets, row]);
@@ -153,7 +153,7 @@ const RequestFormSearchCreateNew: React.FC = () => {
                                                                 /> :
                                                                 <SingleRadio
                                                                     selectedValue={selectAssets.includes(row) ? row.collateralNumber : ""} value={row.collateralNumber} label={""}
-                                                                    disabled={selectAssetType !== assetType.assetType}
+                                                                    disabled={selectAssetType !== assetType.assetType || row.isDisable}
                                                                     onChange={() => {
                                                                         setSelectAssets([row]);
                                                                     }}

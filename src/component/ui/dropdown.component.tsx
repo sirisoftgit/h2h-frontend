@@ -21,6 +21,7 @@ interface GenericSelectProps<T> {
   onOpen?: () => void;
   render?: (data: T, index: number) => React.ReactNode;
   forceErrorMessage?: string;
+  showClear?:boolean
 }
 
 function Dropdown<T extends Record<string, any>>({
@@ -41,6 +42,7 @@ function Dropdown<T extends Record<string, any>>({
   render = undefined,
   onOpen = () => { },
   forceErrorMessage = undefined,
+  showClear= true
 }: GenericSelectProps<T>) {
   const [isFocused, setIsFocused] = React.useState(false);
   const [isDirty, setIsDirty] = React.useState(false);
@@ -93,7 +95,7 @@ function Dropdown<T extends Record<string, any>>({
           }}
           className="w-full h-[42px] text-black"
           getPopupContainer={() => document.body}
-          allowClear
+          allowClear={showClear}
           onClear={() => {
             setIsDirty(true)
             onClear()

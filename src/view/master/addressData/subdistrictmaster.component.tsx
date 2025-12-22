@@ -206,7 +206,7 @@ export const SubDistrictMaster: React.FC = () => {
   const handleDelete = (data: ISubDistrictMaster) => {
     openConfirmDialog({
       title: "ยืนยันการลบข้อมูล",
-      message: "ต้องการลบข้อมูลใช่หรือไม่ ?",
+      message: "ยืนยันการลบข้อมูลใช่หรือไม่ ?",
       onConfirm: () => {
         showLoading();
         MasterService.deleteSubDistrictMasterById(data.subDistrictId)
