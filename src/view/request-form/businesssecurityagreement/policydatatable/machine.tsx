@@ -214,7 +214,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
         !selectedMachine?.otherCreditorAddress?.subDistrictId ||
         !selectedMachine?.otherCreditorAddress?.postalCode ||
         !selectedMachine?.referenceMachineDocumentNumber || // ✅ เฉพาะมีทะเบียน
-        !selectedMachine?.countryOfmanufactures ||
+        !selectedMachine?.countryOfManufacture ||
         !selectedMachine?.machinePurchaseYear ||
         !selectedMachine?.assetCategory ||
         !selectedMachine?.machineStartDate ||
@@ -244,7 +244,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
         || !selectedMachine?.otherCreditorAddress?.subDistrictId
         || !selectedMachine?.otherCreditorAddress?.postalCode
         || !selectedMachine?.machineType
-        || !selectedMachine?.countryOfmanufactures
+        || !selectedMachine?.countryOfManufacture
         || !selectedMachine?.machinePurchaseYear
         || !selectedMachine?.assetCategory
         || !selectedMachine?.machineStartDate
@@ -306,7 +306,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                       (data.otherCreditorAddress?.subDistrictId || 0) == 0 ||
                       (data.otherCreditorAddress?.postalCode || 0) == 0 ||
                       (data.referenceMachineDocumentNumber || 0) == 0 ||
-                      (data?.countryOfmanufactures || 0) == 0
+                      (data?.countryOfManufacture || 0) == 0
                       || (data?.machinePurchaseYear || 0) == 0
                       || (data?.assetCategory || 0) == 0
                       || (data?.machineStartDate || 0) == 0
@@ -336,7 +336,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                       (data.otherCreditorAddress?.districtId || 0) == 0 ||
                       (data.otherCreditorAddress?.subDistrictId || 0) == 0 ||
                       (data.otherCreditorAddress?.postalCode || 0) == 0 ||
-                      (data?.countryOfmanufactures || 0) == 0
+                      (data?.countryOfManufacture || 0) == 0
                       || (data?.referenceMachineDocumentTypeId || 0) == 0
                       || (data?.machinePurchaseYear || 0) == 0
                       || (data?.assetCategory || 0) == 0
@@ -956,11 +956,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                   <InputText
                     placeholder="ประเทศที่ผลิต"
                     value={
-                      selectedMachine?.countryOfmanufactures ??
+                      selectedMachine?.countryOfManufacture ??
                       undefined
                     }
                     onChange={(e) =>
-                      handleChange("countryOfmanufactures", e)
+                      handleChange("countryOfManufacture", e)
                     }
                     required
                     submited={submited}
@@ -2436,11 +2436,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                   <InputText
                     placeholder="ประเทศที่ผลิต"
                     value={
-                      selectedMachine?.countryOfmanufactures ??
+                      selectedMachine?.countryOfManufacture ??
                       undefined
                     }
                     onChange={(e) =>
-                      handleChange("countryOfmanufactures", e)
+                      handleChange("countryOfManufacture", e)
                     }
                     required
                     submited={submited}

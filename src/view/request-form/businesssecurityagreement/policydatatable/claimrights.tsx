@@ -139,7 +139,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
     setSubmited(true)
 
     if (!selectedClaimRight?.guaranteeBahtAmount || !selectedClaimRight?.contractDate
-      || !selectedClaimRight?.clainRightAssetQuantity || !selectedClaimRight?.assetBahtAmount
+      || !selectedClaimRight?.claimRightAssetQuantity || !selectedClaimRight?.assetBahtAmount
       || !selectedClaimRight?.contractTypeId
     ) {
       return
@@ -190,7 +190,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 header: "สถานะการกรอกข้อมูล",
                 key: "status",
                 render: (data) => {
-                  if ((data.guaranteeBahtAmount || 0) == 0 || (data.clainRightAssetQuantity || 0) == 0
+                  if ((data.guaranteeBahtAmount || 0) == 0 || (data.claimRightAssetQuantity || 0) == 0
                     || (data.contractDate || 0) == 0 || (data.assetBahtAmount || 0) == 0
                     || (data.contractTypeId || 0) == 0) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
@@ -340,11 +340,10 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
 
             <BaseForm label="จำนวน/ ปริมาณ" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="จำนวน/ ปริมาณ"
-                value={selectedClaimRight?.clainRightAssetQuantity ?? undefined}
-                maxLength={51}
-                onChange={(e) => handleChange("clainRightAssetQuantity", e)}
+                value={selectedClaimRight?.claimRightAssetQuantity ?? 0}
+                onChange={(e) => handleChange("claimRightAssetQuantity", Number(e) || 0)}
                 required
                 submited={submited}
                 disabled={!isEdit}

@@ -494,9 +494,9 @@ const InsuranceregistrationPage: React.FC = () => {
                 )
               }
 
-              if (!data.clainRightAssetQuantity) {
+              if (!data.claimRightAssetQuantity) {
                 errorInput.push(
-                  `assetItemClaimRight[${index}].clainRightAssetQuantity`
+                  `assetItemClaimRight[${index}].claimRightAssetQuantity`
                 )
               }
 
@@ -667,8 +667,8 @@ const InsuranceregistrationPage: React.FC = () => {
               if (!data.otherCreditorAddress?.postalCode)
                 errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.postalCode`);
 
-              if (!data.countryOfmanufactures)
-                errorInput.push(`assetItemMachine[${index}].countryOfmanufactures`);
+              if (!data.countryOfManufacture)
+                errorInput.push(`assetItemMachine[${index}].countryOfManufacture`);
               if (!data.machinePurchaseYear)
                 errorInput.push(`assetItemMachine[${index}].machinePurchaseYear`);
               if (!data.assetCategory)

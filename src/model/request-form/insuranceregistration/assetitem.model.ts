@@ -37,8 +37,7 @@ export interface IAssetItemClaimRight {
   guaranteeCurrencyCode?: string;
   guaranteeExchangeRate?: number;
   guaranteeExchangeDate?: string;
-
-  clainRightAssetQuantity?: string;
+  claimRightAssetQuantity?: number;
   claimSpecificDebtorId?: number;
   claimSpecificDebtorOtherValue?: string
   nonSpecificDebtorDetail?: string;
@@ -153,7 +152,7 @@ export interface IAssetItemMachine {
   machineRegisterationDocumentDate?: string
   addressId?: number;
   dbdAssetNumber?: string;
-  countryOfmanufactures?: string;
+  countryOfManufacture?: string;
   machinePurchaseYear?: string;
   machineStartDate?: string
   machinePurchaseAmount?: number;
