@@ -196,7 +196,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
 
 
   const columns = [
-    { header: "รายละเอียดชนิด/ประเภท", key: "typeDetails" },
+    { header: "รายละเอียดชนิด/ประเภท", key: "inventoryGoodsTypeDetail" },
     {
       header: "ชนิด/ประเภท", key: "inventoryGoodsTypeId"
       , render: (row: IAssetItemInventoryGoods) => {
@@ -250,7 +250,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
             header="หลักทรัพย์ประเภทสินค้าคงคลัง"
             data={value ?? []}
             columns={[
-              { header: "รายละเอียดชนิด/ประเภท", key: "typeDetails" },
+              { header: "รายละเอียดชนิด/ประเภท", key: "inventoryGoodsTypeDetail" },
               {
                 header: "ชนิด/ประเภท", key: "inventoryGoodsTypeId"
                 , render: (row: IAssetItemInventoryGoods) => {
@@ -318,7 +318,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
               <InputText
                 placeholder="รายละเอียดชนิด/ประเภท"
                 value={selectedInventory?.inventoryGoodsTypeDetail ?? undefined}
-                maxLength={3}
+                maxLength={51}
                 onChange={(e) => handleChange("inventoryGoodsTypeDetail", e)}
                 required
                 submited={submited}
