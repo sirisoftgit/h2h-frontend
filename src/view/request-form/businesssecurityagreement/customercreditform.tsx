@@ -7,6 +7,7 @@ import { ICreditProps } from "../../../model/request-form/insuranceregistration/
 import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
 import InputNumberFormat from "../../../component/ui/inputnumber.component";
 import CurrencyTextService from "../../../service/currencytext.service";
+import { INPUT_CONTROL } from "../../../const/requestform.const";
 
 interface IErrorMessage {
   DebtorName?: string;
@@ -26,6 +27,7 @@ interface Props {
   cbsLoanProductTypeId?: number
   submited?: boolean
   isEdit: boolean
+  status?:number
 }
 export const Customercreditform: React.FC<Props> = ({
   assetChecked,
@@ -35,7 +37,8 @@ export const Customercreditform: React.FC<Props> = ({
   cbsLoanProductSubTypeId,
   cbsLoanProductTypeId,
   submited,
-  isEdit
+  isEdit,
+  status = 0
 }) => {
   // const [formData, setFormData] = useState<Partial<ICreditProps>>({});
 
@@ -80,7 +83,7 @@ export const Customercreditform: React.FC<Props> = ({
               onChange={(e) => handleChange("guaranteeOfficer", e)}
               required
               submited={submited}
-            disabled={!isEdit}
+            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
             />
           </div>
         </BaseForm>
@@ -95,7 +98,7 @@ export const Customercreditform: React.FC<Props> = ({
               onChange={(e) => handleChange("loanContractDocumentName", e)}
               required
               submited={submited}
-            disabled={!isEdit}
+            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
             />
           </div>
         </BaseForm>
@@ -145,7 +148,7 @@ export const Customercreditform: React.FC<Props> = ({
             }}
             required
             submited={submited}
-            disabled={!isEdit}
+            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
           />
         </div>
       </BaseForm>

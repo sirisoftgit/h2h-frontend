@@ -19,6 +19,13 @@ export const REQUEST_FORM_STATUS = {
     18: "อยู่ระหว่างการยกเลิกร่างโดย RM2",
 }
 
+export const INPUT_CONTROL = {
+    ENABLED_RM1:[2,3,5,10],
+    ENABLED_MAKER:[7,9],
+    DISABLED_RM1:[0,1,4,6,7,8,11,12,13,14,15,16,17,18],
+    DISABLED_RM1_MAKER:[0,1,4,6,8,11,12,13,14,15,16,17,18]
+}
+
 export const SUPER_CHECKER_ASSIGN = {
     6: "อยู่ระหว่างการมอบหมายงาน",
     7: "ตรวจสอบและสร้างคำขอ",

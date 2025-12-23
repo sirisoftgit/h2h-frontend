@@ -7,6 +7,7 @@ import Dropdown from "../../../component/ui/dropdown.component";
 import DatePicker from "../../../component/ui/datepicker.component";
 import { IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import InputText from "../../../component/ui/inputtext.component";
+import { INPUT_CONTROL } from "../../../const/requestform.const";
 
 interface IErrorMessage {
   branchId?: string;
@@ -20,6 +21,7 @@ interface Props {
   id?: number[]
   submited?: boolean
   isEdit: boolean
+  status?:number
 }
 
 export const Approvalrequestform: React.FC<Props> = ({
@@ -28,7 +30,8 @@ export const Approvalrequestform: React.FC<Props> = ({
   value,
   id,
   submited,
-  isEdit
+  isEdit,
+  status = 0
 }) => {
   const [branchDropDown, setBranchDropDown] = useState<IBaacBranchMaster[]>([]);
   const [placeDropDown, setPlaceDropDown] = useState<IBaacBranchMaster[]>([]);
@@ -73,8 +76,6 @@ export const Approvalrequestform: React.FC<Props> = ({
     }
   };
 
-  console.log("IsEdit" , isEdit)
-
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
@@ -104,7 +105,7 @@ export const Approvalrequestform: React.FC<Props> = ({
               }
               required
               submited={submited}
-              disabled={!isEdit}
+              disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
             />
           </div>
         </BaseForm>
@@ -127,7 +128,7 @@ export const Approvalrequestform: React.FC<Props> = ({
               }}
               required
               submited={submited}
-              disabled={!isEdit}
+              disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
             />
           </div>
         </BaseForm>

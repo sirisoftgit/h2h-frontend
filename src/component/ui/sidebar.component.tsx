@@ -136,13 +136,14 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/document.svg",
       label: "สัญญาหลักประกันทางธุรกิจ",
-      accessCategoryId: undefined,
+      accessCategoryId: [3],
+      href:"/request-form",
     },
     {
       icon: "/iconsidebar/edit.svg",
       label: "จดทะเบียนสัญญาหลัก<br>ประกันทางธุรกิจ",
       accessCategoryId: [3],
-      href:"/request-form",
+      href:"/maker-checker-task"
     },
     {
       icon: "/iconsidebar/mail.svg",

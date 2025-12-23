@@ -123,7 +123,6 @@ export default function DataTableEdit<
                                                         <InputNumberFormat
                                                             value={row[col.key as keyof T]}
                                                             onChange={(val: number | null) => {
-                                                                console.log("num-" , val)
                                                                 const newRow = { ...row, [col.key]: val };
                                                                 onChange(newRow, index);
                                                             }}

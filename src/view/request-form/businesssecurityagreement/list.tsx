@@ -128,39 +128,44 @@ const InsuranceregistrationPage: React.FC = () => {
             hideLoading()
           })
 
-          showLoading();
-          RequestFormFileAttachmentService.getFileAttachmentTemplate(id ?? "").then(res => {
-            const convertLink = [...res.attachmentGroups]
-            const errorTemplates: string[] = []
+          if ((res.statusId ?? 0) >= 3) {
+            showLoading();
+            RequestFormFileAttachmentService.getFileAttachmentTemplate(id ?? "").then(res => {
+              const convertLink = [...res.attachmentGroups]
+              const errorTemplates: string[] = []
 
-            const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
-              showLoading()
-              if (groupIndex < group.length) {
-                if (group[groupIndex].templates.length > 0) {
-                  if (templateIndex < group[groupIndex].templates.length) {
-                    if (group[groupIndex].templates[templateIndex].attachmentItems.length > 0) {
-                      if (fileIndex < group[groupIndex].templates[templateIndex].attachmentItems.length) {
-                        if (group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].isDelete === true) {
-                          recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                          return
+              const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
+                showLoading()
+                if (groupIndex < group.length) {
+                  if (group[groupIndex].templates.length > 0) {
+                    if (templateIndex < group[groupIndex].templates.length) {
+                      if (group[groupIndex].templates[templateIndex].attachmentItems.length > 0) {
+                        if (fileIndex < group[groupIndex].templates[templateIndex].attachmentItems.length) {
+                          if (group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].isDelete === true) {
+                            recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                            return
+                          }
+                          api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                            group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
+                            recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                          }).catch(error => {
+                            console.error(error)
+                            recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                          })
                         }
-                        api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
-                          group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
-                          recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                        }).catch(error => {
-                          console.error(error)
-                          recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                        })
+                        else {
+                          recursiveGroup(group, groupIndex, templateIndex + 1, 0)
+                        }
                       }
                       else {
+                        if (group[groupIndex].templates[templateIndex].isRequired) {
+                          errorTemplates.push(group[groupIndex].templates[templateIndex].templateNameEn)
+                        }
                         recursiveGroup(group, groupIndex, templateIndex + 1, 0)
                       }
                     }
                     else {
-                      if (group[groupIndex].templates[templateIndex].isRequired) {
-                        errorTemplates.push(group[groupIndex].templates[templateIndex].templateNameEn)
-                      }
-                      recursiveGroup(group, groupIndex, templateIndex + 1, 0)
+                      recursiveGroup(group, groupIndex + 1, 0, 0)
                     }
                   }
                   else {
@@ -168,28 +173,25 @@ const InsuranceregistrationPage: React.FC = () => {
                   }
                 }
                 else {
-                  recursiveGroup(group, groupIndex + 1, 0, 0)
+                  setTemplate(convertLink)
+                  if (errorTemplates.length) {
+                    setErrorTemplateName([...errorTemplates])
+                  }
                 }
+                hideLoading()
               }
-              else {
-                setTemplate(convertLink)
-                if (errorTemplates.length) {
-                  setErrorTemplateName([...errorTemplates])
-                }
-              }
-              hideLoading()
-            }
 
-            recursiveGroup(res.attachmentGroups, 0, 0, 0)
-            setSelectCancelReason(res.cancelReasonId ?? 1)
-            setCancelReason(res.cancelReasons)
-            setStatus(res.statusId)
-            setDocumentType(res.requestType)
-            hideLoading()
-          }).catch(err => {
-            error({ title: err.error })
-            hideLoading()
-          })
+              recursiveGroup(res.attachmentGroups, 0, 0, 0)
+              setSelectCancelReason(res.cancelReasonId ?? 1)
+              setCancelReason(res.cancelReasons)
+              setStatus(res.statusId)
+              setDocumentType(res.requestType)
+              hideLoading()
+            }).catch(err => {
+              error({ title: err.error })
+              hideLoading()
+            })
+          }
         }
       })
       .catch((err) => {
@@ -766,22 +768,17 @@ const InsuranceregistrationPage: React.FC = () => {
             })
           }
 
-
-          console.log("error", errorInput)
-
           if (errorTemplateName.length > 0) {
-            errorTemplateName.push(
+            errorInput.push(
               `Required Files is missing`
             )
           }
 
           if (errorInput.length > 0) {
-            console.log("error", errorInput)
             hideLoading();
             return
           }
           //---
-          console.log("payload:", payload);
           RequestFormService.putRegistrationMode(forceMode, payload)
             .then(() => {
               popupRef.current?.closePopup();
@@ -860,10 +857,9 @@ const InsuranceregistrationPage: React.FC = () => {
       });
   }
 
-  console.log("dasdas", isEdit)
-
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
+      <>{status}</>
       <>
         <div className="space-y-8 mt-8 px-4">
           <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
@@ -878,6 +874,7 @@ const InsuranceregistrationPage: React.FC = () => {
               id={assetId}
               submited={submited}
               isEdit={isEdit || false}
+              status={status}
             />
           </Panel>
 
@@ -889,6 +886,7 @@ const InsuranceregistrationPage: React.FC = () => {
               value={guarantorData || []}
               id={assetId}
               isEdit={isEdit || false}
+              status={status}
             />
 
 
@@ -902,6 +900,7 @@ const InsuranceregistrationPage: React.FC = () => {
               id={assetId}
               submited={submited}
               isEdit={isEdit || false}
+              status={status}
             />
           </Panel>
 
@@ -915,13 +914,15 @@ const InsuranceregistrationPage: React.FC = () => {
               cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
               submited={submited}
               isEdit={isEdit || false}
+              status={status}
             />
           </Panel>
 
 
 
           <Panel header="รายละเอียดหลักประกัน" defaultOpen={true}>
-            <Policydetailsform value={policyData} onChange={setPolicyData} id={assetId} isEdit={isEdit} />
+            <Policydetailsform value={policyData} onChange={setPolicyData} id={assetId} isEdit={isEdit}
+              status={status} />
           </Panel>
 
           <Panel
@@ -934,7 +935,8 @@ const InsuranceregistrationPage: React.FC = () => {
           <Panel header="ผู้ลงนาม" defaultOpen={true}>
             <Insuranceform onChange={setInsuranceData} value={insuranceData} id={assetId}
               cbsLoanProductTypeId={cbsLoanProductTypeId}
-              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit || false} />
+              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit || false}
+              status={status} />
           </Panel>
 
           {/*ไฟล์ที่แนบแล้ว*/}
