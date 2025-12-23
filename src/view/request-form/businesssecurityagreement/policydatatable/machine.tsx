@@ -68,6 +68,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
   console.log("Machine: ", value);
 
   const [registerType, setRegisterType] = React.useState<"YES" | "NO">("YES");
+
   useEffect(() => {
     handleGetData();
     if (selectedMachine?.isRegisteredNumber === true) {
@@ -76,6 +77,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
       setRegisterType("NO");
     }
   }, [selectedMachine?.isRegisteredNumber]);
+
 
 
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
@@ -260,7 +262,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
 
     onChange?.(newMachines);
 
-    console.log("test: ", newMachines);
     popupRef.current?.closePopup();
   };
 
@@ -381,6 +382,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                       prev ? { ...prev, isRegisteredNumber: true } : prev
                     );
                   }}
+                  
                   disabled={!isEdit}
                 />
 

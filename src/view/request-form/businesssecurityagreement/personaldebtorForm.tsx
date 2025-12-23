@@ -314,7 +314,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
         <div className="w-full col-span-2">
           <DataTableEdit
             addButtonText="เพิ่ม"
-            showAdd
+            showAdd={(value?.juristicInfo?.juristicSignatory?.length ?? 0) < 3}
             showAction
             addFunction={() => {
               const prev = value?.juristicInfo?.juristicSignatory ?? []

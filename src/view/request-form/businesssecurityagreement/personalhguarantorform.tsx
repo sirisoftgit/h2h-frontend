@@ -436,7 +436,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, isEdit })
               <div className="w-full col-span-2">
                 <DataTableEdit
                   addButtonText="เพิ่ม"
-                  showAdd
+                  showAdd={(formData?.juristicInfo?.juristicSignatory?.length ?? 0) < 3}
                   showAction
                   addFunction={() => {
                     const prev = formData?.juristicInfo?.juristicSignatory ?? []
