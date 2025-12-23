@@ -28,7 +28,7 @@ const FileAttachment: React.FC = () => {
   const [documentType,setDocumentType]=useState<string>()
   const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
   const [status, setStatus] = useState<number>(); //doc status id 
-  const enebleEdit = [3]
+  const enebleEdit = [3,5,10]
 
   const navigate = useNavigate();
   const { success, error } = useToast();
