@@ -32,14 +32,16 @@ import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import CurrencyTextService from "../../../../service/currencytext.service";
 import IdentificationDocumentTypeService from "../../../../service/identificationdocument.service";
 import { Dayjs } from "dayjs";
+import { INPUT_CONTROL } from "../../../../const/requestform.const";
 interface IMachineProps {
   value?: IAssetItemMachine[];
   onChange?: (data: IAssetItemMachine[]) => void;
   id?: number[]
   isEdit: boolean
+  status?:number
 }
 
-export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }) => {
+export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit ,status=0}) => {
   const popupRef = useRef<IPopupRef>(null);
 
   const [submited, setSubmited] = useState<boolean>(false);
@@ -355,8 +357,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
             ]}
             showNo
             showAction
-            showEdit={isEdit}
-            showView={!isEdit}
+            showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
+            showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
             editFunction={handleEdit}
             viewFunction={handleEdit}
             showPagging={false}
@@ -381,7 +383,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                       prev ? { ...prev, isRegisteredNumber: true } : prev
                     );
                   }}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
 
                 <SingleRadio
@@ -395,7 +397,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                       prev ? { ...prev, isRegisteredNumber: false } : prev
                     );
                   }}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </div>
             </BaseForm>
@@ -413,7 +415,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(val) => handleChange("machineName", val)}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -442,7 +444,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(val) => handleChange("machineBrand", val)}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -456,7 +458,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(val) => handleChange("machineModel", val)}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -473,7 +475,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -489,7 +491,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -504,7 +506,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -523,7 +525,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -551,7 +553,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -572,7 +574,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(val) => handleChange("registraName", val)}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -589,7 +591,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(val) =>
                       handleChange("machineryOwnerShipDocument", val)
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -611,7 +613,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -629,7 +631,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -646,7 +648,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(val) =>
                       handleChange(["otherCreditorAddress", "building"], val)
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -666,7 +668,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         val
                       )
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -683,7 +685,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(val) =>
                       handleChange(["otherCreditorAddress", "floor"], val)
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -699,7 +701,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(e) =>
                       handleChange(["otherCreditorAddress", "village"], e)
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -715,7 +717,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(e) =>
                       handleChange(["otherCreditorAddress", "alley"], e)
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -730,7 +732,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(e) =>
                       handleChange(["otherCreditorAddress", "road"], e)
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -793,7 +795,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -848,7 +850,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -899,7 +901,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -917,7 +919,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     maxLength={5}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -938,7 +940,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -965,7 +967,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -982,7 +984,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -998,7 +1000,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -1016,7 +1018,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -1032,7 +1034,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -1050,7 +1052,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -1064,7 +1066,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(e) =>
                       handleChange("remark", e)
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -1156,7 +1158,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                                 : prev
                             );
                           }}
-                          disabled={!isEdit}
+                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
 
                         />
                         <SingleRadio
@@ -1179,7 +1181,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                                 : prev
                             );
                           }}
-                          disabled={!isEdit}
+                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
 
                         />
                       </div>
@@ -1196,7 +1198,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         }
                         labelKey="nationalityTh"
                         valueKey="countryId"
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
                     <div></div>
@@ -1209,7 +1211,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         }
                         labelKey="identificationDocumentTypeTh"
                         valueKey="identificationDocumentTypeId"
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1222,7 +1224,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         onChange={(val) =>
                           handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentOtherValue"], val)
                         }
-                        disabled={!isIdentification && !isEdit}
+                        disabled={!isIdentification && ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
                       />
                     </BaseForm>
 
@@ -1236,7 +1238,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         onChange={(val) =>
                           handleChange(["otherCreditorIndividual", "identificationDocument", "value"], val)
                         }
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1253,7 +1255,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         onClear={() => {
                           handleChange(["otherCreditorIndividual", "identificationDocument", "expiredDate"], undefined);
                         }}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1266,7 +1268,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         onChange={(val) =>
                           handleChange(["otherCreditorIndividual", "prefixId"], val)
                         }
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
                     <div></div>
@@ -1279,7 +1281,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         onChange={(val) =>
                           handleChange(["otherCreditorIndividual", "firstNameTh"], val)
                         }
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1291,7 +1293,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         onChange={(val) =>
                           handleChange(["otherCreditorIndividual", "lastNameTh"], val)
                         }
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1305,7 +1307,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         onChange={(val) =>
                           handleChange(["otherCreditorAddress", "addressNumber"], val)
                         }
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1319,7 +1321,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         onChange={(val) =>
                           handleChange(["otherCreditorAddress", "moo"], val)
                         }
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1329,7 +1331,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         value={selectedMachine?.otherCreditorAddress?.building ?? undefined}
                         maxLength={51}
                         onChange={(e) => handleChange(["otherCreditorAddress", "building"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
                     <BaseForm label="เลขที่ห้อง">
@@ -1338,7 +1340,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         value={selectedMachine?.otherCreditorAddress?.roomNumber ?? undefined}
                         maxLength={51}
                         onChange={(e) => handleChange(["otherCreditorAddress", "roomNumber"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
                     <BaseForm label="ชั้นที่">
@@ -1347,7 +1349,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         value={selectedMachine?.otherCreditorAddress?.floor ?? undefined}
                         maxLength={51}
                         onChange={(e) => handleChange(["otherCreditorAddress", "floor"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
                     <BaseForm label="หมู่บ้าน">
@@ -1356,7 +1358,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         value={selectedMachine?.otherCreditorAddress?.village ?? undefined}
                         maxLength={51}
                         onChange={(e) => handleChange(["otherCreditorAddress", "village"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
                     <BaseForm label="ตรอก/ซอย">
@@ -1365,7 +1367,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         value={selectedMachine?.otherCreditorAddress?.alley ?? undefined}
                         maxLength={51}
                         onChange={(e) => handleChange(["otherCreditorAddress", "alley"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1375,7 +1377,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         value={selectedMachine?.otherCreditorAddress?.road ?? undefined}
                         maxLength={51}
                         onChange={(e) => handleChange(["otherCreditorAddress", "road"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1436,7 +1438,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                           );
                         }}
 
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1491,7 +1493,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                           }
                         }}
 
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1542,7 +1544,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                           }
                         }}
 
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1557,7 +1559,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                           handleChange(["otherCreditorAddress", "postalCode"], e)
                         }
 
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1567,7 +1569,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         maxLength={10}
                         value={selectedMachine?.otherCreditorIndividual?.phoneNumber ?? undefined}
                         onChange={(e) => handleChange(["otherCreditorIndividual", "phoneNumber"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1591,7 +1593,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         labelKey="juristicName"
                         valueKey="juristicTypeId"
                         onChange={(val) => handleChange("otherCreditorJuristicId", val)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1605,14 +1607,14 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                           undefined
                         }
                         onChange={(val) => handleChange(["otherCreditorJuristic", "juristicTypeOtherValue"], val)}
-                        disabled={!Is && !isEdit}
+                        disabled={!Is && ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
                       />
                     </BaseForm>
 
 
                     <BaseForm label="ประเทศที่จดทะเบียนนิติบุคคล" >
                       <InputText
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1625,7 +1627,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                           selectedMachine?.otherCreditorJuristic?.registrationNumber ??
                           undefined
                         }
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                         onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
                     </BaseForm>
 
@@ -1638,7 +1640,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                           selectedMachine?.otherCreditorJuristic?.juristicNameTh ??
                           undefined
                         }
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                         onChange={(val) => handleChange(["otherCreditorJuristic", "juristicNameTh"], val)} />
                     </BaseForm>
 
@@ -1652,7 +1654,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         onChange={(val) =>
                           handleChange(["otherCreditorAddress", "addressNumber"], val)
                         }
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1666,7 +1668,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         onChange={(val) =>
                           handleChange(["otherCreditorAddress", "moo"], val)
                         }
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1676,7 +1678,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         value={selectedMachine?.otherCreditorAddress?.building ?? undefined}
                         maxLength={51}
                         onChange={(e) => handleChange(["otherCreditorAddress", "building"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
                     <BaseForm label="เลขที่ห้อง">
@@ -1685,7 +1687,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         value={selectedMachine?.otherCreditorAddress?.roomNumber ?? undefined}
                         maxLength={51}
                         onChange={(e) => handleChange(["otherCreditorAddress", "roomNumber"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
                     <BaseForm label="ชั้นที่">
@@ -1694,7 +1696,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         value={selectedMachine?.otherCreditorAddress?.floor ?? undefined}
                         maxLength={51}
                         onChange={(e) => handleChange(["otherCreditorAddress", "floor"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
                     <BaseForm label="หมู่บ้าน">
@@ -1703,7 +1705,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         value={selectedMachine?.otherCreditorAddress?.village ?? undefined}
                         maxLength={51}
                         onChange={(e) => handleChange(["otherCreditorAddress", "village"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
                     <BaseForm label="ตรอก/ซอย">
@@ -1712,7 +1714,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         value={selectedMachine?.otherCreditorAddress?.alley ?? undefined}
                         maxLength={51}
                         onChange={(e) => handleChange(["otherCreditorAddress", "alley"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1722,7 +1724,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         value={selectedMachine?.otherCreditorAddress?.road ?? undefined}
                         maxLength={51}
                         onChange={(e) => handleChange(["otherCreditorAddress", "road"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1783,7 +1785,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                           );
                         }}
 
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1837,7 +1839,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                               });
                           }
                         }}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
 
                       />
                     </BaseForm>
@@ -1889,7 +1891,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                           }
                         }}
 
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
 
@@ -1903,7 +1905,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         onChange={(e) =>
                           handleChange(["otherCreditorAddress", "postalCode"], e)
                         }
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
 
                       />
                     </BaseForm>
@@ -1916,7 +1918,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         maxLength={10}
                         value={selectedMachine?.otherCreditorIndividual?.phoneNumber ?? undefined}
                         onChange={(e) => handleChange(["otherCreditorIndividual", "phoneNumber"], e)}
-                        disabled={!isEdit}
+                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                       />
                     </BaseForm>
                   </>)}
@@ -1936,7 +1938,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(val) => handleChange("machineName", val)}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -1951,7 +1953,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(val) => handleChange("machineBrand", val)}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -1965,7 +1967,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(val) => handleChange("machineModel", val)}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -1982,7 +1984,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -1998,7 +2000,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2013,7 +2015,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2030,7 +2032,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2056,7 +2058,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2085,7 +2087,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2103,7 +2105,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2120,7 +2122,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(val) =>
                       handleChange(["otherCreditorAddress", "building"], val)
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2140,7 +2142,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                         val
                       )
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2157,7 +2159,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(val) =>
                       handleChange(["otherCreditorAddress", "floor"], val)
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2173,7 +2175,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(e) =>
                       handleChange(["otherCreditorAddress", "village"], e)
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2189,7 +2191,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(e) =>
                       handleChange(["otherCreditorAddress", "alley"], e)
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2204,7 +2206,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(e) =>
                       handleChange(["otherCreditorAddress", "road"], e)
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2266,7 +2268,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2321,7 +2323,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2377,7 +2379,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2409,7 +2411,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     placeholder="ขนิด/ประเภททรัพย์การเช่า"
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2426,7 +2428,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2446,7 +2448,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2463,7 +2465,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2479,7 +2481,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2497,7 +2499,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }}
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2513,7 +2515,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2531,7 +2533,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     }
                     required
                     submited={submited}
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2545,7 +2547,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                     onChange={(e) =>
                       handleChange("remark", e)
                     }
-                    disabled={!isEdit}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
@@ -2600,7 +2602,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit }
                 popupRef.current?.closePopup();
               }}
             />
-            {isEdit && (
+            {!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) && (
 
               <Button
                 text="บันทึก"

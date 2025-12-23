@@ -878,6 +878,7 @@ const InsuranceregistrationPage: React.FC = () => {
               id={assetId}
               submited={submited}
               isEdit={isEdit || false}
+              status={status}
             />
           </Panel>
 
@@ -889,6 +890,7 @@ const InsuranceregistrationPage: React.FC = () => {
               value={guarantorData || []}
               id={assetId}
               isEdit={isEdit || false}
+              status={status}
             />
 
 
@@ -902,6 +904,7 @@ const InsuranceregistrationPage: React.FC = () => {
               id={assetId}
               submited={submited}
               isEdit={isEdit || false}
+              status={status}
             />
           </Panel>
 
@@ -915,13 +918,15 @@ const InsuranceregistrationPage: React.FC = () => {
               cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
               submited={submited}
               isEdit={isEdit || false}
+              status={status}
             />
           </Panel>
 
 
 
           <Panel header="รายละเอียดหลักประกัน" defaultOpen={true}>
-            <Policydetailsform value={policyData} onChange={setPolicyData} id={assetId} isEdit={isEdit} />
+            <Policydetailsform value={policyData} onChange={setPolicyData} id={assetId} isEdit={isEdit} 
+            status={status}/>
           </Panel>
 
           <Panel
@@ -934,7 +939,8 @@ const InsuranceregistrationPage: React.FC = () => {
           <Panel header="ผู้ลงนาม" defaultOpen={true}>
             <Insuranceform onChange={setInsuranceData} value={insuranceData} id={assetId}
               cbsLoanProductTypeId={cbsLoanProductTypeId}
-              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit || false} />
+              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit || false} 
+              status={status}/>
           </Panel>
 
           {/*ไฟล์ที่แนบแล้ว*/}

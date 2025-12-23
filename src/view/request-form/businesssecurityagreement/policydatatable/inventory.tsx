@@ -22,6 +22,7 @@ import { render } from "@testing-library/react";
 import InventoryService from "../../../../service/inventory.service";
 import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import CurrencyTextService from "../../../../service/currencytext.service";
+import { INPUT_CONTROL } from "../../../../const/requestform.const";
 
 // const mockData = [
 //   {
@@ -47,12 +48,13 @@ interface IInventoryProps {
   onChange?: (data: IAssetItemInventoryGoods[]) => void;
   id?: number[]
   isEdit: Boolean
+  status?:number
 }
 
 
 
 
-export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEdit }) => {
+export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEdit ,status =0}) => {
   const popupRef = useRef<IPopupRef>(null);
 
   const [submited, setSubmited] = useState<boolean>(false);
@@ -290,8 +292,8 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
             ]}
           showNo
           showAction
-           showEdit={isEdit == true}
-           showView={!isEdit}
+           showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
+           showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
           editFunction={handleEdit}
             viewFunction={handleEdit}
           showPagging={false}
@@ -322,7 +324,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 onChange={(e) => handleChange("inventoryGoodsTypeDetail", e)}
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -340,7 +342,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 placeholder="ชนิด/ประเภท"
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -364,7 +366,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 value={selectedInventory?.inventoryGoodsQuality ?? undefined}
                 maxLength={51}
                 onChange={(val) => handleChange("inventoryGoodsQuality", val)}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -378,7 +380,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 onChange={(e) => handleChange("inventoryGoodsQuantity", Number(e) || 0)}
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -394,7 +396,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 placeholder="หน่วยนับ"
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -407,7 +409,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 onChange={(e) => handleChange("assetBahtAmount", e)}
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -432,7 +434,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 onChange={(e) => handleChange("guaranteeBahtAmount", Number(e) || 0)}
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -476,7 +478,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 }
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -487,7 +489,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 value={selectedInventory?.address?.moo ?? undefined}
                 maxLength={3}
                 onChange={(e) => handleChange(["address", "moo"], e)}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -549,7 +551,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 }}
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -605,7 +607,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 }}
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -647,7 +649,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 }}
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -662,7 +664,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 required
                 maxLength={5}
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
             <div className="col-span-2">
@@ -704,7 +706,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
-              text={isEdit ? "ปิด" : "ยกเลิก"}
+              text={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) ? "ปิด" : "ยกเลิก"}
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"
@@ -713,7 +715,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
               }}
             />
             {
-              isEdit && (
+              !((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) && (
                 <Button
                   text="บันทึก"
                   className="p-[12px] text-[16px]  min-w-[100px]"

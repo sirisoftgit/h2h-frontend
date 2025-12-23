@@ -40,6 +40,7 @@ interface ITreeProps {
   onChange?: (data: IAssetItemTree[]) => void;
   id?: number[],
   isEdit: boolean
+  status?:number
 }
 // interface IFormDataArray extends IAssetItemTreeType {
 //   assetItemTreeId: number
@@ -48,7 +49,7 @@ interface ITreeProps {
 //   treeQuantity: number | null
 //   isDisable: boolean
 // }
-export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id ,isEdit}) => {
+export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id ,isEdit ,status= 0}) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedTree, setSelectedTree] = useState<IAssetItemTree | null>(null);
 

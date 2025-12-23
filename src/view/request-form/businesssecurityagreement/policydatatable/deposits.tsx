@@ -11,15 +11,17 @@ import Dropdown from "../../../../component/ui/dropdown.component";
 import InputText from "../../../../component/ui/inputtext.component";
 import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import CurrencyTextService from "../../../../service/currencytext.service";
+import { INPUT_CONTROL } from "../../../../const/requestform.const";
 
 interface IDepositProps {
   value?: IAssetItemDepositAccount[];
   onChange?: (data: IAssetItemDepositAccount[]) => void;
   id?: number[]
   isEdit: boolean
+  status?:number
 }
 
-export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit}) => {
+export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit,status = 0}) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedDeposit, setselectedDeposits] =
     useState<IAssetItemDepositAccount | null>(null);
@@ -98,8 +100,8 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit}) =>
             ]}
             showNo
             showAction
-           showEdit={isEdit}
-           showView={!isEdit}
+           showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
+           showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
             editFunction={handleEdit}
             viewFunction={handleEdit}
             showPagging={false}
@@ -167,7 +169,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit}) =>
                   }
                   required
                   submited={submited}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
             </div>
@@ -192,7 +194,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit}) =>
                   }
                   required
                   submited={submited}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
             </div>
@@ -246,7 +248,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit}) =>
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
-              text={isEdit ? "ปิด":"ยกเลิก"}
+              text={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) ? "ปิด":"ยกเลิก"}
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"
@@ -254,7 +256,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit}) =>
                 popupRef.current?.closePopup();
               }}
             />
-              {isEdit && (
+              {!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) && (
               <Button
                 text="บันทึก"
                 className="p-[12px] text-[16px]  min-w-[100px]"

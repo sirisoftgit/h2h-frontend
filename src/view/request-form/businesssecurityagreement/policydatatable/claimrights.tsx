@@ -24,18 +24,21 @@ import SingleRadio from "../../../../component/ui/radiobutton.component";
 import RequestFormService from "../../../../service/requestform.service";
 import React from "react";
 import { IJuristicInfo } from "../../../../model/request-form/insuranceregistration/insuranceregistration";
+import { INPUT_CONTROL } from "../../../../const/requestform.const";
 interface IClaimRightsProps {
   value?: IAssetItemClaimRight[];
   id?: number[]
   onChange?: (data: IAssetItemClaimRight[]) => void;
   isEdit: boolean
+  status?:number
 }
 
 export const ClaimRights: React.FC<IClaimRightsProps> = ({
   value,
   onChange,
   id,
-  isEdit
+  isEdit,
+  status = 0
 }) => {
   const [submited, setSubmited] = useState<boolean>(false);
   const popupRef = useRef<IPopupRef>(null);
@@ -202,8 +205,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             ]}
             showNo
             showAction
-            showEdit={isEdit}
-            showView={!isEdit}
+            showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
+            showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
             editFunction={handleEdit}
             viewFunction={handleEdit}
             showPagging={false}
@@ -240,7 +243,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 placeholder="ชนิด/ประเภทสิทธิเรียกร้อง"
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -266,7 +269,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 placeholder="ชนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง"
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -277,7 +280,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.nonSpecificDebtorDetail}
                   onChange={(val) => handleChange("nonSpecificDebtorDetail", val)}
                   placeholder="หมายเหตุชนิด/ประเภทเรียกร้อง แบบไม่เจาะจง"
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
             )}
@@ -291,7 +294,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 value={selectedClaimRight?.contractNumber ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange("contractNumber", e)}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -303,7 +306,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 onChange={(e) => handleChange("debtorOfRightName", e)}
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -320,7 +323,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 }}
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
 
               />
             </BaseForm>
@@ -334,7 +337,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 onChange={(e) => handleChange("contractName", e)}
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -346,7 +349,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 onChange={(e) => handleChange("claimRightAssetQuantity", Number(e) || 0)}
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -363,7 +366,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 }
                 required
                 submited={submited}
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -383,7 +386,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 onChange={(e) =>
                   handleChange("guaranteeBahtAmount", Number(e) || 0)
                 }
-                disabled={!isEdit}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -407,7 +410,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                       prev ? { ...prev, rightDebtorPersonTypeId: 1 } : prev
                     );
                   }}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
 
                 <SingleRadio
@@ -420,7 +423,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                       prev ? { ...prev, rightDebtorPersonTypeId: 2 } : prev
                     );
                   }}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </div>
             </BaseForm>
@@ -435,7 +438,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   labelKey="nationalityTh"
                   valueKey="countryId"
                   placeholder="เลือกสัญชาติ"
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -449,7 +452,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   labelKey="identificationDocumentTypeTh"
                   valueKey="identificationDocumentTypeId"
                   placeholder="หลักฐานแสดงตัวตน"
-                  disabled={!isEdit }
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) }
                 />
               </BaseForm>
 
@@ -459,7 +462,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeOthervalue ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], e)}
-                  disabled={!isEdit || !Is}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || !Is}
                 />
               </BaseForm>
 
@@ -469,7 +472,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.value ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "value"], e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -484,7 +487,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                     handleChange(["rightDebtorIndividual", "identificationDocument", "expiredDate"], undefined);
                   }}
                   placeholder="วันที่หมดอายุหลักฐานแสดงตัวตน"
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -496,7 +499,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   labelKey="dbdPrefixNameTh"
                   valueKey="prefixId"
                   placeholder="คำนำหน้าชื่อ"
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -508,7 +511,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.rightDebtorIndividual?.firstNameTh ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["rightDebtorIndividual", "firstNameTh"], e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -518,7 +521,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.rightDebtorIndividual?.lastNameTh ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["rightDebtorIndividual", "lastNameTh"], e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -530,7 +533,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   labelKey="dbdPrefixNameEn"
                   valueKey="prefixId"
                   placeholder="คำนำหน้าชื่อ (ภาษาอังกฤษ)"
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -542,7 +545,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.rightDebtorIndividual?.fristNameEn ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["rightDebtorIndividual", "fristNameEn"], e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -552,7 +555,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.rightDebtorIndividual?.lastNameEn ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["rightDebtorIndividual", "lastNameEn"], e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -562,7 +565,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.claimAccountType ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange("claimAccountType", e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -572,7 +575,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.claimAccountNumber ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange("claimAccountNumber", e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
             </>}
@@ -587,7 +590,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   labelKey="dbdJuristicTypeName"
                   valueKey="juristicTypeId"
                   placeholder="ประเภทนิติบุคคล"
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -607,7 +610,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.rightDebtorJuristic?.registrationNumber ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["rightDebtorJuristic", "registrationNumber"], e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -617,7 +620,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.rightDebtorJuristic?.juristicNameTh ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["rightDebtorJuristic", "juristicNameTh"], e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -627,7 +630,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.rightDebtorJuristic?.juristicNameEn ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["rightDebtorJuristic", "juristicNameEn"], e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -639,7 +642,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.claimAccountType ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange("claimAccountType", e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -649,7 +652,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.claimAccountNumber ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange("claimAccountNumber", e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
             </>}
@@ -696,7 +699,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             <label>หนังสือยินยอมของผู้อนุญาติให้ใช้สิทธิ</label>
           </div>
 
-          {!showForm && isEdit && (
+          {!showForm && !((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) && (
             <div className="w-[120px] h-[40px] mt-3">
               <Button
                 text="หนังสือยินยอม"
@@ -705,7 +708,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               />
             </div>
           )}
-          {showForm && isEdit && (
+          {showForm && !((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) && (
             <>
               <div className="w-[43px] h-[34px] mt-3">
                 <Button
@@ -727,7 +730,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   placeholder="ชื่อหน่วยงาน"
                   value={selectedClaimRight?.letterOfConsent?.organizationName ?? undefined}
                   onChange={(e) => handleChange(["letterOfConsent", "organizationName"], e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -738,7 +741,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   placeholder="ชื่อหนังสือ"
                   value={selectedClaimRight?.letterOfConsent?.documentName ?? undefined}
                   onChange={(e) => handleChange(["letterOfConsent", "documentName"], e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -749,7 +752,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   placeholder="เลขที่หนังสือ"
                   value={selectedClaimRight?.letterOfConsent?.documentNumber ?? undefined}
                   onChange={(e) => handleChange(["letterOfConsent", "documentNumber"], e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 
@@ -766,7 +769,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   onClear={() => {
                     handleChange(["letterOfConsent", "documentDate"], undefined);
                   }}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
 
                 />
               </BaseForm>
@@ -779,7 +782,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   placeholder="รายละเอียดอื่น"
                   value={selectedClaimRight?.letterOfConsent?.remark ?? undefined}
                   onChange={(e) => handleChange(["letterOfConsent", "remark"], e)}
-                  disabled={!isEdit}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
             </div>
@@ -790,7 +793,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
-              text={isEdit ? "ปิด" : "ยกเลิก"}
+              text={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) ? "ปิด" : "ยกเลิก"}
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"
@@ -798,7 +801,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 popupRef.current?.closePopup();
               }}
             />
-            {isEdit && (
+            {!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) && (
               <Button
                 text="บันทึก"
                 className="p-[12px] text-[16px]  min-w-[100px]"
