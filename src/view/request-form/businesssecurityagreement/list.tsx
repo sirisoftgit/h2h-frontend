@@ -769,7 +769,7 @@ const InsuranceregistrationPage: React.FC = () => {
           }
 
           if (errorTemplateName.length > 0) {
-            errorTemplateName.push(
+            errorInput.push(
               `Required Files is missing`
             )
           }
