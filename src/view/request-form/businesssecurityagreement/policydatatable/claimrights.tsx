@@ -155,7 +155,6 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
     onChange?.(newClaimRight);
 
-    console.log("test: ", newClaimRight);
     popupRef.current?.closePopup();
   };
 

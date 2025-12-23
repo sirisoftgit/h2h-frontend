@@ -161,7 +161,6 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, isEdit ,s
 
     onChange?.(newDeposits);
 
-    console.log("test: ", newDeposits);
     popupRef.current?.closePopup();
   };
   const handleGetData = () => {
@@ -438,8 +437,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, isEdit ,s
               <div className="w-full col-span-2">
                 <DataTableEdit
                   addButtonText="เพิ่ม"
-                  showAdd
-                  showAction
+                  showAdd ={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)))}
+                  showAction = {!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)))}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
                   addFunction={() => {
                     const prev = formData?.juristicInfo?.juristicSignatory ?? []
                     handleChange(["juristicInfo", "juristicSignatory"], [

@@ -67,8 +67,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit ,
     popupRef.current?.openPopup();
   };
 
-  console.log("Machine: ", value);
-
   const [registerType, setRegisterType] = React.useState<"YES" | "NO">("YES");
   useEffect(() => {
     handleGetData();
@@ -262,7 +260,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit ,
 
     onChange?.(newMachines);
 
-    console.log("test: ", newMachines);
     popupRef.current?.closePopup();
   };
 
@@ -2594,7 +2591,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit ,
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
-              text={isEdit ? "ปิด" : "ยกเลิก"}
+              text={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) ? "ปิด" : "ยกเลิก"}
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"

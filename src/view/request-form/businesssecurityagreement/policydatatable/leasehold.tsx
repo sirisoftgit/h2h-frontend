@@ -163,7 +163,6 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
 
     onChange?.(newLeasehold);
 
-    console.log("test: ", newLeasehold);
     popupRef.current?.closePopup();
   };
 
