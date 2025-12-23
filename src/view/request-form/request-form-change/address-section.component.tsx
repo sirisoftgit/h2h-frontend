@@ -33,21 +33,52 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
         ISubDistrictMaster[]
     >([]);
 
-    const handleChange = (
-        path: string[],
-        valueInput: any
-    ) => {
-        const newValue = structuredClone(value)
+    // const handleChange = (
+    //     path: string[],
+    //     valueInput: any
+    // ) => {
 
-        let obj: any = newValue
+    //     console.log("path", path, "value", valueInput)
+    //     console.log(typeof value?.address?.provinceId); // number หรือ string
+    //     console.log(typeof provinceDropDown?.[0]?.provinceId); // number หรือ string
+
+    //     const newValue = structuredClone(value)
+
+    //     let obj: any = newValue
+    //     for (let i = 0; i < path.length - 1; i++) {
+    //         obj[path[i]] ??= {}
+    //         obj = obj[path[i]]
+    //     }
+
+    //     obj[path[path.length - 1]] = valueInput
+    //     onChange?.(newValue)
+    // }
+
+    type Patch = { path: string[]; value: any };
+
+    const setAtPath = (root: any, path: string[], v: any) => {
+        let obj = root;
         for (let i = 0; i < path.length - 1; i++) {
-            obj[path[i]] ??= {}
-            obj = obj[path[i]]
+            obj[path[i]] ??= {};
+            obj = obj[path[i]];
+        }
+        obj[path[path.length - 1]] = v;
+    };
+
+    const handleChange = (path: string[] | null, valueInput: any) => {
+        const newValue = structuredClone(value);
+
+        // ✅ batch mode
+        if (Array.isArray(valueInput)) {
+            (valueInput as Patch[]).forEach(p => setAtPath(newValue, p.path, p.value));
+            onChange?.(newValue);
+            return;
         }
 
-        obj[path[path.length - 1]] = valueInput
-        onChange?.(newValue)
-    }
+        // ✅ single mode (เหมือนเดิม)
+        setAtPath(newValue, path as string[], valueInput);
+        onChange?.(newValue);
+    };
 
     const handleGetData = () => {
         if (id && id.length > 0) {
@@ -59,7 +90,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                         setSubDistrictDropDown(res.subDistricts);
                     })
                     .catch((err) => {
-                        error({title:err.error})
+                        error({ title: err.error })
                     });
             })
         }
@@ -144,31 +175,50 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                         value?.address?.provinceId ??
                         undefined
                     }
+                    // onChange={(val, data) => {
+                    //     if (data) {
+                    //         handleChange(
+                    //             ["address", "provinceId"],
+                    //             data.provinceId
+                    //         );
+                    //         if (
+                    //             data.provinceId !==
+                    //             value?.address?.provinceId
+                    //         ) {
+                    //             handleChange(
+                    //                 ["address", "districtId"],
+                    //                 undefined
+                    //             );
+                    //             setDistrictTypeDropDown([]);
+                    //         }
+                    //     } else {
+                    //         handleChange(
+                    //             ["address", "provinceId"],
+                    //             undefined
+                    //         );
+                    //         handleChange(
+                    //             ["address", "districtId"],
+                    //             undefined
+                    //         );
+                    //         setDistrictTypeDropDown([]);
+                    //     }
+                    // }}
                     onChange={(val, data) => {
                         if (data) {
-                            handleChange(
-                                ["address", "provinceId"],
-                                data.provinceId
-                            );
-                            if (
-                                data.provinceId !==
-                                value?.address?.provinceId
-                            ) {
-                                handleChange(
-                                    ["address", "districtId"],
-                                    undefined
-                                );
-                                setDistrictTypeDropDown([]);
-                            }
+                            handleChange(null, [
+                                { path: ["address", "provinceId"], value: data.provinceId },
+                                { path: ["address", "districtId"], value: undefined },
+                                { path: ["address", "subDistrictId"], value: undefined },
+                                { path: ["address", "postalCode"], value: undefined },
+                            ]);
+                            setDistrictTypeDropDown([]);
                         } else {
-                            handleChange(
-                                ["address", "provinceId"],
-                                undefined
-                            );
-                            handleChange(
-                                ["address", "districtId"],
-                                undefined
-                            );
+                            handleChange(null, [
+                                { path: ["address", "provinceId"], value: undefined },
+                                { path: ["address", "districtId"], value: undefined },
+                                { path: ["address", "subDistrictId"], value: undefined },
+                                { path: ["address", "postalCode"], value: undefined },
+                            ]);
                             setDistrictTypeDropDown([]);
                         }
                     }}
@@ -234,11 +284,11 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                             setDistrictTypeDropDown([]);
                             setSubDistrictDropDown([]);
                         } else {
-                            AddressService.getDistrictMasterByProvinceId(
-                                value?.address?.provinceId
+                            RequestFormService.getRegistrationCreate(undefined,
+                                value?.address?.provinceId, undefined
                             )
                                 .then((res) => {
-                                    setDistrictTypeDropDown(res.district);
+                                    setDistrictTypeDropDown(res.districts);
                                 })
                                 .catch((err) => {
                                     error({ title: err.error });
@@ -256,12 +306,12 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                         value?.address?.subDistrictId ??
                         undefined
                     }
-                    onChange={(val) =>
-                        handleChange(
-                            ["address", "subDistrictId"],
-                            val
-                        )
-                    }
+                    onChange={(val, data) => {
+                        handleChange(null, [
+                            { path: ["address", "subDistrictId"], value: val },
+                            { path: ["address", "postalCode"], value: data?.postalCode ?? undefined },
+                        ]);
+                    }}
                     labelKey="dbdSubDistrictName"
                     valueKey="subDistrictId"
                     placeholder="เลือกตำบล/แขวง"
@@ -281,7 +331,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                         ) {
                             setSubDistrictDropDown([]);
                         } else {
-                            AddressService.getSubDistrictByDistrictId(
+                            RequestFormService.getRegistrationCreate(undefined, undefined,
                                 value?.address?.districtId
                             )
                                 .then((res) => {

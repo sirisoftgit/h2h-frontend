@@ -242,7 +242,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id ,isEdit}) =
                 onChange={(val) =>
                   handleChange("titleDeedTypeOtherDetail", val)
                 }
-                disabled={!isTitleDeedOther && !isEdit}
+                disabled={!isTitleDeedOther || !isEdit}
               />
             </BaseForm>
 

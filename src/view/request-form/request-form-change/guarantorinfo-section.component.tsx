@@ -444,7 +444,9 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                             <Dropdown
                                 data={subDistrictDropDown}
                                 value={formData.address?.subDistrictId ?? undefined}
-                                onChange={(val) => handleChange(["address", "subDistrictId"], val)}
+                                onChange={(val,data) => { handleChange(["address", "subDistrictId"], val)
+                                    handleChange(["address", "postalCode"], data?.postalCode)
+                                }}
                                 labelKey="dbdSubDistrictName"
                                 valueKey="subDistrictId"
                                 placeholder="เลือกตำบล/แขวง"
