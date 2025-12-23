@@ -53,9 +53,9 @@ interface Props {
   id?: number[]
   submited?: boolean
   isEdit: boolean
-  status?:number
+  status?: number
 }
-const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, isEdit ,status=0}) => {
+const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, isEdit, status = 0 }) => {
 
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([]);
 
@@ -316,8 +316,9 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
         <div className="w-full col-span-2">
           <DataTableEdit
             addButtonText="เพิ่ม"
-            showAdd
-            showAction
+            showAdd={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)))}
+            showAction={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)))}
+            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
             addFunction={() => {
               const prev = value?.juristicInfo?.juristicSignatory ?? []
               handleChange(["juristicInfo", "juristicSignatory"], [

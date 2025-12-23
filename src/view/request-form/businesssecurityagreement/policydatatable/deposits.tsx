@@ -66,7 +66,6 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit,stat
 
     onChange?.(newDeposits);
 
-    console.log("test: ", newDeposits);
     popupRef.current?.closePopup();
   };
 

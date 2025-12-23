@@ -61,7 +61,6 @@ const SuperCheckerAssignTask: React.FC = () => {
         showLoading()
         //call Dropdown
         RequestFormService.getMakerCheckerDropdown().then(res => {
-            console.log(res)
             setMakerDropdown(res.maker)
             setCheckerDropdown(res.checker)
             hideLoading()

@@ -65,7 +65,6 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
   const [editIndex, setEditIndex] = useState<number | null>(null);
 
   const handleEdit = (row: any, index: number) => {
-    console.log("Inventory Row: ", row);
     setSelectedInventory(row);
     setEditIndex(index);
     popupRef.current?.openPopup();
@@ -153,7 +152,6 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
 
     onChange?.(newInventory);
 
-    console.log("test: ", newInventory);
     popupRef.current?.closePopup();
   };
 

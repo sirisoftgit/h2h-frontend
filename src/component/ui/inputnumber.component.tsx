@@ -67,7 +67,6 @@ const InputNumberFormat = memo(
     };
 
     const handleBlur = () => {
-      console.log()
       setIsFocused(false);
       if (value === undefined || value === null) {
         onChange(null); 
