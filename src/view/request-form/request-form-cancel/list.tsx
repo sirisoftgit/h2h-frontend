@@ -27,6 +27,8 @@ import DataTableEdit from "../../../component/ui/datatableedit.component";
 import RequestFormService from "../../../service/requestform.service";
 import NullContent from "../../../component/nullcontent.component";
 import { INPUT_CONTROL } from "../../../const/requestform.const";
+import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
+import { api } from "../../../service/http.service";
 
 type Params = {
     id?: string;
@@ -75,7 +77,9 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const { openConfirmDialog } = useDialog();
 
     const popupRejectRef = useRef<IPopupRef>(null);
+    const popupRejectDraftRef = useRef<IPopupRef>(null);
     const [rejectReason, setRejectReason] = useState<string>()
+    const [rejectDraftReason, setRejectDraftReason] = useState<string>()
 
     useEffect(() => {
         showLoading();
@@ -94,7 +98,64 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                 });
                 setPolicyData(res.oldRequestForm.assetItem || {});
                 if (true) {//download old files
+                    showLoading();
+                    RequestFormFileAttachmentService.getFileAttachmentTemplate(res.oldRequestForm.requestFormId ?? "").then(res => {
+                        const convertLink = [...res.attachmentGroups]
+                        const errorTemplates: string[] = []
 
+                        const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
+                            showLoading()
+                            if (groupIndex < group.length) {
+                                if (group[groupIndex].templates.length > 0) {
+                                    if (templateIndex < group[groupIndex].templates.length) {
+                                        if (group[groupIndex].templates[templateIndex].attachmentItems.length > 0) {
+                                            if (fileIndex < group[groupIndex].templates[templateIndex].attachmentItems.length) {
+                                                if (group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].isDelete === true) {
+                                                    recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                    return
+                                                }
+                                                api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                                                    group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
+                                                    recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                }).catch(error => {
+                                                    console.error(error)
+                                                    recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                })
+                                            }
+                                            else {
+                                                recursiveGroup(group, groupIndex, templateIndex + 1, 0)
+                                            }
+                                        }
+                                        else {
+                                            if (group[groupIndex].templates[templateIndex].isRequired) {
+                                                errorTemplates.push(group[groupIndex].templates[templateIndex].templateNameEn)
+                                            }
+                                            recursiveGroup(group, groupIndex, templateIndex + 1, 0)
+                                        }
+                                    }
+                                    else {
+                                        recursiveGroup(group, groupIndex + 1, 0, 0)
+                                    }
+                                }
+                                else {
+                                    recursiveGroup(group, groupIndex + 1, 0, 0)
+                                }
+                            }
+                            else {
+                                setTemplate(convertLink)
+                                if (errorTemplates.length) {
+                                    setErrorTemplateName([...errorTemplates])
+                                }
+                            }
+                            hideLoading()
+                        }
+
+                        recursiveGroup(res.attachmentGroups, 0, 0, 0)
+                        hideLoading()
+                    }).catch(err => {
+                        error({ title: err.error })
+                        hideLoading()
+                    })
                 }
                 //---------
 
@@ -112,7 +173,18 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                 hideLoading();
 
                 if ((res.statusId ?? 0) >= 2) {
+                    showLoading()
+                    api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
+                        setDownloadUrl(newlink)
+                        hideLoading()
+                    }).catch(error => {
+                        console.error(error)
+                        hideLoading()
+                    })
+                    //get new request template
+                    if ((res.statusId ?? 0) >= 3) {
 
+                    }
                 }
             })
             .catch((err) => {
@@ -122,21 +194,30 @@ const InsuranceregistrationCancelPage: React.FC = () => {
 
     }, [mode, id]);
 
-    const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject" | "send approve") => {
+    const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject" | "send approve" | "reject approve" | "save approve") => {
         if (saveMode === "reject") {
+            setRejectReason(undefined)
             popupRejectRef.current?.openPopup()
+            return
+        }
+        if (saveMode === "reject approve") {
+            setRejectDraftReason(undefined)
+            popupRejectDraftRef.current?.openPopup()
             return
         }
         openConfirmDialog({
             title: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกัน" :
                 saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกัน" :
                     saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน" :
-                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกัน" : "",
+                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกัน" :
+                            saveMode === "save approve" ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจ" : "",
             message: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกันใช่หรือไม่ ?" :
                 saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
                     saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
-                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" : "",
-
+                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" :
+                            saveMode === "save approve" ? (
+                                true/*pls logic is not legacy*/ ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?" : '<p>ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?</p><p>หมายเหตุ : ร่างสัญญาที่ยกเลิกจะกลับไปอยู่สถานะ "รายการรอสร้างสัญญาหลักประกันทางธรุกิจ"</p>'
+                            ) : "",
             onConfirm: () => {
 
             },
@@ -146,6 +227,10 @@ const InsuranceregistrationCancelPage: React.FC = () => {
 
     const handleSaveReject = () => {
         if (rejectReason === undefined || rejectReason === "") return
+    }
+
+    const handleSaveRejectDraft = () => {
+        if (rejectDraftReason === undefined || rejectDraftReason === "") return
     }
 
     const handleChange = (path: (string | number)[], index: number, value: any) => {
@@ -166,7 +251,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
 
     return (
         <>
-            <Layout header="จดยกเลิกสัญญาหลักประกัน">
+            <Layout header="จดยกเลิกสัญญาหลักประกัน" minHeightScreen={false}>
                 <div className="space-y-8 mt-8 px-4">
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
                         <DBDresponseform />
@@ -436,7 +521,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                 text="ไม่อนุมัติ"
                                 bgColor={"#ffe0b2"}
                                 textColor="#f17e1c"
-                                onClick={() => handleSave("reject")}
+                                onClick={() => handleSave("reject approve")}
                             />
                         </div>
                         <div className="w-[100px] h-[40px]">
@@ -444,7 +529,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                 text="อนุมัติ"
                                 bgColor={`${COLORS.GREEN[600]}`}
                                 textColor="#ffffff"
-                                onClick={() => { }}
+                                onClick={() => handleSave("save approve")}
                             />
                         </div>
                     </>}
@@ -460,7 +545,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     <div className="flex mt-6 space-x-4 mb-4">
                         <div className="ml-auto flex space-x-4">
                             <Button
-                                text="ย้อนกลับ"
+                                text="ยกเลิก"
                                 bgColor={`${COLORS.BLACK[500]}`}
                                 textColor="white"
                                 className="p-[12px] text-[16px]"
@@ -469,12 +554,49 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                 }}
                             />
                             <Button
-                                text="บันทึก"
+                                text="ยืนยัน"
                                 className="p-[12px] text-[16px]  min-w-[100px]"
                                 onClick={handleSaveReject}
                             />
                         </div>
                     </div>
+                </div>
+            </PopupDialog>
+            <PopupDialog ref={popupRejectDraftRef} header="ยืนยันยกเลิกสัญญาหลักประกัน" width="w-[500px]">
+                <div className="w-full px-4">
+                    {
+                        <>
+                            <BaseForm label="เหตุผลการยกเลิกร่างสัญญาหลักประกัน" required>
+                                <textarea value={rejectDraftReason} onChange={(e) => setRejectDraftReason(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                                    placeholder="เหตุผลการยกเลิกร่างสัญญาหลักประกัน" rows={4}>
+                                </textarea>
+                            </BaseForm>
+                            <p>
+                                หมายเหตุ : ร่างสัญญาที่ไม่อนุมัติยกเลิกร่างจะกลับไปอยู่สถานะ
+                            </p>
+                            <p>
+                                "อยู่ระหว่างร่างสัญญาหลักประกันทางธรุกิจ"
+                            </p>
+                            <div className="flex mt-6 space-x-4 mb-4">
+                                <div className="ml-auto flex space-x-4">
+                                    <Button
+                                        text="ยกเลิก"
+                                        bgColor={`${COLORS.BLACK[500]}`}
+                                        textColor="white"
+                                        className="p-[12px] text-[16px]"
+                                        onClick={() => {
+                                            popupRejectDraftRef.current?.closePopup()
+                                        }}
+                                    />
+                                    <Button
+                                        text="ยืนยัน"
+                                        className="p-[12px] text-[16px]  min-w-[100px]"
+                                        onClick={handleSaveRejectDraft}
+                                    />
+                                </div>
+                            </div>
+                        </>
+                    }
                 </div>
             </PopupDialog>
         </>

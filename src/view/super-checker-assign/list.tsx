@@ -133,6 +133,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                 onConfirm: () => {
                     showLoading()
                     RequestFormService.assignTask(assignList).then(res => {
+                        success({title:"บันทึกข้อมูลสำเร็จ"})
                         hideLoading()
                         const p = pagging;
                         p.page = 1;
