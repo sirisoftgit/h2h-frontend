@@ -13,6 +13,8 @@ const RequestFormController = (
       <Route path="/request-form" element={<RequestFormList />} />
       <Route path="/request-form/search-for-create" element={<RequestFormSearchCreateNew />} />
       <Route path="/request-form/search-for-create/:mode" element={<RequestFormSearchCreateEdit />} />
+    </Route>
+    <Route element={<ProtectedRoute permissionCat={[3,4]} />}>
 
       <Route path="/request-form/insuranceregistration/:id" element={<Insuranceregistration />} />
       <Route path="/request-form/fileattachment/:id" element={<FileAttachment />} />
