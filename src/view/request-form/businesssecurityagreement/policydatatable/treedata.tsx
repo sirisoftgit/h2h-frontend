@@ -173,8 +173,16 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, isEdit, st
             header="หลักทรัพย์ประเภทไม้ยืนต้น"
             data={value ?? []}
             columns={[
-              { header: "ประเภทเอกสารสิทธิ", key: "snapDbdTitleDeedTypeName" },
-              { header: "เลขที่เอกสารสิทธิ", key: "snapDbdTitleDeedTypeCode" },
+              {
+                header: "ประเภทเอกสารสิทธิ", key: "titleDeedTypeId"
+                , render: (row: IAssetItemTree) => {
+                  const type = titleDeed.find(
+                    (type) => type.titleDeedTypeId === row.titleDeedTypeId
+                  );
+                  return type ? type.dbdTitleDeedTypeName : "-";
+                }
+              },
+              { header: "เลขที่เอกสารสิทธิ", key: "titleDeedNumber" },
               { header: "ไร่", key: "raiQuantity" },
               { header: "งาน", key: "nganQuantity" },
               { header: "ตารางวา", key: "squareWaQuantity" },

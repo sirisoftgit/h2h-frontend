@@ -180,8 +180,13 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 }
               },
               {
-                header: "ชนิด/ประเภทสิทธิเรียกร้อง แบบเจาะจง/ไม่เจาะจง",
-                key: "snapDbdClaimSpecificDebtorCode",
+                header: "ชนิด/ประเภทสิทธิเรียกร้อง แบบเจาะจง/ไม่เจาะจง",key: "contractTypeId"  
+                , render: (row: IAssetItemClaimRight) => {
+                  const type = contractTypeDropDown.find(
+                    (type) => type.contractTypeId === row.contractTypeId
+                  );
+                  return type ? type.dbdContractTypeName : "-";
+                }
               },
               { header: "เลขที่สัญญา/เอกสารสิทธิ", key: "contractNumber" },
               {
