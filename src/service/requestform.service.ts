@@ -44,6 +44,15 @@ const RequestFormService = {
     return api.post(`/api/registeration/getsome`, { ...paging });
   },
 
+  //dashboard
+  async dashboardMCOption(): Promise<IRequestFormDashboard> {
+    return api.get(`/api/registeration/filter-option-checker`);
+  },
+
+  async dashboardMCSearch(paging: IPaggingSearch): Promise<IResPagging<IRequestFormList>> {
+    return api.post(`/api/registeration/getsomechecker`, { ...paging });
+  },
+
   // async getRegistrationCreate(id: number): Promise<IRegistrationCreate> {
   //   return api.get(`/api/registeration/create/${id}`,)
   // },
