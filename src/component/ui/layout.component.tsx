@@ -4,11 +4,12 @@ interface ILayoutProps {
   header?: string;
   children: React.ReactNode;
   className?: string;
+  minHeightScreen?:boolean
 }
 
-const Layout = ({ header, children, className = "" }: ILayoutProps) => {
+const Layout = ({ header, children, className = "" ,minHeightScreen=true}: ILayoutProps) => {
   return (
-    <div className={`min-h-[calc(100vh-40px-70px)] w-full bg-[#f4f4f4] pt-6 pb-5 flex justify-center ${className}`}>
+    <div className={`${minHeightScreen?"min-h-[calc(100vh-40px-70px)]":""} w-full bg-[#f4f4f4] pt-6 pb-5 flex justify-center ${className}`}>
       <div className="w-full max-w-screen">
         {/* ส่วนหัว */}
         <div className="max-w-[90%] md:max-w-[95%] mx-auto mt-6">

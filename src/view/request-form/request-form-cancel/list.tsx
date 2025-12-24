@@ -166,7 +166,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
 
     return (
         <>
-            <Layout header="จดยกเลิกสัญญาหลักประกัน">
+            <Layout header="จดยกเลิกสัญญาหลักประกัน" minHeightScreen={false}>
                 <div className="space-y-8 mt-8 px-4">
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
                         <DBDresponseform />
