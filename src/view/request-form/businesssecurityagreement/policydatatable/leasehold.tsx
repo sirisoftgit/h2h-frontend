@@ -30,7 +30,7 @@ interface ILeaseholdProps {
   onChange?: (data: IAssetItemRentalRight[]) => void;
   id?: number[]
   isEdit: boolean
-  status?:number
+  status?: number
 }
 
 const mockrentalContractNumberType = [
@@ -55,7 +55,7 @@ const mockisRegisteredWithLandOffice = [
   },
 ];
 
-export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEdit ,status=0}) => {
+export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEdit, status = 0 }) => {
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -195,10 +195,23 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
             header="หลักทรัพย์ประเภทสิทธิการเช่า"
             data={value ?? []}
             columns={[
-              { header: "ชื่อสิทธิการเช่า", key: "inventoryName" },
-              { header: "เลขทะเบียนสิทธิการเช่า", key: "inventoryNo" },
-              { header: "มูลค่าหลักประกัน (บาท)", key: "policyValue" },
-              { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "usedAsCollateral" },
+              {
+                header: "ชนิด/ประเภทสิทธิการเช่า",
+                key: "rentalType",
+                render: (row: IAssetItemRentalRight) =>
+                  row.rentalType?.dbdRentalTypeName ?? "-"
+              },
+              {
+                header: "ชนิด/ประเภททรัพย์ที่เช่า", key: "rentalAssetTypeId"
+                , render: (row: IAssetItemRentalRight) => {
+                  const unit = rentalAssetTypeMasterDropDown.find(
+                    (unit) => unit.rentalAssetTypeId === row.rentalAssetTypeId
+                  );
+                  return unit ? unit.dbdRentalAssetTypeName : "-";
+                }
+              },
+              { header: "เลขที่สัญญาเช่า", key: "contractNumber" },
+              { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "guaranteeBahtAmount" },
               {
                 header: "สถานะการกรอกข้อมูล",
                 key: "status",
@@ -467,7 +480,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
             <BaseForm label="ชื่อธนาคาร" required={true}>
               <InputText
                 placeholder="ชื่อธนาคาร"
-                value={selectedLeasehold?.rentalBankName  ?? undefined}
+                value={selectedLeasehold?.rentalBankName ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange("rentalBankName", e)}
                 required
