@@ -138,7 +138,64 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 });
                 setPolicyData(res.oldRequestForm.assetItem || {});
                 if (true) {//download old files
+                    showLoading();
+                    RequestFormFileAttachmentService.getFileAttachmentTemplate(res.oldRequestForm.requestFormId ?? "").then(res => {
+                        const convertLink = [...res.attachmentGroups]
+                        const errorTemplates: string[] = []
 
+                        const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
+                            showLoading()
+                            if (groupIndex < group.length) {
+                                if (group[groupIndex].templates.length > 0) {
+                                    if (templateIndex < group[groupIndex].templates.length) {
+                                        if (group[groupIndex].templates[templateIndex].attachmentItems.length > 0) {
+                                            if (fileIndex < group[groupIndex].templates[templateIndex].attachmentItems.length) {
+                                                if (group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].isDelete === true) {
+                                                    recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                    return
+                                                }
+                                                api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                                                    group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
+                                                    recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                }).catch(error => {
+                                                    console.error(error)
+                                                    recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                })
+                                            }
+                                            else {
+                                                recursiveGroup(group, groupIndex, templateIndex + 1, 0)
+                                            }
+                                        }
+                                        else {
+                                            if (group[groupIndex].templates[templateIndex].isRequired) {
+                                                errorTemplates.push(group[groupIndex].templates[templateIndex].templateNameEn)
+                                            }
+                                            recursiveGroup(group, groupIndex, templateIndex + 1, 0)
+                                        }
+                                    }
+                                    else {
+                                        recursiveGroup(group, groupIndex + 1, 0, 0)
+                                    }
+                                }
+                                else {
+                                    recursiveGroup(group, groupIndex + 1, 0, 0)
+                                }
+                            }
+                            else {
+                                setTemplate(convertLink)
+                                if (errorTemplates.length) {
+                                    setErrorTemplateName([...errorTemplates])
+                                }
+                            }
+                            hideLoading()
+                        }
+
+                        recursiveGroup(res.attachmentGroups, 0, 0, 0)
+                        hideLoading()
+                    }).catch(err => {
+                        error({ title: err.error })
+                        hideLoading()
+                    })
                 }
                 //---------
 
@@ -159,7 +216,18 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 hideLoading();
 
                 if ((res.statusId ?? 0) >= 2) {
+                    showLoading()
+                    api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
+                        setDownloadUrl(newlink)
+                        hideLoading()
+                    }).catch(error => {
+                        console.error(error)
+                        hideLoading()
+                    })
+                    //get new request template
+                    if ((res.statusId ?? 0) >= 3) {
 
+                    }
                 }
             })
             .catch((err) => {
