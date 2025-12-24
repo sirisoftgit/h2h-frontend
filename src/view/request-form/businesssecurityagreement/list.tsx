@@ -37,6 +37,7 @@ import SingleRadio from "../../../component/ui/radiobutton.component";
 import BaseForm from "../../../component/ui/baseform.component";
 import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
 import { create } from "domain";
+import { INPUT_CONTROL } from "../../../const/requestform.const";
 
 type Params = {
   id?: string;
@@ -996,7 +997,7 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </Link>
           </div>
-          {([2, 3, 5, 10].includes(status ?? 0)) && <>
+          {(INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && <>
             <div className="w-[90px] h-[40px]">
               <a href={downloadUrl} target="_blank">
                 <Button
@@ -1067,7 +1068,7 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </div>
           </>}
-          {([4, 7, 8, 9].includes(status ?? 0)) && <>
+          {(INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0)) && <>
             <div className="w-[65px] h-[40px]">
               <Button
                 text="ส่งคืน"
@@ -1082,6 +1083,24 @@ const InsuranceregistrationPage: React.FC = () => {
                 bgColor={`${COLORS.GREEN[600]}`}
                 textColor="#ffffff"
                 onClick={() => { handleSave("send approve") }}
+              />
+            </div>
+          </>}
+          {(INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && <>
+            <div className="w-[82px] h-[40px]">
+              <Button
+                text="ไม่อนุมัติ"
+                bgColor={"#ffe0b2"}
+                textColor="#f17e1c"
+                onClick={() => handleSave("reject")}
+              />
+            </div>
+            <div className="w-[100px] h-[40px]">
+              <Button
+                text="อนุมัติ"
+                bgColor={`${COLORS.GREEN[600]}`}
+                textColor="#ffffff"
+                onClick={() => {  }}
               />
             </div>
           </>}
