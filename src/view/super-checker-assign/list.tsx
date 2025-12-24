@@ -74,7 +74,7 @@ const SuperCheckerAssignTask: React.FC = () => {
 
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();
-        RequestFormService.dashboardSearch(pagging).then(res => {
+        RequestFormService.dashboardMCSearch(pagging).then(res => {
             setTotalPage(res.total_pages);
             setTotalItem(res.total);
             setTableData(res.data)
