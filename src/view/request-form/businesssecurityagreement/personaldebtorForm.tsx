@@ -316,7 +316,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
         <div className="w-full col-span-2">
           <DataTableEdit
             addButtonText="เพิ่ม"
-            showAdd={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)))}
+            showAdd={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)) || (value?.juristicInfo?.juristicSignatory?.length ?? 0) == 3)}
             showAction={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)))}
             disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
             addFunction={() => {
