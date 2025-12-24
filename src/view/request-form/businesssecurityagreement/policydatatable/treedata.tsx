@@ -173,8 +173,16 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, isEdit, st
             header="หลักทรัพย์ประเภทไม้ยืนต้น"
             data={value ?? []}
             columns={[
-              { header: "ประเภทเอกสารสิทธิ", key: "snapDbdTitleDeedTypeName" },
-              { header: "เลขที่เอกสารสิทธิ", key: "snapDbdTitleDeedTypeCode" },
+              {
+                header: "ประเภทเอกสารสิทธิ", key: "titleDeedTypeId"
+                , render: (row: IAssetItemTree) => {
+                  const type = titleDeed.find(
+                    (type) => type.titleDeedTypeId === row.titleDeedTypeId
+                  );
+                  return type ? type.dbdTitleDeedTypeName : "-";
+                }
+              },
+              { header: "เลขที่เอกสารสิทธิ", key: "titleDeedNumber" },
               { header: "ไร่", key: "raiQuantity" },
               { header: "งาน", key: "nganQuantity" },
               { header: "ตารางวา", key: "squareWaQuantity" },
@@ -501,6 +509,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, isEdit, st
                   );
                 }}
                 showDelete
+                disableRowKey="isDisable"
                 deleteFunction={(_, index) => {
                   const prev = selectedTree?.treeTypes ?? [];
                   const next = prev.slice();
@@ -549,7 +558,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, isEdit, st
 
                             handleChange(["treeTypes"], next);
                           }}
-                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))|| row.isDisable  }
                         />
                       );
                     }
@@ -560,7 +569,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, isEdit, st
                     class: "font-medium whitespace-nowrap min-w-[200px]",
                     placeHolder: "รายละเอียดชนิดพันธ์ุไม้",
                     maxLength: 100,
-                    disabled: (row) => (row.treeTypeId !== 77 || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))),
+                    disabled: (row) => (row.treeTypeId !== 77 || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) || row.isDisable),
                   },
                   {
                     header: "จำนวน (ต้น)",
@@ -570,7 +579,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, isEdit, st
                     class: "font-medium whitespace-nowrap min-w-[200px]",
                     placeHolder: "จำนวน (ต้น)",
                     maxLength: 50,
-                    disabled: (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)),
+                    disabled: (row) => (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status) || row.isDisable),
                   },
                 ]}
 

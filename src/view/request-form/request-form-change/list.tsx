@@ -122,7 +122,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 setStatus(res.statusId)
                 setCheckBox(res.changeRegistrationOptions)
                 setCurrentEditTarget(res.selectedChangeOptions)
-                //fortest
+                //forperson
                 setGuarantorData(res.oldRequestForm.collacteralOwnerInfos || []);
                 setDebtorData(res.oldRequestForm.debtorInfo || {});
                 setApprovalData(res.oldRequestForm);
@@ -164,7 +164,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             });
 
     }, [mode, id]);
-    
+
 
     const handleConfirmDelete = (section: number) => {
         openConfirmDialog({
@@ -606,57 +606,59 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 </div>
 
 
-                                {Is &&
-                                    guarantorDataChange.map((test, parent_index) => (
-                                        <div key={test.cifNumber ?? parent_index}>
-                                            <h3 className="mt-[12px] font-bold">
-                                                ผู้มีอำนาจลงนาม (CIF : {test.cifNumber})
-                                            </h3>
+                                {guarantorDataChange.map((person, parent_index) => {
+                                        if(person.personType?.personTypeId !== 2) return <></>
+                                     return <div key={person.cifNumber ?? parent_index}>
+                                        <h3 className="mt-[30px] font-bold ">
+                                            ผู้มีอำนาจลงนาม (CIF : {person.cifNumber})
+                                        </h3>
 
-                                            <div className="w-full col-span-2">
-                                                <DataTableEdit
-                                                    addButtonText="เพิ่ม"
-                                                    showAdd={(test?.juristicInfo?.juristicSignatory?.length ?? 0) < 3}
-                                                    showAction
-                                                    addFunction={() => {
-                                                        const prev = test?.juristicInfo?.juristicSignatory ?? []
+                                        <div className="w-full col-span-2">
+                                            <DataTableEdit
+                                                addButtonText="เพิ่ม"
+                                                showAdd={(person?.juristicInfo?.juristicSignatory?.length ?? 0) < 3}
+                                                showAction
+                                                addFunction={() => {
+                                                    const prev = person?.juristicInfo?.juristicSignatory ?? []
 
-                                                        if (prev.length >= 3) return
+                                                    if (prev.length >= 3) return
 
-                                                        handleChange(["juristicInfo", "juristicSignatory"], parent_index, [
-                                                            ...prev,
-                                                            { juristicSignatoryID: 0, signatoryName: "", juristicInfoID: 0 },
-                                                        ])
-                                                    }}
-                                                    showDelete
-                                                    deleteFunction={(_, index) => {
-                                                        const prev = test?.juristicInfo?.juristicSignatory ?? []
-                                                        const next = prev.slice()
-                                                        next.splice(index, 1)
-                                                        handleChange(["juristicInfo", "juristicSignatory"], parent_index, next)
-                                                    }}
-                                                    onChange={(newRow, index) => {
-                                                        const prev = test?.juristicInfo?.juristicSignatory ?? []
-                                                        const next = [...prev]
-                                                        next[index] = newRow
-                                                        handleChange(["juristicInfo", "juristicSignatory"], parent_index, next)
-                                                    }}
-                                                    data={test?.juristicInfo?.juristicSignatory ?? []}
-                                                    columns={[
-                                                        {
-                                                            header: "ชื่อผู้มีอำนาจลงนาม",
-                                                            key: "signatoryName",
-                                                            required: true,
-                                                            class: "font-medium whitespace-nowrap min-w-[800px]",
-                                                            placeHolder: "ชื่อผู้มีอำนาจลงนาม",
-                                                            maxLength: 51,
-                                                        },
-                                                    ]}
-                                                    submited={submited}
-                                                />
-                                            </div>
+                                                    handleChange(["juristicInfo", "juristicSignatory"], parent_index, [
+                                                        ...prev,
+                                                        { juristicSignatoryID: 0, signatoryName: "", juristicInfoID: 0 },
+                                                    ])
+                                                }}
+                                                showDelete
+                                                deleteFunction={(_, index) => {
+                                                    const prev = person?.juristicInfo?.juristicSignatory ?? []
+                                                    const next = prev.slice()
+                                                    next.splice(index, 1)
+                                                    handleChange(["juristicInfo", "juristicSignatory"], parent_index, next)
+                                                }}
+                                                onChange={(newRow, index) => {
+                                                    const prev = person?.juristicInfo?.juristicSignatory ?? []
+                                                    const next = [...prev]
+                                                    next[index] = newRow
+                                                    handleChange(["juristicInfo", "juristicSignatory"], parent_index, next)
+                                                }}
+                                                data={person?.juristicInfo?.juristicSignatory ?? []}
+                                                columns={[
+                                                    {
+                                                        header: "ชื่อผู้มีอำนาจลงนาม",
+                                                        key: "signatoryName",
+                                                        required: true,
+                                                        class: "font-medium whitespace-nowrap min-w-[800px]",
+                                                        placeHolder: "ชื่อผู้มีอำนาจลงนาม",
+                                                        maxLength: 51,
+                                                    },
+                                                ]}
+                                                submited={submited}
+                                            />
                                         </div>
-                                    ))}
+                                    </div>
+                                })}
+
+                               
 
 
                             </ShareSection>

@@ -8,7 +8,7 @@ const SuperCheckerAssignController = (
     <Route element={<ProtectedRoute permissionCat={[3]} />}>
       <Route path="/super-checker-assign" element={<SuperCheckerAssignTask />} />
     </Route>
-    <Route element={<ProtectedRoute permissionCat={[3]} />}>
+    <Route element={<ProtectedRoute permissionCat={[4]} />}>
       <Route path="/maker-checker-task" element={<RequestFormListForMakerChecker />} />
     </Route>
   </>

@@ -311,8 +311,9 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
       {/* {Is && (
         <InputText />
       )} */}
-
-      {Is && (
+      
+    {/*ซ้อนผู้มีอำนาจลงนาม */}
+      {Is && !Is && (
         <div className="w-full col-span-2">
           <DataTableEdit
             addButtonText="เพิ่ม"
