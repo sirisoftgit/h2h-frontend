@@ -25,7 +25,7 @@ interface IPaggingWithCardStatus extends IPaggingSearch {
 }
 
 interface ISearch {
-    branchId?: number,
+    branchCode?: string,
     statusId?: number,
     cifNumber?: string,
     loanContractNumber?: string
@@ -72,7 +72,7 @@ const RequestFormListForMakerChecker: React.FC = () => {
 
     useEffect(() => {
         showLoading()
-        RequestFormService.dashboardOption().then((res) => {
+        RequestFormService.dashboardMCOption().then((res) => {
             setDashboardMapping(res)
             hideLoading()
             handleSearch({ ...pagging, cardStatus: "all" }, { assetTypeId: assetTypeId })
@@ -129,7 +129,7 @@ const RequestFormListForMakerChecker: React.FC = () => {
 
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();
-        RequestFormService.dashboardSearch(pagging).then(res => {
+        RequestFormService.dashboardMCSearch(pagging).then(res => {
             setTotalPage(res.total_pages);
             setTotalItem(res.total);
             setTableData(res.data)
@@ -248,12 +248,12 @@ const RequestFormListForMakerChecker: React.FC = () => {
                                     <BaseForm className="text-[14px]" label="สาขาที่ทำการ">
                                         <Dropdown
                                             data={dashboardMapping.baacBranches}
-                                            value={search.branchId}
+                                            value={search.branchCode}
                                             onChange={(val, branch) => {
                                                 if (branch) {
-                                                    handleSearchChange("branchId", branch.baacBranchId)
+                                                    handleSearchChange("branchCode", branch.branchCode)
                                                 } else {
-                                                    handleSearchChange("branchId", undefined)
+                                                    handleSearchChange("branchCode", undefined)
                                                 }
                                             }
                                             }
@@ -261,7 +261,7 @@ const RequestFormListForMakerChecker: React.FC = () => {
                                             valueKey="baacBranchId"
                                             placeholder="สาขาที่ทำการ"
                                             onClear={() => {
-                                                handleSearchChange("branchId", undefined)
+                                                handleSearchChange("branchCode", undefined)
                                             }
                                             }
                                             onOpen={() => { }}
