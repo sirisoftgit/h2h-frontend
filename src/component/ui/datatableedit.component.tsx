@@ -34,6 +34,7 @@ interface IDataTableEditProps<T> {
     disabled?: boolean,
 
     errorMessages?: any[],
+    disableRowKey?: keyof T
 }
 
 export default function DataTableEdit<
@@ -52,7 +53,8 @@ export default function DataTableEdit<
     deleteFunction = () => { },
     submited = false,
     disabled = false,
-    errorMessages = undefined
+    errorMessages = undefined,
+    disableRowKey = undefined
 }: IDataTableEditProps<T>) {
     return (
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
@@ -162,17 +164,19 @@ export default function DataTableEdit<
 
                                     {showAction && (
                                         <td className="py-3 px-4 flex gap-2 justify-center items-center">
-                                            {showDelete &&
+                                            {showDelete && (disableRowKey? !row[disableRowKey]: true) &&
                                                 <TooltipCustom title="ลบข้อมูล">
                                                     <Button
                                                         iconSrc="/icons/delete.svg"
                                                         outline
-                                                        bgColor="RED.500"
+                                                        bgColor={
+                                                            disableRowKey? row[disableRowKey] === true ? "BLACK.200":"RED.500" :"RED.500"
+                                                        }
                                                         className="!w-[42px] !h-[32px]"
                                                         onClick={() =>
                                                             deleteFunction(row, index)
                                                         }
-
+                                                        disabled ={disableRowKey? row[disableRowKey]: false}
                                                     />
                                                 </TooltipCustom>
                                             }
