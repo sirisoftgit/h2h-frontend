@@ -568,6 +568,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     value={guarantorDataChange || []}
                                     mode={mode}
                                     id={assetId}
+                                    isEdit={isEdit || false}
                                     control={currentEditTarget}
                                 />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลผู้ให้หลักประกัน</div>
@@ -677,6 +678,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     onChange={setDebtorDataChange}
                                     mode={mode}
                                     id={assetId}
+                                    isEdit={isEdit || false}
                                     submited={submited}
                                     control={currentEditTarget} />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลลูกหนี้</div>
@@ -695,6 +697,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     value={debtorDataChange}
                                     onChange={setDebtorDataChange}
                                     mode={mode}
+                                    isEdit={isEdit || false}
                                     id={assetId}
                                     submited={submited} />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลที่อยู่ลูกหนี้</div>
@@ -717,7 +720,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <div className={`${currentEditTarget.includes(1) ? "" : "hidden"} w-full`}>
                             <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true}
                                 onDelete={() => { handleConfirmDelete(1) }}>
-                                <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} />
+                                <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} isEdit={isEdit || false} status={status} />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน</div>
                                 <textarea value={policyDataChangeDetail} onChange={(e) => setPolicyDataChangeDetail(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
                                     placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">

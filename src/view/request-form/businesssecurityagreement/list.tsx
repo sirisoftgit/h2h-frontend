@@ -259,6 +259,8 @@ const InsuranceregistrationPage: React.FC = () => {
           },
         };
 
+        console.log("1", payload)
+
         if (saveMode === "draft" || saveMode === "cancel") {
           RequestFormService.putRegistrationMode(saveMode, payload)
             .then(() => {
@@ -779,6 +781,12 @@ const InsuranceregistrationPage: React.FC = () => {
             hideLoading();
             return
           }
+
+          // console.log("2", payload)
+          // hideLoading();
+          // return
+
+
           //---
           RequestFormService.putRegistrationMode(forceMode, payload)
             .then(() => {
@@ -1100,7 +1108,7 @@ const InsuranceregistrationPage: React.FC = () => {
                 text="อนุมัติ"
                 bgColor={`${COLORS.GREEN[600]}`}
                 textColor="#ffffff"
-                onClick={() => {  }}
+                onClick={() => { }}
               />
             </div>
           </>}
