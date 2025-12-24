@@ -21,6 +21,8 @@ import PersonalDebtorForm from "../businesssecurityagreement/personaldebtorForm"
 import PersonalGuarantorForm from "../businesssecurityagreement/personalhguarantorform";
 import { Approvalrequestform } from "../businesssecurityagreement/approvalrequestform";
 import { DBDresponseform } from "../businesssecurityagreement/dbdresponseform";
+import InputText from "../../../component/ui/inputtext.component";
+import SingleRadio from "../../../component/ui/radiobutton.component";
 
 type Params = {
     id?: string;
@@ -51,6 +53,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
 
     //new data set
+    const [guarantorDataChange, setGuarantorDataChange] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
     const [insuranceDataChange, setInsuranceDataChange] = useState<IinsuranceProps>({}); //ผู้ลงนาม
 
 
@@ -101,6 +104,41 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
                         <DBDresponseform />
                     </Panel>
+                    <Panel header="แก้ไข เปลี่ยนแปลง ยกเลิกสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>
+                        <p className="font-bold">การยกเลิกการจดทะเบียนสัญญาหลักประกันทางธุรกิจ</p>
+                        <div className="grid grid-cols-2">
+                            <div>
+                                <BaseForm>
+                                    <div className="grid mt-4 gap-[1rem]">
+                                        <SingleRadio
+                                            selectedValue={undefined} value={1} label={"หนี้ที่เป็นประกันระงับสิ้นไปด้วยเหตุชำระหนี้เสร็จสิ้นแล้ว"}
+                                            onChange={() => {}}
+                                        ></SingleRadio>
+                                        <SingleRadio
+                                            selectedValue={undefined} value={1} label={"ขอไถ่ถอนทรัพย์สินที่เป็นหลักประกัน"}
+                                            onChange={() => {}}
+                                        ></SingleRadio>
+                                    </div>
+                                </BaseForm>
+                            </div>
+                            <div>
+                                <BaseForm label="เมื่อวันที่">
+                                    <div className="w-full">
+                                        <InputText
+                                            placeholder="เมื่อวันที่"
+                                            value={undefined}
+                                            disabled={true}
+                                        />
+                                    </div>
+                                </BaseForm>
+                            </div>
+                        </div>
+
+                    </Panel>
+
+                    {
+
+                    }
 
                     <Panel header="ผู้ลงนาม" defaultOpen={true}>
                         <Insuranceform onChange={setInsuranceDataChange} value={insuranceDataChange} id={assetId}
