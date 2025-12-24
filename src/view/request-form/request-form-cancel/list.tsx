@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ICreditProps, IinsuranceProps, IPersonInfo, IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
@@ -24,6 +24,8 @@ import { DBDresponseform } from "../businesssecurityagreement/dbdresponseform";
 import InputText from "../../../component/ui/inputtext.component";
 import SingleRadio from "../../../component/ui/radiobutton.component";
 import DataTableEdit from "../../../component/ui/datatableedit.component";
+import RequestFormService from "../../../service/requestform.service";
+import NullContent from "../../../component/nullcontent.component";
 
 type Params = {
     id?: string;
@@ -54,16 +56,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
 
     //new data set
-    const [guarantorDataChange, setGuarantorDataChange] = useState<IPersonInfo[]>([
-        {
-            personType: {
-                personTypeId:2
-            },
-            juristicInfo:{
-                juristicSignatory:[]
-            }
-        }
-    ]); //ข้อมูลผู้ให้หลักประกัน
+    const [guarantorDataChange, setGuarantorDataChange] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
     const [insuranceDataChange, setInsuranceDataChange] = useState<IinsuranceProps>({}); //ผู้ลงนาม
 
     const [submited, setSubmited] = useState<boolean>(false);
@@ -81,6 +74,51 @@ const InsuranceregistrationCancelPage: React.FC = () => {
 
     const popupRejectRef = useRef<IPopupRef>(null);
     const [rejectReason, setRejectReason] = useState<string>()
+
+    useEffect(() => {
+        showLoading();
+        RequestFormService.getRegistrationChangeById(Number(id))
+            .then((res) => {
+                setStatus(res.statusId)
+                //forperson
+                setGuarantorData(res.oldRequestForm.collacteralOwnerInfos || []);
+                setDebtorData(res.oldRequestForm.debtorInfo || {});
+                setApprovalData(res.oldRequestForm);
+                setCreditData(res.oldRequestForm);
+                setInsuranceData({
+                    assignedRM1: res.oldRequestForm.assignedRM1,
+                    assignedRm2: res.oldRequestForm.assignedRm2,
+                    witness1: res.oldRequestForm.witness1,
+                });
+                setPolicyData(res.oldRequestForm.assetItem || {});
+                if (true) {//download old files
+
+                }
+                //---------
+
+                setCbsLoanProductSubTypeId(res.cbsLoanProductSubTypeId)
+                setCbsLoanProductTypeId(res.cbsLoanProductTypeId)
+
+                setGuarantorDataChange(res.collacteralOwnerInfos || []);
+                setInsuranceDataChange({
+                    assignedRM1: res.assignedRM1,
+                    assignedRm2: res.assignedRm2,
+                    witness1: res.witness1,
+                });
+
+                setAssetId(res.assetItem?.assetTypeId || [])
+                hideLoading();
+
+                if ((res.statusId ?? 0) >= 2) {
+
+                }
+            })
+            .catch((err) => {
+                error({ title: err.error });
+                hideLoading();
+            });
+
+    }, [mode, id]);
 
     const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject" | "send approve") => {
         if (saveMode === "reject") {
@@ -165,7 +203,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
 
                     {
                         guarantorDataChange.map((personInfo, index) => {
-                            if (personInfo.personType?.personTypeId !== 2) return <></>
+                            if (personInfo.personType?.personTypeId !== 2) return <NullContent key={index}></NullContent>
                             return <Panel header={"ผู้มีอำนาจลงนาม (CIF : " + personInfo.cifNumber + ")"} key={index} defaultOpen={true}>
                                 <DataTableEdit
                                     addButtonText="เพิ่ม"

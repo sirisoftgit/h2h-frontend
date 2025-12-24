@@ -35,6 +35,7 @@ import PersonalDebtorForm from "../businesssecurityagreement/personaldebtorForm"
 import PersonalGuarantorInfoForm from "./guarantorinfo-section.component";
 import { IRegistrationPayloadForChange } from "../../../model/request-form/change/formchange.model";
 import DataTableEdit from "../../../component/ui/datatableedit.component";
+import NullContent from "../../../component/nullcontent.component";
 
 type Params = {
     id?: string;
@@ -607,7 +608,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
 
                                 {guarantorDataChange.map((person, parent_index) => {
-                                        if(person.personType?.personTypeId !== 2) return <></>
+                                        if(person.personType?.personTypeId !== 2) return <NullContent key={parent_index}></NullContent>
                                      return <div key={person.cifNumber ?? parent_index}>
                                         <h3 className="mt-[30px] font-bold ">
                                             ผู้มีอำนาจลงนาม (CIF : {person.cifNumber})

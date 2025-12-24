@@ -42,13 +42,19 @@ export const REQUEST_FORM_STATUS_HTML: Record<number, JSX.Element> = {
     13: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[13]} truncate={true} width={"144px"} />
     </div>,
-    14: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    14: <div className="bg-[#E6FAE5] border-[#8CE988] text-[#23861F] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[14]} truncate={true} width={"144px"} />
     </div>,
-    15: <div className="bg-[#E6FAE5] border-[#8CE988] text-[#23861F] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    15: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[15]} truncate={true} width={"144px"} />
     </div>,
     16: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[16]} truncate={true} width={"144px"} />
     </div>,
+    17: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+        <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[17]} truncate={true} width={"144px"} />
+    </div>,
+    18: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+        <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[18]} truncate={true} width={"144px"} />
+    </div>
 }
