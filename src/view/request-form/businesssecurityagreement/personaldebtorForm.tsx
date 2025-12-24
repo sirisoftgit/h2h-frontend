@@ -166,6 +166,46 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
     // }
   }, [value]);
 
+  useEffect(() => {
+    const provinceId = value?.address?.provinceId;
+
+    if (!provinceId) {
+      setDistrictTypeDropDown([]);
+      setSubDistrictDropDown([]);
+      return;
+    }
+
+    RequestFormService.getRegistrationCreate(
+      undefined,
+      provinceId,
+      undefined
+    )
+      .then((res) => {
+        setDistrictTypeDropDown(res.districts);
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+  }, [value?.address?.provinceId]);
+
+  useEffect(() => {
+    const districtId = value?.address?.districtId;
+
+    if (!districtId) {
+      setSubDistrictDropDown([]);
+      return;
+    }
+
+    RequestFormService.getRegistrationCreate(undefined, undefined, districtId)
+      .then((res) => {
+        setSubDistrictDropDown(res.subDistricts);
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+  }, [value?.address?.districtId]);
+
+
   // useEffect(() => {
   //    handleGetData();
   //   if (isSyncingFromParent.current) {
@@ -311,8 +351,8 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
       {/* {Is && (
         <InputText />
       )} */}
-      
-    {/*ซ้อนผู้มีอำนาจลงนาม */}
+
+      {/*ซ้อนผู้มีอำนาจลงนาม */}
       {Is && !Is && (
         <div className="w-full col-span-2">
           <DataTableEdit
@@ -548,31 +588,22 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
             undefined
           }
           onChange={(val, data) => {
-            if (data) {
-              handleChange(
-                ["address", "provinceId"],
-                data.provinceId
-              );
-              if (
-                data.provinceId !==
-                value?.address?.provinceId
-              ) {
-                handleChange(
-                  ["address", "districtId"],
-                  undefined
-                );
-                setDistrictTypeDropDown([]);
-              }
-            } else {
-              handleChange(
-                ["address", "provinceId"],
-                undefined
-              );
-              handleChange(
-                ["address", "districtId"],
-                undefined
-              );
+            const prevProvinceId = value?.address?.provinceId;
+
+            // ถ้าเลือกค่าใหม่ (หรือเลือกจาก list)
+            const nextProvinceId = data ? data.provinceId : undefined;
+
+            // set จังหวัด
+            handleChange(["address", "provinceId"], nextProvinceId);
+
+            // ✅ ถ้าเปลี่ยนจังหวัดจริง ๆ ให้ล้าง chain ลงไปทั้งหมด
+            if (nextProvinceId !== prevProvinceId) {
+              handleChange(["address", "districtId"], undefined);
+              handleChange(["address", "subDistrictId"], undefined);
+              handleChange(["address", "postalCode"], undefined);
+
               setDistrictTypeDropDown([]);
+              setSubDistrictDropDown([]);
             }
           }}
           labelKey="dbdProvinceName"
@@ -611,11 +642,19 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
             value?.address?.districtId ??
             undefined
           }
-          onChange={(val) =>
-            handleChange(
-              ["address", "districtId"],
-              val
-            )
+          onChange={(val) => {
+            const prevDistrictId = value?.address?.districtId;
+            const nextDistrictId = val ?? undefined;
+
+            handleChange(["address", "districtId"], nextDistrictId);
+
+            // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
+            if (nextDistrictId !== prevDistrictId) {
+              handleChange(["address", "subDistrictId"], undefined);
+              handleChange(["address", "postalCode"], undefined);
+              setSubDistrictDropDown([]);
+            }
+          }
           }
           labelKey="dbdDistrictName"
           valueKey="districtId"

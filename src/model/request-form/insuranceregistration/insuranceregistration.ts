@@ -81,6 +81,7 @@ export interface IIndividualInfo {
   expiredDate?: Date
   individualId?: number;
   prefixId?: number;
+  prefixThId?:number
   prefixMaster?: IPrefixMaster
   fristNameEn?: string;
   lastNameEn?: string;

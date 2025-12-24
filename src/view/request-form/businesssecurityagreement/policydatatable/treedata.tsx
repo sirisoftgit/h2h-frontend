@@ -72,6 +72,45 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, isEdit, st
     handleGetData();
   }, []);
 
+  useEffect(() => {
+    const provinceId = selectedTree?.provinceId;
+
+    if (!provinceId) {
+      setDistrictTypeDropDown([]);
+      setSubDistrictDropDown([]);
+      return;
+    }
+
+    RequestFormService.getRegistrationCreate(
+      undefined,
+      provinceId,
+      undefined
+    )
+      .then((res) => {
+        setDistrictTypeDropDown(res.districts);
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+  }, [selectedTree?.provinceId]);
+
+  useEffect(() => {
+    const districtId = selectedTree?.districtId;
+
+    if (!districtId) {
+      setSubDistrictDropDown([]);
+      return;
+    }
+
+    RequestFormService.getRegistrationCreate(undefined, undefined, districtId)
+      .then((res) => {
+        setSubDistrictDropDown(res.subDistricts);
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+  }, [selectedTree?.districtId]);
+
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
     []
   );
@@ -346,16 +385,22 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, isEdit, st
                 data={provinceDropDown}
                 value={selectedTree?.provinceId ?? undefined}
                 onChange={(val, data) => {
-                  if (data) {
-                    handleChange("provinceId", data.provinceId);
-                    if (data.provinceId !== selectedTree?.provinceId) {
-                      handleChange("districtId", 0);
-                      setDistrictTypeDropDown([]);
-                    }
-                  } else {
-                    handleChange("provinceId", 0);
-                    handleChange("districtId", 0);
+                  const prevProvinceId = selectedTree?.provinceId;
+
+                  // ถ้าเลือกค่าใหม่ (หรือเลือกจาก list)
+                  const nextProvinceId = data ? data.provinceId : undefined;
+
+                  // set จังหวัด
+                  handleChange(["address", "provinceId"], nextProvinceId);
+
+                  // ✅ ถ้าเปลี่ยนจังหวัดจริง ๆ ให้ล้าง chain ลงไปทั้งหมด
+                  if (nextProvinceId !== prevProvinceId) {
+                    handleChange("districtId", undefined);
+                    handleChange("subDistrictId", undefined);
+                    handleChange("postalCode", undefined);
+
                     setDistrictTypeDropDown([]);
+                    setSubDistrictDropDown([]);
                   }
                 }}
                 labelKey="dbdProvinceName"
@@ -377,8 +422,20 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, isEdit, st
               <Dropdown
                 data={districtDropDown}
                 value={selectedTree?.districtId ?? undefined}
-                onChange={(val, data) =>
+                onChange={(val, data) => {
+                  const prevDistrictId = selectedTree?.districtId;
+                  const nextDistrictId = val ?? undefined;
+
                   handleChange("districtId", data ? data.districtId : 0)
+
+                  // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
+                  if (nextDistrictId !== prevDistrictId) {
+                    handleChange("subDistrictId", undefined);
+                    handleChange("postalCode", undefined);
+                    setSubDistrictDropDown([]);
+                  }
+                }
+
                 }
                 labelKey="dbdDistrictName"
                 valueKey="districtId"
@@ -558,7 +615,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, isEdit, st
 
                             handleChange(["treeTypes"], next);
                           }}
-                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))|| row.isDisable  }
+                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || row.isDisable}
                         />
                       );
                     }
