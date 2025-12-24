@@ -23,6 +23,7 @@ import { Approvalrequestform } from "../businesssecurityagreement/approvalreques
 import { DBDresponseform } from "../businesssecurityagreement/dbdresponseform";
 import InputText from "../../../component/ui/inputtext.component";
 import SingleRadio from "../../../component/ui/radiobutton.component";
+import DataTableEdit from "../../../component/ui/datatableedit.component";
 
 type Params = {
     id?: string;
@@ -53,9 +54,19 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
 
     //new data set
-    const [guarantorDataChange, setGuarantorDataChange] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
+    const [guarantorDataChange, setGuarantorDataChange] = useState<IPersonInfo[]>([
+        {
+            personType: {
+                personTypeId:2
+            },
+            juristicInfo:{
+                juristicSignatory:[]
+            }
+        }
+    ]); //ข้อมูลผู้ให้หลักประกัน
     const [insuranceDataChange, setInsuranceDataChange] = useState<IinsuranceProps>({}); //ผู้ลงนาม
 
+    const [submited, setSubmited] = useState<boolean>(false);
 
     const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
     const [selectCancelReason, setSelectCancelReason] = useState<number | undefined>(1)
@@ -97,6 +108,22 @@ const InsuranceregistrationCancelPage: React.FC = () => {
         if (rejectReason === undefined || rejectReason === "") return
     }
 
+    const handleChange = (path: (string | number)[], index: number, value: any) => {
+        setGuarantorDataChange((prev) => {
+            const newData = structuredClone(prev);
+            let current: any = newData[index];
+
+            for (let i = 0; i < path.length - 1; i++) {
+                const key = path[i];
+                if (!current[key]) current[key] = {};
+                current = current[key];
+            }
+
+            current[path[path.length - 1]] = value;
+            return newData;
+        });
+    };
+
     return (
         <>
             <Layout header="จดยกเลิกสัญญาหลักประกัน">
@@ -112,11 +139,11 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                     <div className="grid mt-4 gap-[1rem]">
                                         <SingleRadio
                                             selectedValue={undefined} value={1} label={"หนี้ที่เป็นประกันระงับสิ้นไปด้วยเหตุชำระหนี้เสร็จสิ้นแล้ว"}
-                                            onChange={() => {}}
+                                            onChange={() => { }}
                                         ></SingleRadio>
                                         <SingleRadio
                                             selectedValue={undefined} value={1} label={"ขอไถ่ถอนทรัพย์สินที่เป็นหลักประกัน"}
-                                            onChange={() => {}}
+                                            onChange={() => { }}
                                         ></SingleRadio>
                                     </div>
                                 </BaseForm>
@@ -137,7 +164,51 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     </Panel>
 
                     {
+                        guarantorDataChange.map((personInfo, index) => {
+                            if (personInfo.personType?.personTypeId !== 2) return <></>
+                            return <Panel header={"ผู้มีอำนาจลงนาม (CIF : " + personInfo.cifNumber + ")"} key={index} defaultOpen={true}>
+                                <DataTableEdit
+                                    addButtonText="เพิ่ม"
+                                    showAdd={(personInfo?.juristicInfo?.juristicSignatory?.length ?? 0) < 3}
+                                    showAction
+                                    addFunction={() => {
+                                        const prev = personInfo?.juristicInfo?.juristicSignatory ?? []
 
+                                        if (prev.length >= 3) return
+
+                                        handleChange(["juristicInfo", "juristicSignatory"], index, [
+                                            ...prev,
+                                            { juristicSignatoryID: 0, signatoryName: "", juristicInfoID: 0 },
+                                        ])
+                                    }}
+                                    showDelete
+                                    deleteFunction={(_, index) => {
+                                        const prev = personInfo?.juristicInfo?.juristicSignatory ?? []
+                                        const next = prev.slice()
+                                        next.splice(index, 1)
+                                        handleChange(["juristicInfo", "juristicSignatory"], index, next)
+                                    }}
+                                    onChange={(newRow, index) => {
+                                        const prev = personInfo?.juristicInfo?.juristicSignatory ?? []
+                                        const next = [...prev]
+                                        next[index] = newRow
+                                        handleChange(["juristicInfo", "juristicSignatory"], index, next)
+                                    }}
+                                    data={personInfo?.juristicInfo?.juristicSignatory ?? []}
+                                    columns={[
+                                        {
+                                            header: "ชื่อผู้มีอำนาจลงนาม",
+                                            key: "signatoryName",
+                                            required: true,
+                                            class: "font-medium whitespace-nowrap min-w-[800px]",
+                                            placeHolder: "ชื่อผู้มีอำนาจลงนาม",
+                                            maxLength: 51,
+                                        },
+                                    ]}
+                                    submited={submited}
+                                />
+                            </Panel>
+                        })
                     }
 
                     <Panel header="ผู้ลงนาม" defaultOpen={true}>
