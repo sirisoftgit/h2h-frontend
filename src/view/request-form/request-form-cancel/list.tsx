@@ -1,0 +1,316 @@
+import { useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ICreditProps, IinsuranceProps, IPersonInfo, IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
+import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
+import { useLoading } from "../../../component/ui/loading.component";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
+import PopupDialog, { IPopupRef } from "../../../component/ui/popupdialog.component";
+import { Button } from "../../../component/ui/button.component";
+import BaseForm from "../../../component/ui/baseform.component";
+import { COLORS } from "../../../const/color.const";
+import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
+import Layout from "../../../component/ui/layout.component";
+import Panel from "../../../component/ui/panel.component";
+import { Insuranceform } from "../businesssecurityagreement/insuranceform";
+import { Amountinputform } from "../businesssecurityagreement/amountInputform";
+import { Policydetailsform } from "../businesssecurityagreement/policydetailsform";
+import { Customercreditform } from "../businesssecurityagreement/customercreditform";
+import PersonalDebtorForm from "../businesssecurityagreement/personaldebtorForm";
+import PersonalGuarantorForm from "../businesssecurityagreement/personalhguarantorform";
+import { Approvalrequestform } from "../businesssecurityagreement/approvalrequestform";
+import { DBDresponseform } from "../businesssecurityagreement/dbdresponseform";
+
+type Params = {
+    id?: string;
+};
+
+const InsuranceregistrationCancelPage: React.FC = () => {
+    const { id } = useParams<Params>();
+    const [mode, setMode] = useState<"edit" | "view">("view");
+
+    const [status, setStatus] = useState<number>(); //doc status id
+
+    //old data set
+    const [assetId, setAssetId] = useState<number[]>([]);
+    const [cbsLoanProductSubTypeId, setCbsLoanProductSubTypeId] = useState<number>();
+    const [cbsLoanProductTypeId, setCbsLoanProductTypeId] = useState<number>();
+
+    const [dbdData, setDbdData] = useState({}); //ผลการตอบกลับจาก DBD
+    const [approvalData, setApprovalData] =
+        useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
+    const [guarantorData, setGuarantorData] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
+    const [debtorData, setDebtorData] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
+    const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
+    const [policyData, setPolicyData] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
+    const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
+    const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
+
+    const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
+    const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
+
+    //new data set
+    const [insuranceDataChange, setInsuranceDataChange] = useState<IinsuranceProps>({}); //ผู้ลงนาม
+
+
+    const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
+    const [selectCancelReason, setSelectCancelReason] = useState<number | undefined>(1)
+    const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
+    const uploadRefsChange = useRef<Record<string, IUploadSessionRef | null>>({});
+
+    const [downloadUrl, setDownloadUrl] = useState<string>("");
+
+    const { showLoading, hideLoading } = useLoading();
+    const { success, error } = useToast();
+    const { openConfirmDialog } = useDialog();
+
+    const popupRejectRef = useRef<IPopupRef>(null);
+    const [rejectReason, setRejectReason] = useState<string>()
+
+    const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject" | "send approve") => {
+        if (saveMode === "reject") {
+            popupRejectRef.current?.openPopup()
+            return
+        }
+        openConfirmDialog({
+            title: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกัน" :
+                saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกัน" :
+                    saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน" :
+                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกัน" : "",
+            message: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกันใช่หรือไม่ ?" :
+                saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
+                    saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
+                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" : "",
+
+            onConfirm: () => {
+
+            },
+            onClose: () => { },
+        });
+    }
+
+    const handleSaveReject = () => {
+        if (rejectReason === undefined || rejectReason === "") return
+    }
+
+    return (
+        <>
+            <Layout header="จดยกเลิกสัญญาหลักประกัน">
+                <div className="space-y-8 mt-8 px-4">
+                    <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
+                        <DBDresponseform />
+                    </Panel>
+
+                    <Panel header="ผู้ลงนาม" defaultOpen={true}>
+                        <Insuranceform onChange={setInsuranceDataChange} value={insuranceDataChange} id={assetId}
+                            cbsLoanProductTypeId={cbsLoanProductTypeId}
+                            cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={false} />
+                    </Panel>
+                </div>
+            </Layout>
+            <Layout header="ข้อมูลสัญญาหลักประกัน">
+                <div className="space-y-8 mt-8 px-4">
+                    <Panel header="รายละเอียดสัญญาหลักประกันทางธุรกิจ" defaultOpen={false}>
+                        <Approvalrequestform isEdit={false}
+                            onChange={(data) => { }}
+                            value={approvalData}
+                            mode={mode}
+                            id={assetId}
+                        />
+                    </Panel>
+                    <Panel header="ข้อมูลผู้ให้หลักประกัน" defaultOpen={false}>
+                        <PersonalGuarantorForm
+                            onChange={(data) => { }}
+                            value={guarantorData || []}
+                            id={assetId} isEdit={false}
+                        />
+                    </Panel>
+                    <Panel header="ข้อมูลลูกหนี้" defaultOpen={false}>
+                        <PersonalDebtorForm
+                            onChange={(data) => { }}
+                            value={debtorData}
+                            id={assetId} isEdit={false}
+                        />
+                    </Panel>
+                    <Panel header="ข้อมูลสัญญาเงินกู้" defaultOpen={false}>
+                        <Customercreditform
+                            assetChecked={policyData}
+                            onChange={(data) => { }}
+                            value={creditData}
+                            mode={mode}
+                            cbsLoanProductTypeId={cbsLoanProductTypeId} isEdit={false}
+                            cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
+                        />
+                    </Panel>
+                    <Panel header="รายละเอียดหลักประกัน" defaultOpen={false}>
+                        <Policydetailsform value={policyData} id={assetId} />
+                    </Panel>
+                    <Panel
+                        header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์"
+                        defaultOpen={false}
+                    >
+                        <Amountinputform value={policyData} />
+                    </Panel>
+                    <Panel header="ผู้ลงนาม" defaultOpen={false}>
+                        <Insuranceform onChange={(data) => { }} value={insuranceData} id={assetId} isEdit={false}
+                            cbsLoanProductTypeId={cbsLoanProductTypeId}
+                            cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} />
+                    </Panel>
+                    {/*Old Files Upload */}
+                    {
+                        template.map((templateGroup, index) => {
+                            return <div key={index}>
+                                <div className="space-y-[1.5rem]">
+                                    <Panel header={templateGroup.attachmentGroupName}>
+                                        {templateGroup.templates.map((template, index) => {
+                                            return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? "hidden" : ""}`}><BaseForm
+                                                label={template.templateNameTh}
+                                                required={template.isRequired}
+                                            >
+                                                <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
+                                                    initialFiles={template.attachmentItems} disabled={true} hideUploadArea={true}
+                                                    required={template.isRequired} ignore={(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? true : false} />
+                                            </BaseForm></div>
+                                        })}
+                                    </Panel>
+                                </div>
+                            </div>
+                        })
+                    }
+                </div>
+                {/* ปุ่มด้านล่าง */}
+                <div className="flex justify-end gap-3 mt-8 px-4">
+                    <div className="w-[90px] h-[40px]">
+                        <Link to={"/request-form"}>
+                            <Button
+                                text="ย้อนกลับ"
+                                bgColor={`${COLORS.BLACK[500]}`}
+                                textColor="#ffffffff"
+                                className="w-[140px] h-[34px]"
+                            />
+                        </Link>
+                    </div>
+                    {([2, 3, 5, 10].includes(status ?? 0)) && <>
+                        <div className="w-[90px] h-[40px]">
+                            <a href={downloadUrl} target="_blank">
+                                <Button
+                                    text="ดูตัวอย่าง"
+                                    bgColor={`#B3E5FC`}
+                                    textColor="#1565C0"
+                                />
+                            </a>
+                        </div>
+                        <div className="w-[90px] h-[40px]">
+                            {((status ?? 0) < 3) ?
+                                <Button
+                                    text="ดาวน์โหลด"
+                                    bgColor={COLORS.BLACK[400]}
+                                    textColor="#ffffffff"
+                                    disabled={(status ?? 0) < 3}
+                                /> :
+                                <a href={downloadUrl} target="_blank" rel="noopener noreferrer" download={"สัญญาหลักประกันทางธุรกิจ"}>
+                                    <Button
+                                        text="ดาวน์โหลด"
+                                        bgColor={"#D7FFD8"}
+                                        textColor="#006064"
+                                    />
+                                </a>
+                            }
+                        </div>
+                        <div className="w-[90px] h-[40px]">
+                            {(status ?? 0) < 3 ?
+                                <Button
+                                    text="แนบไฟล์"
+                                    bgColor={COLORS.BLACK[400]}
+                                    textColor="#ffffffff"
+                                    disabled={(status ?? 0) < 3}
+                                /> :
+                                <Link to={"/request-form/fileattachment/" + id}>
+                                    <Button
+                                        text="แนบไฟล์"
+                                        bgColor={"#FFEBAC"}
+                                        textColor="#404040"
+                                    />
+                                </Link>
+                            }
+                        </div>
+                        <div className="w-[90px] h-[40px]">
+                            <Button
+                                text="บันทึกร่าง"
+                                bgColor="#ffe0b2"
+                                textColor="#f17e1c"
+                                onClick={() => handleSave("draft")}
+                            />
+                        </div>
+
+                        <div className="w-[100px] h-[40px]">
+                            <Button
+                                text="ยกเลิกร่าง"
+                                bgColor={`#FFA4A7`}
+                                textColor="#CF171D"
+                                onClick={() => handleSave("cancel")}
+                            />
+                        </div>
+
+                        <div className="w-[90px] h-[40px]">
+                            <Button
+                                text="บันทึก"
+                                bgColor={`${COLORS.GREEN[600]}`}
+                                textColor="#ffffff"
+                                onClick={() => handleSave("save")}
+                            />
+                        </div>
+                    </>}
+                    {([4, 7, 8, 9].includes(status ?? 0)) && <>
+                        <div className="w-[65px] h-[40px]">
+                            <Button
+                                text="ส่งคืน"
+                                bgColor={"#FFE0B2"}
+                                textColor="#EF6C00"
+                                onClick={() => handleSave("reject")}
+                            />
+                        </div>
+                        <div className="w-[100px] h-[40px]">
+                            <Button
+                                text="ส่งสัญญา"
+                                bgColor={`${COLORS.GREEN[600]}`}
+                                textColor="#ffffff"
+                                onClick={() => { handleSave("send approve") }}
+                            />
+                        </div>
+                    </>}
+                </div>
+            </Layout>
+            <PopupDialog ref={popupRejectRef} header="ยืนยันส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" width="w-[500px]">
+                <div className="w-full px-4">
+                    <BaseForm label="เหตุผลการส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" required>
+                        <textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                            placeholder="เหตุผลการส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" rows={4}>
+                        </textarea>
+                    </BaseForm>
+                    <div className="flex mt-6 space-x-4 mb-4">
+                        <div className="ml-auto flex space-x-4">
+                            <Button
+                                text="ย้อนกลับ"
+                                bgColor={`${COLORS.BLACK[500]}`}
+                                textColor="white"
+                                className="p-[12px] text-[16px]"
+                                onClick={() => {
+                                    popupRejectRef.current?.closePopup()
+                                }}
+                            />
+                            <Button
+                                text="บันทึก"
+                                className="p-[12px] text-[16px]  min-w-[100px]"
+                                onClick={handleSaveReject}
+                            />
+                        </div>
+                    </div>
+                </div>
+            </PopupDialog>
+        </>
+    )
+}
+
+export default InsuranceregistrationCancelPage;

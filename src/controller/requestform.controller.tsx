@@ -6,6 +6,7 @@ import Insuranceregistration from "../view/request-form/businesssecurityagreemen
 import FileAttachment from "../view/request-form/fileattachment/fileattachment";
 import RequestFormSearchCreateEdit from "../view/request-form/searcheditrequest";
 import InsuranceregistrationChangePage from "../view/request-form/request-form-change/list";
+import InsuranceregistrationCancelPage from "../view/request-form/request-form-cancel/list";
 
 const RequestFormController = (
   <>
@@ -18,7 +19,7 @@ const RequestFormController = (
       <Route path="/request-form/fileattachment/:id" element={<FileAttachment />} />
 
       <Route path="/request-form/insuranceregistration-change/:id" element={<InsuranceregistrationChangePage />} />
-      <Route path="/request-form/insuranceregistration-cancel/:id" element={<Insuranceregistration />} />
+      <Route path="/request-form/insuranceregistration-cancel/:id" element={<InsuranceregistrationCancelPage />} />
     </Route>
       
   </>
