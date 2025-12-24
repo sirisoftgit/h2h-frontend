@@ -74,6 +74,7 @@ const RoleForm: React.FC = () => {
               checkOpen: mode === "add" ? true : false,
               bgColor: color,
               isChecked: false,
+              isHide: false,
               subMenuCategorys:
                 cat.subMenuCategorys?.map((sub) =>
                   convertCategory(sub, level + 1)

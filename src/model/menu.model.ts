@@ -12,6 +12,7 @@ export interface IMenuCategoryView extends IMenuCategory {
   checkOpen: boolean;
   bgColor: string;
   isChecked: boolean;
+  isHide: boolean;
   subMenuCategorys: IMenuCategoryView[] | null;
   menuItem: IMenuItemView[];
 }
