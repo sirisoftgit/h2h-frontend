@@ -30,7 +30,7 @@ export default function LoginPage() {
           position: res.position
         };
         login(userData, res);
-        navigate("/")
+        navigate(res.navigatePath)
         hideLoading()
       })
       .catch((err) => {
@@ -81,11 +81,11 @@ export default function LoginPage() {
             <div className="space-y-5">
               <div>
                 <label className="block text-[#008000] font-semibold mb-1">
-                  Username
+                  รหัสพนักงาน
                 </label>
                 <InputText
                   value={username}
-                  placeholder="Enter your username"
+                  placeholder="รหัสพนักงาน"
                   onChange={(v) => {
                     setUsername(v);
                   }}
@@ -94,7 +94,7 @@ export default function LoginPage() {
 
               <div>
                 <label className="block text-[#008000] font-semibold mb-1">
-                  Password
+                  รหัสผ่าน
                 </label>
                 <div className="relative">
                   <InputPassword
@@ -102,14 +102,14 @@ export default function LoginPage() {
                     onChange={(v) => {
                       setPassword(v);
                     }}
-                    placeholder="Enter your password"
+                    placeholder="รหัสผ่าน"
                   />
                 </div>
               </div>
 
               <div className="flex justify-end items-center text-sm font-medium">
                 <a href="/" className="text-[#008000]">
-                  Forgot password?
+                  ลืมรหัสผ่าน
                 </a>
               </div>
               <div className="h-[40px]">
