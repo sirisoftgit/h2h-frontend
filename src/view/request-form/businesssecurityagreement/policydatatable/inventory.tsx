@@ -48,13 +48,13 @@ interface IInventoryProps {
   onChange?: (data: IAssetItemInventoryGoods[]) => void;
   id?: number[]
   isEdit: Boolean
-  status?:number
+  status?: number
 }
 
 
 
 
-export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEdit ,status =0}) => {
+export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEdit, status = 0 }) => {
   const popupRef = useRef<IPopupRef>(null);
 
   const [submited, setSubmited] = useState<boolean>(false);
@@ -109,6 +109,46 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
     handleGetData();
 
   }, []);
+
+  useEffect(() => {
+    const provinceId = selectedInventory?.address?.provinceId;
+
+    if (!provinceId) {
+      setDistrictTypeDropDown([]);
+      setSubDistrictDropDown([]);
+      return;
+    }
+
+    RequestFormService.getRegistrationCreate(
+      undefined,
+      provinceId,
+      undefined
+    )
+      .then((res) => {
+        setDistrictTypeDropDown(res.districts);
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+  }, [selectedInventory?.address?.provinceId]);
+
+  useEffect(() => {
+    const districtId = selectedInventory?.address?.districtId;
+
+    if (!districtId) {
+      setSubDistrictDropDown([]);
+      return;
+    }
+
+    RequestFormService.getRegistrationCreate(undefined, undefined, districtId)
+      .then((res) => {
+        setSubDistrictDropDown(res.subDistricts);
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+  }, [selectedInventory?.address?.districtId]);
+
 
   const handleChange = (path: string | string[], value: any) => {
 
@@ -288,13 +328,13 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                 },
               },
             ]}
-          showNo
-          showAction
-           showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
-           showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-          editFunction={handleEdit}
+            showNo
+            showAction
+            showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
+            showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+            editFunction={handleEdit}
             viewFunction={handleEdit}
-          showPagging={false}
+            showPagging={false}
           />
         </div>
       </div>
@@ -499,31 +539,22 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                   undefined
                 }
                 onChange={(val, data) => {
-                  if (data) {
-                    handleChange(
-                      ["address", "provinceId"],
-                      data.provinceId
-                    );
-                    if (
-                      data.provinceId !==
-                      selectedInventory?.address?.provinceId
-                    ) {
-                      handleChange(
-                        ["address", "districtId"],
-                        undefined
-                      );
-                      setDistrictTypeDropDown([]);
-                    }
-                  } else {
-                    handleChange(
-                      ["address", "provinceId"],
-                      undefined
-                    );
-                    handleChange(
-                      ["address", "districtId"],
-                      undefined
-                    );
+                  const prevProvinceId = selectedInventory?.address?.provinceId;
+
+                  // ถ้าเลือกค่าใหม่ (หรือเลือกจาก list)
+                  const nextProvinceId = data ? data.provinceId : undefined;
+
+                  // set จังหวัด
+                  handleChange(["address", "provinceId"], nextProvinceId);
+
+                  // ✅ ถ้าเปลี่ยนจังหวัดจริง ๆ ให้ล้าง chain ลงไปทั้งหมด
+                  if (nextProvinceId !== prevProvinceId) {
+                    handleChange(["address", "districtId"], undefined);
+                    handleChange(["address", "subDistrictId"], undefined);
+                    handleChange(["address", "postalCode"], undefined);
+
                     setDistrictTypeDropDown([]);
+                    setSubDistrictDropDown([]);
                   }
                 }}
                 labelKey="dbdProvinceName"
@@ -562,12 +593,19 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, isEd
                   selectedInventory?.address?.districtId ??
                   undefined
                 }
-                onChange={(val) =>
-                  handleChange(
-                    ["address", "districtId"],
-                    val
-                  )
-                }
+                onChange={(val , data) => {
+                  const prevDistrictId = selectedInventory?.address?.districtId;
+                  const nextDistrictId = val ?? undefined;
+
+                  handleChange("districtId", data ? data.districtId : 0)
+
+                  // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
+                  if (nextDistrictId !== prevDistrictId) {
+                    handleChange(["address","subDistrictId"], undefined);
+                    handleChange(["address","postalCode"], undefined);
+                    setSubDistrictDropDown([]);
+                  }
+                }}
                 labelKey="dbdDistrictName"
                 valueKey="districtId"
                 placeholder="เลือกอำเภอ/เขต"
