@@ -51,9 +51,9 @@ interface Props {
   onChange?: (data: IPersonInfo[]) => void;
   id?: number[]
   isEdit: boolean
-  status?:number
+  status?: number
 }
-const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, isEdit ,status=0}) => {
+const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, isEdit, status = 0 }) => {
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -188,6 +188,46 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, isEdit ,s
   useEffect(() => {
     handleGetData();
   }, [value]);
+
+  useEffect(() => {
+    const provinceId = formData?.address?.provinceId;
+
+    if (!provinceId) {
+      setDistrictTypeDropDown([]);
+      setSubDistrictDropDown([]);
+      return;
+    }
+
+    RequestFormService.getRegistrationCreate(
+      undefined,
+      provinceId,
+      undefined
+    )
+      .then((res) => {
+        setDistrictTypeDropDown(res.districts);
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+  }, [formData?.address?.provinceId]);
+
+  useEffect(() => {
+    const districtId = formData?.address?.districtId;
+
+    if (!districtId) {
+      setSubDistrictDropDown([]);
+      return;
+    }
+
+    RequestFormService.getRegistrationCreate(undefined, undefined, districtId)
+      .then((res) => {
+        setSubDistrictDropDown(res.subDistricts);
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+  }, [formData?.address?.districtId]);
+
 
   const Is = formData.personType?.personTypeId === 2
 
@@ -437,8 +477,8 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, isEdit ,s
               <div className="w-full col-span-2">
                 <DataTableEdit
                   addButtonText="เพิ่ม"
-                  showAdd ={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)) || (formData?.juristicInfo?.juristicSignatory?.length ?? 0) == 3)}
-                  showAction = {!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)))}
+                  showAdd={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)) || (formData?.juristicInfo?.juristicSignatory?.length ?? 0) == 3)}
+                  showAction={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)))}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
                   addFunction={() => {
                     const prev = formData?.juristicInfo?.juristicSignatory ?? []
@@ -604,16 +644,22 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, isEdit ,s
                 data={provinceDropDown}
                 value={formData.address?.provinceId ?? undefined}
                 onChange={(val, data) => {
-                  if (data) {
-                    handleChange(["address", "provinceId"], data.provinceId);
-                    if (data.provinceId !== formData.address?.provinceId) {
-                      handleChange(["address", "districtId"], undefined);
-                      setDistrictTypeDropDown([]);
-                    }
-                  } else {
-                    handleChange(["address", "provinceId"], undefined);
+                  const prevProvinceId = formData?.address?.provinceId;
+
+                  // ถ้าเลือกค่าใหม่ (หรือเลือกจาก list)
+                  const nextProvinceId = data ? data.provinceId : undefined;
+
+                  // set จังหวัด
+                  handleChange(["address", "provinceId"], nextProvinceId);
+
+                  // ✅ ถ้าเปลี่ยนจังหวัดจริง ๆ ให้ล้าง chain ลงไปทั้งหมด
+                  if (nextProvinceId !== prevProvinceId) {
                     handleChange(["address", "districtId"], undefined);
+                    handleChange(["address", "subDistrictId"], undefined);
+                    handleChange(["address", "postalCode"], undefined);
+
                     setDistrictTypeDropDown([]);
+                    setSubDistrictDropDown([]);
                   }
                 }}
                 labelKey="dbdProvinceName"
@@ -638,7 +684,19 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, isEdit ,s
               <Dropdown
                 data={districtDropDown}
                 value={formData.address?.districtId ?? undefined}
-                onChange={(val) => handleChange(["address", "districtId"], val)}
+                onChange={(val) => {
+                  const prevDistrictId = formData?.address?.districtId;
+                  const nextDistrictId = val ?? undefined;
+
+                  handleChange(["address", "districtId"], nextDistrictId);
+
+                  // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
+                  if (nextDistrictId !== prevDistrictId) {
+                    handleChange(["address", "subDistrictId"], undefined);
+                    handleChange(["address", "postalCode"], undefined);
+                    setSubDistrictDropDown([]);
+                  }
+                }}
                 labelKey="dbdDistrictName"
                 valueKey="districtId"
                 placeholder="เลือกอำเภอ/เขต"

@@ -118,6 +118,47 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
     handleGetData();
 
   }, []);
+
+  useEffect(() => {
+    const provinceId = selectedLeasehold?.address?.provinceId;
+
+    if (!provinceId) {
+      setDistrictTypeDropDown([]);
+      setSubDistrictDropDown([]);
+      return;
+    }
+
+    RequestFormService.getRegistrationCreate(
+      undefined,
+      provinceId,
+      undefined
+    )
+      .then((res) => {
+        setDistrictTypeDropDown(res.districts);
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+  }, [selectedLeasehold?.address?.provinceId]);
+
+  useEffect(() => {
+    const districtId = selectedLeasehold?.address?.districtId;
+
+    if (!districtId) {
+      setSubDistrictDropDown([]);
+      return;
+    }
+
+    RequestFormService.getRegistrationCreate(undefined, undefined, districtId)
+      .then((res) => {
+        setSubDistrictDropDown(res.subDistricts);
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+  }, [selectedLeasehold?.address?.districtId]);
+
+
   const handleChange = (path: string | string[], value: any) => {
 
     setSelectedLeasehold((prev) => {
@@ -525,31 +566,22 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
                   undefined
                 }
                 onChange={(val, data) => {
-                  if (data) {
-                    handleChange(
-                      ["address", "provinceId"],
-                      data.provinceId
-                    );
-                    if (
-                      data.provinceId !==
-                      selectedLeasehold?.address?.provinceId
-                    ) {
-                      handleChange(
-                        ["address", "districtId"],
-                        undefined
-                      );
-                      setDistrictTypeDropDown([]);
-                    }
-                  } else {
-                    handleChange(
-                      ["address", "provinceId"],
-                      undefined
-                    );
-                    handleChange(
-                      ["address", "districtId"],
-                      undefined
-                    );
+                  const prevProvinceId = selectedLeasehold?.address?.provinceId;
+
+                  // ถ้าเลือกค่าใหม่ (หรือเลือกจาก list)
+                  const nextProvinceId = data ? data.provinceId : undefined;
+
+                  // set จังหวัด
+                  handleChange(["address", "provinceId"], nextProvinceId);
+
+                  // ✅ ถ้าเปลี่ยนจังหวัดจริง ๆ ให้ล้าง chain ลงไปทั้งหมด
+                  if (nextProvinceId !== prevProvinceId) {
+                    handleChange(["address", "districtId"], undefined);
+                    handleChange(["address", "subDistrictId"], undefined);
+                    handleChange(["address", "postalCode"], undefined);
+
                     setDistrictTypeDropDown([]);
+                    setSubDistrictDropDown([]);
                   }
                 }}
                 labelKey="dbdProvinceName"
@@ -582,11 +614,19 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
                   selectedLeasehold?.address?.districtId ??
                   undefined
                 }
-                onChange={(val) =>
-                  handleChange(
-                    ["address", "districtId"],
-                    val
-                  )
+                onChange={(val , data) => {
+                  const prevDistrictId = selectedLeasehold?.address?.districtId;
+                  const nextDistrictId = val ?? undefined;
+
+                  handleChange("districtId", data ? data.districtId : 0)
+
+                  // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
+                  if (nextDistrictId !== prevDistrictId) {
+                    handleChange(["address", "subDistrictId"], undefined);
+                    handleChange(["address", "postalCode"], undefined);
+                    setSubDistrictDropDown([]);
+                  }
+                }
                 }
                 labelKey="dbdDistrictName"
                 valueKey="districtId"
