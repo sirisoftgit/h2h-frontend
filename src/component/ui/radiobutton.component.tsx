@@ -2,9 +2,9 @@ import { ConfigProvider, Radio, RadioChangeEvent } from "antd";
 
 interface SingleRadioProps {
     id?: string;
-    value: string|number|undefined;
+    value: string | number | undefined;
     label?: string;
-    selectedValue: string|number|undefined;
+    selectedValue: string | number | undefined;
     disabled?: boolean;
     onChange: (e: RadioChangeEvent) => void;
 }
@@ -102,6 +102,10 @@ const SingleRadio: React.FC<SingleRadioProps> = ({
          opacity: 0 !important;
         }
 
+        .sr-radio.ant-radio-wrapper-disabled .ant-radio-checked .ant-radio-inner::after {
+            opacity: 1 !important;
+          }
+
         .sr-radio.ant-radio-wrapper-disabled {
          color: #000000 !important; 
          opacity: 1 !important;
@@ -111,6 +115,8 @@ const SingleRadio: React.FC<SingleRadioProps> = ({
        .sr-radio.ant-radio-wrapper-disabled .ant-radio + * {
         color: inherit !important;
        opacity: 1 !important;
+
+       
 }
   
 `}

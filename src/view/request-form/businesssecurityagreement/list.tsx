@@ -859,7 +859,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
-      <>{status}</>
+      {/* <>{status}</> */}
       <>
         <div className="space-y-8 mt-8 px-4">
           <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>

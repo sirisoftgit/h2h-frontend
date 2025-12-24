@@ -103,7 +103,6 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
       isChecked: allChildrenChecked && allItemsChecked,
     };
   };
-
   const handleParentCheck = (checked: boolean) => {
     if (disabled) return;
     const updated = toggleCheckParent(data, checked);
@@ -139,12 +138,14 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
               className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3"
               onClick={(e) => e.stopPropagation()}
             >
+              {!data.isHide && (
               <Checkbox
                 bgColor={COLORS.SPECIAL.OCEAN_BLUE}
                 checked={data.isChecked}
                 onChange={(checked) => handleParentCheck(checked)}
                 disabled={disabled}
               />
+              )}
             </div>
           </div>
 

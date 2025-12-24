@@ -142,13 +142,13 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/edit.svg",
       label: "จดทะเบียนสัญญาหลัก<br>ประกันทางธุรกิจ",
-      accessCategoryId: [3],
-      href:"/maker-checker-task"
+      accessCategoryId: [4],
+      href:"/maker-checker-task",
     },
     {
       icon: "/iconsidebar/mail.svg",
       label: "การมอบหมายงาน",
-      accessCategoryId: [3],
+      accessCategoryId: [5],
       href:"/super-checker-assign",
     },
     {
@@ -159,8 +159,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/setting.svg",
       label: "การตั้งค่า",
-      accessCategoryId: [1],
-      bypass: undefined,
+      accessCategoryId: [22],
       children: [
         {
           label: "การจัดการสิทธิผู้ใช้งาน",
@@ -180,7 +179,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
         },
         {
           label: "การตั้งค่าการแจ้งเตือน",
-          accessCategoryId: undefined,
+          accessCategoryId: [8],
         },
       ],
     },

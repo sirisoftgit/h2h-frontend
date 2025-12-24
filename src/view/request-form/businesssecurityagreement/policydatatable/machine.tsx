@@ -68,6 +68,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit ,
   };
 
   const [registerType, setRegisterType] = React.useState<"YES" | "NO">("YES");
+
   useEffect(() => {
     handleGetData();
     if (selectedMachine?.isRegisteredNumber === true) {
@@ -76,6 +77,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit ,
       setRegisterType("NO");
     }
   }, [selectedMachine?.isRegisteredNumber]);
+
 
 
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
