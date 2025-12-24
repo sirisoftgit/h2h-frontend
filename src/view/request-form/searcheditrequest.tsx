@@ -65,6 +65,16 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                     hideLoading()
                 })
             }
+            if (mode === "cancel") {
+                showLoading()
+                RequestFormService.registrationCancel(searchResult[0].requestFormId).then((res: { requestFormId: string | null }) => {
+                    hideLoading()
+                    navigate("/request-form/insuranceregistration-cancel/" + res.requestFormId)
+                }).catch(err => {
+                    error({ title: err.error })
+                    hideLoading()
+                })
+            }
         }
     }
 
