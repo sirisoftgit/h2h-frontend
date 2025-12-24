@@ -74,7 +74,6 @@ const RoleForm: React.FC = () => {
               checkOpen: mode === "add" ? true : false,
               bgColor: color,
               isChecked: false,
-              isHide: false,
               subMenuCategorys:
                 cat.subMenuCategorys?.map((sub) =>
                   convertCategory(sub, level + 1)
@@ -194,6 +193,7 @@ const RoleForm: React.FC = () => {
             menuItemName: item.menuItemName,
             module: null,
             moduleId: item.moduleId,
+            isHide: item.isHide
           });
         }
       });
