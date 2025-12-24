@@ -36,6 +36,7 @@ import PersonalGuarantorInfoForm from "./guarantorinfo-section.component";
 import { IRegistrationPayloadForChange } from "../../../model/request-form/change/formchange.model";
 import DataTableEdit from "../../../component/ui/datatableedit.component";
 import NullContent from "../../../component/nullcontent.component";
+import { INPUT_CONTROL } from "../../../const/requestform.const";
 
 type Params = {
     id?: string;
@@ -55,6 +56,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const [listCkeckBox, setCheckBox] = useState<IChangeRegistrationOption[]>([])
 
     const [status, setStatus] = useState<number>(); //doc status id
+    const [isEdit, setIsEdit] = useState<boolean>(); //doc editable 
 
     //old data set
     const [assetId, setAssetId] = useState<number[]>([]);
@@ -121,6 +123,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
         RequestFormService.getRegistrationChangeById(Number(id))
             .then((res) => {
                 setStatus(res.statusId)
+                setIsEdit(res.isEdit && res.statusId != 4 && res.statusId != 6 && (res.statusId || 0) < 11)
                 setCheckBox(res.changeRegistrationOptions)
                 setCurrentEditTarget(res.selectedChangeOptions)
                 //forperson
@@ -608,8 +611,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
 
                                 {guarantorDataChange.map((person, parent_index) => {
-                                        if(person.personType?.personTypeId !== 2) return <NullContent key={parent_index}></NullContent>
-                                     return <div key={person.cifNumber ?? parent_index}>
+                                    if (person.personType?.personTypeId !== 2) return <NullContent key={parent_index}></NullContent>
+                                    return <div key={person.cifNumber ?? parent_index}>
                                         <h3 className="mt-[30px] font-bold ">
                                             ผู้มีอำนาจลงนาม (CIF : {person.cifNumber})
                                         </h3>
@@ -659,7 +662,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     </div>
                                 })}
 
-                               
+
 
 
                             </ShareSection>
@@ -726,7 +729,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     <Panel header="ผู้ลงนาม" defaultOpen={true}>
                         <Insuranceform onChange={setInsuranceDataChange} value={insuranceDataChange} id={assetId}
                             cbsLoanProductTypeId={cbsLoanProductTypeId}
-                            cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={false} />
+                            cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit || false}
+                            status={status} />
                     </Panel>
 
                     {/*ไฟล์ที่แนบแล้ว*/}
@@ -856,7 +860,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             />
                         </Link>
                     </div>
-                    {([2, 3, 5, 10].includes(status ?? 0)) && <>
+                    {(INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && <>
                         <div className="w-[90px] h-[40px]">
                             <a href={downloadUrl} target="_blank">
                                 <Button
@@ -927,7 +931,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             />
                         </div>
                     </>}
-                    {([4, 7, 8, 9].includes(status ?? 0)) && <>
+                    {(INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0)) && <>
                         <div className="w-[65px] h-[40px]">
                             <Button
                                 text="ส่งคืน"
@@ -942,6 +946,24 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 bgColor={`${COLORS.GREEN[600]}`}
                                 textColor="#ffffff"
                                 onClick={() => { handleSave("send approve") }}
+                            />
+                        </div>
+                    </>}
+                    {(INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && <>
+                        <div className="w-[82px] h-[40px]">
+                            <Button
+                                text="ไม่อนุมัติ"
+                                bgColor={"#ffe0b2"}
+                                textColor="#f17e1c"
+                                onClick={() => handleSave("reject")}
+                            />
+                        </div>
+                        <div className="w-[100px] h-[40px]">
+                            <Button
+                                text="อนุมัติ"
+                                bgColor={`${COLORS.GREEN[600]}`}
+                                textColor="#ffffff"
+                                onClick={() => { }}
                             />
                         </div>
                     </>}
