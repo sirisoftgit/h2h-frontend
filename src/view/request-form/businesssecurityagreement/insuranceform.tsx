@@ -10,6 +10,7 @@ import {
 } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { IEmployee } from "../../../model/employee.model";
+import { INPUT_CONTROL } from "../../../const/requestform.const";
 
 // interface IErrorMessage {
 //   employee: IEmployee;
@@ -25,8 +26,9 @@ interface Props {
   cbsLoanProductTypeId?: number
   cbsLoanProductSubTypeId?: number
   isEdit: boolean
+  status?:number
 }
-export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLoanProductTypeId, cbsLoanProductSubTypeId ,isEdit}) => {
+export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLoanProductTypeId, cbsLoanProductSubTypeId ,isEdit,status=0}) => {
   const { success, error } = useToast();
 
   useEffect(() => {
@@ -83,7 +85,7 @@ const handleChange = (key: keyof IinsuranceProps, val: any) => {
             labelKey="employeeName"
             valueKey="employeeId"
             placeholder="ระบุชื่อผู้รับหลักประกัน"
-            disabled={!isEdit}
+            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
           />
         </div>
       </BaseForm>
@@ -112,7 +114,7 @@ const handleChange = (key: keyof IinsuranceProps, val: any) => {
             labelKey={"employeeName"}
             valueKey="employeeId"
             placeholder="ระบุชื่อพยานและผู้รับรอง"
-            disabled={!isEdit}
+            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
           />
         </div>
       </BaseForm>

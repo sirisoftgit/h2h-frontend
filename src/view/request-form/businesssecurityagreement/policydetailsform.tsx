@@ -33,8 +33,9 @@ interface Props {
   id?: number[]
   isEdit?: boolean
   onChange?: (data: any) => void;
+  status?:number
 }
-export const Policydetailsform: React.FC<Props> = ({ onChange, value, id ,isEdit}) => {
+export const Policydetailsform: React.FC<Props> = ({ onChange, value, id ,isEdit,status=0}) => {
   const [assetsHasData, setAssetsHasData] = useState<(keyof IFormData)[]>([]);
 
   const getAssetKeysHasData = (value?: Partial<IFormData>) => {
@@ -136,6 +137,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, id ,isEdit
             onChange={(data) => handleChange("assetItemDepositAccount", data)}
             id={id}
             isEdit={isEdit || false}
+            status={status}
           />
         )}
         {assetsHasData.includes("assetItemInventoryGoods") && (
@@ -144,6 +146,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, id ,isEdit
             onChange={(data) => handleChange("assetItemInventoryGoods", data)}
             id={id}
             isEdit={isEdit || false}
+            status={status}
           />
         )}
         {assetsHasData.includes("assetItemRentalRight") && (
@@ -152,6 +155,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, id ,isEdit
             onChange={(data) => handleChange("assetItemRentalRight", data)}
             id={id}
             isEdit={isEdit || false}
+            status={status}
           />
         )}
         {assetsHasData.includes("assetItemClaimRight") && (
@@ -160,6 +164,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, id ,isEdit
             onChange={(data) => handleChange("assetItemClaimRight", data)}
             id={id}
             isEdit={isEdit || false}
+            status={status}
           />
         )}
         {assetsHasData.includes("assetItemMachine") && (
@@ -168,6 +173,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, id ,isEdit
             onChange={(data) => handleChange("assetItemMachine", data)}
             id={id}
             isEdit={isEdit || false}
+            status={status}
           />
         )}
         {/* <ClaimRights value={value?.assetItemClaimRight} onChange={onChange} /> */}
@@ -179,6 +185,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, id ,isEdit
             onChange={(data) => handleChange("assetItemTree", data)}
             id={id}
             isEdit={isEdit || false}
+            status={status}
           />
         )}
 

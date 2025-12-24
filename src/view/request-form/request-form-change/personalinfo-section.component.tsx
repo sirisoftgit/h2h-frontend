@@ -69,6 +69,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
 
     const Isju = value.juristicInfo?.juristicTypeId === 10
 
+
     return (
         <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
@@ -95,7 +96,11 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                     <BaseForm required label="ชื่อ">
                         <InputText
                             placeholder="ชื่อ"
-                            value={!control.includes(10) ? oldValue.individualInfo?.firstNameTh ?? undefined : value.individualInfo?.firstNameTh ?? undefined}
+                            value={
+                                !control.includes(10)
+                                    ? oldValue.individualInfo?.firstNameTh ?? undefined
+                                    : value.individualInfo?.firstNameTh ?? undefined
+                            }
                             maxLength={51}
                             onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
                             required
@@ -108,7 +113,11 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                     <BaseForm required label="นามสกุล">
                         <InputText
                             placeholder="นามสกุล"
-                            value={!control.includes(11) ? oldValue.individualInfo?.lastNameTh ?? undefined : value.individualInfo?.lastNameTh ?? undefined}
+                            value={
+                                !control.includes(11) 
+                                    ? oldValue.individualInfo?.lastNameTh ?? undefined 
+                                    : value.individualInfo?.lastNameTh ?? undefined
+                                }
                             maxLength={51}
                             onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
                             required
@@ -121,7 +130,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                     <BaseForm required={true} label="ชื่อนิติบุคคล">
                         <InputText
                             placeholder="ชื่อนิติบุคคล"
-                            value={!control.includes(13)?oldValue.juristicInfo?.juristicNameTh ?? undefined:value.juristicInfo?.juristicNameTh ?? undefined}
+                            value={!control.includes(13) ? oldValue.juristicInfo?.juristicNameTh ?? undefined : value.juristicInfo?.juristicNameTh ?? undefined}
                             maxLength={51}
                             onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
                             required

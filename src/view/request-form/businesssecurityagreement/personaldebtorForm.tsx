@@ -24,6 +24,7 @@ import {
 } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import DataTable from "../../../component/ui/datatable.component";
 import DataTableEdit from "../../../component/ui/datatableedit.component";
+import { INPUT_CONTROL } from "../../../const/requestform.const";
 
 // export interface IFormData {
 //   cbsCustomerGroup?: string
@@ -52,8 +53,9 @@ interface Props {
   id?: number[]
   submited?: boolean
   isEdit: boolean
+  status?: number
 }
-const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, isEdit }) => {
+const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, isEdit, status = 0 }) => {
 
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([]);
 
@@ -219,7 +221,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
             valueKey="juristicTypeId"
             required
             submited={submited}
-            disabled={!isEdit}
+            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
           />
         </BaseForm>
       )}
@@ -267,7 +269,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
             onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
             required
             submited={submited}
-            disabled={!isEdit}
+            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
           />
         </BaseForm>
       )}
@@ -314,8 +316,9 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
         <div className="w-full col-span-2">
           <DataTableEdit
             addButtonText="เพิ่ม"
-            showAdd
-            showAction
+            showAdd={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)) || (value?.juristicInfo?.juristicSignatory?.length ?? 0) == 3)}
+            showAction={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)))}
+            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
             addFunction={() => {
               const prev = value?.juristicInfo?.juristicSignatory ?? []
               handleChange(["juristicInfo", "juristicSignatory"], [
@@ -374,7 +377,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           onChange={(e) => handleChange(["address", "addressNumber"], e)}
           required
           submited={submited}
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
       <BaseForm label="หมู่ที่">
@@ -383,7 +386,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           value={value.address?.moo ?? undefined}
           maxLength={3}
           onChange={(e) => handleChange(["address", "moo"], e)}
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
       <BaseForm label="อาคาร">
@@ -392,7 +395,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           value={value.address?.building ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "building"], e)}
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
       <BaseForm label="เลขที่ห้อง">
@@ -401,7 +404,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           value={value.address?.roomNumber ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "roomNumber"], e)}
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
       <BaseForm label="ชั้นที่">
@@ -410,7 +413,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           value={value.address?.floor ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "floor"], e)}
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
       <BaseForm label="หมู่บ้าน">
@@ -419,7 +422,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           value={value.address?.village ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "village"], e)}
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
       <BaseForm label="ตรอก/ซอย">
@@ -428,7 +431,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           value={value.address?.alley ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "alley"], e)}
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
 
@@ -438,7 +441,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           value={value.address?.road ?? undefined}
           maxLength={51}
           onChange={(e) => handleChange(["address", "road"], e)}
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
 
@@ -594,7 +597,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           }}
           required
           submited={submited}
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
 
@@ -650,7 +653,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           }}
           required
           submited={submited}
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
 
@@ -702,7 +705,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           }}
           required
           submited={submited}
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
 
@@ -718,7 +721,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           }
           required
           submited={submited}
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
 
@@ -728,7 +731,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           maxLength={10}
           value={value.individualInfo?.phoneNumber ?? undefined}
           onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
 
@@ -742,7 +745,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           labelKey="nationalityTh"
           valueKey="countryId"
           placeholder="เลือกสัญชาติ"
-          disabled={!isEdit}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
     </div>

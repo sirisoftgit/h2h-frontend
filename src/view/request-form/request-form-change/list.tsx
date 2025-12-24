@@ -34,6 +34,7 @@ import { IChangeRegistrationOption } from "../../../model/request-form/change/re
 import PersonalDebtorForm from "../businesssecurityagreement/personaldebtorForm";
 import PersonalGuarantorInfoForm from "./guarantorinfo-section.component";
 import { IRegistrationPayloadForChange } from "../../../model/request-form/change/formchange.model";
+import DataTableEdit from "../../../component/ui/datatableedit.component";
 
 type Params = {
     id?: string;
@@ -97,6 +98,23 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const popupRejectRef = useRef<IPopupRef>(null);
     const [rejectReason, setRejectReason] = useState<string>()
 
+    const handleChange = (path: (string | number)[], index: number, value: any) => {
+        setGuarantorDataChange((prev) => {
+            const newData = structuredClone(prev);
+            let current: any = newData[index];
+
+            for (let i = 0; i < path.length - 1; i++) {
+                const key = path[i];
+                if (!current[key]) current[key] = {};
+                current = current[key];
+            }
+
+            current[path[path.length - 1]] = value;
+            return newData;
+        });
+    };
+
+
     useEffect(() => {
         showLoading();
         RequestFormService.getRegistrationChangeById(Number(id))
@@ -104,7 +122,6 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 setStatus(res.statusId)
                 setCheckBox(res.changeRegistrationOptions)
                 setCurrentEditTarget(res.selectedChangeOptions)
-
                 //fortest
                 setGuarantorData(res.oldRequestForm.collacteralOwnerInfos || []);
                 setDebtorData(res.oldRequestForm.debtorInfo || {});
@@ -147,6 +164,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             });
 
     }, [mode, id]);
+    
 
     const handleConfirmDelete = (section: number) => {
         openConfirmDialog({
@@ -305,6 +323,12 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const handleResetField = (checkBoxId: number) => {
         //reset logic here
     }
+
+    const Is = guarantorDataChange.some(
+        (data) => data.personType?.personTypeId === 2
+    )
+
+
 
     const handleSaveReject = () => {
         if (rejectReason === undefined || rejectReason === "") return
@@ -548,6 +572,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                         guarantorDataChange.map((personInfo, index) => {
                                             return <div className="mb-[1rem]" key={index}>
                                                 <p className="font-bold">CIF : {personInfo.cifNumber}</p>
+
                                                 {/*logic here*/}
                                                 {
                                                     /*info*/
@@ -579,8 +604,64 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                         })
                                     }
                                 </div>
+
+
+                                {Is &&
+                                    guarantorDataChange.map((test, parent_index) => (
+                                        <div key={test.cifNumber ?? parent_index}>
+                                            <h3 className="mt-[12px] font-bold">
+                                                ผู้มีอำนาจลงนาม (CIF : {test.cifNumber})
+                                            </h3>
+
+                                            <div className="w-full col-span-2">
+                                                <DataTableEdit
+                                                    addButtonText="เพิ่ม"
+                                                    showAdd={(test?.juristicInfo?.juristicSignatory?.length ?? 0) < 3}
+                                                    showAction
+                                                    addFunction={() => {
+                                                        const prev = test?.juristicInfo?.juristicSignatory ?? []
+
+                                                        if (prev.length >= 3) return
+
+                                                        handleChange(["juristicInfo", "juristicSignatory"], parent_index, [
+                                                            ...prev,
+                                                            { juristicSignatoryID: 0, signatoryName: "", juristicInfoID: 0 },
+                                                        ])
+                                                    }}
+                                                    showDelete
+                                                    deleteFunction={(_, index) => {
+                                                        const prev = test?.juristicInfo?.juristicSignatory ?? []
+                                                        const next = prev.slice()
+                                                        next.splice(index, 1)
+                                                        handleChange(["juristicInfo", "juristicSignatory"], parent_index, next)
+                                                    }}
+                                                    onChange={(newRow, index) => {
+                                                        const prev = test?.juristicInfo?.juristicSignatory ?? []
+                                                        const next = [...prev]
+                                                        next[index] = newRow
+                                                        handleChange(["juristicInfo", "juristicSignatory"], parent_index, next)
+                                                    }}
+                                                    data={test?.juristicInfo?.juristicSignatory ?? []}
+                                                    columns={[
+                                                        {
+                                                            header: "ชื่อผู้มีอำนาจลงนาม",
+                                                            key: "signatoryName",
+                                                            required: true,
+                                                            class: "font-medium whitespace-nowrap min-w-[800px]",
+                                                            placeHolder: "ชื่อผู้มีอำนาจลงนาม",
+                                                            maxLength: 51,
+                                                        },
+                                                    ]}
+                                                    submited={submited}
+                                                />
+                                            </div>
+                                        </div>
+                                    ))}
+
+
                             </ShareSection>
                         </div>
+
                         <div className={`${currentEditTarget.includes(4) ? "" : "hidden"} w-full`}>
                             <ShareSection header={"ข้อมูลลูกหนี้"} defaultOpen={true}
                                 onDelete={() => { handleConfirmDelete(4) }}>

@@ -105,16 +105,7 @@ export const InventoryForm: React.FC<Props> = ({ onChange }) => {
     onChange?.(formData);
   }, [formData]);
 
-  const handleGetData = () => {
-    // RequestFormService.getRegistrationCreate()
-    //   .then((res) => {
-    //     console.log("Branch: ", res);
-    //     setProvinceDropDown(res.provinces);
-    //     setDistrictTypeDropDown(res.districts);
-    //     setSubDistrictDropDown(res.subDistricts);
-    //   })
-    //   .catch(() => {});
-  };
+  const handleGetData = () => {};
 
   return (
     <div className="w-full">
