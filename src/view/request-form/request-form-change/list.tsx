@@ -534,32 +534,37 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 }
                             }
                         }
-                        if (currentEditTarget.includes(5)) {
-                            if (!debtorDataChange?.address?.addressNumber
-                            ) {
-                                errorInput.push(`debtorInfo.address.addressNumber`)
-                                return
-                            }
-                            if (!debtorDataChange?.address?.provinceId
-                            ) {
-                                errorInput.push(`debtorInfo.address.provinceId`)
-                                return
-                            }
-                            if (!debtorDataChange?.address?.districtId
-                            ) {
-                                errorInput.push(`debtorInfo.address.districtId`)
-                                return
-                            }
-                            if (!debtorDataChange?.address?.subDistrictId
-                            ) {
-                                errorInput.push(`debtorInfo.address.subDistrictId`)
-                                return
-                            }
-                            if (!debtorDataChange?.address?.postalCode
-                            ) {
-                                errorInput.push(`debtorInfo.address.postalCode`)
-                                return
-                            }
+
+                    }
+
+                    if (currentEditTarget.includes(5)) {
+
+                        console.log("debtorDataChange?.address?.addressNumber", debtorDataChange?.address?.addressNumber)
+
+                        if (!debtorDataChange?.address?.addressNumber
+                        ) {
+                            errorInput.push(`debtorInfo.address.addressNumber`)
+                            return
+                        }
+                        if (!debtorDataChange?.address?.provinceId
+                        ) {
+                            errorInput.push(`debtorInfo.address.provinceId`)
+                            return
+                        }
+                        if (!debtorDataChange?.address?.districtId
+                        ) {
+                            errorInput.push(`debtorInfo.address.districtId`)
+                            return
+                        }
+                        if (!debtorDataChange?.address?.subDistrictId
+                        ) {
+                            errorInput.push(`debtorInfo.address.subDistrictId`)
+                            return
+                        }
+                        if (!debtorDataChange?.address?.postalCode
+                        ) {
+                            errorInput.push(`debtorInfo.address.postalCode`)
+                            return
                         }
                     }
 
@@ -901,6 +906,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
     }
 
 
+    console.log("currentEditTarget =", currentEditTarget);
+    console.log("isArray =", Array.isArray(currentEditTarget));
+    console.log("includes 5 =", currentEditTarget?.includes?.(5));
 
 
     const handleSaveReject = () => {

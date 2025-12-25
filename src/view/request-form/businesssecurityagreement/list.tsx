@@ -1046,7 +1046,7 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </Link>
           </div>
-          {(INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && <>
+          {(isEdit || INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
             <div className="w-[90px] h-[40px]">
               <a href={downloadUrl} target="_blank">
                 <Button
@@ -1116,11 +1116,11 @@ const InsuranceregistrationPage: React.FC = () => {
                 onClick={() => handleSave("save")}
               />
             </div>
-          </>}
+          </>)}
 
 
 
-          {(INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0)) && <>
+          {(isEdit || INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0)) && (<>
             <div className="w-[65px] h-[40px]">
               <Button
                 text="ส่งคืน"
@@ -1137,8 +1137,8 @@ const InsuranceregistrationPage: React.FC = () => {
                 onClick={() => { handleSave("send approve") }}
               />
             </div>
-          </>}
-          {(INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && <>
+          </>)}
+          {(isEdit || INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && (<>
             <div className="w-[82px] h-[40px]">
               <Button
                 text="ไม่อนุมัติ"
@@ -1155,7 +1155,7 @@ const InsuranceregistrationPage: React.FC = () => {
                 onClick={() => handleSave("save approve")}
               />
             </div>
-          </>}
+          </>)}
         </div>
       </>
       <PopupDialog ref={popupRejectRef} header="ยืนยันส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" width="w-[500px]">

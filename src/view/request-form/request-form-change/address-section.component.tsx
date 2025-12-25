@@ -101,6 +101,8 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
         handleGetData();
     }, [value]);
 
+    console.log("value.address?.addressNumber" , value.address?.addressNumber)
+
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
             <BaseForm required={true} label="เลขที่">
