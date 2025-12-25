@@ -5,6 +5,12 @@ export interface IUser {
   role: string
   fullName: string
   position: string
+  isRm1: boolean
+  isRm2: boolean
+  isMaker: boolean
+  isChecker: boolean
+  isSuperChecker: boolean
+  isLoanOfficer: boolean
 }
 
 export interface LoginResponse {

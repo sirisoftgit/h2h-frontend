@@ -9,9 +9,14 @@ import PanelSearch from "../../component/ui/panelsearch.component";
 import PanelCustomHeader from "../../component/ui/panelcustomheader.component";
 import DataTable from "../../component/ui/datatable.component";
 import { REQUEST_FORM_STATUS_HTML } from "../../const/requestform-status.html-const";
+import BaseForm from "../../component/ui/baseform.component";
+import { Button } from "../../component/ui/button.component";
+import InputText from "../../component/ui/inputtext.component";
+import DataTableSticky from "../../component/ui/datatablesticky.component";
+import { Link } from "react-router-dom";
 
 interface ISearch {
-
+    loanContractNumber?: string
 }
 
 interface IPaggingWith extends IPaggingSearch {
@@ -19,11 +24,8 @@ interface IPaggingWith extends IPaggingSearch {
 }
 
 const LoanOfficer: React.FC = () => {
-
-    const [search, setSearch] = useState<ISearch>({
-        statusId: 6
-    })
-    const [currentSearch, setCurrentSearch] = useState<ISearch>({});
+    const [search, setSearch] = useState<string>()
+    const [currentSearch, setCurrentSearch] = useState<string>()
 
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
@@ -36,7 +38,7 @@ const LoanOfficer: React.FC = () => {
     const [totalPage, setTotalPage] = useState<number>(0);
     const [totalItem, setTotalItem] = useState<number>(0);
 
-    const [tableData, setTableData] = useState<any[]>([])
+    const [searchResult, setSearchResult] = useState<any[]>([{}])
 
     const popupAssignTaskRef = useRef<IPopupRef>(null);
 
@@ -52,48 +54,94 @@ const LoanOfficer: React.FC = () => {
         hideLoading()
     };
 
-    const handleSearch = (pagging: IPaggingWith, search?: ISearch) => {
-        setPagging(pagging);
-        if (search) setCurrentSearch(search);
-        handleGetData({ ...pagging, filter: search ? search : currentSearch });
-    };
-
-    const handleSearchClear = () => {
-        setSearch({});
+    const handleSearch = () => {
+        setSearchResult([])
     }
-
-    const handleSearchChange = (key: keyof ISearch, value: any) => {
-        setSearch((prev) => ({ ...prev, [key]: value }));
-    };
-
-
     return (
         <div>
             <Layout header="ค้นหาสัญญาหลักประกันทางธุรกิจ">
                 <div className="space-y-8">
                     <PanelSearch>
-                        <></>
+                        <div className="grid grid-cols-1 text-[#404040] gap-x-[20px] gap-y-[8px]">
+                            <div className="w-full">
+                                <BaseForm className="text-[14px]" label="เลขที่บัญชีเงินกู้">
+                                    <InputText
+                                        placeholder="เลขที่บัญชีเงินกู้"
+                                        value={search}
+                                        maxLength={12}
+                                        onChange={(e) => setSearch(e)}
+                                    />
+                                </BaseForm>
+                            </div>
+                        </div>
+                        <BaseForm>
+                            <div className="flex justify-end gap-4">
+                                <div className="w-[120px] h-[40px]">
+                                    <Button
+                                        text="ค้นหา"
+                                        onClick={handleSearch}
+                                        bgColor={!search ? "#A4A4A4" : undefined}
+                                        disabled={!search}
+                                    />
+                                </div>
+                            </div>
+                        </BaseForm>
                     </PanelSearch>
-                    <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
-                        <DataTable<any>
+                    {(searchResult.length > 0) && <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
+                        <DataTableSticky<any>
                             header={"รายการสัญญาหลักประกัน"}
                             showHeader={true}
-                            data={tableData}
+                            showPagging={false}
+                            data={searchResult}
                             columns={[{
                                 header: "เลขที่คำขอ (H2H)",
                                 key: "requestFormNumber",
                                 class: "whitespace-nowrap"
                             }, {
+                                header: "สาขา",
+                                key: "branchName",
+                                class: "whitespace-nowrap"
+                            },
+                            {
+                                header: "เบอร์สาขา",
+                                key: "branchCode",
+                                class: "whitespace-nowrap"
+                            }, {
+                                header: "ผู้รับผิดชอบ",
+                                key: "rm1FullName",
+                                class: "whitespace-nowrap"
+                            }, {
+                                header: "ช่องทาง",
+                                key: "channel",
+                                sort: true,
+                                class: "whitespace-nowrap"
+                            }, {
+                                header: "ประเภทจดทะเบียน",
+                                key: "requestType",
+                                class: "whitespace-nowrap",
+                                render: (data) => {
+                                    switch (data.requestType) {
+                                        case "new":
+                                            return "จดทะเบียนใหม่"
+                                        case "change":
+                                            return "จดแก้ไข"
+                                        case "cancel":
+                                            return "ยกเลิก"
+                                        default:
+                                            return "-"
+                                    }
+                                }
+                            }, {
                                 header: "เลขที่บัญชีเงินกู้ (CBS)",
                                 key: "loanContractNumber",
                                 class: "whitespace-nowrap"
                             }, {
-                                header: "สาขา",
-                                key: "branchName",
-                                class: "whitespace-nowrap"
+                                header: "CIF",
+                                key: "cifNumber",
+                                class: "cifNumber"
                             }, {
-                                header: "ประเภทหลักประกัน",
-                                key: "assetTypeName",
+                                header: "ชื่อ นามสกุล",
+                                key: "debtorfullName",
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "สถานะ",
@@ -104,42 +152,56 @@ const LoanOfficer: React.FC = () => {
                                     return <>{REQUEST_FORM_STATUS_HTML[data.statusId]}</>
                                 }
                             }, {
-                                header: "ผู้รับผิดชอบ (Maker)",
-                                key: "maker",
-                                class: "whitespace-nowrap"
+                                header: "วันที่สร้างคำขอ",
+                                key: "createDate",
+                                sort: true,
+                                class: "whitespace-nowrap",
+                                type: "datetime"
                             }, {
-                                header: "ผู้รับผิดชอบ (Checker)",
-                                key: "checker",
-                                class: "whitespace-nowrap"
-                            },]}
-
-                            onSort={(sortKey, sortMode) => {
-                                handleSearch({
-                                    ...pagging,
-                                    sortBy: sortMode ? sortKey as string : undefined,
-                                    order: sortMode,
-                                });
-                            }}
-
-                            onPageChange={(newPage) => {
-                                const p = pagging;
-                                p.page = newPage;
-                                setPagging({ ...pagging, page: newPage });
-                                handleSearch(p);
-                            }}
-                            onSizeChange={(newSize) => {
-                                const p = pagging;
-                                p.page = 1;
-                                p.size = newSize;
-                                setPagging({ ...pagging, page: 1, size: newSize });
-                                handleGetData(p);
-                            }}
-                            totalItem={totalItem}
-                            totalPage={totalPage}
-                            page={pagging.page}
-                            itemsPerPage={pagging.size}
+                                header: "วันที่ในเอกสาร",
+                                key: "loanContractDate",
+                                sort: true,
+                                class: "whitespace-nowrap",
+                                type: "date"
+                            }, {
+                                header: "แก้ไขล่าสุด",
+                                key: "updateDate",
+                                sort: true,
+                                class: "whitespace-nowrap",
+                                type: "datetime"
+                            }, {
+                                header: "จัดการ",
+                                key: "x",
+                                class: "whitespace-nowrap sticky right-0 bg-[#ffffff]",
+                                render: (data) => {
+                                    return <div className="flex justify-center">
+                                        {data.isEdit ?
+                                            <Link to={"/maker-checker-task/insuranceregistration" + (data.requestType === "change" ? "-change" : data.requestType === "cancel" ? "cancel" : "") + "/" + data.requestFormId}>
+                                                <Button
+                                                    iconSrc="/icons/edit.svg"
+                                                    outline
+                                                    bgColor="GREEN.500"
+                                                    className="!w-[42px] !h-[32px]"
+                                                />
+                                            </Link>
+                                            :
+                                            <Link to={"/maker-checker-task/insuranceregistration" + (data.requestType === "change" ? "-change" : data.requestType === "cancel" ? "cancel" : "") + "/" + data.requestFormId}>
+                                                <Button
+                                                    iconSrc="/icons/view.svg"
+                                                    outline
+                                                    bgColor="BLUE.500"
+                                                    className="!w-[42px] !h-[32px]"
+                                                />
+                                            </Link>
+                                        }
+                                        {
+                                            
+                                        }
+                                    </div>
+                                }
+                            }]}
                         />
-                    </div>
+                    </div>}
                 </div>
             </Layout>
         </div>
