@@ -26,9 +26,9 @@ interface Props {
   cbsLoanProductTypeId?: number
   cbsLoanProductSubTypeId?: number
   isEdit: boolean
-  status?:number
+  status?: number
 }
-export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLoanProductTypeId, cbsLoanProductSubTypeId ,isEdit,status=0}) => {
+export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLoanProductTypeId, cbsLoanProductSubTypeId, isEdit, status = 0 }) => {
   const { success, error } = useToast();
 
   useEffect(() => {
@@ -64,15 +64,15 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
 
   // const [errorMessage, setErrorMessage] = useState<Partial<IErrorMessage>>({});
 
-const handleChange = (key: keyof IinsuranceProps, val: any) => {
-  const copyData: IinsuranceProps = {
-    ...(value as IinsuranceProps),
-    [key]: val,
+  const handleChange = (key: keyof IinsuranceProps, val: any) => {
+    const copyData: IinsuranceProps = {
+      ...(value as IinsuranceProps),
+      [key]: val,
+    };
+    onChange(copyData);
   };
-  onChange(copyData);
-};
 
-  const Is = cbsLoanProductTypeId === 8200 && cbsLoanProductSubTypeId === 50008 || cbsLoanProductTypeId === 7200 && cbsLoanProductSubTypeId === 20003
+  const Is = cbsLoanProductTypeId === 10 && cbsLoanProductSubTypeId === 46 || cbsLoanProductTypeId === 3 && cbsLoanProductSubTypeId === 23
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
@@ -98,7 +98,7 @@ const handleChange = (key: keyof IinsuranceProps, val: any) => {
             labelKey="employeeName"
             valueKey="employeeId"
             placeholder="ระบุชื่อผู้รับหลักประกัน"
-            render={(data)=>{
+            render={(data) => {
               return data.employeePosition?.name
             }}
             disabled

@@ -67,7 +67,7 @@ export const Customercreditform: React.FC<Props> = ({
   //   onChange?.(formData as ICreditProps);
   // }, [formData]);
 
-  const Is = cbsLoanProductTypeId === 8200 && cbsLoanProductSubTypeId === 50008 || cbsLoanProductTypeId === 7200 && cbsLoanProductSubTypeId === 20003
+  const Is = cbsLoanProductTypeId === 10 && cbsLoanProductSubTypeId === 46 || cbsLoanProductTypeId === 3 && cbsLoanProductSubTypeId === 23
 
 
   return (
