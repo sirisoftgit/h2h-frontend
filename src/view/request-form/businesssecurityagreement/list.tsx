@@ -935,8 +935,7 @@ const InsuranceregistrationPage: React.FC = () => {
               onChange={setGuarantorData}
               value={guarantorData || []}
               id={assetId}
-              setSubmited={setSubmited}
-              submited={submited}
+              submitedlist={submited}
               isEdit={isEdit || false}
               status={status}
             />
