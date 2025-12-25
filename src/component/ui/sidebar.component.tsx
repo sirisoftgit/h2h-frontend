@@ -149,7 +149,18 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
       icon: "/iconsidebar/mail.svg",
       label: "การมอบหมายงาน",
       accessCategoryId: [5],
-      href:"/super-checker-assign",
+      children: [
+        {
+          label: "การมอบหมายงาน",
+          accessCategoryId: [5],
+          href:"/super-checker-assign",
+        },
+        {
+          label: "รายงานกำกับติดตามสถานะงาน",
+          accessCategoryId: [5],
+          href:"/super-checker-report",
+        },
+      ],
     },
     {
       icon: "/iconsidebar/search.svg",

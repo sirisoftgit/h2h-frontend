@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import PopupDialog, { IPopupRef } from "../../../component/ui/popupdialog.component";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
@@ -103,6 +103,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const [rejectReason, setRejectReason] = useState<string>()
     const [rejectDraftReason, setRejectDraftReason] = useState<string>()
 
+    const location = useLocation();
+    const [urlByRole, setUrlByRole] = useState("request-form")
+
     const handleChange = (path: (string | number)[], index: number, value: any) => {
         setGuarantorDataChange((prev) => {
             const newData = structuredClone(prev);
@@ -121,6 +124,14 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
 
     useEffect(() => {
+        const currentPath = location.pathname;
+        if (currentPath.includes("maker-checker-task")) {
+            setUrlByRole("maker-checker-task")
+        }
+        else {
+            setUrlByRole("request-form")
+        }
+
         showLoading();
         RequestFormService.getRegistrationChangeById(Number(id))
             .then((res) => {
@@ -1030,7 +1041,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 {/* ปุ่มด้านล่าง */}
                 <div className="flex justify-end gap-3 mt-8 px-4">
                     <div className="w-[90px] h-[40px]">
-                        <Link to={"/request-form"}>
+                        <Link to={"/" + urlByRole + ""}>
                             <Button
                                 text="ย้อนกลับ"
                                 bgColor={`${COLORS.BLACK[500]}`}
@@ -1074,7 +1085,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     textColor="#ffffffff"
                                     disabled={(status ?? 0) < 3}
                                 /> :
-                                <Link to={"/request-form/fileattachment/" + id}>
+                                <Link to={"/" + urlByRole + "/fileattachment/" + id}>
                                     <Button
                                         text="แนบไฟล์"
                                         bgColor={"#FFEBAC"}
