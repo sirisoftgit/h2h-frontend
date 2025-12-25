@@ -312,7 +312,7 @@ const InsuranceregistrationPage: React.FC = () => {
           setSubmited(true)
           const errorInput: string[] = []
 
-          const Is = cbsLoanProductTypeId === 8200 && cbsLoanProductSubTypeId === 50008 || cbsLoanProductTypeId === 7200 && cbsLoanProductSubTypeId === 20003
+          const Is = cbsLoanProductTypeId === 10 && cbsLoanProductSubTypeId === 46 || cbsLoanProductTypeId === 3 && cbsLoanProductSubTypeId === 23
 
           if (!approvalData.branchId) {
             errorInput.push("branchId")
@@ -937,6 +937,8 @@ const InsuranceregistrationPage: React.FC = () => {
               onChange={setGuarantorData}
               value={guarantorData || []}
               id={assetId}
+              cbsLoanProductTypeId={cbsLoanProductTypeId}
+              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
               submitedlist={submited}
               isEdit={isEdit || false}
               status={status}
@@ -949,6 +951,8 @@ const InsuranceregistrationPage: React.FC = () => {
               onChange={setDebtorData}
               value={debtorData}
               id={assetId}
+              cbsLoanProductTypeId={cbsLoanProductTypeId}
+              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
               submited={submited}
               isEdit={isEdit || false}
               status={status}
@@ -973,7 +977,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
           <Panel header="รายละเอียดหลักประกัน" defaultOpen={true}>
             <Policydetailsform value={policyData} onChange={setPolicyData} id={assetId} isEdit={isEdit}
-              status={status} submitedlist={submited}/>
+              status={status} submitedlist={submited} />
           </Panel>
 
           <Panel
