@@ -5,6 +5,8 @@ import MasterController from "./master.controller";
 import ErrorController from "./error.controller";
 import RequestFormController from "./requestform.controller";
 import SuperCheckerAssignController from "./supercheckerassign.controller";
+import ReportController from "./report.controller";
+import LoanOfficerController from "./loanofficer";
 
 function MainController() {
     return (
@@ -14,6 +16,8 @@ function MainController() {
                 {MasterController}
                 {RequestFormController}
                 {SuperCheckerAssignController}
+                {ReportController}
+                {LoanOfficerController}
                 {ErrorController}
             </Routes>
         </AuthProvider>

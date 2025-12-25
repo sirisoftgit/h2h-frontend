@@ -10,9 +10,9 @@ import { useLoading } from "../../component/ui/loading.component";
 import { IUser } from "../../model/user.model";
 
 export default function LoginPage() {
-  const { login} = useAuth();
-  const { error} = useToast();
-  const { showLoading,hideLoading} = useLoading();
+  const { login } = useAuth();
+  const { error } = useToast();
+  const { showLoading, hideLoading } = useLoading();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -21,20 +21,26 @@ export default function LoginPage() {
 
   const handleLogin = () => {
     showLoading()
-    AuthService.login(username,password)
+    AuthService.login(username, password)
       .then((res) => {
-        const userData:IUser = {
+        const userData: IUser = {
           employeecode: username,
           role: res.role,
           fullName: res.fullName,
-          position: res.position
+          position: res.position,
+          isRm1: res.isRm1,
+          isRm2: res.isRm2,
+          isMaker: res.isMaker,
+          isChecker: res.isChecker,
+          isSuperChecker: res.isSuperChecker,
+          isLoanOfficer: res.isLoanOfficer,
         };
         login(userData, res);
         navigate(res.navigatePath)
         hideLoading()
       })
       .catch((err) => {
-        error({title:"เข้าสู่ระบบไม่สำเร็จ"})
+        error({ title: "เข้าสู่ระบบไม่สำเร็จ" })
         hideLoading()
       });
   };
@@ -113,11 +119,11 @@ export default function LoginPage() {
                 </a>
               </div>
               <div className="h-[40px]">
-              <Button
-                text="Login"
-                bgColor="#20A258"
-                onClick={handleLogin}
-              />
+                <Button
+                  text="Login"
+                  bgColor="#20A258"
+                  onClick={handleLogin}
+                />
               </div>
             </div>
           </div>

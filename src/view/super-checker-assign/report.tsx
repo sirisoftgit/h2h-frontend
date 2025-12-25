@@ -72,12 +72,12 @@ const ReportTaskTracking: React.FC = () => {
             </th>
         </tr>
         <tr>
-            <th className="py-[1rem] bg-[#009640] ">1</th>
-            <th className="py-[1rem] bg-[#009640] ">2</th>
-            <th className="py-[1rem] bg-[#009640] border-r border-[#ffffff]">3</th>
-            <th className="py-[1rem] bg-[#009640] ">1</th>
-            <th className="py-[1rem] bg-[#009640] ">2</th>
-            <th className="py-[1rem] bg-[#009640] border-r border-[#ffffff] rounded-br-[10px]">3</th>
+            <th className="py-[1rem] bg-[#009640] ">maker 1</th>
+            <th className="py-[1rem] bg-[#009640] ">maker 2</th>
+            <th className="py-[1rem] bg-[#009640] border-r border-[#ffffff]">maker 3</th>
+            <th className="py-[1rem] bg-[#009640] ">checker 1</th>
+            <th className="py-[1rem] bg-[#009640] ">checker 2</th>
+            <th className="py-[1rem] bg-[#009640] border-r border-[#ffffff] rounded-br-[10px]">checker 3</th>
         </tr>
     </thead>
     </>)

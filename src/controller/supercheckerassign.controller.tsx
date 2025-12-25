@@ -18,10 +18,8 @@ const SuperCheckerAssignController = (
       <Route path="/maker-checker-task" element={<RequestFormListForMakerChecker />} />
     </Route>
     <Route element={<ProtectedRoute permissionCat={[4]} />}>
-
       <Route path="/maker-checker-task/insuranceregistration/:id" element={<Insuranceregistration />} />
       <Route path="/maker-checker-task/fileattachment/:id" element={<FileAttachment />} />
-
       <Route path="/maker-checker-task/insuranceregistration-change/:id" element={<InsuranceregistrationChangePage />} />
       <Route path="/maker-checker-task/insuranceregistration-cancel/:id" element={<InsuranceregistrationCancelPage />} />
     </Route>
