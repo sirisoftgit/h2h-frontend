@@ -182,7 +182,8 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/search.svg",
       label: "ค้นหาสัญญาหลักประกัน<br>ทางธุรกิจ",
-      accessCategoryId: undefined,
+      bypass: true,
+      href:"/loan-officer",
     },
     {
       icon: "/iconsidebar/setting.svg",

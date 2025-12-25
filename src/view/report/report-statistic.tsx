@@ -9,9 +9,16 @@ import PanelSearch from "../../component/ui/panelsearch.component"
 import BaseForm from "../../component/ui/baseform.component"
 import { Button } from "../../component/ui/button.component"
 import DataTableSticky from "../../component/ui/datatablesticky.component"
+import DateService from "../../service/date.service"
+import ReportService from "../../service/report.service"
 
 interface ISearch {
     date: DateRangeValue
+}
+
+interface Ifilter {
+    startDate?: string,
+    endDate?: string,
 }
 
 interface IPaggingWith extends IPaggingSearch {
@@ -20,7 +27,7 @@ interface IPaggingWith extends IPaggingSearch {
 
 const ReportStatistic: React.FC = () => {
     const [search, setSearch] = useState<ISearch>({ date: [null, null] })
-    const [currentSearch, setCurrentSearch] = useState<ISearch>({ date: [null, null] });
+    const [currentSearch, setCurrentSearch] = useState<Ifilter>({});
 
     const [pagging, setPagging] = useState<IPaggingSearch>({
         page: 1,
@@ -44,13 +51,31 @@ const ReportStatistic: React.FC = () => {
 
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();
-        hideLoading()
+        ReportService.GetStatistic(pagging).then((res) => {
+            console.log(res)
+            hideLoading()
+        }).catch(err => {
+            error({ title: err.error })
+            hideLoading()
+        })
+
     };
 
     const handleSearch = (pagging: IPaggingSearch, search?: ISearch) => {
+        const filter: Ifilter = {
+            startDate: undefined,
+            endDate: undefined,
+        }
+        if (search?.date[0]) {
+            filter.startDate = DateService.dateThai(search?.date[0].toISOString())
+        }
+        if (search?.date[1]) {
+            filter.endDate = DateService.dateThai(search?.date[1].toISOString())
+        }
+
         setPagging(pagging);
-        if (search) setCurrentSearch(search);
-        handleGetData({ ...pagging, filter: search ? search : currentSearch });
+        if (search) setCurrentSearch(filter);
+        handleGetData({ ...pagging, filter: search ? filter : currentSearch });
     };
 
     const handleSearchClear = () => {
@@ -68,7 +93,7 @@ const ReportStatistic: React.FC = () => {
                 <PanelSearch>
                     <div className="grid grid-cols-1 md:grid-cols-2 text-[#404040] gap-x-[20px] gap-y-[8px]">
                         <div className="w-full">
-                            <BaseForm className="text-[14px]" label="วันที่เริ่มต้น - วันที่สิ้นสุด">
+                            <BaseForm className="text-[14px]" label="วันที่ใช้งาน">
                                 <DateRangePickerComponent
                                     placeholder={["วันที่เริ่มต้น", "วันที่สิ้นสุด"]}
                                     value={search.date ?? [null, null]}
@@ -111,37 +136,45 @@ const ReportStatistic: React.FC = () => {
                         data={[{}]}
                         columns={[{
                             header: "ผู้ใช้งาน",
-                            key: "c"
-                        },{
+                            key: "c",
+                            class: "whitespace-nowrap px-[0.7rem]"
+                        }, {
                             header: "ฝสข.",
-                            key: "c"
-                        },{
+                            key: "c",
+                            class: "whitespace-nowrap px-[0.7rem]"
+                        }, {
                             header: "สนจ.",
-                            key: "c"
-                        },{
+                            key: "c",
+                            class: "whitespace-nowrap px-[0.7rem]"
+                        }, {
                             header: "สาขา",
-                            key: "c"
-                        },{
+                            key: "c",
+                            class: "whitespace-nowrap px-[0.7rem]"
+                        }, {
                             header: "บทบาท",
-                            key: "c"
-                        },{
+                            key: "c",
+                            class: "whitespace-nowrap px-[0.7rem]"
+                        }, {
                             header: "วันที่และเวลาที่ใช้งาน",
-                            key: "c"
-                        },{
+                            key: "c",
+                            class: "whitespace-nowrap px-[0.7rem]"
+                        }, {
                             header: "รายละเอียดการใช้งาน",
-                            key: "c"
-                        },{
+                            key: "c",
+                            class: "whitespace-nowrap px-[0.7rem]"
+                        }, {
                             header: "เนื้อหา",
-                            key: "c"
+                            key: "c",
+                            class: "whitespace-nowrap px-[0.7rem]"
                         }]}
                         customButton={
                             <div className="flex gap-[10px]">
                                 <div className="w-[100px] h-[40px]">
                                     <Button
-                                    text="ดาวน์โหลด"
-                                    outline
-                                    onClick={()=>{}}
-                                />
+                                        text="ดาวน์โหลด"
+                                        outline
+                                        onClick={() => { }}
+                                    />
                                 </div>
                             </div>
                         }

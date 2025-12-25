@@ -3,6 +3,7 @@ export interface IMenuCategory {
   menuCategoryName: string;
   mainCategoryId: number;
   isDelete: boolean;
+  isToggle: boolean;
   isHide: boolean;
   parentMenuCategory: IMenuCategoryView | null;
   subMenuCategorys: IMenuCategory[] | null;
@@ -12,6 +13,8 @@ export interface IMenuCategory {
 export interface IMenuCategoryView extends IMenuCategory {
   checkOpen: boolean;
   bgColor: string;
+  toggle?: number;
+  isToggle: boolean;
   isChecked: boolean;
   isHide: boolean;
   subMenuCategorys: IMenuCategoryView[] | null;
@@ -22,6 +25,7 @@ export interface IMenuItem {
   menuItemId: number;
   moduleId: number;
   isHide: boolean;
+  isToggle: boolean;
   menuItemName: string;
   menuCategoryId: number;
   isDelete: boolean;
@@ -60,4 +64,5 @@ export interface IMenuItemPayload {
   menuCategory: null;
   module: null;
   isHide: boolean;
+  isToggle: boolean;
 }

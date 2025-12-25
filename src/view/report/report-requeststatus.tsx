@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { DateRangeValue } from "../../component/ui/daterangepicker.component"
+import DateRangePickerComponent, { DateRangeValue } from "../../component/ui/daterangepicker.component"
 import { IPaggingSearch } from "../../model/common.model"
 import { useDialog } from "../../component/ui/dialog.component"
 import { useToast } from "../../component/ui/toastnotify.component"
@@ -21,7 +21,7 @@ dayjs.extend(timezone);
 interface ISearch {
     requestType?: string
     statusId?: number
-    createdate?: Dayjs
+    createdate?: DateRangeValue
     baacRegion?: any
     baacProvince?: any
     baacBranch?: any
@@ -96,15 +96,11 @@ const ReportRequestStatus: React.FC = () => {
                         </div>
                         <div className="w-full">
                             <BaseForm className="text-[14px]" label="วันที่สร้างคำขอ">
-                                <DatePickerComponent
-                                    placeholder="วันที่สร้างคำขอ"
-                                    value={search.createdate}
-                                    onChange={(date) => {
-                                        handleSearchChange("createdate", date);
-                                    }}
-                                    onClear={() => {
-                                        handleSearchChange("createdate", undefined);
-                                    }}
+                                <DateRangePickerComponent
+                                    placeholder={["วันที่เริ่มต้น", "วันที่สิ้นสุด"]}
+                                    value={search.createdate ?? [null, null]}
+                                    onChange={(e) => handleSearchChange("createdate", e)}
+                                    onClear={() => handleSearchChange("createdate", [null, null])}
                                 />
                             </BaseForm>
                         </div>

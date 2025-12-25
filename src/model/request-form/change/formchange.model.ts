@@ -32,4 +32,7 @@ export interface IRegistrationGetEditChangeResponse {
 
 export interface IRegistrationPayloadForChange extends IRequestForm{
     selectedChangeOptions:number[]
+    //for cancel
+    cancelRegistrationReason?: string
+    cancelRegistrationDate?:string
 }

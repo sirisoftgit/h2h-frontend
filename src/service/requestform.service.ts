@@ -99,11 +99,11 @@ const RequestFormService = {
   },
 
   async putRegistrationModeChange(mode: "save" | "draft" | "cancel"|"reject", payload: IRegistrationPayloadForChange): Promise<IRegistrationGetEditChangeResponse> {
-    return api.put(`/api/registeration/change/edit?mode=${mode}`, payload)
+    return api.put(`/api/registeration/change?mode=${mode}`, payload)
   },
 
   async putRegistrationModeCancel(mode: "save" | "draft" | "cancel"|"reject", payload: any): Promise<unknown> {
-    return api.put(`/api/registeration/cancel/edit?mode=${mode}`, payload)
+    return api.put(`/api/registeration/cancel?mode=${mode}`, payload)
   },
 
   //superchecker assign maker checker call dropdown

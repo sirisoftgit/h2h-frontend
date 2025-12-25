@@ -36,8 +36,7 @@ interface ISearchAsset extends ISearch {
 }
 
 const RequestFormList: React.FC = () => {
-      const {currentUserData } = useAuth();
-    
+
     const [search, setSearch] = useState<ISearch>({})
     const [currentSearch, setCurrentSearch] = useState<ISearchAsset>({});
 
@@ -57,6 +56,7 @@ const RequestFormList: React.FC = () => {
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
     const { openConfirmDialog } = useDialog();
+    const { currentUserData } = useAuth();
 
     const [pagging, setPagging] = useState<IPaggingWithCardStatus>({
         page: 1,
@@ -351,7 +351,7 @@ const RequestFormList: React.FC = () => {
                             }} bgColor="#009640" />
                         </>}
                         customButton={
-                            <div className="flex gap-[10px]">
+                            currentUserData.isRm1 && <div className="flex gap-[10px]">
                                 <div className="w-[80px] h-[40px]">
                                     <Link to="/request-form/search-for-create/change">
                                         <Button text="จดแก้ไข" textColor="#1565C0" bgColor="#b3e5fc"></Button>
@@ -444,7 +444,7 @@ const RequestFormList: React.FC = () => {
                             render: (data) => {
                                 return <div className="flex justify-center">
                                     {data.isEdit ?
-                                        <Link to={"/request-form/insuranceregistration"+(data.requestType === "change" ? "-change" : data.requestType === "cancel" ?"-cancel":"")+"/"+data.requestFormId}>
+                                        <Link to={"/request-form/insuranceregistration" + (data.requestType === "change" ? "-change" : data.requestType === "cancel" ? "-cancel" : "") + "/" + data.requestFormId}>
                                             <Button
                                                 iconSrc="/icons/edit.svg"
                                                 outline
@@ -453,7 +453,7 @@ const RequestFormList: React.FC = () => {
                                             />
                                         </Link>
                                         :
-                                        <Link to={"/request-form/insuranceregistration"+(data.requestType === "change" ? "-change" : data.requestType === "cancel" ?"-cancel":"")+"/"+data.requestFormId}>
+                                        <Link to={"/request-form/insuranceregistration" + (data.requestType === "change" ? "-change" : data.requestType === "cancel" ? "-cancel" : "") + "/" + data.requestFormId}>
                                             <Button
                                                 iconSrc="/icons/view.svg"
                                                 outline

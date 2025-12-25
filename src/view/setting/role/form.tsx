@@ -193,7 +193,8 @@ const RoleForm: React.FC = () => {
             menuItemName: item.menuItemName,
             module: null,
             moduleId: item.moduleId,
-            isHide: item.isHide
+            isHide: item.isHide,
+            isToggle: item.isToggle
           });
         }
       });
