@@ -136,7 +136,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
         RequestFormService.getRegistrationChangeById(Number(id))
             .then((res) => {
                 setStatus(res.statusId)
-                setIsEdit(res.isEdit && res.statusId != 4 && res.statusId != 6 && (res.statusId || 0) < 11)
+                setIsEdit(res.isEdit)
                 setCheckBox(res.changeRegistrationOptions)
                 setCurrentEditTarget(res.selectedChangeOptions)
                 //forperson
