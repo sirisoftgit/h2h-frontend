@@ -477,6 +477,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
             )}
 
 
+
             {Is && (
               <div className="w-full col-span-2">
                 <DataTableEdit
@@ -530,9 +531,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
               />
             </BaseForm>
 
-
-            <BaseForm></BaseForm>
-
+            {!Is35 && (
+              <BaseForm></BaseForm>
+            )}
 
 
 

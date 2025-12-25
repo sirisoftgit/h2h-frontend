@@ -411,7 +411,11 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
           disabled
         />
       </BaseForm>
-      <BaseForm></BaseForm>
+
+      {!Is35 &&  (
+              <BaseForm></BaseForm>
+      )}
+
 
       {/* ที่อยู่ */}
       <BaseForm required={true} label="เลขที่">
