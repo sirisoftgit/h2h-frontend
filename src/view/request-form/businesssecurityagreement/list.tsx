@@ -971,7 +971,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
           <Panel header="รายละเอียดหลักประกัน" defaultOpen={true}>
             <Policydetailsform value={policyData} onChange={setPolicyData} id={assetId} isEdit={isEdit}
-              status={status} />
+              status={status} submitedlist={submited}/>
           </Panel>
 
           <Panel

@@ -31,6 +31,7 @@ interface IClaimRightsProps {
   onChange?: (data: IAssetItemClaimRight[]) => void;
   isEdit: boolean
   status?:number
+  submitedlist?:boolean
 }
 
 export const ClaimRights: React.FC<IClaimRightsProps> = ({
@@ -38,6 +39,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   onChange,
   id,
   isEdit,
+  submitedlist,
   status = 0
 }) => {
   const [submited, setSubmited] = useState<boolean>(false);
@@ -246,7 +248,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 valueKey="claimSpecificDebtorId"
                 placeholder="ชนิด/ประเภทสิทธิเรียกร้อง"
                 required
-                submited={submited}
+                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -272,7 +274,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 valueKey="contractTypeId"
                 placeholder="ชนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง"
                 required
-                submited={submited}
+                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -309,7 +311,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 maxLength={51}
                 onChange={(e) => handleChange("debtorOfRightName", e)}
                 required
-                submited={submited}
+                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -326,7 +328,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   handleChange("contractDate", undefined);
                 }}
                 required
-                submited={submited}
+                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
 
               />
@@ -340,7 +342,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 maxLength={51}
                 onChange={(e) => handleChange("contractName", e)}
                 required
-                submited={submited}
+                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -352,7 +354,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 value={selectedClaimRight?.claimRightAssetQuantity ?? 0}
                 onChange={(e) => handleChange("claimRightAssetQuantity", Number(e) || 0)}
                 required
-                submited={submited}
+                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -369,7 +371,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   handleChange("assetBahtAmount", Number(e) || 0)
                 }
                 required
-                submited={submited}
+                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>

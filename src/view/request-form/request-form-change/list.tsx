@@ -1494,7 +1494,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         />
                     </Panel>
                     <Panel header="รายละเอียดหลักประกัน" defaultOpen={false}>
-                        <Policydetailsform value={policyData} id={assetId} />
+                        <Policydetailsform value={policyData} id={assetId} submitedlist={submited} />
                     </Panel>
                     <Panel
                         header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์"

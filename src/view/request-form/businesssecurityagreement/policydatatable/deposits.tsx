@@ -19,9 +19,10 @@ interface IDepositProps {
   id?: number[]
   isEdit: boolean
   status?: number
+  submitedlist?: boolean
 }
 
-export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, status = 0 }) => {
+export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, submitedlist, status = 0 }) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedDeposit, setselectedDeposits] =
     useState<IAssetItemDepositAccount | null>(null);
@@ -167,7 +168,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sta
                     handleChange("assetBahtAmount", Number(val) || 0)
                   }
                   required
-                  submited={submited}
+                   submited={submited || submitedlist}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
@@ -192,7 +193,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sta
                     handleChange("guaranteeBahtAmount", Number(val) || 0)
                   }
                   required
-                  submited={submited}
+                   submited={submited || submitedlist}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
