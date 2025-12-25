@@ -7,7 +7,7 @@ import { COLORS } from "../../const/color.const";
 import TruncatedTextWithTooltip from "./truncate.component";
 import DateService from "../../service/date.service";
 
-interface IColumn<T> {
+export interface IColumn<T> {
     header: string;
     key: keyof T | string;
     class?: string;

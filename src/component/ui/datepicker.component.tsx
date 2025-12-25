@@ -124,7 +124,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
 
   const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited))
     ? getColorValue(errorColor)
-      : undefined;
+    : getColorValue("BLACK.300");
 
   return (
     <Space direction="vertical" className={`w-full h-full ${className}`}>

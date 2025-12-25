@@ -1138,7 +1138,7 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </div>
           </>)}
-          {(isEdit || INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && (<>
+          {(isEdit && INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && (<>
             <div className="w-[82px] h-[40px]">
               <Button
                 text="ไม่อนุมัติ"
