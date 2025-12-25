@@ -115,13 +115,19 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
 
   const handleSave = () => {
     setSubmited(true);
+
+    if (!formData?.dbdInventoryGoodsUnitCode || !formData?.dbdInventoryGoodsUnitName
+    ) {
+      return
+    }
+
     const payload: IInventoryGoodsUnitMasterPayload = {
       inventoryGoodsUnitId: 0,
       dbdInventoryGoodsUnitCode: "",
@@ -144,7 +150,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -164,7 +170,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
