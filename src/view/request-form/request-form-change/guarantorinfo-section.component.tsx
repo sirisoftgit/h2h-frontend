@@ -51,8 +51,9 @@ interface Props {
     onChange?: (data: IPersonInfo[]) => void;
     id?: number[]
     control: number[]
+    isEdit: boolean
 }
-const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id, control }) => {
+const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id, control, isEdit }) => {
 
     const [submited, setSubmited] = useState<boolean>(false);
 
@@ -252,7 +253,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                             />
                         </BaseForm>
                         {!Is && (
-                            <BaseForm required label="คำนำหน้าชื่อ">
+                            <BaseForm required={true} label="คำนำหน้าชื่อ">
                                 <Dropdown
                                     data={prefixTypeDropDown}
                                     value={formData.individualInfo?.prefixId ?? undefined}
@@ -261,7 +262,9 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     }
                                     labelKey="dbdPrefixNameTh"
                                     valueKey="prefixId"
-                                    disabled={!control.includes(6)}
+                                    required
+                                    submited={submited}
+                                    disabled={(!isEdit) || (!control.includes(6))}
                                 />
                             </BaseForm>
                         )}
@@ -272,7 +275,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     value={formData.individualInfo?.firstNameTh ?? undefined}
                                     maxLength={51}
                                     onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
-                                    disabled={!control.includes(7)}
+                                    disabled={(!isEdit) || (!control.includes(7))}
                                 />
                             </BaseForm>
                         )}
@@ -283,7 +286,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     value={formData.individualInfo?.lastNameTh ?? undefined}
                                     maxLength={51}
                                     onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
-                                    disabled={!control.includes(8)}
+                                    disabled={(!isEdit) || (!control.includes(8))}
                                 />
                             </BaseForm>
                         )}
@@ -296,7 +299,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
                                     required
                                     submited={submited}
-                                    disabled={!control.includes(12)}
+                                    disabled={(!isEdit) || (!control.includes(12))}
                                 />
                             </BaseForm>
                         )}
@@ -309,7 +312,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 onChange={(e) => handleChange(["address", "addressNumber"], e)}
                                 required
                                 submited={submited}
-                                disabled={!control.includes(3)}
+                                disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
                         <BaseForm label="หมู่ที่">
@@ -318,7 +321,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 value={formData.address?.moo ?? undefined}
                                 maxLength={3}
                                 onChange={(e) => handleChange(["address", "moo"], e)}
-                                disabled={!control.includes(3)}
+                                disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
                         <BaseForm label="อาคาร">
@@ -327,7 +330,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 value={formData.address?.building ?? undefined}
                                 maxLength={51}
                                 onChange={(e) => handleChange(["address", "building"], e)}
-                                disabled={!control.includes(3)}
+                                disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
                         <BaseForm label="เลขที่ห้อง">
@@ -336,7 +339,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 value={formData.address?.roomNumber ?? undefined}
                                 maxLength={51}
                                 onChange={(e) => handleChange(["address", "roomNumber"], e)}
-                                disabled={!control.includes(3)}
+                                disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
                         <BaseForm label="ชั้นที่">
@@ -345,7 +348,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 value={formData.address?.floor ?? undefined}
                                 maxLength={51}
                                 onChange={(e) => handleChange(["address", "floor"], e)}
-                                disabled={!control.includes(3)}
+                                disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
                         <BaseForm label="หมู่บ้าน">
@@ -354,7 +357,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 value={formData.address?.village ?? undefined}
                                 maxLength={51}
                                 onChange={(e) => handleChange(["address", "village"], e)}
-                                disabled={!control.includes(3)}
+                                disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
                         <BaseForm label="ตรอก/ซอย">
@@ -363,7 +366,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 value={formData.address?.alley ?? undefined}
                                 maxLength={51}
                                 onChange={(e) => handleChange(["address", "alley"], e)}
-                                disabled={!control.includes(3)}
+                                disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
                         <BaseForm label="ถนน">
@@ -372,7 +375,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 value={formData.address?.road ?? undefined}
                                 maxLength={51}
                                 onChange={(e) => handleChange(["address", "road"], e)}
-                                disabled={!control.includes(3)}
+                                disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
                         <BaseForm required={true} label="จังหวัด">
@@ -403,7 +406,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 }}
                                 required
                                 submited={submited}
-                                disabled={!control.includes(3)}
+                                disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
                         <BaseForm required={true} label="อำเภอ/เขต">
@@ -424,11 +427,11 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                         setDistrictTypeDropDown([]);
                                         setSubDistrictDropDown([]);
                                     } else {
-                                        AddressService.getDistrictMasterByProvinceId(
-                                            formData.address.provinceId
+                                        RequestFormService.getRegistrationCreate(undefined,
+                                            formData?.address?.provinceId, undefined
                                         )
                                             .then((res) => {
-                                                setDistrictTypeDropDown(res.district);
+                                                setDistrictTypeDropDown(res.districts);
                                             })
                                             .catch((err) => {
                                                 error({ title: err.error });
@@ -437,14 +440,15 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 }}
                                 required
                                 submited={submited}
-                                disabled={!control.includes(3)}
+                                disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
                         <BaseForm required={true} label="ตำบล/แขวง">
                             <Dropdown
                                 data={subDistrictDropDown}
                                 value={formData.address?.subDistrictId ?? undefined}
-                                onChange={(val,data) => { handleChange(["address", "subDistrictId"], val)
+                                onChange={(val, data) => {
+                                    handleChange(["address", "subDistrictId"], val)
                                     handleChange(["address", "postalCode"], data?.postalCode)
                                 }}
                                 labelKey="dbdSubDistrictName"
@@ -455,8 +459,8 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     if (!formData.address?.districtId) {
                                         setSubDistrictDropDown([]);
                                     } else {
-                                        AddressService.getSubDistrictByDistrictId(
-                                            formData.address?.districtId
+                                        RequestFormService.getRegistrationCreate(undefined, undefined,
+                                            formData?.address?.districtId
                                         )
                                             .then((res) => {
                                                 setSubDistrictDropDown(res.subDistricts);
@@ -468,7 +472,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 }}
                                 required
                                 submited={submited}
-                                disabled={!control.includes(3)}
+                                disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
                         <BaseForm required={true} label="รหัสไปรษณีย์">
@@ -479,7 +483,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 onChange={(e) => handleChange(["address", "postalCode"], e)}
                                 required
                                 submited={submited}
-                                disabled={!control.includes(3)}
+                                disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
                     </div>

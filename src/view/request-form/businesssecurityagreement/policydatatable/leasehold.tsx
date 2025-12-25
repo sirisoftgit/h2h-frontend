@@ -219,7 +219,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
     ISubDistrictMaster[]
   >([]);
 
-  const [rentalAssetTypeMasterDropDown, setRentalAssetTypeMasterDropDown] = useState<
+  const [rentalAssetTypeDropDown, setRentalAssetTypeMasterDropDown] = useState<
     IRentalAssetTypeMaster[]
   >([]
   );
@@ -245,7 +245,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
               {
                 header: "ชนิด/ประเภททรัพย์ที่เช่า", key: "rentalAssetTypeId"
                 , render: (row: IAssetItemRentalRight) => {
-                  const unit = rentalAssetTypeMasterDropDown.find(
+                  const unit = rentalAssetTypeDropDown.find(
                     (unit) => unit.rentalAssetTypeId === row.rentalAssetTypeId
                   );
                   return unit ? unit.dbdRentalAssetTypeName : "-";
@@ -294,9 +294,9 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
 
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
-            <BaseForm label="ขนิด/ประเภทสิทธิการเช่า" required={true}>
+            <BaseForm label="ชนิด/ประเภทสิทธิการเช่า" required={true}>
               <InputText
-                placeholder="ขนิด/ประเภทสิทธิการเช่า"
+                placeholder="ชนิด/ประเภทสิทธิการเช่า"
                 value={selectedLeasehold?.rentalType?.dbdRentalTypeName ?? undefined}
                 maxLength={51}
                 onChange={(e) =>
@@ -312,14 +312,14 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
             <div ></div>
 
 
-            <BaseForm label="ขนิด/ประเภททรัพย์การเช่า" required={true}>
+            <BaseForm label="ชนิด/ประเภททรัพย์การเช่า" required={true}>
               <Dropdown
-                data={rentalAssetTypeMasterDropDown}
-                value={selectedLeasehold?.rentalAssetTypeId ?? undefined}
-                onChange={(e) => handleChange("rentalAssetTypeId", e)}
+                data={rentalAssetTypeDropDown}
+                value={selectedLeasehold?.rentalAssetType?.rentalAssetTypeId ?? undefined}
+                onChange={(e) => handleChange(["rentalAssetType","rentalAssetTypeId"], e)}
                 labelKey="dbdRentalAssetTypeName"
                 valueKey="rentalAssetTypeId"
-                placeholder="ขนิด/ประเภททรัพย์การเช่า"
+                placeholder="ชนิด/ประเภททรัพย์การเช่า"
                 required
                 submited={submited}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -334,7 +334,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
                 value={selectedLeasehold?.rentalAssetTypeOtherDetail ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange("rentalAssetTypeOtherDetail", e)}
-                disabled={!isDepositOther && ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
+                disabled={(!isDepositOther) || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
 
               />
             </BaseForm>
@@ -391,25 +391,21 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
             </BaseForm>
 
 
-            {!isDepositOther ? (
+            <BaseForm label="การจดทะเบียนและสำนักงานที่ดิน" required={true}>
+              <Dropdown
+                data={mockisRegisteredWithLandOffice}
+                value={selectedLeasehold?.isRegisteredWithLandOffice ?? undefined}
+                onChange={(val) => handleChange("isRegisteredWithLandOffice", val)}
+                labelKey="option"
+                valueKey="option"
+                placeholder="การจดทะเบียนและสำนักงานที่ดิน"
+                required
+                submited={submited}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+              />
+            </BaseForm>
 
-              <BaseForm label="การจดทะเบียนและสำนักงานที่ดิน" required={true}>
-                <Dropdown
-                  data={mockisRegisteredWithLandOffice}
-                  value={selectedLeasehold?.isRegisteredWithLandOffice ?? undefined}
-                  onChange={(val) => handleChange("isRegisteredWithLandOffice", val)}
-                  labelKey="option"
-                  valueKey="option"
-                  placeholder="การจดทะเบียนและสำนักงานที่ดิน"
-                  required
-                  submited={submited}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
 
-            ) : (
-              <div ></div>
-            )}
 
             {<BaseForm label={"ปริมาณ " + (selectedLeasehold?.rentalContractNumberType === "ที่ดินราชพัชดุ" ? "(แปลง)" : selectedLeasehold?.rentalContractNumberType === "อาคารราชพัสดุ" ? "(หลัง)" : "")} required={true}>
               <InputNumberFormat
@@ -430,8 +426,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
                 value={selectedLeasehold?.rentalAssetSize ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange("rentalAssetSize", e)}
-                required
-                submited={submited}
+
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -614,19 +609,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, isEd
                   selectedLeasehold?.address?.districtId ??
                   undefined
                 }
-                onChange={(val , data) => {
-                  const prevDistrictId = selectedLeasehold?.address?.districtId;
-                  const nextDistrictId = val ?? undefined;
-
-                  handleChange("districtId", data ? data.districtId : 0)
-
-                  // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
-                  if (nextDistrictId !== prevDistrictId) {
-                    handleChange(["address", "subDistrictId"], undefined);
-                    handleChange(["address", "postalCode"], undefined);
-                    setSubDistrictDropDown([]);
-                  }
-                }
+                onChange={(val, data) => handleChange(["address", "districtId"], val)
                 }
                 labelKey="dbdDistrictName"
                 valueKey="districtId"

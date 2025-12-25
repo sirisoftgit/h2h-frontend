@@ -15,9 +15,10 @@ interface Props {
     onChange?: (data: IPersonInfo) => void;
     mode?: "edit" | "view" | undefined;
     submited?: boolean
+    isEdit: boolean
 }
 
-const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submited, }) => {
+const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submited, isEdit }) => {
     const { success, error } = useToast();
     const { showLoading, hideLoading } = useLoading();
 
@@ -100,6 +101,8 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
         handleGetData();
     }, [value]);
 
+    console.log("value.address?.addressNumber" , value.address?.addressNumber)
+
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
             <BaseForm required={true} label="เลขที่">
@@ -110,6 +113,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     onChange={(e) => handleChange(["address", "addressNumber"], e)}
                     required
                     submited={submited}
+                    disabled={!isEdit}
                 />
             </BaseForm>
             <BaseForm label="หมู่ที่">
@@ -118,6 +122,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.moo ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "moo"], e)}
+                    disabled={!isEdit}
                 />
             </BaseForm>
             <BaseForm label="อาคาร">
@@ -126,6 +131,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.building ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "building"], e)}
+                    disabled={!isEdit}                
                 />
             </BaseForm>
             <BaseForm label="เลขที่ห้อง">
@@ -134,6 +140,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.roomNumber ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "roomNumber"], e)}
+                    disabled={!isEdit}
                 />
             </BaseForm>
             <BaseForm label="ชั้นที่">
@@ -142,6 +149,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.floor ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "floor"], e)}
+                    disabled={!isEdit}
                 />
             </BaseForm>
             <BaseForm label="หมู่บ้าน">
@@ -150,6 +158,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.village ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "village"], e)}
+                    disabled={!isEdit}
                 />
             </BaseForm>
             <BaseForm label="ตรอก/ซอย">
@@ -158,6 +167,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.alley ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "alley"], e)}
+                    disabled={!isEdit}
                 />
             </BaseForm>
             <BaseForm label="ถนน">
@@ -166,6 +176,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.road ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "road"], e)}
+                    disabled={!isEdit}
                 />
             </BaseForm>
             <BaseForm required={true} label="จังหวัด">
@@ -245,6 +256,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     }}
                     required
                     submited={submited}
+                    disabled={!isEdit}
                 />
             </BaseForm>
             <BaseForm required={true} label="อำเภอ/เขต">
@@ -297,6 +309,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     }}
                     required
                     submited={submited}
+                    disabled={!isEdit}
                 />
             </BaseForm>
             <BaseForm required={true} label="ตำบล/แขวง">
@@ -344,6 +357,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     }}
                     required
                     submited={submited}
+                    disabled={!isEdit}
                 />
             </BaseForm>
             <BaseForm required={true} label="รหัสไปรษณีย์">
@@ -356,6 +370,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     }
                     required
                     submited={submited}
+                    disabled={!isEdit}
                 />
             </BaseForm>
         </div>

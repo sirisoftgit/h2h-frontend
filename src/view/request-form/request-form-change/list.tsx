@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import PopupDialog, { IPopupRef } from "../../../component/ui/popupdialog.component";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
@@ -103,6 +103,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const [rejectReason, setRejectReason] = useState<string>()
     const [rejectDraftReason, setRejectDraftReason] = useState<string>()
 
+    const location = useLocation();
+    const [urlByRole, setUrlByRole] = useState("request-form")
+
     const handleChange = (path: (string | number)[], index: number, value: any) => {
         setGuarantorDataChange((prev) => {
             const newData = structuredClone(prev);
@@ -121,6 +124,14 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
 
     useEffect(() => {
+        const currentPath = location.pathname;
+        if (currentPath.includes("maker-checker-task")) {
+            setUrlByRole("maker-checker-task")
+        }
+        else {
+            setUrlByRole("request-form")
+        }
+
         showLoading();
         RequestFormService.getRegistrationChangeById(Number(id))
             .then((res) => {
@@ -376,9 +387,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
                             }
                             hideLoading();
-                            /*setTimeout(() => {
-                                window.location.reload();
-                            }, 500)*/
+                            // setTimeout(() => {
+                            //     window.location.reload();
+                            // }, 500)
                         })
                         .catch((err) => {
                             popupRef.current?.closePopup();
@@ -393,9 +404,496 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                     //do validate
 
+                    if (currentEditTarget.includes(2)) {
+
+                        if (currentEditTarget.includes(6)) {
+
+                            guarantorDataChange.forEach((data, index) => {
+                                if (!data) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}]`)
+                                    return
+                                }
+                                if (!data?.individualInfo?.prefixId
+                                ) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}].individualInfo.prefixId`)
+                                    return
+                                }
+                            })
+                        }
+
+                        if (currentEditTarget.includes(7)) {
+
+                            guarantorDataChange.forEach((data, index) => {
+                                if (!data) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}]`)
+                                    return
+                                }
+                                if (!data?.individualInfo?.firstNameTh
+                                ) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}].individualInfo.firstNameTh`)
+                                    return
+                                }
+                            })
+
+                        }
+                        if (currentEditTarget.includes(8)) {
+                            guarantorDataChange.forEach((data, index) => {
+                                if (!data) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}]`)
+                                    return
+                                }
+                                if (!data?.individualInfo?.lastNameTh
+                                ) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}].individualInfo.lastNameTh`)
+                                    return
+                                }
+                            })
+                        }
+                        if (currentEditTarget.includes(12)) {
+                            guarantorDataChange.forEach((data, index) => {
+                                if (!data) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}]`)
+                                    return
+                                }
+                                if (!data?.juristicInfo?.juristicNameTh
+                                ) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}].juristicInfo.juristicNameTh`)
+                                    return
+                                }
+                            })
+                        }
+
+                        if (currentEditTarget.includes(3)) {
+
+                            guarantorDataChange.forEach((data, index) => {
+                                if (!data) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}]`)
+                                    return
+                                }
+                                if (!data?.address?.addressNumber
+                                ) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}].address.addressNumber`)
+                                    return
+                                }
+                                if (!data?.address?.provinceId
+                                ) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}].address.provinceId`)
+                                    return
+                                }
+                                if (!data?.address?.districtId
+                                ) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}].address.districtId`)
+                                    return
+                                }
+                                if (!data?.address?.subDistrictId
+                                ) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}].address.subDistrictId`)
+                                    return
+                                }
+                                if (!data?.address?.postalCode
+                                ) {
+                                    errorInput.push(`collacteralOwnerInfos[${index}].address.postalCode`)
+                                    return
+                                }
+                            })
+                        }
+                    }
+
+                    if (currentEditTarget.includes(4)) {
+
+                        const Is = debtorData.personType?.personTypeId === 2
+
+                        if (currentEditTarget.includes(9)) {
+                            if (!debtorDataChange.individualInfo?.prefixId) {
+                                errorInput.push(
+                                    `debtorInfo.individualInfo.prefixId`
+                                )
+                            }
+                        }
+
+                        if (currentEditTarget.includes(10)) {
+                            if (!debtorDataChange.individualInfo?.firstNameTh) {
+                                errorInput.push(
+                                    `debtorInfo.individualInfo.firstNameTh`
+                                )
+                            }
+                        }
+                        if (currentEditTarget.includes(11)) {
+                            if (!debtorDataChange.individualInfo?.lastNameTh) {
+                                errorInput.push(
+                                    `debtorInfo.individualInfo.lastNameTh`
+                                )
+                            }
+                        }
+                        if (Is) {
+                            if (currentEditTarget.includes(13)) {
+                                if (!debtorDataChange.juristicInfo?.juristicNameTh) {
+                                    errorInput.push(
+                                        `debtorInfo.juristicInfo.juristicNameTh`
+                                    )
+                                }
+                            }
+                        }
+
+                    }
+
+                    if (currentEditTarget.includes(5)) {
+
+                        console.log("debtorDataChange?.address?.addressNumber", debtorDataChange?.address?.addressNumber)
+
+                        if (!debtorDataChange?.address?.addressNumber
+                        ) {
+                            errorInput.push(`debtorInfo.address.addressNumber`)
+                            return
+                        }
+                        if (!debtorDataChange?.address?.provinceId
+                        ) {
+                            errorInput.push(`debtorInfo.address.provinceId`)
+                            return
+                        }
+                        if (!debtorDataChange?.address?.districtId
+                        ) {
+                            errorInput.push(`debtorInfo.address.districtId`)
+                            return
+                        }
+                        if (!debtorDataChange?.address?.subDistrictId
+                        ) {
+                            errorInput.push(`debtorInfo.address.subDistrictId`)
+                            return
+                        }
+                        if (!debtorDataChange?.address?.postalCode
+                        ) {
+                            errorInput.push(`debtorInfo.address.postalCode`)
+                            return
+                        }
+                    }
+
+                    if (currentEditTarget.includes(1)) {
+                        if (approvalData.assetItem?.assetItemClaimRight) {
+                            policyData.assetItemClaimRight?.forEach((data, index) => {
+                                if (!data) {
+                                    errorInput.push(`assetItemClaimRight[${index}]`)
+                                    return
+                                }
+                                if (!data.guaranteeBahtAmount) {
+                                    errorInput.push(
+                                        `assetItemClaimRight[${index}].guaranteeBahtAmount`
+                                    )
+                                }
+
+                                if (!data.contractDate) {
+                                    errorInput.push(
+                                        `assetItemClaimRight[${index}].contractDate`
+                                    )
+                                }
+
+                                if (!data.claimRightAssetQuantity) {
+                                    errorInput.push(
+                                        `assetItemClaimRight[${index}].claimRightAssetQuantity`
+                                    )
+                                }
+
+                                if (!data.assetBahtAmount) {
+                                    errorInput.push(
+                                        `assetItemClaimRight[${index}].assetBahtAmount`
+                                    )
+                                }
+
+                                if (!data.contractTypeId) {
+                                    errorInput.push(
+                                        `assetItemClaimRight[${index}].contractTypeId`
+                                    )
+                                }
+                            })
+                        }
+
+
+
+                        if (approvalData.assetItem?.assetItemTree) {
+                            policyData.assetItemTree?.forEach((data, index) => {
+                                if (!data) {
+                                    errorInput.push(`assetItemTree[${index}]`)
+                                    return
+                                }
+                                if (!data.guaranteeBahtAmount) {
+                                    errorInput.push(
+                                        `assetItemTree[${index}].contractTypeId`
+                                    )
+                                }
+
+                                if (!data.raiQuantity) {
+                                    errorInput.push(
+                                        `assetItemTree[${index}].raiQuantity`
+                                    )
+                                }
+
+                                if (!data.squareWaQuantity) {
+                                    errorInput.push(
+                                        `assetItemTree[${index}].squareWaQuantity`
+                                    )
+                                }
+
+                                if (!data.assetBahtAmount) {
+                                    errorInput.push(
+                                        `assetItemTree[${index}].assetBahtAmount`
+                                    )
+                                }
+
+                                if (!data.nganQuantity) {
+                                    errorInput.push(
+                                        `assetItemTree[${index}].nganQuantity`
+                                    )
+                                }
+
+                                if (!data.provinceId) {
+                                    errorInput.push(
+                                        `assetItemTree[${index}].provinceId`
+                                    )
+                                }
+
+                                if (!data.districtId) {
+                                    errorInput.push(
+                                        `assetItemTree[${index}].districtId`
+                                    )
+                                }
+
+                                if (!data.subDistrictId) {
+                                    errorInput.push(
+                                        `assetItemTree[${index}].subDistrictId`
+                                    )
+                                }
+                            })
+                        }
+
+                        if (approvalData.assetItem?.assetItemDepositAccount) {
+                            policyData.assetItemDepositAccount?.forEach((data, index) => {
+                                if (!data) {
+                                    errorInput.push(`assetItemDepositAccount[${index}]`)
+                                    return
+                                }
+                                if (!data.guaranteeBahtAmount) {
+                                    errorInput.push(
+                                        `assetItemDepositAccount[${index}].guaranteeBahtAmount`
+                                    )
+                                }
+
+                                if (!data.assetBahtAmount) {
+                                    errorInput.push(
+                                        `assetItemDepositAccount[${index}].assetBahtAmount`
+                                    )
+                                }
+                            })
+                        }
+
+
+                        if (approvalData.assetItem?.assetItemInventoryGoods) {
+                            policyData.assetItemInventoryGoods?.forEach((data, index) => {
+                                if (!data) {
+                                    errorInput.push(`assetItemInventoryGoods[${index}]`)
+                                    return
+                                }
+                                if (!data.guaranteeBahtAmount) {
+                                    errorInput.push(
+                                        `assetItemInventoryGoods[${index}].guaranteeBahtAmount`
+                                    )
+                                }
+                                if (!data.assetBahtAmount) {
+                                    errorInput.push(
+                                        `assetItemInventoryGoods[${index}].assetBahtAmount`
+                                    )
+                                }
+                                if (!data.inventoryGoodsQuantity) {
+                                    errorInput.push(
+                                        `assetItemInventoryGoods[${index}].inventoryGoodsQuantity`
+                                    )
+                                }
+                                if (!data.address?.addressNumber) {
+                                    errorInput.push(
+                                        `assetItemInventoryGoods[${index}].address?.addressNumber`
+                                    )
+                                }
+                                if (!data.address?.provinceId) {
+                                    errorInput.push(
+                                        `assetItemInventoryGoods[${index}].address?.provinceId`
+                                    )
+                                }
+                                if (!data.address?.districtId) {
+                                    errorInput.push(
+                                        `assetItemInventoryGoods[${index}].address?.districtId`
+                                    )
+                                }
+                                if (!data.address?.subDistrictId) {
+                                    errorInput.push(
+                                        `assetItemInventoryGoods[${index}].address?.subDistrictId`
+                                    )
+                                }
+                            })
+                        }
+
+                        if (approvalData.assetItem?.assetItemMachine) {
+                            policyData.assetItemMachine?.forEach((data, index) => {
+                                if (!data) {
+                                    errorInput.push(`assetItemMachine[${index}]`);
+                                    return;
+                                }
+
+                                // --- base required fields ---
+                                if (!data.machineName) errorInput.push(`assetItemMachine[${index}].machineName`);
+                                if (!data.machineBrand) errorInput.push(`assetItemMachine[${index}].machineBrand`);
+                                if (!data.machineModel) errorInput.push(`assetItemMachine[${index}].machineModel`);
+                                if (!data.machineSerialNumber) errorInput.push(`assetItemMachine[${index}].machineSerialNumber`);
+                                if (!data.yearOfManufacture) errorInput.push(`assetItemMachine[${index}].yearOfManufacture`);
+                                if (!data.machineQuantity) errorInput.push(`assetItemMachine[${index}].machineQuantity`);
+                                if (!data.assetBahtAmount) errorInput.push(`assetItemMachine[${index}].assetBahtAmount`);
+                                if (!data.guaranteeBahtAmount) errorInput.push(`assetItemMachine[${index}].guaranteeBahtAmount`);
+                                if (!data.registraName) errorInput.push(`assetItemMachine[${index}].registraName`);
+
+                                if (!data.otherCreditorAddress?.addressNumber)
+                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.addressNumber`);
+                                if (!data.otherCreditorAddress?.moo)
+                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.moo`);
+                                if (!data.otherCreditorAddress?.provinceId)
+                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.provinceId`);
+                                if (!data.otherCreditorAddress?.districtId)
+                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.districtId`);
+                                if (!data.otherCreditorAddress?.subDistrictId)
+                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.subDistrictId`);
+                                if (!data.otherCreditorAddress?.postalCode)
+                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.postalCode`);
+
+                                if (!data.countryOfManufacture)
+                                    errorInput.push(`assetItemMachine[${index}].countryOfManufacture`);
+                                if (!data.machinePurchaseYear)
+                                    errorInput.push(`assetItemMachine[${index}].machinePurchaseYear`);
+                                if (!data.assetCategory)
+                                    errorInput.push(`assetItemMachine[${index}].assetCategory`);
+                                if (!data.machineStartDate)
+                                    errorInput.push(`assetItemMachine[${index}].machineStartDate`);
+                                if (!data.machinePurchaseAmount)
+                                    errorInput.push(`assetItemMachine[${index}].machinePurchaseAmount`);
+                                if (!data.machineStatus)
+                                    errorInput.push(`assetItemMachine[${index}].machineStatus`);
+
+                                // --- conditional required fields ---
+                                if (data.isRegisteredNumber === true && !data.referenceMachineDocumentNumber) {
+                                    errorInput.push(`assetItemMachine[${index}].referenceMachineDocumentNumber`);
+                                }
+
+                                if (data.isRegisteredNumber === false && !data.machineType) {
+                                    errorInput.push(`assetItemMachine[${index}].machineType`);
+                                }
+                            });
+                        }
+
+                        if (approvalData.assetItem?.assetItemRentalRight) {
+                            policyData.assetItemRentalRight?.forEach((data, index) => {
+                                if (!data) {
+                                    errorInput.push(`assetItemRentalRight[${index}]`)
+                                    return
+                                }
+
+                                if (!data.guaranteeBahtAmount) {
+                                    errorInput.push(
+                                        `assetItemRentalRight[${index}].guaranteeBahtAmount`
+                                    )
+                                }
+
+                                if (!data.rentalType?.dbdRentalTypeName) {
+                                    errorInput.push(
+                                        `assetItemRentalRight[${index}].rentalType.dbdRentalTypeName`
+                                    )
+                                }
+
+                                if (!data.contractNumber) {
+                                    errorInput.push(
+                                        `assetItemRentalRight[${index}].contractNumber`
+                                    )
+                                }
+
+                                if (!data.contractDate) {
+                                    errorInput.push(
+                                        `assetItemRentalRight[${index}].contractDate`
+                                    )
+                                }
+
+                                if (!data.rentalUnitQuantity) {
+                                    errorInput.push(
+                                        `assetItemRentalRight[${index}].rentalUnitQuantity`
+                                    )
+                                }
+
+                                if (!data.contractPeriod) {
+                                    errorInput.push(
+                                        `assetItemRentalRight[${index}].contractPeriod`
+                                    )
+                                }
+
+                                if (!data.assetBahtAmount) {
+                                    errorInput.push(
+                                        `assetItemRentalRight[${index}].assetBahtAmount`
+                                    )
+                                }
+
+                                if (!data.address?.addressNumber) {
+                                    errorInput.push(
+                                        `assetItemRentalRight[${index}].address.addressNumber`
+                                    )
+                                }
+
+                                if (!data.address?.provinceId) {
+                                    errorInput.push(
+                                        `assetItemRentalRight[${index}].address.provinceId`
+                                    )
+                                }
+
+                                if (!data.address?.districtId) {
+                                    errorInput.push(
+                                        `assetItemRentalRight[${index}].address.districtId`
+                                    )
+                                }
+
+                                if (!data.address?.subDistrictId) {
+                                    errorInput.push(
+                                        `assetItemRentalRight[${index}].address.subDistrictId`
+                                    )
+                                }
+                            })
+                        }
+                    }
+
                     //if have error return
 
+                    if (errorTemplateName.length > 0) {
+                        errorInput.push(
+                            `Required Files is missing`
+                        )
+                    }
+
+                    if (errorInput.length > 0) {
+                        hideLoading();
+                        return
+                    }
+
                     //call api
+                    RequestFormService.putRegistrationModeChange(forceMode, payload)
+                        .then(() => {
+                            popupRef.current?.closePopup();
+                            if (forceMode === "save") success({ title: "บันทึกข้อมูลสำเร็จ" });
+                            hideLoading();
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 500)
+                        })
+                        .catch((err) => {
+                            popupRef.current?.closePopup();
+                            error({ title: err.error });
+                            hideLoading();
+                        });
+
+
+
+
+
                 }
 
             },
@@ -407,10 +905,10 @@ const InsuranceregistrationChangePage: React.FC = () => {
         //reset logic here
     }
 
-    const Is = guarantorDataChange.some(
-        (data) => data.personType?.personTypeId === 2
-    )
 
+    console.log("currentEditTarget =", currentEditTarget);
+    console.log("isArray =", Array.isArray(currentEditTarget));
+    console.log("includes 5 =", currentEditTarget?.includes?.(5));
 
 
     const handleSaveReject = () => {
@@ -747,6 +1245,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     value={guarantorDataChange || []}
                                     mode={mode}
                                     id={assetId}
+                                    isEdit={isEdit || false}
                                     control={currentEditTarget}
                                 />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลผู้ให้หลักประกัน</div>
@@ -856,6 +1355,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     onChange={setDebtorDataChange}
                                     mode={mode}
                                     id={assetId}
+                                    isEdit={isEdit || false}
                                     submited={submited}
                                     control={currentEditTarget} />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลลูกหนี้</div>
@@ -874,6 +1374,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     value={debtorDataChange}
                                     onChange={setDebtorDataChange}
                                     mode={mode}
+                                    isEdit={isEdit || false}
                                     id={assetId}
                                     submited={submited} />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลที่อยู่ลูกหนี้</div>
@@ -896,7 +1397,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <div className={`${currentEditTarget.includes(1) ? "" : "hidden"} w-full`}>
                             <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true}
                                 onDelete={() => { handleConfirmDelete(1) }}>
-                                <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} />
+                                <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} isEdit={isEdit || false} status={status} />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน</div>
                                 <textarea value={policyDataChangeDetail} onChange={(e) => setPolicyDataChangeDetail(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
                                     placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
@@ -1030,7 +1531,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 {/* ปุ่มด้านล่าง */}
                 <div className="flex justify-end gap-3 mt-8 px-4">
                     <div className="w-[90px] h-[40px]">
-                        <Link to={"/request-form"}>
+                        <Link to={"/" + urlByRole + ""}>
                             <Button
                                 text="ย้อนกลับ"
                                 bgColor={`${COLORS.BLACK[500]}`}
@@ -1074,7 +1575,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     textColor="#ffffffff"
                                     disabled={(status ?? 0) < 3}
                                 /> :
-                                <Link to={"/request-form/fileattachment/" + id}>
+                                <Link to={"/" + urlByRole + "/fileattachment/" + id}>
                                     <Button
                                         text="แนบไฟล์"
                                         bgColor={"#FFEBAC"}

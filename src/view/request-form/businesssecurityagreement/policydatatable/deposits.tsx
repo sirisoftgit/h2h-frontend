@@ -18,10 +18,10 @@ interface IDepositProps {
   onChange?: (data: IAssetItemDepositAccount[]) => void;
   id?: number[]
   isEdit: boolean
-  status?:number
+  status?: number
 }
 
-export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit,status = 0}) => {
+export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, status = 0 }) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedDeposit, setselectedDeposits] =
     useState<IAssetItemDepositAccount | null>(null);
@@ -55,7 +55,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit,stat
   const handleSave = () => {
     setSubmited(true)
 
-    if (!selectedDeposit?.guaranteeBahtAmount  || !selectedDeposit?.assetBahtAmount
+    if (!selectedDeposit?.guaranteeBahtAmount || !selectedDeposit?.assetBahtAmount
     ) {
       return
     }
@@ -99,8 +99,8 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit,stat
             ]}
             showNo
             showAction
-           showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
-           showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+            showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
+            showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
             editFunction={handleEdit}
             viewFunction={handleEdit}
             showPagging={false}
@@ -247,7 +247,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit,stat
         <div className="flex mt-6 space-x-4 mx-8 mb-4">
           <div className="ml-auto flex space-x-4">
             <Button
-              text={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) ? "ปิด":"ยกเลิก"}
+              text={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) ? "ปิด" : "ยกเลิก"}
               bgColor={`${COLORS.BLACK[500]}`}
               textColor="white"
               className="p-[12px] text-[16px]"
@@ -255,13 +255,13 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange ,isEdit,stat
                 popupRef.current?.closePopup();
               }}
             />
-              {!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) && (
+            {!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) && (
               <Button
                 text="บันทึก"
                 className="p-[12px] text-[16px]  min-w-[100px]"
                 onClick={handleSave}
               />
-              )}
+            )}
           </div>
 
         </div>

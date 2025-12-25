@@ -16,9 +16,10 @@ interface Props {
     mode?: "edit" | "view" | undefined;
     submited?: boolean
     control: number[]
+    isEdit: boolean
 }
 
-const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id, submited, control }) => {
+const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id, isEdit, submited, control }) => {
     const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([]);
 
     const { success, error } = useToast();
@@ -83,7 +84,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                             }
                             labelKey="dbdPrefixNameTh"
                             valueKey="prefixId"
-                            disabled={!control.includes(9)}
+                            disabled={(!isEdit) || (!control.includes(9))}
                             required
                             submited={submited}
                         />
@@ -105,7 +106,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                             onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
                             required
                             submited={submited}
-                            disabled={!control.includes(10)}
+                            disabled={(!isEdit) || (!control.includes(10))}
                         />
                     </BaseForm>
                 )}
@@ -122,7 +123,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                             onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
                             required
                             submited={submited}
-                            disabled={!control.includes(11)}
+                            disabled={(!isEdit) || (!control.includes(11))}
                         />
                     </BaseForm>
                 )}
@@ -135,7 +136,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                             onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
                             required
                             submited={submited}
-                            disabled={!control.includes(13)}
+                            disabled={(!isEdit) || (!control.includes(13))}
                         />
                     </BaseForm>
                 )}

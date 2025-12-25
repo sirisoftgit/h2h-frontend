@@ -1,4 +1,4 @@
-import { ILetterOfConsentMaster, IRentalTypeMaster } from "../../master/masterdata.model";
+import { ILetterOfConsentMaster, IRentalAssetTypeMaster, IRentalTypeMaster } from "../../master/masterdata.model";
 import { IAddress, IIndividualInfo, IJuristicInfo, IPersonInfo, IPersonType } from "./insuranceregistration";
 
 export interface IAssetItem {
@@ -230,6 +230,7 @@ export interface IAssetItemRentalRight {
   contractPeriod?: number;
 
   rentalType?: IRentalTypeMaster;
+  rentalAssetType?: IRentalAssetTypeMaster
   rentalTypeId?: number;
   rentalAssetTypeId?: number;
   rentalAssetTypeOtherDetail?: string;

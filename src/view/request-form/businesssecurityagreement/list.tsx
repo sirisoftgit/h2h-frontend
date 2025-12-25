@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import Layout from "../../../component/ui/layout.component";
 import Panel from "../../../component/ui/panel.component";
 import PopupDialog, {
@@ -95,7 +95,18 @@ const InsuranceregistrationPage: React.FC = () => {
   const [rejectReason, setRejectReason] = useState<string>()
   const [rejectDraftReason, setRejectDraftReason] = useState<string>()
 
+  const location = useLocation();
+  const [urlByRole, setUrlByRole] = useState("request-form")
+
   useEffect(() => {
+    const currentPath = location.pathname;
+    if (currentPath.includes("maker-checker-task")) {
+      setUrlByRole("maker-checker-task")
+    }
+    else {
+      setUrlByRole("request-form")
+    }
+
     showLoading();
     RequestFormService.getRegistrationById(Number(id))
       .then((res) => {
@@ -228,7 +239,7 @@ const InsuranceregistrationPage: React.FC = () => {
           saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
             saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" :
               saveMode === "save approve" ? (
-                true/*pls logic is not legacy*/? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?":'<p>ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?</p><p>หมายเหตุ : ร่างสัญญาที่ยกเลิกจะกลับไปอยู่สถานะ "รายการรอสร้างสัญญาหลักประกันทางธรุกิจ"</p>'
+                true/*pls logic is not legacy*/ ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?" : '<p>ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?</p><p>หมายเหตุ : ร่างสัญญาที่ยกเลิกจะกลับไปอยู่สถานะ "รายการรอสร้างสัญญาหลักประกันทางธรุกิจ"</p>'
               ) : "",
 
       onConfirm: () => {
@@ -392,15 +403,15 @@ const InsuranceregistrationPage: React.FC = () => {
           }
           if (approvalData.collacteralOwnerInfos) {
 
-            const Is = debtorData.personType?.personTypeId === 2
-
             guarantorData.forEach((data, index) => {
               if (!data) {
                 errorInput.push(`collacteralOwnerInfos[${index}]`)
                 return
               }
 
-              if (Is) {
+              const isJuristic = data.personType?.personTypeId === 2
+
+              if (isJuristic) {
                 if (!data.juristicInfo?.juristicTypeId) {
                   errorInput.push(
                     `collacteralOwnerInfos[${index}].juristicInfo.juristicTypeId`
@@ -414,53 +425,12 @@ const InsuranceregistrationPage: React.FC = () => {
                 }
               }
 
+              // validations อื่น ๆ เหมือนเดิม
               if (!data.address?.addressNumber) {
                 errorInput.push(
                   `collacteralOwnerInfos[${index}].address.addressNumber`
                 )
               }
-
-              // if (!data.address?.moo) {
-              //   errorInput.push(
-              //     `collacteralOwnerInfos[${index}].address.moo`
-              //   )
-              // }
-
-              // if (!data.address?.building) {
-              //   errorInput.push(
-              //     `collacteralOwnerInfos[${index}].address.building`
-              //   )
-              // }
-
-              // if (!data.address?.roomNumber) {
-              //   errorInput.push(
-              //     `collacteralOwnerInfos[${index}].address.roomNumber`
-              //   )
-              // }
-
-              // if (!data.address?.floor) {
-              //   errorInput.push(
-              //     `collacteralOwnerInfos[${index}].address.floor`
-              //   )
-              // }
-
-              // if (!data.address?.village) {
-              //   errorInput.push(
-              //     `collacteralOwnerInfos[${index}].address.village`
-              //   )
-              // }
-
-              // if (!data.address?.alley) {
-              //   errorInput.push(
-              //     `collacteralOwnerInfos[${index}].address.alley`
-              //   )
-              // }
-
-              // if (!data.address?.road) {
-              //   errorInput.push(
-              //     `collacteralOwnerInfos[${index}].address.road`
-              //   )
-              // }
 
               if (!data.address?.provinceId) {
                 errorInput.push(
@@ -491,8 +461,9 @@ const InsuranceregistrationPage: React.FC = () => {
                   `collacteralOwnerInfos[${index}].individualInfo.phoneNumber`
                 )
               }
-
             })
+
+
           }
 
           if (approvalData.assetItem?.assetItemClaimRight) {
@@ -795,6 +766,12 @@ const InsuranceregistrationPage: React.FC = () => {
             hideLoading();
             return
           }
+
+          // console.log("2", payload)
+          // hideLoading();
+          // return
+
+
           //---
           RequestFormService.putRegistrationMode(forceMode, payload)
             .then(() => {
@@ -1060,7 +1037,7 @@ const InsuranceregistrationPage: React.FC = () => {
         {/* ปุ่มด้านล่าง */}
         <div className="flex justify-end gap-3 mt-8 px-4">
           <div className="w-[90px] h-[40px]">
-            <Link to={"/request-form"}>
+            <Link to={"/" + urlByRole + ""}>
               <Button
                 text="ย้อนกลับ"
                 bgColor={`${COLORS.BLACK[500]}`}
@@ -1069,7 +1046,7 @@ const InsuranceregistrationPage: React.FC = () => {
               />
             </Link>
           </div>
-          {(INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && <>
+          {(isEdit || INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
             <div className="w-[90px] h-[40px]">
               <a href={downloadUrl} target="_blank">
                 <Button
@@ -1104,7 +1081,7 @@ const InsuranceregistrationPage: React.FC = () => {
                   textColor="#ffffffff"
                   disabled={(status ?? 0) < 3}
                 /> :
-                <Link to={"/request-form/fileattachment/" + id}>
+                <Link to={"/" + urlByRole + "/fileattachment/" + id}>
                   <Button
                     text="แนบไฟล์"
                     bgColor={"#FFEBAC"}
@@ -1139,8 +1116,11 @@ const InsuranceregistrationPage: React.FC = () => {
                 onClick={() => handleSave("save")}
               />
             </div>
-          </>}
-          {(INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0)) && <>
+          </>)}
+
+
+
+          {(isEdit || INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0)) && (<>
             <div className="w-[65px] h-[40px]">
               <Button
                 text="ส่งคืน"
@@ -1157,8 +1137,8 @@ const InsuranceregistrationPage: React.FC = () => {
                 onClick={() => { handleSave("send approve") }}
               />
             </div>
-          </>}
-          {(INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && <>
+          </>)}
+          {(isEdit || INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && (<>
             <div className="w-[82px] h-[40px]">
               <Button
                 text="ไม่อนุมัติ"
@@ -1175,7 +1155,7 @@ const InsuranceregistrationPage: React.FC = () => {
                 onClick={() => handleSave("save approve")}
               />
             </div>
-          </>}
+          </>)}
         </div>
       </>
       <PopupDialog ref={popupRejectRef} header="ยืนยันส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" width="w-[500px]">
