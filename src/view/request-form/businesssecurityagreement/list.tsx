@@ -937,11 +937,10 @@ const InsuranceregistrationPage: React.FC = () => {
               onChange={setGuarantorData}
               value={guarantorData || []}
               id={assetId}
+              submitedlist={submited}
               isEdit={isEdit || false}
               status={status}
             />
-
-
           </Panel>
 
           {/* ---------------- ลูกหนี้ ---------------- */}
@@ -974,7 +973,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
           <Panel header="รายละเอียดหลักประกัน" defaultOpen={true}>
             <Policydetailsform value={policyData} onChange={setPolicyData} id={assetId} isEdit={isEdit}
-              status={status} />
+              status={status} submitedlist={submited}/>
           </Panel>
 
           <Panel

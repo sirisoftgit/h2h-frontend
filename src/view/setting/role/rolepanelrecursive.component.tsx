@@ -11,6 +11,7 @@ interface IPanelProps {
   level?: number;
   contentBgColor?: string;
   contentTextColor?: string;
+  toggle?: number;
   onChange?: (updated: IMenuCategoryView) => void;
 }
 
@@ -27,10 +28,9 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
   onChange,
 }) => {
   const disabled = mode !== "add" && mode !== "edit";
-
   const toggleCheckParent = (
     node: IMenuCategoryView,
-    checked?: boolean
+    checked?: boolean,
   ): IMenuCategoryView => {
     let newNode: IMenuCategoryView = { ...node };
 
@@ -39,7 +39,6 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
       ...item,
       isChecked: checked ?? node.isChecked,
     }));
-
     // ไล่ลง: set subMenuCategory
     newNode.subMenuCategorys = node.subMenuCategorys
       ? node.subMenuCategorys.map((child) => toggleCheckParent(child, checked))
@@ -71,17 +70,23 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
     node: IMenuCategoryView,
     childIndex: number,
     itemIndex?: number,
-    checked?: boolean
+    checked?: boolean,
+    isToggle?: boolean
   ): IMenuCategoryView => {
     if (itemIndex !== undefined) {
+        if (checked && isToggle) {
+          node.toggle = itemIndex
+        }else{
+          node.toggle =undefined
+        }
       const newItems = node.menuItem.map((item, idx) =>
-        idx === itemIndex ? { ...item, isChecked: checked ?? false } : item
+        idx === itemIndex ? { 
+          ...item, isChecked: checked ?? false } : item
       );
 
       const allChildrenChecked =
         node.subMenuCategorys?.every((c) => c.isChecked) ?? true;
       const allItemsChecked = newItems.every((i) => i.isChecked);
-
       return {
         ...node,
         menuItem: newItems,
@@ -96,7 +101,6 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
 
     const allChildrenChecked = newChildren.every((c) => c.isChecked);
     const allItemsChecked = node.menuItem.every((i) => i.isChecked);
-
     return {
       ...node,
       subMenuCategorys: newChildren,
@@ -195,7 +199,11 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
 
       {/* แสดง MenuItems */}
       {data.checkOpen &&
-        data.menuItem?.map((item, idx) => (
+        data.menuItem?.map((item, idx) => {
+             if(item.isChecked && item.isToggle){
+                data.toggle = idx
+              }
+          return(
           <div
             key={`item-${item.menuItemId}-${idx}`}
             className={`flex items-center justify-between select-none px-4 py-3 relative  "opacity-50 cursor-not-allowed" : "cursor-pointer"
@@ -213,15 +221,16 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
               <Checkbox
                 bgColor={COLORS.SPECIAL.OCEAN_BLUE}
                 checked={item.isChecked}
-                disabled={disabled}
+                disabled={disabled || (data.toggle != idx && data.toggle != undefined)}
                 onChange={(checked) => {
-                  const updated = toggleCheckChild(data, -1, idx, checked);
+                  const updated = toggleCheckChild(data, -1, idx, checked,item.isToggle);
                   onChange?.(updated);
                 }}
               />
             </div>
           </div>
-        ))}
+        )
+})}
     </div>
   );
 };
