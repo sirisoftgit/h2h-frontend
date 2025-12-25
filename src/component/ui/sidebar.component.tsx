@@ -131,7 +131,24 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/dashboard.svg",
       label: "รายงาน",
-      accessCategoryId: undefined,
+      bypass:true,
+      children: [{
+        label:"รายงานตามประเภทคำขอ<br>และประเภทผลิตภัณฑ์สินเชื่อ",
+        bypass:true,
+        href:"/report/report-requesttype-cbsproduct",
+      },{
+        label:"รายงานบัญชีเงินกู้ / หนังสือ<br>ค้ำประกันใกล้ครบกำหนดชำระ",
+        bypass:true,
+        href:"/report/report-debtoraccount",
+      },{
+        label:"รายงานสถิติจำนวนผู้ใช้งาน",
+        bypass:true,
+        href:"/report/report-statistic",
+      },{
+        label:"รายงานสถานะคำขอ",
+        bypass:true,
+        href:"/report/report-requeststatus",
+      }]
     },
     {
       icon: "/iconsidebar/document.svg",

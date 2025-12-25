@@ -112,8 +112,8 @@ const DateRangePickerComponent: React.FC<ICalendarOptionsProps> = ({
     };
 
     const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited))
-        ? getColorValue(errorColor)
-        : undefined;
+    ? getColorValue(errorColor)
+    : getColorValue("BLACK.300");
 
     const hasValue =
     pickerValue?.[0] !== null || pickerValue?.[1] !== null;

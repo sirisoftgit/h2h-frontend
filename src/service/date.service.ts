@@ -31,6 +31,16 @@ const DateService = {
         });
         return localDateTextTH
     },
+
+    dateText(dateISO: string): string {
+        const dateObject = new Date(dateISO);
+        const localDateTextTH = dateObject.toLocaleDateString('th-TH', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+        });
+        return localDateTextTH
+    },
 };
 
 export default DateService;
