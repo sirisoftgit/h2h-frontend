@@ -1470,6 +1470,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     </Panel>
                     <Panel header="ข้อมูลผู้ให้หลักประกัน" defaultOpen={false}>
                         <PersonalGuarantorForm
+                            submitedlist={submited}
                             onChange={(data) => { }}
                             value={guarantorData || []}
                             id={assetId} isEdit={false}
