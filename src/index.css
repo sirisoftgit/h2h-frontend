@@ -121,3 +121,8 @@ h2 {
 .ant-input-number-input {
   width: 100%;
 }
+
+.ant-picker-range .ant-picker-input {
+  width: 80px;
+  text-align: center;
+}

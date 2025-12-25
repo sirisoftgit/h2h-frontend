@@ -76,6 +76,7 @@ interface IDataTableProps<T> {
 
     customButton?: React.ReactNode;
     customExtendHeader?: React.ReactNode;
+    customTHead?: React.ReactNode;
 }
 
 export default function DataTableSticky<
@@ -127,6 +128,7 @@ export default function DataTableSticky<
 
     customButton = <></>,
     customExtendHeader = <></>,
+    customTHead = undefined
 }: IDataTableProps<T>) {
     const indexOfLastItem = page * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
@@ -235,76 +237,78 @@ export default function DataTableSticky<
 
                 <div className="overflow-x-auto">
                     <table className="w-full max-w-[100%] table-auto border-collapse rounded-lg text-sm sm:text-base">
-                        <thead>
-                            <tr className="#009640 text-[#ffffff]">
-                                {columns.map((col, i) => (
-                                    <th
-                                        key={i}
-                                        className={`text-left py-3 px-3 ${col.class || ""} ${i === 0 ? "rounded-l-[10px]" : ""} ${i === (columns.length - 1) ? "rounded-r-[10px]" : ""}`}
-                                        style={{ maxWidth: col.width, width: col.width, backgroundColor: "#009640", color: "#ffffff" }}
-                                    >
-                                        <div
-                                            className="flex items-center justify-start gap-[10px]"
-                                            onClick={() => {
-                                                if (col.sort) {
-                                                    handleSortChange(col.key);
-                                                }
-                                            }}
+                        {
+                            customTHead ? customTHead : <thead>
+                                <tr className=" text-[#ffffff]">
+                                    {columns.map((col, i) => (
+                                        <th
+                                            key={i}
+                                            className={`text-left py-3 px-3 ${col.class || ""} ${i === 0 ? "rounded-l-[10px]" : ""} ${i === (columns.length - 1) ? "rounded-r-[10px]" : ""}`}
+                                            style={{ maxWidth: col.width, width: col.width, backgroundColor: "#009640", color: "#ffffff" }}
                                         >
-                                            <div>{col.header}</div>
-                                            <div className="flex items-center h-full">
-                                                {col.key === sortKey ? (
-                                                    <>
-                                                        {sortMode === "asc" ? (
-                                                            <>
-                                                                <div className="relative w-[10px] h-[5px] pr-[15px]">
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 size-5">
-                                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25 12 21m0 0-3.75-3.75M12 21V3" />
-                                                                    </svg>
-                                                                </div>
-                                                            </>
-                                                        ) : sortMode === "desc" ? (
-                                                            <>
-                                                                <div className="relative w-[10px] h-[5px] pr-[15px]">
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 size-5">
-                                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18" />
-                                                                    </svg>
-                                                                </div>
-                                                            </>
-                                                        ) : (
-                                                            <>
-                                                                <div className="relative w-[10px] h-[5px] pr-[15px]">
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-[4px] size-5">
-                                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18" />
-                                                                    </svg>
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 translate-x-[4px] size-5">
-                                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25 12 21m0 0-3.75-3.75M12 21V3" />
-                                                                    </svg>
-                                                                </div>
-                                                            </>
-                                                        )}
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        {col.sort && <div className="relative w-[5px] h-[5px] pr-[15px]">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-[4px] size-5">
-                                                                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18" />
-                                                            </svg>
-                                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 translate-x-[4px] size-5">
-                                                                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25 12 21m0 0-3.75-3.75M12 21V3" />
-                                                            </svg>
-                                                        </div>}
-                                                    </>
-                                                )}
+                                            <div
+                                                className="flex items-center justify-start gap-[10px]"
+                                                onClick={() => {
+                                                    if (col.sort) {
+                                                        handleSortChange(col.key);
+                                                    }
+                                                }}
+                                            >
+                                                <div>{col.header}</div>
+                                                <div className="flex items-center h-full">
+                                                    {col.key === sortKey ? (
+                                                        <>
+                                                            {sortMode === "asc" ? (
+                                                                <>
+                                                                    <div className="relative w-[10px] h-[5px] pr-[15px]">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 size-5">
+                                                                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25 12 21m0 0-3.75-3.75M12 21V3" />
+                                                                        </svg>
+                                                                    </div>
+                                                                </>
+                                                            ) : sortMode === "desc" ? (
+                                                                <>
+                                                                    <div className="relative w-[10px] h-[5px] pr-[15px]">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 size-5">
+                                                                            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18" />
+                                                                        </svg>
+                                                                    </div>
+                                                                </>
+                                                            ) : (
+                                                                <>
+                                                                    <div className="relative w-[10px] h-[5px] pr-[15px]">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-[4px] size-5">
+                                                                            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18" />
+                                                                        </svg>
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 translate-x-[4px] size-5">
+                                                                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25 12 21m0 0-3.75-3.75M12 21V3" />
+                                                                        </svg>
+                                                                    </div>
+                                                                </>
+                                                            )}
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            {col.sort && <div className="relative w-[5px] h-[5px] pr-[15px]">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-[4px] size-5">
+                                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75 12 3m0 0 3.75 3.75M12 3v18" />
+                                                                </svg>
+                                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="absolute top-1/2 -translate-y-1/2 left-1/2 translate-x-[4px] size-5">
+                                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25 12 21m0 0-3.75-3.75M12 21V3" />
+                                                                </svg>
+                                                            </div>}
+                                                        </>
+                                                    )}
+                                                </div>
                                             </div>
-                                        </div>
-                                    </th>
-                                ))}
-                                {showAction && (
-                                    <th className="text-center py-3" style={{ maxWidth: "12rem" }}>จัดการ</th>
-                                )}
-                            </tr>
-                        </thead>
+                                        </th>
+                                    ))}
+                                    {showAction && (
+                                        <th className="text-center py-3" style={{ maxWidth: "12rem" }}>จัดการ</th>
+                                    )}
+                                </tr>
+                            </thead>
+                        }
 
                         <tbody>
                             {data.map((row, index) => (

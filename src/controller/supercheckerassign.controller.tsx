@@ -6,11 +6,13 @@ import FileAttachment from "../view/request-form/fileattachment/fileattachment";
 import InsuranceregistrationChangePage from "../view/request-form/request-form-change/list";
 import InsuranceregistrationCancelPage from "../view/request-form/request-form-cancel/list";
 import Insuranceregistration from "../view/request-form/businesssecurityagreement/list";
+import ReportTaskTracking from "../view/super-checker-assign/report";
 
 const SuperCheckerAssignController = (
   <>
     <Route element={<ProtectedRoute permissionCat={[5]} />}>
       <Route path="/super-checker-assign" element={<SuperCheckerAssignTask />} />
+      <Route path="/super-checker-report" element={<ReportTaskTracking />} />
     </Route>
     <Route element={<ProtectedRoute permissionCat={[4]} />}>
       <Route path="/maker-checker-task" element={<RequestFormListForMakerChecker />} />
