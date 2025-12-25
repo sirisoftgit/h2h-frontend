@@ -51,12 +51,13 @@ interface Props {
   onChange?: (data: IPersonInfo[]) => void;
   id?: number[]
   isEdit: boolean
+  submited?: boolean
   status?: number
+  setSubmited: React.Dispatch<React.SetStateAction<boolean>>;
 }
-const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, isEdit, status = 0 }) => {
+const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, submited, setSubmited, isEdit, status = 0 }) => {
 
-  const [submited, setSubmited] = useState<boolean>(false);
-
+  // const [submited, setSubmited] = useState<boolean>(false);
 
   const popupRef = useRef<IPopupRef>(null);
   const [editIndex, setEditIndex] = useState<number | null>(null);

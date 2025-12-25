@@ -935,11 +935,11 @@ const InsuranceregistrationPage: React.FC = () => {
               onChange={setGuarantorData}
               value={guarantorData || []}
               id={assetId}
+              setSubmited={setSubmited}
+              submited={submited}
               isEdit={isEdit || false}
               status={status}
             />
-
-
           </Panel>
 
           {/* ---------------- ลูกหนี้ ---------------- */}
