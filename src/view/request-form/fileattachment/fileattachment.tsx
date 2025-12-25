@@ -137,6 +137,7 @@ const FileAttachment: React.FC = () => {
             }
           })
           if (errorTemplates.length > 0) {
+            console.error(errorTemplates)
             setErrorTemplateName([...errorTemplates])
             return
           }
@@ -221,13 +222,13 @@ const FileAttachment: React.FC = () => {
                         </div></BaseForm>
                     }
                     {templateGroup.templates.map((template, index) => {
-                      return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? "hidden" : ""}`}><BaseForm
+                      return <div key={index} className={`${((template.cancelType?.length !== 0) && !template.cancelType?.includes(selectCancelReason ?? 0)) ? "hidden" : ""}`}><BaseForm
                         label={template.templateNameTh}
                         required={template.isRequired}
                       >
                         <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
                           initialFiles={template.attachmentItems} disabled={currentMode === "view"}
-                          required={template.isRequired} ignore={(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? true : false}
+                          required={template.isRequired} ignore={((template.cancelType?.length !== 0) && !template.cancelType?.includes(selectCancelReason ?? 0)) ? true : false}
                           onNewfile={() => {
                             const targetIndex = errorTemplateName.findIndex((name) => name === template.templateNameEn)
                             if (targetIndex !== -1) {
@@ -256,7 +257,7 @@ const FileAttachment: React.FC = () => {
             <div className="grid mt-6 space-x-4">
               <div className="ml-auto flex space-x-4">
                 <div className=" w-[85px] h-[40px]">
-                  <Link to={"/" + urlByRole + "/insuranceregistration/" + id}>
+                  <Link to={"/" + urlByRole + "/insuranceregistration"+(documentType !== "new"?"-"+documentType:"")+"/" + id}>
                     <Button
                       text="ย้อนกลับ"
                       bgColor={`#6C757E`}

@@ -9,14 +9,21 @@ import BaseForm from "../../component/ui/baseform.component";
 import { Button } from "../../component/ui/button.component";
 import DateRangePickerComponent, { DateRangeValue } from "../../component/ui/daterangepicker.component";
 import DataTableSticky from "../../component/ui/datatablesticky.component";
+import DateService from "../../service/date.service";
+import SuperCheckerService from "../../service/superchecker.service";
 
 interface ISearch {
     date: DateRangeValue
 }
 
+interface Ifilter {
+    startDate?: string,
+    endDate?: string,
+}
+
 const ReportTaskTracking: React.FC = () => {
     const [search, setSearch] = useState<ISearch>({ date: [null, null] })
-    const [currentSearch, setCurrentSearch] = useState<ISearch>({ date: [null, null] });
+    const [currentSearch, setCurrentSearch] = useState<Ifilter>({});
 
     const [pagging, setPagging] = useState<IPaggingSearch>({
         page: 1,
@@ -37,16 +44,31 @@ const ReportTaskTracking: React.FC = () => {
 
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();
-        hideLoading()
+        SuperCheckerService.GetTaskTracking(pagging).then((res)=>{
+            console.log(res)
+            hideLoading()
+        }).catch((err)=>{
+            error({title:err.error})
+            hideLoading()
+        })
     };
 
     const handleSearch = (pagging: IPaggingSearch, search?: ISearch) => {
-        console.log(search)
-        console.log(search?.date[0]?.toISOString())
-        console.log(search?.date[1]?.toISOString())
+        const filter:Ifilter = {
+            startDate: undefined,
+            endDate: undefined,
+        }
+        if(search?.date[0]){
+            filter.startDate = DateService.dateThai(search?.date[0].toISOString())
+        }
+        if(search?.date[1]){
+            filter.endDate = DateService.dateThai(search?.date[1].toISOString())
+        }
+        console.log(filter)
+
         setPagging(pagging);
-        if (search) setCurrentSearch(search);
-        handleGetData({ ...pagging, filter: search ? search : currentSearch });
+        if (search) setCurrentSearch(filter);
+        handleGetData({ ...pagging, filter: search ? filter : currentSearch });
     };
 
     const handleSearchClear = () => {
@@ -54,32 +76,31 @@ const ReportTaskTracking: React.FC = () => {
     }
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {
-        console.log(value)
         setSearch((prev) => ({ ...prev, [key]: value }));
     };
 
     const customTHead = (<>
-    <thead className="text-[#ffffff]">
-        <tr>
-            <th rowSpan={2} className="py-[1rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px]">
-                สถานะงาน
-            </th>
-            <th colSpan={3} className="py-[1rem] bg-[#009640] border border-[#ffffff]">
-                Maker
-            </th>
-            <th colSpan={3} className="py-[1rem] bg-[#009640] border border-[#ffffff] rounded-tr-[10px]">
-                Checker
-            </th>
-        </tr>
-        <tr>
-            <th className="py-[1rem] bg-[#009640] ">maker 1</th>
-            <th className="py-[1rem] bg-[#009640] ">maker 2</th>
-            <th className="py-[1rem] bg-[#009640] border-r border-[#ffffff]">maker 3</th>
-            <th className="py-[1rem] bg-[#009640] ">checker 1</th>
-            <th className="py-[1rem] bg-[#009640] ">checker 2</th>
-            <th className="py-[1rem] bg-[#009640] border-r border-[#ffffff] rounded-br-[10px]">checker 3</th>
-        </tr>
-    </thead>
+        <thead className="text-[#ffffff]">
+            <tr>
+                <th rowSpan={2} className="py-[1rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px]">
+                    สถานะงาน
+                </th>
+                <th colSpan={3} className="py-[1rem] bg-[#009640] border border-[#ffffff]">
+                    Maker
+                </th>
+                <th colSpan={3} className="py-[1rem] bg-[#009640] border border-[#ffffff] rounded-tr-[10px]">
+                    Checker
+                </th>
+            </tr>
+            <tr>
+                <th className="py-[1rem] bg-[#009640] ">maker 1</th>
+                <th className="py-[1rem] bg-[#009640] ">maker 2</th>
+                <th className="py-[1rem] bg-[#009640] border-r border-[#ffffff]">maker 3</th>
+                <th className="py-[1rem] bg-[#009640] ">checker 1</th>
+                <th className="py-[1rem] bg-[#009640] ">checker 2</th>
+                <th className="py-[1rem] bg-[#009640] border-r border-[#ffffff] rounded-br-[10px]">checker 3</th>
+            </tr>
+        </thead>
     </>)
 
     return (<div>
@@ -135,31 +156,31 @@ const ReportTaskTracking: React.FC = () => {
                         columns={[{
                             header: "",
                             key: "",
-                            render:()=>{return <>-</>}
-                        },{
+                            render: () => { return <>-</> }
+                        }, {
                             header: "",
                             key: "",
-                            render:()=>{return <>-</>}
-                        },{
+                            render: () => { return <>-</> }
+                        }, {
                             header: "",
                             key: "",
-                            render:()=>{return <>-</>}
-                        },{
+                            render: () => { return <>-</> }
+                        }, {
                             header: "",
                             key: "",
-                            render:()=>{return <>-</>}
-                        },{
+                            render: () => { return <>-</> }
+                        }, {
                             header: "",
                             key: "",
-                            render:()=>{return <>-</>}
-                        },{
+                            render: () => { return <>-</> }
+                        }, {
                             header: "",
                             key: "",
-                            render:()=>{return <>-</>}
-                        },{
+                            render: () => { return <>-</> }
+                        }, {
                             header: "",
                             key: "",
-                            render:()=>{return <>-</>}
+                            render: () => { return <>-</> }
                         }]}
                         showPagging={false}
                     />

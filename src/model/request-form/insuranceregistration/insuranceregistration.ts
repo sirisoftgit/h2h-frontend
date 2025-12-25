@@ -22,6 +22,11 @@ export interface IRegistrationGetEditResponse {
   isEdit?: boolean;
 }
 
+export interface IRegistrationGetCancelResponse extends IRegistrationGetEditResponse {
+  cancelRegistrationDate?: string
+  cancelRegistrationReason?: string
+}
+
 export interface IRegistrationPayload {
   request: IRequest;
 }
@@ -46,7 +51,7 @@ export interface IRequestForm {
   debtorInfo: IPersonInfo;
   assignedRm2?: number;
   witness1?: number;
-  rejectReason?:string
+  rejectReason?: string
 }
 
 export interface IPersonInfo {
@@ -81,7 +86,7 @@ export interface IIndividualInfo {
   expiredDate?: Date
   individualId?: number;
   prefixId?: number;
-  prefixThId?:number
+  prefixThId?: number
   prefixMaster?: IPrefixMaster
   fristNameEn?: string;
   lastNameEn?: string;
@@ -166,7 +171,7 @@ export interface IRegistrationCreate {
   baacBranchMasterClass: IBaacBranchMaster[],
   rm2: IRm2Props[],
   rm1: IRm1Props[],
-  machineDocumentType:[]
+  machineDocumentType: []
   provinces: [],
   districts: [],
   subDistricts: [],
@@ -180,8 +185,8 @@ export interface IRegistrationCreate {
   claimspecificDebtor: []
   identificationDocumentType: []
   prefixs: []
-  titleDeeds:[]
-  treeTypeOption:[]
+  titleDeeds: []
+  treeTypeOption: []
 }
 
 export interface IEmployeeProps {

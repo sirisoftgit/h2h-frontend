@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { ICreditProps, IinsuranceProps, IPersonInfo, IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { ICreditProps, IinsuranceProps, IPersonInfo, IRegistrationGetCancelResponse, IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
 import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
 import { useLoading } from "../../../component/ui/loading.component";
@@ -29,6 +29,7 @@ import NullContent from "../../../component/nullcontent.component";
 import { INPUT_CONTROL } from "../../../const/requestform.const";
 import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
 import { api } from "../../../service/http.service";
+import { IRegistrationPayloadForChange } from "../../../model/request-form/change/formchange.model";
 
 type Params = {
     id?: string;
@@ -60,6 +61,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
 
     //new data set
+    const [approvalDataChange, setApprovalDataChange] = useState<IRegistrationGetCancelResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
     const [guarantorDataChange, setGuarantorDataChange] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
     const [insuranceDataChange, setInsuranceDataChange] = useState<IinsuranceProps>({}); //ผู้ลงนาม
 
@@ -67,6 +69,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
 
     const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
     const [selectCancelReason, setSelectCancelReason] = useState<number | undefined>(1)
+    const [templateChange, setTemplateChange] = useState<IFileAttachmentTemplate[]>([])
     const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
     const uploadRefsChange = useRef<Record<string, IUploadSessionRef | null>>({});
 
@@ -115,7 +118,6 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         const errorTemplates: string[] = []
 
                         const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
-                            showLoading()
                             if (groupIndex < group.length) {
                                 if (group[groupIndex].templates.length > 0) {
                                     if (templateIndex < group[groupIndex].templates.length) {
@@ -125,12 +127,15 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                                                     return
                                                 }
+                                                showLoading()
                                                 api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
                                                     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                    hideLoading()
                                                 }).catch(error => {
                                                     console.error(error)
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                    hideLoading()
                                                 })
                                             }
                                             else {
@@ -154,15 +159,9 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                             }
                             else {
                                 setTemplate(convertLink)
-                                if (errorTemplates.length) {
-                                    setErrorTemplateName([...errorTemplates])
-                                }
                             }
-                            hideLoading()
                         }
-
                         recursiveGroup(res.attachmentGroups, 0, 0, 0)
-                        hideLoading()
                     }).catch(err => {
                         error({ title: err.error })
                         hideLoading()
@@ -173,6 +172,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                 setCbsLoanProductSubTypeId(res.cbsLoanProductSubTypeId)
                 setCbsLoanProductTypeId(res.cbsLoanProductTypeId)
 
+                setApprovalDataChange(res)
                 setGuarantorDataChange(res.collacteralOwnerInfos || []);
                 setInsuranceDataChange({
                     assignedRM1: res.assignedRM1,
@@ -194,7 +194,66 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     })
                     //get new request template
                     if ((res.statusId ?? 0) >= 3) {
+                        showLoading();
+                        RequestFormFileAttachmentService.getFileAttachmentTemplate(res.requestFormId ?? "").then(res => {
+                            hideLoading()
+                            setCancelReason(res.cancelReasons)
+                            setSelectCancelReason(res.cancelReasonId)
+                            const convertLink = [...res.attachmentGroups]
+                            const errorTemplates: string[] = []
 
+                            const recursiveGroupChange = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
+                                if (groupIndex < group.length) {
+                                    if (group[groupIndex].templates.length > 0) {
+                                        if (templateIndex < group[groupIndex].templates.length) {
+                                            if (group[groupIndex].templates[templateIndex].attachmentItems.length > 0) {
+                                                if (fileIndex < group[groupIndex].templates[templateIndex].attachmentItems.length) {
+                                                    if (group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].isDelete === true) {
+                                                        recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
+                                                        return
+                                                    }
+                                                    showLoading()
+                                                    api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                                                        group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
+                                                        recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
+                                                        hideLoading()
+                                                    }).catch(error => {
+                                                        console.error(error)
+                                                        recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
+                                                        hideLoading()
+                                                    })
+                                                }
+                                                else {
+                                                    recursiveGroupChange(group, groupIndex, templateIndex + 1, 0)
+                                                }
+                                            }
+                                            else {
+                                                if (group[groupIndex].templates[templateIndex].isRequired) {
+                                                    errorTemplates.push(group[groupIndex].templates[templateIndex].templateNameEn)
+                                                }
+                                                recursiveGroupChange(group, groupIndex, templateIndex + 1, 0)
+                                            }
+                                        }
+                                        else {
+                                            recursiveGroupChange(group, groupIndex + 1, 0, 0)
+                                        }
+                                    }
+                                    else {
+                                        recursiveGroupChange(group, groupIndex + 1, 0, 0)
+                                    }
+                                }
+                                else {
+                                    setTemplateChange(convertLink)
+                                    if (errorTemplates.length) {
+                                        setErrorTemplateName([...errorTemplates])
+                                    }
+                                }
+                            }
+                            recursiveGroupChange(res.attachmentGroups, 0, 0, 0)
+                        }).catch(err => {
+                            error({ title: err.error })
+                            hideLoading()
+                        })
                     }
                 }
             })
@@ -230,7 +289,97 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                 true/*pls logic is not legacy*/ ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?" : '<p>ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?</p><p>หมายเหตุ : ร่างสัญญาที่ยกเลิกจะกลับไปอยู่สถานะ "รายการรอสร้างสัญญาหลักประกันทางธรุกิจ"</p>'
                             ) : "",
             onConfirm: () => {
+                if (!saveMode) return;
+                showLoading()
+                const payload: IRegistrationPayloadForChange = {
+                    requestFormId:
+                        (approvalDataChange as IRegistrationGetEditResponse)?.requestFormId ??
+                        0,
+                    branchId:
+                        (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
+                    createDate: approvalData?.dateOfIssue ?? "",
+                    loanContractDate:
+                        (creditData as ICreditProps)
+                            ?.loanContractDate ?? "",
+                    loanContractNumber:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.loanContractNumber ?? "",
+                    loanContractDocumentName:
+                        (creditData as ICreditProps)
+                            ?.loanContractDocumentName ?? "",
+                    assetItem: policyData,
+                    createAt:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.createAt ?? "",
+                    dateOfIssue:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.dateOfIssue ?? "",
+                    debtorInfo: debtorData,
+                    collacteralOwnerInfos: (guarantorData || []),
+                    assignedRm2:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.assignedRm2,
+                    witness1:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.witness1,
+                    selectedChangeOptions: [],
+                    cancelRegistrationDate: approvalDataChange.cancelRegistrationDate,
+                    cancelRegistrationReason: approvalDataChange.cancelRegistrationReason,
+                };
 
+                if (saveMode === "draft" || saveMode === "cancel") {
+                    RequestFormService.putRegistrationModeCancel(saveMode, payload)
+                        .then(() => {
+                            if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
+                            else {
+                                success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
+                            }
+                            hideLoading();
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 500)
+                        })
+                        .catch((err) => {
+                            error({ title: err.error });
+                            hideLoading();
+                        });
+                }
+                else if (saveMode === "save" || saveMode === "send approve") {
+                    const forceMode = "save"
+                    setSubmited(true)
+                    const errorInput: string[] = []
+
+                    /*if (!approvalDataChange.cancelRegistrationReason) {
+                        errorInput.push(
+                            `Required Cancel Registration Reason`
+                        )
+                    }*/
+
+                    if (errorTemplateName.length > 0) {
+                        errorInput.push(
+                            `Required Files is missing`
+                        )
+                    }
+
+                    if (errorInput.length > 0) {
+                        console.error(errorInput)
+                        hideLoading();
+                        return
+                    }
+
+                    RequestFormService.putRegistrationModeCancel(forceMode, payload)
+                        .then(() => {
+                            if (forceMode === "save") success({ title: "บันทึกข้อมูลสำเร็จ" });
+                            hideLoading();
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 500)
+                        })
+                        .catch((err) => {
+                            error({ title: err.error });
+                            hideLoading();
+                        });
+                }
             },
             onClose: () => { },
         });
@@ -274,12 +423,18 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                 <BaseForm>
                                     <div className="grid mt-4 gap-[1rem]">
                                         <SingleRadio
-                                            selectedValue={undefined} value={1} label={"หนี้ที่เป็นประกันระงับสิ้นไปด้วยเหตุชำระหนี้เสร็จสิ้นแล้ว"}
-                                            onChange={() => { }}
+                                            selectedValue={approvalDataChange.cancelRegistrationReason} value={"หนี้ที่เป็นประกันระงับสิ้นไปด้วยเหตุชำระหนี้เสร็จสิ้นแล้ว"} label={"หนี้ที่เป็นประกันระงับสิ้นไปด้วยเหตุชำระหนี้เสร็จสิ้นแล้ว"}
+                                            onChange={() => {
+                                                setApprovalDataChange({ ...approvalDataChange, cancelRegistrationReason: "หนี้ที่เป็นประกันระงับสิ้นไปด้วยเหตุชำระหนี้เสร็จสิ้นแล้ว" })
+                                            }}
+                                            disabled={true}
                                         ></SingleRadio>
                                         <SingleRadio
-                                            selectedValue={undefined} value={1} label={"ขอไถ่ถอนทรัพย์สินที่เป็นหลักประกัน"}
-                                            onChange={() => { }}
+                                            selectedValue={approvalDataChange.cancelRegistrationReason} value={"ขอไถ่ถอนทรัพย์สินที่เป็นหลักประกัน"} label={"ขอไถ่ถอนทรัพย์สินที่เป็นหลักประกัน"}
+                                            onChange={() => {
+                                                setApprovalDataChange({ ...approvalDataChange, cancelRegistrationReason: "ขอไถ่ถอนทรัพย์สินที่เป็นหลักประกัน" })
+                                            }}
+                                            disabled={true}
                                         ></SingleRadio>
                                     </div>
                                 </BaseForm>
@@ -353,6 +508,49 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                             cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit || false}
                             status={status} />
                     </Panel>
+                    {/*ไฟล์ที่แนบแล้ว*/}
+                    {((status ?? 0) >= 3) && templateChange.map((templateGroup, index) => {
+                        return <div key={index}>
+                            <div className="space-y-[1.5rem]">
+                                <Panel header={templateGroup.attachmentGroupName} defaultOpen={true}>
+                                    {
+                                        (index === (templateChange.length - 1)) && cancelReason.length > 0 && <BaseForm key={index}
+                                            label={"กรณีลูกค้ามีเหตุผิดปกติ"}
+                                            required={true}
+                                        ><div className="flex gap-[2rem] mt-[0.5rem]">
+                                                {
+                                                    cancelReason.map((reason, index) => {
+                                                        return <SingleRadio key={index}
+                                                            selectedValue={selectCancelReason ?? undefined} value={reason.cancelReasonId} label={reason.cancelReasonTh}
+                                                            disabled={true}
+                                                            onChange={() => { }}
+                                                        ></SingleRadio>
+                                                    })
+                                                }
+                                            </div></BaseForm>
+                                    }
+                                    {templateGroup.templates.map((template, index) => {
+                                        return <div key={index} className={`${((template.cancelType?.length !== 0) && !template.cancelType?.includes(selectCancelReason ?? 0)) ? "hidden" : ""}`}><BaseForm
+                                            label={template.templateNameTh}
+                                            required={template.isRequired}
+                                        >
+                                            <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
+                                                initialFiles={template.attachmentItems} disabled={true} hideUploadArea={true}
+                                                required={template.isRequired} ignore={((template.cancelType?.length !== 0) && !template.cancelType?.includes(selectCancelReason ?? 0)) ? true : false} />
+                                            {((template.isRequired && (errorTemplateName.includes(template.templateNameEn) ? true : false))) && (
+                                                <div
+                                                    className="mt-[5px] text-[14px] font-normal"
+                                                    style={{ color: "#dc2626" }}
+                                                >
+                                                    กรุณาแนบไฟล์
+                                                </div>
+                                            )}
+                                        </BaseForm></div>
+                                    })}
+                                </Panel>
+                            </div>
+                        </div>
+                    })}
                 </div>
             </Layout>
             <Layout header="ข้อมูลสัญญาหลักประกัน">

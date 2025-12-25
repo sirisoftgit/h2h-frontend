@@ -149,7 +149,6 @@ const InsuranceregistrationPage: React.FC = () => {
               const errorTemplates: string[] = []
 
               const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
-                showLoading()
                 if (groupIndex < group.length) {
                   if (group[groupIndex].templates.length > 0) {
                     if (templateIndex < group[groupIndex].templates.length) {
@@ -159,12 +158,15 @@ const InsuranceregistrationPage: React.FC = () => {
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                             return
                           }
+                          showLoading()
                           api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
                             group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                            hideLoading()
                           }).catch(error => {
                             console.error(error)
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                            hideLoading()
                           })
                         }
                         else {
@@ -192,7 +194,6 @@ const InsuranceregistrationPage: React.FC = () => {
                     setErrorTemplateName([...errorTemplates])
                   }
                 }
-                hideLoading()
               }
 
               recursiveGroup(res.attachmentGroups, 0, 0, 0)
@@ -243,8 +244,8 @@ const InsuranceregistrationPage: React.FC = () => {
               ) : "",
 
       onConfirm: () => {
-        showLoading();
         if (!saveMode) return;
+        showLoading();
         const payload: IRegistrationPayload = {
           request: {
             requestForm: {
@@ -763,6 +764,7 @@ const InsuranceregistrationPage: React.FC = () => {
           }
 
           if (errorInput.length > 0) {
+            console.error(errorInput)
             hideLoading();
             return
           }
