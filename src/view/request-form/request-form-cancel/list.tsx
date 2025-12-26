@@ -228,7 +228,8 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                                 }
                                             }
                                             else {
-                                                if (group[groupIndex].templates[templateIndex].isRequired) {
+                                                if ((group[groupIndex].templates[templateIndex].isRequired && group[groupIndex].templates[templateIndex].cancelType?.length === 0 )
+                                                    ||(group[groupIndex].templates[templateIndex].isRequired && ((group[groupIndex].templates[templateIndex].cancelType?.length??0) > 0 ) && ((group[groupIndex].templates[templateIndex].cancelType?.includes(res.cancelReasonId??0))))) {
                                                     errorTemplates.push(group[groupIndex].templates[templateIndex].templateNameEn)
                                                 }
                                                 recursiveGroupChange(group, groupIndex, templateIndex + 1, 0)

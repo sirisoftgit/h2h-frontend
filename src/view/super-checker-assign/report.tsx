@@ -8,7 +8,7 @@ import { IPaggingSearch } from "../../model/common.model";
 import BaseForm from "../../component/ui/baseform.component";
 import { Button } from "../../component/ui/button.component";
 import DateRangePickerComponent, { DateRangeValue } from "../../component/ui/daterangepicker.component";
-import DataTableSticky from "../../component/ui/datatablesticky.component";
+import DataTableSticky, { IColumn } from "../../component/ui/datatablesticky.component";
 import DateService from "../../service/date.service";
 import SuperCheckerService from "../../service/superchecker.service";
 
@@ -33,6 +33,9 @@ const ReportTaskTracking: React.FC = () => {
     const [totalItem, setTotalItem] = useState<number>(0);
 
     const [tableData, setTableData] = useState<any[]>([])
+    const [ListAllMakerChecker,SetListAllMakerChecker] = useState<string[]>([])
+    const [ListAllMaker,SetListAllMaker] = useState<string[]>([])
+    const [ListAllChecker,SetListAllChecker] = useState<string[]>([])
 
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
@@ -46,6 +49,23 @@ const ReportTaskTracking: React.FC = () => {
         showLoading();
         SuperCheckerService.GetTaskTracking(pagging).then((res)=>{
             console.log(res)
+            const row = res.data.listStatus
+            const makers = res.data.maker
+            const checkers = res.data.checker
+
+            const allMakerChecker:string[] = []
+            makers.forEach((item)=>{allMakerChecker.push(item.fullName)})
+            checkers.forEach((item)=>{allMakerChecker.push(item.fullName)})
+            SetListAllMakerChecker(allMakerChecker)
+            SetListAllMaker(makers.map(maker=>(maker.fullName)))
+            SetListAllChecker(checkers.map(checker=>(checker.fullName)))
+
+            const tableDataConverted:any[] = [...row]
+            tableDataConverted.forEach(eachRow=>{
+
+            })
+
+            console.log(tableDataConverted)
             hideLoading()
         }).catch((err)=>{
             error({title:err.error})
@@ -81,26 +101,38 @@ const ReportTaskTracking: React.FC = () => {
     const customTHead = (<>
         <thead className="text-[#ffffff]">
             <tr>
-                <th rowSpan={2} className="py-[1rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px]">
+                <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px]">
                     สถานะงาน
                 </th>
-                <th colSpan={3} className="py-[1rem] bg-[#009640] border border-[#ffffff]">
+                <th colSpan={ListAllMaker.length} className="py-[1rem] bg-[#009640] border border-[#ffffff]">
                     Maker
                 </th>
-                <th colSpan={3} className="py-[1rem] bg-[#009640] border border-[#ffffff] rounded-tr-[10px]">
+                <th colSpan={ListAllChecker.length} className="py-[1rem] bg-[#009640] border border-[#ffffff] rounded-tr-[10px]">
                     Checker
                 </th>
             </tr>
             <tr>
-                <th className="py-[1rem] bg-[#009640] ">maker 1</th>
-                <th className="py-[1rem] bg-[#009640] ">maker 2</th>
-                <th className="py-[1rem] bg-[#009640] border-r border-[#ffffff]">maker 3</th>
-                <th className="py-[1rem] bg-[#009640] ">checker 1</th>
-                <th className="py-[1rem] bg-[#009640] ">checker 2</th>
-                <th className="py-[1rem] bg-[#009640] border-r border-[#ffffff] rounded-br-[10px]">checker 3</th>
+                {
+                    ListAllMaker.map((maker,index)=>{
+                        if(index !== (ListAllMaker.length-1)){
+                            return <th key={index} className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] ">{maker}</th>
+                        }
+                        return <th key={index} className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] border-r border-[#ffffff]">{maker}</th>
+                    })
+                }
+                {
+                    ListAllChecker.map((checker,index)=>{
+                        if(index !== (ListAllChecker.length-1)){
+                            return <th key={index} className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] ">{checker}</th>
+                        }
+                        return <th key={index} className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] border-r border-[#ffffff] rounded-br-[10px]">{checker}</th>
+                    })
+                }
             </tr>
         </thead>
     </>)
+
+    const customColumn:IColumn<any>[]=[]
 
     return (<div>
         <Layout header="รายงานกำกับติดตามสถานะงาน">
@@ -152,35 +184,7 @@ const ReportTaskTracking: React.FC = () => {
                         header="รายงานกำกับติดตามสถานะงาน"
                         data={[{}]}
                         customTHead={customTHead}
-                        columns={[{
-                            header: "",
-                            key: "",
-                            render: () => { return <>-</> }
-                        }, {
-                            header: "",
-                            key: "",
-                            render: () => { return <>-</> }
-                        }, {
-                            header: "",
-                            key: "",
-                            render: () => { return <>-</> }
-                        }, {
-                            header: "",
-                            key: "",
-                            render: () => { return <>-</> }
-                        }, {
-                            header: "",
-                            key: "",
-                            render: () => { return <>-</> }
-                        }, {
-                            header: "",
-                            key: "",
-                            render: () => { return <>-</> }
-                        }, {
-                            header: "",
-                            key: "",
-                            render: () => { return <>-</> }
-                        }]}
+                        columns={customColumn}
                         showPagging={false}
                     />
                 </div>
