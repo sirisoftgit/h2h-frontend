@@ -54,8 +54,10 @@ interface Props {
   submited?: boolean
   isEdit: boolean
   status?: number
+  cbsLoanProductSubTypeId?: number
+  cbsLoanProductTypeId?: number
 }
-const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, isEdit, status = 0 }) => {
+const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProductSubTypeId, cbsLoanProductTypeId, submited, isEdit, status = 0 }) => {
 
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([]);
 
@@ -221,6 +223,8 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
 
   const Isju = value.juristicInfo?.juristicTypeId === 10
 
+  const Is35 = cbsLoanProductTypeId === 10 && cbsLoanProductSubTypeId === 46 || cbsLoanProductTypeId === 3 && cbsLoanProductSubTypeId === 23
+
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
@@ -328,7 +332,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
       )}
 
 
-      {!Is && (
+      {(!Is && !Is35) && (
         <BaseForm required label="กลุ่ม">
           <InputText
             placeholder="กลุ่ม"
@@ -407,7 +411,11 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, submited, is
           disabled
         />
       </BaseForm>
-      <BaseForm></BaseForm>
+
+      {!Is35 &&  (
+              <BaseForm></BaseForm>
+      )}
+
 
       {/* ที่อยู่ */}
       <BaseForm required={true} label="เลขที่">

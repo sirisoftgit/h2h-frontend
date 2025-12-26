@@ -53,8 +53,10 @@ interface Props {
   isEdit: boolean
   submitedlist?: boolean
   status?: number
+  cbsLoanProductSubTypeId?: number
+  cbsLoanProductTypeId?: number
 }
-const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, submitedlist, isEdit, status = 0 }) => {
+const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProductSubTypeId, cbsLoanProductTypeId, submitedlist, isEdit, status = 0 }) => {
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -232,6 +234,8 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, submitedl
   const Is = formData.personType?.personTypeId === 2
 
   const Isju = formData.juristicInfo?.juristicTypeId === 10
+
+  const Is35 = cbsLoanProductTypeId === 10 && cbsLoanProductSubTypeId === 46 || cbsLoanProductTypeId === 3 && cbsLoanProductSubTypeId === 23
 
 
   return (
@@ -452,7 +456,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, submitedl
             )}
 
 
-            {!Is && (
+            {(!Is && !Is35) && (
               <BaseForm required label="กลุ่ม">
                 <InputText
                   placeholder="กลุ่ม"
@@ -471,6 +475,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, submitedl
             {Is && (
               <div> </div>
             )}
+
 
 
             {Is && (
@@ -526,9 +531,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, submitedl
               />
             </BaseForm>
 
-
-            <BaseForm></BaseForm>
-
+            {!Is35 && (
+              <BaseForm></BaseForm>
+            )}
 
 
 
