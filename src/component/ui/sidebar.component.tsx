@@ -33,6 +33,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
 
   const cardRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLDivElement>(null);
 
   const location = useLocation();
 
@@ -213,7 +214,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     });
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (cardRef.current && !cardRef.current.contains(event.target as Node)) {
+      if (cardRef.current && !cardRef.current.contains(event.target as Node)&& toggleRef.current && !toggleRef.current.contains(event.target as Node)) {
         setShowCard(false);
       }
     };
@@ -519,6 +520,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
           <NotifyButton/>
           <div className="relative flex items-center">
             <div
+            ref={toggleRef}
               onClick={() => setShowCard(!showCard)}
               className="cursor-pointer flex items-center"
             >
