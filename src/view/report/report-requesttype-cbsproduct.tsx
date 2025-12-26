@@ -65,7 +65,9 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
 
     useEffect(() => {
         showLoading()
+        console.log("test")
         ReportService.GetLoanProductDropdown().then((res) => {
+            console.log("test2")
             const accessibleItem = localStorage.getItem("accessItem");
             const accessibleItemArray: number[] = JSON.parse(accessibleItem ?? "[]");
             setLoanProductTypeDropdown(res.loanProductType)
@@ -91,7 +93,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
         showLoading();
         ReportService.GetLoanProduct(pagging).then(res => {
             console.log(res)
-            setTableData(res.data)
+            setTableData(res.data ?? [])
             setTotalPage(res.total_pages);
             setTotalItem(res.total);
             hideLoading();
