@@ -66,7 +66,9 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
 
     useEffect(() => {
         showLoading()
+        console.log("test")
         ReportService.GetLoanProductDropdown().then((res) => {
+            console.log("test2")
             const accessibleItem = localStorage.getItem("accessItem");
             const accessibleItemArray: number[] = JSON.parse(accessibleItem ?? "[]");
             setLoanProductTypeDropdown(res.loanProductType)
@@ -92,7 +94,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
         showLoading();
         ReportService.GetLoanProduct(pagging).then(res => {
             console.log(res)
-            setTableData(res.data)
+            setTableData(res.data ?? [])
             setTotalPage(res.total_pages);
             setTotalItem(res.total);
             hideLoading();
@@ -257,6 +259,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
         if (search?.date[1]) {
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
+
         api.downloadFileExcelPost("/api/report/loanproduct/getexcel", { ...pagging, filter: filter })
             .then(res => {
                 const link = document.createElement("a");
