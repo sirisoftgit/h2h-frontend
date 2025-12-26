@@ -257,7 +257,8 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                                         if (selected) {
                                             handleSearchChange("cbsLoanProductTypeId", selected.cbsLoanProductTypeId)
                                         } else { handleSearchChange("cbsLoanProductTypeId", undefined) }
-                                    }} placeholder="ประเภทผลิตภัณฑ์"
+                                    }} 
+                                    placeholder="ประเภทผลิตภัณฑ์"
                                     labelKey={"cbsLoanProductTypeName"}
                                     valueKey={"cbsLoanProductTypeId"} />
                             </BaseForm>

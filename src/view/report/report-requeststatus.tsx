@@ -14,26 +14,34 @@ import { Button } from "../../component/ui/button.component"
 import Dropdown from "../../component/ui/dropdown.component"
 import DatePickerComponent from "../../component/ui/datepicker.component"
 import DataTableSticky from "../../component/ui/datatablesticky.component"
+import { IBaacBranchMaster, IBaacProvinceOfficeMaster, IBaacRegionMaster } from "../../model/master/masterdata.model"
+import DateService from "../../service/date.service"
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
 interface ISearch {
-    requestType?: string
+    date: DateRangeValue
     statusId?: number
-    createdate?: DateRangeValue
-    baacRegion?: any
-    baacProvince?: any
-    baacBranch?: any
+    requestType?: string
+    baacBranchId?: number,
+    baacProvinceOfficeId?: number,
+    baacRegion?: number,
 }
 
-interface IPaggingWith extends IPaggingSearch {
-
+interface Ifilter {
+    startDate?: string,
+    endDate?: string,
+    statusId?: number
+    requestType?: string
+    baacBranchId?: number,
+    baacProvinceOfficeId?: number,
+    baacRegion?: number,
 }
 
 const ReportRequestStatus: React.FC = () => {
-    const [search, setSearch] = useState<ISearch>({})
-    const [currentSearch, setCurrentSearch] = useState<ISearch>({});
+    const [search, setSearch] = useState<ISearch>({ date: [null, null] })
+    const [currentSearch, setCurrentSearch] = useState<Ifilter>({});
 
     const [pagging, setPagging] = useState<IPaggingSearch>({
         page: 1,
@@ -46,10 +54,16 @@ const ReportRequestStatus: React.FC = () => {
 
     const [additionalSearch, setAdditionalSearch] = useState<boolean>(true);
 
+    const [regionDropdown, setRegionDropdown] = useState<IBaacRegionMaster[]>([]);
+    const [provinceDropdown, setProvinceDropdown] = useState<IBaacProvinceOfficeMaster[]>([]);
+    const [branchDropdown, setBranchDropdown] = useState<IBaacBranchMaster[]>([]);
 
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
     const { openConfirmDialog } = useDialog();
+
+    const [accessItem, setAccessItem] = useState<number[]>([]);
+    const [defaultBranchId, setDefaultBranchId] = useState<number>();
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -61,13 +75,29 @@ const ReportRequestStatus: React.FC = () => {
     };
 
     const handleSearch = (pagging: IPaggingSearch, search?: ISearch) => {
+        const filter: Ifilter = {
+            startDate: undefined,
+            endDate: undefined,
+            baacBranchId: search?.baacBranchId,
+            baacProvinceOfficeId: search?.baacProvinceOfficeId,
+            baacRegion: search?.baacRegion,
+            statusId: search?.statusId,
+            requestType: search?.requestType
+        }
+        if (search?.date[0]) {
+            filter.startDate = DateService.dateThai(search?.date[0].toISOString())
+        }
+        if (search?.date[1]) {
+            filter.endDate = DateService.dateThai(search?.date[1].toISOString())
+        }
+
         setPagging(pagging);
-        if (search) setCurrentSearch(search);
-        handleGetData({ ...pagging, filter: search ? search : currentSearch });
+        if (search) setCurrentSearch(filter);
+        handleGetData({ ...pagging, filter: search ? filter : currentSearch });
     };
 
     const handleSearchClear = () => {
-        setSearch({});
+        setSearch({ date: [null, null] });
     }
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {
@@ -98,9 +128,9 @@ const ReportRequestStatus: React.FC = () => {
                             <BaseForm className="text-[14px]" label="วันที่สร้างคำขอ">
                                 <DateRangePickerComponent
                                     placeholder={["วันที่เริ่มต้น", "วันที่สิ้นสุด"]}
-                                    value={search.createdate ?? [null, null]}
-                                    onChange={(e) => handleSearchChange("createdate", e)}
-                                    onClear={() => handleSearchChange("createdate", [null, null])}
+                                    value={search.date ?? [null, null]}
+                                    onChange={(e) => handleSearchChange("date", e)}
+                                    onClear={() => handleSearchChange("date", [null, null])}
                                 />
                             </BaseForm>
                         </div>
@@ -150,7 +180,7 @@ const ReportRequestStatus: React.FC = () => {
                                         p.page = 1;
                                         p.sortBy = undefined;
                                         p.order = undefined;
-                                        handleSearch(pagging, { ...search });
+                                        handleSearch(pagging, { ...search, baacBranchId: defaultBranchId? defaultBranchId: search.baacBranchId });
                                     }}
                                 />
                             </div>
