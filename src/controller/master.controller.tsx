@@ -13,6 +13,7 @@ import RoleForm from "../view/setting/role/form";
 import CorporationData from "../view/master/corporationData/list";
 import NotificationsList from "../view/setting/notifications/list";
 import EmailForm from "../view/setting/notifications/formemail";
+import InAppForm from "../view/setting/notifications/forminapp";
 
 
 const MasterController = (
@@ -28,6 +29,7 @@ const MasterController = (
     <Route element={<ProtectedRoute permissionItem={[8]} />}>
       <Route path="/setting/notifications/list" element={<NotificationsList />} />
       <Route path="/setting/notifications/editform/:id" element={<EmailForm />} />
+      <Route path="/setting/notifications/inapp/:id" element={<InAppForm />} />
     </Route>
 
     <Route element={<ProtectedRoute permissionCat={[9]} />}>

@@ -3,6 +3,18 @@ import DataTable from "../../../component/ui/datatable.component";
 import Layout from "../../../component/ui/layout.component";
 import { IPaggingSearch } from "../../../model/common.model";
 import { Descriptions } from "antd";
+import { IRoleData } from "../../../model/role.model";
+
+export interface IEmailForm {
+    emailNotificationId?: number,
+    emailNotificationName?: string,
+    subject?: string,
+    recive?: IRoleData
+    cc?: IRoleData
+    header?: string,
+    body?: string,
+    footer?: string
+}
 
 const NotificationsList: React.FC = () => {
 
@@ -35,6 +47,7 @@ const NotificationsList: React.FC = () => {
             updateDate: "26/12/2568 12:00:00"
         },
     ];
+
     return (
         <div>
             <Layout header="การตั้งค่าการแจ้งเตือน">
@@ -94,10 +107,10 @@ const NotificationsList: React.FC = () => {
                             //     key: "roleId",
                             // }}
                             editMode="redirect"
-                            // editRedirectTo={{
-                            //     path: "/setting/role/form/edit",
-                            //     key: "roleId",
-                            // }}
+                            editRedirectTo={{
+                                path: "/setting/notifications/inapp",
+                                key: "id",
+                            }}
                             data={mockInApp}
                             columns={[
                                 {
