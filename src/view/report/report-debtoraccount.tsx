@@ -14,6 +14,7 @@ import { IBaacBranchMaster, IBaacProvinceOfficeMaster, IBaacRegionMaster } from 
 import DateService from "../../service/date.service"
 import ReportService from "../../service/report.service"
 import { IReportAssetTypeDropdown, ReportDebtorResult } from "../../model/report/debtor.model"
+import { api } from "../../service/http.service";
 
 interface ISearch {
     date: DateRangeValue
@@ -127,6 +128,36 @@ const ReportDebtorAccount: React.FC = () => {
     const handleSearchChange = (key: keyof ISearch, value: any) => {
         setSearch((prev) => ({ ...prev, [key]: value }));
     };
+
+    const handleDownload = (pagging: IPaggingSearch, search?: ISearch) => {
+        const filter: Ifilter = {
+            startDate: undefined,
+            endDate: undefined,
+            baacBranchId: search?.baacBranchId,
+            baacProvinceOfficeId: search?.baacProvinceOfficeId,
+            baacRegionId: search?.baacRegionId,
+            assetTypeId: search?.assetTypeId
+        }
+        if (search?.date[0]) {
+            filter.startDate = DateService.dateThai(search?.date[0].toISOString())
+        }
+        if (search?.date[1]) {
+            filter.endDate = DateService.dateThai(search?.date[1].toISOString())
+        }
+
+        api.downloadFileExcelPost("/api/report/debtor/getexcel", { ...pagging, filter: filter })
+            .then(res => {
+                const link = document.createElement("a");
+                link.href = res;
+                link.download = "debtoraccount.xlsx";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                URL.revokeObjectURL(res);
+            })
+            .catch(err => { error({ title: err.error }) })
+    }
 
     return <div>
         <Layout header="รายงานบัญชีเงินกู้/หนังสือค้ำประกันใกล้ครบกำหนดชำระ">
@@ -370,7 +401,7 @@ const ReportDebtorAccount: React.FC = () => {
                                     <Button
                                         text="ดาวน์โหลด"
                                         outline
-                                        onClick={() => { }}
+                                        onClick={() => { handleDownload(pagging, { ...search, baacBranchId: defaultBranchId ? defaultBranchId : search.baacBranchId }) }}
                                     />
                                 </div>
                             </div>

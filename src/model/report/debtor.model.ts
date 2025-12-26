@@ -1,14 +1,14 @@
 export interface IReportDebtorDropdownRes {
-    branchId: number
-    assetType: IReportAssetTypeDropdown[]
+  branchId: number
+  assetType: IReportAssetTypeDropdown[]
 }
 
 export interface IReportAssetTypeDropdown {
-    assetTypeId: number
-    assetTypeName: string
+  assetTypeId: number
+  assetTypeName: string
 }
 
-export interface ReportDebtorResult{
+export interface ReportDebtorResult {
   regionName: string
   provinceName: string
   branchName: string

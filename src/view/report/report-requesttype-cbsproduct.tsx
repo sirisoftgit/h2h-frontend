@@ -259,6 +259,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
         if (search?.date[1]) {
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
+
         api.downloadFileExcelPost("/api/report/loanproduct/getexcel", { ...pagging, filter: filter })
             .then(res => {
                 const link = document.createElement("a");
