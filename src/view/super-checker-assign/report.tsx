@@ -11,6 +11,8 @@ import DateRangePickerComponent, { DateRangeValue } from "../../component/ui/dat
 import DataTableSticky, { IColumn } from "../../component/ui/datatablesticky.component";
 import DateService from "../../service/date.service";
 import SuperCheckerService from "../../service/superchecker.service";
+import { ISuperCheckerReportListStatus, ISuperCheckerReportListStatusWithDynamic } from "../../model/superchecker/report.model";
+import { REQUEST_FORM_STATUS_HTML } from "../../const/requestform-status.html-const";
 
 interface ISearch {
     date: DateRangeValue
@@ -32,10 +34,11 @@ const ReportTaskTracking: React.FC = () => {
     const [totalPage, setTotalPage] = useState<number>(0);
     const [totalItem, setTotalItem] = useState<number>(0);
 
-    const [tableData, setTableData] = useState<any[]>([])
-    const [ListAllMakerChecker,SetListAllMakerChecker] = useState<string[]>([])
-    const [ListAllMaker,SetListAllMaker] = useState<string[]>([])
-    const [ListAllChecker,SetListAllChecker] = useState<string[]>([])
+    const [tableData, setTableData] = useState<ISuperCheckerReportListStatusWithDynamic[]>([])
+    const [ListAllMakerChecker, SetListAllMakerChecker] = useState<string[]>([])
+    const [ListAllMaker, SetListAllMaker] = useState<string[]>([])
+    const [ListAllChecker, SetListAllChecker] = useState<string[]>([])
+    const [dataIsEmpty, setDataIsEmpty] = useState<boolean>(true)
 
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
@@ -47,41 +50,61 @@ const ReportTaskTracking: React.FC = () => {
 
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();
-        SuperCheckerService.GetTaskTracking(pagging).then((res)=>{
+        SuperCheckerService.GetTaskTracking(pagging).then((res) => {
             console.log(res)
             const row = res.data.listStatus
             const makers = res.data.maker
             const checkers = res.data.checker
 
-            const allMakerChecker:string[] = []
-            makers.forEach((item)=>{allMakerChecker.push(item.fullName)})
-            checkers.forEach((item)=>{allMakerChecker.push(item.fullName)})
+            //ไม่มีข้อมูล
+            if (!makers || !checkers) {
+                setDataIsEmpty(true)
+                hideLoading()
+                return;
+            }
+            if (makers.length === 0 || checkers.length === 0 ) {
+                setDataIsEmpty(true)
+                hideLoading()
+                return;
+            }
+            else {
+                setDataIsEmpty(false)
+            }
+
+            const allMakerChecker: string[] = []
+            makers.forEach((item) => { allMakerChecker.push(item.fullName) })
+            checkers.forEach((item) => { allMakerChecker.push(item.fullName) })
             SetListAllMakerChecker(allMakerChecker)
-            SetListAllMaker(makers.map(maker=>(maker.fullName)))
-            SetListAllChecker(checkers.map(checker=>(checker.fullName)))
+            SetListAllMaker(makers.map(maker => (maker.fullName)))
+            SetListAllChecker(checkers.map(checker => (checker.fullName)))
 
-            const tableDataConverted:any[] = [...row]
-            tableDataConverted.forEach(eachRow=>{
-
+            const tableDataConverted: ISuperCheckerReportListStatusWithDynamic[] = row.map(item => ({ ...item }));
+            tableDataConverted.forEach(eachRow => {
+                makers.forEach((item, index) => {
+                    eachRow[`${index}`] = item[eachRow.listStatusKey]
+                })
+                checkers.forEach((item, index) => {
+                    eachRow[`${(index + makers.length)}`] = item[eachRow.listStatusKey]
+                })
             })
 
-            console.log(tableDataConverted)
+            setTableData(tableDataConverted)
             hideLoading()
-        }).catch((err)=>{
-            error({title:err.error})
+        }).catch((err) => {
+            error({ title: err.error })
             hideLoading()
         })
     };
 
     const handleSearch = (pagging: IPaggingSearch, search?: ISearch) => {
-        const filter:Ifilter = {
+        const filter: Ifilter = {
             startDate: undefined,
             endDate: undefined,
         }
-        if(search?.date[0]){
+        if (search?.date[0]) {
             filter.startDate = DateService.dateThai(search?.date[0].toISOString())
         }
-        if(search?.date[1]){
+        if (search?.date[1]) {
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
 
@@ -113,16 +136,16 @@ const ReportTaskTracking: React.FC = () => {
             </tr>
             <tr>
                 {
-                    ListAllMaker.map((maker,index)=>{
-                        if(index !== (ListAllMaker.length-1)){
+                    ListAllMaker.map((maker, index) => {
+                        if (index !== (ListAllMaker.length - 1)) {
                             return <th key={index} className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] ">{maker}</th>
                         }
                         return <th key={index} className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] border-r border-[#ffffff]">{maker}</th>
                     })
                 }
                 {
-                    ListAllChecker.map((checker,index)=>{
-                        if(index !== (ListAllChecker.length-1)){
+                    ListAllChecker.map((checker, index) => {
+                        if (index !== (ListAllChecker.length - 1)) {
                             return <th key={index} className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] ">{checker}</th>
                         }
                         return <th key={index} className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] border-r border-[#ffffff] rounded-br-[10px]">{checker}</th>
@@ -132,7 +155,25 @@ const ReportTaskTracking: React.FC = () => {
         </thead>
     </>)
 
-    const customColumn:IColumn<any>[]=[]
+    const customColumn: IColumn<ISuperCheckerReportListStatusWithDynamic>[] = []
+    if (tableData.length > 0) {
+        customColumn.push({
+            header: "",
+            key: "",
+            class: "",
+            render: (data) => {
+                if (data.listStatusId === 0) return <p className="text-center">รวมทุกสถานะ</p>
+                return <div className="px-[0.7rem]">{REQUEST_FORM_STATUS_HTML[data.listStatusId]}</div>
+            }
+        })
+        ListAllMakerChecker.forEach((_item, index) => {
+            customColumn.push({
+                header: "",
+                key: `${index}`,
+                class: "whitespace-nowrap text-center",
+            })
+        })
+    }
 
     return (<div>
         <Layout header="รายงานกำกับติดตามสถานะงาน">
@@ -180,13 +221,43 @@ const ReportTaskTracking: React.FC = () => {
                     </BaseForm>
                 </PanelSearch>
                 <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
-                    <DataTableSticky<any>
-                        header="รายงานกำกับติดตามสถานะงาน"
-                        data={[{}]}
-                        customTHead={customTHead}
-                        columns={customColumn}
-                        showPagging={false}
-                    />
+                    {
+                        dataIsEmpty ? <>
+                            <DataTableSticky<any>
+                                header="รายงานกำกับติดตามสถานะงาน"
+                                data={tableData}
+                                customTHead={<thead className="text-[#ffffff]">
+                                    <tr>
+                                        <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px]">
+                                            สถานะงาน
+                                        </th>
+                                        <th colSpan={1} className="py-[1rem] bg-[#009640] border border-[#ffffff]">
+                                            Maker
+                                        </th>
+                                        <th colSpan={1} className="py-[1rem] bg-[#009640] border border-[#ffffff] rounded-tr-[10px]">
+                                            Checker
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <th className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] border-r border-[#ffffff]">ไม่พบข้อมูล</th>
+                                        <th className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] border-r border-[#ffffff] rounded-br-[10px]">ไม่พบข้อมูล</th>
+                                    </tr>
+                                </thead>}
+                                columns={[]}
+                                showPagging={false}
+                            />
+                            <p className="w-full text-center py-2 border-b">ไม่พบข้อมูล</p>
+                        </>
+                            : <>
+                                <DataTableSticky<any>
+                                    header="รายงานกำกับติดตามสถานะงาน"
+                                    data={tableData}
+                                    customTHead={customTHead}
+                                    columns={customColumn}
+                                    showPagging={false}
+                                />
+                            </>
+                    }
                 </div>
             </div>
         </Layout>

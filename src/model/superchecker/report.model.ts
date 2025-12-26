@@ -13,8 +13,13 @@ export interface ISuperCheckerReportSearchRes {
 export interface ISuperCheckerReportListStatus {
     listStatusId: number
     listStatusName: string
-    listStatusKey: string
+    listStatusKey: keyof ISuperCheckerReportSearchData
 }
+
+export type ISuperCheckerReportListStatusWithDynamic =
+    ISuperCheckerReportListStatus & {
+        [key: string]: string | number | undefined;
+    };
 
 export interface ISuperCheckerReportSearchData {
     fullName: string
