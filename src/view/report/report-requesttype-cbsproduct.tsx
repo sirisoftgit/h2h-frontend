@@ -207,7 +207,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                 <PanelSearch>
                     <div className="grid grid-cols-1 md:grid-cols-2 text-[#404040] gap-x-[20px] gap-y-[8px]">
                         <div className="w-full">
-                            <BaseForm className="text-[14px]" label="วันที่เริ่มต้น - วันที่สิ้นสุด">
+                            <BaseForm className="text-[14px]" label="วันที่สร้างคำขอ">
                                 <DateRangePickerComponent
                                     placeholder={["วันที่เริ่มต้น", "วันที่สิ้นสุด"]}
                                     value={search.date ?? [null, null]}
