@@ -155,7 +155,7 @@ const DateRangePickerComponent: React.FC<ICalendarOptionsProps> = ({
                         className="w-full h-full text-base !text-gray-700 placeholder:!text-gray-400 "
                         suffixIcon={null}
                         locale={locale}
-                        format="DD/MM/YYYY"
+                        format="DD/MM/BBBB"
                         separator=" - "
                         disabled={disabled}
                     />

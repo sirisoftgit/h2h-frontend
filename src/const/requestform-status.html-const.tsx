@@ -3,6 +3,7 @@ import TruncatedTextWithTooltip from "../component/ui/truncate.component";
 import { REQUEST_FORM_STATUS } from "./requestform.const";
 
 export const REQUEST_FORM_STATUS_HTML: Record<number, JSX.Element> = {
+    0: <></>,
     1: <div className="bg-[#E4ECFB] border-[#C4D6F5] text-[#1D5CC9] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[1]} truncate={true} width={"144px"} />
     </div>,

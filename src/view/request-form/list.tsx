@@ -25,7 +25,7 @@ interface IPaggingWithCardStatus extends IPaggingSearch {
 }
 
 interface ISearch {
-    branchId?: number,
+    orgBranchCode?: string,
     statusId?: number,
     cifNumber?: string,
     loanContractNumber?: string
@@ -36,7 +36,6 @@ interface ISearchAsset extends ISearch {
 }
 
 const RequestFormList: React.FC = () => {
-
     const [search, setSearch] = useState<ISearch>({})
     const [currentSearch, setCurrentSearch] = useState<ISearchAsset>({});
 
@@ -248,23 +247,12 @@ const RequestFormList: React.FC = () => {
                                     <BaseForm className="text-[14px]" label="สาขาที่ทำการ">
                                         <Dropdown
                                             data={dashboardMapping.baacBranches}
-                                            value={search.branchId}
-                                            onChange={(val, branch) => {
-                                                if (branch) {
-                                                    handleSearchChange("branchId", branch.baacBranchId)
-                                                } else {
-                                                    handleSearchChange("branchId", undefined)
-                                                }
-                                            }
-                                            }
+                                            value={currentUserData.branchName}
                                             labelKey="branchName"
-                                            valueKey="baacBranchId"
+                                            valueKey="branchName"
                                             placeholder="สาขาที่ทำการ"
-                                            onClear={() => {
-                                                handleSearchChange("branchId", undefined)
-                                            }
-                                            }
-                                            onOpen={() => { }}
+                                            onChange={(e) => e}
+                                            disabled
                                         />
                                     </BaseForm>
                                 </div>

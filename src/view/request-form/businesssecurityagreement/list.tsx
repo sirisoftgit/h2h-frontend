@@ -264,6 +264,9 @@ const InsuranceregistrationPage: React.FC = () => {
               loanContractDocumentName:
                 (creditData as ICreditProps)
                   ?.loanContractDocumentName ?? "",
+              guaranteeOfficer:
+                (creditData as ICreditProps)
+                  ?.guaranteeOfficer ?? "",
               assetItem: policyData,
               createAt:
                 (approvalData as IRegistrationGetEditResponse)
@@ -787,8 +790,6 @@ const InsuranceregistrationPage: React.FC = () => {
           // console.log("2", payload)
           // hideLoading();
           // return
-
-
           //---
           RequestFormService.putRegistrationMode(forceMode, payload)
             .then(() => {
@@ -833,6 +834,9 @@ const InsuranceregistrationPage: React.FC = () => {
           loanContractDocumentName:
             (creditData as ICreditProps)
               ?.loanContractDocumentName ?? "",
+          guaranteeOfficer:
+            (creditData as ICreditProps)
+              ?.guaranteeOfficer ?? "",
           assetItem: policyData,
           createAt:
             (approvalData as IRegistrationGetEditResponse)
@@ -889,6 +893,9 @@ const InsuranceregistrationPage: React.FC = () => {
           loanContractDocumentName:
             (creditData as ICreditProps)
               ?.loanContractDocumentName ?? "",
+          guaranteeOfficer:
+            (creditData as ICreditProps)
+              ?.guaranteeOfficer ?? "",
           assetItem: policyData,
           createAt:
             (approvalData as IRegistrationGetEditResponse)

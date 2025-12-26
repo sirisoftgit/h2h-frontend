@@ -42,6 +42,7 @@ export interface IRequestForm {
   loanContractDate: string;
   loanContractNumber: string;
   loanContractDocumentName?: string
+  guaranteeOfficer?: string
   createAt?: string;
   dateOfIssue?: string;
 

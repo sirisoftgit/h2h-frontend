@@ -14,6 +14,7 @@ import { Button } from "../../component/ui/button.component";
 import InputText from "../../component/ui/inputtext.component";
 import DataTableSticky from "../../component/ui/datatablesticky.component";
 import { Link } from "react-router-dom";
+import LoanOfficerService from "../../service/loanofficer.service";
 
 interface ISearch {
     loanContractNumber?: string
@@ -29,7 +30,7 @@ const LoanOfficer: React.FC = () => {
 
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
-    const { openConfirmDialog } = useDialog();
+    const { openConfirmDialog,openErrorDialog } = useDialog();
 
     const [pagging, setPagging] = useState<IPaggingWith>({
         page: 1,
@@ -38,7 +39,7 @@ const LoanOfficer: React.FC = () => {
     const [totalPage, setTotalPage] = useState<number>(0);
     const [totalItem, setTotalItem] = useState<number>(0);
 
-    const [searchResult, setSearchResult] = useState<any[]>([{}])
+    const [searchResult, setSearchResult] = useState<any[]>([])
 
     const popupAssignTaskRef = useRef<IPopupRef>(null);
 
@@ -49,13 +50,26 @@ const LoanOfficer: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const handleGetData = (pagging: IPaggingSearch) => {
+    const handleGetData = () => {
         showLoading();
-        hideLoading()
+        LoanOfficerService.GetSearchLoan(search??"").then(res=>{
+
+            hideLoading()
+        }).catch(err=>{
+            console.error(err)
+            openErrorDialog({
+                title:"",
+                message:"",
+                onClose:()=>{}
+            })
+            hideLoading()
+        })
     };
 
     const handleSearch = () => {
         setSearchResult([])
+        setCurrentSearch(search)
+        handleGetData()
     }
     return (
         <div>

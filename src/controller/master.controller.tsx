@@ -11,6 +11,7 @@ import UserRoleList from "../view/setting/user/list";
 import RoleList from "../view/setting/role/list";
 import RoleForm from "../view/setting/role/form";
 import CorporationData from "../view/master/corporationData/list";
+import NotificationsList from "../view/setting/notifications/list";
 
 
 const MasterController = (
@@ -20,8 +21,11 @@ const MasterController = (
       <Route path="/setting/role/form/:mode/:id" element={<RoleForm />} />
       <Route path="/setting/role/list" element={<RoleList />} />
     </Route>
-     <Route element={<ProtectedRoute permissionItem={[1]} />}> 
+    <Route element={<ProtectedRoute permissionItem={[1]} />}>
       <Route path="/setting/user/list" element={<UserRoleList />} />
+    </Route>
+    <Route element={<ProtectedRoute permissionItem={[8]} />}>
+      <Route path="/setting/notifications/list" element={<NotificationsList />} />
     </Route>
 
     <Route element={<ProtectedRoute permissionCat={[9]} />}>
