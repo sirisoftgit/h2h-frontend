@@ -20,7 +20,7 @@ interface ISearch {
     cbsLoanProductTypeId?: number
     baacBranchId?: number,
     baacProvinceOfficeId?: number,
-    baacRegion?: number,
+    baacRegionId?: number,
 }
 
 interface Ifilter {
@@ -28,7 +28,7 @@ interface Ifilter {
     endDate?: string,
     baacBranchId?: number,
     baacProvinceOfficeId?: number,
-    baacRegion?: number,
+    baacRegionId?: number,
     cbsLoanProductTypeId?: number
 }
 
@@ -107,7 +107,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
             endDate: undefined,
             baacBranchId: search?.baacBranchId,
             baacProvinceOfficeId: search?.baacProvinceOfficeId,
-            baacRegion: search?.baacRegion,
+            baacRegionId: search?.baacRegionId,
             cbsLoanProductTypeId: search?.cbsLoanProductTypeId
         }
         if (search?.date[0]) {
@@ -123,10 +123,17 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
     };
 
     const handleSearchClear = () => {
-        setSearch({ date: [null, null] });
+        setSearch({
+            date: [null, null],
+            baacBranchId: undefined,
+            baacProvinceOfficeId: undefined,
+            baacRegionId: undefined,
+            cbsLoanProductTypeId: undefined
+        });
     }
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {
+        console.log("handleS")
         setSearch((prev) => ({ ...prev, [key]: value }));
     };
 
@@ -257,7 +264,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                                         if (selected) {
                                             handleSearchChange("cbsLoanProductTypeId", selected.cbsLoanProductTypeId)
                                         } else { handleSearchChange("cbsLoanProductTypeId", undefined) }
-                                    }} 
+                                    }}
                                     placeholder="ประเภทผลิตภัณฑ์"
                                     labelKey={"cbsLoanProductTypeName"}
                                     valueKey={"cbsLoanProductTypeId"} />
@@ -267,23 +274,90 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                             additionalSearch && <>
                                 <div className="w-full">
                                     <BaseForm className="text-[14px]" label="ฝสข.">
-                                        <Dropdown data={[]} onChange={() => { }} placeholder="ฝสข."
-                                            labelKey={""}
-                                            valueKey={""} />
+                                        <Dropdown data={regionDropdown}
+                                            value={search.baacRegionId}
+                                            onChange={(value, selected) => {
+                                                if (selected) {
+                                                    handleSearchChange("baacRegionId", selected.baacRegionId)
+                                                } else {
+                                                    handleSearchChange("baacRegionId", undefined)
+                                                    handleSearchChange("baacProvinceOfficeId", undefined)
+                                                    handleSearchChange("baacBranchId", undefined)
+                                                }
+                                            }}
+                                            onOpen={() => {
+                                                ReportService.GetBaacRegionDropdown().then(res => {
+                                                    setRegionDropdown(res)
+                                                }).catch(err => {
+                                                    error({ title: err.error })
+                                                })
+                                            }}
+                                            onClear={() => {
+                                                handleSearchChange("baacRegionId", undefined)
+                                                handleSearchChange("baacProvinceOfficeId", undefined)
+                                                handleSearchChange("baacBranchId", undefined)
+                                            }}
+                                            placeholder="ฝสข."
+                                            labelKey={"regionName"}
+                                            valueKey={"baacRegionId"} />
                                     </BaseForm>
                                 </div>
                                 <div className="w-full">
                                     <BaseForm className="text-[14px]" label="สนจ.">
-                                        <Dropdown data={[]} onChange={() => { }} placeholder="สนจ."
-                                            labelKey={""}
-                                            valueKey={""} />
+                                        <Dropdown data={provinceDropdown}
+                                            value={search.baacProvinceOfficeId}
+                                            onChange={(value, selected) => {
+                                                if (selected) {
+                                                    handleSearchChange("baacProvinceOfficeId", selected.baacProvinceOfficeId)
+                                                } else {
+                                                    handleSearchChange("baacProvinceOfficeId", undefined)
+                                                    handleSearchChange("baacBranchId", undefined)
+                                                }
+                                            }}
+                                            onOpen={() => {
+                                                if (!search.baacRegionId) { setProvinceDropdown([]) }
+                                                else {
+                                                    ReportService.GetBaacProvinceDropdown(search.baacRegionId).then((res) => {
+                                                        setProvinceDropdown(res)
+                                                    }).catch((err) => {
+                                                        error({ title: err.error })
+                                                    })
+                                                }
+                                            }}
+                                            onClear={() => {
+                                                handleSearchChange("baacProvinceOfficeId", undefined)
+                                                handleSearchChange("baacBranchId", undefined)
+                                            }}
+                                            placeholder="สนจ."
+                                            labelKey={"provinceOfficeName"}
+                                            valueKey={"baacProvinceOfficeId"} />
                                     </BaseForm>
                                 </div>
                                 <div className="w-full">
                                     <BaseForm className="text-[14px]" label="สาขา">
-                                        <Dropdown data={[]} onChange={() => { }} placeholder="สาขา"
-                                            labelKey={""}
-                                            valueKey={""} />
+                                        <Dropdown data={branchDropdown}
+                                            value={search.baacBranchId}
+                                            onChange={(value, selected) => {
+                                                if (selected) {
+                                                    handleSearchChange("baacBranchId", selected.baacBranchId)
+                                                } else { handleSearchChange("baacBranchId", undefined) }
+                                            }}
+                                            onOpen={() => {
+                                                if (!search.baacProvinceOfficeId) { setBranchDropdown([]) }
+                                                else {
+                                                    ReportService.GetBaacBranchDropdown(search.baacProvinceOfficeId).then((res) => {
+                                                        setBranchDropdown(res)
+                                                    }).catch((err) => {
+                                                        error({ title: err.error })
+                                                    })
+                                                }
+                                            }}
+                                            onClear={() => {
+                                                handleSearchChange("baacBranchId", undefined)
+                                            }}
+                                            placeholder="สาขา"
+                                            labelKey={"branchName"}
+                                            valueKey={"baacBranchId"} />
                                     </BaseForm>
                                 </div>
                             </>
@@ -309,7 +383,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                                         p.page = 1;
                                         p.sortBy = undefined;
                                         p.order = undefined;
-                                        handleSearch(pagging, { ...search, baacBranchId: defaultBranchId? defaultBranchId: search.baacBranchId });
+                                        handleSearch(pagging, { ...search, baacBranchId: defaultBranchId ? defaultBranchId : search.baacBranchId });
                                     }}
                                 />
                             </div>
