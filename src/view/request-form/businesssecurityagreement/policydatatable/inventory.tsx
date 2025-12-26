@@ -151,6 +151,8 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id,submi
   }, [selectedInventory?.address?.districtId]);
 
 
+  
+
   const handleChange = (path: string | string[], value: any) => {
 
     setSelectedInventory((prev) => {
@@ -598,7 +600,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id,submi
                   const prevDistrictId = selectedInventory?.address?.districtId;
                   const nextDistrictId = val ?? undefined;
 
-                  handleChange("districtId", data ? data.districtId : 0)
+                  handleChange(["address", "districtId"], data ? data.districtId : 0)
 
                   // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
                   if (nextDistrictId !== prevDistrictId) {

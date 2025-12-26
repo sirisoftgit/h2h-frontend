@@ -277,7 +277,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 labelKey="dbdTitleDeedTypeName"
                 valueKey="titleDeedTypeId"
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -303,7 +303,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 value={selectedTree?.titleDeedNumber ?? ""}
                 onChange={(val) => handleChange("titleDeedNumber", val)}
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -319,7 +319,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   handleChange("raiQuantity", Number(val) || 0)
                 }
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -333,7 +333,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   handleChange("nganQuantity", Number(val) || 0)
                 }
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -347,7 +347,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   handleChange("squareWaQuantity", Number(val) || 0)
                 }
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -392,7 +392,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   const nextProvinceId = data ? data.provinceId : undefined;
 
                   // set จังหวัด
-                  handleChange(["address", "provinceId"], nextProvinceId);
+                  handleChange("provinceId", nextProvinceId);
 
                   // ✅ ถ้าเปลี่ยนจังหวัดจริง ๆ ให้ล้าง chain ลงไปทั้งหมด
                   if (nextProvinceId !== prevProvinceId) {
@@ -413,7 +413,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   handleChange("subDistrictId", undefined);
                 }}
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -462,7 +462,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   }
                 }}
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -495,7 +495,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   }
                 }}
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -641,7 +641,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   },
                 ]}
 
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
               />
             </div>
 
@@ -665,7 +665,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   handleChange("guaranteeBahtAmount", val)
                 }
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -686,7 +686,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   handleChange("assetBahtAmount", val)
                 }
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
