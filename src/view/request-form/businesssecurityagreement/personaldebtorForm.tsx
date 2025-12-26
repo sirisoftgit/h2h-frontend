@@ -221,6 +221,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
 
   const Is = value.personType?.personTypeId === 2
 
+
   const Isju = value.juristicInfo?.juristicTypeId === 10
 
   const Is35 = cbsLoanProductTypeId === 10 && cbsLoanProductSubTypeId === 46 || cbsLoanProductTypeId === 3 && cbsLoanProductSubTypeId === 23
@@ -412,8 +413,8 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
         />
       </BaseForm>
 
-      {!Is35 &&  (
-              <BaseForm></BaseForm>
+      {!Is35 && (
+        <BaseForm></BaseForm>
       )}
 
 
@@ -773,17 +774,31 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
         />
       </BaseForm>
 
-      <BaseForm required label="โทรศัพท์">
+      {!Is && <BaseForm required={true} label="โทรศัพท์">
         <InputText
           placeholder="เบอร์โทร"
           maxLength={10}
           value={value.individualInfo?.phoneNumber ?? undefined}
           onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
+          required
+          submited={submited}
           disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
-      </BaseForm>
+      </BaseForm>}
 
-      <BaseForm label="สัญชาติ">
+      {Is && <BaseForm required={true} label="โทรศัพท์ (ที่ทำงาน)">
+        <InputText
+          placeholder="เบอร์โทร"
+          maxLength={10}
+          value={value.individualInfo?.phoneNumber ?? undefined}
+          onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
+          required
+          submited={submited}
+          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
+        />
+      </BaseForm>}
+
+      {!Is && <BaseForm label="สัญชาติ">
         <Dropdown
           data={nationalityDropDown}
           value={value.individualInfo?.nationalityId ?? undefined}
@@ -795,7 +810,31 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
           placeholder="เลือกสัญชาติ"
           disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
-      </BaseForm>
+      </BaseForm>}
+
+      {Is && <BaseForm required label="เลขทะเบียนนิติบุลคล">
+        <InputText
+          placeholder="เลขทะเบียนนิติบุลคล"
+          maxLength={10}
+          value={value.juristicInfo?.registrationNumber ?? undefined}
+          onChange={(e) => handleChange(["juristicInfo", "registrationNumber"], e)}
+          disabled
+        />
+      </BaseForm>}
+
+      {Is && <BaseForm required label="ประเทศที่อยู่">
+        <Dropdown
+          data={nationalityDropDown}
+          value={value.juristicInfo?.registeredCountryId ?? undefined}
+          onChange={(val) =>
+            handleChange(["juristicInfo", "registeredCountryId"], val)
+          }
+          labelKey="nationalityTh"
+          valueKey="countryId"
+          placeholder="ประเทศที่อยู่"
+          disabled
+        />
+      </BaseForm>}
     </div>
   );
 };

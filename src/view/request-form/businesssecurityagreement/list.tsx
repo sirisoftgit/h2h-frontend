@@ -426,6 +426,14 @@ const InsuranceregistrationPage: React.FC = () => {
                 }
               }
 
+              // if (!isJuristic) {
+              //   if (!data.individualInfo?.nationalityId) {
+              //     errorInput.push(
+              //       `collacteralOwnerInfos[${index}].individualInfo.nationalityId`
+              //     )
+              //   }
+              // }
+
               // validations อื่น ๆ เหมือนเดิม
               if (!data.address?.addressNumber) {
                 errorInput.push(

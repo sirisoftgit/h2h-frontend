@@ -148,14 +148,15 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
   const handleSave = () => {
     setSubmited(true)
 
-    if (!formData?.address?.addressNumber || !formData?.address?.provinceId
-      || !formData?.address?.districtId || !formData?.address?.subDistrictId
-      || !formData?.address?.postalCode || !formData?.individualInfo?.phoneNumber
-      || !formData?.individualInfo?.nationalityId
-    ) {
-      return
-    }
-
+    if (!formData?.address?.addressNumber || 
+      !formData?.address?.provinceId || 
+      !formData?.address?.districtId || 
+      !formData?.address?.subDistrictId || 
+      !formData?.address?.postalCode || 
+      !formData?.individualInfo?.phoneNumber) 
+      { 
+        return 
+      }
     if (!formData || editIndex === null || !value) return;
 
     const newDeposits = [...value];
@@ -780,7 +781,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
             </BaseForm>
 
 
-            <BaseForm required={true} label="โทรศัพท์">
+            {!Is && <BaseForm required={true} label="โทรศัพท์">
               <InputText
                 placeholder="เบอร์โทร"
                 maxLength={10}
@@ -790,10 +791,22 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
               />
-            </BaseForm>
+            </BaseForm>}
+
+            {Is && <BaseForm required={true} label="โทรศัพท์ (ที่ทำงาน)">
+              <InputText
+                placeholder="เบอร์โทร"
+                maxLength={10}
+                value={formData.individualInfo?.phoneNumber ?? undefined}
+                onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
+                required
+                submited={submited || submitedlist}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
+              />
+            </BaseForm>}
 
 
-            <BaseForm required={true} label="สัญชาติ">
+            {!Is && <BaseForm label="สัญชาติ">
               <Dropdown
                 data={nationalityDropDown}
                 value={formData.individualInfo?.nationalityId ?? undefined}
@@ -803,11 +816,33 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                 labelKey="nationalityTh"
                 valueKey="countryId"
                 placeholder="เลือกสัญชาติ"
-                required
-                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
               />
-            </BaseForm>
+            </BaseForm>}
+
+            {Is && <BaseForm required label="เลขทะเบียนนิติบุลคล">
+              <InputText
+                placeholder="เลขทะเบียนนิติบุลคล"
+                maxLength={10}
+                value={formData.juristicInfo?.registrationNumber ?? undefined}
+                onChange={(e) => handleChange(["juristicInfo", "registrationNumber"], e)}
+                disabled
+              />
+            </BaseForm>}
+
+            {Is && <BaseForm required label="ประเทศที่อยู่">
+              <Dropdown
+                data={nationalityDropDown}
+                value={formData.juristicInfo?.registeredCountryId ?? undefined}
+                onChange={(val) =>
+                  handleChange(["juristicInfo", "registeredCountryId"], val)
+                }
+                labelKey="nationalityTh"
+                valueKey="countryId"
+                placeholder="ประเทศที่อยู่"
+                disabled
+              />
+            </BaseForm>}
 
           </div>
 
