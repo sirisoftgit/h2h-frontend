@@ -281,7 +281,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
 
-            <BaseForm label="ประเภทผู้ให้หลักประกัน">
+            <BaseForm required label="ประเภทผู้ให้หลักประกัน">
               <InputText
                 value={formData.personType?.personTypeTh ?? undefined}
                 maxLength={51}
