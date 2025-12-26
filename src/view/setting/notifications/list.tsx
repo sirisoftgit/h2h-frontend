@@ -54,10 +54,10 @@ const NotificationsList: React.FC = () => {
                             //     key: "roleId",
                             // }}
                             editMode="redirect"
-                            // editRedirectTo={{
-                            //     path: "/setting/role/form/edit",
-                            //     key: "roleId",
-                            // }}
+                            editRedirectTo={{
+                                path: "/setting/notifications/editform",
+                                key: "id",
+                            }}
                             data={mockEmail}
                             columns={[
                                 {
