@@ -5,6 +5,8 @@ export interface IUser {
   role: string
   fullName: string
   position: string
+  orgBranchCode: string
+  branchName: string
   isRm1: boolean
   isRm2: boolean
   isMaker: boolean
@@ -19,6 +21,8 @@ export interface LoginResponse {
   role: string
   fullName: string
   position: string
+  orgBranchCode: string
+  branchName: string
   isRm1: boolean
   isRm2: boolean
   isMaker: boolean

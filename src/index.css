@@ -45,12 +45,15 @@ code {
 }
 
 h1 {
- font-family: "IBM Plex Sans Thai", sans-serif;
-  font-weight: 700; /* Bold */
-  font-style: normal; /* Bold ไม่ใช่ font-style ปกติ ใช้ font-weight แทน */
+  font-family: "IBM Plex Sans Thai", sans-serif;
+  font-weight: 700;
+  /* Bold */
+  font-style: normal;
+  /* Bold ไม่ใช่ font-style ปกติ ใช้ font-weight แทน */
   font-size: 16px;
   line-height: 24px;
-  letter-spacing: 0.25px; /* letter spacing/0_25 แปลงเป็น 0.25px */
+  letter-spacing: 0.25px;
+  /* letter spacing/0_25 แปลงเป็น 0.25px */
   vertical-align: middle;
 }
 
@@ -104,10 +107,13 @@ h1 {
 }
 
 h2 {
-  font-weight: 700; /* Bold */
-  font-style: normal; /* Bold ไม่ต้องใส่ font-style เป็น Bold */
+  font-weight: 700;
+  /* Bold */
+  font-style: normal;
+  /* Bold ไม่ต้องใส่ font-style เป็น Bold */
   font-size: 14px;
-  line-height: 22px; /* สูงกว่า font-size เพื่อ spacing ดีขึ้น */
+  line-height: 22px;
+  /* สูงกว่า font-size เพื่อ spacing ดีขึ้น */
   letter-spacing: 0.25px;
   vertical-align: middle;
 }
@@ -125,4 +131,25 @@ h2 {
 .ant-picker-range .ant-picker-input {
   width: 80px;
   text-align: center;
+}
+
+.ant-select-selection-wrap{
+  height: 100% !important;
+}
+
+.ant-select-selection-overflow{
+  height: 100% !important;
+}
+
+.ant-select-selection-item{
+  background-color: transparent !important;
+  border: transparent !important;
+}
+
+.ant-select-item-option-selected{
+  background-color: transparent !important;
+}
+
+.ant-select-item-option-state{
+  opacity: 0;
 }
