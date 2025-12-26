@@ -41,36 +41,36 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/dashboard.svg",
       label: "รายงาน",
-      bypass:true,
+      bypass: true,
       children: [{
-        label:"รายงานตามประเภทคำขอ<br>และประเภทผลิตภัณฑ์สินเชื่อ",
-        bypass:true,
-        href:"/report/report-requesttype-cbsproduct",
-      },{
-        label:"รายงานบัญชีเงินกู้ / หนังสือ<br>ค้ำประกันใกล้ครบกำหนดชำระ",
-        bypass:true,
-        href:"/report/report-debtoraccount",
-      },{
-        label:"รายงานสถิติจำนวนผู้ใช้งาน",
-        bypass:true,
-        href:"/report/report-statistic",
-      },{
-        label:"รายงานสถานะคำขอ",
-        bypass:true,
-        href:"/report/report-requeststatus",
+        label: "รายงานตามประเภทคำขอ<br>และประเภทผลิตภัณฑ์สินเชื่อ",
+        bypass: true,
+        href: "/report/report-requesttype-cbsproduct",
+      }, {
+        label: "รายงานบัญชีเงินกู้ / หนังสือ<br>ค้ำประกันใกล้ครบกำหนดชำระ",
+        bypass: true,
+        href: "/report/report-debtoraccount",
+      }, {
+        label: "รายงานสถิติจำนวนผู้ใช้งาน",
+        bypass: true,
+        href: "/report/report-statistic",
+      }, {
+        label: "รายงานสถานะคำขอ",
+        bypass: true,
+        href: "/report/report-requeststatus",
       }]
     },
     {
       icon: "/iconsidebar/document.svg",
       label: "สัญญาหลักประกันทางธุรกิจ",
       accessCategoryId: [3],
-      href:"/request-form",
+      href: "/request-form",
     },
     {
       icon: "/iconsidebar/edit.svg",
       label: "จดทะเบียนสัญญาหลัก<br>ประกันทางธุรกิจ",
       accessCategoryId: [4],
-      href:"/maker-checker-task",
+      href: "/maker-checker-task",
     },
     {
       icon: "/iconsidebar/mail.svg",
@@ -80,12 +80,12 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
         {
           label: "การมอบหมายงาน",
           accessCategoryId: [5],
-          href:"/super-checker-assign",
+          href: "/super-checker-assign",
         },
         {
           label: "รายงานกำกับติดตามสถานะงาน",
           accessCategoryId: [5],
-          href:"/super-checker-report",
+          href: "/super-checker-report",
         },
       ],
     },
@@ -93,7 +93,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
       icon: "/iconsidebar/search.svg",
       label: "ค้นหาสัญญาหลักประกัน<br>ทางธุรกิจ",
       bypass: true,
-      href:"/loan-officer",
+      href: "/loan-officer",
     },
     {
       icon: "/iconsidebar/setting.svg",
@@ -118,6 +118,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
         },
         {
           label: "การตั้งค่าการแจ้งเตือน",
+          href: "/setting/notifications/list",
           accessCategoryId: [8],
         },
       ],
@@ -214,7 +215,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     });
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (cardRef.current && !cardRef.current.contains(event.target as Node)&& toggleRef.current && !toggleRef.current.contains(event.target as Node)) {
+      if (cardRef.current && !cardRef.current.contains(event.target as Node) && toggleRef.current && !toggleRef.current.contains(event.target as Node)) {
         setShowCard(false);
       }
     };
@@ -239,7 +240,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
       document.removeEventListener("mousedown", handleClickOutside);
       //document.removeEventListener("mousedown", handleClickOutsideNav);
     };
-  }, [showCard,open, location, menuItems]);
+  }, [showCard, open, location, menuItems]);
 
   const handleClick = (index: number) => {
     setActiveIndex(activeIndex === index ? null : index);
@@ -306,7 +307,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                       </div>
                       <ul className="m-0 p-0">
                         {activeSubIndex === submenu.label &&
-                          renderSubmenu(submenu.children, level+1)}
+                          renderSubmenu(submenu.children, level + 1)}
                       </ul>
                     </>
                   ) : (
@@ -335,7 +336,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                 </>
               ) : submenu.accessCategoryId ? (
                 <>
-                  {submenu.accessCategoryId.some(subCat=>(accessCat.includes(subCat)))  && (
+                  {submenu.accessCategoryId.some(subCat => (accessCat.includes(subCat))) && (
                     <>
                       {submenu.children ? (
                         <>
@@ -370,7 +371,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                           </div>
                           <ul className="m-0 p-0">
                             {activeSubIndex === submenu.label &&
-                              renderSubmenu(submenu.children, level+1)}
+                              renderSubmenu(submenu.children, level + 1)}
                           </ul>
                         </>
                       ) : (
@@ -403,7 +404,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                 </>
               ) : submenu.accessItemId ? (
                 <>
-                  {submenu.accessItemId.some(subItem=>(accessItem.includes(subItem))) && (
+                  {submenu.accessItemId.some(subItem => (accessItem.includes(subItem))) && (
                     <>
                       {submenu.children ? (
                         <>
@@ -440,7 +441,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                           </div>
                           <ul className="m-0 p-0">
                             {activeSubIndex === submenu.label &&
-                              renderSubmenu(submenu.children, level+1)}
+                              renderSubmenu(submenu.children, level + 1)}
                           </ul>
                         </>
                       ) : (
@@ -485,310 +486,310 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     <>
       {/* Navbar */}
       <div ref={navRef}>
-      <nav className="fixed top-0 left-0 w-[100vw] h-[70px] bg-white shadow-md flex justify-between items-center px-4 z-[2000]">
-        <div className="flex items-center">
-          <Button
-            type="text"
-            icon={<MenuOutlined className="text-gray-700 text-lg" />}
-            onClick={() => setOpen(!open)}
-            className="mr-1 md:mr-3"
-          />
+        <nav className="fixed top-0 left-0 w-[100vw] h-[70px] bg-white shadow-md flex justify-between items-center px-4 z-[2000]">
           <div className="flex items-center">
-            <img
-              src="/images/BAAC_Logo.png"
-              alt="BAAC Logo"
-              className="h-[36px] md:h-[45px] mx-auto lg:mx-0"
+            <Button
+              type="text"
+              icon={<MenuOutlined className="text-gray-700 text-lg" />}
+              onClick={() => setOpen(!open)}
+              className="mr-1 md:mr-3"
             />
-            <div className="ml-[10px] hidden md:block">
-              <p className="text-[#40AE49] whitespace-nowrap text-[10px] md:text-[14px] font-medium">ธนาคารเพื่อการเกษตรและสหกรณ์การเกษตร</p>
-              <p className="text-[#8D8D8D] whitespace-nowrap text-[8px] md:text-[10px] font-medium">Bank for Agriculture and Agricultural Cooperatives</p>
-            </div>
-            {
-              /*<img
-                src="/images/baac-header-hover.png"
-                alt="BAAC Logo"
-                className="h-[50px] object-contain"
-              />*/
-            }
-          </div>
-        </div>
-
-        <div className="flex items-center gap-[10px]">
-          <div className="hidden md:block">
-            <UserInfo/>
-          </div>
-          <NotifyButton/>
-          <div className="relative flex items-center">
-            <div
-            ref={toggleRef}
-              onClick={() => setShowCard(!showCard)}
-              className="cursor-pointer flex items-center"
-            >
+            <div className="flex items-center">
               <img
-                src="/icons/Container.svg"
-                alt="profile"
-                className="w-[60px] h-[70px]"
+                src="/images/BAAC_Logo.png"
+                alt="BAAC Logo"
+                className="h-[36px] md:h-[45px] mx-auto lg:mx-0"
               />
-            </div>
-
-            {showCard && (
-              <div
-                ref={cardRef}
-                className="absolute top-[70px] right-0 z-[1000] scale-90 origin-top-right"
-              >
-                <CardProfile />
+              <div className="ml-[10px] hidden md:block">
+                <p className="text-[#40AE49] whitespace-nowrap text-[10px] md:text-[14px] font-medium">ธนาคารเพื่อการเกษตรและสหกรณ์การเกษตร</p>
+                <p className="text-[#8D8D8D] whitespace-nowrap text-[8px] md:text-[10px] font-medium">Bank for Agriculture and Agricultural Cooperatives</p>
               </div>
-            )}
+              {
+                /*<img
+                  src="/images/baac-header-hover.png"
+                  alt="BAAC Logo"
+                  className="h-[50px] object-contain"
+                />*/
+              }
+            </div>
           </div>
-        </div>
-      </nav>
 
-      {/* Sidebar */}
-      <div
-        className={`fixed top-[70px] left-0 w-[270px]  h-[calc(100vh-70px)] bg-white shadow-[2px_0_10px_rgba(0,0,0,0.1)] overflow-y-auto transition-all duration-300 ease-in-out z-[1030]
+          <div className="flex items-center gap-[10px]">
+            <div className="hidden md:block">
+              <UserInfo />
+            </div>
+            <NotifyButton />
+            <div className="relative flex items-center">
+              <div
+                ref={toggleRef}
+                onClick={() => setShowCard(!showCard)}
+                className="cursor-pointer flex items-center"
+              >
+                <img
+                  src="/icons/Container.svg"
+                  alt="profile"
+                  className="w-[60px] h-[70px]"
+                />
+              </div>
+
+              {showCard && (
+                <div
+                  ref={cardRef}
+                  className="absolute top-[70px] right-0 z-[1000] scale-90 origin-top-right"
+                >
+                  <CardProfile />
+                </div>
+              )}
+            </div>
+          </div>
+        </nav>
+
+        {/* Sidebar */}
+        <div
+          className={`fixed top-[70px] left-0 w-[270px]  h-[calc(100vh-70px)] bg-white shadow-[2px_0_10px_rgba(0,0,0,0.1)] overflow-y-auto transition-all duration-300 ease-in-out z-[1030]
         ${open ? "translate-x-0" : "-translate-x-[270px]"}
         scrollbar-thin scrollbar-thumb-gray-300 hover:scrollbar-thumb-gray-400 scrollbar-track-transparent`}
-      >
-        <ul className="m-0 mt-2 p-0">
-          {menuItems.map((item, index) => (
-            <li key={index} className="flex flex-col ml-2 mr-2">
-              {/* 🔹 เมนูหลัก */}
-              {item.bypass ? (
-                <>
-                  {item.children ? (
-                    <>
-                      <div
-                        className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
+        >
+          <ul className="m-0 mt-2 p-0">
+            {menuItems.map((item, index) => (
+              <li key={index} className="flex flex-col ml-2 mr-2">
+                {/* 🔹 เมนูหลัก */}
+                {item.bypass ? (
+                  <>
+                    {item.children ? (
+                      <>
+                        <div
+                          className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
                   ${activeIndex === index
-                            ? "bg-[#009640] text-[#FFFFFF]"
-                            : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                          }`}
-                        onClick={() => handleClick(index)}
-                      >
-                        {item.icon ? (
-                          <img
-                            src={item.icon}
-                            alt="icon"
-                            className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
-                              }`}
-                          />
+                              ? "bg-[#009640] text-[#FFFFFF]"
+                              : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                            }`}
+                          onClick={() => handleClick(index)}
+                        >
+                          {item.icon ? (
+                            <img
+                              src={item.icon}
+                              alt="icon"
+                              className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
+                                }`}
+                            />
+                          ) : (
+                            <span className="w-5 h-5 mr-3 inline-block"></span>
+                          )}
+
+                          <p
+                            className="text-[14px] font-semibold leading-[18px] flex-1 text-left whitespace-break-spaces"
+                            dangerouslySetInnerHTML={{ __html: item.label }}
+                          ></p>
+
+                          {item.children && (
+                            <img
+                              src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
+                              alt="expand"
+                              className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeIndex === index ? "rotate-180" : ""
+                                } ${activeIndex === index ? "filter invert" : ""}`}
+                            />
+                          )}
+                        </div>
+                        <ul className="m-0 p-0">
+                          {item.children &&
+                            activeIndex === index &&
+                            renderSubmenu(item.children, 2)}
+                        </ul>
+                      </>
+                    ) : (
+                      <>
+                        <Link
+                          to={item.href ? item.href : ""}
+                          className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
+                  ${activeIndex === index
+                              ? "bg-[#009640] text-[#FFFFFF]"
+                              : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                            }`}
+                          onClick={() => handleClick(index)}
+                        >
+                          {item.icon ? (
+                            <img
+                              src={item.icon}
+                              alt="icon"
+                              className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
+                                }`}
+                            />
+                          ) : (
+                            <span className="w-5 h-5 mr-3 inline-block"></span>
+                          )}
+
+                          <p
+                            className="text-[14px] font-semibold leading-[18px] flex-1 text-left whitespace-break-spaces"
+                            dangerouslySetInnerHTML={{ __html: item.label }}
+                          ></p>
+                        </Link>
+                      </>
+                    )}
+                  </>
+                ) : item.accessCategoryId ? (
+                  <>
+                    {item.accessCategoryId.some(subCat => (accessCat.includes(subCat))) && (
+                      <>
+                        {item.children ? (
+                          <>
+                            <div
+                              className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
+                  ${activeIndex === index
+                                  ? "bg-[#009640] text-[#FFFFFF]"
+                                  : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                                }`}
+                              onClick={() => handleClick(index)}
+                            >
+                              {item.icon ? (
+                                <img
+                                  src={item.icon}
+                                  alt="icon"
+                                  className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
+                                    }`}
+                                />
+                              ) : (
+                                <span className="w-5 h-5 mr-3 inline-block"></span>
+                              )}
+
+                              <p
+                                className="text-[14px] font-semibold leading-[18px] flex-1 text-left whitespace-break-spaces"
+                                dangerouslySetInnerHTML={{ __html: item.label }}
+                              ></p>
+
+                              {item.children && (
+                                <img
+                                  src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
+                                  alt="expand"
+                                  className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeIndex === index ? "rotate-180" : ""
+                                    } ${activeIndex === index ? "filter invert" : ""
+                                    }`}
+                                />
+                              )}
+                            </div>
+                            <ul className="m-0 p-0">
+                              {item.children &&
+                                activeIndex === index &&
+                                renderSubmenu(item.children, 2)}
+                            </ul>
+                          </>
                         ) : (
-                          <span className="w-5 h-5 mr-3 inline-block"></span>
-                        )}
-
-                        <p
-                          className="text-[14px] font-semibold leading-[18px] flex-1 text-left whitespace-break-spaces"
-                          dangerouslySetInnerHTML={{ __html: item.label }}
-                        ></p>
-
-                        {item.children && (
-                          <img
-                            src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
-                            alt="expand"
-                            className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeIndex === index ? "rotate-180" : ""
-                              } ${activeIndex === index ? "filter invert" : ""}`}
-                          />
-                        )}
-                      </div>
-                      <ul className="m-0 p-0">
-                        {item.children &&
-                          activeIndex === index &&
-                          renderSubmenu(item.children, 2)}
-                      </ul>
-                    </>
-                  ) : (
-                    <>
-                      <Link
-                        to={item.href ? item.href : ""}
-                        className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
+                          <>
+                            <Link
+                              to={item.href ? item.href : ""}
+                              className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
                   ${activeIndex === index
-                            ? "bg-[#009640] text-[#FFFFFF]"
-                            : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                          }`}
-                        onClick={() => handleClick(index)}
-                      >
-                        {item.icon ? (
-                          <img
-                            src={item.icon}
-                            alt="icon"
-                            className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
-                              }`}
-                          />
+                                  ? "bg-[#009640] text-[#FFFFFF]"
+                                  : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                                }`}
+                              onClick={() => handleClick(index)}
+                            >
+                              {item.icon ? (
+                                <img
+                                  src={item.icon}
+                                  alt="icon"
+                                  className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
+                                    }`}
+                                />
+                              ) : (
+                                <span className="w-5 h-5 mr-3 inline-block"></span>
+                              )}
+
+                              <p
+                                className="text-[14px] font-semibold leading-[18px] flex-1 text-left whitespace-break-spaces"
+                                dangerouslySetInnerHTML={{ __html: item.label }}
+                              ></p>
+                            </Link>
+                          </>
+                        )}
+                      </>
+                    )}
+                  </>
+                ) : item.accessItemId ? (
+                  <>
+                    {item.accessItemId.some(subItem => (accessItem.includes(subItem))) && (
+                      <>
+                        {item.children ? (
+                          <>
+                            <div
+                              className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
+                  ${activeIndex === index
+                                  ? "bg-[#009640] text-[#FFFFFF]"
+                                  : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                                }`}
+                              onClick={() => handleClick(index)}
+                            >
+                              {item.icon ? (
+                                <img
+                                  src={item.icon}
+                                  alt="icon"
+                                  className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
+                                    }`}
+                                />
+                              ) : (
+                                <span className="w-5 h-5 mr-3 inline-block"></span>
+                              )}
+
+                              <p
+                                className="text-[14px] font-semibold leading-[18px] flex-1 text-left whitespace-break-spaces"
+                                dangerouslySetInnerHTML={{ __html: item.label }}
+                              ></p>
+
+                              {item.children && (
+                                <img
+                                  src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
+                                  alt="expand"
+                                  className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeIndex === index ? "rotate-180" : ""
+                                    } ${activeIndex === index ? "filter invert" : ""
+                                    }`}
+                                />
+                              )}
+                            </div>
+                            <ul className="m-0 p-0">
+                              {item.children &&
+                                activeIndex === index &&
+                                renderSubmenu(item.children, 2)}
+                            </ul>
+                          </>
                         ) : (
-                          <span className="w-5 h-5 mr-3 inline-block"></span>
+                          <>
+                            <Link
+                              to={item.href ? item.href : ""}
+                              className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
+                  ${activeIndex === index
+                                  ? "bg-[#009640] text-[#FFFFFF]"
+                                  : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                                }`}
+                              onClick={() => handleClick(index)}
+                            >
+                              {item.icon ? (
+                                <img
+                                  src={item.icon}
+                                  alt="icon"
+                                  className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
+                                    }`}
+                                />
+                              ) : (
+                                <span className="w-5 h-5 mr-3 inline-block"></span>
+                              )}
+
+                              <p
+                                className="text-[14px] font-semibold leading-[18px] flex-1 text-left whitespace-break-spaces"
+                                dangerouslySetInnerHTML={{ __html: item.label }}
+                              ></p>
+                            </Link>
+                          </>
                         )}
-
-                        <p
-                          className="text-[14px] font-semibold leading-[18px] flex-1 text-left whitespace-break-spaces"
-                          dangerouslySetInnerHTML={{ __html: item.label }}
-                        ></p>
-                      </Link>
-                    </>
-                  )}
-                </>
-              ) : item.accessCategoryId ? (
-                <>
-                  {item.accessCategoryId.some(subCat=>(accessCat.includes(subCat))) && (
-                    <>
-                      {item.children ? (
-                        <>
-                          <div
-                            className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                  ${activeIndex === index
-                                ? "bg-[#009640] text-[#FFFFFF]"
-                                : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                              }`}
-                            onClick={() => handleClick(index)}
-                          >
-                            {item.icon ? (
-                              <img
-                                src={item.icon}
-                                alt="icon"
-                                className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
-                                  }`}
-                              />
-                            ) : (
-                              <span className="w-5 h-5 mr-3 inline-block"></span>
-                            )}
-
-                            <p
-                              className="text-[14px] font-semibold leading-[18px] flex-1 text-left whitespace-break-spaces"
-                              dangerouslySetInnerHTML={{ __html: item.label }}
-                            ></p>
-
-                            {item.children && (
-                              <img
-                                src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
-                                alt="expand"
-                                className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeIndex === index ? "rotate-180" : ""
-                                  } ${activeIndex === index ? "filter invert" : ""
-                                  }`}
-                              />
-                            )}
-                          </div>
-                          <ul className="m-0 p-0">
-                            {item.children &&
-                              activeIndex === index &&
-                              renderSubmenu(item.children, 2)}
-                          </ul>
-                        </>
-                      ) : (
-                        <>
-                          <Link
-                            to={item.href ? item.href : ""}
-                            className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                  ${activeIndex === index
-                                ? "bg-[#009640] text-[#FFFFFF]"
-                                : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                              }`}
-                            onClick={() => handleClick(index)}
-                          >
-                            {item.icon ? (
-                              <img
-                                src={item.icon}
-                                alt="icon"
-                                className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
-                                  }`}
-                              />
-                            ) : (
-                              <span className="w-5 h-5 mr-3 inline-block"></span>
-                            )}
-
-                            <p
-                              className="text-[14px] font-semibold leading-[18px] flex-1 text-left whitespace-break-spaces"
-                              dangerouslySetInnerHTML={{ __html: item.label }}
-                            ></p>
-                          </Link>
-                        </>
-                      )}
-                    </>
-                  )}
-                </>
-              ) : item.accessItemId ? (
-                <>
-                  {item.accessItemId.some(subItem=>(accessItem.includes(subItem))) && (
-                    <>
-                      {item.children ? (
-                        <>
-                          <div
-                            className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                  ${activeIndex === index
-                                ? "bg-[#009640] text-[#FFFFFF]"
-                                : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                              }`}
-                            onClick={() => handleClick(index)}
-                          >
-                            {item.icon ? (
-                              <img
-                                src={item.icon}
-                                alt="icon"
-                                className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
-                                  }`}
-                              />
-                            ) : (
-                              <span className="w-5 h-5 mr-3 inline-block"></span>
-                            )}
-
-                            <p
-                              className="text-[14px] font-semibold leading-[18px] flex-1 text-left whitespace-break-spaces"
-                              dangerouslySetInnerHTML={{ __html: item.label }}
-                            ></p>
-
-                            {item.children && (
-                              <img
-                                src="/iconsidebar/Ant-Menu-Submenu-Arrow-Up.svg"
-                                alt="expand"
-                                className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeIndex === index ? "rotate-180" : ""
-                                  } ${activeIndex === index ? "filter invert" : ""
-                                  }`}
-                              />
-                            )}
-                          </div>
-                          <ul className="m-0 p-0">
-                            {item.children &&
-                              activeIndex === index &&
-                              renderSubmenu(item.children, 2)}
-                          </ul>
-                        </>
-                      ) : (
-                        <>
-                          <Link
-                            to={item.href ? item.href : ""}
-                            className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                  ${activeIndex === index
-                                ? "bg-[#009640] text-[#FFFFFF]"
-                                : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                              }`}
-                            onClick={() => handleClick(index)}
-                          >
-                            {item.icon ? (
-                              <img
-                                src={item.icon}
-                                alt="icon"
-                                className={`w-5 h-5 mr-3 ${activeIndex === index ? "filter invert" : ""
-                                  }`}
-                              />
-                            ) : (
-                              <span className="w-5 h-5 mr-3 inline-block"></span>
-                            )}
-
-                            <p
-                              className="text-[14px] font-semibold leading-[18px] flex-1 text-left whitespace-break-spaces"
-                              dangerouslySetInnerHTML={{ __html: item.label }}
-                            ></p>
-                          </Link>
-                        </>
-                      )}
-                    </>
-                  )}
-                </>
-              ) : (
-                <></>
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <></>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </>
   );

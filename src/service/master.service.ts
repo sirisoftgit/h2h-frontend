@@ -95,6 +95,11 @@ const MasterService = {
     return api.put(`/api/master/holiday-master`, payload);
   },
 
+  async getHolidayFromDbd(
+  ): Promise<IHolidayMaster> {
+    return api.put(`/api/master/holiday-master/getholiday`);
+  },
+
   async deleteHolidayMaster(holidayId: number): Promise<IHolidayMasterPayload> {
     return api.delete(`/api/master/holiday-master/${holidayId}`);
   },

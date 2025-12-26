@@ -74,7 +74,11 @@ export const HolidayMaster: React.FC = () => {
       holidayDate: undefined,
     });
   };
-  const handleUpdateData = () => { };
+  
+  const handleUpdateData = () => { 
+    MasterService.getHolidayFromDbd()
+  };
+
   return (
     <>
       {false && <>
