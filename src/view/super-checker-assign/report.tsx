@@ -64,7 +64,6 @@ const ReportTaskTracking: React.FC = () => {
         if(search?.date[1]){
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
-        console.log(filter)
 
         setPagging(pagging);
         if (search) setCurrentSearch(filter);
