@@ -331,9 +331,16 @@ const InsuranceregistrationPage: React.FC = () => {
               errorInput.push("guaranteeOfficer")
             }
           }
-          if (!creditData.loanContractDocumentName) {
-            errorInput.push("loanContractDocumentName")
+
+          if (!Is) {
+            if (!creditData.loanContractDocumentName) {
+              errorInput.push("loanContractDocumentName")
+            }
           }
+
+          // if (!creditData.loanContractDocumentName) {
+          //   errorInput.push("loanContractDocumentName")
+          // }
 
           if (!Is) {
             if (!creditData.loanContractDate) {
