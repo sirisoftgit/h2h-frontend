@@ -10,6 +10,9 @@ import { Button } from "../../../component/ui/button.component";
 import { COLORS } from "../../../const/color.const";
 import { IRoleData } from "../../../model/role.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import DropdownMultiple from "../../../component/ui/dropdownmultiple.component";
+import NotificationService from "../../../service/notification.service";
+import { useToast } from "../../../component/ui/toastnotify.component";
 
 
 
@@ -18,8 +21,8 @@ export interface IEmailForm {
     emailNotificationId?: number,
     emailNotificationName?: string,
     subject?: string,
-    recive?: string
-    cc?: string
+    recive?: string[]
+    cc?: string[]
     header?: string,
     body?: string,
     footer?: string
@@ -36,17 +39,26 @@ const EmailForm: React.FC = () => {
     const [urlByRole, setUrlByRole] = useState("request-form")
     const { showLoading, hideLoading } = useLoading();
     const [submited, setSubmited] = useState<boolean>(false);
-
+    const [roleDropDown, setRoleDropDown] = useState<
+        IRoleData[]
+    >([]);
+    const { success, error } = useToast();
+    const navigate = useNavigate();
 
     useEffect(() => {
+        handleGetData()
         setUrlByRole("setting/notifications/list")
-    })
+    }, [])
 
     const handleGetData = () => {
         showLoading();
-        if (id && id.length > 0) {
+        NotificationService.getCreateEmapl()
+            .then((res) => {
+                setRoleDropDown(res.roles ?? [])
+            })
+            .catch(() => { });
 
-        }
+        hideLoading()
     };
 
     const handleChange = (path: string | string[], value: any) => {
@@ -85,6 +97,32 @@ const EmailForm: React.FC = () => {
         ) {
             return
         }
+
+
+        const payload: IEmailForm = {
+            // emailNotificationName: emailForm.emailNotificationName,
+            subject: emailForm.subject,
+            recive: emailForm.recive,
+            cc: emailForm.cc,
+            header: emailForm.header,
+            body: emailForm.body,
+            footer: emailForm.footer
+        };
+
+        console.log("test" ,payload)
+
+        NotificationService.createNotificationEmail(payload)
+            .then(() => {
+                success({
+                    title: "บันทึกสำเร็จ",
+                });
+                hideLoading()
+                navigate("/setting/notifications/list");
+            })
+            .catch((err) => {
+                error({ title: err.error });
+                hideLoading()
+            });
         // if (!emailForm || editIndex === null || !value) return;
 
         // const newDeposits = [...value];
@@ -184,23 +222,23 @@ const EmailForm: React.FC = () => {
                                             />
                                         </BaseForm>
                                         <BaseForm label="ถึง" required={true}>
-                                            <InputText
-                                                placeholder="ถึง"
+                                            <DropdownMultiple
                                                 value={emailForm.recive}
-                                                maxLength={51}
+                                                data={roleDropDown}
                                                 onChange={(e) => handleChange("recive", e)}
-                                                required
-                                                submited={submited}
+                                                labelKey={"roleName"}
+                                                valueKey={"roleId"}
+                                                submited={true}
+                                                required={true}
                                             />
                                         </BaseForm>
                                         <BaseForm label="สำเนาถึง" >
-                                            <InputText
-                                                placeholder="สำเนาถึง"
+                                            <DropdownMultiple
                                                 value={emailForm.cc}
-                                                maxLength={51}
+                                                data={roleDropDown}
                                                 onChange={(e) => handleChange("cc", e)}
-                                                required
-                                                submited={submited}
+                                                labelKey={"roleName"}
+                                                valueKey={"roleId"}
                                             />
                                         </BaseForm>
                                         <BaseForm label="ส่วนหัว" required={true}>
@@ -241,7 +279,7 @@ const EmailForm: React.FC = () => {
                         <div className="mt-4 min-h-[20px] min-w-[500px]">
                             <DataTable
                                 showHeader={false}
-                                showPagging={true}
+                                showPagging={false}
                                 data={mockInfo}
                                 columns={[{
                                     header: "ข้อมูล",

@@ -10,6 +10,10 @@ import { Button } from "../../../component/ui/button.component";
 import { COLORS } from "../../../const/color.const";
 import { IRoleData } from "../../../model/role.model";
 import { useLoading } from "../../../component/ui/loading.component";
+import NotificationService from "../../../service/notification.service";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import RoleService from "../../../service/role.service";
+import DropdownMultiple from "../../../component/ui/dropdownmultiple.component";
 
 
 
@@ -17,7 +21,8 @@ import { useLoading } from "../../../component/ui/loading.component";
 export interface IInAppForm {
     inAppNotificationId?: number,
     inAppNotificatioName?: string,
-    roleIds?: string,
+    roles?: IRoleData[]
+    roleIds?: string[],
     icon?: string
     body?: string,
 }
@@ -33,17 +38,29 @@ const InAppForm: React.FC = () => {
     const [urlByRole, setUrlByRole] = useState("request-form")
     const { showLoading, hideLoading } = useLoading();
     const [submited, setSubmited] = useState<boolean>(false);
+    const [icon, setIcon] = useState<string | null>(null);
+    const { success, error } = useToast();
+    const navigate = useNavigate();
 
+    const [roleDropDown, setRoleDropDown] = useState<
+        IRoleData[]
+    >([]);
 
     useEffect(() => {
+        handleGetData()
         setUrlByRole("setting/notifications/list")
-    })
+    }, [])
 
     const handleGetData = () => {
         showLoading();
-        if (id && id.length > 0) {
+        NotificationService.getCreateInApp()
+            .then((res) => {
+                setRoleDropDown(res.roles ?? [])
+            })
+            .catch(() => { });
 
-        }
+        hideLoading()
+
     };
 
     const handleChange = (path: string | string[], value: any) => {
@@ -81,6 +98,30 @@ const InAppForm: React.FC = () => {
         ) {
             return
         }
+
+        const payload: IInAppForm = {
+            inAppNotificationId: inAppForm.inAppNotificationId, // ถ้ามี (ตอน edit)
+            inAppNotificatioName: inAppForm.inAppNotificatioName?.trim(),
+            roleIds: inAppForm.roleIds,
+            icon: inAppForm.icon, // หรือ icon ?? inAppForm.icon
+            body: inAppForm.body?.trim(),
+        };
+
+        NotificationService.createNotificationInApp(payload)
+            .then(() => {
+                success({
+                    title: "บันทึกสำเร็จ",
+                });
+                hideLoading()
+                navigate("/setting/notifications/list");
+            })
+            .catch((err) => {
+                error({ title: err.error });
+                hideLoading()
+            });
+
+
+
         // if (!inAppForm || editIndex === null || !value) return;
 
         // const newDeposits = [...value];
@@ -94,6 +135,16 @@ const InAppForm: React.FC = () => {
     const copy = (text: string) => {
         navigator.clipboard.writeText(text);
     };
+
+
+    const ICONS = [
+        { name: "user-follow-fill", src: "/icons/user-follow-fill.svg" },
+        { name: "user-unfollow-fill", src: "/icons/user-unfollow-fill.svg" },
+        { name: "checkbox-circle-fill", src: "/icons/checkbox-circle-fill.svg" },
+        { name: "close-circle-fill", src: "/icons/close-circle-fill.svg" },
+        { name: "draft-fill", src: "/icons/draft-fill.svg" },
+        { name: "file-list-3-fill", src: "/icons/file-list-3-fill.svg" },
+    ];
 
 
     const mockInfo = [
@@ -172,48 +223,49 @@ const InAppForm: React.FC = () => {
                                             />
                                         </BaseForm>
                                         <BaseForm label="ถึง" required={true}>
-                                            <InputText
-                                                placeholder="ถึง"
+                                            <DropdownMultiple
                                                 value={inAppForm.roleIds}
-                                                maxLength={51}
-                                                onChange={(e) => handleChange("subject", e)}
-                                                required
-                                                submited={submited}
+                                                data={roleDropDown}
+                                                onChange={(e) => handleChange("roleIds", e)}
+                                                labelKey={"roleName"}
+                                                valueKey={"roleId"}
+                                                submited={true}
+                                                required={true}
                                             />
                                         </BaseForm>
                                         <BaseForm label="ไอคอนการแจ้งเตือน" required={true}>
                                             <div className="flex gap-6 pb-2">
-                                                <img
-                                                    src={"/icons/user-follow-fill.svg"}
-                                                    alt="icon"
-                                                    className={`w-15 h-15 mt-3 cursor-pointer`}
-                                                />
-                                                <img
-                                                    src={"/icons/user-unfollow-fill.svg"}
-                                                    alt="icon"
-                                                    className={`w-15 h-15 mt-3 cursor-pointer`}
-                                                />
-                                                <img
-                                                    src={"/icons/checkbox-circle-fill.svg"}
-                                                    alt="icon"
-                                                    className={`w-15 h-15 mt-3 cursor-pointer`}
-                                                />
-                                                <img
-                                                    src={"/icons/close-circle-fill.svg"}
-                                                    alt="icon"
-                                                    className={`w-15 h-15 mt-3 cursor-pointer`}
-                                                />
-                                                <img
-                                                    src={"/icons/draft-fill.svg"}
-                                                    alt="icon"
-                                                    className={`w-15 h-15 mt-3 cursor-pointer`}
-                                                />
-                                                <img
-                                                    src={"/icons/file-list-3-fill.svg"}
-                                                    alt="icon"
-                                                    className={`w-15 h-15 mt-3 cursor-pointer`}
-                                                />
+                                                {ICONS.map((item) => (
+                                                    <button
+                                                        key={item.name}
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setIcon(item.name);
+                                                            handleChange("icon", item.name);
+                                                        }}
+                                                        className={`w-[56px] h-[56px]
+                                                            flex items-center justify-center
+                                                            rounded-lg border-2 transition
+                                                            ${icon === item.name
+                                                                ? "border-[#009640]"
+                                                                : "border-transparent"
+                                                            }
+                                                            `}
+
+                                                    >
+                                                        <img
+                                                            src={item.src}
+                                                            alt={item.name}
+                                                            className="w-[32px] h-[32px]"
+                                                        />
+
+
+                                                    </button>
+
+
+                                                ))}
                                             </div>
+
                                         </BaseForm>
 
                                         <BaseForm label="เนื้อหา" required={true}>
@@ -234,7 +286,7 @@ const InAppForm: React.FC = () => {
                         <div className="mt-4 min-h-[20px] min-w-[500px]">
                             <DataTable
                                 showHeader={false}
-                                showPagging={true}
+                                showPagging={false}
                                 data={mockInfo}
                                 columns={[{
                                     header: "ข้อมูล",

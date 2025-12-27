@@ -1,23 +1,86 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DataTable from "../../../component/ui/datatable.component";
 import Layout from "../../../component/ui/layout.component";
 import { IPaggingSearch } from "../../../model/common.model";
 import { Descriptions } from "antd";
 import { IRoleData } from "../../../model/role.model";
+import { useLoading } from "../../../component/ui/loading.component";
+import NotificationService from "../../../service/notification.service";
+import { useToast } from "../../../component/ui/toastnotify.component";
+import { IRequestFormList } from "../../../model/request-form/dashboard.model";
+
+
+interface IPaggingWithCardStatus extends IPaggingSearch {
+    cardStatus?: "all" | "pending" | "inprogress" | "done"
+    isOwner: boolean
+}
 
 export interface IEmailForm {
     emailNotificationId?: number,
     emailNotificationName?: string,
     subject?: string,
-    recive?: IRoleData
-    cc?: IRoleData
+    recive?: string[]
+    cc?: string[]
     header?: string,
     body?: string,
     footer?: string
 }
 
+export interface IInAppForm {
+    inAppNotificationId?: number,
+    inAppNotificatioName?: string,
+    roles?: IRoleData[]
+    roleIds?: string[],
+    icon?: string
+    body?: string,
+}
+
 const NotificationsList: React.FC = () => {
 
+    const { showLoading, hideLoading } = useLoading();
+    const { success, error } = useToast();
+    const [pagging, setPagging] = useState<IPaggingWithCardStatus>({
+        page: 1,
+        size: 20,
+        isOwner: false
+    });
+
+    const [totalPage, setTotalPage] = useState<number>(0);
+    const [totalItem, setTotalItem] = useState<number>(0);
+
+    const [tableData, setTableData] = useState<IEmailForm[]>([])
+
+    const [tableDatainapp, setTableDatainapp] = useState<IInAppForm[]>([])
+
+    const handleGetData = (pagging: IPaggingSearch) => {
+        showLoading();
+        NotificationService.postGetSome(pagging)
+            .then(res => {
+                setTotalPage(res.total_pages);
+                setTotalItem(res.total);
+                setTableData(res.data)
+                hideLoading();
+            }).catch((err) => {
+                error({ title: err.error })
+                hideLoading();
+            })
+
+        NotificationService.postGetSomeInapp(pagging)
+            .then(res => {
+                setTotalPage(res.total_pages);
+                setTotalItem(res.total);
+                setTableDatainapp(res.data)
+                hideLoading();
+            }).catch((err) => {
+                error({ title: err.error })
+                hideLoading();
+            })
+    };
+
+    useEffect(() => {
+        handleGetData(pagging)
+
+    }, [])
     const mockEmail = [
         {
             id: 1,
@@ -69,25 +132,26 @@ const NotificationsList: React.FC = () => {
                             editMode="redirect"
                             editRedirectTo={{
                                 path: "/setting/notifications/editform",
-                                key: "id",
+                                key: "emailNotificationId",
                             }}
-                            data={mockEmail}
+                            data={tableData}
                             columns={[
                                 {
                                     header: "หัวข้อแจ้งเตือน",
-                                    key: "descriptions",
+                                    key: "emailNotificationName",
                                     class: "whitespace-nowrap",
                                     width: "40rem",
                                 },
                                 {
                                     header: "แก้ไขโดย",
-                                    key: "createBy",
+                                    key: "updateBy",
                                     class: "whitespace-nowrap",
                                 },
                                 {
                                     header: "วันที่แก้ไข",
                                     key: "updateDate",
                                     class: "whitespace-nowrap",
+                                    type: "datetime",
                                 },
                             ]}
                         />
@@ -109,24 +173,25 @@ const NotificationsList: React.FC = () => {
                             editMode="redirect"
                             editRedirectTo={{
                                 path: "/setting/notifications/inapp",
-                                key: "id",
+                                key: "inAppNotificationId",
                             }}
-                            data={mockInApp}
+                            data={tableDatainapp}
                             columns={[
                                 {
                                     header: "หัวข้อแจ้งเตือน",
-                                    key: "descriptions",
+                                    key: "inAppNotificationName",
                                     class: "whitespace-nowrap",
                                     width: "40rem",
                                 },
                                 {
                                     header: "แก้ไขโดย",
-                                    key: "createBy",
+                                    key: "updateBy",
                                     class: "whitespace-nowrap",
                                 },
                                 {
                                     header: "วันที่แก้ไข",
                                     key: "updateDate",
+                                    type: "datetime",
                                     class: "whitespace-nowrap",
                                 },
                             ]}
