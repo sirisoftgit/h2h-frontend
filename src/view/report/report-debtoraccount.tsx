@@ -14,13 +14,14 @@ import { IBaacBranchMaster, IBaacProvinceOfficeMaster, IBaacRegionMaster } from 
 import DateService from "../../service/date.service"
 import ReportService from "../../service/report.service"
 import { IReportAssetTypeDropdown, ReportDebtorResult } from "../../model/report/debtor.model"
+import { api } from "../../service/http.service";
 
 interface ISearch {
     date: DateRangeValue
     assetTypeId?: number,
     baacBranchId?: number,
     baacProvinceOfficeId?: number,
-    baacRegion?: number,
+    baacRegionId?: number,
 }
 
 interface Ifilter {
@@ -29,7 +30,7 @@ interface Ifilter {
     assetTypeId?: number,
     baacBranchId?: number,
     baacProvinceOfficeId?: number,
-    baacRegion?: number,
+    baacRegionId?: number,
 }
 
 const ReportDebtorAccount: React.FC = () => {
@@ -78,14 +79,12 @@ const ReportDebtorAccount: React.FC = () => {
             error({ title: err.error })
             hideLoading()
         })
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();
         ReportService.GetDebtor(pagging).then(res => {
-            setTableData(res.data)
-            setTableData(res.data)
+            setTableData(res.data ?? [])
             setTotalPage(res.total_pages);
             setTotalItem(res.total);
             hideLoading();
@@ -101,7 +100,7 @@ const ReportDebtorAccount: React.FC = () => {
             endDate: undefined,
             baacBranchId: search?.baacBranchId,
             baacProvinceOfficeId: search?.baacProvinceOfficeId,
-            baacRegion: search?.baacRegion,
+            baacRegionId: search?.baacRegionId,
             assetTypeId: search?.assetTypeId
         }
         if (search?.date[0]) {
@@ -117,13 +116,48 @@ const ReportDebtorAccount: React.FC = () => {
     };
 
     const handleSearchClear = () => {
-        setSearch({ date: [null, null] });
+        setSearch({
+            date: [null, null],
+            baacBranchId: undefined,
+            baacProvinceOfficeId: undefined,
+            baacRegionId: undefined,
+            assetTypeId: undefined
+        });
     }
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {
-        console.log(value)
         setSearch((prev) => ({ ...prev, [key]: value }));
     };
+
+    const handleDownload = (pagging: IPaggingSearch, search?: ISearch) => {
+        const filter: Ifilter = {
+            startDate: undefined,
+            endDate: undefined,
+            baacBranchId: search?.baacBranchId,
+            baacProvinceOfficeId: search?.baacProvinceOfficeId,
+            baacRegionId: search?.baacRegionId,
+            assetTypeId: search?.assetTypeId
+        }
+        if (search?.date[0]) {
+            filter.startDate = DateService.dateThai(search?.date[0].toISOString())
+        }
+        if (search?.date[1]) {
+            filter.endDate = DateService.dateThai(search?.date[1].toISOString())
+        }
+
+        api.downloadFileExcelPost("/api/report/debtor/getexcel", { ...pagging, filter: filter })
+            .then(res => {
+                const link = document.createElement("a");
+                link.href = res;
+                link.download = "debtoraccount.xlsx";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                URL.revokeObjectURL(res);
+            })
+            .catch(err => { error({ title: err.error }) })
+    }
 
     return <div>
         <Layout header="รายงานบัญชีเงินกู้/หนังสือค้ำประกันใกล้ครบกำหนดชำระ">
@@ -143,6 +177,7 @@ const ReportDebtorAccount: React.FC = () => {
                         <div className="w-full">
                             <BaseForm className="text-[14px]" label="ประเภทหลักประกัน">
                                 <Dropdown data={assetDropdown}
+                                    value={search.assetTypeId}
                                     onChange={(value, selected) => {
                                         if (selected) {
                                             handleSearchChange("assetTypeId", selected.assetTypeId)
@@ -157,23 +192,90 @@ const ReportDebtorAccount: React.FC = () => {
                             additionalSearch && <>
                                 <div className="w-full">
                                     <BaseForm className="text-[14px]" label="ฝสข.">
-                                        <Dropdown data={[]} onChange={() => { }} placeholder="ฝสข."
-                                            labelKey={""}
-                                            valueKey={""} />
+                                        <Dropdown data={regionDropdown}
+                                            value={search.baacRegionId}
+                                            onChange={(value, selected) => {
+                                                if (selected) {
+                                                    handleSearchChange("baacRegionId", selected.baacRegionId)
+                                                } else {
+                                                    handleSearchChange("baacRegionId", undefined)
+                                                    handleSearchChange("baacProvinceOfficeId", undefined)
+                                                    handleSearchChange("baacBranchId", undefined)
+                                                }
+                                            }}
+                                            onOpen={() => {
+                                                ReportService.GetBaacRegionDropdown().then(res => {
+                                                    setRegionDropdown(res)
+                                                }).catch(err => {
+                                                    error({ title: err.error })
+                                                })
+                                            }}
+                                            onClear={() => {
+                                                handleSearchChange("baacRegionId", undefined)
+                                                handleSearchChange("baacProvinceOfficeId", undefined)
+                                                handleSearchChange("baacBranchId", undefined)
+                                            }}
+                                            placeholder="ฝสข."
+                                            labelKey={"regionName"}
+                                            valueKey={"baacRegionId"} />
                                     </BaseForm>
                                 </div>
                                 <div className="w-full">
                                     <BaseForm className="text-[14px]" label="สนจ.">
-                                        <Dropdown data={[]} onChange={() => { }} placeholder="สนจ."
-                                            labelKey={""}
-                                            valueKey={""} />
+                                        <Dropdown data={provinceDropdown}
+                                            value={search.baacProvinceOfficeId}
+                                            onChange={(value, selected) => {
+                                                if (selected) {
+                                                    handleSearchChange("baacProvinceOfficeId", selected.baacProvinceOfficeId)
+                                                } else {
+                                                    handleSearchChange("baacProvinceOfficeId", undefined)
+                                                    handleSearchChange("baacBranchId", undefined)
+                                                }
+                                            }}
+                                            onOpen={() => {
+                                                if (!search.baacRegionId) { setProvinceDropdown([]) }
+                                                else {
+                                                    ReportService.GetBaacProvinceDropdown(search.baacRegionId).then((res) => {
+                                                        setProvinceDropdown(res)
+                                                    }).catch((err) => {
+                                                        error({ title: err.error })
+                                                    })
+                                                }
+                                            }}
+                                            onClear={() => {
+                                                handleSearchChange("baacProvinceOfficeId", undefined)
+                                                handleSearchChange("baacBranchId", undefined)
+                                            }}
+                                            placeholder="สนจ."
+                                            labelKey={"provinceOfficeName"}
+                                            valueKey={"baacProvinceOfficeId"} />
                                     </BaseForm>
                                 </div>
                                 <div className="w-full">
                                     <BaseForm className="text-[14px]" label="สาขา">
-                                        <Dropdown data={[]} onChange={() => { }} placeholder="สาขา"
-                                            labelKey={""}
-                                            valueKey={""} />
+                                        <Dropdown data={branchDropdown}
+                                            value={search.baacBranchId}
+                                            onChange={(value, selected) => {
+                                                if (selected) {
+                                                    handleSearchChange("baacBranchId", selected.baacBranchId)
+                                                } else { handleSearchChange("baacBranchId", undefined) }
+                                            }}
+                                            onOpen={() => {
+                                                if (!search.baacProvinceOfficeId) { setBranchDropdown([]) }
+                                                else {
+                                                    ReportService.GetBaacBranchDropdown(search.baacProvinceOfficeId).then((res) => {
+                                                        setBranchDropdown(res)
+                                                    }).catch((err) => {
+                                                        error({ title: err.error })
+                                                    })
+                                                }
+                                            }}
+                                            onClear={() => {
+                                                handleSearchChange("baacBranchId", undefined)
+                                            }}
+                                            placeholder="สาขา"
+                                            labelKey={"branchName"}
+                                            valueKey={"baacBranchId"} />
                                     </BaseForm>
                                 </div>
                             </>
@@ -238,58 +340,60 @@ const ReportDebtorAccount: React.FC = () => {
                         columns={[{
                             header: "",
                             key: "x",
-                            render: (data,index) => { return <p className="text-center">
-                                {(pagging.size*(pagging.page-1))+(index+1)}
-                            </p> }
+                            render: (data, index) => {
+                                return <p className="text-center">
+                                    {(pagging.size * (pagging.page - 1)) + (index + 1)}
+                                </p>
+                            }
                         },
                         {
                             header: "",
                             key: "regionName",
-                            class:"text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap"
                         }, {
                             header: "",
                             key: "provinceName",
-                            class:"text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap"
                         }, {
                             header: "",
                             key: "branchName",
-                            class:"text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap"
                         }, {
                             header: "",
                             key: "fullName",
-                            class:"text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap"
                         }, {
                             header: "",
                             key: "cif",
-                            class:"text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap"
                         }, {
                             header: "",
                             key: "assetType",
-                            class:"whitespace-nowrap"
+                            class: "whitespace-nowrap"
                         }, {
                             header: "",
                             key: "buildingType",
-                            class:"text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap"
                         }, {
                             header: "",
                             key: "otherAsset",
-                            class:"text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap"
                         }, {
                             header: "",
                             key: "loanContractNumber",
-                            class:"text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap"
                         }, {
                             header: "",
                             key: "requestFormNumber",
-                            class:"text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap"
                         }, {
                             header: "",
                             key: "creditLimit",
-                            class:"text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap"
                         }, {
                             header: "",
                             key: "loanAccountCloseDate",
-                            type:"datetime"
+                            type: "datetime"
                         }]}
                         customButton={
                             <div className="flex gap-[10px]">
@@ -297,7 +401,7 @@ const ReportDebtorAccount: React.FC = () => {
                                     <Button
                                         text="ดาวน์โหลด"
                                         outline
-                                        onClick={() => { }}
+                                        onClick={() => { handleDownload(pagging, { ...search, baacBranchId: defaultBranchId ? defaultBranchId : search.baacBranchId }) }}
                                     />
                                 </div>
                             </div>

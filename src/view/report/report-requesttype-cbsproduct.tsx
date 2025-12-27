@@ -14,6 +14,7 @@ import DateService from "../../service/date.service";
 import ReportService from "../../service/report.service";
 import { ILoanProductTypeDropdown, ReportCBSProductResult } from "../../model/report/cbsproduct.model";
 import { IBaacBranchMaster, IBaacProvinceOfficeMaster, IBaacRegionMaster } from "../../model/master/masterdata.model";
+import { api } from "../../service/http.service";
 
 interface ISearch {
     date: DateRangeValue
@@ -65,7 +66,9 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
 
     useEffect(() => {
         showLoading()
+        console.log("test")
         ReportService.GetLoanProductDropdown().then((res) => {
+            console.log("test2")
             const accessibleItem = localStorage.getItem("accessItem");
             const accessibleItemArray: number[] = JSON.parse(accessibleItem ?? "[]");
             setLoanProductTypeDropdown(res.loanProductType)
@@ -91,7 +94,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
         showLoading();
         ReportService.GetLoanProduct(pagging).then(res => {
             console.log(res)
-            setTableData(res.data)
+            setTableData(res.data ?? [])
             setTotalPage(res.total_pages);
             setTotalItem(res.total);
             hideLoading();
@@ -239,6 +242,36 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                 }
             })
         })
+    }
+
+    const handleDownload = (pagging: IPaggingSearch, search?: ISearch) => {
+        const filter: Ifilter = {
+            startDate: undefined,
+            endDate: undefined,
+            baacBranchId: search?.baacBranchId,
+            baacProvinceOfficeId: search?.baacProvinceOfficeId,
+            baacRegionId: search?.baacRegionId,
+            cbsLoanProductTypeId: search?.cbsLoanProductTypeId
+        }
+        if (search?.date[0]) {
+            filter.startDate = DateService.dateThai(search?.date[0].toISOString())
+        }
+        if (search?.date[1]) {
+            filter.endDate = DateService.dateThai(search?.date[1].toISOString())
+        }
+
+        api.downloadFileExcelPost("/api/report/loanproduct/getexcel", { ...pagging, filter: filter })
+            .then(res => {
+                const link = document.createElement("a");
+                link.href = res;
+                link.download = "loanproduct.xlsx";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                URL.revokeObjectURL(res);
+            })
+            .catch(err => { error({ title: err.error }) })
     }
 
     return <div>
@@ -402,7 +435,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                                     <Button
                                         text="ดาวน์โหลด"
                                         outline
-                                        onClick={() => { }}
+                                        onClick={() => { handleDownload(pagging, { ...search, baacBranchId: defaultBranchId ? defaultBranchId : search.baacBranchId }) }}
                                     />
                                 </div>
                             </div>
