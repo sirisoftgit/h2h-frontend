@@ -21,7 +21,7 @@ export interface IEmailForm {
     emailNotificationId?: number,
     emailNotificationName?: string,
     subject?: string,
-    recive?: string[]
+    receiver?: string[]
     cc?: string[]
     header?: string,
     body?: string,
@@ -48,6 +48,13 @@ const EmailForm: React.FC = () => {
     useEffect(() => {
         handleGetData()
         setUrlByRole("setting/notifications/list")
+
+        showLoading();
+        NotificationService.getEmailFormById(Number(id))
+            .then((res) => {
+                setEmailForm(res.emailAppNotification || {})
+            })
+        hideLoading()
     }, [])
 
     const handleGetData = () => {
@@ -93,25 +100,25 @@ const EmailForm: React.FC = () => {
 
         if (!emailForm?.subject || !emailForm?.header
             || !emailForm.footer || !emailForm.body
-            || !emailForm.recive || !emailForm.cc
+            || !emailForm.receiver || !emailForm.cc
         ) {
             return
         }
 
 
         const payload: IEmailForm = {
-            // emailNotificationName: emailForm.emailNotificationName,
+            emailNotificationId: Number(id),
             subject: emailForm.subject,
-            recive: emailForm.recive,
+            receiver: emailForm.receiver,
             cc: emailForm.cc,
             header: emailForm.header,
             body: emailForm.body,
             footer: emailForm.footer
         };
 
-        console.log("test" ,payload)
+        console.log("test", payload)
 
-        NotificationService.createNotificationEmail(payload)
+        NotificationService.updateNotificationEmail(payload)
             .then(() => {
                 success({
                     title: "บันทึกสำเร็จ",
@@ -223,9 +230,9 @@ const EmailForm: React.FC = () => {
                                         </BaseForm>
                                         <BaseForm label="ถึง" required={true}>
                                             <DropdownMultiple
-                                                value={emailForm.recive}
+                                                value={emailForm.receiver}
                                                 data={roleDropDown}
-                                                onChange={(e) => handleChange("recive", e)}
+                                                onChange={(e) =>handleChange("receiver", e)}
                                                 labelKey={"roleName"}
                                                 valueKey={"roleId"}
                                                 submited={true}

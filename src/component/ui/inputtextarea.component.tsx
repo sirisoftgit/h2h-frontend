@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Input } from "antd";
 import { COLORS } from "../../const/color.const";
 
@@ -46,6 +46,11 @@ const InputTextArea: React.FC<IInputTextProps> = ({
   forceErrorMessage = undefined
 }) => {
   const [value, setValue] = useState(initialValue);
+
+  useEffect(() => {
+    setValue(initialValue ?? "");
+  }, [initialValue]);
+  
   const [errorMsg, setErrorMsg] = useState("");
   const [isFocused, setIsFocused] = useState(false);
   const [isDirty, setIsDirty] = React.useState(false);
@@ -90,7 +95,7 @@ const InputTextArea: React.FC<IInputTextProps> = ({
           backgroundColor: getColorValue(bgColor),
           color: getColorValue(textColor),
           border: `1px solid ${currentBorderColor}`,
-          boxShadow:"none",
+          boxShadow: "none",
           fontSize: "15px",
           borderRadius: "6px",
           transition: "all 0.2s ease",

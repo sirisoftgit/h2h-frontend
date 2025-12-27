@@ -5,7 +5,7 @@ import { IPaggingSearch } from "../../../model/common.model";
 import { Descriptions } from "antd";
 import { IRoleData } from "../../../model/role.model";
 import { useLoading } from "../../../component/ui/loading.component";
-import NotificationService from "../../../service/notification.service";
+import NotificationService, { IEmailFormProm, IInAppFormProm } from "../../../service/notification.service";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { IRequestFormList } from "../../../model/request-form/dashboard.model";
 
@@ -48,9 +48,9 @@ const NotificationsList: React.FC = () => {
     const [totalPage, setTotalPage] = useState<number>(0);
     const [totalItem, setTotalItem] = useState<number>(0);
 
-    const [tableData, setTableData] = useState<IEmailForm[]>([])
+    const [tableData, setTableData] = useState<IEmailFormProm[]>([])
 
-    const [tableDatainapp, setTableDatainapp] = useState<IInAppForm[]>([])
+    const [tableDatainapp, setTableDatainapp] = useState<IInAppFormProm[]>([])
 
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();

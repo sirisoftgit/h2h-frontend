@@ -49,6 +49,14 @@ const InAppForm: React.FC = () => {
     useEffect(() => {
         handleGetData()
         setUrlByRole("setting/notifications/list")
+
+        showLoading();
+        NotificationService.getInAppFormById(Number(id))
+            .then((res) => {
+                setInAppForm(res.InAppNotification || {})
+                setIcon(res.InAppNotification?.icon || "")
+            })
+        hideLoading()
     }, [])
 
     const handleGetData = () => {
@@ -100,14 +108,14 @@ const InAppForm: React.FC = () => {
         }
 
         const payload: IInAppForm = {
-            inAppNotificationId: inAppForm.inAppNotificationId, // ถ้ามี (ตอน edit)
+            inAppNotificationId: Number(id),
             inAppNotificatioName: inAppForm.inAppNotificatioName?.trim(),
             roleIds: inAppForm.roleIds,
             icon: inAppForm.icon, // หรือ icon ?? inAppForm.icon
             body: inAppForm.body?.trim(),
         };
 
-        NotificationService.createNotificationInApp(payload)
+        NotificationService.updateNotificationInApp(payload)
             .then(() => {
                 success({
                     title: "บันทึกสำเร็จ",
