@@ -75,7 +75,8 @@ export async function HttpService<T = unknown>(
 
 export async function HttpServiceDownload(
   endpoint: string,
-  options: RequestInit | undefined
+  options: RequestInit | undefined,
+  type: "pdf" | "excel"
 ): Promise<string> {
   const token = getAuthToken();
   const actionForceLogout = forceLogout;
@@ -104,7 +105,7 @@ export async function HttpServiceDownload(
 
     const contentType =
       response.headers.get("content-type") === "application/octet-stream"
-        ? "application/pdf"
+        ? (type === "excel" ? "application/vnd.ms-excel" : "application/pdf")
         : response.headers.get("content-type")!;
 
     const buffer = await response.arrayBuffer();
@@ -149,5 +150,10 @@ export const api = {
   downloadFile: (url: string) =>
     HttpServiceDownload(url, {
       method: "GET",
-    }),//<---this will get a file and create it to url object
+    }, "pdf"),
+  downloadFileExcelPost: (url: string, body?: any,) =>
+    HttpServiceDownload(url, {
+      method: "Post",
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    }, "excel"),
 };

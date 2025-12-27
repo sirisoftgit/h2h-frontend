@@ -53,13 +53,13 @@ const LoanOfficer: React.FC = () => {
     const handleGetData = () => {
         showLoading();
         LoanOfficerService.GetSearchLoan(search??"").then(res=>{
-
+            setSearchResult(res.data)
             hideLoading()
         }).catch(err=>{
             console.error(err)
             openErrorDialog({
-                title:"",
-                message:"",
+                title:"ค้นหาสัญญาหลักประกันทางธุรกิจ",
+                message:err.error,
                 onClose:()=>{}
             })
             hideLoading()

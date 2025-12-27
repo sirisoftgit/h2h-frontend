@@ -148,15 +148,16 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
   const handleSave = () => {
     setSubmited(true)
 
-    if (!formData?.address?.addressNumber || 
-      !formData?.address?.provinceId || 
-      !formData?.address?.districtId || 
-      !formData?.address?.subDistrictId || 
-      !formData?.address?.postalCode || 
-      !formData?.individualInfo?.phoneNumber) 
-      { 
-        return 
-      }
+    if (!formData?.address?.addressNumber ||
+      !formData?.address?.provinceId ||
+      !formData?.address?.districtId ||
+      !formData?.address?.subDistrictId ||
+      !formData?.address?.postalCode ||
+      !formData?.individualInfo?.phoneNumber ||
+      ((formData?.juristicInfo?.juristicSignatory?.length ?? 0) < 1)
+    ) {
+      return
+    }
     if (!formData || editIndex === null || !value) return;
 
     const newDeposits = [...value];
@@ -264,6 +265,27 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
             {
               header: "CIF", key: "", render: (data) => {
                 return data.cifNumber
+              },
+            },
+            {
+
+
+              header: "สถานะการกรอกข้อมูล",
+              key: "status",
+              render: (data) => {
+                if (
+                  (data.address?.addressNumber || 0) == 0 ||
+                  (data.address?.provinceId || 0) == 0 ||
+                  (data.address?.districtId || 0) == 0 ||
+                  (data.address?.subDistrictId || 0) == 0 ||
+                  (data.address?.postalCode || 0) == 0 ||
+                  (data.individualInfo?.phoneNumber || 0) == 0 ||
+                  (data.juristicInfo?.juristicSignatory?.length ?? 0) < 1
+                ) {
+                  return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                } else {
+                  return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                }
               },
             },
           ]}
