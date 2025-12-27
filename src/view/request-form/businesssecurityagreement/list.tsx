@@ -434,15 +434,11 @@ const InsuranceregistrationPage: React.FC = () => {
                     `collacteralOwnerInfos[${index}].juristicInfo.juristicNameTh`
                   )
                 }
-              }
 
-              // if (!isJuristic) {
-              //   if (!data.individualInfo?.nationalityId) {
-              //     errorInput.push(
-              //       `collacteralOwnerInfos[${index}].individualInfo.nationalityId`
-              //     )
-              //   }
-              // }
+                if ((data.juristicInfo?.juristicSignatory?.length ?? 0) < 1) {
+                  errorInput.push(`collacteralOwnerInfos[${index}].juristicInfo.juristicSignatory`)
+                }
+              }
 
               // validations อื่น ๆ เหมือนเดิม
               if (!data.address?.addressNumber) {

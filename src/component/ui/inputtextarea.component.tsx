@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Input } from "antd";
 import { COLORS } from "../../const/color.const";
 
@@ -16,6 +16,8 @@ interface IInputTextProps {
   invalid?: boolean;
   disabled?: boolean;
   rows?: number;
+  submited?: boolean;
+  forceErrorMessage?: string
 }
 
 const getColorValue = (colorKey?: string): string | undefined => {
@@ -33,26 +35,35 @@ const InputTextArea: React.FC<IInputTextProps> = ({
   required = false,
   maxLength = 300,
   bgColor = "white",
-  textColor = "black.700",
-  borderColor = "black.300",
-  focusColor = "green.500",
-  errorColor = "red.600",
+  textColor = "BLACK.700",
+  borderColor = "BLACK.300",
+  focusColor = "GREEN.500",
+  errorColor = "RED.600",
   invalid = false,
   disabled,
   rows = 4,
+  submited = false,
+  forceErrorMessage = undefined
 }) => {
   const [value, setValue] = useState(initialValue);
+
+  useEffect(() => {
+    setValue(initialValue ?? "");
+  }, [initialValue]);
+  
   const [errorMsg, setErrorMsg] = useState("");
   const [isFocused, setIsFocused] = useState(false);
+  const [isDirty, setIsDirty] = React.useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setIsDirty(true)
     const val = e.target.value;
     setValue(val);
     onChange?.(val);
 
     if (required && val.trim() === "") {
       setErrorMsg("กรุณากรอกข้อมูล");
-    } else if (!/^[\u0E00-\u0E7F\sA-Za-z]+$/.test(val) && val.trim() !== "") {
+    } else if (!/^[\u0E00-\u0E7F\sA-Za-z{}]+$/.test(val) && val.trim() !== "") {
       setErrorMsg("กรุณากรอกเฉพาะตัวอักษรเท่านั้น");
     } else if (val.length > maxLength) {
       setErrorMsg(`ห้ามกรอกเกิน ${maxLength} ตัวอักษร`);
@@ -63,11 +74,11 @@ const InputTextArea: React.FC<IInputTextProps> = ({
 
   const isError = errorMsg !== "" || invalid;
 
-  const currentBorderColor = isError
+  const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited))
     ? getColorValue(errorColor)
     : isFocused
-    ? getColorValue(focusColor)
-    : getColorValue(borderColor);
+      ? getColorValue(focusColor)
+      : getColorValue(borderColor);
 
   return (
     <div>
@@ -84,22 +95,35 @@ const InputTextArea: React.FC<IInputTextProps> = ({
           backgroundColor: getColorValue(bgColor),
           color: getColorValue(textColor),
           border: `1px solid ${currentBorderColor}`,
-          boxShadow: isFocused
-            ? `0 0 0 2px ${getColorValue(focusColor)}33`
-            : isError
-            ? `0 0 0 2px ${getColorValue(errorColor)}33`
-            : "none",
+          boxShadow: "none",
           fontSize: "15px",
           borderRadius: "6px",
           transition: "all 0.2s ease",
           cursor: disabled ? "not-allowed" : "text",
         }}
       />
+      {((required && isDirty && !(value)) || (required && !(value) && submited)) && (
+        <div
+          className="mt-[5px] text-[10px] font-normal"
+          style={{ color: getColorValue(errorColor) }}
+        >
+          กรุณากรอกข้อมูล
+        </div>
+      )}
+      {
+        forceErrorMessage && <div
+          className="mt-[5px] text-[10px] font-normal"
+          style={{ color: getColorValue(errorColor) }}
+        >
+          {forceErrorMessage}
+        </div>
+      }
       {isError && (
         <div className="mt-1 text-sm" style={{ color: getColorValue(errorColor) }}>
           {errorMsg}
         </div>
       )}
+
     </div>
   );
 };
