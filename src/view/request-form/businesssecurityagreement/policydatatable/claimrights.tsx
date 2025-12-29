@@ -30,8 +30,8 @@ interface IClaimRightsProps {
   id?: number[]
   onChange?: (data: IAssetItemClaimRight[]) => void;
   isEdit: boolean
-  status?:number
-  submitedlist?:boolean
+  status?: number
+  submitedlist?: boolean
 }
 
 export const ClaimRights: React.FC<IClaimRightsProps> = ({
@@ -50,6 +50,9 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   const handleEdit = (row: any, index: number) => {
     setSelectedClaimRight(row);
     setEditIndex(index);
+
+    const typeId = row?.rightDebtorPersonTypeId;
+    setSelectedType(typeId === 2 ? "นิติบุคคล" : "บุคคลธรรมดา");
     popupRef.current?.openPopup();
   };
   const [showForm, setShowForm] = useState(false);
@@ -85,6 +88,10 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
     handleGetData();
 
   }, []);
+
+  useEffect(() => {
+    setShowForm(!!selectedClaimRight?.letterOfConsent);
+  }, [selectedClaimRight?.letterOfConsent]);
 
   const handleChange = (path: string | string[], value: any) => {
 
@@ -182,7 +189,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 }
               },
               {
-                header: "ชนิด/ประเภทสิทธิเรียกร้อง แบบเจาะจง/ไม่เจาะจง",key: "contractTypeId"  
+                header: "ชนิด/ประเภทสิทธิเรียกร้อง แบบเจาะจง/ไม่เจาะจง", key: "contractTypeId"
                 , render: (row: IAssetItemClaimRight) => {
                   const type = contractTypeDropDown.find(
                     (type) => type.contractTypeId === row.contractTypeId
@@ -248,7 +255,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 valueKey="claimSpecificDebtorId"
                 placeholder="ชนิด/ประเภทสิทธิเรียกร้อง"
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -274,7 +281,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 valueKey="contractTypeId"
                 placeholder="ชนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง"
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -311,7 +318,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 maxLength={51}
                 onChange={(e) => handleChange("debtorOfRightName", e)}
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -328,7 +335,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   handleChange("contractDate", undefined);
                 }}
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
 
               />
@@ -342,7 +349,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 maxLength={51}
                 onChange={(e) => handleChange("contractName", e)}
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -354,7 +361,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 value={selectedClaimRight?.claimRightAssetQuantity ?? 0}
                 onChange={(e) => handleChange("claimRightAssetQuantity", Number(e) || 0)}
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -371,7 +378,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   handleChange("assetBahtAmount", Number(e) || 0)
                 }
                 required
-                 submited={submited || submitedlist}
+                submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -458,7 +465,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   labelKey="identificationDocumentTypeTh"
                   valueKey="identificationDocumentTypeId"
                   placeholder="หลักฐานแสดงตัวตน"
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) }
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
 

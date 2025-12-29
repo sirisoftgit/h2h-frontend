@@ -124,6 +124,7 @@ const InAppForm: React.FC = () => {
             body: inAppForm.body?.trim(),
         };
 
+
         NotificationService.updateNotificationInApp(payload)
             .then(() => {
                 success({

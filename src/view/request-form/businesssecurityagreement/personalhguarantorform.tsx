@@ -233,7 +233,28 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
   }, [formData?.address?.districtId]);
 
 
+
+
   const Is = formData.personType?.personTypeId === 2
+
+  useEffect(() => {
+    if (!Is) return;
+
+    const list = formData?.juristicInfo?.juristicSignatory ?? [];
+
+    if (list.length === 0) {
+      handleChange(
+        ["juristicInfo", "juristicSignatory"],
+        [
+          {
+            juristicSignatoryID: 0,
+            signatoryName: "",
+            juristicInfoID: 0,
+          },
+        ]
+      );
+    }
+  }, [Is]);
 
   const Isju = formData.juristicInfo?.juristicTypeId === 10
 
