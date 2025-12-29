@@ -132,7 +132,7 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
         </div>
       </BaseForm>
 
-      {!Is && (
+      {!Is && Is && (
         <BaseForm label="คู่สมรสผู้ให้หลักประกัน">
           <div className="w-full">
             <InputText

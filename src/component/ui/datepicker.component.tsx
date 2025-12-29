@@ -31,7 +31,7 @@ interface ICalendarOptionsProps {
   errorColor?: string,
   submited?: boolean,
   forceErrorMessage?: string;
-  disabled?:boolean;
+  disabled?: boolean;
 
 }
 
@@ -58,7 +58,7 @@ const globalBuddhistLocale: typeof thTH = {
 const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
   pickerType = "date",
   showTime = false,
-  onChange = (val: Dayjs | null)=> {},
+  onChange = (val: Dayjs | null) => { },
   className,
   placeholder,
   value,
@@ -68,18 +68,18 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
   submited = false,
   forceErrorMessage = undefined,
   disabled = false
-  
+
 }) => {
   const [isDirty, setIsDirty] = React.useState(false);
-  
-    const getColorValue = (colorKey?: string): string | undefined => {
-      if (!colorKey) return undefined;
-      const [group, shade] = colorKey.split(".");
-      const colorGroup = (COLORS as any)[group];
-      if (!colorGroup) return colorKey;
-      return colorGroup[shade] || colorGroup;
-    };
-    
+
+  const getColorValue = (colorKey?: string): string | undefined => {
+    if (!colorKey) return undefined;
+    const [group, shade] = colorKey.split(".");
+    const colorGroup = (COLORS as any)[group];
+    if (!colorGroup) return colorKey;
+    return colorGroup[shade] || colorGroup;
+  };
+
   const placeholderText =
     placeholder ??
     (pickerType === "date"
@@ -138,10 +138,13 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
               zIndexPopup: 2010
             },
           },
+          // token: {
+          //   colorPrimary: "#009640",
+          //   colorText: "#065f46",
+          //   borderRadius: 8,
+          // },
           token: {
-            colorPrimary: "#009640",
-            colorText: "#065f46",
-            borderRadius: 8,
+            colorTextDisabled: getColorValue("BLACK.800")!, // หรือ BLACK.700 ตามที่อยากได้
           },
         }}
       >
@@ -150,9 +153,9 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
             <TimePicker
               value={pickerValue}
               placeholder={placeholderText}
-              onChange={(date: dayjs.Dayjs, dateString: string | string[])=>{
+              onChange={(date: dayjs.Dayjs, dateString: string | string[]) => {
                 setIsDirty(true)
-                onChange(date,dateString)
+                onChange(date, dateString)
               }}
               className="w-full text-base !text-gray-700 placeholder:!text-gray-400 !rounded-lg !border-2 !border-gray-300 "
               format="HH:mm"
@@ -166,9 +169,9 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
               defaultValue={null}
               picker={pickerType === "date" ? undefined : pickerType}
               showTime={pickerType === "date" ? showTime : false}
-              onChange={(date: dayjs.Dayjs, dateString: string | string[])=>{
+              onChange={(date: dayjs.Dayjs, dateString: string | string[]) => {
                 setIsDirty(true)
-                onChange(date,dateString)
+                onChange(date, dateString)
               }}
               onOpenChange={onOpenChange}
               className="w-full h-full text-base !text-gray-700 placeholder:!text-gray-400 "
@@ -207,21 +210,21 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
           )}
         </div>
         {((required && isDirty && !(value)) || (required && !(value) && submited)) && (
-        <div
-          className="mt-[5px] text-[10px] font-normal"
-          style={{ color: getColorValue(errorColor) }}
-        >
-          กรุณากรอกข้อมูล
-        </div>
-      )}
-      {
-        forceErrorMessage && <div
-          className="mt-[5px] text-[10px] font-normal"
-          style={{ color: getColorValue(errorColor) }}
-        >
-          {forceErrorMessage}
-        </div>
-      }
+          <div
+            className="mt-[5px] text-[10px] font-normal"
+            style={{ color: getColorValue(errorColor) }}
+          >
+            กรุณากรอกข้อมูล
+          </div>
+        )}
+        {
+          forceErrorMessage && <div
+            className="mt-[5px] text-[10px] font-normal"
+            style={{ color: getColorValue(errorColor) }}
+          >
+            {forceErrorMessage}
+          </div>
+        }
       </ConfigProvider>
     </Space>
   );

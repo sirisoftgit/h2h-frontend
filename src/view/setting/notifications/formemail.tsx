@@ -218,7 +218,6 @@ const EmailForm: React.FC = () => {
                                             <InputTextArea
                                                 placeholder="ส่วนหัว"
                                                 value={emailForm.header}
-                                                maxLength={51}
                                                 onChange={(e) => handleChange("header", e)}
                                                 required
                                                 submited={submited}
@@ -229,7 +228,6 @@ const EmailForm: React.FC = () => {
                                             <InputTextArea
                                                 placeholder="เนื้อหา"
                                                 value={emailForm.body}
-                                                maxLength={51}
                                                 onChange={(e) => handleChange("body", e)}
                                                 required
                                                 submited={submited}
@@ -239,7 +237,6 @@ const EmailForm: React.FC = () => {
                                             <InputTextArea
                                                 placeholder="ส่วนล่าง"
                                                 value={emailForm.footer}
-                                                maxLength={51}
                                                 onChange={(e) => handleChange("footer", e)}
                                                 required
                                                 submited={submited}

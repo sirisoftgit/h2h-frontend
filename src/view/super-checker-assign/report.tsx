@@ -45,6 +45,7 @@ const ReportTaskTracking: React.FC = () => {
     const { openConfirmDialog } = useDialog();
 
     useEffect(() => {
+        handleSearch(pagging, { ...search })
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -124,7 +125,7 @@ const ReportTaskTracking: React.FC = () => {
     const customTHead = (<>
         <thead className="text-[#ffffff]">
             <tr>
-                <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px]">
+                <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px] w-[175px] max-w-[180px]">
                     สถานะงาน
                 </th>
                 <th colSpan={ListAllMaker.length} className="py-[1rem] bg-[#009640] border border-[#ffffff]">

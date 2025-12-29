@@ -124,6 +124,7 @@ const InAppForm: React.FC = () => {
             body: inAppForm.body?.trim(),
         };
 
+
         NotificationService.updateNotificationInApp(payload)
             .then(() => {
                 success({
@@ -253,7 +254,6 @@ const InAppForm: React.FC = () => {
                                             <InputTextArea
                                                 placeholder="เนื้อหา"
                                                 value={inAppForm.body}
-                                                maxLength={51}
                                                 onChange={(e) => handleChange("body", e)}
                                                 required
                                                 submited={submited}

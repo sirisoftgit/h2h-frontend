@@ -103,6 +103,9 @@ const InsuranceregistrationPage: React.FC = () => {
     if (currentPath.includes("maker-checker-task")) {
       setUrlByRole("maker-checker-task")
     }
+    else if(currentPath.includes("loan-officer")){
+      setUrlByRole("loan-officer")
+    }
     else {
       setUrlByRole("request-form")
     }

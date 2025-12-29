@@ -11,6 +11,7 @@ import { useToast } from "../../../component/ui/toastnotify.component";
 import dayjs, { Dayjs } from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -27,6 +28,8 @@ export const HolidayMaster: React.FC = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const { error } = useToast();
+  const { openConfirmDialog , openErrorDialog } = useDialog();
+  
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
@@ -74,9 +77,21 @@ export const HolidayMaster: React.FC = () => {
       holidayDate: undefined,
     });
   };
-  
-  const handleUpdateData = () => { 
+
+  const handleUpdateData = () => {
     MasterService.getHolidayFromDbd()
+    .then(() => {
+      openConfirmDialog({
+        title: "ดึงข้อมูลวันหยุดประจำปี",
+        message: "ดึงข้อมูลวันหยุดประจำปีสำเร็จ",
+      });
+    })
+      .catch(() => {
+        openErrorDialog({
+          title: "ดึงข้อมูลวันหยุดประจำปี",
+          message: "ดึงข้อมูลวันหยุดประจำปีไม่สำเร็จ",
+        });
+      })
   };
 
   return (
@@ -151,23 +166,23 @@ export const HolidayMaster: React.FC = () => {
             type: "date",
             class: "whitespace-nowrap",
             sort: true,
-            width:"14rem",
-            truncate:true,
+            width: "14rem",
+            truncate: true,
           },
           {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
-            width:"14rem",
-            truncate:true,
+            width: "14rem",
+            truncate: true,
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            width:"14rem",
-            truncate:true,
+            width: "14rem",
+            truncate: true,
           },
         ]}
         onPageChange={(newPage) => {
