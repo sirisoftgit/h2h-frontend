@@ -21,7 +21,7 @@ interface GenericSelectProps<T> {
   onOpen?: () => void;
   render?: (data: T, index: number) => React.ReactNode;
   forceErrorMessage?: string;
-  showClear?:boolean
+  showClear?: boolean
 }
 
 function Dropdown<T extends Record<string, any>>({
@@ -42,7 +42,7 @@ function Dropdown<T extends Record<string, any>>({
   render = undefined,
   onOpen = () => { },
   forceErrorMessage = undefined,
-  showClear= true
+  showClear = true
 }: GenericSelectProps<T>) {
   const [isFocused, setIsFocused] = React.useState(false);
   const [isDirty, setIsDirty] = React.useState(false);
@@ -65,6 +65,9 @@ function Dropdown<T extends Record<string, any>>({
     <div>
       <ConfigProvider
         theme={{
+          token: {
+            colorTextDisabled: getColorValue("BLACK.800")!, // หรือ BLACK.700 ตามที่อยากได้
+          },
           components: {
             Select: {
               colorBorder: currentBorderColor,

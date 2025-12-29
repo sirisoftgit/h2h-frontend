@@ -69,8 +69,9 @@ const InputNumberFormat = memo(
     const handleBlur = () => {
       setIsFocused(false);
       if (value === undefined || value === null) {
-        onChange(null); 
-        return;}
+        onChange(null);
+        return;
+      }
       onChange(Number(value.toFixed(maxDecimal)));
     };
 
@@ -79,8 +80,8 @@ const InputNumberFormat = memo(
       onChange(val);
     };
 
-    const handleInput = (val: any)=>{
-      if(val === ''){
+    const handleInput = (val: any) => {
+      if (val === '') {
         onChange(null);
       }
     }
@@ -96,10 +97,13 @@ const InputNumberFormat = memo(
       <div>
         <ConfigProvider
           theme={{
+            token: {
+              colorTextDisabled: getColorValue("BLACK.800")!, // หรือ BLACK.700 ตามที่อยากได้
+            },
             components: {
               InputNumber: {
                 fontFamily: "IBM Plex Sans Thai, sans-serif",
-                
+
               }
             }
           }}
