@@ -27,6 +27,13 @@ export interface IInAppForm {
     body?: string,
 }
 
+export interface INotificationPlaceholder {
+    notificationPlaceholderId?: number,
+    placeholderFor?: string
+    placeholderName?: string
+}
+
+
 type Params = {
     id?: string;
 };
@@ -36,6 +43,7 @@ const InAppForm: React.FC = () => {
     const { id } = useParams<Params>();
     const [inAppForm, setInAppForm] = useState<IInAppForm>({});
     const [urlByRole, setUrlByRole] = useState("request-form")
+    const [notificationPlaceholder, setNotificationPlaceholder] = useState<INotificationPlaceholder[]>([]);
     const { showLoading, hideLoading } = useLoading();
     const [submited, setSubmited] = useState<boolean>(false);
     const [icon, setIcon] = useState<string | null>(null);
@@ -55,6 +63,7 @@ const InAppForm: React.FC = () => {
             .then((res) => {
                 setInAppForm(res.InAppNotification || {})
                 setIcon(res.InAppNotification?.icon || "")
+                setNotificationPlaceholder(res.notificationPlaceholder || [])
             })
         hideLoading()
     }, [])
@@ -141,7 +150,13 @@ const InAppForm: React.FC = () => {
     };
 
     const copy = (text: string) => {
-        navigator.clipboard.writeText(text);
+        if (!text) return;
+
+        navigator.clipboard.writeText(text).then(() => {
+            success({
+                title: "คัดลอกข้อมูลสำเร็จ",
+            });
+        });
     };
 
 
@@ -155,53 +170,7 @@ const InAppForm: React.FC = () => {
     ];
 
 
-    const mockInfo = [
-        {
-            id: 1,
-            info: "ประเภทการจดทะเบียน",
-            replacementword: "{RegistrationType}"
-        },
-        {
-            id: 2,
-            info: "คำนำหน้าชื่อ",
-            replacementword: "{Title}"
-        },
-        {
-            id: 3,
-            info: "ชื่อ",
-            replacementword: "{FirstName}"
-        },
-        {
-            id: 4,
-            info: "นามสกุล",
-            replacementword: "{LastName}"
-        },
-        {
-            id: 5,
-            info: "ชื่อนิติบุคคล",
-            replacementword: "{JuristicName}"
-        },
-        {
-            id: 6,
-            info: "CIF",
-            replacementword: "{CIF}"
-        },
-        {
-            id: 7,
-            info: "ชื่อสาขา",
-            replacementword: "{BranchName}"
-        },
-        {
-            id: 8,
-            info: "ผลการอนุมัติ",
-            replacementword: "{ApprovalResults}"
-        },
-        {
-            id: 9,
-            info: "วันที่ DBD ส่งเอกสารแจ้งผล",
-            replacementword: "{NotificationDate}"
-        },
-    ];
+
 
 
     useEffect(() => {
@@ -273,7 +242,11 @@ const InAppForm: React.FC = () => {
 
                                                 ))}
                                             </div>
-
+                                            {submited && !inAppForm.icon && (
+                                                <div className="mt-[5px] text-[10px] font-normal text-[#ff4d4f]">
+                                                    กรุณาเลือกไอคอนแจ้งเตือน
+                                                </div>
+                                            )}
                                         </BaseForm>
 
                                         <BaseForm label="เนื้อหา" required={true}>
@@ -295,10 +268,10 @@ const InAppForm: React.FC = () => {
                             <DataTable
                                 showHeader={false}
                                 showPagging={false}
-                                data={mockInfo}
+                                data={notificationPlaceholder}
                                 columns={[{
                                     header: "ข้อมูล",
-                                    key: "info"
+                                    key: "placeholderFor"
                                 },
                                 {
                                     header: "คำแทน",
@@ -310,10 +283,10 @@ const InAppForm: React.FC = () => {
                                                     src={"/icons/copytext-icon.svg"}
                                                     alt="icon"
                                                     className={`w-5 h-3.5 mt-3 cursor-pointer`}
-                                                    onClick={() => copy(data.replacementword)}
+                                                    onClick={() => copy(data.placeholderName ?? "")}
                                                 />
                                             </div>
-                                            <div className="p-[0.5rem] border border-[#F0F0F0] bg-[#F0F0F0] rounded-[6px]">{data.replacementword}</div>
+                                            <div className="p-[0.5rem] border border-[#F0F0F0] bg-[#F0F0F0] rounded-[6px]">{data.placeholderName}</div>
                                         </div>
                                     }
                                 }]}

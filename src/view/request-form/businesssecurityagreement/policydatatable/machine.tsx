@@ -399,7 +399,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
         || !selectedMachine?.assetCategory
         || !selectedMachine?.machineStartDate
         || !selectedMachine?.machinePurchaseAmount
-        || !selectedMachine?.machineStatus)) {
+        || !selectedMachine?.machineStatus
+        || !selectedMachine?.referenceMachineDocumentTypeId
+      )) {
       return
     }
 
@@ -2558,7 +2560,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("machineType", e)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>

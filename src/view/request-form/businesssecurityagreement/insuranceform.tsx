@@ -81,7 +81,9 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
           <Dropdown
             data={rm2DropDown}
             value={value.assignedRm2 ?? undefined}
-            onChange={(val) => handleChange("assignedRm2", val)}
+            onChange={(val) =>
+              handleChange("assignedRm2", val)
+            }
             labelKey="employeeName"
             valueKey="employeeId"
             placeholder="ระบุชื่อผู้รับหลักประกัน"

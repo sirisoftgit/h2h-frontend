@@ -8,21 +8,44 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "../../component/ui/toastnotify.component";
 import { useLoading } from "../../component/ui/loading.component";
 import { IUser } from "../../model/user.model";
+import { useDialog } from "../../component/ui/dialog.component";
 
 export default function LoginPage() {
   const { login } = useAuth();
   const { error } = useToast();
   const { showLoading, hideLoading } = useLoading();
+  const [submited, setSubmited] = useState<boolean>(false);
+  const { openErrorDialog } = useDialog();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
   const navigate = useNavigate();
 
+  const [fieldError, setFieldError] = useState<{ username?: string; password?: string }>({});
+
+  const getBackendErrorMessage = (err: any) => {
+    return (
+      err?.error ||
+      err?.response?.data?.error ||
+      err?.response?.data?.message ||
+      err?.message ||
+      "เกิดข้อผิดพลาด กรุณาลองใหม่"
+    );
+  };
+
+
   const handleLogin = () => {
+    setSubmited(true)
+
+    if (!username || !password) {
+      return
+    }
+
     showLoading()
     AuthService.login(username, password)
       .then((res) => {
+        setFieldError({});
         const userData: IUser = {
           employeecode: username,
           role: res.role,
@@ -42,7 +65,19 @@ export default function LoginPage() {
         hideLoading()
       })
       .catch((err) => {
+
+
+
         error({ title: "เข้าสู่ระบบไม่สำเร็จ" })
+        setFieldError({
+          username: "รหัสพนักงานไม่ถูกต้อง กรุณาตรวจสอบ",
+          password: "รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบ",
+        });
+
+        // openErrorDialog({
+        //   title: "เข้าสู่ระบบผิดพลาด",
+        //   message: getBackendErrorMessage(err),
+        // });
         hideLoading()
       });
   };
@@ -51,14 +86,14 @@ export default function LoginPage() {
     <div className="flex h-screen w-screen">
       {/* ด้านซ้าย */}
       <div
-        className="hidden lg:flex flex-col items-center w-1/2 text-white px-12 relative"
+        className="hidden lg:flex flex-col items-center w-1/2  text-white px-12 relative"
         style={{
-          backgroundImage: "url('/images/baac-bg.png')",
+          backgroundImage: "url('/images/baac-bg2.png')",
           backgroundSize: "cover",
-          backgroundPosition: "center",
+          backgroundPosition: "center 30%",
         }}
       >
-        <div className="relative z-10 flex flex-col items-center text-center top-[196px]">
+        <div className="relative z-10 flex flex-col items-center text-center top-[60px]">
           <img src="/icons/BaacIcon.svg" alt="BAAC Logo" className=" mb-6" />
           <div className="text-[40px] font-bold text-shadow">
             ระบบจดทะเบียนสัญญาหลักประกัน
@@ -91,12 +126,15 @@ export default function LoginPage() {
                 <label className="block text-[#008000] font-semibold mb-1">
                   รหัสพนักงาน
                 </label>
-                <InputText
+                <InputText required={true}
                   value={username}
                   placeholder="รหัสพนักงาน"
                   onChange={(v) => {
                     setUsername(v);
                   }}
+                  submited={submited}
+                  invalid={!!fieldError.username}
+                  forceErrorMessage={fieldError.username}
                 />
               </div>
 
@@ -105,12 +143,15 @@ export default function LoginPage() {
                   รหัสผ่าน
                 </label>
                 <div className="relative">
-                  <InputPassword
+                  <InputPassword required={true}
                     value={password}
                     onChange={(v) => {
                       setPassword(v);
                     }}
+                    submited={submited}
                     placeholder="รหัสผ่าน"
+                    invalid={!!fieldError.password}
+                    forceErrorMessage={fieldError.password}
                   />
                 </div>
               </div>

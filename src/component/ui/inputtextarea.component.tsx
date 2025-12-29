@@ -50,7 +50,7 @@ const InputTextArea: React.FC<IInputTextProps> = ({
   useEffect(() => {
     setValue(initialValue ?? "");
   }, [initialValue]);
-  
+
   const [errorMsg, setErrorMsg] = useState("");
   const [isFocused, setIsFocused] = useState(false);
   const [isDirty, setIsDirty] = React.useState(false);
@@ -61,20 +61,28 @@ const InputTextArea: React.FC<IInputTextProps> = ({
     setValue(val);
     onChange?.(val);
 
-    if (required && val.trim() === "") {
-      setErrorMsg("กรุณากรอกข้อมูล");
-    } else if (!/^[\u0E00-\u0E7F\sA-Za-z{}]+$/.test(val) && val.trim() !== "") {
-      setErrorMsg("กรุณากรอกเฉพาะตัวอักษรเท่านั้น");
-    } else if (val.length > maxLength) {
-      setErrorMsg(`ห้ามกรอกเกิน ${maxLength} ตัวอักษร`);
-    } else {
-      setErrorMsg("");
-    }
+    // if (required && val.trim() === "") {
+    //   setErrorMsg("");
+    // } else if (!/^[\u0E00-\u0E7F\sA-Za-z{}]+$/.test(val) && val.trim() !== "") {
+    //   setErrorMsg("กรุณากรอกเฉพาะตัวอักษรเท่านั้น");
+    // } else if (val.length > maxLength) {
+    //   setErrorMsg(`ห้ามกรอกเกิน ${maxLength} ตัวอักษร`);
+    // } else {
+    //   setErrorMsg("");
+    // }
   };
 
-  const isError = errorMsg !== "" || invalid;
+  const showRequiredError =
+    required && (submited || isDirty) && value.trim() === "";
 
-  const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited))
+  const displayError =
+    forceErrorMessage ||
+    (showRequiredError ? "กรุณากรอกข้อมูล" : errorMsg) ||
+    "";
+
+  const isError = !!displayError || invalid;
+
+  const currentBorderColor = isError
     ? getColorValue(errorColor)
     : isFocused
       ? getColorValue(focusColor)
@@ -102,7 +110,7 @@ const InputTextArea: React.FC<IInputTextProps> = ({
           cursor: disabled ? "not-allowed" : "text",
         }}
       />
-      {((required && isDirty && !(value)) || (required && !(value) && submited)) && (
+      {/* {((required && isDirty && !(value)) || (required && !(value) && submited)) && (
         <div
           className="mt-[5px] text-[10px] font-normal"
           style={{ color: getColorValue(errorColor) }}
@@ -121,6 +129,12 @@ const InputTextArea: React.FC<IInputTextProps> = ({
       {isError && (
         <div className="mt-1 text-sm" style={{ color: getColorValue(errorColor) }}>
           {errorMsg}
+        </div>
+      )} */}
+
+      {displayError && (
+        <div className="mt-[5px] text-[10px] font-normal" style={{ color: getColorValue(errorColor) }}>
+          {displayError}
         </div>
       )}
 
