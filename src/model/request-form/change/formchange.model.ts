@@ -5,7 +5,7 @@ import { IChangeRegistrationOption } from "./requestformchange.model"
 export interface IRegistrationGetEditChangeResponse {
     isEdit: boolean,
     creditLimit: unknown,
-    statusName: string,
+    // statusName: string,
     loanContractDocumentName: unknown,
     collacteralOwnerPartner: unknown,
 
@@ -20,6 +20,7 @@ export interface IRegistrationGetEditChangeResponse {
     collacteralOwnerInfos?: IPersonInfo[];
     debtorInfo?: IPersonInfo;
     statusId?: number;
+    oldStatus?: number
     assignedRM1?: IEmployeeProps;
     assignedRm2?: number;
     witness1?: number;
@@ -28,11 +29,16 @@ export interface IRegistrationGetEditChangeResponse {
     selectedChangeOptions: number[],
     oldRequestForm: IRegistrationGetEditResponse,
     changeRegistrationOptions: IChangeRegistrationOption[]
+    requestFormNumber?: number
+    dbdContractnumber?: number
+    statusName?: string
+    dbdRejectReason?: string
+    dbdRegistrationDate?: string
 }
 
-export interface IRegistrationPayloadForChange extends IRequestForm{
-    selectedChangeOptions:number[]
+export interface IRegistrationPayloadForChange extends IRequestForm {
+    selectedChangeOptions: number[]
     //for cancel
     cancelRegistrationReason?: string
-    cancelRegistrationDate?:string
+    cancelRegistrationDate?: string
 }

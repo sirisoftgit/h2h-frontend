@@ -21,6 +21,7 @@ import { COLORS } from "../../../const/color.const";
 import RequestFormService from "../../../service/requestform.service";
 import {
   ICreditProps,
+  IDbd,
   IPersonInfo,
   IRegistrationGetEditResponse,
   IRegistrationPayload,
@@ -70,11 +71,14 @@ const InsuranceregistrationPage: React.FC = () => {
   const [guarantorData, setGuarantorData] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
   const [debtorData, setDebtorData] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
   const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
-  const [policyData, setPolicyData] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
+  const [policyData, setPolicyData] = useState<IAssetItem>({});
+  const [dbd, setDbd] = useState<IDbd>({}); 
+  // รายละเอียดหลักประกัน
   const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
   const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
   const [submited, setSubmited] = useState<boolean>(false);
   const [status, setStatus] = useState<number>(); //doc status id 
+  const [oldStatus, setOldStatus] = useState<number>(); //doc status id 
   const [isEdit, setIsEdit] = useState<boolean>(); //doc status id 
   const [downloadUrl, setDownloadUrl] = useState<string>("");
 
@@ -114,10 +118,11 @@ const InsuranceregistrationPage: React.FC = () => {
     RequestFormService.getRegistrationById(Number(id))
       .then((res) => {
         setStatus(res.statusId)
-
+        setOldStatus(res.oldStatus)
         setIsEdit(res.isEdit)
         setApprovalData(res);
         setCreditData(res);
+        setDbd(res);
         setDebtorData(res.debtorInfo || {});
         setGuarantorData(
           res.collacteralOwnerInfos ||
@@ -934,7 +939,8 @@ const InsuranceregistrationPage: React.FC = () => {
     status === 5 ||
     status === 9 ||
     status === 10 ||
-    status === 13;
+    status === 13 ||
+    oldStatus === 18;
 
 
   return (
@@ -954,7 +960,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
 
           <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
-            <DBDresponseform onChange={setDbdData} />
+            <DBDresponseform onChange={setDbd} value={dbd} />
           </Panel>
 
           <Panel header="รายละเอียดสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>

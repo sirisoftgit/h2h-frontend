@@ -20,6 +20,12 @@ export interface IRegistrationGetEditResponse {
   cbsLoanProductSubTypeId?: number;
   cbsLoanProductTypeId?: number;
   isEdit?: boolean;
+  oldStatus?: number
+  requestFormNumber?: number
+  dbdContractnumber?: number
+  statusName?: string
+  dbdRejectReason?: string
+  dbdRegistrationDate?: string
 }
 
 export interface IRegistrationGetCancelResponse extends IRegistrationGetEditResponse {
@@ -217,4 +223,12 @@ export interface IRm2Props {
   employeeName?: string;
   employeeId?: number
   employeePosition: any
+}
+
+export interface IDbd {
+  requestFormNumber?: number
+  dbdContractnumber?: number
+  statusName?: string
+  dbdRejectReason?: string
+  dbdRegistrationDate?: string
 }
