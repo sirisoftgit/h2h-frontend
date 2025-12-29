@@ -19,10 +19,13 @@ export default function LoginPage() {
 
   const navigate = useNavigate();
 
+  const [fieldError, setFieldError] = useState<{ username?: string; password?: string }>({});
+
   const handleLogin = () => {
     showLoading()
     AuthService.login(username, password)
       .then((res) => {
+        setFieldError({});
         const userData: IUser = {
           employeecode: username,
           role: res.role,
@@ -43,6 +46,10 @@ export default function LoginPage() {
       })
       .catch((err) => {
         error({ title: "เข้าสู่ระบบไม่สำเร็จ" })
+        setFieldError({
+          username: "รหัสพนักงานไม่ถูกต้อง กรุณาตรวจสอบ",
+          password: "รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบ",
+        });
         hideLoading()
       });
   };
@@ -97,6 +104,8 @@ export default function LoginPage() {
                   onChange={(v) => {
                     setUsername(v);
                   }}
+                  invalid={!!fieldError.username}
+                  forceErrorMessage={fieldError.username}
                 />
               </div>
 
@@ -111,6 +120,8 @@ export default function LoginPage() {
                       setPassword(v);
                     }}
                     placeholder="รหัสผ่าน"
+                    invalid={!!fieldError.password}
+                    forceErrorMessage={fieldError.password}
                   />
                 </div>
               </div>
