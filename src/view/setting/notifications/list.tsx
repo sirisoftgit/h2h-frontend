@@ -144,7 +144,7 @@ const NotificationsList: React.FC = () => {
                                 },
                                 {
                                     header: "แก้ไขโดย",
-                                    key: "updateBy",
+                                    key: "updater",
                                     class: "whitespace-nowrap",
                                 },
                                 {
@@ -185,7 +185,7 @@ const NotificationsList: React.FC = () => {
                                 },
                                 {
                                     header: "แก้ไขโดย",
-                                    key: "updateBy",
+                                    key: "updater",
                                     class: "whitespace-nowrap",
                                 },
                                 {

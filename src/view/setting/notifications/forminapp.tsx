@@ -273,7 +273,11 @@ const InAppForm: React.FC = () => {
 
                                                 ))}
                                             </div>
-
+                                            {submited && !inAppForm.icon && (
+                                                <div className="mt-[5px] text-[10px] font-normal text-[#ff4d4f]">
+                                                    กรุณาเลือกไอคอนแจ้งเตือน
+                                                </div>
+                                            )}
                                         </BaseForm>
 
                                         <BaseForm label="เนื้อหา" required={true}>
