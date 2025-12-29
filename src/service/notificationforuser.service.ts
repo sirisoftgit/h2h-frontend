@@ -11,11 +11,11 @@ const UserNotificationService = {
     },
 
     async markAsRead(ids: number[]): Promise<any> {
-        return api.put("/api/notification", {})
+        return api.put("/api/notification/mark-as-read", {notificationIds:[...ids]})
     },
 
     async markAsReadAll(): Promise<any> {
-        return api.put("/api/notification", {})
+        return api.post("/api/notification/read-all", {})
     },
 }
 

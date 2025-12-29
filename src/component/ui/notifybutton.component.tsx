@@ -23,6 +23,9 @@ const NotifyButton: React.FC = () => {
 
     const { error } = useToast()
 
+    const notifyListRef = useRef<IUserNotify[]>([]);
+    const loadingRef = useRef(false);
+
     useEffect(() => {
         if (initLoad) {
             setInitLoad(false)
@@ -42,7 +45,7 @@ const NotifyButton: React.FC = () => {
 
         const handleScroll = () => {
             const el = listRef.current;
-            if (!el) return;
+            if (!el || loadingRef.current) return;
 
             if (debounceRef.current) {
                 clearTimeout(debounceRef.current);
@@ -52,11 +55,14 @@ const NotifyButton: React.FC = () => {
                 const isBottom =
                     el.scrollTop + el.clientHeight >= el.scrollHeight - 5;
 
-                if (isBottom && !showLoadNotify) {
-                    setShowLoadNotify(true);
-                    loadNextNotification()
-                }
-            }, 500);
+                if (!isBottom) return;
+
+                const list = notifyListRef.current;
+                if (list.length === 0) return;
+
+                const lastId = list[list.length - 1].notificationId;
+                loadNextNotification(lastId);
+            }, 300);
         };
 
         if (showNotify) {
@@ -85,27 +91,35 @@ const NotifyButton: React.FC = () => {
         };
     }, [showNotify]);
 
-    const loadNextNotification = () => {
-        setCurrentNotify(prev => {
-            console.log(prev)
-            const lastId = prev[prev.length - 1]?.notificationId;
+    useEffect(() => {
+        notifyListRef.current = currentNotify;
+    }, [currentNotify]);
 
-            UserNotificationService
-                .getNotificationForUser(lastId)
-                .then(res => {
-                    setCurrentNotify(p => [...p, ...res]);
-                    setShowLoadNotify(false);
-                })
-                .catch(() => {
-                    error({ title: "เกิดข้อผิดพลาดขณะโหลดข้อมูลการแจ้งเตือน" });
-                    setShowLoadNotify(false);
-                });
+    useEffect(() => {
+        loadingRef.current = showLoadNotify;
+    }, [showLoadNotify]);
 
-            return prev;
-        });
-    }
+    const loadNextNotification = (lastId: number) => {
+        if (showLoadNotify) return;
+
+        setShowLoadNotify(true);
+
+        UserNotificationService
+            .getNotificationForUser(lastId)
+            .then(res => {
+                if (res.length === 0) return;
+                setCurrentNotify(prev => [...prev, ...res]);
+            })
+            .catch(() => {
+                error({ title: "เกิดข้อผิดพลาดขณะโหลดข้อมูลการแจ้งเตือน" });
+            })
+            .finally(() => {
+                setShowLoadNotify(false);
+            });
+    };
 
     const handleSetRead = (noti: IUserNotify) => {
+        if (noti.isRead) return;
         setCurrentNotify(prev =>
             prev.map(item =>
                 item.notificationId === noti.notificationId
@@ -113,17 +127,19 @@ const NotifyButton: React.FC = () => {
                     : item
             )
         );
-
-        // update unread count
         setUnreadCount(prev => Math.max(prev - 1, 0));
-
-        // call API (fire & forget)
-        UserNotificationService.markAsRead([noti.notificationId]).catch(() => {});
+        UserNotificationService.markAsRead([noti.notificationId]).then(res => { }).catch(() => { });
     }
 
-    const handleReadAdd = ()=>{
-        UserNotificationService.markAsReadAll().catch(() => { });
+    const handleReadAll = () => {
+        setCurrentNotify(prev =>
+            prev.map(item => { return { ...item, isRead: true } })
+        );
+        setUnreadCount(0);
+        UserNotificationService.markAsReadAll().then(res => { }).catch(() => { });
     }
+
+    console.log("current", currentNotify.length)
 
     return (<div className="mr-1 w-[40px] h-[40px]">
         <div className="relative w-full h-full">
@@ -156,7 +172,7 @@ const NotifyButton: React.FC = () => {
                             <div ref={listRef} id="notify-list-area" className="hide-scrollbar max-h-[min(60vh,600px)] overflow-y-scroll ">
                                 <div className="grid grid-cols-1">
                                     {currentNotify.map((noti, index) => {
-                                        return <div key={index} className={`${!noti.isRead ? "bg-[#DBFFEB]" : "bg-[#FFFFFF]"} p-[1rem] flex gap-[0.5rem]`}
+                                        return <div key={index} className={`${!noti.isRead ? "bg-[#DBFFEB]" : "bg-[#FFFFFF]"} p-[1rem] flex gap-[0.5rem] cursor-pointer`}
                                             onClick={() => {
                                                 handleSetRead(noti)
                                             }}>
@@ -168,11 +184,10 @@ const NotifyButton: React.FC = () => {
                                             <div>
                                                 <p className="font-bold text-[#FF383C] text-[14px]">{noti.inAppNotification.inAppNotificationName}</p>
                                                 <textarea
-                                                    className="text-[14px] w-full"
-                                                    disabled
-                                                    value={noti.message}
+                                                    className="text-[14px] w-full cursor-pointer focus:outline-none focus:ring-0 focus:ring-offset-0"
+                                                    readOnly
+                                                    value={noti.message + " id = " + noti.notificationId}
                                                     style={{ resize: "none", background: "transparent" }}
-
                                                 ></textarea>
                                             </div>
                                         </div>
@@ -191,7 +206,7 @@ const NotifyButton: React.FC = () => {
                                 <Button
                                     text="อ่านทั้งหมด"
                                     outline
-                                    onClick={() => { }}
+                                    onClick={handleReadAll}
                                 />
                             </div>
                         </div>
