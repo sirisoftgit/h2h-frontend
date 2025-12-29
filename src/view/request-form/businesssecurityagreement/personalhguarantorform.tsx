@@ -153,11 +153,15 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
       !formData?.address?.districtId ||
       !formData?.address?.subDistrictId ||
       !formData?.address?.postalCode ||
-      !formData?.individualInfo?.phoneNumber ||
-      ((formData?.juristicInfo?.juristicSignatory?.length ?? 0) < 1)
+      !formData?.individualInfo?.phoneNumber
     ) {
       return
     }
+
+    if (Is && ((formData?.juristicInfo?.juristicSignatory?.length ?? 0) < 1)) {
+      return
+    }
+
     if (!formData || editIndex === null || !value) return;
 
     const newDeposits = [...value];
@@ -294,19 +298,25 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
               header: "สถานะการกรอกข้อมูล",
               key: "status",
               render: (data) => {
+                const missingAddressOrPhone =
+                  (data.address?.addressNumber || 0) === 0 ||
+                  (data.address?.provinceId || 0) === 0 ||
+                  (data.address?.districtId || 0) === 0 ||
+                  (data.address?.subDistrictId || 0) === 0 ||
+                  (data.address?.postalCode || 0) === 0 ||
+                  (data.individualInfo?.phoneNumber || 0) === 0;
+
+                const missingSignatory =
+                  (data.juristicInfo?.juristicSignatory?.length ?? 0) < 1;
+
                 if (
-                  (data.address?.addressNumber || 0) == 0 ||
-                  (data.address?.provinceId || 0) == 0 ||
-                  (data.address?.districtId || 0) == 0 ||
-                  (data.address?.subDistrictId || 0) == 0 ||
-                  (data.address?.postalCode || 0) == 0 ||
-                  (data.individualInfo?.phoneNumber || 0) == 0 ||
-                  (data.juristicInfo?.juristicSignatory?.length ?? 0) < 1
+                  (!Is && missingAddressOrPhone ) ||
+                  (Is && (missingAddressOrPhone || missingSignatory))
                 ) {
-                  return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-                } else {
-                  return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                  return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>;
                 }
+
+                return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>;
               },
             },
           ]}
