@@ -1163,6 +1163,13 @@ const InsuranceregistrationChangePage: React.FC = () => {
             });
     }
 
+
+    const IsStatus =
+        status === 5 ||
+        status === 9 ||
+        status === 10 ||
+        status === 13;
+
     return (
         <>
             <Layout header="จดแก้ไข/เปลี่ยนแปลงสัญญาหลักประกัน">
@@ -1262,6 +1269,14 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     </div>
                 </PopupDialog>
                 <div className="space-y-8 mt-8 px-4">
+                    {IsStatus && (
+                        <div className="w-full bg-[#F7C1C3] px-5 py-4 rounded-md flex items-center">
+                            <span className="font-semibold mr-1">
+                                หมายเหตุการไม่อนุมัติ :
+                            </span>
+                            <span>ข้อมูลสัญญาหลักประกันและเอกสารแนบไม่ถูกต้อง</span>
+                        </div>
+                    )}
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
                         <DBDresponseform />
                     </Panel>
