@@ -39,15 +39,6 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
     // }
   }, [value]);
 
-  // useEffect(() => {
-  //   const assignedRm2 = value.assignedRm2;
-
-  //   if (!assignedRm2) {
-  //     setRm2DropDown([]);
-  //     return;
-  //   }
-  // })
-
   const handleGetData = () => {
     if (id && id.length > 0) {
       id.forEach((itemId) => {
@@ -90,7 +81,9 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
           <Dropdown
             data={rm2DropDown}
             value={value.assignedRm2 ?? undefined}
-            onChange={(val) => handleChange("assignedRm2", val)}
+            onChange={(val) =>
+              handleChange("assignedRm2", val)
+            }
             labelKey="employeeName"
             valueKey="employeeId"
             placeholder="ระบุชื่อผู้รับหลักประกัน"

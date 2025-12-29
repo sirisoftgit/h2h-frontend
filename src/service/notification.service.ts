@@ -5,6 +5,13 @@ import { api } from "./http.service";
 export interface IEmailForm {
     emailAppNotification?: IEmailFormProm
     roles?: IRoleData[]
+    notificationPlaceholder?: INotificationPlaceholder[]
+}
+
+export interface INotificationPlaceholder {
+    notificationPlaceholderId?: number,
+    placeholderFor?: string
+    placeholderName?: string
 }
 
 export interface IEmailFormProm {
@@ -21,6 +28,7 @@ export interface IEmailFormProm {
 export interface IInAppForm {
     InAppNotification?: IInAppFormProm
     roles?: IRoleData[]
+    notificationPlaceholder?: INotificationPlaceholder[]
 }
 
 export interface IInAppFormProm {
