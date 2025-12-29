@@ -15,6 +15,8 @@ import InputText from "../../component/ui/inputtext.component";
 import DataTableSticky from "../../component/ui/datatablesticky.component";
 import { Link } from "react-router-dom";
 import LoanOfficerService from "../../service/loanofficer.service";
+import { ILoanOfficerRes } from "../../model/loanofficer.model";
+import { api } from "../../service/http.service";
 
 interface ISearch {
     loanContractNumber?: string
@@ -30,7 +32,7 @@ const LoanOfficer: React.FC = () => {
 
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
-    const { openConfirmDialog,openErrorDialog } = useDialog();
+    const { openConfirmDialog, openErrorDialog } = useDialog();
 
     const [pagging, setPagging] = useState<IPaggingWith>({
         page: 1,
@@ -39,7 +41,7 @@ const LoanOfficer: React.FC = () => {
     const [totalPage, setTotalPage] = useState<number>(0);
     const [totalItem, setTotalItem] = useState<number>(0);
 
-    const [searchResult, setSearchResult] = useState<any[]>([])
+    const [searchResult, setSearchResult] = useState<ILoanOfficerRes[]>([])
 
     const popupAssignTaskRef = useRef<IPopupRef>(null);
 
@@ -52,15 +54,15 @@ const LoanOfficer: React.FC = () => {
 
     const handleGetData = () => {
         showLoading();
-        LoanOfficerService.GetSearchLoan(search??"").then(res=>{
+        LoanOfficerService.GetSearchLoan(search ?? "").then(res => {
             setSearchResult(res.data)
             hideLoading()
-        }).catch(err=>{
+        }).catch(err => {
             console.error(err)
             openErrorDialog({
-                title:"ค้นหาสัญญาหลักประกันทางธุรกิจ",
-                message:err.error,
-                onClose:()=>{}
+                title: "ค้นหาสัญญาหลักประกันทางธุรกิจ",
+                message: err.error,
+                onClose: () => { }
             })
             hideLoading()
         })
@@ -71,6 +73,23 @@ const LoanOfficer: React.FC = () => {
         setCurrentSearch(search)
         handleGetData()
     }
+
+    const handelDownloadFile = (data: ILoanOfficerRes) => {
+        api.downloadFile("/api/registeration/get-file-dbd/"+data.requestFormId)
+            .then(res => {
+                const link = document.createElement("a");
+                link.href = res;
+                link.target = "_blank";
+                //link.download = "loan-officer-doc.pdf";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                URL.revokeObjectURL(res);
+            })
+            .catch(err => { error({ title: err.error }) })
+    }
+
     return (
         <div>
             <Layout header="ค้นหาสัญญาหลักประกันทางธุรกิจ">
@@ -102,7 +121,7 @@ const LoanOfficer: React.FC = () => {
                         </BaseForm>
                     </PanelSearch>
                     {(searchResult.length > 0) && <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
-                        <DataTableSticky<any>
+                        <DataTableSticky<ILoanOfficerRes>
                             header={"รายการสัญญาหลักประกัน"}
                             showHeader={true}
                             showPagging={false}
@@ -188,9 +207,9 @@ const LoanOfficer: React.FC = () => {
                                 key: "x",
                                 class: "whitespace-nowrap sticky right-0 bg-[#ffffff]",
                                 render: (data) => {
-                                    return <div className="flex justify-center">
-                                        {data.isEdit ?
-                                            <Link to={"/maker-checker-task/insuranceregistration" + (data.requestType === "change" ? "-change" : data.requestType === "cancel" ? "cancel" : "") + "/" + data.requestFormId}>
+                                    return <div className="flex justify-center gap-[5px] px-2">
+                                        {data.isEdit && false ?
+                                            <Link to={"/loan-officer/insuranceregistration" + (data.requestType === "change" ? "-change" : data.requestType === "cancel" ? "-cancel" : "") + "/" + data.requestFormId}>
                                                 <Button
                                                     iconSrc="/icons/edit.svg"
                                                     outline
@@ -199,7 +218,7 @@ const LoanOfficer: React.FC = () => {
                                                 />
                                             </Link>
                                             :
-                                            <Link to={"/maker-checker-task/insuranceregistration" + (data.requestType === "change" ? "-change" : data.requestType === "cancel" ? "cancel" : "") + "/" + data.requestFormId}>
+                                            <Link to={"/loan-officer/insuranceregistration" + (data.requestType === "change" ? "-change" : data.requestType === "cancel" ? "-cancel" : "") + "/" + data.requestFormId}>
                                                 <Button
                                                     iconSrc="/icons/view.svg"
                                                     outline
@@ -209,7 +228,16 @@ const LoanOfficer: React.FC = () => {
                                             </Link>
                                         }
                                         {
-                                            
+                                            data.statusId === 14||true ? <>
+                                                <Button
+                                                    iconSrc="/icons/pdf-icon.svg"
+                                                    outline
+                                                    bgColor="#EF5350"
+                                                    className="!w-[42px] !h-[32px]"
+                                                    onClick={() => { handelDownloadFile(data) }}
+                                                />
+                                            </> : <>
+                                            </>
                                         }
                                     </div>
                                 }

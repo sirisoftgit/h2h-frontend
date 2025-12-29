@@ -4,58 +4,58 @@ import { REQUEST_FORM_STATUS } from "./requestform.const";
 
 export const REQUEST_FORM_STATUS_HTML: Record<number, JSX.Element> = {
     0: <></>,
-    1: <div className="bg-[#E4ECFB] border-[#C4D6F5] text-[#1D5CC9] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    1: <div className="bg-[#E4ECFB] border-[#C4D6F5] text-[#1D5CC9] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[1]} truncate={true} width={"144px"} />
     </div>,
-    2: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    2: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[2]} truncate={true} width={"144px"} />
     </div>,
-    3: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    3: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[3]} truncate={true} width={"144px"} />
     </div>,
-    4: <div className="bg-[#FFF6CC] border-[#FEDE3B] text-[#9D3808] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    4: <div className="bg-[#FFF6CC] border-[#FEDE3B] text-[#9D3808] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[4]} truncate={true} width={"144px"} />
     </div>,
-    5: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    5: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[5]} truncate={true} width={"144px"} />
     </div>,
-    6: <div className="bg-[#FFF6CC] border-[#FEDE3B] text-[#9D3808] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    6: <div className="bg-[#FFF6CC] border-[#FEDE3B] text-[#9D3808] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[6]} truncate={true} width={"144px"} />
     </div>,
-    7: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    7: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[7]} truncate={true} width={"144px"} />
     </div>,
-    8: <div className="bg-[#FFF6CC] border-[#FEDE3B] text-[#9D3808] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    8: <div className="bg-[#FFF6CC] border-[#FEDE3B] text-[#9D3808] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[8]} truncate={true} width={"144px"} />
     </div>,
-    9: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    9: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[9]} truncate={true} width={"144px"} />
     </div>,
-    10: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    10: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[10]} truncate={true} width={"144px"} />
     </div>,
-    11: <div className="bg-[#E6FAE5] border-[#8CE988] text-[#23861F] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    11: <div className="bg-[#E6FAE5] border-[#8CE988] text-[#23861F] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[11]} truncate={true} width={"144px"} />
     </div>,
-    12: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    12: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[12]} truncate={true} width={"144px"} />
     </div>,
-    13: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    13: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[13]} truncate={true} width={"144px"} />
     </div>,
-    14: <div className="bg-[#E6FAE5] border-[#8CE988] text-[#23861F] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    14: <div className="bg-[#E6FAE5] border-[#8CE988] text-[#23861F] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[14]} truncate={true} width={"144px"} />
     </div>,
-    15: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    15: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[15]} truncate={true} width={"144px"} />
     </div>,
-    16: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    16: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[16]} truncate={true} width={"144px"} />
     </div>,
-    17: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    17: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[17]} truncate={true} width={"144px"} />
     </div>,
-    18: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border">
+    18: <div className="bg-[#FCE3E4] border-[#F7C1C3] text-[#CF171D] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[18]} truncate={true} width={"144px"} />
     </div>
 }

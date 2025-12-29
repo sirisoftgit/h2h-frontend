@@ -153,3 +153,30 @@ h2 {
 .ant-select-item-option-state{
   opacity: 0;
 }
+
+
+/*Hide Scrollbar*/
+.hide-scrollbar{
+  scrollbar-width: none;
+  scrollbar-color: transparent;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  width: 0px;
+  transform: translateX(100%)
+}
+
+.hide-scrollbar::-webkit-scrollbar-track {
+  box-shadow: transparent;
+  border-radius: 0px;
+  background: transparent;
+}
+
+.hide-scrollbar::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 0px;
+}
+
+.hide-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: transparent;
+}
