@@ -92,6 +92,9 @@ const InsuranceregistrationCancelPage: React.FC = () => {
         if (currentPath.includes("maker-checker-task")) {
             setUrlByRole("maker-checker-task")
         }
+        else if (currentPath.includes("loan-officer")) {
+            setUrlByRole("loan-officer")
+        }
         else {
             setUrlByRole("request-form")
         }
@@ -228,8 +231,8 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                                 }
                                             }
                                             else {
-                                                if ((group[groupIndex].templates[templateIndex].isRequired && group[groupIndex].templates[templateIndex].cancelType?.length === 0 )
-                                                    ||(group[groupIndex].templates[templateIndex].isRequired && ((group[groupIndex].templates[templateIndex].cancelType?.length??0) > 0 ) && ((group[groupIndex].templates[templateIndex].cancelType?.includes(res.cancelReasonId??0))))) {
+                                                if ((group[groupIndex].templates[templateIndex].isRequired && group[groupIndex].templates[templateIndex].cancelType?.length === 0)
+                                                    || (group[groupIndex].templates[templateIndex].isRequired && ((group[groupIndex].templates[templateIndex].cancelType?.length ?? 0) > 0) && ((group[groupIndex].templates[templateIndex].cancelType?.includes(res.cancelReasonId ?? 0))))) {
                                                     errorTemplates.push(group[groupIndex].templates[templateIndex].templateNameEn)
                                                 }
                                                 recursiveGroupChange(group, groupIndex, templateIndex + 1, 0)
@@ -636,7 +639,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                             />
                         </Link>
                     </div>
-                    {(INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && <>
+                    {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
                         <div className="w-[90px] h-[40px]">
                             <a href={downloadUrl} target="_blank">
                                 <Button
@@ -706,8 +709,11 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                 onClick={() => handleSave("save")}
                             />
                         </div>
-                    </>}
-                    {(INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0)) && <>
+                    </>)}
+
+
+
+                    {(isEdit && INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0)) && (<>
                         <div className="w-[65px] h-[40px]">
                             <Button
                                 text="ส่งคืน"
@@ -724,8 +730,8 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                 onClick={() => { handleSave("send approve") }}
                             />
                         </div>
-                    </>}
-                    {(INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && <>
+                    </>)}
+                    {(isEdit && INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && (<>
                         <div className="w-[82px] h-[40px]">
                             <Button
                                 text="ไม่อนุมัติ"
@@ -742,7 +748,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                 onClick={() => handleSave("save approve")}
                             />
                         </div>
-                    </>}
+                    </>)}
                 </div>
             </Layout>
             <PopupDialog ref={popupRejectRef} header="ยืนยันส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" width="w-[500px]">

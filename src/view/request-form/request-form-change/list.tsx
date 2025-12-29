@@ -128,6 +128,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
         if (currentPath.includes("maker-checker-task")) {
             setUrlByRole("maker-checker-task")
         }
+        else if (currentPath.includes("loan-officer")) {
+            setUrlByRole("loan-officer")
+        }
         else {
             setUrlByRole("request-form")
         }
@@ -1590,7 +1593,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             />
                         </Link>
                     </div>
-                    {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && <>
+                    {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
                         <div className="w-[90px] h-[40px]">
                             <a href={downloadUrl} target="_blank">
                                 <Button
@@ -1660,8 +1663,11 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 onClick={() => handleSave("save")}
                             />
                         </div>
-                    </>}
-                    {(isEdit && INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0)) && <>
+                    </>)}
+
+
+
+                    {(isEdit && INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0)) && (<>
                         <div className="w-[65px] h-[40px]">
                             <Button
                                 text="ส่งคืน"
@@ -1678,8 +1684,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 onClick={() => { handleSave("send approve") }}
                             />
                         </div>
-                    </>}
-                    {(isEdit && INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && <>
+                    </>)}
+                    {(isEdit && INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && (<>
                         <div className="w-[82px] h-[40px]">
                             <Button
                                 text="ไม่อนุมัติ"
@@ -1696,7 +1702,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 onClick={() => handleSave("save approve")}
                             />
                         </div>
-                    </>}
+                    </>)}
                 </div>
             </Layout>
             <PopupDialog ref={popupRejectRef} header="ยืนยันส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" width="w-[500px]">
