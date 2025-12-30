@@ -11,7 +11,7 @@ import { useDialog } from "../../../component/ui/dialog.component";
 import Panel from "../../../component/ui/panel.component";
 import { DBDresponseform } from "../businesssecurityagreement/dbdresponseform";
 import { Insuranceform } from "../businesssecurityagreement/insuranceform";
-import { ICreditProps, IDbd, IinsuranceProps, IPersonInfo, IRegistrationGetEditResponse, IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { ICreditProps, IDbd, IinsuranceProps, ILoanContract, IPersonInfo, IRegistrationGetEditResponse, IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { RequestFormChangeForm } from "./requestformchangeform";
 import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
 import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
@@ -63,6 +63,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const [cbsLoanProductSubTypeId, setCbsLoanProductSubTypeId] = useState<number>();
     const [cbsLoanProductTypeId, setCbsLoanProductTypeId] = useState<number>();
     const [dbd, setDbd] = useState<IDbd>({});
+    const [loan, setloan] = useState<ILoanContract>({});
     const [dbdData, setDbdData] = useState({}); //ผลการตอบกลับจาก DBD
     const [approvalData, setApprovalData] =
         useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
@@ -141,6 +142,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 setStatus(res.statusId)
                 setOldStatus(res.oldStatus)
                 setDbd(res);
+                setloan(res);
                 setIsEdit(res.isEdit)
                 setCheckBox(res.changeRegistrationOptions)
                 setCurrentEditTarget(res.selectedChangeOptions)
@@ -353,11 +355,11 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 true/*pls logic is not legacy*/ ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?" : '<p>ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?</p><p>หมายเหตุ : ร่างสัญญาที่ยกเลิกจะกลับไปอยู่สถานะ "รายการรอสร้างสัญญาหลักประกันทางธรุกิจ"</p>'
                             ) : "",
             onConfirm: () => {
-                if (!saveMode) {console.error("Save Mode is missing"); return;}
+                if (!saveMode) { console.error("Save Mode is missing"); return; }
                 showLoading()
                 const debtBuffer = { ...debtorData }
                 if (currentEditTarget.includes(9)) {
-                    if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixId = debtorDataChange.individualInfo?.prefixId
+                    if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
                 }
                 if (currentEditTarget.includes(10)) {
                     if (debtBuffer.individualInfo) debtBuffer.individualInfo.firstNameTh = debtorDataChange.individualInfo?.firstNameTh
@@ -382,7 +384,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 const guarantorBuffer = [...guarantorData]
                 guarantorBuffer.forEach((guarantor, index) => {
                     if (currentEditTarget.includes(6)) {
-                        if (guarantor.individualInfo) guarantor.individualInfo.prefixId = guarantorDataChange[index].individualInfo?.prefixId
+                        if (guarantor.individualInfo) guarantor.individualInfo.prefixThId = guarantorDataChange[index].individualInfo?.prefixThId
                     }
                     if (currentEditTarget.includes(7)) {
                         if (guarantor.individualInfo) guarantor.individualInfo.firstNameTh = guarantorDataChange[index].individualInfo?.firstNameTh
@@ -471,9 +473,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     errorInput.push(`collacteralOwnerInfos[${index}]`)
                                     return
                                 }
-                                if (!data?.individualInfo?.prefixId
+                                if (!data?.individualInfo?.prefixThId
                                 ) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}].individualInfo.prefixId`)
+                                    errorInput.push(`collacteralOwnerInfos[${index}].individualInfo.prefixThId`)
                                     return
                                 }
                             })
@@ -562,9 +564,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         const Is = debtorData.personType?.personTypeId === 2
 
                         if (currentEditTarget.includes(9)) {
-                            if (!debtorDataChange.individualInfo?.prefixId) {
+                            if (!debtorDataChange.individualInfo?.prefixThId) {
                                 errorInput.push(
-                                    `debtorInfo.individualInfo.prefixId`
+                                    `debtorInfo.individualInfo.prefixThId`
                                 )
                             }
                         }
@@ -933,6 +935,11 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         return
                     }
 
+                    // console.log("payload.debtorInfo.prefixThId =", payload.debtorInfo?.individualInfo?.prefixThId);
+                    // console.log("payload.debtorInfo.prefixThId =", payload.debtorInfo?.individualInfo?.firstNameTh);
+                    // console.log("payload.collacteralOwnerInfos[0].prefixThId =", payload.collacteralOwnerInfos?.[0]?.individualInfo?.prefixThId);
+
+
                     //call api
                     RequestFormService.putRegistrationModeChange(forceMode, payload)
                         .then(() => {
@@ -970,7 +977,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
         showLoading();
         const debtBuffer = { ...debtorData }
         if (currentEditTarget.includes(9)) {
-            if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixId = debtorDataChange.individualInfo?.prefixId
+            if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
         }
         if (currentEditTarget.includes(10)) {
             if (debtBuffer.individualInfo) debtBuffer.individualInfo.firstNameTh = debtorDataChange.individualInfo?.firstNameTh
@@ -995,7 +1002,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
         const guarantorBuffer = [...guarantorData]
         guarantorBuffer.forEach((guarantor, index) => {
             if (currentEditTarget.includes(6)) {
-                if (guarantor.individualInfo) guarantor.individualInfo.prefixId = guarantorDataChange[index].individualInfo?.prefixId
+                if (guarantor.individualInfo) guarantor.individualInfo.prefixThId = guarantorDataChange[index].individualInfo?.prefixThId
             }
             if (currentEditTarget.includes(7)) {
                 if (guarantor.individualInfo) guarantor.individualInfo.firstNameTh = guarantorDataChange[index].individualInfo?.firstNameTh
@@ -1070,7 +1077,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
         showLoading();
         const debtBuffer = { ...debtorData }
         if (currentEditTarget.includes(9)) {
-            if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixId = debtorDataChange.individualInfo?.prefixId
+            if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
         }
         if (currentEditTarget.includes(10)) {
             if (debtBuffer.individualInfo) debtBuffer.individualInfo.firstNameTh = debtorDataChange.individualInfo?.firstNameTh
@@ -1095,7 +1102,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
         const guarantorBuffer = [...guarantorData]
         guarantorBuffer.forEach((guarantor, index) => {
             if (currentEditTarget.includes(6)) {
-                if (guarantor.individualInfo) guarantor.individualInfo.prefixId = guarantorDataChange[index].individualInfo?.prefixId
+                if (guarantor.individualInfo) guarantor.individualInfo.prefixThId = guarantorDataChange[index].individualInfo?.prefixThId
             }
             if (currentEditTarget.includes(7)) {
                 if (guarantor.individualInfo) guarantor.individualInfo.firstNameTh = guarantorDataChange[index].individualInfo?.firstNameTh
@@ -1148,6 +1155,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     ?.witness1,
             selectedChangeOptions: currentEditTarget
         };
+
+
 
         RequestFormService.putRegistrationModeChange("reject", payload)
             .then(() => {
@@ -1285,7 +1294,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     </Panel>
 
                     <Panel header="แก้ไข/เปลี่ยนแปลงสัญญาหลักประกัน" defaultOpen={true}>
-                        <RequestFormChangeForm />
+                        <RequestFormChangeForm onChange={setloan} value={loan} />
                     </Panel>
 
                     <div className="bg-white border rounded-[12px] overflow-hidden">
@@ -1330,7 +1339,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                 {
                                                     /*info*/
                                                     <>
-                                                        {(guarantorData[index].individualInfo?.prefixId !== personInfo.individualInfo?.prefixId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {guarantorData[index].individualInfo?.prefixId ?? "-"} เป็น {personInfo.individualInfo?.prefixId ?? "-"}</p> : <></>}
+                                                        {(guarantorData[index].individualInfo?.prefixThId !== personInfo.individualInfo?.prefixThId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {guarantorData[index].individualInfo?.prefixThId ?? "-"} เป็น {personInfo.individualInfo?.prefixThId ?? "-"}</p> : <></>}
                                                         {(guarantorData[index].individualInfo?.firstNameTh !== personInfo.individualInfo?.firstNameTh) ? <p>ชื่อ แก้ไขจากเดิม {guarantorData[index].individualInfo?.firstNameTh ?? "-"} เป็น {personInfo.individualInfo?.firstNameTh ?? "-"}</p> : <></>}
                                                         {(guarantorData[index].individualInfo?.lastNameTh !== personInfo.individualInfo?.lastNameTh) ? <p>นามสกุล แก้ไขจากเดิม {guarantorData[index].individualInfo?.lastNameTh ?? "-"} เป็น {personInfo.individualInfo?.lastNameTh ?? "-"}</p> : <></>}
                                                         {(guarantorData[index].juristicInfo?.juristicNameTh !== personInfo.juristicInfo?.juristicNameTh) ? <p>นามสกุล แก้ไขจากเดิม {guarantorData[index].juristicInfo?.juristicNameTh ?? "-"} เป็น {personInfo.juristicInfo?.juristicNameTh ?? "-"}</p> : <></>}
@@ -1429,9 +1438,10 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     isEdit={isEdit || false}
                                     submited={submited}
                                     control={currentEditTarget} />
+
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลลูกหนี้</div>
                                 <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
-                                    {(currentEditTarget.includes(9)) && (debtorData.individualInfo?.prefixId !== debtorDataChange.individualInfo?.prefixId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {debtorData.individualInfo?.prefixId ?? "-"} เป็น {debtorDataChange.individualInfo?.prefixId ?? "-"}</p> : <></>}
+                                    {(currentEditTarget.includes(9)) && (debtorData.individualInfo?.prefixThId !== debtorDataChange.individualInfo?.prefixThId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {debtorData.individualInfo?.prefixThId ?? "-"} เป็น {debtorDataChange.individualInfo?.prefixThId ?? "-"}</p> : <></>}
                                     {(currentEditTarget.includes(10)) && (debtorData.individualInfo?.firstNameTh !== debtorDataChange.individualInfo?.firstNameTh) ? <p>ชื่อ แก้ไขจากเดิม {debtorData.individualInfo?.firstNameTh ?? "-"} เป็น {debtorDataChange.individualInfo?.firstNameTh ?? "-"}</p> : <></>}
                                     {(currentEditTarget.includes(11)) && (debtorData.individualInfo?.lastNameTh !== debtorDataChange.individualInfo?.lastNameTh) ? <p>นามสกุล แก้ไขจากเดิม {debtorData.individualInfo?.lastNameTh ?? "-"} เป็น {debtorDataChange.individualInfo?.lastNameTh ?? "-"}</p> : <></>}
                                     {(currentEditTarget.includes(13)) && (debtorData.juristicInfo?.juristicNameTh !== debtorDataChange.juristicInfo?.juristicNameTh) ? <p>นามสกุล แก้ไขจากเดิม {debtorData.juristicInfo?.juristicNameTh ?? "-"} เป็น {debtorDataChange.juristicInfo?.juristicNameTh ?? "-"}</p> : <></>}
@@ -1468,11 +1478,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <div className={`${currentEditTarget.includes(1) ? "" : "hidden"} w-full`}>
                             <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true}
                                 onDelete={() => { handleConfirmDelete(1) }}>
-                                <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} isEdit={isEdit || false} status={status} />
-                                <div className="mt-[12px]">รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน</div>
-                                <textarea value={policyDataChangeDetail} onChange={(e) => setPolicyDataChangeDetail(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                                    placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                                </textarea>
+                                <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} isEdit={isEdit || false} status={status} modeChange={true} />
                             </ShareSection>
                         </div>
                     </div>

@@ -78,9 +78,9 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                     <BaseForm required label="คำนำหน้าชื่อ">
                         <Dropdown
                             data={prefixTypeDropDown}
-                            value={!control.includes(9) ? oldValue.individualInfo?.prefixId ?? undefined : value.individualInfo?.prefixId ?? undefined}
+                            value={!control.includes(9) ? oldValue.individualInfo?.prefixThId ?? undefined : value.individualInfo?.prefixThId ?? undefined}
                             onChange={(val) =>
-                                handleChange(["individualInfo", "prefixId"], val)
+                                handleChange(["individualInfo", "prefixThId"], val)
                             }
                             labelKey="dbdPrefixNameTh"
                             valueKey="prefixId"

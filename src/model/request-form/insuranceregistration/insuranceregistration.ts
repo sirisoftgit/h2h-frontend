@@ -227,8 +227,16 @@ export interface IRm2Props {
 
 export interface IDbd {
   requestFormNumber?: number
-  dbdContractnumber?: number
+  dbdCollateralContractNumber?: number
   statusName?: string
   dbdRejectReason?: string
-  dbdRegistrationDate?: string
-}
+  dbdRegisterationDate?: string
+} 
+
+export interface ILoanContract  {
+  cbsLoanProductTypeId?: number
+  loanContractNumber?: string
+  loanAccountCloseDate?: string
+  dbdCollateralContractNumber?: string
+  registrationDate?: string
+} 

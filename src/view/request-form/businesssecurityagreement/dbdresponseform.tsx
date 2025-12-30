@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import BaseForm from "../../../component/ui/baseform.component";
 import InputText from "../../../component/ui/inputtext.component";
 import { IDbd } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import DateService from "../../../service/date.service";
 
 
 interface IFormData {
@@ -62,7 +63,7 @@ export const DBDresponseform: React.FC<Props> = ({ onChange , value }) => {
           <div className="w-full">
             <InputText
               placeholder="เลขที่สัญญาหลักประกัน"
-              value={value?.dbdContractnumber?.toString() ?? undefined}
+              value={value?.dbdCollateralContractNumber?.toString() ?? undefined}
               maxLength={51}
               // onChange={(e) => handleChange("dbdContractnumber", e)}
               disabled
@@ -98,13 +99,13 @@ export const DBDresponseform: React.FC<Props> = ({ onChange , value }) => {
           <div className="w-full ">
             <InputText
               placeholder="วันที่พิจารณา"
-              value={value?.dbdRegistrationDate ?? undefined}
+              value={DateService.date(value?.dbdRegisterationDate??"") ?? undefined}
               maxLength={51}
               // onChange={(e) => handleChange("dbdRegistrationDate", e)}
               disabled
             />
           </div>
-        </BaseForm>
+        </BaseForm> 
       </div>
     </>
   );

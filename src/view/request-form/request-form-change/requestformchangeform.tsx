@@ -1,13 +1,15 @@
 import BaseForm from "../../../component/ui/baseform.component";
 import InputText from "../../../component/ui/inputtext.component";
 import { IRequestFormChangeDetail } from "../../../model/request-form/change/requestformchange.model";
+import { ILoanContract } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import DateService from "../../../service/date.service";
 
 interface Props {
-    value?: Partial<IRequestFormChangeDetail>;
+    value?: Partial<ILoanContract>;
+    onChange?: (data: any) => void;
 }
 
-export const RequestFormChangeForm: React.FC<Props> = ({ value }) => {
+export const RequestFormChangeForm: React.FC<Props> = ({ value , onChange }) => {
     return (
         <>
             <h5 className="text-[16px] font-bold">ข้อมูลสัญญาเงินกู้ และสัญญาหลักประกันทางธุรกิจ</h5>
@@ -16,7 +18,7 @@ export const RequestFormChangeForm: React.FC<Props> = ({ value }) => {
                     <div className="w-full">
                         <InputText
                             placeholder="ประเภทผลิตภัณฑ์"
-                            value={value?.a??undefined}
+                            value={value?.cbsLoanProductTypeId?.toString() ?? undefined}
                             disabled={true}
                         />
                     </div>
@@ -25,7 +27,7 @@ export const RequestFormChangeForm: React.FC<Props> = ({ value }) => {
                     <div className="w-full">
                         <InputText
                             placeholder="เลขที่บัญชีเงินกู้"
-                            value={value?.b?? undefined}
+                            value={value?.loanContractNumber ?? undefined}
                             disabled={true}
                         />
                     </div>
@@ -34,7 +36,7 @@ export const RequestFormChangeForm: React.FC<Props> = ({ value }) => {
                     <div className="w-full">
                         <InputText
                             placeholder="วันที่ปิดบัญชีเงินกู้"
-                            value={value?.c??undefined}
+                            value={value?.loanAccountCloseDate ?? undefined}
                             disabled={true}
                         />
                     </div>
@@ -43,7 +45,7 @@ export const RequestFormChangeForm: React.FC<Props> = ({ value }) => {
                     <div className="w-full">
                         <InputText
                             placeholder="เลขที่สัญญาหลักประกันทางธุรกิจ"
-                            value={value?.d??undefined}
+                            value={value?.dbdCollateralContractNumber ?? undefined}
                             disabled={true}
                         />
                     </div>
@@ -52,7 +54,7 @@ export const RequestFormChangeForm: React.FC<Props> = ({ value }) => {
                     <div className="w-full">
                         <InputText
                             placeholder="วันที่จดทะเบียนสัญญาหลักประกันทางธุรกิจ"
-                            value={DateService.datetime(value?.e??"")}
+                            value={value?.registrationDate ?? undefined}
                             disabled={true}
                         />
                     </div>

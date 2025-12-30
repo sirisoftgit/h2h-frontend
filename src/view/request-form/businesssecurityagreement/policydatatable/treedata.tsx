@@ -43,6 +43,7 @@ interface ITreeProps {
   isEdit: boolean
   status?: number
   submitedlist?: boolean
+  modeChange?: boolean
 }
 // interface IFormDataArray extends IAssetItemTreeType {
 //   assetItemTreeId: number
@@ -51,7 +52,7 @@ interface ITreeProps {
 //   treeQuantity: number | null
 //   isDisable: boolean
 // }
-export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedlist, isEdit, status = 0 }) => {
+export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedlist, isEdit, status = 0, modeChange = undefined }) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedTree, setSelectedTree] = useState<IAssetItemTree | null>(null);
 
@@ -734,6 +735,17 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
             </div>
 
           </div>
+          {modeChange && (
+            <div className="w-[calc(100%-8px)] ">
+              <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
+                <textarea value={selectedTree?.changeDetail}
+                  onChange={(e) => handleChange("changeDetail", e.target.value)}
+                  className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                  placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
+                </textarea>
+              </BaseForm>
+            </div>
+          )}
 
 
 
