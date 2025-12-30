@@ -151,6 +151,7 @@ export interface IAssetItemMachine {
   collateralOwnerId?: number;
   machineRegisterationDocumentDate?: string
   addressId?: number;
+  address?: IAddress
   dbdAssetNumber?: string;
   countryOfManufacture?: string;
   machinePurchaseYear?: string;

@@ -405,7 +405,7 @@ const RequestFormList: React.FC = () => {
                             }
                         }, {
                             header: "ผู้รับผิดชอบ",
-                            key: "rm1FullName",
+                            key: "currentOwnerFullName",
                             class: "whitespace-nowrap"
                         }, {
                             header: "วันที่สร้างคำขอ",

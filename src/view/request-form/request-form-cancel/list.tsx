@@ -712,7 +712,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
 
                         <div className="w-[100px] h-[40px]">
                             <Button
-                                text="ยกเลิกร่าง"
+                                text="ยกเลิกใบงาน"
                                 bgColor={`#FFA4A7`}
                                 textColor="#CF171D"
                                 onClick={() => handleSave("cancel")}
@@ -800,13 +800,13 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                 <div className="w-full px-4">
                     {
                         <>
-                            <BaseForm label="เหตุผลการยกเลิกร่างสัญญาหลักประกัน" required>
+                            <BaseForm label="เหตุผลการยกเลิกใบงานสัญญาหลักประกัน" required>
                                 <textarea value={rejectDraftReason} onChange={(e) => setRejectDraftReason(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                                    placeholder="เหตุผลการยกเลิกร่างสัญญาหลักประกัน" rows={4}>
+                                    placeholder="เหตุผลการยกเลิกใบงานสัญญาหลักประกัน" rows={4}>
                                 </textarea>
                             </BaseForm>
                             <p>
-                                หมายเหตุ : ร่างสัญญาที่ไม่อนุมัติยกเลิกร่างจะกลับไปอยู่สถานะ
+                                หมายเหตุ : ร่างสัญญาที่ไม่อนุมัติยกเลิกใบงานจะกลับไปอยู่สถานะ
                             </p>
                             <p>
                                 "อยู่ระหว่างร่างสัญญาหลักประกันทางธรุกิจ"
