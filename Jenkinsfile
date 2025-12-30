@@ -20,6 +20,11 @@ pipeline {
     }
 
     stages {
+        when {
+            expression {
+                return env.GIT_BRANCH == 'origin/dev' || env.GIT_BRANCH == 'origin/uat'
+            }
+        }
         stage('Install Dependencies') {
             steps {
                 sh 'node -v'
@@ -49,12 +54,22 @@ pipeline {
         }*/
 
         stage('Build') {
+            when {
+                expression {
+                    return env.GIT_BRANCH == 'origin/dev' || env.GIT_BRANCH == 'origin/uat'
+                }
+            }
             steps {
                 sh 'npm run build'
             }
         }
 
         stage('Load Docker Images') {
+            when {
+                expression {
+                    return env.GIT_BRANCH == 'origin/dev' || env.GIT_BRANCH == 'origin/uat'
+                }
+            }
             steps {
                 sh """
                 echo 'Loading offline Docker base images...'
@@ -65,10 +80,15 @@ pipeline {
         }
 
         stage('Build Docker Image') {
+            when {
+                expression {
+                    return env.GIT_BRANCH == 'origin/dev' || env.GIT_BRANCH == 'origin/uat'
+                }
+            }
             steps {
                 script {
                     def ts = sh(script: "date +%Y%m%d-%H%M%S", returnStdout: true).trim()
-                    TAG = "build-${env.BUILD_NUMBER}-${ts}"
+                    TAG = env.BRANCH_NAME == 'dev' ? "build-${env.BUILD_NUMBER}-dev-${ts}" : "build-${env.BUILD_NUMBER}-uat-${ts}"
                     sh """
                         echo "Building Docker image with tag: ${TAG}"
                         docker build -t h2h-frontend-application:${TAG} .
@@ -78,6 +98,11 @@ pipeline {
         }
 
         stage('Trivy Image Scan') {
+            when {
+                expression {
+                    return env.GIT_BRANCH == 'origin/dev' || env.GIT_BRANCH == 'origin/uat'
+                }
+            }
             steps {
                 script {
                     sh """
@@ -90,6 +115,11 @@ pipeline {
         }
 
         stage('Pushing Image'){
+            when {
+                expression {
+                    return env.GIT_BRANCH == 'origin/dev' || env.GIT_BRANCH == 'origin/uat'
+                }
+            }
             steps {
                 script {
                     echo "Tagging and pushing Docker image to Harbor…"
@@ -120,6 +150,11 @@ pipeline {
         }
 
         stage('Deploy to OpenShift') {
+            when {
+                expression {
+                    return env.GIT_BRANCH == 'origin/dev'
+                }
+            }
             steps {
                 script {
                     withCredentials([usernamePassword(credentialsId: 'OPENSHIFT_CRED',
@@ -128,6 +163,45 @@ pipeline {
 
                         sh """
                             oc login api.grok.ez.baac.or.th:6443 --username=\$OC_USER --password=\$OC_PASS --insecure-skip-tls-verify
+                            oc project h2h
+
+                            # Add or overwrite emptyDir volume สำหรับ nginx cache
+                            oc set volume deployment/h2h-frontend-application \
+                                --add --name=nginx-cache --type=emptyDir --mount-path=/var/cache/nginx --overwrite
+
+                            # Patch Deployment: เพิ่ม fsGroup และเปลี่ยน port nginx โดยไม่แตะ image
+                            oc patch deployment h2h-frontend-application --type=json -p='[
+                            {
+                                "op": "replace",
+                                "path": "/spec/template/spec/containers/0/ports",
+                                "value":[{"containerPort":8080}]
+                            }
+                            ]'
+
+                            # Update image และ rollout
+                            oc set image deployment/h2h-frontend-application container=loma.app.baac.or.th/h2h/h2h-frontend-application:${TAG}
+                            oc rollout restart deployment/h2h-frontend-application
+                            oc rollout status deployment/h2h-frontend-application
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Deploy to OpenShift') {
+            when {
+                expression {
+                    return env.GIT_BRANCH == 'origin/uat'
+                }
+            }
+            steps {
+                script {
+                    withCredentials([usernamePassword(credentialsId: 'OPENSHIFT_CRED',
+                                                    usernameVariable: 'OC_USER',
+                                                    passwordVariable: 'OC_PASS')]) {
+
+                        sh """
+                            oc login api.gemini.ez.baac.or.th:6443 --username=\$OC_USER --password=\$OC_PASS --insecure-skip-tls-verify
                             oc project h2h
 
                             # Add or overwrite emptyDir volume สำหรับ nginx cache
