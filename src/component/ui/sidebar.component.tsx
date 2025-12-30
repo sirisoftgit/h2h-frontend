@@ -110,7 +110,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
               accessItemId: [1],
             },
             {
-              label: "การจัดการสิทธิ",
+              label: "การจัดการสิทธิ์",
               href: "/setting/role/list",
               accessItemId: [2],
             },

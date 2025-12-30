@@ -228,7 +228,7 @@ const LoanOfficer: React.FC = () => {
                                             </Link>
                                         }
                                         {
-                                            data.statusId === 14||true ? <>
+                                            data.statusId === 14 ? <>
                                                 <Button
                                                     iconSrc="/icons/pdf-icon.svg"
                                                     outline

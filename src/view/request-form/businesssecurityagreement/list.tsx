@@ -72,7 +72,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const [debtorData, setDebtorData] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
   const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
   const [policyData, setPolicyData] = useState<IAssetItem>({});
-  const [dbd, setDbd] = useState<IDbd>({}); 
+  const [dbd, setDbd] = useState<IDbd>({});
   // รายละเอียดหลักประกัน
   const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
   const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
@@ -114,7 +114,7 @@ const InsuranceregistrationPage: React.FC = () => {
       setUrlByRole("request-form")
     }
 
-    showLoading();
+    showLoading("จดใหม่1");
     RequestFormService.getRegistrationById(Number(id))
       .then((res) => {
         setStatus(res.statusId)
@@ -138,24 +138,24 @@ const InsuranceregistrationPage: React.FC = () => {
         setCbsLoanProductSubTypeId(res.cbsLoanProductSubTypeId)
         setCbsLoanProductTypeId(res.cbsLoanProductTypeId)
         setAssetId(res.assetItem?.assetTypeId || [])
-        hideLoading();
+        hideLoading("จดใหม่1");
 
         if ((res.statusId ?? 0) >= 2) {
-          showLoading()
+          showLoading("จดใหม่2")
           api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
             setDownloadUrl(newlink)
-            hideLoading()
+            hideLoading("จดใหม่2")
           }).catch(error => {
             console.error(error)
-            hideLoading()
+            hideLoading("จดใหม่2")
           })
 
           if ((res.statusId ?? 0) >= 3) {
-            showLoading();
+            showLoading("จดใหม่3");
             RequestFormFileAttachmentService.getFileAttachmentTemplate(id ?? "").then(res => {
               const convertLink = [...res.attachmentGroups]
               const errorTemplates: string[] = []
-
+              hideLoading("จดใหม่3")
               const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
                 if (groupIndex < group.length) {
                   if (group[groupIndex].templates.length > 0) {
@@ -166,15 +166,15 @@ const InsuranceregistrationPage: React.FC = () => {
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                             return
                           }
-                          showLoading()
+                          showLoading("จดใหม่4")
                           api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
                             group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                            hideLoading()
+                            hideLoading("จดใหม่4")
                           }).catch(error => {
                             console.error(error)
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                            hideLoading()
+                            hideLoading("จดใหม่4")
                           })
                         }
                         else {
@@ -203,23 +203,23 @@ const InsuranceregistrationPage: React.FC = () => {
                   }
                 }
               }
-
+              showLoading("จดใหม่5")
               recursiveGroup(res.attachmentGroups, 0, 0, 0)
               setSelectCancelReason(res.cancelReasonId ?? 1)
               setCancelReason(res.cancelReasons)
               setStatus(res.statusId)
               setDocumentType(res.requestType)
-              hideLoading()
+              hideLoading("จดใหม่5")
             }).catch(err => {
               error({ title: err.error })
-              hideLoading()
+              hideLoading("จดใหม่3")
             })
           }
         }
       })
       .catch((err) => {
         error({ title: err.error });
-        hideLoading();
+        hideLoading("จดใหม่1");
       });
 
   }, [mode, id]);
@@ -665,7 +665,7 @@ const InsuranceregistrationPage: React.FC = () => {
               if (!data.machineQuantity) errorInput.push(`assetItemMachine[${index}].machineQuantity`);
               if (!data.assetBahtAmount) errorInput.push(`assetItemMachine[${index}].assetBahtAmount`);
               if (!data.guaranteeBahtAmount) errorInput.push(`assetItemMachine[${index}].guaranteeBahtAmount`);
-              if (!data.registraName) errorInput.push(`assetItemMachine[${index}].registraName`);
+
 
               if (!data.otherCreditorAddress?.addressNumber)
                 errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.addressNumber`);
@@ -697,6 +697,12 @@ const InsuranceregistrationPage: React.FC = () => {
               if (data.isRegisteredNumber === true && !data.referenceMachineDocumentNumber) {
                 errorInput.push(`assetItemMachine[${index}].referenceMachineDocumentNumber`);
               }
+
+              if (data.isRegisteredNumber === true && !data.registraName) {
+                errorInput.push(`assetItemMachine[${index}].registraName`);
+              }
+
+              // if (!data.registraName) errorInput.push(`assetItemMachine[${index}].registraName`);
 
               if (data.isRegisteredNumber === false && !data.machineType) {
                 errorInput.push(`assetItemMachine[${index}].machineType`);

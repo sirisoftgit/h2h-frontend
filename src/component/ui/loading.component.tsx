@@ -4,8 +4,8 @@ import { LoadingOutlined } from "@ant-design/icons";
 
 
 interface ILoadingContextType {
-  showLoading: () => void;
-  hideLoading: () => void;
+  showLoading: (from?:string) => void;
+  hideLoading: (from?:string) => void;
 }
 
 interface ILoadingContextProps {
@@ -17,13 +17,20 @@ const LoadingContext = createContext<ILoadingContextType | null>(null);
 export const LoadingProvider: React.FC<ILoadingContextProps> = ({ children }) => {
   const [isLoading, setIsLoading] = useState<number>(0)
 
-  const showLoading = useCallback(() => {
-    setIsLoading(isLoading+1)
+  const showLoading = useCallback((from?:string) => {
+    setIsLoading(prev => {
+      console.log("show",prev + 1 , from)
+      return prev + 1
+    })
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const hideLoading = useCallback(() => {
-    setIsLoading(isLoading > 0 ? isLoading-1: 0)
+  const hideLoading = useCallback((from?:string) => {
+    setIsLoading(prev => {
+      console.log("hide",prev ,from)
+      return Math.max(prev - 1, 0)
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
