@@ -69,7 +69,7 @@ const RoleList: React.FC = () => {
 
   return (
     <div>
-      <Layout header="การจัดการสิทธิ">
+      <Layout header="การจัดการสิทธิ์">
         <div className="bg-white p-4 rounded-lg">
           <DataTable
             header="รายการบทบาท"
