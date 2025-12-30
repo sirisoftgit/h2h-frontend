@@ -252,7 +252,7 @@ const InsuranceregistrationPage: React.FC = () => {
               ) : "",
 
       onConfirm: () => {
-        if (!saveMode) return;
+        if (!saveMode) {console.error("Save Mode is missing"); return;}
         showLoading();
         const payload: IRegistrationPayload = {
           request: {
@@ -363,10 +363,8 @@ const InsuranceregistrationPage: React.FC = () => {
 
             const Is = debtorData.personType?.personTypeId === 2
 
-
             if (!approvalData.debtorInfo) {
               errorInput.push(`debtorInfo`)
-              return
             }
 
             if (Is) {
