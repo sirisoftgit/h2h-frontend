@@ -265,7 +265,7 @@ const RoleForm: React.FC = () => {
 
   return (
     <div>
-      <Layout header="เพิ่มบทบาท">
+      <Layout header={mode === "add" ?"เพิ่มบทบาท":"แก้ไขบทบาท"}>
         <div>
           <div className="bg-white rounded-[20px] overflow-hidden p-5 mb-[50px] shadow-md space-y-4 ">
             <div className="flex gap-1">
