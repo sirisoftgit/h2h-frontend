@@ -149,7 +149,7 @@ pipeline {
             }
         }
 
-        stage('Deploy to OpenShift') {
+        stage('Deploy to OpenShift for DEV') {
             when {
                 expression {
                     return env.GIT_BRANCH == 'origin/dev'
@@ -188,7 +188,7 @@ pipeline {
             }
         }
 
-        stage('Deploy to OpenShift') {
+        stage('Deploy to OpenShift for UAT') {
             when {
                 expression {
                     return env.GIT_BRANCH == 'origin/uat'
