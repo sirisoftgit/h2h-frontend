@@ -607,22 +607,22 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         if (!debtorDataChange?.address?.provinceId
                         ) {
                             errorInput.push(`debtorInfo.address.provinceId`)
-                      
+
                         }
                         if (!debtorDataChange?.address?.districtId
                         ) {
                             errorInput.push(`debtorInfo.address.districtId`)
-                    
+
                         }
                         if (!debtorDataChange?.address?.subDistrictId
                         ) {
                             errorInput.push(`debtorInfo.address.subDistrictId`)
-                         
+
                         }
                         if (!debtorDataChange?.address?.postalCode
                         ) {
                             errorInput.push(`debtorInfo.address.postalCode`)
-                   
+
                         }
                     }
 
@@ -928,7 +928,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     }
 
                     if (errorInput.length > 0) {
-                        console.error("error",errorInput)
+                        console.error("error", errorInput)
                         hideLoading();
                         return
                     }
@@ -1281,7 +1281,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         </div>
                     )}
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
-                        <DBDresponseform onChange={setDbd} value={dbd}/>
+                        <DBDresponseform onChange={setDbd} value={dbd} />
                     </Panel>
 
                     <Panel header="แก้ไข/เปลี่ยนแปลงสัญญาหลักประกัน" defaultOpen={true}>
@@ -1315,6 +1315,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     value={guarantorDataChange || []}
                                     mode={mode}
                                     id={assetId}
+                                    submitedlist={submited}
                                     isEdit={isEdit || false}
                                     control={currentEditTarget}
                                 />
