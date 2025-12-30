@@ -353,7 +353,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 true/*pls logic is not legacy*/ ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?" : '<p>ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?</p><p>หมายเหตุ : ร่างสัญญาที่ยกเลิกจะกลับไปอยู่สถานะ "รายการรอสร้างสัญญาหลักประกันทางธรุกิจ"</p>'
                             ) : "",
             onConfirm: () => {
-                if (!saveMode) return;
+                if (!saveMode) {console.error("Save Mode is missing"); return;}
                 showLoading()
                 const debtBuffer = { ...debtorData }
                 if (currentEditTarget.includes(9)) {
@@ -806,18 +806,18 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 if (!data.guaranteeBahtAmount) errorInput.push(`assetItemMachine[${index}].guaranteeBahtAmount`);
                                 if (!data.registraName) errorInput.push(`assetItemMachine[${index}].registraName`);
 
-                                if (!data.otherCreditorAddress?.addressNumber)
-                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.addressNumber`);
-                                if (!data.otherCreditorAddress?.moo)
-                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.moo`);
-                                if (!data.otherCreditorAddress?.provinceId)
-                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.provinceId`);
-                                if (!data.otherCreditorAddress?.districtId)
-                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.districtId`);
-                                if (!data.otherCreditorAddress?.subDistrictId)
-                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.subDistrictId`);
-                                if (!data.otherCreditorAddress?.postalCode)
-                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.postalCode`);
+                                if (!data.address?.addressNumber)
+                                    errorInput.push(`assetItemMachine[${index}].address.addressNumber`);
+                                if (!data.address?.moo)
+                                    errorInput.push(`assetItemMachine[${index}].address.moo`);
+                                if (!data.address?.provinceId)
+                                    errorInput.push(`assetItemMachine[${index}].address.provinceId`);
+                                if (!data.address?.districtId)
+                                    errorInput.push(`assetItemMachine[${index}].address.districtId`);
+                                if (!data.address?.subDistrictId)
+                                    errorInput.push(`assetItemMachine[${index}].address.subDistrictId`);
+                                if (!data.address?.postalCode)
+                                    errorInput.push(`assetItemMachine[${index}].address.postalCode`);
 
                                 if (!data.countryOfManufacture)
                                     errorInput.push(`assetItemMachine[${index}].countryOfManufacture`);
@@ -1667,7 +1667,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                         <div className="w-[100px] h-[40px]">
                             <Button
-                                text="ยกเลิกร่าง"
+                                text="ยกเลิกใบงาน"
                                 bgColor={`#FFA4A7`}
                                 textColor="#CF171D"
                                 onClick={() => handleSave("cancel")}
@@ -1755,13 +1755,13 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 <div className="w-full px-4">
                     {
                         <>
-                            <BaseForm label="เหตุผลการยกเลิกร่างสัญญาหลักประกัน" required>
+                            <BaseForm label="เหตุผลการยกเลิกใบงานสัญญาหลักประกัน" required>
                                 <textarea value={rejectDraftReason} onChange={(e) => setRejectDraftReason(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                                    placeholder="เหตุผลการยกเลิกร่างสัญญาหลักประกัน" rows={4}>
+                                    placeholder="เหตุผลการยกเลิกใบงานสัญญาหลักประกัน" rows={4}>
                                 </textarea>
                             </BaseForm>
                             <p>
-                                หมายเหตุ : ร่างสัญญาที่ไม่อนุมัติยกเลิกร่างจะกลับไปอยู่สถานะ
+                                หมายเหตุ : ร่างสัญญาที่ไม่อนุมัติยกเลิกใบงานจะกลับไปอยู่สถานะ
                             </p>
                             <p>
                                 "อยู่ระหว่างร่างสัญญาหลักประกันทางธรุกิจ"
