@@ -11,7 +11,7 @@ import { useDialog } from "../../../component/ui/dialog.component";
 import Panel from "../../../component/ui/panel.component";
 import { DBDresponseform } from "../businesssecurityagreement/dbdresponseform";
 import { Insuranceform } from "../businesssecurityagreement/insuranceform";
-import { ICreditProps, IinsuranceProps, IPersonInfo, IRegistrationGetEditResponse, IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { ICreditProps, IDbd, IinsuranceProps, IPersonInfo, IRegistrationGetEditResponse, IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { RequestFormChangeForm } from "./requestformchangeform";
 import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
 import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
@@ -54,7 +54,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const [currentEditTargetDialog, setCurrentEditTargetDialog] = useState<number[]>([])
 
     const [listCkeckBox, setCheckBox] = useState<IChangeRegistrationOption[]>([])
-
+    const [oldStatus, setOldStatus] = useState<number>(); //doc status id 
     const [status, setStatus] = useState<number>(); //doc status id
     const [isEdit, setIsEdit] = useState<boolean>(); //doc editable 
 
@@ -62,7 +62,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const [assetId, setAssetId] = useState<number[]>([]);
     const [cbsLoanProductSubTypeId, setCbsLoanProductSubTypeId] = useState<number>();
     const [cbsLoanProductTypeId, setCbsLoanProductTypeId] = useState<number>();
-
+    const [dbd, setDbd] = useState<IDbd>({});
     const [dbdData, setDbdData] = useState({}); //ผลการตอบกลับจาก DBD
     const [approvalData, setApprovalData] =
         useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
@@ -139,6 +139,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
         RequestFormService.getRegistrationChangeById(Number(id))
             .then((res) => {
                 setStatus(res.statusId)
+                setOldStatus(res.oldStatus)
+                setDbd(res);
                 setIsEdit(res.isEdit)
                 setCheckBox(res.changeRegistrationOptions)
                 setCurrentEditTarget(res.selectedChangeOptions)
@@ -1168,7 +1170,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
         status === 5 ||
         status === 9 ||
         status === 10 ||
-        status === 13;
+        status === 13 ||
+        oldStatus === 18;
 
     return (
         <>
@@ -1278,7 +1281,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         </div>
                     )}
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
-                        <DBDresponseform />
+                        <DBDresponseform onChange={setDbd} value={dbd}/>
                     </Panel>
 
                     <Panel header="แก้ไข/เปลี่ยนแปลงสัญญาหลักประกัน" defaultOpen={true}>

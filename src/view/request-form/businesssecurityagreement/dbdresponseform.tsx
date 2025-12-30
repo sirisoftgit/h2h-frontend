@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import BaseForm from "../../../component/ui/baseform.component";
 import InputText from "../../../component/ui/inputtext.component";
+import { IDbd } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+
 
 interface IFormData {
   requestNumber: string;
@@ -18,27 +20,29 @@ interface IErrorMessage {
 }
 interface Props {
   onChange?: (data: any) => void;
+  value?: Partial<IDbd>;
 }
-export const DBDresponseform: React.FC<Props> = ({ onChange }) => {
-  const [formData, setFormData] = useState<IFormData>({
-    requestNumber: "",
-    collateralNumber: "",
-    status: "",
-    rejected: "",
-    considerationDate: "",
-  });
+export const DBDresponseform: React.FC<Props> = ({ onChange , value }) => {
+
+  // const [formData, setFormData] = useState<IFormData>({
+  //   requestNumber: "",
+  //   collateralNumber: "",
+  //   status: "",
+  //   rejected: "",
+  //   considerationDate: "",
+  // });
+
+  // const [dbd, setdbd] = useState<IDbd>({});
 
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({});
 
-  const handleChange = (key: keyof IFormData, value: any) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
-    if (errorMessage[key]) {
-      setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
-    }
-  };
+  // const handleChange = (key: keyof IDbd, value: any) => {
+  //   setdbd((prev) => ({ ...prev, [key]: value }));
+  // };
   useEffect(() => {
-    onChange?.(formData);
-  }, [formData]);
+    onChange?.(value);
+  }, [value]);
+
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3">
@@ -46,9 +50,9 @@ export const DBDresponseform: React.FC<Props> = ({ onChange }) => {
           <div className="w-full ">
             <InputText
               placeholder="เลขที่คำขอ"
-              value={formData.requestNumber ?? undefined}
+              value={value?.requestFormNumber?.toString() ?? undefined}
               maxLength={51}
-              onChange={(e) => handleChange("requestNumber", e)}
+              // onChange={(e) => handleChange("requestFormNumber", e)}
               disabled
             />
           </div>
@@ -58,9 +62,9 @@ export const DBDresponseform: React.FC<Props> = ({ onChange }) => {
           <div className="w-full">
             <InputText
               placeholder="เลขที่สัญญาหลักประกัน"
-              value={formData.collateralNumber ?? undefined}
+              value={value?.dbdContractnumber?.toString() ?? undefined}
               maxLength={51}
-              onChange={(e) => handleChange("collateralNumber", e)}
+              // onChange={(e) => handleChange("dbdContractnumber", e)}
               disabled
             />
           </div>
@@ -70,9 +74,9 @@ export const DBDresponseform: React.FC<Props> = ({ onChange }) => {
           <div className="w-full ">
             <InputText
               placeholder="สถานะคำขอ"
-              value={formData.status ?? undefined}
+              value={value?.statusName ?? undefined}
               maxLength={51}
-              onChange={(e) => handleChange("status", e)}
+              // onChange={(e) => handleChange("statusName", e)}
               disabled
             />
           </div>
@@ -82,9 +86,9 @@ export const DBDresponseform: React.FC<Props> = ({ onChange }) => {
           <div className="w-full">
             <InputText
               placeholder="เหตุผลคำขอถูกปฏิเสธ"
-              value={formData.rejected ?? undefined}
+              value={value?.dbdRejectReason ?? undefined}
               maxLength={51}
-              onChange={(e) => handleChange("rejected", e)}
+              // onChange={(e) => handleChange("dbdRejectReason", e)}
               disabled
             />
           </div>
@@ -94,9 +98,9 @@ export const DBDresponseform: React.FC<Props> = ({ onChange }) => {
           <div className="w-full ">
             <InputText
               placeholder="วันที่พิจารณา"
-              value={formData.considerationDate ?? undefined}
+              value={value?.dbdRegistrationDate ?? undefined}
               maxLength={51}
-              onChange={(e) => handleChange("considerationDate", e)}
+              // onChange={(e) => handleChange("dbdRegistrationDate", e)}
               disabled
             />
           </div>

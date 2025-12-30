@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { ICreditProps, IinsuranceProps, IPersonInfo, IRegistrationGetCancelResponse, IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { ICreditProps, IDbd, IinsuranceProps, IPersonInfo, IRegistrationGetCancelResponse, IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
 import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
 import { useLoading } from "../../../component/ui/loading.component";
@@ -38,7 +38,7 @@ type Params = {
 const InsuranceregistrationCancelPage: React.FC = () => {
     const { id } = useParams<Params>();
     const [mode, setMode] = useState<"edit" | "view">("view");
-
+    const [oldStatus, setOldStatus] = useState<number>(); //doc status id 
     const [status, setStatus] = useState<number>(); //doc status id
     const [isEdit, setIsEdit] = useState<boolean>(); //doc editable 
 
@@ -46,7 +46,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const [assetId, setAssetId] = useState<number[]>([]);
     const [cbsLoanProductSubTypeId, setCbsLoanProductSubTypeId] = useState<number>();
     const [cbsLoanProductTypeId, setCbsLoanProductTypeId] = useState<number>();
-
+    const [dbd, setDbd] = useState<IDbd>({});
     const [dbdData, setDbdData] = useState({}); //ผลการตอบกลับจาก DBD
     const [approvalData, setApprovalData] =
         useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
@@ -103,6 +103,8 @@ const InsuranceregistrationCancelPage: React.FC = () => {
         RequestFormService.getRegistrationChangeById(Number(id))
             .then((res) => {
                 setStatus(res.statusId)
+                setOldStatus(res.oldStatus)
+                setDbd(res);
                 //forperson
                 setGuarantorData(res.oldRequestForm.collacteralOwnerInfos || []);
                 setDebtorData(res.oldRequestForm.debtorInfo || {});
@@ -417,7 +419,8 @@ const InsuranceregistrationCancelPage: React.FC = () => {
         status === 5 ||
         status === 9 ||
         status === 10 ||
-        status === 13;
+        status === 13 ||
+        oldStatus === 18;
 
     return (
         <>
@@ -432,7 +435,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         </div>
                     )}
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
-                        <DBDresponseform />
+                        <DBDresponseform onChange={setDbd} value={dbd}/>
                     </Panel>
                     <Panel header="แก้ไข เปลี่ยนแปลง ยกเลิกสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>
                         <p className="font-bold">การยกเลิกการจดทะเบียนสัญญาหลักประกันทางธุรกิจ</p>
