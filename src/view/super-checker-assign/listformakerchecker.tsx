@@ -307,7 +307,7 @@ const RequestFormListForMakerChecker: React.FC = () => {
                                         <InputText
                                             placeholder="เลขที่บัญชีเงินกู้"
                                             value={search.loanContractNumber ?? undefined}
-                                            maxLength={10}
+                                            maxLength={12}
                                             onChange={(e) => handleSearchChange("loanContractNumber", e)}
                                         />
                                     </BaseForm>
