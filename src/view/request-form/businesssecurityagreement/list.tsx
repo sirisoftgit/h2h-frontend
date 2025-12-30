@@ -155,7 +155,7 @@ const InsuranceregistrationPage: React.FC = () => {
             RequestFormFileAttachmentService.getFileAttachmentTemplate(id ?? "").then(res => {
               const convertLink = [...res.attachmentGroups]
               const errorTemplates: string[] = []
-
+              hideLoading()
               const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
                 if (groupIndex < group.length) {
                   if (group[groupIndex].templates.length > 0) {
@@ -203,7 +203,7 @@ const InsuranceregistrationPage: React.FC = () => {
                   }
                 }
               }
-
+              showLoading()
               recursiveGroup(res.attachmentGroups, 0, 0, 0)
               setSelectCancelReason(res.cancelReasonId ?? 1)
               setCancelReason(res.cancelReasons)

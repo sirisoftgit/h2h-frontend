@@ -155,12 +155,13 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     witness1: res.oldRequestForm.witness1,
                 });
                 setPolicyData(res.oldRequestForm.assetItem || {});
+                hideLoading()
                 if (true) {//download old files
                     showLoading();
                     RequestFormFileAttachmentService.getFileAttachmentTemplate(res.oldRequestForm.requestFormId ?? "").then(res => {
                         const convertLink = [...res.attachmentGroups]
                         const errorTemplates: string[] = []
-
+                        hideLoading()
                         const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
                             if (groupIndex < group.length) {
                                 if (group[groupIndex].templates.length > 0) {
@@ -212,7 +213,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     })
                 }
                 //---------
-
+                showLoading()
                 setCbsLoanProductSubTypeId(res.cbsLoanProductSubTypeId)
                 setCbsLoanProductTypeId(res.cbsLoanProductTypeId)
 
@@ -242,10 +243,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     if ((res.statusId ?? 0) >= 3) {
                         showLoading();
                         RequestFormFileAttachmentService.getFileAttachmentTemplate(res.requestFormId ?? "").then(res => {
-                            hideLoading()
                             const convertLink = [...res.attachmentGroups]
                             const errorTemplates: string[] = []
-
+                            hideLoading()
                             const recursiveGroupChange = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
                                 if (groupIndex < group.length) {
                                     if (group[groupIndex].templates.length > 0) {
@@ -1281,7 +1281,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         </div>
                     )}
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
-                        <DBDresponseform onChange={setDbd} value={dbd}/>
+                        <DBDresponseform onChange={setDbd} value={dbd} />
                     </Panel>
 
                     <Panel header="แก้ไข/เปลี่ยนแปลงสัญญาหลักประกัน" defaultOpen={true}>

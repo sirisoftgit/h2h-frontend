@@ -116,12 +116,13 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     witness1: res.oldRequestForm.witness1,
                 });
                 setPolicyData(res.oldRequestForm.assetItem || {});
+                hideLoading()
                 if (true) {//download old files
                     showLoading();
                     RequestFormFileAttachmentService.getFileAttachmentTemplate(res.oldRequestForm.requestFormId ?? "").then(res => {
                         const convertLink = [...res.attachmentGroups]
                         const errorTemplates: string[] = []
-
+                        hideLoading()
                         const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
                             if (groupIndex < group.length) {
                                 if (group[groupIndex].templates.length > 0) {
@@ -173,7 +174,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     })
                 }
                 //---------
-
+                showLoading()
                 setCbsLoanProductSubTypeId(res.cbsLoanProductSubTypeId)
                 setCbsLoanProductTypeId(res.cbsLoanProductTypeId)
 
@@ -201,12 +202,12 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     if ((res.statusId ?? 0) >= 3) {
                         showLoading();
                         RequestFormFileAttachmentService.getFileAttachmentTemplate(res.requestFormId ?? "").then(res => {
-                            hideLoading()
+                            
                             setCancelReason(res.cancelReasons)
                             setSelectCancelReason(res.cancelReasonId)
                             const convertLink = [...res.attachmentGroups]
                             const errorTemplates: string[] = []
-
+                            hideLoading()
                             const recursiveGroupChange = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
                                 if (groupIndex < group.length) {
                                     if (group[groupIndex].templates.length > 0) {
