@@ -72,7 +72,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const [debtorData, setDebtorData] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
   const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
   const [policyData, setPolicyData] = useState<IAssetItem>({});
-  const [dbd, setDbd] = useState<IDbd>({}); 
+  const [dbd, setDbd] = useState<IDbd>({});
   // รายละเอียดหลักประกัน
   const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
   const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
@@ -665,7 +665,7 @@ const InsuranceregistrationPage: React.FC = () => {
               if (!data.machineQuantity) errorInput.push(`assetItemMachine[${index}].machineQuantity`);
               if (!data.assetBahtAmount) errorInput.push(`assetItemMachine[${index}].assetBahtAmount`);
               if (!data.guaranteeBahtAmount) errorInput.push(`assetItemMachine[${index}].guaranteeBahtAmount`);
-              if (!data.registraName) errorInput.push(`assetItemMachine[${index}].registraName`);
+
 
               if (!data.otherCreditorAddress?.addressNumber)
                 errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.addressNumber`);
@@ -697,6 +697,12 @@ const InsuranceregistrationPage: React.FC = () => {
               if (data.isRegisteredNumber === true && !data.referenceMachineDocumentNumber) {
                 errorInput.push(`assetItemMachine[${index}].referenceMachineDocumentNumber`);
               }
+
+              if (data.isRegisteredNumber === true && !data.registraName) {
+                errorInput.push(`assetItemMachine[${index}].registraName`);
+              }
+
+              // if (!data.registraName) errorInput.push(`assetItemMachine[${index}].registraName`);
 
               if (data.isRegisteredNumber === false && !data.machineType) {
                 errorInput.push(`assetItemMachine[${index}].machineType`);
