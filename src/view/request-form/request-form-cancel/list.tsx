@@ -99,7 +99,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
             setUrlByRole("request-form")
         }
 
-        showLoading();
+        showLoading("จดแก้ไข");
         RequestFormService.getRegistrationChangeById(Number(id))
             .then((res) => {
                 setStatus(res.statusId)
@@ -116,13 +116,13 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     witness1: res.oldRequestForm.witness1,
                 });
                 setPolicyData(res.oldRequestForm.assetItem || {});
-                hideLoading()
+                hideLoading("จดแก้ไข")
                 if (true) {//download old files
-                    showLoading();
+                    showLoading("จดแก้ไข");
                     RequestFormFileAttachmentService.getFileAttachmentTemplate(res.oldRequestForm.requestFormId ?? "").then(res => {
                         const convertLink = [...res.attachmentGroups]
                         const errorTemplates: string[] = []
-                        hideLoading()
+                        hideLoading("จดแก้ไข")
                         const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
                             if (groupIndex < group.length) {
                                 if (group[groupIndex].templates.length > 0) {
@@ -133,15 +133,15 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                                                     return
                                                 }
-                                                showLoading()
+                                                showLoading("จดแก้ไข")
                                                 api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
                                                     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                                                    hideLoading()
+                                                    hideLoading("จดแก้ไข")
                                                 }).catch(error => {
                                                     console.error(error)
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                                                    hideLoading()
+                                                    hideLoading("จดแก้ไข")
                                                 })
                                             }
                                             else {
@@ -170,11 +170,11 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         recursiveGroup(res.attachmentGroups, 0, 0, 0)
                     }).catch(err => {
                         error({ title: err.error })
-                        hideLoading()
+                        hideLoading("จดแก้ไข")
                     })
                 }
                 //---------
-                showLoading()
+                showLoading("จดแก้ไข")
                 setCbsLoanProductSubTypeId(res.cbsLoanProductSubTypeId)
                 setCbsLoanProductTypeId(res.cbsLoanProductTypeId)
 
@@ -187,27 +187,27 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                 });
 
                 setAssetId(res.assetItem?.assetTypeId || [])
-                hideLoading();
+                hideLoading("จดแก้ไข");
 
                 if ((res.statusId ?? 0) >= 2) {
-                    showLoading()
+                    showLoading("จดแก้ไข")
                     api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
                         setDownloadUrl(newlink)
-                        hideLoading()
+                        hideLoading("จดแก้ไข")
                     }).catch(error => {
                         console.error(error)
-                        hideLoading()
+                        hideLoading("จดแก้ไข")
                     })
                     //get new request template
                     if ((res.statusId ?? 0) >= 3) {
-                        showLoading();
+                        showLoading("จดแก้ไข");
                         RequestFormFileAttachmentService.getFileAttachmentTemplate(res.requestFormId ?? "").then(res => {
                             
                             setCancelReason(res.cancelReasons)
                             setSelectCancelReason(res.cancelReasonId)
                             const convertLink = [...res.attachmentGroups]
                             const errorTemplates: string[] = []
-                            hideLoading()
+                            hideLoading("จดแก้ไข")
                             const recursiveGroupChange = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
                                 if (groupIndex < group.length) {
                                     if (group[groupIndex].templates.length > 0) {
@@ -218,15 +218,15 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                                         recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
                                                         return
                                                     }
-                                                    showLoading()
+                                                    showLoading("จดแก้ไข")
                                                     api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
                                                         group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                                                         recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
-                                                        hideLoading()
+                                                        hideLoading("จดแก้ไข")
                                                     }).catch(error => {
                                                         console.error(error)
                                                         recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
-                                                        hideLoading()
+                                                        hideLoading("จดแก้ไข")
                                                     })
                                                 }
                                                 else {
@@ -259,14 +259,14 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                             recursiveGroupChange(res.attachmentGroups, 0, 0, 0)
                         }).catch(err => {
                             error({ title: err.error })
-                            hideLoading()
+                            hideLoading("จดแก้ไข")
                         })
                     }
                 }
             })
             .catch((err) => {
                 error({ title: err.error });
-                hideLoading();
+                hideLoading("จดแก้ไข");
             });
 
     }, [mode, id]);
