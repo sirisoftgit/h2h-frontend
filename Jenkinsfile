@@ -20,12 +20,12 @@ pipeline {
     }
 
     stages {
+        stage('Install Dependencies') {
         when {
             expression {
                 return env.GIT_BRANCH == 'origin/dev' || env.GIT_BRANCH == 'origin/uat'
             }
         }
-        stage('Install Dependencies') {
             steps {
                 sh 'node -v'
                 sh 'npm -v'
