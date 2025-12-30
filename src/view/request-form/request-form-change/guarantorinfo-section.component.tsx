@@ -54,7 +54,7 @@ interface Props {
     submitedlist?: boolean
     isEdit: boolean
 }
-const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id, control, isEdit ,submitedlist }) => {
+const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id, control, isEdit, submitedlist }) => {
 
     const [submited, setSubmited] = useState<boolean>(false);
 
@@ -173,9 +173,9 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
         popupRef.current?.closePopup();
     };
     const handleGetData = () => {
-        showLoading();
         if (id && id.length > 0) {
             id.forEach((itemId) => {
+                showLoading();
                 RequestFormService.getRegistrationCreate(itemId)
                     .then((res) => {
                         setProvinceDropDown(res.provinces);
@@ -483,7 +483,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 value={formData.address?.postalCode ?? undefined}
                                 onChange={(e) => handleChange(["address", "postalCode"], e)}
                                 required
-                                submited={submited || submitedlist  }
+                                submited={submited || submitedlist}
                                 disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>

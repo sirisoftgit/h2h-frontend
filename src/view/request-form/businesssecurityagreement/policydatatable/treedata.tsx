@@ -137,7 +137,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
 
 
   const handleGetData = () => {
-    showLoading();
+    showLoading("tree");
     if (id && id.length > 0) {
       id.forEach((itemId) => {
         RequestFormService.getRegistrationCreate(itemId)
@@ -147,11 +147,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
             setSubDistrictDropDown(res.subDistricts);
             setTitleDeedDropDown(res.titleDeeds)
             setTreeTypeDropDown(res.treeTypeOption)
-            hideLoading();
+            hideLoading("tree");
           })
           .catch((err) => {
             error({ title: err.error });
-            hideLoading();
+            hideLoading("tree");
           });
       })
     };

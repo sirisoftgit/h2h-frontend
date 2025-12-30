@@ -58,7 +58,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   const [showForm, setShowForm] = useState(false);
   const { showLoading, hideLoading } = useLoading();
   const handleGetData = () => {
-    showLoading();
+    showLoading("claim");
     if (id && id.length > 0) {
       id.forEach((itemId) => {
         RequestFormService.getRegistrationCreate(5)
@@ -69,8 +69,10 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             setClaimSpecificDebtorropDown(res.claimspecificDebtor);
             setPrefixDropDown(res.prefixs);
             setIdentificationDocumentTypeMasterDropDown(res.identificationDocumentType)
+             hideLoading("claim");
           })
           .catch(() => { });
+        hideLoading("claim");
       });
     }
 
