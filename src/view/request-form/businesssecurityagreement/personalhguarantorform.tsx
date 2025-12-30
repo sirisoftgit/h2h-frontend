@@ -279,12 +279,16 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
             },
             {
               header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                return Is
+                  ? data.juristicInfo?.juristicNameTh 
+                  : `${data.individualInfo?.firstNameTh ?? ""} ${data.individualInfo?.lastNameTh ?? ""}`;
               },
             },
             {
-              header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                return data.individualInfo?.identificationDocumentValue
+              header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                return Is
+                  ? data.juristicInfo?.registrationNumber 
+                  : data.individualInfo?.identificationDocumentValue; 
               },
             },
             {
@@ -873,7 +877,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
               />
             </BaseForm>}
 
-            {Is && <BaseForm required label="เลขทะเบียนนิติบุลคล">
+            {Is && <BaseForm required label="เลขทะเบียนนิติบุคคล">
               <InputText
                 placeholder="เลขทะเบียนนิติบุลคล"
                 maxLength={10}
