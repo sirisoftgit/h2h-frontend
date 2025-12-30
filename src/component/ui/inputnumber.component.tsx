@@ -86,7 +86,7 @@ const InputNumberFormat = memo(
       }
     }
 
-    const isEmpty = value === null || value === undefined;
+    const isEmpty = value === null || value === undefined ||  value === 0;
 
     const isError =
       !!forceErrorMessage ||
