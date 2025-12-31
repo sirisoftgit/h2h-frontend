@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Layout from "../../../component/ui/layout.component";
 import Panel from "../../../component/ui/panel.component";
 import PopupDialog, {
@@ -46,6 +46,7 @@ type Params = {
 
 const InsuranceregistrationPage: React.FC = () => {
   const { id } = useParams<Params>();
+  const navigate = useNavigate();
 
   const [assetId, setAssetId] = useState<number[]>([]);
 
@@ -814,6 +815,7 @@ const InsuranceregistrationPage: React.FC = () => {
               popupRef.current?.closePopup();
               error({ title: err.error });
               hideLoading();
+              navigate(saveMode === "save" ? '/request-form' : 'maker-checker-task');
             });
         }
       },

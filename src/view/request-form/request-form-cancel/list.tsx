@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ICreditProps, IDbd, IinsuranceProps, IPersonInfo, IRegistrationGetCancelResponse, IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
 import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
@@ -36,6 +36,7 @@ type Params = {
 };
 
 const InsuranceregistrationCancelPage: React.FC = () => {
+    const navigate = useNavigate();
     const { id } = useParams<Params>();
     const [mode, setMode] = useState<"edit" | "view">("view");
     const [oldStatus, setOldStatus] = useState<number>(); //doc status id 
@@ -388,6 +389,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         .catch((err) => {
                             error({ title: err.error });
                             hideLoading();
+                            navigate(saveMode === "save" ? '/request-form' : 'maker-checker-task');
                         });
                 }
             },

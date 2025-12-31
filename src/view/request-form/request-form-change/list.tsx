@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import PopupDialog, { IPopupRef } from "../../../component/ui/popupdialog.component";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
@@ -43,6 +43,7 @@ type Params = {
 };
 
 const InsuranceregistrationChangePage: React.FC = () => {
+    const navigate = useNavigate();
     const { id } = useParams<Params>();
     const [mode, setMode] = useState<"edit" | "view">("view");
 
@@ -956,6 +957,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             popupRef.current?.closePopup();
                             error({ title: err.error });
                             hideLoading();
+                            navigate(saveMode === "save" ? '/request-form' : 'maker-checker-task');
                         });
                 }
 
