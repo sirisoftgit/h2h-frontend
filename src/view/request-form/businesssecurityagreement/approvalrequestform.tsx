@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import { IBaacBranchMaster } from "../../../model/master/masterdata.model";
 import RequestFormService from "../../../service/requestform.service";
 import BaseForm from "../../../component/ui/baseform.component";
@@ -129,6 +129,7 @@ export const Approvalrequestform: React.FC<Props> = ({
               required
               submited={submited}
               disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
+              minDate={dayjs().startOf("day")}
             />
           </div>
         </BaseForm>

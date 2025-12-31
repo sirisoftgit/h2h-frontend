@@ -32,7 +32,7 @@ interface ICalendarOptionsProps {
   submited?: boolean,
   forceErrorMessage?: string;
   disabled?: boolean;
-
+  minDate?: Dayjs | string;
 }
 
 // Locale Buddhist
@@ -67,11 +67,17 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
   errorColor = "RED.600",
   submited = false,
   forceErrorMessage = undefined,
-  disabled = false
+  disabled = false,
+  minDate,
 
 }) => {
   const [isDirty, setIsDirty] = React.useState(false);
-
+  const minDateValue: Dayjs | null =
+    typeof minDate === "string"
+      ? minDate.trim() === ""
+        ? null
+        : dayjs(minDate)
+      : minDate ?? null;
   const getColorValue = (colorKey?: string): string | undefined => {
     if (!colorKey) return undefined;
     const [group, shade] = colorKey.split(".");
@@ -185,6 +191,10 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
                 } else return value.format("BBBB");
               }}
               disabled={disabled}
+              disabledDate={(current) => {
+                if (!minDateValue) return false;
+                return current.isBefore(minDateValue, pickerType === "date" ? "day" : pickerType);
+              }}
             />
           )}
 
