@@ -338,6 +338,8 @@ export const DbdAccountTypeMaster: React.FC = () => {
                     };
                     handleSearch(p);
                 }}
+                page={pagging.page}
+                itemsPerPage={pagging.size}
                 totalItem={totalItem}
                 totalPage={totalPage}
             />
