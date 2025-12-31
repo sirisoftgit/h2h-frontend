@@ -949,7 +949,7 @@ const InsuranceregistrationPage: React.FC = () => {
     status === 10 ||
     status === 13 ||
     oldStatus === 18;
-
+    console.log("status",status)
 
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
