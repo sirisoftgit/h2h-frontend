@@ -137,9 +137,9 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ชื่อผู้มีบัญชีร่วม" required>
+              <BaseForm label="ชื่อบัญชีเงินฝาก" required>
                 <InputText
-                  placeholder="ชื่อผู้มีบัญชีร่วม"
+                  placeholder="ชื่อบัญชีเงินฝาก"
                   value={selectedDeposit?.accountName ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange("accountName", e)}
@@ -149,9 +149,9 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="สาขาที่เปิดบัญชีเงินฝาก" required>
+              <BaseForm label="สาขาที่เป็นเจ้าของบัญชีเงินฝาก" required>
                 <InputText
-                  placeholder="สาขาที่เปิดบัญชีเงินฝาก"
+                  placeholder="สาขาที่เป็นเจ้าของบัญชีเงินฝาก"
                   value={selectedDeposit?.branchName ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange("branchName", e)}

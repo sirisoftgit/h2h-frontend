@@ -89,7 +89,7 @@ export const DepositForm: React.FC<Props> = ({ onChange }) => {
         </div>
 
         <div className="w-[calc(50%-8px)]">
-          <BaseForm label="ชื่อผู้มีบัญชีร่วม" required>
+          <BaseForm label="ชื่อบัญชีเงินฝาก" required>
             <Dropdown
               data={jointNameDropDown}
               value={formData.jointName ?? undefined}
