@@ -217,7 +217,7 @@ export const DepositAccountMapping: React.FC = () => {
                 const cbsAccountTypeId = res.cbsProductTypeMaster?.cbsAccountTypeId || 0;
 
                 loadCbsAccountFormDropdown();
-                loadCbsProductFormDropdown(res.dbdAccountTypeId);
+                loadCbsProductFormDropdown(cbsAccountTypeId);
                 loadDbdAccountFormDropdown();
 
                 setFormData({
