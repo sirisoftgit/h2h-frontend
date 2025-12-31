@@ -197,6 +197,9 @@ const RequestFormList: React.FC = () => {
     const handleSearchClear = () => {
         setSearch({});
         setAssetTypeId([])
+        const p = { ...pagging, page: 1 };
+                  setPagging(p);
+                  handleGetData(p);
     }
 
     return (

@@ -93,6 +93,9 @@ const SuperCheckerAssignTask: React.FC = () => {
 
     const handleSearchClear = () => {
         setSearch({});
+        const p = { ...pagging, page: 1 };
+                  setPagging(p);
+                  handleGetData(p);
     }
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {
