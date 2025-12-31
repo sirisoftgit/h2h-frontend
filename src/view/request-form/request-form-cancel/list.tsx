@@ -112,6 +112,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                 setDebtorData(res.oldRequestForm.debtorInfo || {});
                 setApprovalData(res.oldRequestForm);
                 setCreditData(res.oldRequestForm);
+                setRejectReason(res.rejectReason || '')
                 setInsuranceData({
                     assignedRM1: res.oldRequestForm.assignedRM1,
                     assignedRm2: res.oldRequestForm.assignedRm2,
@@ -437,7 +438,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                             <span className="font-semibold mr-1">
                                 หมายเหตุการไม่อนุมัติ :
                             </span>
-                            <span >ข้อมูลสัญญาหลักประกันและเอกสารแนบไม่ถูกต้อง</span>
+                            <span >{rejectReason}</span>
                         </div>
                     )}
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>

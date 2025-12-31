@@ -34,6 +34,7 @@ export interface IRegistrationGetEditChangeResponse {
     statusName?: string
     dbdRejectReason?: string
     dbdRegistrationDate?: string
+    rejectReason?: string
 }
 
 export interface IRegistrationPayloadForChange extends IRequestForm {

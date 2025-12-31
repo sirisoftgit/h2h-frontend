@@ -140,6 +140,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
         showLoading("จดแก้ไข");
         RequestFormService.getRegistrationChangeById(Number(id))
             .then((res) => {
+                setRejectReason(res.rejectReason || '')
                 setStatus(res.statusId)
                 setOldStatus(res.oldStatus)
                 setDbd(res);
@@ -1290,7 +1291,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             <span className="font-semibold mr-1">
                                 หมายเหตุการไม่อนุมัติ :
                             </span>
-                            <span>ข้อมูลสัญญาหลักประกันและเอกสารแนบไม่ถูกต้อง</span>
+                            <span>{rejectReason}</span>
                         </div>
                     )}
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>

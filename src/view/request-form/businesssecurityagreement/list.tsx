@@ -72,6 +72,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const [guarantorData, setGuarantorData] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
   const [debtorData, setDebtorData] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
   const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
+  const [rejectReason, setRejectReason] = useState<string>(""); //ข้อมูลสัญญาเงินกู้
   const [policyData, setPolicyData] = useState<IAssetItem>({});
   const [dbd, setDbd] = useState<IDbd>({});
   // รายละเอียดหลักประกัน
@@ -97,7 +98,6 @@ const InsuranceregistrationPage: React.FC = () => {
   const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
   const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
 
-  const [rejectReason, setRejectReason] = useState<string>()
   const [rejectDraftReason, setRejectDraftReason] = useState<string>()
 
   const location = useLocation();
@@ -121,6 +121,7 @@ const InsuranceregistrationPage: React.FC = () => {
         setStatus(res.statusId)
         setOldStatus(res.oldStatus)
         setIsEdit(res.isEdit)
+        setRejectReason(res.rejectReason || '')
         setApprovalData(res);
         setCreditData(res);
         setDbd(res);
@@ -231,7 +232,6 @@ const InsuranceregistrationPage: React.FC = () => {
   const { openConfirmDialog } = useDialog();
   const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject" | "send approve" | "reject approve" | "save approve") => {
     if (saveMode === "reject") {
-      setRejectReason(undefined)
       popupRejectRef.current?.openPopup()
       return
     }
@@ -962,7 +962,7 @@ const InsuranceregistrationPage: React.FC = () => {
               <span className="font-semibold mr-1">
                 หมายเหตุการไม่อนุมัติ :
               </span>
-              <span>ข้อมูลสัญญาหลักประกันและเอกสารแนบไม่ถูกต้อง</span>
+              <span>{rejectReason}</span>
             </div>
           )}
 
