@@ -40,9 +40,10 @@ interface IMachineProps {
   isEdit: boolean
   status?: number
   submitedlist?: boolean
+  modeChange?: boolean
 }
 
-export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, submitedlist, status = 0 }) => {
+export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, submitedlist, status = 0, modeChange = undefined }) => {
   const popupRef = useRef<IPopupRef>(null);
 
   const [submited, setSubmited] = useState<boolean>(false);
@@ -170,7 +171,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
     selectedMachine?.otherCreditorAddress?.postalCode,
   ]);
 
-  
+
 
 
   useEffect(() => {
@@ -2755,11 +2756,20 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                     showPagging={false}
                   />
                 </div>
-
-
               </>
             )}
           </div>
+          {modeChange && (
+            <div className="w-[calc(100%-8px)] ">
+              <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
+                <textarea value={selectedMachine?.changeDetail}
+                  onChange={(e) => handleChange("changeDetail", e.target.value)}
+                  className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                  placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
+                </textarea>
+              </BaseForm>
+            </div>
+          )}
         </div>
 
         {/* ปุ่มด้านล่าง */}

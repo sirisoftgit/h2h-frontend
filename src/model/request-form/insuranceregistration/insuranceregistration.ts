@@ -17,6 +17,8 @@ export interface IRegistrationGetEditResponse {
   assignedRM1?: IEmployeeProps;
   assignedRm2?: number;
   witness1?: number;
+  assignedRM2?: IEmployeeProps
+  witness_1?: IEmployeeProps
   cbsLoanProductSubTypeId?: number;
   cbsLoanProductTypeId?: number;
   isEdit?: boolean;
@@ -26,6 +28,7 @@ export interface IRegistrationGetEditResponse {
   statusName?: string
   dbdRejectReason?: string
   dbdRegistrationDate?: string
+  rejectReason?: string
 }
 
 export interface IRegistrationGetCancelResponse extends IRegistrationGetEditResponse {
@@ -210,6 +213,8 @@ export interface IEmployeeProps {
 export interface IinsuranceProps {
   assignedRm2?: number
   witness1?: number
+  assignedRM2?: IEmployeeProps
+  witness_1?: IEmployeeProps
   assignedRM1?: IEmployeeProps
   collacteralOwnerPartner?: string
 }
@@ -227,8 +232,16 @@ export interface IRm2Props {
 
 export interface IDbd {
   requestFormNumber?: number
-  dbdContractnumber?: number
+  dbdCollateralContractNumber?: number
   statusName?: string
   dbdRejectReason?: string
-  dbdRegistrationDate?: string
-}
+  dbdRegisterationDate?: string
+} 
+
+export interface ILoanContract  {
+  cbsLoanProductTypeId?: number
+  loanContractNumber?: string
+  loanAccountCloseDate?: string
+  dbdCollateralContractNumber?: string
+  registrationDate?: string
+} 

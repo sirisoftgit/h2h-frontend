@@ -58,7 +58,8 @@ export default function LoginPage() {
           isSuperChecker: res.isSuperChecker,
           isLoanOfficer: res.isLoanOfficer,
           orgBranchCode: res.orgBranchCode,
-          branchName: res.branchName
+          branchName: res.branchName,
+          navigatePath: res.navigatePath
         };
         login(userData, res);
         navigate(res.navigatePath)

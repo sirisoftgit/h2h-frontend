@@ -197,6 +197,9 @@ const RequestFormList: React.FC = () => {
     const handleSearchClear = () => {
         setSearch({});
         setAssetTypeId([])
+        const p = { ...pagging, page: 1 };
+                  setPagging(p);
+                  handleGetData(p);
     }
 
     return (
@@ -221,7 +224,7 @@ const RequestFormList: React.FC = () => {
                 <div className="mt-[20px]">
                     <PanelSearch>
                         <div className="text-[#404040]">
-                            <BaseForm className="text-[14px]" label="ประเภทหลักทรัพย์">
+                            <BaseForm className="text-[14px]" label="ประเภทหลักประกัน">
                             </BaseForm>
                             <div className="mt-[12px] w-full min-h-[10px] px-[16px] py-[24px] border border-[#CED4DA] rounded-[6px]">
                                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-[16px]">

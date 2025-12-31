@@ -13,6 +13,7 @@ export interface IUser {
   isChecker: boolean
   isSuperChecker: boolean
   isLoanOfficer: boolean
+  navigatePath: string
 }
 
 export interface LoginResponse {

@@ -291,7 +291,6 @@ export const DbdAccountTypeMaster: React.FC = () => {
                         key: "dbdAccountTypeName",
                         class: "whitespace-nowrap",
                         truncate: true,
-                        width: "14rem",
                     },
                     {
                         header: "สร้างโดย",
@@ -305,7 +304,6 @@ export const DbdAccountTypeMaster: React.FC = () => {
                         type: "datetime",
                         class: "whitespace-nowrap",
                         truncate: true,
-                        width: "10rem",
                     },
                     {
                         header: "แก้ไขโดย",
@@ -320,7 +318,6 @@ export const DbdAccountTypeMaster: React.FC = () => {
                         type: "datetime",
                         class: "whitespace-nowrap",
                         truncate: true,
-                        width: "10rem",
                     },
                 ]}
                 onPageChange={(newPage) => {
@@ -341,6 +338,8 @@ export const DbdAccountTypeMaster: React.FC = () => {
                     };
                     handleSearch(p);
                 }}
+                page={pagging.page}
+                itemsPerPage={pagging.size}
                 totalItem={totalItem}
                 totalPage={totalPage}
             />

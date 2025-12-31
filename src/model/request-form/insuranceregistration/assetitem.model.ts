@@ -9,11 +9,11 @@ export interface IAssetItem {
   assetItemMachine?: IAssetItemMachine[];
   assetItemRentalRight?: IAssetItemRentalRight[];
   assetItemTree?: IAssetItemTree[];
-
 }
 
 export interface IAssetItemClaimRight {
   assetItemClaimRightId?: number;
+  changeDetail?: string
   assetGroupId?: number;
   collateralOwnerId?: number;
   claimAccountType?: string;
@@ -96,11 +96,13 @@ export interface IAssetItemDepositAccount {
   snapDbdDepositAccountTypeCode?: string;
   snapDbdDepositAccountTypeName?: string;
   collacteralOwnerInfos?: IPersonInfo[];
+  changeDetail?: string
 }
 
 export interface IAssetItemInventoryGoods {
   assetItemInventoryGoodsId?: number;
   assetGroupId?: number;
+  changeDetail?: string
   collateralOwnerId?: number;
   cbsCollateralNumber?: number
   inventoryGoodsTypeDetail?: string
@@ -148,6 +150,7 @@ export interface IAssetItemMachine {
   assetItemMachineId?: number;
   assetGroupId?: number;
   assetCategory?: string
+  changeDetail?: string
   collateralOwnerId?: number;
   machineRegisterationDocumentDate?: string
   addressId?: number;
@@ -221,6 +224,7 @@ export interface IAssetItemRentalRight {
   assetItemRentalRightId?: number;
   address?: IAddress;
   assetGroupId?: number;
+  changeDetail?: string
   collateralOwnerId?: number;
   // expiredDate?: Date;
   rentalBankName?: string
@@ -280,6 +284,7 @@ export interface IAssetItemRentalRight {
 export interface IAssetItemTree {
   iAssetTree?: IAssetItemTree[]
   treeTypes: ITreeType[];
+  changeDetail?: string
   assetBahtAmount: number;
   assetCurrencyAmount: number;
   assetCurrencyCode: string;

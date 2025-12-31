@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ICreditProps, IDbd, IinsuranceProps, IPersonInfo, IRegistrationGetCancelResponse, IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
 import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
@@ -36,6 +36,7 @@ type Params = {
 };
 
 const InsuranceregistrationCancelPage: React.FC = () => {
+    const navigate = useNavigate();
     const { id } = useParams<Params>();
     const [mode, setMode] = useState<"edit" | "view">("view");
     const [oldStatus, setOldStatus] = useState<number>(); //doc status id 
@@ -111,10 +112,13 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                 setDebtorData(res.oldRequestForm.debtorInfo || {});
                 setApprovalData(res.oldRequestForm);
                 setCreditData(res.oldRequestForm);
+                setRejectReason(res.rejectReason || '')
                 setInsuranceData({
                     assignedRM1: res.oldRequestForm.assignedRM1,
                     assignedRm2: res.oldRequestForm.assignedRm2,
                     witness1: res.oldRequestForm.witness1,
+                    witness_1:res.oldRequestForm.witness_1,
+                    assignedRM2:res.oldRequestForm.assignedRM2
                 });
                 setPolicyData(res.oldRequestForm.assetItem || {});
                 hideLoading("จดยกเลิก")
@@ -135,7 +139,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                                     return
                                                 }
                                                 showLoading("จดยกเลิก")
-                                                api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                                                api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                                                     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                                                     hideLoading("จดยกเลิก")
@@ -192,7 +196,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
 
                 if ((res.statusId ?? 0) >= 2) {
                     showLoading("จดยกเลิก")
-                    api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
+                    api.downloadFile("/api/registeration/pdf/" + id,'รายงาน').then(newlink => {
                         setDownloadUrl(newlink)
                         hideLoading("จดยกเลิก")
                     }).catch(error => {
@@ -220,7 +224,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                                         return
                                                     }
                                                     showLoading("จดยกเลิก")
-                                                    api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                                                    api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                                                         group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                                                         recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
                                                         hideLoading("จดยกเลิก")
@@ -386,6 +390,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         .catch((err) => {
                             error({ title: err.error });
                             hideLoading();
+                            navigate(saveMode === "save" ? '/request-form' : 'maker-checker-task');
                         });
                 }
             },
@@ -433,7 +438,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                             <span className="font-semibold mr-1">
                                 หมายเหตุการไม่อนุมัติ :
                             </span>
-                            <span >ข้อมูลสัญญาหลักประกันและเอกสารแนบไม่ถูกต้อง</span>
+                            <span >{rejectReason}</span>
                         </div>
                     )}
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>

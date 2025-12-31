@@ -59,13 +59,19 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
 
         //ไฟล์ถูกต้องให้ทำต่อ
         const fileBuffer: File = new File([file], file.name, { type: file.type });
-        const fileBufferURL: string = URL.createObjectURL(file)
+
+        const blobUrl = URL.createObjectURL(fileBuffer);
+        const fileBufferURL = `${blobUrl}#${encodeURIComponent(fileBuffer.name)}`;
+
+        console.log("blobUrl:", blobUrl);
+        console.log("fileBufferURL:", fileBufferURL);
+
         newFilesInput.push({
           name: fileBuffer.name,
           link: fileBufferURL,
           file: fileBuffer,
           isDelete: false,
-        })
+        });
       } else {//ไม่มีให้บันทึก error
         errorList.push({ fileName: "ไม่พบชื่อไฟล์", index: index, errorMessage: "ไม่พบไฟล์หรือไฟล์ว่างเปล่า" })
       }

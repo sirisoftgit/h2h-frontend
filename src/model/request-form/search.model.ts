@@ -15,6 +15,8 @@ export interface IAssetItemForCreate {
 
 export interface IDataForCreate {
     requestFormId: number
+    assetTypeName?: string
+    cbsLoanProductTypeName?: string
     requestType: string
     referenceRequestFormId: unknown
     dbdFinancialInstituteCode: unknown

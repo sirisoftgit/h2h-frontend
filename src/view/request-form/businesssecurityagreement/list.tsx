@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Layout from "../../../component/ui/layout.component";
 import Panel from "../../../component/ui/panel.component";
 import PopupDialog, {
@@ -46,6 +46,7 @@ type Params = {
 
 const InsuranceregistrationPage: React.FC = () => {
   const { id } = useParams<Params>();
+  const navigate = useNavigate();
 
   const [assetId, setAssetId] = useState<number[]>([]);
 
@@ -71,6 +72,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const [guarantorData, setGuarantorData] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
   const [debtorData, setDebtorData] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
   const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
+  const [rejectReason, setRejectReason] = useState<string>(""); //ข้อมูลสัญญาเงินกู้
   const [policyData, setPolicyData] = useState<IAssetItem>({});
   const [dbd, setDbd] = useState<IDbd>({});
   // รายละเอียดหลักประกัน
@@ -96,7 +98,6 @@ const InsuranceregistrationPage: React.FC = () => {
   const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
   const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
 
-  const [rejectReason, setRejectReason] = useState<string>()
   const [rejectDraftReason, setRejectDraftReason] = useState<string>()
 
   const location = useLocation();
@@ -120,6 +121,7 @@ const InsuranceregistrationPage: React.FC = () => {
         setStatus(res.statusId)
         setOldStatus(res.oldStatus)
         setIsEdit(res.isEdit)
+        setRejectReason(res.rejectReason || '')
         setApprovalData(res);
         setCreditData(res);
         setDbd(res);
@@ -132,6 +134,8 @@ const InsuranceregistrationPage: React.FC = () => {
           assignedRM1: res.assignedRM1,
           assignedRm2: res.assignedRm2,
           witness1: res.witness1,
+          witness_1:res.witness_1,
+          assignedRM2:res.assignedRM2
           // payarn: ... (ถ้ามีใน res ก็ใส่)
         });
         setPolicyData(res.assetItem || {});
@@ -142,7 +146,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
         if ((res.statusId ?? 0) >= 2) {
           showLoading("จดใหม่2")
-          api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
+          api.downloadFile("/api/registeration/pdf/" + id,'รายงาน').then(newlink => {
             setDownloadUrl(newlink)
             hideLoading("จดใหม่2")
           }).catch(error => {
@@ -167,7 +171,7 @@ const InsuranceregistrationPage: React.FC = () => {
                             return
                           }
                           showLoading("จดใหม่4")
-                          api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                          api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                             group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                             hideLoading("จดใหม่4")
@@ -228,7 +232,6 @@ const InsuranceregistrationPage: React.FC = () => {
   const { openConfirmDialog } = useDialog();
   const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject" | "send approve" | "reject approve" | "save approve") => {
     if (saveMode === "reject") {
-      setRejectReason(undefined)
       popupRejectRef.current?.openPopup()
       return
     }
@@ -812,6 +815,7 @@ const InsuranceregistrationPage: React.FC = () => {
               popupRef.current?.closePopup();
               error({ title: err.error });
               hideLoading();
+              navigate(saveMode === "save" ? '/request-form' : 'maker-checker-task');
             });
         }
       },
@@ -945,7 +949,7 @@ const InsuranceregistrationPage: React.FC = () => {
     status === 10 ||
     status === 13 ||
     oldStatus === 18;
-
+    console.log("status",status)
 
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
@@ -958,7 +962,7 @@ const InsuranceregistrationPage: React.FC = () => {
               <span className="font-semibold mr-1">
                 หมายเหตุการไม่อนุมัติ :
               </span>
-              <span>ข้อมูลสัญญาหลักประกันและเอกสารแนบไม่ถูกต้อง</span>
+              <span>{rejectReason}</span>
             </div>
           )}
 

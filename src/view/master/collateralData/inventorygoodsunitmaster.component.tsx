@@ -210,6 +210,9 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
     setSearchText({
       dbdInventoryGoodsUnitName: undefined,
     });
+     const p = { ...pagging, page: 1 };
+                  setPagging(p);
+                  handleGetData(p);
   };
 
   const handleReset = () => {

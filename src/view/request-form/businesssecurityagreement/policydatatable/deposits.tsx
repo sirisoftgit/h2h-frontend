@@ -16,13 +16,14 @@ import { INPUT_CONTROL } from "../../../../const/requestform.const";
 interface IDepositProps {
   value?: IAssetItemDepositAccount[];
   onChange?: (data: IAssetItemDepositAccount[]) => void;
+  modeChange?: boolean
   id?: number[]
   isEdit: boolean
   status?: number
   submitedlist?: boolean
 }
 
-export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, submitedlist, status = 0 }) => {
+export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, submitedlist, status = 0, modeChange = undefined }) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedDeposit, setselectedDeposits] =
     useState<IAssetItemDepositAccount | null>(null);
@@ -136,9 +137,9 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="ชื่อผู้มีบัญชีร่วม" required>
+              <BaseForm label="ชื่อบัญชีเงินฝาก" required>
                 <InputText
-                  placeholder="ชื่อผู้มีบัญชีร่วม"
+                  placeholder="ชื่อบัญชีเงินฝาก"
                   value={selectedDeposit?.accountName ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange("accountName", e)}
@@ -148,9 +149,9 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
             </div>
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="สาขาที่เปิดบัญชีเงินฝาก" required>
+              <BaseForm label="สาขาที่เป็นเจ้าของบัญชีเงินฝาก" required>
                 <InputText
-                  placeholder="สาขาที่เปิดบัญชีเงินฝาก"
+                  placeholder="สาขาที่เป็นเจ้าของบัญชีเงินฝาก"
                   value={selectedDeposit?.branchName ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange("branchName", e)}
@@ -168,7 +169,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
                     handleChange("assetBahtAmount", Number(val) || 0)
                   }
                   required
-                   submited={submited || submitedlist}
+                  submited={submited || submitedlist}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
@@ -193,7 +194,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
                     handleChange("guaranteeBahtAmount", Number(val) || 0)
                   }
                   required
-                   submited={submited || submitedlist}
+                  submited={submited || submitedlist}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
@@ -242,6 +243,18 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
                 showPagging={false}
               />
             </div>
+            {modeChange && (
+              <div className="w-[calc(100%-8px)] ">
+                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
+                  <textarea value={selectedDeposit?.changeDetail}
+                    onChange={(e) => handleChange("changeDetail", e.target.value)}
+                    className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                    placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
+                  </textarea>
+                </BaseForm>
+              </div>
+            )}
+
           </div>
         </div>
         {/* ปุ่มด้านล่าง */}

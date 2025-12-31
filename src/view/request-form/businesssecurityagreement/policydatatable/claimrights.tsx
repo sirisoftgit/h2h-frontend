@@ -32,6 +32,7 @@ interface IClaimRightsProps {
   isEdit: boolean
   status?: number
   submitedlist?: boolean
+  modeChange?: boolean
 }
 
 export const ClaimRights: React.FC<IClaimRightsProps> = ({
@@ -40,7 +41,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   id,
   isEdit,
   submitedlist,
-  status = 0
+  status = 0,
+  modeChange = undefined
 }) => {
   const [submited, setSubmited] = useState<boolean>(false);
   const popupRef = useRef<IPopupRef>(null);
@@ -69,7 +71,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             setClaimSpecificDebtorropDown(res.claimspecificDebtor);
             setPrefixDropDown(res.prefixs);
             setIdentificationDocumentTypeMasterDropDown(res.identificationDocumentType)
-             hideLoading("claim");
+            hideLoading("claim");
           })
           .catch(() => { });
         hideLoading("claim");
@@ -802,6 +804,18 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               </BaseForm>
             </div>
           </>)}
+
+        {modeChange && (
+          <div className="w-[calc(100%-8px)] ">
+            <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
+              <textarea value={selectedClaimRight?.changeDetail}
+                onChange={(e) => handleChange("changeDetail", e.target.value)}
+                className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
+              </textarea>
+            </BaseForm>
+          </div>
+        )}
 
 
         {/* ปุ่มด้านล่าง */}

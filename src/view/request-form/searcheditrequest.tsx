@@ -150,7 +150,7 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "ประเภทหลักประกัน",
-                                key: "b",
+                                key: "assetTypeName",
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "เลขที่สัญญาหลักประกัน",

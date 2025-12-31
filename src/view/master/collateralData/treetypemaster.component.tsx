@@ -270,6 +270,9 @@ export const TreeTypeMaster: React.FC = () => {
               iconSrc={"/icons/cross.svg"}
               onClick={() => {
                 setSearchText({ dbdTreeTypeName: "" })
+                 const p = { ...pagging, page: 1 };
+                  setPagging(p);
+                  handleGetData(p);
               }}
               iconSize={13}
             />

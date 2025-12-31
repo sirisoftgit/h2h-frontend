@@ -58,6 +58,7 @@ interface Props {
 }
 const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProductSubTypeId, cbsLoanProductTypeId, submitedlist, isEdit, status = 0 }) => {
 
+    console.log("teststatus",status)
   const [submited, setSubmited] = useState<boolean>(false);
 
   const popupRef = useRef<IPopupRef>(null);
@@ -326,9 +327,11 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
           ]}
           showNo
           showAction
-          showEdit
+          showEdit={isEdit && (INPUT_CONTROL.ENABLED_RM1.includes(status))}
+          showView={!(isEdit && (INPUT_CONTROL.ENABLED_RM1.includes(status)))}
           showHeader={false}
           editFunction={handleEdit}
+          viewFunction={handleEdit}
           showPagging={false}
         />
 

@@ -55,6 +55,12 @@ interface ISearchData {
     dbdAccountTypeId?: number;
 }
 
+interface IErrorMessage {
+    cbsAccountTypeId?: number;
+    cbsProductTypeId?: number;
+    dbdAccountTypeId?: number;
+}
+
 export const DepositAccountMapping: React.FC = () => {
     //form
     const [formData, setFormData] = useState<IFormData>({
@@ -81,6 +87,7 @@ export const DepositAccountMapping: React.FC = () => {
     const [currentSearch, setCurrentSearch] = useState<ISearchData>({});
 
     const { showLoading, hideLoading } = useLoading();
+    const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
     const { success, error } = useToast();
     // const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
     const { openConfirmDialog } = useDialog();
@@ -114,6 +121,9 @@ export const DepositAccountMapping: React.FC = () => {
 
     const handleChange = (key: keyof IFormData, value: any) => {
         setFormData((prev) => ({ ...prev, [key]: value }));
+        if (errorMessage[key]) {
+            setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+        }
     };
 
     const handleSearchChange = (key: keyof ISearchData, value: any) => {
@@ -156,6 +166,7 @@ export const DepositAccountMapping: React.FC = () => {
                 })
                 .catch((err) => {
                     error({ title: err.error })
+                    setErrorMessage({ ...err.message })
                     hideLoading();
                 });
         } else {
@@ -169,6 +180,7 @@ export const DepositAccountMapping: React.FC = () => {
                 })
                 .catch((err) => {
                     error({ title: err.error })
+                    setErrorMessage({ ...err.message })
                     hideLoading();
                 });
         }
@@ -176,6 +188,7 @@ export const DepositAccountMapping: React.FC = () => {
 
     const handleAdd = () => {
         setSubmited(false)
+        setErrorMessage({})
         setFormData({
             cbsAccountTypeId: 0,
             cbsProductTypeId: 0,
@@ -188,6 +201,7 @@ export const DepositAccountMapping: React.FC = () => {
 
     const handleEdit = (data: IDepositAccountMapping) => {
         setSubmited(false);
+        setErrorMessage({})
         setMode("edit");
         setEditTarget(data);
 
@@ -203,7 +217,7 @@ export const DepositAccountMapping: React.FC = () => {
                 const cbsAccountTypeId = res.cbsProductTypeMaster?.cbsAccountTypeId || 0;
 
                 loadCbsAccountFormDropdown();
-                loadCbsProductFormDropdown(res.dbdAccountTypeId);
+                loadCbsProductFormDropdown(cbsAccountTypeId);
                 loadDbdAccountFormDropdown();
 
                 setFormData({
@@ -510,6 +524,9 @@ export const DepositAccountMapping: React.FC = () => {
                                     required
                                     submited={submited}
                                     onOpen={loadDbdAccountFormDropdown}
+                                    forceErrorMessage={errorMessage.dbdAccountTypeId != null
+                                        ? String(errorMessage.dbdAccountTypeId)
+                                        : undefined}
                                 />
                             </BaseForm>
                         </div>

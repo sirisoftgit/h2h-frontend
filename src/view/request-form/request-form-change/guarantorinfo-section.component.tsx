@@ -130,7 +130,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
         setSubmited(true)
 
         if (control.includes(6)) {
-            if (!formData?.individualInfo?.prefixId
+            if (!formData?.individualInfo?.prefixThId
             ) {
                 return
             }
@@ -172,6 +172,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
 
         popupRef.current?.closePopup();
     };
+    
     const handleGetData = () => {
         if (id && id.length > 0) {
             id.forEach((itemId) => {
@@ -257,9 +258,9 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                             <BaseForm required={true} label="คำนำหน้าชื่อ">
                                 <Dropdown
                                     data={prefixTypeDropDown}
-                                    value={formData.individualInfo?.prefixId ?? undefined}
+                                    value={formData.individualInfo?.prefixThId ?? undefined}
                                     onChange={(val) =>
-                                        handleChange(["individualInfo", "prefixId"], val)
+                                        handleChange(["individualInfo", "prefixThId"], val)
                                     }
                                     labelKey="dbdPrefixNameTh"
                                     valueKey="prefixId"

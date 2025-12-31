@@ -29,6 +29,7 @@ interface IFormData {
   assetItemTree?: IAssetItemTree[];
 }
 interface Props {
+  modeChange?: boolean
   value?: Partial<IFormData>;
   id?: number[]
   isEdit?: boolean
@@ -36,7 +37,7 @@ interface Props {
   status?:number
   submitedlist?:boolean
 }
-export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedlist, id ,isEdit,status=0}) => {
+export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedlist, id ,isEdit,status=0 , modeChange = undefined}) => {
   const [assetsHasData, setAssetsHasData] = useState<(keyof IFormData)[]>([]);
 
   const getAssetKeysHasData = (value?: Partial<IFormData>) => {
@@ -140,6 +141,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             isEdit={isEdit || false}
             status={status}
             submitedlist={submitedlist}
+            modeChange={modeChange}
           />
         )}
         {assetsHasData.includes("assetItemInventoryGoods") && (
@@ -150,6 +152,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             isEdit={isEdit || false}
             status={status}
             submitedlist={submitedlist}
+            modeChange={modeChange}
           />
         )}
         {assetsHasData.includes("assetItemRentalRight") && (
@@ -160,6 +163,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             isEdit={isEdit || false}
             status={status}
             submitedlist={submitedlist}
+            modeChange={modeChange}
           />
         )}
         {assetsHasData.includes("assetItemClaimRight") && (
@@ -170,6 +174,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             isEdit={isEdit || false}
             status={status}
             submitedlist={submitedlist}
+            modeChange={modeChange}
           />
         )}
         {assetsHasData.includes("assetItemMachine") && (
@@ -180,6 +185,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             isEdit={isEdit || false}
             status={status}
             submitedlist={submitedlist}
+            modeChange={modeChange}
           />
         )}
         {/* <ClaimRights value={value?.assetItemClaimRight} onChange={onChange} /> */}
@@ -193,6 +199,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             isEdit={isEdit || false}
             status={status}
             submitedlist={submitedlist}
+            modeChange={modeChange}
           />
         )}
 
@@ -228,6 +235,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
         </div>
 
       </div>
+
     </>
   );
 };
