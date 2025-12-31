@@ -25,7 +25,7 @@ interface IPaggingWithCardStatus extends IPaggingSearch {
 }
 
 interface ISearch {
-    branchCode?: string,
+    baacBranchId?: number,
     statusId?: number,
     cifNumber?: string,
     loanContractNumber?: string
@@ -248,12 +248,12 @@ const RequestFormListForMakerChecker: React.FC = () => {
                                     <BaseForm className="text-[14px]" label="สาขาที่ทำการ">
                                         <Dropdown
                                             data={dashboardMapping.baacBranches}
-                                            value={search.branchCode}
+                                            // value={search.branchCode}
                                             onChange={(val, branch) => {
                                                 if (branch) {
-                                                    handleSearchChange("branchCode", branch.branchCode)
+                                                    handleSearchChange("baacBranchId", branch.baacBranchId)
                                                 } else {
-                                                    handleSearchChange("branchCode", undefined)
+                                                    handleSearchChange("baacBranchId", undefined)
                                                 }
                                             }
                                             }
@@ -261,7 +261,7 @@ const RequestFormListForMakerChecker: React.FC = () => {
                                             valueKey="baacBranchId"
                                             placeholder="สาขาที่ทำการ"
                                             onClear={() => {
-                                                handleSearchChange("branchCode", undefined)
+                                                handleSearchChange("baacBranchId", undefined)
                                             }
                                             }
                                             onOpen={() => { }}
