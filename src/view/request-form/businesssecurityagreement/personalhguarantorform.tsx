@@ -326,9 +326,11 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
           ]}
           showNo
           showAction
-          showEdit
+          showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
+          showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
           showHeader={false}
           editFunction={handleEdit}
+            viewFunction={handleEdit}
           showPagging={false}
         />
 
