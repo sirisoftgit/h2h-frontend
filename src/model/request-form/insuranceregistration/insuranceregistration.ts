@@ -17,6 +17,8 @@ export interface IRegistrationGetEditResponse {
   assignedRM1?: IEmployeeProps;
   assignedRm2?: number;
   witness1?: number;
+  assignedRM2?: IEmployeeProps
+  witness_1?: IEmployeeProps
   cbsLoanProductSubTypeId?: number;
   cbsLoanProductTypeId?: number;
   isEdit?: boolean;
@@ -210,6 +212,8 @@ export interface IEmployeeProps {
 export interface IinsuranceProps {
   assignedRm2?: number
   witness1?: number
+  assignedRM2?: IEmployeeProps
+  witness_1?: IEmployeeProps
   assignedRM1?: IEmployeeProps
   collacteralOwnerPartner?: string
 }

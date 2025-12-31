@@ -115,6 +115,8 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     assignedRM1: res.oldRequestForm.assignedRM1,
                     assignedRm2: res.oldRequestForm.assignedRm2,
                     witness1: res.oldRequestForm.witness1,
+                    witness_1:res.oldRequestForm.witness_1,
+                    assignedRM2:res.oldRequestForm.assignedRM2
                 });
                 setPolicyData(res.oldRequestForm.assetItem || {});
                 hideLoading("จดยกเลิก")

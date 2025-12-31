@@ -132,6 +132,8 @@ const InsuranceregistrationPage: React.FC = () => {
           assignedRM1: res.assignedRM1,
           assignedRm2: res.assignedRm2,
           witness1: res.witness1,
+          witness_1:res.witness_1,
+          assignedRM2:res.assignedRM2
           // payarn: ... (ถ้ามีใน res ก็ใส่)
         });
         setPolicyData(res.assetItem || {});

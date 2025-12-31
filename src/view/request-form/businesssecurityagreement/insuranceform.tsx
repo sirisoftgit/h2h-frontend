@@ -44,8 +44,51 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
       id.forEach((itemId) => {
         RequestFormService.getRegistrationCreate(itemId)
           .then((res) => {
-            setRm2DropDown(res.rm2);
-            setRm1DropDown(res.rm1);
+            let rm2List: IRm1Props[] = res.rm2 || [];
+            const rm2 = value?.assignedRM2;
+            console.log('value',value)
+            console.log('rm2',rm2)
+            console.log('rm2?.employeeId',rm2?.employeeId)
+            if (rm2?.employeeId) {
+              const found = rm2List.some(
+                (item) => item.employeeId === rm2.employeeId
+              );
+
+              if (!found) {
+                const newRm1: IRm1Props = {
+                  employeeId: rm2.employeeId,
+                  employeeName: rm2.firstnameTh + ' ' + rm2.lastnameTh,
+                  employeePosition: {name: rm2.jobName},
+                };
+
+                rm2List = [...rm2List, newRm1];
+              }
+            }
+            console.log('rm2List',rm2List)
+
+            setRm2DropDown(rm2List);
+            
+            let rm1List: IRm1Props[] = res.rm1 || [];
+
+            const witness = value?.witness_1;
+
+            if (witness?.employeeId) {
+              const found = rm1List.some(
+                (item) => item.employeeId === witness.employeeId
+              );
+
+              if (!found) {
+                const newRm1: IRm1Props = {
+                  employeeId: witness.employeeId,
+                  employeeName: witness.firstnameTh + ' ' +witness.lastnameTh,
+                  employeePosition: {name: witness.jobName},
+                };
+
+                rm1List = [...rm1List, newRm1];
+              }
+            }
+
+            setRm1DropDown(rm1List);
           })
           .catch((err) => {
             error({ title: err.error });
