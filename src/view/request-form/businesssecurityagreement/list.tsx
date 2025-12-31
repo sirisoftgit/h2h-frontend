@@ -145,7 +145,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
         if ((res.statusId ?? 0) >= 2) {
           showLoading("จดใหม่2")
-          api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
+          api.downloadFile("/api/registeration/pdf/" + id,'รายงาน').then(newlink => {
             setDownloadUrl(newlink)
             hideLoading("จดใหม่2")
           }).catch(error => {
@@ -170,7 +170,7 @@ const InsuranceregistrationPage: React.FC = () => {
                             return
                           }
                           showLoading("จดใหม่4")
-                          api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                          api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                             group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                             hideLoading("จดใหม่4")

@@ -178,7 +178,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                     return
                                                 }
                                                 showLoading("จดแก้ไข")
-                                                api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                                                api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                                                     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                                                     hideLoading("จดแก้ไข")
@@ -237,7 +237,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                 if ((res.statusId ?? 0) >= 2) {
                     showLoading("จดแก้ไข")
-                    api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
+                    api.downloadFile("/api/registeration/pdf/" + id,'รายงาน').then(newlink => {
                         setDownloadUrl(newlink)
                         hideLoading("จดแก้ไข")
                     }).catch(error => {
@@ -262,7 +262,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                         return
                                                     }
                                                     showLoading("จดแก้ไข")
-                                                    api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                                                    api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                                                         group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                                                         recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
                                                         hideLoading("จดแก้ไข")
