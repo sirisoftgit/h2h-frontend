@@ -146,7 +146,7 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "ประเภทผลิตภัณฑ์",
-                                key: "c",
+                                key: "cbsLoanProductTypeName",
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "ประเภทหลักประกัน",
