@@ -1189,7 +1189,7 @@ const InsuranceregistrationPage: React.FC = () => {
             </div>
             <div className="w-[100px] h-[40px]">
               <Button
-                text={INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ส่งคำขอ" : "ส่งสัญญา"}
+                text={INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ส่งคำขอ" : INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0) ? "ยืนยันคำขอ" : "ส่งสัญญา"}
                 bgColor={`${COLORS.GREEN[600]}`}
                 textColor="#ffffff"
                 onClick={() => { handleSave("send approve") }}
