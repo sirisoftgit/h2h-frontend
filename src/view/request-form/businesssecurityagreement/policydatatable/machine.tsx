@@ -1383,9 +1383,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                     </BaseForm>
 
 
-                    <BaseForm label="ระบุหลักฐานแสดงตัวตนอื่นๆ">
+                    <BaseForm label="ระบุหลักฐานแสดงตัวตน กรณีบัตรอื่นๆ">
                       <InputText
-                        placeholder="ระบุหลักฐานแสดงตัวตนอื่นๆ"
+                        placeholder="ระบุหลักฐานแสดงตัวตน กรณีบัตรอื่นๆ"
                         value={selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOthervalue ?? undefined}
                         maxLength={51}
                         onChange={(val) =>
@@ -1398,9 +1398,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
 
 
 
-                    <BaseForm label="เลขหลักฐานแสดงตัวตน">
+                    <BaseForm label="เลขที่หลักฐานแสดงตัวตน">
                       <InputText
-                        placeholder="เลขหลักฐานแสดงตัวตน"
+                        placeholder="เลขที่หลักฐานแสดงตัวตน"
                         value={selectedMachine?.otherCreditorIndividual?.identificationDocument?.value ?? undefined}
                         maxLength={51}
                         onChange={(val) =>
