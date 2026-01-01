@@ -76,7 +76,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const [policyData, setPolicyData] = useState<IAssetItem>({});
   const [dbd, setDbd] = useState<IDbd>({});
   // รายละเอียดหลักประกัน
-  const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
+  const [amountData, setAmountData] = useState({}); //จํานวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์
   const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
   const [submited, setSubmited] = useState<boolean>(false);
   const [status, setStatus] = useState<number>(); //doc status id 
@@ -1034,7 +1034,7 @@ const InsuranceregistrationPage: React.FC = () => {
           </Panel>
 
           <Panel
-            header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์"
+            header="จํานวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์"
             defaultOpen={true}
           >
             <Amountinputform value={policyData} onChange={setAmountData} />

@@ -55,7 +55,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const [debtorData, setDebtorData] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
     const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
     const [policyData, setPolicyData] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
-    const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
+    const [amountData, setAmountData] = useState({}); //จํานวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์
     const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
 
     const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
@@ -619,7 +619,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         <Policydetailsform value={policyData} id={assetId} />
                     </Panel>
                     <Panel
-                        header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์"
+                        header="จํานวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์"
                         defaultOpen={false}
                     >
                         <Amountinputform value={policyData} />
