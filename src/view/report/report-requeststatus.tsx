@@ -368,11 +368,11 @@ const ReportRequestStatus: React.FC = () => {
                         columns={[{
                             header: "",
                             key: "requestFormNumber",
-                            class: "text-center whitespace-nowrap"
+                            class: "whitespace-nowrap"
                         }, {
                             header: "",
                             key: "dbdRequestFormNumber",
-                            class: "text-center whitespace-nowrap"
+                            class: "whitespace-nowrap"
                         }, {
                             header: "",
                             key: "requestType",
@@ -380,19 +380,19 @@ const ReportRequestStatus: React.FC = () => {
                         }, {
                             header: "",
                             key: "collateralOwnerName",
-                            class: "text-center whitespace-nowrap"
+                            class: "whitespace-nowrap"
                         }, {
                             header: "",
                             key: "debtorName",
-                            class: "text-center whitespace-nowrap"
+                            class: "whitespace-nowrap"
                         }, {
                             header: "",
                             key: "assetType",
-                            class: "text-center whitespace-nowrap"
+                            class: "whitespace-nowrap"
                         }, {
                             header: "",
                             key: "collateralNumber",
-                            class: "text-center whitespace-nowrap"
+                            class: "whitespace-nowrap"
                         }, {
                             header: "",
                             key: "createDate",
@@ -400,7 +400,7 @@ const ReportRequestStatus: React.FC = () => {
                         }, {
                             header: "",
                             key: "status",
-                            class: "text-center whitespace-nowrap"
+                            class: "whitespace-nowrap"
                         }, {
                             header: "",
                             key: "statusDate",
@@ -408,16 +408,16 @@ const ReportRequestStatus: React.FC = () => {
                         }, {
                             header: "",
                             key: "assignRM1",
-                            class: "text-center whitespace-nowrap"
+                            class: "whitespace-nowrap"
                         }, {
                             header: "",
                             key: "guaranteeBahtAmount",
-                            class: "text-center whitespace-nowrap",
+                            class: "whitespace-nowrap",
                             type: "currency"
                         }, {
                             header: "",
                             key: "branchName",
-                            class: "text-center whitespace-nowrap"
+                            class: "whitespace-nowrap"
                         }]}
                         customButton={
                             <div className="flex gap-[10px]">
