@@ -165,7 +165,7 @@ const ReportRequestStatus: React.FC = () => {
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
 
-        api.downloadFileExcelPost("/api/report/requeststatus/getexcel", { ...pagging, filter: filter })
+        api.downloadFileExcelPost("/api/report/requeststatus/getexcel",'loanproduct.xlsx', { ...pagging, filter: filter })
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;

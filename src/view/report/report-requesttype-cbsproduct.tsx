@@ -238,9 +238,11 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                 key: "x",
                 class: "text-center whitespace-nowrap px-[0.7rem]",
                 render: (data) => {
-                    return <>{data.productSums[index].guaranteeAmount}</>
+                    const value = data?.productSums?.[index]?.guaranteeAmount
+                    return <>{value ?? 0.00}</>
                 }
             })
+            console.log('colums',colums)
         })
     }
 
@@ -260,7 +262,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
 
-        api.downloadFileExcelPost("/api/report/loanproduct/getexcel", { ...pagging, filter: filter })
+        api.downloadFileExcelPost("/api/report/loanproduct/getexcel",'loanproduct.xlsx', { ...pagging, filter: filter })
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;

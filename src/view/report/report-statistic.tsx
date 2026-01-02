@@ -73,7 +73,6 @@ const ReportStatistic: React.FC = () => {
         if (search?.date[1]) {
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
-
         setPagging(pagging);
         if (search) setCurrentSearch(filter);
         handleGetData({ ...pagging, filter: search ? filter : currentSearch });
@@ -100,7 +99,7 @@ const ReportStatistic: React.FC = () => {
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
 
-        api.downloadFileExcelPost("/api/report/employee/getexcel", { ...pagging, filter: filter })
+        api.downloadFileExcelPost("/api/report/employee/getexcel",'loanproduct.xlsx', { ...pagging, filter: filter })
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
