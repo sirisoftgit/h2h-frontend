@@ -1189,7 +1189,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
     return (
         <>
-            <Layout header="จดแก้ไข/เปลี่ยนแปลงสัญญาหลักประกัน">
+            <Layout header="จดแก้ไข/จดแก้ไขสัญญาหลักประกันทางธุรกิจ">
                 <PopupDialog ref={popupRef} header="รายการแก้ไขสัญญาหลักประกัน" width={"min-w-[500px]"}>
                     <div className="px-[1.5rem] pb-[1.5rem] grid grid-cols-1 gap-[0.7rem]">
                         {listCkeckBox.map((list, index) => {
@@ -1298,7 +1298,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <DBDresponseform onChange={setDbd} value={dbd} />
                     </Panel>
 
-                    <Panel header="แก้ไข/เปลี่ยนแปลงสัญญาหลักประกัน" defaultOpen={true}>
+                    <Panel header="แก้ไขสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>
                         <RequestFormChangeForm onChange={setloan} value={loan} />
                     </Panel>
 

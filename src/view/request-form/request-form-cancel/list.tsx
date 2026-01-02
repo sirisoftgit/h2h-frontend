@@ -431,7 +431,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
 
     return (
         <>
-            <Layout header="จดยกเลิกสัญญาหลักประกัน" minHeightScreen={false}>
+            <Layout header="จดยกเลิกสัญญาหลักประกันทางธุรกิจ" minHeightScreen={false}>
                 <div className="space-y-8 mt-8 px-4">
                     {IsStatus && (
                         <div className="w-full bg-[#F7C1C3] px-5 py-4 rounded-md flex items-center">
@@ -444,7 +444,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
                         <DBDresponseform onChange={setDbd} value={dbd}/>
                     </Panel>
-                    <Panel header="แก้ไข เปลี่ยนแปลง ยกเลิกสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>
+                    <Panel header="ยกเลิกสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>
                         <p className="font-bold">การยกเลิกการจดทะเบียนสัญญาหลักประกันทางธุรกิจ</p>
                         <div className="grid grid-cols-2">
                             <div>
