@@ -802,6 +802,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 }
 
                                 // --- base required fields ---
+                                if (!data.machineryList) errorInput.push(`assetItemMachine[${index}].machineryList`);
+                                if (!data.machineryType) errorInput.push(`assetItemMachine[${index}].machineryType`);
                                 if (!data.machineName) errorInput.push(`assetItemMachine[${index}].machineName`);
                                 if (!data.machineBrand) errorInput.push(`assetItemMachine[${index}].machineBrand`);
                                 if (!data.machineModel) errorInput.push(`assetItemMachine[${index}].machineModel`);

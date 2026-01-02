@@ -388,6 +388,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
     if (
       selectedMachine?.isRegisteredNumber === true &&
       (
+        !selectedMachine?.machineryList ||
+        !selectedMachine?.machineryType ||
         !selectedMachine?.machineName ||
         !selectedMachine?.machineBrand ||
         !selectedMachine?.machineModel ||
@@ -418,6 +420,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
 
     if (selectedMachine?.isRegisteredNumber === false &&
       (
+        !selectedMachine?.machineryList ||
+        !selectedMachine?.machineryType ||
         !selectedMachine?.machineName
         || !selectedMachine?.machineBrand
         || !selectedMachine?.machineModel
@@ -486,6 +490,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                   if (
                     rowIsRegistered &&
                     (
+                      (data.machineryList || 0) == 0 ||
+                      (data.machineryType || 0) == 0 ||
                       (data.machineName || 0) == 0 ||
                       (data.machineBrand || 0) == 0 ||
                       (data.machineModel || 0) == 0 ||
@@ -590,6 +596,29 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
             {isRegistered && (
               <>
                 {/* ================= ข้อมูลเครื่องจักร ================= */}
+                <BaseForm label="รายการเครื่องจักรและอุปกรณ์" required={true}>
+                  <InputText
+                    placeholder="รายการเครื่องจักรและอุปกรณ์"
+                    value={selectedMachine?.machineryList ?? undefined}
+                    maxLength={200}
+                    onChange={(val) => handleChange("machineryList", val)}
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
+                
+                <BaseForm label="ประเภท" required={true}>
+                  <InputText
+                    placeholder="ประเภท"
+                    value={selectedMachine?.machineryType ?? undefined}
+                    maxLength={200}
+                    onChange={(val) => handleChange("machineryType", val)}
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
                 <BaseForm label="ชื่อเครื่องจักร" required={true}>
                   <InputText
