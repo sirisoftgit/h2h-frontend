@@ -965,7 +965,7 @@ const InsuranceregistrationPage: React.FC = () => {
       <>
         <div className="space-y-8 mt-8 px-4">
 
-          {IsStatus && (
+          {IsStatus && rejectReason && (
             <div className="w-full bg-[#F7C1C3] px-5 py-4 rounded-md flex items-center">
               <span className="font-semibold mr-1">
                 หมายเหตุการไม่อนุมัติ :
