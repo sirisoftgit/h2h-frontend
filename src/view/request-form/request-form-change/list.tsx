@@ -862,10 +862,18 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     )
                                 }
 
-                                if (!data.rentalType?.dbdRentalTypeName) {
+                                if (!data.rentalAssetTypeId) {
                                     errorInput.push(
-                                        `assetItemRentalRight[${index}].rentalType.dbdRentalTypeName`
+                                        `assetItemRentalRight[${index}].rentalAssetTypeId`
                                     )
+                                }
+
+                                if (data.rentalAssetTypeId === 6){
+                                    if (!data.rentalAssetTypeOtherDetail){
+                                        errorInput.push(
+                                            `assetItemRentalRight[${index}].rentalAssetTypeOtherDetail`
+                                        )
+                                    }
                                 }
 
                                 if (!data.contractNumber) {

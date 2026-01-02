@@ -714,74 +714,82 @@ const InsuranceregistrationPage: React.FC = () => {
           if (approvalData.assetItem?.assetItemRentalRight) {
             policyData.assetItemRentalRight?.forEach((data, index) => {
               if (!data) {
-                errorInput.push(`assetItemRentalRight[${index}]`)
-                return
+                  errorInput.push(`assetItemRentalRight[${index}]`)
+                  return
               }
 
               if (!data.guaranteeBahtAmount) {
-                errorInput.push(
-                  `assetItemRentalRight[${index}].guaranteeBahtAmount`
-                )
+                  errorInput.push(
+                      `assetItemRentalRight[${index}].guaranteeBahtAmount`
+                  )
               }
 
-              if (!data.rentalType?.dbdRentalTypeName) {
-                errorInput.push(
-                  `assetItemRentalRight[${index}].rentalType.dbdRentalTypeName`
-                )
+              if (!data.rentalAssetTypeId) {
+                  errorInput.push(
+                      `assetItemRentalRight[${index}].rentalAssetTypeId`
+                  )
+              }
+
+              if (data.rentalAssetTypeId === 6){
+                  if (!data.rentalAssetTypeOtherDetail){
+                      errorInput.push(
+                          `assetItemRentalRight[${index}].rentalAssetTypeOtherDetail`
+                      )
+                  }
               }
 
               if (!data.contractNumber) {
-                errorInput.push(
-                  `assetItemRentalRight[${index}].contractNumber`
-                )
+                  errorInput.push(
+                      `assetItemRentalRight[${index}].contractNumber`
+                  )
               }
 
               if (!data.contractDate) {
-                errorInput.push(
-                  `assetItemRentalRight[${index}].contractDate`
-                )
+                  errorInput.push(
+                      `assetItemRentalRight[${index}].contractDate`
+                  )
               }
 
               if (!data.rentalUnitQuantity) {
-                errorInput.push(
-                  `assetItemRentalRight[${index}].rentalUnitQuantity`
-                )
+                  errorInput.push(
+                      `assetItemRentalRight[${index}].rentalUnitQuantity`
+                  )
               }
 
               if (!data.contractPeriod) {
-                errorInput.push(
-                  `assetItemRentalRight[${index}].contractPeriod`
-                )
+                  errorInput.push(
+                      `assetItemRentalRight[${index}].contractPeriod`
+                  )
               }
 
               if (!data.assetBahtAmount) {
-                errorInput.push(
-                  `assetItemRentalRight[${index}].assetBahtAmount`
-                )
+                  errorInput.push(
+                      `assetItemRentalRight[${index}].assetBahtAmount`
+                  )
               }
 
               if (!data.address?.addressNumber) {
-                errorInput.push(
-                  `assetItemRentalRight[${index}].address.addressNumber`
-                )
+                  errorInput.push(
+                      `assetItemRentalRight[${index}].address.addressNumber`
+                  )
               }
 
               if (!data.address?.provinceId) {
-                errorInput.push(
-                  `assetItemRentalRight[${index}].address.provinceId`
-                )
+                  errorInput.push(
+                      `assetItemRentalRight[${index}].address.provinceId`
+                  )
               }
 
               if (!data.address?.districtId) {
-                errorInput.push(
-                  `assetItemRentalRight[${index}].address.districtId`
-                )
+                  errorInput.push(
+                      `assetItemRentalRight[${index}].address.districtId`
+                  )
               }
 
               if (!data.address?.subDistrictId) {
-                errorInput.push(
-                  `assetItemRentalRight[${index}].address.subDistrictId`
-                )
+                  errorInput.push(
+                      `assetItemRentalRight[${index}].address.subDistrictId`
+                  )
               }
             })
           }
