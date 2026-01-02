@@ -55,7 +55,7 @@ const ReportRequestStatus: React.FC = () => {
 
     const [tableData, setTableData] = useState<ReportRequestStatusResult[]>([])
 
-    const [additionalSearch, setAdditionalSearch] = useState<boolean>(true);
+    const [additionalSearch, setAdditionalSearch] = useState<boolean>(false);
 
     const [regionDropdown, setRegionDropdown] = useState<IBaacRegionMaster[]>([]);
     const [provinceDropdown, setProvinceDropdown] = useState<IBaacProvinceOfficeMaster[]>([]);
@@ -79,12 +79,12 @@ const ReportRequestStatus: React.FC = () => {
             if (res) {
                 setRequestTypeDropdown(res?.requestType ?? [])
                 setStatusDropdown(res?.requestStatus ?? [])
-                if (!accessibleItemArray.includes(47)) {
+                if (!accessibleItemArray.includes(51)) {
                     setDefaultBranchId(res?.branchId)
                 }
             }
             setAccessItem(accessibleItemArray);
-            if (accessibleItemArray.includes(47)) {
+            if (accessibleItemArray.includes(51)) {
                 setAdditionalSearch(true)
             }
             else {

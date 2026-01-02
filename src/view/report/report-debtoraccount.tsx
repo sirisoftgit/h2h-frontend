@@ -46,7 +46,7 @@ const ReportDebtorAccount: React.FC = () => {
 
     const [tableData, setTableData] = useState<ReportDebtorResult[]>([])
 
-    const [additionalSearch, setAdditionalSearch] = useState<boolean>(true);
+    const [additionalSearch, setAdditionalSearch] = useState<boolean>(false);
 
     const [assetDropdown, setAssetDropdown] = useState<IReportAssetTypeDropdown[]>([]);
     const [regionDropdown, setRegionDropdown] = useState<IBaacRegionMaster[]>([]);
@@ -68,6 +68,7 @@ const ReportDebtorAccount: React.FC = () => {
             const accessibleItemArray: number[] = JSON.parse(accessibleItem ?? "[]");
             setAssetDropdown(res.assetType)
             setAccessItem(accessibleItemArray);
+            console.log('accessibleItemArray',accessibleItemArray)
             if (accessibleItemArray.includes(48)) {
                 setAdditionalSearch(true)
             }
