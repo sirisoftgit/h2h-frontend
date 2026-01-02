@@ -172,11 +172,13 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                                     tableData[0].productSums.map((productSum, index) => {
                                         if (index < (tableData[0].productSums.length - 1)) {
                                             return <th className="py-[1rem] bg-[#009640] px-[0.7rem] whitespace-nowrap">
-                                                {productSum.loanProductSubType}
+                                                <p className="whitespace-nowrap">{productSum.loanProductSubType}</p>
+                                             <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
                                             </th>
                                         }
                                         return <th className="py-[1rem] bg-[#009640] rounded-br-[10px] px-[0.7rem] border-r border-[#ffffff] whitespace-nowrap">
-                                            {productSum.loanProductSubType}
+                                            <p className="whitespace-nowrap">{productSum.loanProductSubType}</p>
+                                             <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
                                         </th>
                                     })
                                 }
