@@ -349,43 +349,49 @@ const ReportRequestStatus: React.FC = () => {
                         customTHead={
                             <thead className="text-[#ffffff]">
                                 <tr>
-                                    <th className="whitespace-nowrap bg-[#009640] rounded-l-[10px] px-[0.7rem] py-[1rem]">ลำดับที่</th>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ฝสข.</th>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สนจ.</th>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สาขา</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">เลขที่คำขอ</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">เลขทะเบียนสัญญา</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ประเภทจดทะเบียน</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ชื่อผู้ให้หลักประกัน</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ชื่อลูกหนี้</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ประเภททรัพย์สิน</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">Collateral No.</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">วันที่สร้างคำขอ</th>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ชื่อ-นามสกุล</th>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ประเภทคำขอ</th>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สถานะ</th>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ผู้ดำเนินการล่าสุด</th>
-                                    <th className="whitespace-nowrap bg-[#009640] rounded-r-[10px] px-[0.7rem] py-[1rem]">วันที่ดำเนินการล่าสุด</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สถานะคำขอ</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">วันที่ของสถานะคำขอ</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ผู้รับผิดชอบ</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">จำนวนเงินสูงสุดที่ตกลงใช้ทรัพย์เป็นประกัน</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สาขาที่ทำคำขอ</th>
                                 </tr>
                             </thead>
                         }
                         columns={[{
                             header: "",
-                            key: "x",
-                            render: (data, index) => {
-                                return <p className="text-center">
-                                    {(pagging.size * (pagging.page - 1)) + (index + 1)}
-                                </p>
-                            }
-                        }, {
-                            header: "",
-                            key: "regionName",
-                            class: "text-center whitespace-nowrap"
-                        }, {
-                            header: "",
-                            key: "provinceName",
-                            class: "text-center whitespace-nowrap"
-                        }, {
-                            header: "",
-                            key: "branchName",
-                            class: "text-center whitespace-nowrap"
-                        }, {
-                            header: "",
                             key: "requestFormNumber",
+                            class: "text-center whitespace-nowrap"
+                        }, {
+                            header: "",
+                            key: "dbdRequestFormNumber",
+                            class: "text-center whitespace-nowrap"
+                        }, {
+                            header: "",
+                            key: "requestType",
+                            class: "text-left whitespace-nowrap"
+                        }, {
+                            header: "",
+                            key: "collateralOwnerName",
+                            class: "text-center whitespace-nowrap"
+                        }, {
+                            header: "",
+                            key: "debtorName",
+                            class: "text-center whitespace-nowrap"
+                        }, {
+                            header: "",
+                            key: "assetType",
+                            class: "text-center whitespace-nowrap"
+                        }, {
+                            header: "",
+                            key: "collateralNumber",
                             class: "text-center whitespace-nowrap"
                         }, {
                             header: "",
@@ -393,24 +399,25 @@ const ReportRequestStatus: React.FC = () => {
                             type: "datetime"
                         }, {
                             header: "",
-                            key: "fullName",
-                            class: "text-left whitespace-nowrap"
-                        }, {
-                            header: "",
-                            key: "requestType",
-                            class: "text-center whitespace-nowrap"
-                        }, {
-                            header: "",
                             key: "status",
                             class: "text-center whitespace-nowrap"
                         }, {
                             header: "",
-                            key: "updateBy",
+                            key: "statusDate",
+                            type: "datetime"
+                        }, {
+                            header: "",
+                            key: "assignRM1",
                             class: "text-center whitespace-nowrap"
                         }, {
                             header: "",
-                            key: "updateDate",
-                            type: "datetime"
+                            key: "guaranteeBahtAmount",
+                            class: "text-center whitespace-nowrap",
+                            type: "currency"
+                        }, {
+                            header: "",
+                            key: "branchName",
+                            class: "text-center whitespace-nowrap"
                         }]}
                         customButton={
                             <div className="flex gap-[10px]">
