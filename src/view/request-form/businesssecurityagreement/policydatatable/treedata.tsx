@@ -718,7 +718,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   },
                   {
                     header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                      return data.individualInfo?.identificationDocumentValue
+                          return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                     },
                   },
                   {

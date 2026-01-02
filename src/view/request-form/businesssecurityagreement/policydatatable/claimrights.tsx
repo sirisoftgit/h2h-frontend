@@ -692,7 +692,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   },
                   {
                     header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                      return data.individualInfo?.identificationDocument?.value
+                      return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                     },
                   },
                   {

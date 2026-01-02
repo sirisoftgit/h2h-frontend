@@ -111,7 +111,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
       !!person?.identificationDocument?.value ||
       !!person?.identificationDocument?.expiredDate ||
       !!person?.identificationDocument?.identificationDocumentType?.identificationDocumentTypeId ||
-      !!person?.identificationDocument?.identificationDocumentTypeOthervalue;
+      !!person?.identificationDocument?.identificationDocumentTypeOtherValue;
 
     const hasJuristicData =
       !!juristic?.juristicNameTh ||
@@ -147,7 +147,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
     selectedMachine?.otherCreditorIndividual?.identificationDocument?.value,
     selectedMachine?.otherCreditorIndividual?.identificationDocument?.expiredDate,
     selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentType?.identificationDocumentTypeId,
-    selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOthervalue,
+    selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue,
 
     // JURISTIC
     selectedMachine?.otherCreditorJuristic?.juristicNameTh,
@@ -1271,7 +1271,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                       },
                       {
                         header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                          return data.individualInfo?.identificationDocument?.value
+                          return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                         },
                       },
                       {
@@ -1386,7 +1386,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                     <BaseForm label="ระบุหลักฐานแสดงตัวตน กรณีบัตรอื่นๆ">
                       <InputText
                         placeholder="ระบุหลักฐานแสดงตัวตน กรณีบัตรอื่นๆ"
-                        value={selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOthervalue ?? undefined}
+                        value={selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
                         maxLength={51}
                         onChange={(val) =>
                           handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], val)
@@ -2741,7 +2741,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                       },
                       {
                         header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                          return data.individualInfo?.identificationDocument?.value
+                          return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                         },
                       },
                       {
