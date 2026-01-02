@@ -106,7 +106,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                 setStatus(res.statusId)
                 setOldStatus(res.oldStatus)
                 setDbd(res);
-                setIsEdit(res.isEdit)
+                setIsEdit(res.isEdit && currentPath.includes("loan-officer") == false)
                 //forperson
                 setGuarantorData(res.oldRequestForm.collacteralOwnerInfos || []);
                 setDebtorData(res.oldRequestForm.debtorInfo || {});

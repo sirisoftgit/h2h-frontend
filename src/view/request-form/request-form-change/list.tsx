@@ -145,7 +145,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 setOldStatus(res.oldStatus)
                 setDbd(res);
                 setloan(res);
-                setIsEdit(res.isEdit)
+                setIsEdit(res.isEdit && currentPath.includes("loan-officer") == false)
                 setCheckBox(res.changeRegistrationOptions)
                 setCurrentEditTarget(res.selectedChangeOptions)
                 //forperson

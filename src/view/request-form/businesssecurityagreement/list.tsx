@@ -120,7 +120,7 @@ const InsuranceregistrationPage: React.FC = () => {
       .then((res) => {
         setStatus(res.statusId)
         setOldStatus(res.oldStatus)
-        setIsEdit(res.isEdit)
+        setIsEdit(res.isEdit && currentPath.includes("loan-officer") == false)
         setRejectReason(res.rejectReason || '')
         setApprovalData(res);
         setCreditData(res);
