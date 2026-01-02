@@ -369,7 +369,7 @@ const RequestFormListForMakerChecker: React.FC = () => {
                             class: "whitespace-nowrap"
                         }, {
                             header: "ผู้รับผิดชอบ",
-                            key: "rm1FullName",
+                            key: "currentOwnerFullName",
                             class: "whitespace-nowrap"
                         }, {
                             header: "ช่องทาง",
