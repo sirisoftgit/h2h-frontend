@@ -12,9 +12,9 @@ interface IFormData {
   prefixTh: string;
   firstNameTh: string;
   lastNameTh: string;
-  prefixEng: string;
-  firstNameEng: string;
-  lastNameEng: string;
+  prefixEn: string;
+  firstNameEn: string;
+  lastNameEn: string;
   AssetType: string;
   AssetCode: string;
 }
@@ -27,9 +27,9 @@ interface IErrorMessage {
   prefixTh?: string;
   firstNameTh?: string;
   lastNameTh?: string;
-  prefixEng?: string;
-  firstNameEng?: string;
-  lastNameEng?: string;
+  prefixEn?: string;
+  firstNameEn?: string;
+  lastNameEn?: string;
   AssetType?: string;
   AssetCode?: string;
 }
@@ -60,9 +60,9 @@ export const JuristicForm: React.FC<Props> = ({ onChange }) => {
     prefixTh: "",
     firstNameTh: "",
     lastNameTh: "",
-    prefixEng: "",
-    firstNameEng: "",
-    lastNameEng: "",
+    prefixEn: "",
+    firstNameEn: "",
+    lastNameEn: "",
     AssetType: "",
     AssetCode: "",
   });

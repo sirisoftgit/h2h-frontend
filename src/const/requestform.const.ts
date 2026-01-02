@@ -24,6 +24,8 @@ export const INPUT_CONTROL = {
     ENABLED_MAKER: [7, 9],
     DISABLED_RM1: [0, 1, 4, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18],
     DISABLED_RM1_MAKER: [0, 1, 4, 6, 8, 11, 12, 13, 14, 15, 16, 17, 18],
+    ENABLED_RM2_MAKER: [7,9],
+    ENABLED_RM2_CHECKER: [8],
     ENABLED_RM2_MAKER_CHECKER: [4, 7, 8, 9/*for test ,11*/],
     ENABLED_RM2: [18]
 }

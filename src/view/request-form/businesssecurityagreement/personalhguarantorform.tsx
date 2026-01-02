@@ -426,7 +426,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
               <BaseForm required label="คำนำหน้าชื่อ">
                 <Dropdown
                   data={prefixTypeDropDown}
-                  value={formData.individualInfo?.prefixId ?? undefined}
+                  value={formData.individualInfo?.prefixThId ?? undefined}
                   onChange={(val) =>
                     handleChange(["individualInfo", "prefixId"], val)
                   }

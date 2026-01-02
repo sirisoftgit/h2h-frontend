@@ -203,7 +203,6 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
     if (!selectedLeasehold || editIndex === null || !value) return;
     const newLeasehold = [...value];
     newLeasehold[editIndex] = selectedLeasehold;
-
     onChange?.(newLeasehold);
 
     popupRef.current?.closePopup();

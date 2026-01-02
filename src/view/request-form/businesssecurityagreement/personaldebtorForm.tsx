@@ -242,7 +242,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
         <BaseForm required label="คำนำหน้าชื่อ">
           <Dropdown
             data={prefixTypeDropDown}
-            value={value.individualInfo?.prefixId ?? undefined}
+            value={value.individualInfo?.prefixThId ?? undefined}
             onChange={(val) =>
               handleChange(["individualInfo", "prefixId"], val)
             }

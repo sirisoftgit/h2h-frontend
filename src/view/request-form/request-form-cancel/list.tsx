@@ -55,7 +55,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const [debtorData, setDebtorData] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
     const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
     const [policyData, setPolicyData] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
-    const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
+    const [amountData, setAmountData] = useState({}); //จํานวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์
     const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
 
     const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
@@ -291,12 +291,12 @@ const InsuranceregistrationCancelPage: React.FC = () => {
             title: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกัน" :
                 saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกัน" :
                     saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน" :
-                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกัน" :
+                        saveMode === "send approve" ? INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ยืนยันส่งคำขอการตรวจสอบสัญญาหลักประกัน" : "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกัน" :
                             saveMode === "save approve" ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจ" : "",
             message: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกันใช่หรือไม่ ?" :
                 saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
                     saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
-                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" :
+                        saveMode === "send approve" ? INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ยืนยันส่งคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" : "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" :
                             saveMode === "save approve" ? (
                                 true/*pls logic is not legacy*/ ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?" : '<p>ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?</p><p>หมายเหตุ : ร่างสัญญาที่ยกเลิกจะกลับไปอยู่สถานะ "รายการรอสร้างสัญญาหลักประกันทางธรุกิจ"</p>'
                             ) : "",
@@ -619,7 +619,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         <Policydetailsform value={policyData} id={assetId} />
                     </Panel>
                     <Panel
-                        header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์"
+                        header="จํานวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์"
                         defaultOpen={false}
                     >
                         <Amountinputform value={policyData} />
@@ -748,7 +748,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         </div>
                         <div className="w-[100px] h-[40px]">
                             <Button
-                                text="ส่งสัญญา"
+                                text={INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ส่งคำขอ" : INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0) ? "ยืนยันคำขอ" : "ส่งสัญญา"}
                                 bgColor={`${COLORS.GREEN[600]}`}
                                 textColor="#ffffff"
                                 onClick={() => { handleSave("send approve") }}

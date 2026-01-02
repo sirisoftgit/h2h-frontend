@@ -67,7 +67,7 @@ const FileAttachment: React.FC = () => {
                       recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                       return
                     }
-                    api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                    api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                       group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                       recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                     }).catch(error => {
@@ -183,9 +183,17 @@ const FileAttachment: React.FC = () => {
         RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body, documentType ?? "", mode === "save",).then(res => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading()
-          setTimeout(() => {
-            window.location.reload();
-          }, 500);
+         navigate(
+          "/" +
+            urlByRole +
+            "/insuranceregistration" +
+            (documentType !== "new" ? "-" + documentType : "") +
+            "/" +
+            id
+        );
+          // setTimeout(() => {
+          //   window.location.reload();
+          // }, 500);
         }).catch(err => {
           error({ title: err.error })
           hideLoading()

@@ -95,10 +95,10 @@ export interface IAddress {
 export interface IIndividualInfo {
   expiredDate?: Date
   individualId?: number;
-  prefixId?: number;
+  prefixEnId?: number;
   prefixThId?: number
   prefixMaster?: IPrefixMaster
-  fristNameEn?: string;
+  firstNameEn?: string;
   lastNameEn?: string;
   firstNameTh?: string;
   lastNameTh?: string;
@@ -119,7 +119,7 @@ export interface IdentificationDocument {
   identificationDocumentTypeId?: number
   value?: string
   expiredDate?: string
-  identificationDocumentTypeOthervalue?: string
+  identificationDocumentTypeOtherValue?: string
   identificationDocumentType?: IIdentificationDocumentType
 
 }

@@ -165,7 +165,6 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
     const newClaimRight = [...value];
     newClaimRight[editIndex] = selectedClaimRight;
-
     onChange?.(newClaimRight);
 
     popupRef.current?.closePopup();
@@ -476,7 +475,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <BaseForm label="หลักฐานแสดงตัวตน กรณีอื่น">
                 <InputText
                   placeholder="หลักฐานแสดงตัวตน กรณีอื่น"
-                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeOthervalue ?? undefined}
+                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], e)}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || !Is}
@@ -511,8 +510,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <BaseForm label="คำนำหน้าชื่อ">
                 <Dropdown
                   data={prefixDropDown}
-                  value={selectedClaimRight?.rightDebtorIndividual?.prefixId ?? undefined}
-                  onChange={(val) => handleChange(["rightDebtorIndividual", "prefixId"], val)}
+                  value={selectedClaimRight?.rightDebtorIndividual?.prefixThId ?? undefined}
+                  onChange={(val) => handleChange(["rightDebtorIndividual", "prefixThId"], val)}
                   labelKey="dbdPrefixNameTh"
                   valueKey="prefixId"
                   placeholder="คำนำหน้าชื่อ"
@@ -545,8 +544,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <BaseForm label="คำนำหน้าชื่อ (ภาษาอังกฤษ)">
                 <Dropdown
                   data={prefixDropDown}
-                  value={selectedClaimRight?.rightDebtorIndividual?.prefixId ?? undefined}
-                  onChange={(val) => handleChange(["rightDebtorIndividual", "prefixId"], val)}
+                  value={selectedClaimRight?.rightDebtorIndividual?.prefixEnId ?? undefined}
+                  onChange={(val) => handleChange(["rightDebtorIndividual", "prefixEnId"], val)}
                   labelKey="dbdPrefixNameEn"
                   valueKey="prefixId"
                   placeholder="คำนำหน้าชื่อ (ภาษาอังกฤษ)"
@@ -559,9 +558,9 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <BaseForm label="ชื่อ (ภาษาอังกฤษ)">
                 <InputText
                   placeholder="ชื่อ (ภาษาอังกฤษ)"
-                  value={selectedClaimRight?.rightDebtorIndividual?.fristNameEn ?? undefined}
+                  value={selectedClaimRight?.rightDebtorIndividual?.firstNameEn ?? undefined}
                   maxLength={51}
-                  onChange={(e) => handleChange(["rightDebtorIndividual", "fristNameEn"], e)}
+                  onChange={(e) => handleChange(["rightDebtorIndividual", "firstNameEn"], e)}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>

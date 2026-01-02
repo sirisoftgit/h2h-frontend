@@ -27,13 +27,13 @@ export const CreditorPersonForm: React.FC = () => {
       </BaseForm>
 
    
-        <BaseForm label="ระบุหลักฐานแสดงตัวตนอื่นๆ">
+        <BaseForm label="ระบุหลักฐานแสดงตัวตน กรณีบัตรอื่นๆ">
           <InputText />
         </BaseForm>
   
 
      
-        <BaseForm label="เลขหลักฐานแสดงตัวตน">
+        <BaseForm label="เลขที่หลักฐานแสดงตัวตน">
           <InputText />
         </BaseForm>
    
