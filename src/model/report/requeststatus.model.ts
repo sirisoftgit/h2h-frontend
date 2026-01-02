@@ -20,6 +20,7 @@ export interface IRequestStatusDropdownRes {
 export interface IRequestType {
     requestTypeId: string
     requestTypeName: string
+    requestTypeNameTh: string
 }
 
 export interface IStatus {

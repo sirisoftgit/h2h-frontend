@@ -194,7 +194,7 @@ const ReportRequestStatus: React.FC = () => {
                                         } else { handleSearchChange("requestType", undefined) }
                                     }}
                                     placeholder="ประเภทคำขอ"
-                                    labelKey={"requestTypeName"}
+                                    labelKey={"requestTypeNameTh"}
                                     valueKey={"requestTypeName"} />
                             </BaseForm>
                         </div>
