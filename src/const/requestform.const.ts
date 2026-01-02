@@ -16,7 +16,7 @@ export const REQUEST_FORM_STATUS = {
     15: "ยกเลิกคำขอโดย RM1 ",
     16: "ยกเลิกคำขอโดยระบบ",
     17: "System Error",
-    18: "อยู่ระหว่างการยกเลิกร่างโดย RM2",
+    18: "อยู่ระหว่างการยกเลิกใบงานโดย RM2",
 }
 
 export const INPUT_CONTROL = {
