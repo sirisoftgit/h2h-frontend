@@ -89,6 +89,9 @@ const RequestFormService = {
   async getRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
     return api.get(`/api/registeration/edit/${id}`,)
   },
+  async getExternalRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
+    return api.get(`/api/registeration/get-external-request-form/${id}`,)
+  },
 
   async getRegistrationChangeById(id: number): Promise<IRegistrationGetEditChangeResponse> {
     return api.get(`/api/registeration/change/edit/${id}`,)
@@ -116,6 +119,12 @@ const RequestFormService = {
 
   async assignTask(payload: IRequestFormList[]): Promise<unknown> {
     return api.post(`/api/registeration/taskassignment`, payload);
+  },
+
+  async externalRequestForm(
+    id: number,
+  ): Promise<{ requestFormId: string | null , requestType: string | null}> {
+    return api.put(`/api/registeration/external-request-form/${id}`);
   },
 };
 export default RequestFormService;

@@ -115,7 +115,6 @@ const InsuranceregistrationPage: React.FC = () => {
       setUrlByRole("request-form")
     }
 
-    showLoading("จดใหม่1");
     RequestFormService.getRegistrationById(Number(id))
       .then((res) => {
         setStatus(res.statusId)
@@ -142,24 +141,18 @@ const InsuranceregistrationPage: React.FC = () => {
         setCbsLoanProductSubTypeId(res.cbsLoanProductSubTypeId)
         setCbsLoanProductTypeId(res.cbsLoanProductTypeId)
         setAssetId(res.assetItem?.assetTypeId || [])
-        hideLoading("จดใหม่1");
 
         if ((res.statusId ?? 0) >= 2) {
-          showLoading("จดใหม่2")
           api.downloadFile("/api/registeration/pdf/" + id,'รายงาน').then(newlink => {
             setDownloadUrl(newlink)
-            hideLoading("จดใหม่2")
           }).catch(error => {
             console.error(error)
-            hideLoading("จดใหม่2")
           })
 
           if ((res.statusId ?? 0) >= 3) {
-            showLoading("จดใหม่3");
             RequestFormFileAttachmentService.getFileAttachmentTemplate(id ?? "").then(res => {
               const convertLink = [...res.attachmentGroups]
               const errorTemplates: string[] = []
-              hideLoading("จดใหม่3")
               const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
                 if (groupIndex < group.length) {
                   if (group[groupIndex].templates.length > 0) {
@@ -170,15 +163,12 @@ const InsuranceregistrationPage: React.FC = () => {
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                             return
                           }
-                          showLoading("จดใหม่4")
                           api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                             group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                            hideLoading("จดใหม่4")
                           }).catch(error => {
                             console.error(error)
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                            hideLoading("จดใหม่4")
                           })
                         }
                         else {
@@ -207,23 +197,19 @@ const InsuranceregistrationPage: React.FC = () => {
                   }
                 }
               }
-              showLoading("จดใหม่5")
               recursiveGroup(res.attachmentGroups, 0, 0, 0)
               setSelectCancelReason(res.cancelReasonId ?? 1)
               setCancelReason(res.cancelReasons)
               setStatus(res.statusId)
               setDocumentType(res.requestType)
-              hideLoading("จดใหม่5")
             }).catch(err => {
               error({ title: err.error })
-              hideLoading("จดใหม่3")
             })
           }
         }
       })
       .catch((err) => {
         error({ title: err.error });
-        hideLoading("จดใหม่1");
       });
 
   }, [mode, id]);
