@@ -89,8 +89,25 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
   // ];
   const handleEdit = (row: any, index: number) => {
     setSelectedLeasehold(value?.[index] ?? null);
+    if (
+      ((value?.[index].letterOfConsent?.organizationName || 0) === 0) 
+      || ((value?.[index].letterOfConsent?.documentName || 0) === 0) 
+     || ((value?.[index].letterOfConsent?.documentNumber || 0) === 0)
+     || ((value?.[index].letterOfConsent?.documentDate || 0) === 0)
+     || ((value?.[index].letterOfConsent?.remark || 0) === 0)
+    ) {
+      setShowForm(true)
+    }
     setEditIndex(index);
     popupRef.current?.openPopup();
+  };
+  const clearLetterOfConsent = () => {
+    handleChange(["letterOfConsent", "organizationName"],undefined)
+    handleChange(["letterOfConsent", "documentName"],undefined)
+    handleChange(["letterOfConsent", "documentNumber"],undefined)
+    handleChange(["letterOfConsent", "documentDate"],undefined)
+    handleChange(["letterOfConsent", "remark"],undefined)
+      setShowForm(false)
   };
 
   const handleGetData = () => {
@@ -118,7 +135,6 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
 
   useEffect(() => {
     handleGetData();
-
   }, []);
 
   useEffect(() => {
@@ -193,6 +209,8 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
     setSubmited(true)
 
     if (!selectedLeasehold?.guaranteeBahtAmount || !selectedLeasehold?.rentalType?.dbdRentalTypeName
+       || !selectedLeasehold?.rentalAssetTypeId
+      || (((selectedLeasehold?.rentalAssetTypeId || 0) === 6) && (selectedLeasehold?.rentalAssetTypeOtherDetail || 0) == 0)
       || !selectedLeasehold?.contractNumber || !selectedLeasehold?.contractDate
       || !selectedLeasehold?.rentalUnitQuantity || !selectedLeasehold?.contractPeriod
       || !selectedLeasehold?.assetBahtAmount || !selectedLeasehold?.address?.addressNumber
@@ -260,7 +278,8 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 render: (data) => {
                   if (
                     (data.guaranteeBahtAmount || 0) == 0 ||
-                    (data.rentalType?.dbdRentalTypeName || 0) == 0 ||
+                    (data.rentalAssetTypeId || 0) == 0 ||
+                    (((data.rentalAssetTypeId || 0) === 6) && (data.rentalAssetTypeOtherDetail || 0) == 0) ||
                     (data.contractNumber || 0) == 0 ||
                     (data.contractDate || 0) == 0 ||
                     (data.rentalUnitQuantity || 0) == 0 ||
@@ -316,8 +335,8 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
             <BaseForm label="ชนิด/ประเภททรัพย์การเช่า" required={true}>
               <Dropdown
                 data={rentalAssetTypeDropDown}
-                value={selectedLeasehold?.rentalAssetType?.rentalAssetTypeId ?? undefined}
-                onChange={(e) => handleChange(["rentalAssetType", "rentalAssetTypeId"], e)}
+                value={selectedLeasehold?.rentalAssetTypeId ?? undefined}
+                onChange={(e) => handleChange(["rentalAssetTypeId"], e)}
                 labelKey="dbdRentalAssetTypeName"
                 valueKey="rentalAssetTypeId"
                 placeholder="ชนิด/ประเภททรัพย์การเช่า"
@@ -329,14 +348,14 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
 
 
 
-            <BaseForm label="ชนิด/ประเภททรัพย์การเช่าอื่นๆ" required>
+            <BaseForm label="ชนิด/ประเภททรัพย์การเช่าอื่นๆ" required={(isDepositOther)}>
               <InputText
                 placeholder="ประเภททรัพย์การเช่าอื่นๆ"
                 value={selectedLeasehold?.rentalAssetTypeOtherDetail ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange("rentalAssetTypeOtherDetail", e)}
                 disabled={(!isDepositOther) || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
-
+                required = {(isDepositOther)}
               />
             </BaseForm>
 
@@ -710,12 +729,12 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                   },
                   {
                     header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                      return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                      return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
                     },
                   },
                   {
                     header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                      return data.individualInfo?.identificationDocumentValue
+                      return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                     },
                   },
                   {
@@ -758,7 +777,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                   outline
                   bgColor="red"
                   iconSrc="/icons/delete.svg"
-                  onClick={() => setShowForm(false)}
+                  onClick={() => clearLetterOfConsent()}
                 />
               </div>
             </>

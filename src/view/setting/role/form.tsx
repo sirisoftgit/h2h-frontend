@@ -222,10 +222,10 @@ const RoleForm: React.FC = () => {
       return;
     }
 
-    if (!roleData.description || roleData.description.trim() === "") {
-      //error({ title: "กรุณากรอกรายละเอียด" });
-      return;
-    }
+    // if (!roleData.description || roleData.description.trim() === "") {
+    //   //error({ title: "กรุณากรอกรายละเอียด" });
+    //   return;
+    // }
     //validate end
 
     const payload: IRolePayload = {
@@ -288,17 +288,16 @@ const RoleForm: React.FC = () => {
                 </BaseForm>
               </div>
               <div className="w-full">
-                <BaseForm label="รายละเอียด" required>
+                <BaseForm label="รายละเอียด">
                   <InputText
                     value={roleData?.description ?? ""}
                     disabled={mode === "view"}
                     onChange={(value: string) => {
                       setRoleData({ ...roleData, description: value });
-                      if(errorMessage.description){
-                        setErrorMessage({...errorMessage,description: undefined});
-                      }
+                      // if(errorMessage.description){
+                      //   setErrorMessage({...errorMessage,description: undefined});
+                      // }
                     }}
-                    required
                     submited={submited}
                     forceErrorMessage={errorMessage.description}
                   />

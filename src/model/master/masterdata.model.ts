@@ -182,6 +182,7 @@ export interface IDbdAccountType {
   dbdAccountTypeId: number
   dbdAccountTypeCode: string
   dbdAccountTypeName: string
+  DbdAccountName: string
   isDelete: boolean
   createBy: number
   updateBy: number

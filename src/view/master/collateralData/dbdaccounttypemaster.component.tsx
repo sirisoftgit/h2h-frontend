@@ -40,6 +40,7 @@ export const DbdAccountTypeMaster: React.FC = () => {
         dbdAccountTypeId: 0,
         dbdAccountTypeCode: "",
         dbdAccountTypeName: "",
+        DbdAccountName: "",
         isDelete: false,
         createBy: 0,
         createDate: "",

@@ -41,22 +41,22 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/dashboard.svg",
       label: "รายงาน",
-      bypass: true,
+      accessCategoryId: [7],
       children: [{
         label: "รายงานตามประเภทคำขอ<br>และประเภทผลิตภัณฑ์สินเชื่อ",
-        bypass: true,
+        accessCategoryId: [18],
         href: "/report/report-requesttype-cbsproduct",
       }, {
         label: "รายงานบัญชีเงินกู้ / หนังสือ<br>ค้ำประกันใกล้ครบกำหนดชำระ",
-        bypass: true,
+        accessCategoryId: [19],
         href: "/report/report-debtoraccount",
       }, {
         label: "รายงานสถิติจำนวนผู้ใช้งาน",
-        bypass: true,
+        accessCategoryId: [20],
         href: "/report/report-statistic",
       }, {
         label: "รายงานสถานะคำขอ",
-        bypass: true,
+        accessCategoryId: [21],
         href: "/report/report-requeststatus",
       }]
     },
@@ -92,7 +92,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
     {
       icon: "/iconsidebar/search.svg",
       label: "ค้นหาสัญญาหลักประกัน<br>ทางธุรกิจ",
-      bypass: true,
+      accessCategoryId: [6],
       href: "/loan-officer",
     },
     {

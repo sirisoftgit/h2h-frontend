@@ -46,7 +46,7 @@ const ReportDebtorAccount: React.FC = () => {
 
     const [tableData, setTableData] = useState<ReportDebtorResult[]>([])
 
-    const [additionalSearch, setAdditionalSearch] = useState<boolean>(true);
+    const [additionalSearch, setAdditionalSearch] = useState<boolean>(false);
 
     const [assetDropdown, setAssetDropdown] = useState<IReportAssetTypeDropdown[]>([]);
     const [regionDropdown, setRegionDropdown] = useState<IBaacRegionMaster[]>([]);
@@ -68,6 +68,7 @@ const ReportDebtorAccount: React.FC = () => {
             const accessibleItemArray: number[] = JSON.parse(accessibleItem ?? "[]");
             setAssetDropdown(res.assetType)
             setAccessItem(accessibleItemArray);
+            console.log('accessibleItemArray',accessibleItemArray)
             if (accessibleItemArray.includes(48)) {
                 setAdditionalSearch(true)
             }
@@ -321,7 +322,7 @@ const ReportDebtorAccount: React.FC = () => {
                                 <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">ชื่อ-นามสกุล</th>
                                 <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">CIF</th>
                                 <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">ประเถทหลักประกัน</th>
-                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">ประเภทสิ่งปลูกสร้าง</th>
+                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">ประเภทสิ่งก่อสร้าง</th>
                                 <th className="bg-[#009640] px-[0.7rem] py-[0.8rem]">
                                     <p className="whitespace-nowrap">
                                         รายละเอียดหลักประกัน

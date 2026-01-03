@@ -687,12 +687,12 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   },
                   {
                     header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                      return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                      return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
                     },
                   },
                   {
                     header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                      return data.individualInfo?.identificationDocument?.value
+                      return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                     },
                   },
                   {

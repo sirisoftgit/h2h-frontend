@@ -12,7 +12,7 @@ export interface IColumn<T> {
     key: keyof T | string;
     class?: string;
     render?: (row: T, index: number) => React.ReactNode;
-    type?: "date" | "datetime" | "time" | "text" | "number";
+    type?: "date" | "datetime" | "time" | "text" | "number" | "currency";
     sort?: boolean;
     truncate?: boolean;
     width?: string
@@ -190,11 +190,21 @@ export default function DataTableSticky<
                     break;
             }
         }
+        
 
         //fire event to out side
         onSort(currentKey, currentMode);
     };
+    const formatCurrency = (value: number | string | null | undefined) => {
+        if (value === null || value === undefined || value === "") return "-";
+        const num = Number(value);
+        if (isNaN(num)) return "-";
 
+        return new Intl.NumberFormat("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(num);
+    };
     return (
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
             <div className="w-full bg-white rounded-lg">
@@ -347,6 +357,12 @@ export default function DataTableSticky<
                                                             row[col.key as keyof T] as string
                                                         )} width={col.width} /> : <TruncatedTextWithTooltip text="-" />}
                                                     </>
+                                                ) : col.type === "currency" ? (
+                                                    <TruncatedTextWithTooltip
+                                                        truncate={col.truncate}
+                                                        text={formatCurrency(row[col.key as keyof T] as any)}
+                                                        width={col.width}
+                                                    />
                                                 ) : (
                                                     <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
                                                 )

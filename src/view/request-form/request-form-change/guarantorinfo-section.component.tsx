@@ -218,12 +218,12 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                         },
                         {
                             header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                                return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                                return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
                             },
                         },
                         {
                             header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                                return data.individualInfo?.identificationDocumentValue
+                                return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                             },
                         },
                         {

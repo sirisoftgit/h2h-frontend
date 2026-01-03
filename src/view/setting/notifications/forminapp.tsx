@@ -14,6 +14,7 @@ import NotificationService from "../../../service/notification.service";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import RoleService from "../../../service/role.service";
 import DropdownMultiple from "../../../component/ui/dropdownmultiple.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 
 
@@ -49,6 +50,8 @@ const InAppForm: React.FC = () => {
     const [icon, setIcon] = useState<string | null>(null);
     const { success, error } = useToast();
     const navigate = useNavigate();
+    const { openConfirmDialog } = useDialog();
+    const [change, setChange] = useState<boolean>(false);
 
     const [roleDropDown, setRoleDropDown] = useState<
         IRoleData[]
@@ -81,6 +84,7 @@ const InAppForm: React.FC = () => {
     };
 
     const handleChange = (path: string | string[], value: any) => {
+        setChange(true)
         setInAppForm((prev) => {
             if (!prev) return prev;
 
@@ -106,12 +110,27 @@ const InAppForm: React.FC = () => {
             return updated;
         });
     };
-
+    const handleCancel = () => {
+        if (change) {
+            openConfirmDialog({
+                title: "ยืนยันการย้อนกลับ",
+                message: "ยืนยันการย้อนกลับใช่หรือไม่ ?",
+                messageDetail: "หมายเหตุ : หากย้อนกลับจะไม่บันทึกข้อมูลที่กรอก",
+                onConfirm: () => {
+                    navigate("/setting/notifications/list");
+                },
+                onClose: () => { }
+                })
+        }else{
+            navigate("/setting/notifications/list");
+        }
+    }
     const handleSave = () => {
         setSubmited(true)
 
         if (!inAppForm?.inAppNotificatioName || !inAppForm?.icon
             || !inAppForm.roleIds || !inAppForm.body
+            || (inAppForm.roleIds || []).length === 0
         ) {
             return
         }
@@ -297,14 +316,14 @@ const InAppForm: React.FC = () => {
 
                 <div className="flex justify-end gap-3 mt-8 px-4">
                     <div className="w-[90px] h-[40px]">
-                        <Link to={"/" + urlByRole + ""}>
-                            <Button
-                                text="ย้อนกลับ"
-                                bgColor={`${COLORS.BLACK[500]}`}
-                                textColor="#ffffffff"
-                                className="w-[140px] h-[34px]"
-                            />
-                        </Link>
+                      <Button
+                            text="ย้อนกลับ"
+                            bgColor={`${COLORS.BLACK[500]}`}
+                            textColor="#ffffffff"
+                            className="w-[140px] h-[34px]"
+                            onClick={handleCancel}
+                            
+                        />
                     </div>
                     <div className="w-[90px] h-[40px]">
                         <Button

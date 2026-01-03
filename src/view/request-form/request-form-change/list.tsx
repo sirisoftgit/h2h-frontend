@@ -145,7 +145,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 setOldStatus(res.oldStatus)
                 setDbd(res);
                 setloan(res);
-                setIsEdit(res.isEdit)
+                setIsEdit(res.isEdit && currentPath.includes("loan-officer") == false)
                 setCheckBox(res.changeRegistrationOptions)
                 setCurrentEditTarget(res.selectedChangeOptions)
                 //forperson
@@ -802,6 +802,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 }
 
                                 // --- base required fields ---
+                                if (!data.machineryList) errorInput.push(`assetItemMachine[${index}].machineryList`);
+                                if (!data.machineryType) errorInput.push(`assetItemMachine[${index}].machineryType`);
                                 if (!data.machineName) errorInput.push(`assetItemMachine[${index}].machineName`);
                                 if (!data.machineBrand) errorInput.push(`assetItemMachine[${index}].machineBrand`);
                                 if (!data.machineModel) errorInput.push(`assetItemMachine[${index}].machineModel`);
@@ -862,10 +864,18 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     )
                                 }
 
-                                if (!data.rentalType?.dbdRentalTypeName) {
+                                if (!data.rentalAssetTypeId) {
                                     errorInput.push(
-                                        `assetItemRentalRight[${index}].rentalType.dbdRentalTypeName`
+                                        `assetItemRentalRight[${index}].rentalAssetTypeId`
                                     )
+                                }
+
+                                if (data.rentalAssetTypeId === 6){
+                                    if (!data.rentalAssetTypeOtherDetail){
+                                        errorInput.push(
+                                            `assetItemRentalRight[${index}].rentalAssetTypeOtherDetail`
+                                        )
+                                    }
                                 }
 
                                 if (!data.contractNumber) {
@@ -1189,7 +1199,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
     return (
         <>
-            <Layout header="จดแก้ไข/เปลี่ยนแปลงสัญญาหลักประกัน">
+            <Layout header="จดแก้ไข/จดแก้ไขสัญญาหลักประกันทางธุรกิจ">
                 <PopupDialog ref={popupRef} header="รายการแก้ไขสัญญาหลักประกัน" width={"min-w-[500px]"}>
                     <div className="px-[1.5rem] pb-[1.5rem] grid grid-cols-1 gap-[0.7rem]">
                         {listCkeckBox.map((list, index) => {
@@ -1286,7 +1296,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     </div>
                 </PopupDialog>
                 <div className="space-y-8 mt-8 px-4">
-                    {IsStatus && (
+                    {IsStatus && rejectReason && (
                         <div className="w-full bg-[#F7C1C3] px-5 py-4 rounded-md flex items-center">
                             <span className="font-semibold mr-1">
                                 หมายเหตุการไม่อนุมัติ :
@@ -1298,7 +1308,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <DBDresponseform onChange={setDbd} value={dbd} />
                     </Panel>
 
-                    <Panel header="แก้ไข/เปลี่ยนแปลงสัญญาหลักประกัน" defaultOpen={true}>
+                    <Panel header="แก้ไขสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>
                         <RequestFormChangeForm onChange={setloan} value={loan} />
                     </Panel>
 

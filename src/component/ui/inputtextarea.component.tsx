@@ -100,7 +100,7 @@ const InputTextArea: React.FC<IInputTextProps> = ({
         disabled={disabled}
         rows={rows}
         style={{
-          backgroundColor: getColorValue(bgColor),
+          // backgroundColor: getColorValue(bgColor),
           color: getColorValue(textColor),
           border: `1px solid ${currentBorderColor}`,
           boxShadow: "none",

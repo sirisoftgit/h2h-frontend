@@ -1276,12 +1276,12 @@ const MasterService = {
   async getDepositAccountTypeMasterEdit(
     depositAccountTypeId: number
   ): Promise<any> {
-    return api.get(`/api/master/deposit-account-type-master/${depositAccountTypeId}`);
+    return api.get(`/api/master/deposit-account-type-master/edit/${depositAccountTypeId}`);
   },
 
   async getDepositAccountTypeMasterById(
     depositAccountTypeId: number
-  ): Promise<IDepositAccountTypePayload> {
+  ): Promise<any> {
     return api.get(`/api/master/deposit-account-type-master/create?cbsaccountId=${depositAccountTypeId}`);
   },
 
