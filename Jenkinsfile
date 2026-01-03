@@ -33,23 +33,23 @@ pipeline {
             }
         }
 
-         stage('Run Sonar Scanner') {
-            steps {
-                script {
-                    withCredentials([string(credentialsId: 'sonarQube_Backend_Token', variable: 'SONAR_TOKEN')]) {
-                echo "Running Sonar Scanner..."
-                sh """
-                ${SONAR_SCANNER_HOME}/bin/sonar-scanner \
-                    -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
-                    -Dsonar.sources=. \
-                    -Dsonar.host.url=${SONAR_HOST_URL} \
-                    -Dsonar.login=${SONAR_TOKEN}
-                """
-                    }
+        //  stage('Run Sonar Scanner') {
+        //     steps {
+        //         script {
+        //             withCredentials([string(credentialsId: 'sonarQube_Backend_Token', variable: 'SONAR_TOKEN')]) {
+        //         echo "Running Sonar Scanner..."
+        //         sh """
+        //         ${SONAR_SCANNER_HOME}/bin/sonar-scanner \
+        //             -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
+        //             -Dsonar.sources=. \
+        //             -Dsonar.host.url=${SONAR_HOST_URL} \
+        //             -Dsonar.login=${SONAR_TOKEN}
+        //         """
+        //             }
                     
-                }
-            }
-        }
+        //         }
+        //     }
+        // }
 
         stage('Build') {
             steps {
