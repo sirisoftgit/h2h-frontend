@@ -169,7 +169,7 @@ const ReportRequestStatus: React.FC = () => {
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
-                link.download = "requeststatus.xlsx";
+                link.download = "รายงานสถานะคำขอ.xlsx";
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
