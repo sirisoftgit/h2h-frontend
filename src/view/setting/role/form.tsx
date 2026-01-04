@@ -272,7 +272,7 @@ const RoleForm: React.FC = () => {
               <div className="w-full">
                 <BaseForm label="บทบาท" required>
                   <InputText
-                    placeholder="Admin IT"
+                    placeholder="บทบาท"
                     disabled={mode === "view"}
                     value={roleData?.roleName ?? ""}
                     onChange={(value: string) => {
@@ -290,6 +290,7 @@ const RoleForm: React.FC = () => {
               <div className="w-full">
                 <BaseForm label="รายละเอียด">
                   <InputText
+                    placeholder="รายละเอียด"
                     value={roleData?.description ?? ""}
                     disabled={mode === "view"}
                     onChange={(value: string) => {
