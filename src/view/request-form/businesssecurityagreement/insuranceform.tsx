@@ -12,23 +12,18 @@ import { useToast } from "../../../component/ui/toastnotify.component";
 import { IEmployee } from "../../../model/employee.model";
 import { INPUT_CONTROL } from "../../../const/requestform.const";
 
-// interface IErrorMessage {
-//   employee: IEmployee;
-//   collateralName?: string;
-//   collateralPosition?: string;
-//   witnessAndCertifier1?: string;
-//   witnessAndCertifier2?: string;
-// }
+
 interface Props {
   value?: Partial<IinsuranceProps>;
-  onChange: (data: IinsuranceProps) => void;
+  onChange: React.Dispatch<React.SetStateAction<Partial<IinsuranceProps>>>;
   id?: number[]
   cbsLoanProductTypeId?: number
   cbsLoanProductSubTypeId?: number
   isEdit: boolean
   status?: number
+  submited?: boolean
 }
-export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLoanProductTypeId, cbsLoanProductSubTypeId, isEdit, status = 0 }) => {
+export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLoanProductTypeId, cbsLoanProductSubTypeId, isEdit, status = 0, submited }) => {
   const { success, error } = useToast();
 
   useEffect(() => {
@@ -46,9 +41,9 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
           .then((res) => {
             let rm2List: IRm1Props[] = res.rm2 || [];
             const rm2 = value?.assignedRM2;
-            console.log('value',value)
-            console.log('rm2',rm2)
-            console.log('rm2?.employeeId',rm2?.employeeId)
+            console.log('value', value)
+            console.log('rm2', rm2)
+            console.log('rm2?.employeeId', rm2?.employeeId)
             if (rm2?.employeeId) {
               const found = rm2List.some(
                 (item) => item.employeeId === rm2.employeeId
@@ -58,16 +53,16 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
                 const newRm1: IRm1Props = {
                   employeeId: rm2.employeeId,
                   employeeName: rm2.firstnameTh + ' ' + rm2.lastnameTh,
-                  employeePosition: {name: rm2.jobName},
+                  employeePosition: { name: rm2.jobName },
                 };
 
                 rm2List = [...rm2List, newRm1];
               }
             }
-            console.log('rm2List',rm2List)
+            console.log('rm2List', rm2List)
 
             setRm2DropDown(rm2List);
-            
+
             let rm1List: IRm1Props[] = res.rm1 || [];
 
             const witness = value?.witness_1;
@@ -80,8 +75,8 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
               if (!found) {
                 const newRm1: IRm1Props = {
                   employeeId: witness.employeeId,
-                  employeeName: witness.firstnameTh + ' ' +witness.lastnameTh,
-                  employeePosition: {name: witness.jobName},
+                  employeeName: witness.firstnameTh + ' ' + witness.lastnameTh,
+                  employeePosition: { name: witness.jobName },
                 };
 
                 rm1List = [...rm1List, newRm1];
@@ -107,19 +102,31 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
 
   // const [errorMessage, setErrorMessage] = useState<Partial<IErrorMessage>>({});
 
-  const handleChange = (key: keyof IinsuranceProps, val: any) => {
-    const copyData: IinsuranceProps = {
-      ...(value as IinsuranceProps),
-      [key]: val,
-    };
-    onChange(copyData);
+  const handleChange = (path: string | string[], valueInput: any) => {
+    const keys = Array.isArray(path) ? path : [path];
+
+    onChange((prev) => {
+      const updated: any = { ...(prev ?? {}) };
+      let current: any = updated;
+
+      for (let i = 0; i < keys.length - 1; i++) {
+        const k = keys[i];
+        current[k] = typeof current[k] === "object" && current[k] ? { ...current[k] } : {};
+        current = current[k];
+      }
+
+      current[keys[keys.length - 1]] = valueInput;
+      return updated;
+    });
   };
+
+  
 
   const Is = cbsLoanProductTypeId === 10 && cbsLoanProductSubTypeId === 46 || cbsLoanProductTypeId === 3 && cbsLoanProductSubTypeId === 23
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
-      <BaseForm label="ชื่อผู้รับหลักประกัน">
+      <BaseForm label="ชื่อผู้รับหลักประกัน" >
         <div className="w-full">
           <Dropdown
             data={rm2DropDown}
@@ -150,7 +157,7 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
           />
         </div>
       </BaseForm>
-      <BaseForm label="ชื่อพยานและผู้รับรอง (1)">
+      <BaseForm label="ชื่อพยานและผู้รับรอง (1)" required={true}>
         <div className="w-full">
           <Dropdown
             data={rm1DropDown}
@@ -158,6 +165,8 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
             onChange={(val) => handleChange("witness1", val)}
             labelKey={"employeeName"}
             valueKey="employeeId"
+            required
+            submited={submited}
             placeholder="ระบุชื่อพยานและผู้รับรอง"
             disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
           />

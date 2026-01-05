@@ -83,7 +83,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
     showLoading();
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(4, undefined, undefined)
+        RequestFormService.getRegistrationCreate(4, undefined, undefined,'provinces')
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);
@@ -96,13 +96,6 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
             error({ title: err.error });
             hideLoading();
           });
-
-        // InventoryService.getDropdownInventoryGoodsType().then((res) => {
-        //   setInventoryGoodsTypeDropDown(res);
-        // });
-        // InventoryService.getDropdownInventoryGoodsUnit().then((res) => {
-        //   setInventoryGoodsUnitDropDown(res);
-        // });
       })
     }
   };
@@ -239,36 +232,36 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
 
 
 
-  const columns = [
-    { header: "รายละเอียดชนิด/ประเภท", key: "inventoryGoodsTypeDetail" },
-    {
-      header: "ชนิด/ประเภท", key: "inventoryGoodsTypeId"
-      , render: (row: IAssetItemInventoryGoods) => {
-        const type = inventoryGoodsTypeDropDown.find(
-          (type) => type.inventoryGoodsTypeId === row.inventoryGoodsTypeId
-        );
-        return type ? type.dbdInventoryGoodsTypeName : "-";
-      }
-    },
-    { header: "ชั้น/เกรด", key: "inventoryGoodsQuality" },
-    { header: "จำนวน/ปริมาณ", key: "inventoryGoodsQuantity" },
-    {
-      header: "หน่วยนับ", key: "inventoryGoodsUnitId"
-      , render: (row: IAssetItemInventoryGoods) => {
-        const unit = inventoryGoodsUnitDropDown.find(
-          (unit) => unit.inventoryGoodsUnitId === row.inventoryGoodsUnitId
-        );
-        return unit ? unit.dbdInventoryGoodsUnitName : "-";
-      }
-    },
-    { header: "มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)", key: "assetBahtAmount" },
-    { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "guaranteeBahtAmount" },
-    {
-      header: "สถานะการกรอกข้อมูล",
-      key: "status",
-      render: () => <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>,
-    },
-  ];
+  // const columns = [
+  //   { header: "รายละเอียดชนิด/ประเภท", key: "inventoryGoodsTypeDetail" },
+  //   {
+  //     header: "ชนิด/ประเภท", key: "inventoryGoodsTypeId"
+  //     , render: (row: IAssetItemInventoryGoods) => {
+  //       const type = inventoryGoodsTypeDropDown.find(
+  //         (type) => type.inventoryGoodsTypeId === row.inventoryGoodsTypeId
+  //       );
+  //       return type ? type.dbdInventoryGoodsTypeName : "-";
+  //     }
+  //   },
+  //   { header: "ชั้น/เกรด", key: "inventoryGoodsQuality" },
+  //   { header: "จำนวน/ปริมาณ", key: "inventoryGoodsQuantity" },
+  //   {
+  //     header: "หน่วยนับ", key: "inventoryGoodsUnitId"
+  //     , render: (row: IAssetItemInventoryGoods) => {
+  //       const unit = inventoryGoodsUnitDropDown.find(
+  //         (unit) => unit.inventoryGoodsUnitId === row.inventoryGoodsUnitId
+  //       );
+  //       return unit ? unit.dbdInventoryGoodsUnitName : "-";
+  //     }
+  //   },
+  //   { header: "มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)", key: "assetBahtAmount" },
+  //   { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "guaranteeBahtAmount" },
+  //   {
+  //     header: "สถานะการกรอกข้อมูล",
+  //     key: "status",
+  //     render: () => <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>,
+  //   },
+  // ];
 
 
 

@@ -84,7 +84,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
     const handleGetData = () => {
         if (id && id.length > 0) {
             id.forEach((itemId) => {
-                RequestFormService.getRegistrationCreate(itemId)
+                RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
                     .then((res) => {
                         setProvinceDropDown(res.provinces);
                         setDistrictTypeDropDown(res.districts);

@@ -176,7 +176,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
     if (id && id.length > 0) {
       id.forEach((itemId) => {
         showLoading("guaran1");
-        RequestFormService.getRegistrationCreate(itemId, undefined, undefined)
+        RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);

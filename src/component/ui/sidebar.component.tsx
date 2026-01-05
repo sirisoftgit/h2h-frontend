@@ -120,7 +120,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
           label: "การตั้งค่าการแจ้งเตือน",
           href: "/setting/notifications/list",
           accessCategoryId: [8],
-          bypass: true
+          // bypass: true
         },
       ],
     },

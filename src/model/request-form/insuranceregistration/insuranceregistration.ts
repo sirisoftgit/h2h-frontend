@@ -194,9 +194,12 @@ export interface IRegistrationCreate {
   rentalAssetType: []
   claimspecificDebtor: []
   identificationDocumentType: []
+  carTypes: []
   prefixs: []
   titleDeeds: []
   treeTypeOption: []
+  propertyDocumentTypeMasters: []
+  propertyBuildingTypeMasters: []
 }
 
 export interface IEmployeeProps {
@@ -236,6 +239,7 @@ export interface IDbd {
   statusName?: string
   dbdRejectReason?: string
   dbdRegisterationDate?: string
+  dbdRequestFormNumber?: number
 } 
 
 export interface ILoanContract  {

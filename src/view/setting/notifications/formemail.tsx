@@ -116,8 +116,8 @@ const EmailForm: React.FC = () => {
                     navigate("/setting/notifications/list");
                 },
                 onClose: () => { }
-                })
-        }else{
+            })
+        } else {
             navigate("/setting/notifications/list");
         }
     }
@@ -133,6 +133,7 @@ const EmailForm: React.FC = () => {
 
         const payload: IEmailForm = {
             emailNotificationId: Number(id),
+            emailNotificationName: emailForm.emailNotificationName,
             subject: emailForm.subject,
             receiver: emailForm.receiver,
             cc: emailForm.cc,
@@ -198,6 +199,7 @@ const EmailForm: React.FC = () => {
                                                 placeholder="หัวข้อการแจ้งเตือน"
                                                 value={emailForm.emailNotificationName}
                                                 maxLength={51}
+                                                onChange={(e) => handleChange("emailNotificationName", e)}
                                                 disabled
                                             />
                                         </BaseForm>
@@ -302,7 +304,7 @@ const EmailForm: React.FC = () => {
                             textColor="#ffffffff"
                             className="w-[140px] h-[34px]"
                             onClick={handleCancel}
-                            
+
                         />
                     </div>
                     <div className="w-[90px] h-[40px]">

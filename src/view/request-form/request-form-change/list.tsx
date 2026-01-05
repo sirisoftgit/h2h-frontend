@@ -179,15 +179,16 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                     return
                                                 }
                                                 showLoading("จดแก้ไข")
-                                                api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
-                                                    group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                                                    hideLoading("จดแก้ไข")
-                                                }).catch(error => {
-                                                    console.error(error)
-                                                    recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                                                    hideLoading("จดแก้ไข")
-                                                })
+                                                // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
+                                                //     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
+                                                //     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                //     hideLoading("จดแก้ไข")
+                                                // }).catch(error => {
+                                                //     console.error(error)
+                                                //     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                //     hideLoading("จดแก้ไข")
+                                                // })
                                             }
                                             else {
                                                 recursiveGroup(group, groupIndex, templateIndex + 1, 0)
@@ -263,15 +264,16 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                         return
                                                     }
                                                     showLoading("จดแก้ไข")
-                                                    api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
-                                                        group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                                                         recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
-                                                        hideLoading("จดแก้ไข")
-                                                    }).catch(error => {
-                                                        console.error(error)
-                                                        recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
-                                                        hideLoading("จดแก้ไข")
-                                                    })
+                                                    // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
+                                                    //     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
+                                                    //     recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
+                                                    //     hideLoading("จดแก้ไข")
+                                                    // }).catch(error => {
+                                                    //     console.error(error)
+                                                    //     recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
+                                                    //     hideLoading("จดแก้ไข")
+                                                    // })
                                                 }
                                                 else {
                                                     recursiveGroupChange(group, groupIndex, templateIndex + 1, 0)

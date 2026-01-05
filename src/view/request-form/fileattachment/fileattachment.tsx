@@ -67,13 +67,14 @@ const FileAttachment: React.FC = () => {
                       recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                       return
                     }
-                    api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
-                      group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                       recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                    }).catch(error => {
-                      console.error(error)
-                      recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                    })
+                    // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
+                    //   group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
+                    //   recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                    // }).catch(error => {
+                    //   console.error(error)
+                    //   recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                    // })
                   }
                   else {
                     recursiveGroup(group, groupIndex, templateIndex + 1, 0)
