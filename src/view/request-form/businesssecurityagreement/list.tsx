@@ -133,8 +133,8 @@ const InsuranceregistrationPage: React.FC = () => {
           assignedRM1: res.assignedRM1,
           assignedRm2: res.assignedRm2,
           witness1: res.witness1,
-          witness_1:res.witness_1,
-          assignedRM2:res.assignedRM2
+          witness_1: res.witness_1,
+          assignedRM2: res.assignedRM2
           // payarn: ... (ถ้ามีใน res ก็ใส่)
         });
         setPolicyData(res.assetItem || {});
@@ -143,7 +143,7 @@ const InsuranceregistrationPage: React.FC = () => {
         setAssetId(res.assetItem?.assetTypeId || [])
 
         if ((res.statusId ?? 0) >= 2) {
-          api.downloadFile("/api/registeration/pdf/" + id,'รายงาน').then(newlink => {
+          api.downloadFile("/api/registeration/pdf/" + id, 'รายงาน').then(newlink => {
             setDownloadUrl(newlink)
           }).catch(error => {
             console.error(error)
@@ -163,7 +163,7 @@ const InsuranceregistrationPage: React.FC = () => {
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                             return
                           }
-                          api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
+                          api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link, group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                             group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                           }).catch(error => {
@@ -214,6 +214,8 @@ const InsuranceregistrationPage: React.FC = () => {
 
   }, [mode, id]);
 
+  
+
 
   const { openConfirmDialog } = useDialog();
   const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject" | "send approve" | "reject approve" | "save approve") => {
@@ -241,7 +243,7 @@ const InsuranceregistrationPage: React.FC = () => {
               ) : "",
 
       onConfirm: () => {
-        if (!saveMode) {console.error("Save Mode is missing"); return;}
+        if (!saveMode) { console.error("Save Mode is missing"); return; }
         showLoading();
         const payload: IRegistrationPayload = {
           request: {
@@ -326,6 +328,15 @@ const InsuranceregistrationPage: React.FC = () => {
             errorInput.push("createAt")
           }
 
+         
+          // if (!insuranceData.assignedRm2) {
+          //   errorInput.push("assignedRm2")
+          // }
+
+          if (!insuranceData.witness1) {
+            errorInput.push("witness1")
+          }
+
           if (Is) {
             if (!creditData.guaranteeOfficer) {
               errorInput.push("guaranteeOfficer")
@@ -407,6 +418,7 @@ const InsuranceregistrationPage: React.FC = () => {
             }
 
           }
+
           if (approvalData.collacteralOwnerInfos) {
 
             guarantorData.forEach((data, index) => {
@@ -702,82 +714,82 @@ const InsuranceregistrationPage: React.FC = () => {
           if (approvalData.assetItem?.assetItemRentalRight) {
             policyData.assetItemRentalRight?.forEach((data, index) => {
               if (!data) {
-                  errorInput.push(`assetItemRentalRight[${index}]`)
-                  return
+                errorInput.push(`assetItemRentalRight[${index}]`)
+                return
               }
 
               if (!data.guaranteeBahtAmount) {
-                  errorInput.push(
-                      `assetItemRentalRight[${index}].guaranteeBahtAmount`
-                  )
+                errorInput.push(
+                  `assetItemRentalRight[${index}].guaranteeBahtAmount`
+                )
               }
 
               if (!data.rentalAssetTypeId) {
-                  errorInput.push(
-                      `assetItemRentalRight[${index}].rentalAssetTypeId`
-                  )
+                errorInput.push(
+                  `assetItemRentalRight[${index}].rentalAssetTypeId`
+                )
               }
 
-              if (data.rentalAssetTypeId === 6){
-                  if (!data.rentalAssetTypeOtherDetail){
-                      errorInput.push(
-                          `assetItemRentalRight[${index}].rentalAssetTypeOtherDetail`
-                      )
-                  }
+              if (data.rentalAssetTypeId === 6) {
+                if (!data.rentalAssetTypeOtherDetail) {
+                  errorInput.push(
+                    `assetItemRentalRight[${index}].rentalAssetTypeOtherDetail`
+                  )
+                }
               }
 
               if (!data.contractNumber) {
-                  errorInput.push(
-                      `assetItemRentalRight[${index}].contractNumber`
-                  )
+                errorInput.push(
+                  `assetItemRentalRight[${index}].contractNumber`
+                )
               }
 
               if (!data.contractDate) {
-                  errorInput.push(
-                      `assetItemRentalRight[${index}].contractDate`
-                  )
+                errorInput.push(
+                  `assetItemRentalRight[${index}].contractDate`
+                )
               }
 
               if (!data.rentalUnitQuantity) {
-                  errorInput.push(
-                      `assetItemRentalRight[${index}].rentalUnitQuantity`
-                  )
+                errorInput.push(
+                  `assetItemRentalRight[${index}].rentalUnitQuantity`
+                )
               }
 
               if (!data.contractPeriod) {
-                  errorInput.push(
-                      `assetItemRentalRight[${index}].contractPeriod`
-                  )
+                errorInput.push(
+                  `assetItemRentalRight[${index}].contractPeriod`
+                )
               }
 
               if (!data.assetBahtAmount) {
-                  errorInput.push(
-                      `assetItemRentalRight[${index}].assetBahtAmount`
-                  )
+                errorInput.push(
+                  `assetItemRentalRight[${index}].assetBahtAmount`
+                )
               }
 
               if (!data.address?.addressNumber) {
-                  errorInput.push(
-                      `assetItemRentalRight[${index}].address.addressNumber`
-                  )
+                errorInput.push(
+                  `assetItemRentalRight[${index}].address.addressNumber`
+                )
               }
 
               if (!data.address?.provinceId) {
-                  errorInput.push(
-                      `assetItemRentalRight[${index}].address.provinceId`
-                  )
+                errorInput.push(
+                  `assetItemRentalRight[${index}].address.provinceId`
+                )
               }
 
               if (!data.address?.districtId) {
-                  errorInput.push(
-                      `assetItemRentalRight[${index}].address.districtId`
-                  )
+                errorInput.push(
+                  `assetItemRentalRight[${index}].address.districtId`
+                )
               }
 
               if (!data.address?.subDistrictId) {
-                  errorInput.push(
-                      `assetItemRentalRight[${index}].address.subDistrictId`
-                  )
+                errorInput.push(
+                  `assetItemRentalRight[${index}].address.subDistrictId`
+                )
               }
             })
           }
@@ -818,6 +830,8 @@ const InsuranceregistrationPage: React.FC = () => {
       onClose: () => { },
     });
   };
+
+
 
 
 
@@ -945,7 +959,7 @@ const InsuranceregistrationPage: React.FC = () => {
     status === 10 ||
     status === 13 ||
     oldStatus === 18;
-    console.log("status",status)
+  console.log("status", status)
 
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
@@ -1037,10 +1051,16 @@ const InsuranceregistrationPage: React.FC = () => {
           </Panel>
 
           <Panel header="ผู้ลงนาม" defaultOpen={true}>
-            <Insuranceform onChange={setInsuranceData} value={insuranceData} id={assetId}
+            <Insuranceform
+              onChange={setInsuranceData}
+              value={insuranceData}
+              id={assetId}
               cbsLoanProductTypeId={cbsLoanProductTypeId}
-              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit || false}
-              status={status} />
+              cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
+              isEdit={isEdit || false}
+              status={status}
+              submited={submited}
+            />
           </Panel>
 
           {/*ไฟล์ที่แนบแล้ว*/}
