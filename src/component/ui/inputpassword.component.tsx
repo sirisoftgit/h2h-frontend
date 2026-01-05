@@ -50,6 +50,12 @@ const InputPassword: React.FC<IInputPassProps> = ({
   return (
     <ConfigProvider
       theme={{
+        components: {
+          Input: {
+              fontFamily: "IBM Plex Sans Thai, sans-serif",
+
+          },
+      },
         token: {
           borderRadius: 4,
           colorPrimary: "#00b96b",
