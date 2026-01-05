@@ -4,7 +4,7 @@ import { useState } from "react";
 import InputPassword from "../../component/ui/inputpassword.component";
 import InputText from "../../component/ui/inputtext.component";
 import { Button } from "../../component/ui/button.component";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "../../component/ui/toastnotify.component";
 import { useLoading } from "../../component/ui/loading.component";
 import { IUser } from "../../model/user.model";
@@ -33,7 +33,8 @@ export default function LoginPage() {
       "เกิดข้อผิดพลาด กรุณาลองใหม่"
     );
   };
-
+ const location = useLocation(); // เอา path ปัจจุบัน
+  const redirectUrl = btoa(location.pathname); // encode base64
 
   const handleLogin = () => {
     setSubmited(true)
@@ -170,7 +171,7 @@ export default function LoginPage() {
               </div>
 
               <div className="flex justify-end items-center text-sm font-medium">
-                <a href="/" className="text-[#008000]">
+                <a href={`http://172.26.82.211:9105/resetpassword?redirecturl=${redirectUrl}`} className="text-[#008000]">
                   ลืมรหัสผ่าน
                 </a>
               </div>
