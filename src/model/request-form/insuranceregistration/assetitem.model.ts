@@ -1,4 +1,4 @@
-import { ILetterOfConsentMaster, IRentalAssetTypeMaster, IRentalTypeMaster } from "../../master/masterdata.model";
+import { ILetterOfConsentMaster, IPropertyDocumentTypeMaster, IRentalAssetTypeMaster, IRentalTypeMaster } from "../../master/masterdata.model";
 import { IAddress, IIndividualInfo, IJuristicInfo, IPersonInfo, IPersonType } from "./insuranceregistration";
 
 export interface IAssetItem {
@@ -337,4 +337,117 @@ export interface IAssetItemTreeType {
   treeTypeOtherDetail: string | null
   treeQuantity: number | null
   isDisable: boolean
+}
+
+export interface IAssetItemBussiness {
+  changeDetail?: string
+  juristicTypeId?: number;
+  juristicTypeOtherDetail?: string;
+  registeredCountryId?: number;
+  registrationNumber?: number;
+  juristicNameTh?: string;
+  assetBahtAmount?: number;
+  guaranteeBahtAmount?: number;
+  letterOfConsent?: ILetterOfConsentMaster
+  address?: IAddress
+  collacteralOwnerInfos?: IPersonInfo[];
+}
+
+export interface IAssetItemCar {
+  isRegisteredNumber?: boolean;
+  changeDetail?: string
+  carPlateNumber?: string;
+  carRegisterdDate?: string;
+  registraName?: string;
+  referanceCarDocumentDate?: string;
+  carTypeId?: number;
+  carBrand?: string;
+  carModel?: string;
+  provinceId?: number;
+  referanceCarDocumentTypeID?: number;
+  referanceCarDocumentOtherDetail?: string;
+  referanceCarDocumentNumber?: string;
+
+  chassisNumber?: string;
+  manufactureYear?: number;
+  assetQuantity?: number;
+  registraOrganization?: string;
+  assetBahtAmount?: number;
+  guaranteeBahtAmount?: number;
+  otherCreditorPersonType?: IPersonType;
+  otherCreditorIndividual?: IIndividualInfo;
+  otherCreditorAddress?: IAddress;
+  otherCreditorJuristic?: IJuristicInfo;
+  address?: IAddress
+  collacteralOwnerInfos?: IPersonInfo[];
+}
+export interface IAssetItemShip {
+  isRegisteredNumber?: boolean;
+  changeDetail?: string
+  shipPlateNumber?: string;
+  registraName?: string;
+  shipRegisteredDate?: string;
+  shipName?: string;
+  shipQuantity?: number;
+  shipType?: string;
+  imoNumber?: string;
+  hullNumber?: string;
+  shipSize?: string;
+  shipTonGross?: string;
+  shipTonnage?: string;
+  shipBrand?: string;
+  shipModel?: string;
+  manufactureYear?: number;
+  assetQuantity?: number;
+  assetBahtAmount?: number;
+  guaranteeBahtAmount?: number;
+  referanceShipDocumentTypeId?: number;
+  referanceShipDocumentOtherDetail?: string;
+  referanceShipDocumentNumber?: string;
+  referanceShipDocumentDate?: string;
+  collacteralOwnerInfos?: IPersonInfo[];
+  otherCreditorPersonType?: IPersonType;
+  otherCreditorIndividual?: IIndividualInfo;
+  otherCreditorAddress?: IAddress;
+  otherCreditorJuristic?: IJuristicInfo;
+  address?: IAddress
+}
+export interface IAssetItemProperty {
+  changeDetail?: string
+  propertyDocumentTypeId?: number;
+  propertyBuildingTypeId?: number;
+  // propertyDocumentTypeMaster?: IPropertyDocumentTypeMaster
+  otherCreditorPersonType?: IPersonType;
+  otherCreditorIndividual?: IIndividualInfo;
+  otherCreditorAddress?: IAddress;
+  otherCreditorJuristic?: IJuristicInfo;
+  address?: IAddress
+}
+export interface IAssetItemAircraft {
+  isRegisteredNumber?: boolean;
+  changeDetail?: string
+  otherCreditorPersonType?: IPersonType;
+  otherCreditorIndividual?: IIndividualInfo;
+  otherCreditorAddress?: IAddress;
+  otherCreditorJuristic?: IJuristicInfo;
+  address?: IAddress
+}
+export interface IAssetItemBeastOfBurden {
+  isRegisteredNumber?: boolean;
+  changeDetail?: string
+  otherCreditorPersonType?: IPersonType;
+  otherCreditorIndividual?: IIndividualInfo;
+  otherCreditorAddress?: IAddress;
+  otherCreditorJuristic?: IJuristicInfo;
+}
+export interface IAssetItemIntellectualProperty {
+  isRegisteredNumber?: boolean;
+  changeDetail?: string
+  otherCreditorPersonType?: IPersonType;
+  otherCreditorIndividual?: IIndividualInfo;
+  otherCreditorAddress?: IAddress;
+  otherCreditorJuristic?: IJuristicInfo;
+}
+export interface IAssetItemOtherAsset {
+  changeDetail?: string
 }

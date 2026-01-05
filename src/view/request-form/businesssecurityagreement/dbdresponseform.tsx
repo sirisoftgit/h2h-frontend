@@ -51,7 +51,7 @@ export const DBDresponseform: React.FC<Props> = ({ onChange , value }) => {
           <div className="w-full ">
             <InputText
               placeholder="เลขที่คำขอ"
-              value={value?.requestFormNumber?.toString() ?? undefined}
+              value={value?.dbdRequestFormNumber?.toString() ?? undefined}
               maxLength={51}
               // onChange={(e) => handleChange("requestFormNumber", e)}
               disabled
