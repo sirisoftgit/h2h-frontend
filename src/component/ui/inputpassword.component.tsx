@@ -69,11 +69,12 @@ const InputPassword: React.FC<IInputPassProps> = ({
           placeholder={placeholder}
           visibilityToggle={true}
           status={isError ? "error" : undefined}
+          style={{fontFamily: "IBM Plex Sans Thai, sans-serif"}}
         />
         {showRequiredError && !forceErrorMessage && (
           <div
             className="mt-[5px] text-[10px] font-normal"
-            style={{ color: getColorValue(errorColor) }}
+            style={{ color: getColorValue(errorColor) ,}}
           >
             กรุณากรอกข้อมูล
           </div>
