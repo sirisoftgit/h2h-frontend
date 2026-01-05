@@ -276,6 +276,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     placeholder="ชื่อ"
                                     value={formData.individualInfo?.firstNameTh ?? undefined}
                                     maxLength={51}
+                                    required
                                     onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
                                     disabled={(!isEdit) || (!control.includes(7))}
                                 />
@@ -287,6 +288,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     placeholder="นามสกุล"
                                     value={formData.individualInfo?.lastNameTh ?? undefined}
                                     maxLength={51}
+                                    required
                                     onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
                                     disabled={(!isEdit) || (!control.includes(8))}
                                 />
