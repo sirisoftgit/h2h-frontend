@@ -141,7 +141,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
     showLoading("tree");
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(itemId)
+        RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);

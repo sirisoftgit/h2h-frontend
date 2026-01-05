@@ -71,19 +71,19 @@ const RequestFormService = {
   async getRegistrationCreate(
     id?: number,
     provinceId?: number,
-    districtId?: number,): Promise<IRegistrationCreate> {
+    districtId?: number, mode?: string): Promise<IRegistrationCreate> {
       
     if (id != null) {
-      return api.get(`/api/registeration/create?assetTypeId=${id}`);
+      return api.get(`/api/registeration/create?assetTypeId=${id}${mode?`&mode=${mode}`:""}`);
     }
     if (provinceId != null) {
-      return api.get(`/api/registeration/create?provinceId=${provinceId}`);
+      return api.get(`/api/registeration/create?provinceId=${provinceId}${mode?`&mode=${mode}`:""}`);
     }
     if (districtId != null) {
-      return api.get(`/api/registeration/create?districtId=${districtId}`);
+      return api.get(`/api/registeration/create?districtId=${districtId}${mode?`&mode=${mode}`:""}`);
     }
 
-    return api.get(`/api/registeration/create?assetTypeId=${id}`);
+    return api.get(`/api/registeration/create?assetTypeId=${id}${mode?`&mode=${mode}`:""}`);
   },
 
   async getRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {

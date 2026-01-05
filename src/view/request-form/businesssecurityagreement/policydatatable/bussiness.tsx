@@ -83,7 +83,7 @@ export const Bussiness: React.FC<IBussinessProps> = ({
         showLoading();
         if (id && id.length > 0) {
             id.forEach((itemId) => {
-                RequestFormService.getRegistrationCreate(itemId, undefined, undefined)
+                RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
                     .then((res) => {
                         setProvinceDropDown(res.provinces);
                         setDistrictTypeDropDown(res.districts);

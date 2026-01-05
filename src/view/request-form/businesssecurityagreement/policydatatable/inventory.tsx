@@ -83,7 +83,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
     showLoading();
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(4, undefined, undefined)
+        RequestFormService.getRegistrationCreate(4, undefined, undefined,'provinces')
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);

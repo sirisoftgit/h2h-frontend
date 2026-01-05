@@ -66,7 +66,7 @@ export const Approvalrequestform: React.FC<Props> = ({
   const handleGetData = () => {
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(itemId)
+        RequestFormService.getRegistrationCreate(itemId,undefined,undefined,"branch")
           .then((res) => {
             setBranchDropDown(res.baacBranchMasterClass);
             setPlaceDropDown(res.baacBranchMasterClass);
