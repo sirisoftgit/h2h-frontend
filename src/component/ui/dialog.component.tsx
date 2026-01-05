@@ -50,6 +50,7 @@ export const DialogProvider: React.FC<IDialogContextProps> = ({ children }) => {
       type: "confirm",
       title: config.title ?? "",
       message: config.message ?? "",
+      messageDetail: config.messageDetail ?? "",
       onConfirm: config.onConfirm,
       onClose: config.onClose,
       open: true,

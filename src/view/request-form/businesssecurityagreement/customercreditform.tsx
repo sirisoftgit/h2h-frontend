@@ -162,10 +162,10 @@ export const Customercreditform: React.FC<Props> = ({
           />
         </div>
       </BaseForm>
-      <BaseForm label="จำนวนเงิน">
+      <BaseForm label="Credit Limit (ตัวอักษร)">
         <div className="w-full">
           <InputText
-            placeholder="จำนวนเงิน"
+            placeholder="Credit Limit (ตัวอักษร)"
             value={CurrencyTextService.numberToThaiText(value.creditLimit || 0)}
             maxLength={51}
             onChange={(e) => handleChange("creditLimit", e)}
