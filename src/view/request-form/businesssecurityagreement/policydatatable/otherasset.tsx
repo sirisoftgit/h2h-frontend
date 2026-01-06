@@ -129,16 +129,19 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                 </div>
             </div>
 
-            <PopupDialog ref={popupRef} header="บัญชีเงินฝาก">
+            <PopupDialog ref={popupRef} header="ทรัพย์สินอื่น">
                 <div className="w-full">
                     <div className="flex gap-4 mx-8 flex-wrap">
                         <div className="w-[calc(50%-8px)]">
                             <BaseForm label="ชนิด/ประเภททรัพย์สินอื่น" required>
                                 <InputText
                                     placeholder="ชนิด/ประเภททรัพย์สินอื่น"
-                                    value={""}
+                                    value={selectedOtherAsset?.otherAssetDescription ?? ""}
+                                    onChange={(e) =>
+                                        handleChange("otherAssetDescription", e)
+                                    }
                                     maxLength={51}
-                                    disabled
+                                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 />
                             </BaseForm>
                         </div>
@@ -148,10 +151,10 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                                 <InputNumberFormat
                                     placeholder="จำนวน/ปริมาณ"
                                     value={
-                                        undefined
+                                        selectedOtherAsset?.assetQuantity ?? undefined
                                     }
                                     onChange={(e) =>
-                                        handleChange("machinePurchaseAmount", e)
+                                        handleChange("assetQuantity", e)
                                     }
                                     maxDecimal={0}
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -163,10 +166,10 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                             <BaseForm label="หน่วย" required>
                                 <InputText
                                     placeholder="หน่วย"
-                                    value={undefined}
+                                    value={selectedOtherAsset?.unit ?? ""}
                                     maxLength={51}
-                                    onChange={(e) => handleChange("accountName", e)}
-                                    disabled
+                                    onChange={(e) => handleChange("unit", e)}
+                                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 />
                             </BaseForm>
                         </div>
@@ -175,12 +178,12 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                                 <DatePicker
                                     pickerType="date"
                                     placeholder="วันเดือนปีที่ได้มา"
-                                    value={undefined}
+                                    value={selectedOtherAsset?.receiveDate ?? undefined}
                                     onChange={(val: Dayjs | null) =>
-                                        handleChange(["letterOfConsent", "documentDate"], val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                                        handleChange("receiveDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                                     }
                                     onClear={() => {
-                                        handleChange(["letterOfConsent", "documentDate"], undefined);
+                                        handleChange("receiveDate", undefined);
                                     }}
 
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -192,7 +195,7 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                             <BaseForm label="มูลค่าหลักประกัน (บาท)" required={true}>
                                 <InputNumberFormat
                                     placeholder="มูลค่าหลักประกัน"
-                                    value={0}
+                                    value={selectedOtherAsset?.assetBahtAmount || 0}
                                     onChange={(val) =>
                                         handleChange("assetBahtAmount", Number(val) || 0)
                                     }
@@ -207,7 +210,7 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                             <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
                                 <InputText
                                     placeholder="มูลค่าหลักประกัน (ตัวอักษร)"
-                                    value={CurrencyTextService.numberToThaiText(0)}
+                                    value={CurrencyTextService.numberToThaiText(selectedOtherAsset?.assetBahtAmount || 0)}
                                     disabled
                                 />
                             </BaseForm>
@@ -217,7 +220,7 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                             <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required={true}>
                                 <InputNumberFormat
                                     placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
-                                    value={0}
+                                    value={selectedOtherAsset?.guaranteeBahtAmount || 0}
                                     onChange={(val) =>
                                         handleChange("guaranteeBahtAmount", Number(val) || 0)
                                     }
@@ -232,7 +235,7 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                             <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
                                 <InputText
                                     placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
-                                    value={CurrencyTextService.numberToThaiText(0)}
+                                    value={CurrencyTextService.numberToThaiText(selectedOtherAsset?.guaranteeBahtAmount || 0)}
                                     disabled
                                 />
                             </BaseForm>
@@ -241,29 +244,29 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                         <div className="w-full mt-4">
                             <DataTable
                                 header="ข้อมูลผู้ให้หลักประกัน"
-                                data={[]}
+                                data={selectedOtherAsset?.collacteralOwnerInfos || []}
                                 columns={[
                                     {
                                         header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                                            return "data.personType?.personTypeTh"
+                                            return data.personType?.personTypeTh
 
                                         },
                                     },
                                     {
                                         header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                                            return " data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh"
+                                            return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
                                         },
 
                                     },
                                     {
                                         header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                                            return " data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue"
+                                            return  data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
 
                                         },
                                     },
                                     {
                                         header: "CIF", key: "", render: (data) => {
-                                            return "data.cifNumber"
+                                            return data.cifNumber
 
                                         },
                                     },

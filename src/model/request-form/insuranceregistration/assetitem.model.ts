@@ -424,21 +424,53 @@ export interface IAssetItemProperty {
   address?: IAddress
 }
 export interface IAssetItemAircraft {
+  aircraftModel?: string;
+  serialNumber?: string;
+  referanceAircraftDocumentTypeId?: number;
+  referanceAircraftDocumentNumber?: string;
+  referanceAircraftDocumentDate?: string;
+  aircraftBrand?: string;
   isRegisteredNumber?: boolean;
+  registrationMark?: string;
+  registraName?: string;
+  manufacturingYear?: number;
+  ageYears?: number;
+  ageMounths?: number;
+  ageDays?: number;
+  engineTypeId?: number;
+  engineNumber?: string;
+  engineQuantity?: number;
+  maxTakeOffMass?: number;
+  ownStatus?: string;
+  aircraftRegistrationDate?: string;
+  assetQuantity?: number;
+  registraOrganization?: string;
   changeDetail?: string
+  assetBahtAmount?: number;
+  guaranteeBahtAmount?: number;
   otherCreditorPersonType?: IPersonType;
   otherCreditorIndividual?: IIndividualInfo;
   otherCreditorAddress?: IAddress;
   otherCreditorJuristic?: IJuristicInfo;
+  collacteralOwnerInfos?: IPersonInfo[];
   address?: IAddress
 }
 export interface IAssetItemBeastOfBurden {
   isRegisteredNumber?: boolean;
+  beastOfBurdenTypeId?: number;
+  identityTicket?: string;
+  beastOfBurdenQuantity?: number;
+  unit?: string;
+  receiveDate?: string;
   changeDetail?: string
+  assetBahtAmount?: number;
+  guaranteeBahtAmount?: number;
+  referanceBeastOfBurdenDocumentOtherDetail?: string;
   otherCreditorPersonType?: IPersonType;
   otherCreditorIndividual?: IIndividualInfo;
   otherCreditorAddress?: IAddress;
   otherCreditorJuristic?: IJuristicInfo;
+  collacteralOwnerInfos?: IPersonInfo[];
 }
 export interface IAssetItemIntellectualProperty {
   isRegisteredNumber?: boolean;
@@ -450,4 +482,18 @@ export interface IAssetItemIntellectualProperty {
 }
 export interface IAssetItemOtherAsset {
   changeDetail?: string
+  otherAssetDescription?: string;
+  assetQuantity?: number;
+  unit?: string;
+  receiveDate?: string;
+  assetBahtAmount?: number;
+  guaranteeBahtAmount?: number;
+  collacteralOwnerInfos?: IPersonInfo[];
+}
+
+export interface IAssetItemTotal {
+  changeDetail?: string
+  assetBahtAmount?: number;
+  guaranteeBahtAmount?: number;
+  collacteralOwnerInfos?: IPersonInfo[];
 }

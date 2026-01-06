@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ICountryMaster, IDistrictMaster, IIdentificationDocumentType, IJuristicType, IPrefixMaster, IProvinceMaster, ISubDistrictMaster } from "../../../../model/master/masterdata.model";
+import { IBeastOfBurdenTypeMaster, ICountryMaster, IDistrictMaster, IIdentificationDocumentType, IJuristicType, IPrefixMaster, IProvinceMaster, ISubDistrictMaster } from "../../../../model/master/masterdata.model";
 import { IAssetItemBeastOfBurden, IAssetItemCar } from "../../../../model/request-form/insuranceregistration/assetitem.model";
 import PopupDialog, { IPopupRef } from "../../../../component/ui/popupdialog.component";
 import { useToast } from "../../../../component/ui/toastnotify.component";
@@ -67,6 +67,10 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
         IPrefixMaster[]
     >([]);
 
+    const [BeastOfBurdenDropDown, setBeastOfBurdenDropDown] = useState<
+        IBeastOfBurdenTypeMaster[]
+    >([]);
+
 
     const popupRef = useRef<IPopupRef>(null);
 
@@ -107,7 +111,7 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
         showLoading();
         if (id && id.length > 0) {
             id.forEach((itemId) => {
-                RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
+                RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
                     .then((res) => {
                         setProvinceDropDown(res.provinces);
                         setDistrictTypeDropDown(res.districts);
@@ -116,6 +120,7 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                         setPrefixDropDown(res.prefixs)
                         setJuristicTypeDropDown(res.juristic)
                         setidentificationDropDown(res.identificationDocumentType)
+                        setBeastOfBurdenDropDown(res.beastOfBurdenType)
                         hideLoading();
                     })
                     .catch((err) => {
@@ -297,9 +302,9 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
             : "PERSON";
 
     const identification = selectedBeastOfBurden?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId !== 2
-   
+
     const Is = selectedBeastOfBurden?.otherCreditorJuristic?.juristicTypeId === 10
-    
+
     return (
         <>
             <div className="w-full mt-4 px-[25px] ">
@@ -341,7 +346,7 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                 </div>
             </div>
 
-            <PopupDialog ref={popupRef} header="รถยนต์">
+            <PopupDialog ref={popupRef} header="สัตว์พาหนะ">
                 <div className="w-full">
                     <div className="grid grid-cols-2 gap-4 px-6">
                         <BaseForm required label="ประเภทการมีทะเบียน" >
@@ -370,12 +375,12 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                         {isRegistered && (
                             <BaseForm label="ชนิด/ประเภทสัตว์พาหนะ">
                                 <Dropdown
-                                    data={[]}
+                                    data={BeastOfBurdenDropDown}
                                     placeholder="ชนิด/ประเภทสัตว์พาหนะ"
-                                    value={""}
-                                    labelKey="juristicName"
-                                    valueKey="juristicTypeId"
-                                    onChange={(val) => handleChange(["otherCreditorJuristic", "juristicTypeId"], val)}
+                                    value={selectedBeastOfBurden?.beastOfBurdenTypeId ?? undefined}
+                                    labelKey="dbdBeastOfBurdenTypeName"
+                                    valueKey="beastOfBurdenTypeId"
+                                    onChange={(val) => handleChange("beastOfBurdenTypeId", val)}
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 />
                             </BaseForm>
@@ -384,30 +389,30 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                             <BaseForm label="เอกสารแสดงสิทธิอื่นๆ" >
                                 <InputText
                                     placeholder="เอกสารแสดงสิทธิอื่นๆ"
-                                    value={""
+                                    value={selectedBeastOfBurden?.referanceBeastOfBurdenDocumentOtherDetail ?? ""
                                     }
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                    onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
+                                    onChange={(val) => handleChange("referanceBeastOfBurdenDocumentOtherDetail", val)} />
                             </BaseForm>
                         )}
 
                         <BaseForm label="ตั๋วรูปพรรณ" >
                             <InputText
                                 placeholder="ตั๋วรูปพรรณ"
-                                value={""
+                                value={selectedBeastOfBurden?.identityTicket ?? ""
                                 }
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
+                                onChange={(val) => handleChange("identityTicket", val)} />
                         </BaseForm>
 
                         <BaseForm label="จำนวน/ปริมาณ" >
                             <InputNumberFormat
                                 placeholder="จำนวน/ปริมาณ"
                                 value={
-                                    undefined
+                                    selectedBeastOfBurden?.beastOfBurdenQuantity ?? 0
                                 }
                                 onChange={(e) =>
-                                    handleChange("machinePurchaseAmount", e)
+                                    handleChange("beastOfBurdenQuantity", e)
                                 }
                                 maxDecimal={0}
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -417,22 +422,22 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                         <BaseForm label="หน่วย" >
                             <InputText
                                 placeholder="หน่วย"
-                                value={""
+                                value={selectedBeastOfBurden?.unit ?? ""
                                 }
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
+                                onChange={(val) => handleChange("unit", val)} />
                         </BaseForm>
 
                         <BaseForm label="วันเดือนปีที่ได้มา" >
                             <DatePicker
                                 pickerType="date"
                                 placeholder="วันเดือนปีที่ได้มา"
-                                value={undefined}
+                                value={selectedBeastOfBurden?.receiveDate ?? ""}
                                 onChange={(val: Dayjs | null) =>
-                                    handleChange(["letterOfConsent", "documentDate"], val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                                    handleChange("receiveDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                                 }
                                 onClear={() => {
-                                    handleChange(["letterOfConsent", "documentDate"], undefined);
+                                    handleChange("receiveDate", undefined);
                                 }}
 
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -442,7 +447,7 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                         <BaseForm label="มูลค่าทรัพย์สิน (บาท)" required={true}>
                             <InputNumberFormat
                                 placeholder="มูลค่าทรัพย์สิน (บาท)"
-                                value={0}
+                                value={selectedBeastOfBurden?.assetBahtAmount ?? 0}
                                 onChange={(val) =>
                                     handleChange("assetBahtAmount", val)
                                 }
@@ -456,16 +461,16 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
 
                         <BaseForm label="มูลค่าทรัพย์สิน (ตัวอักษร)" required>
                             <InputText placeholder="มูลค่าทรัพย์สิน (ตัวอักษร)"
-                                value={CurrencyTextService.numberToThaiText(0)} disabled />
+                                value={CurrencyTextService.numberToThaiText(selectedBeastOfBurden?.assetBahtAmount ?? 0)} disabled />
                         </BaseForm>
 
 
                         <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required={true}>
                             <InputNumberFormat
                                 placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
-                                value={0}
+                                value={selectedBeastOfBurden?.guaranteeBahtAmount ?? 0}
                                 onChange={(val) =>
-                                    handleChange("assetBahtAmount", val)
+                                    handleChange("guaranteeBahtAmount", val)
                                 }
                                 required
                                 submited={submited || submitedlist}
@@ -475,35 +480,31 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
 
                         <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
                             <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
-                                value={CurrencyTextService.numberToThaiText(0)} disabled />
+                                value={CurrencyTextService.numberToThaiText(selectedBeastOfBurden?.guaranteeBahtAmount ?? 0)} disabled />
                         </BaseForm>
                         <div className="col-span-2">
                             <DataTable
                                 header="ข้อมูลผู้ให้หลักประกัน"
-                                data={[]}
+                                data={selectedBeastOfBurden?.collacteralOwnerInfos || []}
                                 columns={[
                                     {
                                         header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                                            return ""
-                                            // data.personType?.personTypeTh
+                                            return data.personType?.personTypeTh
                                         },
                                     },
                                     {
                                         header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                                            return ""
-                                            //     data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                                            return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
                                         },
                                     },
                                     {
                                         header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                                            return ""
-                                            // data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
+                                            return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                                         },
                                     },
                                     {
                                         header: "CIF", key: "", render: (data) => {
-                                            return ""
-                                            // data.cifNumber
+                                            return data.cifNumber
                                         },
                                     },
                                 ]}
