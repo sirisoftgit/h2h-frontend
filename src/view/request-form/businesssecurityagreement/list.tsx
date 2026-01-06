@@ -816,15 +816,21 @@ const InsuranceregistrationPage: React.FC = () => {
               popupRef.current?.closePopup();
               success({ title: "บันทึกข้อมูลสำเร็จ" });
               hideLoading();
-              setTimeout(() => {
-                window.location.reload();
-              }, 500)
+              if ((status ?? 0) < 3) {
+                setTimeout(() => {
+                  window.location.reload();
+                }, 500)
+              }else{
+                navigate(saveMode === "save" ? '/request-form' : '/maker-checker-task');
+              }
+              // setTimeout(() => {
+              //   window.location.reload();
+              // }, 500)
             })
             .catch((err) => {
               popupRef.current?.closePopup();
               error({ title: err.error });
               hideLoading();
-              navigate(saveMode === "save" ? '/request-form' : 'maker-checker-task');
             });
         }
       },
