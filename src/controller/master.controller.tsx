@@ -26,7 +26,7 @@ const MasterController = (
     <Route element={<ProtectedRoute permissionItem={[1]} />}>
       <Route path="/setting/user/list" element={<UserRoleList />} />
     </Route>
-    <Route element={<ProtectedRoute permissionItem={[8]} />}>
+    <Route element={<ProtectedRoute permissionItem={[52]} />}>
       <Route path="/setting/notifications/list" element={<NotificationsList />} />
       <Route path="/setting/notifications/editform/:id" element={<EmailForm />} />
       <Route path="/setting/notifications/inapp/:id" element={<InAppForm />} />

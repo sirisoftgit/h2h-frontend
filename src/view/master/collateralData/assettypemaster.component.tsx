@@ -64,8 +64,6 @@ export const AssetTypeMaster: React.FC = () => {
   }
 
   const handleSave = () => {
-    showLoading();
-
     // const promises = assetTypeMasterData.map((item, index) => {
     //   const originalItem = originalData.find(od => od.assetTypeId === item.assetTypeId);
     //   if (originalItem && originalItem.isActive !== item.isActive) {
