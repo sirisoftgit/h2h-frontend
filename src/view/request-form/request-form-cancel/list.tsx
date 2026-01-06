@@ -385,14 +385,17 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         .then(() => {
                             if (forceMode === "save") success({ title: "บันทึกข้อมูลสำเร็จ" });
                             hideLoading();
-                            setTimeout(() => {
+                            if ((status ?? 0) < 3) {
+                                setTimeout(() => {
                                 window.location.reload();
-                            }, 500)
+                                }, 500)
+                            }else{
+                                navigate(saveMode === "save" ? '/request-form' : '/maker-checker-task');
+                            }
                         })
                         .catch((err) => {
                             error({ title: err.error });
                             hideLoading();
-                            navigate(saveMode === "save" ? '/request-form' : 'maker-checker-task');
                         });
                 }
             },
