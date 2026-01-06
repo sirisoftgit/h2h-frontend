@@ -49,6 +49,11 @@ const RequestFormSearchCreateNew: React.FC = () => {
                             title: "ค้นหาเลขที่บัญชีเงินกู้",
                             message: "ไม่พบข้อมูลเลขที่บัญชีเงินกู้"
                         })
+                    } else if (err.message === "CUSTOMER DOES NOT EXIST") {
+                        openErrorDialog({
+                            title: "ค้นหาเลขที่บัญชีเงินกู้",
+                            message: "ไม่พบข้อมูลเลขที่บัญชีเงินกู้"
+                        })
                     } else {
                         error({ title: err.error })
                     }
