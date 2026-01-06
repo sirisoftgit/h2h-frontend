@@ -12,7 +12,7 @@ import DataTableSticky, { IColumn } from "../../component/ui/datatablesticky.com
 import DateService from "../../service/date.service";
 import SuperCheckerService from "../../service/superchecker.service";
 import { ISuperCheckerReportListStatus, ISuperCheckerReportListStatusWithDynamic } from "../../model/superchecker/report.model";
-import { REQUEST_FORM_STATUS_HTML } from "../../const/requestform-status.html-const";
+import { REQUEST_FORM_STATUS_HTML, REQUEST_FORM_STATUS_HTML_FULL } from "../../const/requestform-status.html-const";
 
 interface ISearch {
     date: DateRangeValue
@@ -164,7 +164,7 @@ const ReportTaskTracking: React.FC = () => {
             class: "",
             render: (data) => {
                 if (data.listStatusId === 0) return <p className="text-center">รวมทุกสถานะ</p>
-                return <div className="px-[0.7rem]">{REQUEST_FORM_STATUS_HTML[data.listStatusId]}</div>
+                return <div className="px-[0.7rem]">{REQUEST_FORM_STATUS_HTML_FULL[data.listStatusId]}</div>
             }
         })
         ListAllMakerChecker.forEach((_item, index) => {
