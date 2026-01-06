@@ -341,8 +341,11 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     cancelRegistrationReason: approvalDataChange.cancelRegistrationReason,
                 };
 
-                if (saveMode === "draft" || saveMode === "cancel") {
-                    RequestFormService.putRegistrationModeCancel(saveMode, payload)
+                if (saveMode === "draft" || saveMode === "cancel"|| saveMode === "save approve") {
+                    let forceMode: "save" | "draft" | "cancel" | "reject" = saveMode === "save approve" ? "save" :
+                        saveMode === "cancel" ? "cancel" :
+                            saveMode === "draft" ? "draft" : "draft"
+                    RequestFormService.putRegistrationModeCancel(forceMode, payload)
                         .then(() => {
                             if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
                             else {
