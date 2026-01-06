@@ -33,7 +33,7 @@ const InputTextArea: React.FC<IInputTextProps> = ({
   placeholder = "",
   onChange,
   required = false,
-  maxLength = 300,
+  maxLength = 1000000,
   bgColor = "white",
   textColor = "BLACK.700",
   borderColor = "BLACK.300",

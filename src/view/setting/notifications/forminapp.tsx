@@ -274,6 +274,7 @@ const InAppForm: React.FC = () => {
                                                 placeholder="เนื้อหา"
                                                 value={inAppForm.body}
                                                 onChange={(e) => handleChange("body", e)}
+                                                maxLength = {200}
                                                 required
                                                 submited={submited}
                                             />
