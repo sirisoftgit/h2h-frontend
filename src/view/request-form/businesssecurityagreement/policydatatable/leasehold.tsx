@@ -90,11 +90,11 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
   const handleEdit = (row: any, index: number) => {
     setSelectedLeasehold(value?.[index] ?? null);
     if (
-      ((value?.[index].letterOfConsent?.organizationName || 0) === 0) 
-      || ((value?.[index].letterOfConsent?.documentName || 0) === 0) 
-     || ((value?.[index].letterOfConsent?.documentNumber || 0) === 0)
-     || ((value?.[index].letterOfConsent?.documentDate || 0) === 0)
-     || ((value?.[index].letterOfConsent?.remark || 0) === 0)
+      ((value?.[index].letterOfConsent?.organizationName || 0) !== 0) 
+      || ((value?.[index].letterOfConsent?.documentName || 0) !== 0) 
+     || ((value?.[index].letterOfConsent?.documentNumber || 0) !== 0)
+     || ((value?.[index].letterOfConsent?.documentDate || 0) !== 0)
+     || ((value?.[index].letterOfConsent?.remark || 0) !== 0)
     ) {
       setShowForm(true)
     }
