@@ -167,7 +167,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     RequestFormFileAttachmentService.getFileAttachmentTemplate(res.oldRequestForm.requestFormId ?? "").then(res => {
                         const convertLink = [...res.attachmentGroups]
                         const errorTemplates: string[] = []
-                        hideLoading()
+                        hideLoading("จดแก้ไข")
                         const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
                             if (groupIndex < group.length) {
                                 if (group[groupIndex].templates.length > 0) {
@@ -262,7 +262,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                         recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
                                                         return
                                                     }
-                                                    showLoading("จดแก้ไข")
+                                                    // showLoading("จดแก้ไข")
                                                     recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
                                                     // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                                                     //     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
@@ -361,7 +361,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             ) : "",
             onConfirm: () => {
                 if (!saveMode) { console.error("Save Mode is missing"); return; }
-                showLoading()
+                showLoading("จดแก้ไข")
                 const debtBuffer = { ...debtorData }
                 if (currentEditTarget.includes(9)) {
                     if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
@@ -455,7 +455,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             else {
                                 success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
                             }
-                            hideLoading();
+                            hideLoading("จดแก้ไข");
                             setTimeout(() => {
                                 window.location.reload();
                             }, 500)
@@ -463,7 +463,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         .catch((err) => {
                             popupRef.current?.closePopup();
                             error({ title: err.error });
-                            hideLoading();
+                            hideLoading("จดแก้ไข");
                         });
                 }
                 else if (saveMode === "save" || saveMode === "send approve") {
@@ -950,7 +950,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                     if (errorInput.length > 0) {
                         console.error("error", errorInput)
-                        hideLoading();
+                        hideLoading("จดแก้ไข");
                         return
                     }
 
@@ -964,7 +964,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         .then(() => {
                             popupRef.current?.closePopup();
                             if (forceMode === "save") success({ title: "บันทึกข้อมูลสำเร็จ" });
-                            hideLoading();
+                            hideLoading("จดแก้ไข");
                             if ((status ?? 0) < 3) {
                                 setTimeout(() => {
                                     window.location.reload();
@@ -976,7 +976,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         .catch((err) => {
                             popupRef.current?.closePopup();
                             error({ title: err.error });
-                            hideLoading();
+                            hideLoading("จดแก้ไข");
                         });
                 }
 
@@ -997,7 +997,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
     const handleSaveReject = () => {
         if (rejectReason === undefined || rejectReason === "") return
-        showLoading();
+       showLoading("จดแก้ไข");
         const debtBuffer = { ...debtorData }
         if (currentEditTarget.includes(9)) {
             if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
@@ -1083,7 +1083,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             .then(() => {
                 popupRef.current?.closePopup();
                 success({ title: "ส่งคืนสำเร็จ" });
-                hideLoading();
+                hideLoading("จดแก้ไข");
                 /*setTimeout(() => {
                     window.location.reload();
                 }, 500)*/
@@ -1091,13 +1091,13 @@ const InsuranceregistrationChangePage: React.FC = () => {
             .catch((err) => {
                 popupRef.current?.closePopup();
                 error({ title: err.error });
-                hideLoading();
+                hideLoading("จดแก้ไข");
             });
     }
 
     const handleSaveRejectDraft = () => {
         if (rejectDraftReason === undefined || rejectDraftReason === "") return
-        showLoading();
+       showLoading("จดแก้ไข");
         const debtBuffer = { ...debtorData }
         if (currentEditTarget.includes(9)) {
             if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
@@ -1185,7 +1185,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             .then(() => {
                 popupRef.current?.closePopup();
                 success({ title: "ส่งคืนสำเร็จ" });
-                hideLoading();
+                hideLoading("จดแก้ไข");
                 /*setTimeout(() => {
                     window.location.reload();
                 }, 500)*/
@@ -1193,7 +1193,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             .catch((err) => {
                 popupRef.current?.closePopup();
                 error({ title: err.error });
-                hideLoading();
+                hideLoading("จดแก้ไข");
             });
     }
 

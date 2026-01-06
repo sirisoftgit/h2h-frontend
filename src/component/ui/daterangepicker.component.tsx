@@ -32,7 +32,7 @@ interface ICalendarOptionsProps {
     submited?: boolean,
     forceErrorMessage?: string;
     disabled?: boolean;
-
+    maxRangeMonths?: number;
 }
 
 export type DateRangeValue = [Dayjs | null, Dayjs | null];
@@ -68,7 +68,8 @@ const DateRangePickerComponent: React.FC<ICalendarOptionsProps> = ({
     errorColor = "RED.600",
     submited = false,
     forceErrorMessage = undefined,
-    disabled = false
+    disabled = false,
+    maxRangeMonths = undefined,
 
 }) => {
     const [isDirty, setIsDirty] = React.useState(false);
@@ -112,11 +113,36 @@ const DateRangePickerComponent: React.FC<ICalendarOptionsProps> = ({
     };
 
     const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited))
-    ? getColorValue(errorColor)
-    : getColorValue("BLACK.300");
+        ? getColorValue(errorColor)
+        : getColorValue("BLACK.300");
 
     const hasValue =
-    pickerValue?.[0] !== null || pickerValue?.[1] !== null;
+        pickerValue?.[0] !== null || pickerValue?.[1] !== null;
+
+    const getYearMonth = (date: Dayjs) => date.year() * 12 + date.month();
+
+    const disabledByMaxMonths = (months: number): RangePickerProps["disabledDate"] =>
+        (current, { from, type }) => {
+            if (!from) return false;
+
+            const minDate = from.add(-months, "months").startOf("day");
+            const maxDate = from.add(months, "months").endOf("day");
+
+            switch (type) {
+                case "year":
+                    return current.year() < minDate.year() || current.year() > maxDate.year();
+
+                case "month":
+                    return (
+                        getYearMonth(current) < getYearMonth(minDate) ||
+                        getYearMonth(current) > getYearMonth(maxDate)
+                    );
+
+                default: // date
+                    return current.isBefore(minDate) || current.isAfter(maxDate);
+            }
+        };
+
 
     return (
         <Space direction="vertical" className={`w-full h-full ${className}`}>
@@ -147,6 +173,7 @@ const DateRangePickerComponent: React.FC<ICalendarOptionsProps> = ({
                         defaultValue={undefined}
                         picker={"date"}
                         showTime={showTime}
+                        disabledDate={maxRangeMonths ? disabledByMaxMonths(maxRangeMonths) : undefined}
                         onChange={(dates, dateStrings) => {
                             setIsDirty(true);
                             onChange?.(dates, dateStrings);

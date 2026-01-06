@@ -63,7 +63,7 @@ const ReportTaskTracking: React.FC = () => {
                 hideLoading()
                 return;
             }
-            if (makers.length === 0 || checkers.length === 0 ) {
+            if (makers.length === 0 || checkers.length === 0) {
                 setDataIsEmpty(true)
                 hideLoading()
                 return;
@@ -187,6 +187,7 @@ const ReportTaskTracking: React.FC = () => {
                                     <DateRangePickerComponent
                                         placeholder={["วันที่เริ่มต้น", "วันที่สิ้นสุด"]}
                                         value={search.date ?? [null, null]}
+                                        maxRangeMonths={3}
                                         onChange={(e) => handleSearchChange("date", e)}
                                         onClear={() => handleSearchChange("date", [null, null])}
                                     />
