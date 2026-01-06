@@ -82,7 +82,6 @@ const InsuranceregistrationPage: React.FC = () => {
   const [status, setStatus] = useState<number>(); //doc status id 
   const [oldStatus, setOldStatus] = useState<number>(); //doc status id 
   const [isEdit, setIsEdit] = useState<boolean>(); //doc status id 
-  const [downloadUrl, setDownloadUrl] = useState<string>("");
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
@@ -143,12 +142,6 @@ const InsuranceregistrationPage: React.FC = () => {
         setAssetId(res.assetItem?.assetTypeId || [])
 
         if ((res.statusId ?? 0) >= 2) {
-          api.downloadFile("/api/registeration/pdf/" + id, 'รายงาน').then(newlink => {
-            setDownloadUrl(newlink)
-          }).catch(error => {
-            console.error(error)
-          })
-
           if ((res.statusId ?? 0) >= 3) {
             RequestFormFileAttachmentService.getFileAttachmentTemplate(id ?? "").then(res => {
               const convertLink = [...res.attachmentGroups]
@@ -821,7 +814,7 @@ const InsuranceregistrationPage: React.FC = () => {
                   window.location.reload();
                 }, 500)
               }else{
-                navigate(saveMode === "save" ? '/request-form' : '/maker-checker-task');
+                navigate(saveMode === "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0)  ? '/request-form' : '/maker-checker-task');
               }
               // setTimeout(() => {
               //   window.location.reload();
@@ -959,7 +952,50 @@ const InsuranceregistrationPage: React.FC = () => {
         hideLoading();
       });
   }
+ const handelViewFile = () => {
+    showLoading("จดยกเลิก")
+         api.downloadFile("/api/registeration/pdf/" + id,'รายงาน')
+            .then(res => {
+                const link = document.createElement("a");
+                link.href = res;
+                link.target = "_blank";
+                //link.download = "loan-officer-doc.pdf";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
 
+                URL.revokeObjectURL(res);
+    hideLoading("จดยกเลิก")
+            })
+            .catch(err => { error({ title: err.error }) 
+    hideLoading("จดยกเลิก")
+          })
+    }
+  const handelDownloadFile = () => {
+
+  showLoading("จดยกเลิก");
+  api.downloadFile("/api/registeration/pdf/" + id, "รายงาน")
+    .then((res) => {
+      const link = document.createElement("a");
+      link.href = res;
+      link.download = "รายงาน.pdf"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
+      link.style.display = "none";
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // เคลียร์ memory หลังโหลดเสร็จ
+      setTimeout(() => {
+        URL.revokeObjectURL(res);
+      }, 1000);
+    hideLoading("จดยกเลิก")
+    })
+    .catch((err) => {
+      error({ title: err?.error || "Download failed" });
+    hideLoading("จดยกเลิก")
+    });
+};
   const IsStatus =
     status === 5 ||
     status === 9 ||
@@ -1129,13 +1165,12 @@ const InsuranceregistrationPage: React.FC = () => {
           </div>
           {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
             <div className="w-[90px] h-[40px]">
-              <a href={downloadUrl} target="_blank">
                 <Button
                   text="ดูตัวอย่าง"
                   bgColor={`#B3E5FC`}
                   textColor="#1565C0"
+                      onClick={handelViewFile}
                 />
-              </a>
             </div>
             <div className="w-[90px] h-[40px]">
               {((status ?? 0) < 3) ?
@@ -1145,13 +1180,12 @@ const InsuranceregistrationPage: React.FC = () => {
                   textColor="#ffffffff"
                   disabled={(status ?? 0) < 3}
                 /> :
-                <a href={downloadUrl} target="_blank" rel="noopener noreferrer" download={"สัญญาหลักประกันทางธุรกิจ"}>
                   <Button
                     text="ดาวน์โหลด"
                     bgColor={"#D7FFD8"}
                     textColor="#006064"
+                      onClick={handelDownloadFile}
                   />
-                </a>
               }
             </div>
             <div className="w-[90px] h-[40px]">

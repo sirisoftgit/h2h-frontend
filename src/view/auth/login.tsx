@@ -48,6 +48,7 @@ export default function LoginPage() {
       .then((res) => {
         setFieldError({});
         const userData: IUser = {
+          employeeId:res.employeeId,
           employeecode: username,
           role: res.role,
           fullName: res.fullName,

@@ -167,7 +167,7 @@ export interface IAssetItemMachine {
   machineType?: string;
   machineSerialNumber?: string;
   machineQuantity?: number;
-  yearOfManufacture?: number;
+  yearOfManufacture?: string;
   machineStatus?: string;
   isRegisteredNumber?: boolean;
   machineRegisteredNumber?: string;

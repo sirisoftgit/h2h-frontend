@@ -691,7 +691,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                       selectedMachine?.yearOfManufacture?.toString() ?? ""
                     }
                     onChange={(val) =>
-                      handleChange("yearOfManufacture", Number(val) || 0)
+                      handleChange("yearOfManufacture", val)
                     }
                     required
                     submited={submited || submitedlist}

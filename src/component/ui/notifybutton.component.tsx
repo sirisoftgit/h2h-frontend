@@ -5,6 +5,10 @@ import { LoadingOutlined } from "@ant-design/icons";
 import UserNotificationService from "../../service/notificationforuser.service";
 import { useToast } from "./toastnotify.component";
 import { IUserNotify } from "../../model/usernotify.model";
+import { useNavigate } from "react-router-dom";
+import { url } from "inspector";
+import { INPUT_CONTROL } from "../../const/requestform.const";
+import { useAuth } from "../../auth/authcontext";
 
 const NotifyButton: React.FC = () => {
 
@@ -20,11 +24,13 @@ const NotifyButton: React.FC = () => {
     const listRef = useRef<HTMLDivElement>(null);
 
     const debounceRef = useRef<number | null>(null);
+    const { currentUserData } = useAuth();
 
     const { error } = useToast()
 
     const notifyListRef = useRef<IUserNotify[]>([]);
     const loadingRef = useRef(false);
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (initLoad) {
@@ -128,7 +134,6 @@ const NotifyButton: React.FC = () => {
             )
         );
         setUnreadCount(prev => Math.max(prev - 1, 0));
-        UserNotificationService.markAsRead([noti.notificationId]).then(res => { }).catch(() => { });
     }
 
     const handleReadAll = () => {
@@ -174,7 +179,16 @@ const NotifyButton: React.FC = () => {
                                     {currentNotify.map((noti, index) => {
                                         return <div key={index} className={`${!noti.isRead ? "bg-[#DBFFEB]" : "bg-[#FFFFFF]"} p-[1rem] flex gap-[0.5rem] cursor-pointer`}
                                             onClick={() => {
-                                                handleSetRead(noti)
+                                                handleSetRead(noti);
+                                                UserNotificationService.markAsRead([noti.notificationId]).then(res => { }).catch(() => { });
+                                                    console.log('currentUserData.employeeId',currentUserData.employeeId)
+                                                if (noti.transactionRequestForm.assignedMaker == currentUserData.employeeId || noti.transactionRequestForm.assignedChecker == currentUserData.employeeId ){
+                                                    console.log('maker-checker-task')
+                                                    navigate("/maker-checker-task/insuranceregistration" + (noti.transactionRequestForm.requestType === "change" ? "-change" : noti.transactionRequestForm.requestType === "cancel" ? "-cancel" : "") + "/" + noti.transactionRequestForm.requestFormId)
+                                                }else if (noti.transactionRequestForm.assignedRm1 == currentUserData.employeeId || noti.transactionRequestForm.assignedRm2 == currentUserData.employeeId ){
+                                                    console.log('request-form')
+                                                    navigate("/request-form/insuranceregistration" + (noti.transactionRequestForm.requestType === "change" ? "-change" : noti.transactionRequestForm.requestType === "cancel" ? "-cancel" : "") + "/" + noti.transactionRequestForm.requestFormId)
+                                                }
                                             }}>
                                             <img
                                                 src={"/icons/" + noti.inAppNotification.iconPath + ".svg"}

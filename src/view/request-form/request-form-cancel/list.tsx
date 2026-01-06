@@ -74,7 +74,6 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
     const uploadRefsChange = useRef<Record<string, IUploadSessionRef | null>>({});
 
-    const [downloadUrl, setDownloadUrl] = useState<string>("");
 
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
@@ -196,14 +195,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                 hideLoading("จดยกเลิก");
 
                 if ((res.statusId ?? 0) >= 2) {
-                    showLoading("จดยกเลิก")
-                    api.downloadFile("/api/registeration/pdf/" + id,'รายงาน').then(newlink => {
-                        setDownloadUrl(newlink)
-                        hideLoading("จดยกเลิก")
-                    }).catch(error => {
-                        console.error(error)
-                        hideLoading("จดยกเลิก")
-                    })
+                    
                     //get new request template
                     if ((res.statusId ?? 0) >= 3) {
                         showLoading("จดยกเลิก");
@@ -341,8 +333,11 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     cancelRegistrationReason: approvalDataChange.cancelRegistrationReason,
                 };
 
-                if (saveMode === "draft" || saveMode === "cancel") {
-                    RequestFormService.putRegistrationModeCancel(saveMode, payload)
+                if (saveMode === "draft" || saveMode === "cancel"|| saveMode === "save approve") {
+                    let forceMode: "save" | "draft" | "cancel" | "reject" = saveMode === "save approve" ? "save" :
+                        saveMode === "cancel" ? "cancel" :
+                            saveMode === "draft" ? "draft" : "draft"
+                    RequestFormService.putRegistrationModeCancel(forceMode, payload)
                         .then(() => {
                             if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
                             else {
@@ -390,7 +385,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                 window.location.reload();
                                 }, 500)
                             }else{
-                                navigate(saveMode === "save" ? '/request-form' : '/maker-checker-task');
+                                navigate(saveMode === "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
                             }
                         })
                         .catch((err) => {
@@ -402,15 +397,158 @@ const InsuranceregistrationCancelPage: React.FC = () => {
             onClose: () => { },
         });
     }
+ const handelViewFile = () => {
+    showLoading("จดยกเลิก")
+         api.downloadFile("/api/registeration/pdf/" + id,'รายงาน')
+            .then(res => {
+                const link = document.createElement("a");
+                link.href = res;
+                link.target = "_blank";
+                //link.download = "loan-officer-doc.pdf";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
 
+                URL.revokeObjectURL(res);
+    hideLoading("จดยกเลิก")
+            })
+            .catch(err => { error({ title: err.error }) 
+    hideLoading("จดยกเลิก")
+        })
+    }
+  const handelDownloadFile = () => {
+  showLoading("จดยกเลิก");
+
+  api.downloadFile("/api/registeration/pdf/" + id, "รายงาน")
+    .then((res) => {
+      const link = document.createElement("a");
+      link.href = res;
+      link.download = "รายงาน.pdf"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
+      link.style.display = "none";
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // เคลียร์ memory หลังโหลดเสร็จ
+      setTimeout(() => {
+        URL.revokeObjectURL(res);
+      }, 1000);
+    hideLoading("จดยกเลิก")
+    })
+    .catch((err) => {
+      error({ title: err?.error || "Download failed" });
+    hideLoading("จดยกเลิก")
+    });
+};
     const handleSaveReject = () => {
-        if (rejectReason === undefined || rejectReason === "") return
-    }
+    if (rejectReason === undefined || rejectReason === "") return
+    showLoading();
+    const payload: IRegistrationPayloadForChange = {
+                    requestFormId:
+                        (approvalDataChange as IRegistrationGetEditResponse)?.requestFormId ??
+                        0,
+                    branchId:
+                        (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
+                    createDate: approvalData?.dateOfIssue ?? "",
+                    loanContractDate:
+                        (creditData as ICreditProps)
+                            ?.loanContractDate ?? "",
+                    loanContractNumber:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.loanContractNumber ?? "",
+                    loanContractDocumentName:
+                        (creditData as ICreditProps)
+                            ?.loanContractDocumentName ?? "",
+                    assetItem: policyData,
+                    createAt:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.createAt ?? "",
+                    dateOfIssue:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.dateOfIssue ?? "",
+                    debtorInfo: debtorData,
+                    collacteralOwnerInfos: (guarantorData || []),
+                    assignedRm2:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.assignedRm2,
+                    witness1:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.witness1,
+                    selectedChangeOptions: [],
+                    cancelRegistrationDate: approvalDataChange.cancelRegistrationDate,
+                    cancelRegistrationReason: approvalDataChange.cancelRegistrationReason,
+          rejectReason: rejectReason
+                };
 
-    const handleSaveRejectDraft = () => {
-        if (rejectDraftReason === undefined || rejectDraftReason === "") return
-    }
+    RequestFormService.putRegistrationModeCancel("reject", payload)
+      .then(() => {
+        popupRejectRef.current?.closePopup();
+        success({ title: "ส่งคืนสำเร็จ" });
+        hideLoading();
+        setTimeout(() => {
+          window.location.reload();
+        }, 500)
+      })
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      });
+  }
 
+  const handleSaveRejectDraft = () => {
+    if (rejectDraftReason === undefined || rejectDraftReason === "") return
+    showLoading();
+    const payload: IRegistrationPayloadForChange = {
+                    requestFormId:
+                        (approvalDataChange as IRegistrationGetEditResponse)?.requestFormId ??
+                        0,
+                    branchId:
+                        (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
+                    createDate: approvalData?.dateOfIssue ?? "",
+                    loanContractDate:
+                        (creditData as ICreditProps)
+                            ?.loanContractDate ?? "",
+                    loanContractNumber:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.loanContractNumber ?? "",
+                    loanContractDocumentName:
+                        (creditData as ICreditProps)
+                            ?.loanContractDocumentName ?? "",
+                    assetItem: policyData,
+                    createAt:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.createAt ?? "",
+                    dateOfIssue:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.dateOfIssue ?? "",
+                    debtorInfo: debtorData,
+                    collacteralOwnerInfos: (guarantorData || []),
+                    assignedRm2:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.assignedRm2,
+                    witness1:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.witness1,
+                    selectedChangeOptions: [],
+                    cancelRegistrationDate: approvalDataChange.cancelRegistrationDate,
+                    cancelRegistrationReason: approvalDataChange.cancelRegistrationReason,
+          rejectReason: rejectReason
+                };
+             RequestFormService.putRegistrationModeCancel("reject", payload)
+      .then(() => {
+        popupRejectRef.current?.closePopup();
+        success({ title: "ส่งคืนสำเร็จ" });
+        hideLoading();
+        setTimeout(() => {
+          window.location.reload();
+        }, 500)
+      })
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      });
+  }
     const handleChange = (path: (string | number)[], index: number, value: any) => {
         setGuarantorDataChange((prev) => {
             const newData = structuredClone(prev);
@@ -670,13 +808,12 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     </div>
                     {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
                         <div className="w-[90px] h-[40px]">
-                            <a href={downloadUrl} target="_blank">
                                 <Button
                                     text="ดูตัวอย่าง"
                                     bgColor={`#B3E5FC`}
                                     textColor="#1565C0"
+                      onClick={handelViewFile}
                                 />
-                            </a>
                         </div>
                         <div className="w-[90px] h-[40px]">
                             {((status ?? 0) < 3) ?
@@ -686,13 +823,12 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                     textColor="#ffffffff"
                                     disabled={(status ?? 0) < 3}
                                 /> :
-                                <a href={downloadUrl} target="_blank" rel="noopener noreferrer" download={"สัญญาหลักประกันทางธุรกิจ"}>
                                     <Button
                                         text="ดาวน์โหลด"
                                         bgColor={"#D7FFD8"}
                                         textColor="#006064"
+                                        onClick={handelDownloadFile}
                                     />
-                                </a>
                             }
                         </div>
                         <div className="w-[90px] h-[40px]">

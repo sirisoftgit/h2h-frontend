@@ -19,4 +19,13 @@ export interface IUserNotify {
         updateDate: string
         emplyeeInAppNotification: unknown
     }
+    transactionRequestForm: {
+        requestFormId: number
+        requestType: string
+        statusId: number
+        assignedRm1: number
+        assignedRm2: number
+        assignedMaker: number
+        assignedChecker: number
+    }
 }
