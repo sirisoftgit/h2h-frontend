@@ -76,16 +76,18 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
       <div className="w-full mt-4 px-[25px]">
         <div className="w-full shadow-[1px_1px_6px_rgba(0,0,0,0.15)] rounded-[1px_1px_6px_rgba(0,0,0,0.15)] px-[25px]">
           <DataTable
-            header="หลักทรัพย์ประเภทเงินฝาก"
+            header="หลักประกันประเภทเงินฝาก"
             data={value ?? []}
             columns={[
               { header: "ประเภทของบัญชีเงินฝาก", key: "snapDbdDepositAccountTypeName" },
               { header: "เลขที่บัญชีเงินฝาก", key: "accountNumber" },
               { header: "ชื่อบัญชีเงินฝาก", key: "accountName" },
-              { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" },
+              { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount", render: (data) => data.assetBahtAmount != null ? Number(data.assetBahtAmount).toLocaleString("th-TH") : "-" },
+              
               {
                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                 key: "guaranteeBahtAmount",
+                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-",
               },
               {
                 header: "สถานะการกรอกข้อมูล",

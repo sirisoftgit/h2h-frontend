@@ -204,6 +204,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               {
                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                 key: "guaranteeBahtAmount",
+                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-"
               },
               {
                 header: "สถานะการกรอกข้อมูล",
@@ -675,38 +676,6 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
 
 
-            <div className="col-span-2">
-              <DataTable
-                header="ข้อมูลผู้ให้หลักประกัน"
-                data={selectedClaimRight?.collacteralOwnerInfos ?? []}
-                columns={[
-                  {
-                    header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                      return data.personType?.personTypeTh
-                    },
-                  },
-                  {
-                    header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                      return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
-                    },
-                  },
-                  {
-                    header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                      return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
-                    },
-                  },
-                  {
-                    header: "CIF", key: "", render: (data) => {
-                      return data.cifNumber
-                    },
-                  },
-                ]}
-                showNo
-                showAction={false}
-                showEdit={false}
-                showPagging={false}
-              />
-            </div>
           </div>
         </div>
 
@@ -804,7 +773,42 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             </div>
           </>)}
 
+            <div className="grid grid-cols-2 gap-4 px-6">
+            <div className="col-span-2">
+              <DataTable
+                header="ข้อมูลผู้ให้หลักประกัน"
+                data={selectedClaimRight?.collacteralOwnerInfos ?? []}
+                columns={[
+                  {
+                    header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.personType?.personTypeTh
+                    },
+                  },
+                  {
+                    header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                    },
+                  },
+                  {
+                    header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                      return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
+                    },
+                  },
+                  {
+                    header: "CIF", key: "", render: (data) => {
+                      return data.cifNumber
+                    },
+                  },
+                ]}
+                showNo
+                showAction={false}
+                showEdit={false}
+                showPagging={false}
+              />
+            </div>
+            </div>
         {modeChange && (
+            <div className="grid gap-4 px-6 mt-4">
           <div className="w-[calc(100%-8px)] ">
             <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
               <textarea value={selectedClaimRight?.changeDetail}
@@ -813,6 +817,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
               </textarea>
             </BaseForm>
+            </div>
           </div>
         )}
 

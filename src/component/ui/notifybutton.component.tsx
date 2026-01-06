@@ -184,7 +184,7 @@ const NotifyButton: React.FC = () => {
                                             <div className="flex-1 min-w-0">
                                                 <p className="font-bold text-[#FF383C] text-[14px]">{noti.inAppNotification.inAppNotificationName}</p>
                                                 <textarea
-                                                    className="text-[14px] w-full cursor-pointer focus:outline-none focus:ring-0 focus:ring-offset-0"
+                                                    className="text-[14px] w-full cursor-pointer focus:outline-none focus:ring-0 focus:ring-offset-0 hide-scrollbar" 
                                                     readOnly
                                                     value={noti.message }
                                                     style={{ resize: "none", background: "transparent" }}

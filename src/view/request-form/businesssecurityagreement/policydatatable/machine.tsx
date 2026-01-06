@@ -59,6 +59,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
         ? {
           ...row,
           isRegisteredNumber: row.isRegisteredNumber ?? true,
+          registraName: (row.registraName ?? "").trim() !== "" ? row.registraName : "สำนักงานทะเบียนเครื่องจักรกลาง กรมโรงงานอุตสาหกรรม",
+          machineryOwnerShipDocument: (row.machineryOwnerShipDocument ?? "").trim() !== "" ? row.machineryOwnerShipDocument : "กรรมสิทธิ์",
           otherCreditorAddress: {
             ...row.otherCreditorAddress,
             otherCreditorAddressId: row.otherCreditorAddressId,
@@ -477,10 +479,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
               { header: "เลขทะเบียนเครื่องจักร", key: "machineRegisteredNumber" },
               { header: "ชื่อยี่ห้อ", key: "machineBrand" },
               { header: "รุ่น", key: "machineModel" },
-              { header: "มูลค่าหลักประกัน", key: "assetBahtAmount" },
+              { header: "มูลค่าหลักประกัน", key: "assetBahtAmount" 
+                ,render: (data) => data.assetBahtAmount != null ? Number(data.assetBahtAmount).toLocaleString("th-TH") : "-"
+              },
               {
                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                 key: "guaranteeBahtAmount",
+                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-"
               },
               {
                 header: "สถานะการกรอกข้อมูล",
@@ -755,11 +760,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
 
 
                 <BaseForm
-                  label="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
+                  label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
                   required={true}
                 >
                   <InputNumberFormat
-                    placeholder="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
+                    placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
                     value={
                       selectedMachine?.guaranteeBahtAmount ?? undefined
                     }
@@ -774,8 +779,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
 
 
 
-                <BaseForm label="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)" required>
-                  <InputText placeholder="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)"
+                <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
+                  <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
                     value={CurrencyTextService.numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)} disabled />
                 </BaseForm>
 
@@ -784,7 +789,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                 <BaseForm label="หน่วยงานที่ออกเลขทะเบียน" required={true}>
                   <InputText
                     placeholder="หน่วยงานที่ออกเลขทะเบียน"
-                    value={selectedMachine?.registraName ?? undefined}
+                    value={selectedMachine?.registraName }
                     maxLength={51}
                     onChange={(val) => handleChange("registraName", val)}
                     required
@@ -799,8 +804,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                   <InputText
                     placeholder="ประเภทจดทะเบียน"
                     value={
-                      selectedMachine?.machineryOwnerShipDocument ??
-                      undefined
+                      selectedMachine?.machineryOwnerShipDocument 
                     }
                     maxLength={51}
                     onChange={(val) =>
@@ -2273,11 +2277,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
 
 
                 <BaseForm
-                  label="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
+                  label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
                   required={true}
                 >
                   <InputNumberFormat
-                    placeholder="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
+                    placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
                     value={
                       selectedMachine?.guaranteeBahtAmount ?? undefined
                     }
@@ -2292,8 +2296,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
 
 
 
-                <BaseForm label="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)" required>
-                  <InputText placeholder="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)"
+                <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
+                  <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
                     value={CurrencyTextService.numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)} disabled />
                 </BaseForm>
 

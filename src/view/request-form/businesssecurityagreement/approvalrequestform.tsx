@@ -15,13 +15,13 @@ interface IErrorMessage {
 }
 
 interface Props {
-  value: IRegistrationGetEditResponse ;
+  value: IRegistrationGetEditResponse;
   mode?: "edit" | "view";
   onChange?: (data: IRegistrationGetEditResponse) => void;
   id?: number[]
   submited?: boolean
   isEdit: boolean
-  status?:number
+  status?: number
 }
 
 export const Approvalrequestform: React.FC<Props> = ({
@@ -42,7 +42,7 @@ export const Approvalrequestform: React.FC<Props> = ({
     key: keyof IRegistrationGetEditResponse,
     valueInput: any
   ) => {
-    onChange?.({...value,[key]:valueInput})
+    onChange?.({ ...value, [key]: valueInput })
   };
 
   const isSyncingFromParent = useRef(false);
@@ -50,9 +50,27 @@ export const Approvalrequestform: React.FC<Props> = ({
   // useEffect(() => {
   //   handleGetData();
   // }, []);
+  const DEFAULT_CREATE_AT = "สาขาที่จัดทำนิติกรรมสัญญา";
+
+  useEffect(() => {
+    if (!value) return;
+
+    const current = (value.createAt ?? "").trim();
+    if (current === "") {
+      onChange?.({
+        ...value,
+        createAt: DEFAULT_CREATE_AT,
+      });
+    }
+    // ใช้ key ที่เสถียร ป้องกัน loop
+  }, [value?.createAt]);
+
   useEffect(() => {
     handleGetData();
   }, [id]);
+
+
+
 
   // useEffect(() => {
 
@@ -66,7 +84,7 @@ export const Approvalrequestform: React.FC<Props> = ({
   const handleGetData = () => {
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(itemId,undefined,undefined,"branch")
+        RequestFormService.getRegistrationCreate(itemId, undefined, undefined, "branch")
           .then((res) => {
             setBranchDropDown(res.baacBranchMasterClass);
             setPlaceDropDown(res.baacBranchMasterClass);
@@ -98,7 +116,7 @@ export const Approvalrequestform: React.FC<Props> = ({
           <div className="w-full">
             <InputText
               placeholder="สถานที่จัดทำ"
-              value={value.createAt ?? undefined}
+              value={value.createAt}
               maxLength={51}
               onChange={(e) =>
                 handleChange("createAt", e)

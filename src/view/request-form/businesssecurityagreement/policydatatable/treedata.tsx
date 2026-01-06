@@ -227,10 +227,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
               { header: "ไร่", key: "raiQuantity" },
               { header: "งาน", key: "nganQuantity" },
               { header: "ตารางวา", key: "squareWaQuantity" },
-              { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" },
+              { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" ,render: (data) => data.assetBahtAmount != null ? Number(data.assetBahtAmount).toLocaleString("th-TH") : "-" },
               {
                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                 key: "guaranteeBahtAmount",
+                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-",
               },
               {
                 header: "สถานะการกรอกข้อมูล",
@@ -654,6 +655,8 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 ) ?? 0}
                 disabled />
             </BaseForm>
+            
+            <BaseForm></BaseForm>
 
 
             {/* ================= มูลค่าหลักประกัน ================= */}

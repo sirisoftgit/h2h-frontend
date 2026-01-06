@@ -157,8 +157,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     assignedRM1: res.oldRequestForm.assignedRM1,
                     assignedRm2: res.oldRequestForm.assignedRm2,
                     witness1: res.oldRequestForm.witness1,
-                    witness_1:res.oldRequestForm.witness_1,
-                    assignedRM2:res.oldRequestForm.assignedRM2,
+                    witness_1: res.oldRequestForm.witness_1,
+                    assignedRM2: res.oldRequestForm.assignedRM2,
                 });
                 setPolicyData(res.oldRequestForm.assetItem || {});
                 hideLoading("จดแก้ไข")
@@ -167,7 +167,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     RequestFormFileAttachmentService.getFileAttachmentTemplate(res.oldRequestForm.requestFormId ?? "").then(res => {
                         const convertLink = [...res.attachmentGroups]
                         const errorTemplates: string[] = []
-                        hideLoading()
+                        hideLoading("จดแก้ไข")
                         const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
                             if (groupIndex < group.length) {
                                 if (group[groupIndex].templates.length > 0) {
@@ -178,7 +178,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                                                     return
                                                 }
-                                                    recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                                                 // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                                                 //     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                                                 //     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
@@ -238,7 +238,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                 if ((res.statusId ?? 0) >= 2) {
                     showLoading("จดแก้ไข")
-                    api.downloadFile("/api/registeration/pdf/" + id,'รายงาน').then(newlink => {
+                    api.downloadFile("/api/registeration/pdf/" + id, 'รายงาน').then(newlink => {
                         setDownloadUrl(newlink)
                         hideLoading("จดแก้ไข")
                     }).catch(error => {
@@ -262,8 +262,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                         recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
                                                         return
                                                     }
-                                                    showLoading("จดแก้ไข")
-                                                        recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
+                                                    // showLoading("จดแก้ไข")
+                                                    recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
                                                     // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                                                     //     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                                                     //     recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
@@ -361,7 +361,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             ) : "",
             onConfirm: () => {
                 if (!saveMode) { console.error("Save Mode is missing"); return; }
-                showLoading()
+                showLoading("จดแก้ไข")
                 const debtBuffer = { ...debtorData }
                 if (currentEditTarget.includes(9)) {
                     if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
@@ -443,15 +443,19 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     selectedChangeOptions: currentEditTarget
                 };
 
-                if (saveMode === "draft" || saveMode === "cancel") {
-                    RequestFormService.putRegistrationModeChange(saveMode, payload)
+                if (saveMode === "draft" || saveMode === "cancel" || saveMode === "save approve") {
+                    let forceMode: "save" | "draft" | "cancel" | "reject" = saveMode === "save approve" ? "save" :
+                        saveMode === "cancel" ? "cancel" :
+                            saveMode === "draft" ? "draft" : "draft"
+                            
+                    RequestFormService.putRegistrationModeChange(forceMode, payload)
                         .then(() => {
                             popupRef.current?.closePopup();
                             if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
                             else {
                                 success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
                             }
-                            hideLoading();
+                            hideLoading("จดแก้ไข");
                             setTimeout(() => {
                                 window.location.reload();
                             }, 500)
@@ -459,7 +463,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         .catch((err) => {
                             popupRef.current?.closePopup();
                             error({ title: err.error });
-                            hideLoading();
+                            hideLoading("จดแก้ไข");
                         });
                 }
                 else if (saveMode === "save" || saveMode === "send approve") {
@@ -871,8 +875,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     )
                                 }
 
-                                if (data.rentalAssetTypeId === 6){
-                                    if (!data.rentalAssetTypeOtherDetail){
+                                if (data.rentalAssetTypeId === 6) {
+                                    if (!data.rentalAssetTypeOtherDetail) {
                                         errorInput.push(
                                             `assetItemRentalRight[${index}].rentalAssetTypeOtherDetail`
                                         )
@@ -946,7 +950,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                     if (errorInput.length > 0) {
                         console.error("error", errorInput)
-                        hideLoading();
+                        hideLoading("จดแก้ไข");
                         return
                     }
 
@@ -960,19 +964,19 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         .then(() => {
                             popupRef.current?.closePopup();
                             if (forceMode === "save") success({ title: "บันทึกข้อมูลสำเร็จ" });
-                            hideLoading();
-                           if ((status ?? 0) < 3) {
+                            hideLoading("จดแก้ไข");
+                            if ((status ?? 0) < 3) {
                                 setTimeout(() => {
-                                window.location.reload();
+                                    window.location.reload();
                                 }, 500)
-                            }else{
+                            } else {
                                 navigate(saveMode === "save" ? '/request-form' : '/maker-checker-task');
                             }
                         })
                         .catch((err) => {
                             popupRef.current?.closePopup();
                             error({ title: err.error });
-                            hideLoading();
+                            hideLoading("จดแก้ไข");
                         });
                 }
 
@@ -993,7 +997,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
     const handleSaveReject = () => {
         if (rejectReason === undefined || rejectReason === "") return
-        showLoading();
+       showLoading("จดแก้ไข");
         const debtBuffer = { ...debtorData }
         if (currentEditTarget.includes(9)) {
             if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
@@ -1079,7 +1083,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             .then(() => {
                 popupRef.current?.closePopup();
                 success({ title: "ส่งคืนสำเร็จ" });
-                hideLoading();
+                hideLoading("จดแก้ไข");
                 /*setTimeout(() => {
                     window.location.reload();
                 }, 500)*/
@@ -1087,13 +1091,13 @@ const InsuranceregistrationChangePage: React.FC = () => {
             .catch((err) => {
                 popupRef.current?.closePopup();
                 error({ title: err.error });
-                hideLoading();
+                hideLoading("จดแก้ไข");
             });
     }
 
     const handleSaveRejectDraft = () => {
         if (rejectDraftReason === undefined || rejectDraftReason === "") return
-        showLoading();
+       showLoading("จดแก้ไข");
         const debtBuffer = { ...debtorData }
         if (currentEditTarget.includes(9)) {
             if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
@@ -1181,7 +1185,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             .then(() => {
                 popupRef.current?.closePopup();
                 success({ title: "ส่งคืนสำเร็จ" });
-                hideLoading();
+                hideLoading("จดแก้ไข");
                 /*setTimeout(() => {
                     window.location.reload();
                 }, 500)*/
@@ -1189,7 +1193,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             .catch((err) => {
                 popupRef.current?.closePopup();
                 error({ title: err.error });
-                hideLoading();
+                hideLoading("จดแก้ไข");
             });
     }
 
@@ -1203,7 +1207,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
     return (
         <>
-            <Layout header="จดแก้ไข/จดแก้ไขสัญญาหลักประกันทางธุรกิจ">
+            <Layout header="จดแก้ไขสัญญาหลักประกันทางธุรกิจ">
                 <PopupDialog ref={popupRef} header="รายการแก้ไขสัญญาหลักประกัน" width={"min-w-[500px]"}>
                     <div className="px-[1.5rem] pb-[1.5rem] grid grid-cols-1 gap-[0.7rem]">
                         {listCkeckBox.map((list, index) => {
@@ -1309,7 +1313,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         </div>
                     )}
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
-                        <DBDresponseform onChange={setDbd} value={dbd} />
+                        <DBDresponseform onChange={setDbd} value={dbd} status={status} />
                     </Panel>
 
                     <Panel header="แก้ไขสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>
