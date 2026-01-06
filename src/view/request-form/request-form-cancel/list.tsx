@@ -447,7 +447,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         </div>
                     )}
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
-                        <DBDresponseform onChange={setDbd} value={dbd}/>
+                        <DBDresponseform onChange={setDbd} value={dbd} status={status}/>
                     </Panel>
                     <Panel header="ยกเลิกสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>
                         <p className="font-bold">การยกเลิกการจดทะเบียนสัญญาหลักประกันทางธุรกิจ</p>

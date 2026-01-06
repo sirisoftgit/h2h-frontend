@@ -271,7 +271,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 }
               },
               { header: "เลขที่สัญญาเช่า", key: "contractNumber" },
-              { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "guaranteeBahtAmount" },
+              { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "guaranteeBahtAmount" ,render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-" },
               {
                 header: "สถานะการกรอกข้อมูล",
                 key: "status",

@@ -22,8 +22,9 @@ interface IErrorMessage {
 interface Props {
   onChange?: (data: any) => void;
   value?: Partial<IDbd>;
+  status?: number;
 }
-export const DBDresponseform: React.FC<Props> = ({ onChange , value }) => {
+export const DBDresponseform: React.FC<Props> = ({ onChange, value, status = 0 }) => {
 
   // const [formData, setFormData] = useState<IFormData>({
   //   requestNumber: "",
@@ -51,7 +52,11 @@ export const DBDresponseform: React.FC<Props> = ({ onChange , value }) => {
           <div className="w-full ">
             <InputText
               placeholder="เลขที่คำขอ"
-              value={value?.dbdRequestFormNumber?.toString() ?? undefined}
+              value={
+                [13, 14].includes(status)
+                  ? value?.dbdRequestFormNumber?.toString() ?? undefined
+                  : undefined
+              }
               maxLength={51}
               // onChange={(e) => handleChange("requestFormNumber", e)}
               disabled
@@ -63,7 +68,11 @@ export const DBDresponseform: React.FC<Props> = ({ onChange , value }) => {
           <div className="w-full">
             <InputText
               placeholder="เลขที่สัญญาหลักประกัน"
-              value={value?.dbdCollateralContractNumber?.toString() ?? undefined}
+              value={
+                [13, 14].includes(status)
+                  ? value?.dbdCollateralContractNumber?.toString() ?? undefined
+                  : undefined
+              }
               maxLength={51}
               // onChange={(e) => handleChange("dbdContractnumber", e)}
               disabled
@@ -75,7 +84,7 @@ export const DBDresponseform: React.FC<Props> = ({ onChange , value }) => {
           <div className="w-full ">
             <InputText
               placeholder="สถานะคำขอ"
-              value={value?.statusName ?? undefined}
+              value={ [13, 14].includes(status) ? value?.statusName ?? undefined : undefined}
               maxLength={51}
               // onChange={(e) => handleChange("statusName", e)}
               disabled
@@ -87,7 +96,7 @@ export const DBDresponseform: React.FC<Props> = ({ onChange , value }) => {
           <div className="w-full">
             <InputText
               placeholder="เหตุผลคำขอถูกปฏิเสธ"
-              value={value?.dbdRejectReason ?? undefined}
+              value={ [13, 14].includes(status) ? value?.dbdRejectReason ?? undefined : undefined}
               maxLength={51}
               // onChange={(e) => handleChange("dbdRejectReason", e)}
               disabled
@@ -99,13 +108,13 @@ export const DBDresponseform: React.FC<Props> = ({ onChange , value }) => {
           <div className="w-full ">
             <InputText
               placeholder="วันที่พิจารณา"
-              value={DateService.date(value?.dbdRegisterationDate??"") ?? undefined}
+              value={[13, 14].includes(status) ?  DateService.date(value?.dbdRegisterationDate ?? "") ?? undefined : undefined} 
               maxLength={51}
               // onChange={(e) => handleChange("dbdRegistrationDate", e)}
               disabled
             />
           </div>
-        </BaseForm> 
+        </BaseForm>
       </div>
     </>
   );

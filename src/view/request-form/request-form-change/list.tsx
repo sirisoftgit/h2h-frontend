@@ -157,8 +157,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     assignedRM1: res.oldRequestForm.assignedRM1,
                     assignedRm2: res.oldRequestForm.assignedRm2,
                     witness1: res.oldRequestForm.witness1,
-                    witness_1:res.oldRequestForm.witness_1,
-                    assignedRM2:res.oldRequestForm.assignedRM2,
+                    witness_1: res.oldRequestForm.witness_1,
+                    assignedRM2: res.oldRequestForm.assignedRM2,
                 });
                 setPolicyData(res.oldRequestForm.assetItem || {});
                 hideLoading("จดแก้ไข")
@@ -178,7 +178,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                                                     return
                                                 }
-                                                    recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                                                 // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                                                 //     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                                                 //     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
@@ -238,7 +238,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                 if ((res.statusId ?? 0) >= 2) {
                     showLoading("จดแก้ไข")
-                    api.downloadFile("/api/registeration/pdf/" + id,'รายงาน').then(newlink => {
+                    api.downloadFile("/api/registeration/pdf/" + id, 'รายงาน').then(newlink => {
                         setDownloadUrl(newlink)
                         hideLoading("จดแก้ไข")
                     }).catch(error => {
@@ -263,7 +263,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                         return
                                                     }
                                                     showLoading("จดแก้ไข")
-                                                        recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
+                                                    recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
                                                     // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                                                     //     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                                                     //     recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
@@ -443,8 +443,12 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     selectedChangeOptions: currentEditTarget
                 };
 
-                if (saveMode === "draft" || saveMode === "cancel") {
-                    RequestFormService.putRegistrationModeChange(saveMode, payload)
+                if (saveMode === "draft" || saveMode === "cancel" || saveMode === "save approve") {
+                    let forceMode: "save" | "draft" | "cancel" | "reject" = saveMode === "save approve" ? "save" :
+                        saveMode === "cancel" ? "cancel" :
+                            saveMode === "draft" ? "draft" : "draft"
+                            
+                    RequestFormService.putRegistrationModeChange(forceMode, payload)
                         .then(() => {
                             popupRef.current?.closePopup();
                             if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
@@ -871,8 +875,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     )
                                 }
 
-                                if (data.rentalAssetTypeId === 6){
-                                    if (!data.rentalAssetTypeOtherDetail){
+                                if (data.rentalAssetTypeId === 6) {
+                                    if (!data.rentalAssetTypeOtherDetail) {
                                         errorInput.push(
                                             `assetItemRentalRight[${index}].rentalAssetTypeOtherDetail`
                                         )
@@ -961,11 +965,11 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             popupRef.current?.closePopup();
                             if (forceMode === "save") success({ title: "บันทึกข้อมูลสำเร็จ" });
                             hideLoading();
-                           if ((status ?? 0) < 3) {
+                            if ((status ?? 0) < 3) {
                                 setTimeout(() => {
-                                window.location.reload();
+                                    window.location.reload();
                                 }, 500)
-                            }else{
+                            } else {
                                 navigate(saveMode === "save" ? '/request-form' : '/maker-checker-task');
                             }
                         })
@@ -1309,7 +1313,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         </div>
                     )}
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
-                        <DBDresponseform onChange={setDbd} value={dbd} />
+                        <DBDresponseform onChange={setDbd} value={dbd} status={status} />
                     </Panel>
 
                     <Panel header="แก้ไขสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>

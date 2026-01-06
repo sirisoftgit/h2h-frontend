@@ -204,6 +204,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               {
                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                 key: "guaranteeBahtAmount",
+                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-"
               },
               {
                 header: "สถานะการกรอกข้อมูล",

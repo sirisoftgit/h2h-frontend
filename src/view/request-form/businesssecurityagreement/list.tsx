@@ -985,7 +985,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
 
           <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
-            <DBDresponseform onChange={setDbd} value={dbd} />
+            <DBDresponseform onChange={setDbd} value={dbd} status={status}/>
           </Panel>
 
           <Panel header="รายละเอียดสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>

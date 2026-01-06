@@ -33,7 +33,7 @@ export default function LoginPage() {
       "เกิดข้อผิดพลาด กรุณาลองใหม่"
     );
   };
- const location = useLocation(); // เอา path ปัจจุบัน
+  const location = useLocation(); // เอา path ปัจจุบัน
   const redirectUrl = btoa(location.pathname); // encode base64
 
   const handleLogin = () => {
@@ -68,19 +68,26 @@ export default function LoginPage() {
       })
       .catch((err) => {
 
-      if (err.response_message === "account locked") {
-                        openErrorDialog({
-                            title: "เข้าสู่ระบบผิดพลาด",
-                            message: "ล็อกบัญชีชั่วคราวเป็นระยะเวลา " + err.unlock_in_secs +" นาที"
-                        })
-                    } else if (err.error === "missing accessable") {
-                        openErrorDialog({
-                            title: "เข้าสู่ระบบผิดพลาด",
-                            message: "ไม่มีสิทธิ์เข้าใช้งาน"
-                        })
-                    } else {
-                        error({ title: err.error })
-                    }
+        if (err.response_message === "account locked") {
+          openErrorDialog({
+            title: "เข้าสู่ระบบผิดพลาด",
+            message: "ล็อกบัญชีชั่วคราวเป็นระยะเวลา " + err.unlock_in_secs + " นาที"
+          })
+        } else if (err.error === "missing accessable") {
+          openErrorDialog({
+            title: "เข้าสู่ระบบผิดพลาด",
+            message: "ไม่มีสิทธิ์เข้าใช้งาน"
+          })
+        } else if (err.error === "Authentication Fail") {
+          openErrorDialog({
+            title: "เข้าสู่ระบบผิดพลาด",
+            message: "รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบ"
+          })
+        }
+
+        else {
+          error({ title: err.error })
+        }
 
         // error({ title: "เข้าสู่ระบบไม่สำเร็จ" })
         setFieldError({
