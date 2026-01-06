@@ -224,7 +224,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                                         recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
                                                         return
                                                     }
-                                                    showLoading("จดยกเลิก")
+                                                    // showLoading("จดยกเลิก")
                                                         recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
                                                     // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                                                     //     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
