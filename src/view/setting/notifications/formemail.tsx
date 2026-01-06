@@ -198,7 +198,7 @@ const EmailForm: React.FC = () => {
                                             <InputText
                                                 placeholder="หัวข้อการแจ้งเตือน"
                                                 value={emailForm.emailNotificationName}
-                                                maxLength={51}
+                                                maxLength={100}
                                                 onChange={(e) => handleChange("emailNotificationName", e)}
                                                 disabled
                                             />
@@ -207,7 +207,7 @@ const EmailForm: React.FC = () => {
                                             <InputText
                                                 placeholder="เรื่อง"
                                                 value={emailForm.subject}
-                                                maxLength={51}
+                                                maxLength={200}
                                                 onChange={(e) => handleChange("subject", e)}
                                                 required
                                                 submited={submited}

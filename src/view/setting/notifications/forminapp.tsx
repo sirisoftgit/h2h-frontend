@@ -213,7 +213,7 @@ const InAppForm: React.FC = () => {
                                             <InputText
                                                 placeholder="เรื่อง"
                                                 value={inAppForm.inAppNotificatioName}
-                                                maxLength={51}
+                                                maxLength={100}
                                                 onChange={(e) => handleChange("inAppNotificatioName", e)}
                                                 required
                                                 submited={submited}
@@ -274,6 +274,7 @@ const InAppForm: React.FC = () => {
                                                 placeholder="เนื้อหา"
                                                 value={inAppForm.body}
                                                 onChange={(e) => handleChange("body", e)}
+                                                maxLength = {200}
                                                 required
                                                 submited={submited}
                                             />

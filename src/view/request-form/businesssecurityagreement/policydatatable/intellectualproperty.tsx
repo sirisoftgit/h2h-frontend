@@ -107,7 +107,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
         showLoading();
         if (id && id.length > 0) {
             id.forEach((itemId) => {
-                RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
+                RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
                     .then((res) => {
                         setProvinceDropDown(res.provinces);
                         setDistrictTypeDropDown(res.districts);
@@ -341,7 +341,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                 </div>
             </div>
 
-            <PopupDialog ref={popupRef} header="รถยนต์">
+            <PopupDialog ref={popupRef} header="ทรัพย์สินทางปัญญา">
                 <div className="w-full">
                     <div className="grid grid-cols-2 gap-4 px-6">
                         <BaseForm required label="ประเภทการมีทะเบียน" >
@@ -371,12 +371,12 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                             <Dropdown
                                 data={[]}
                                 placeholder="ชนิด/ประเภทสทรัพย์สินทางปัญญา"
-                                value={""}
+                                value={selectedIntellectualProperty?.intellectualPropertyTypeId ?? undefined}
                                 labelKey="juristicName"
                                 valueKey="juristicTypeId"
                                 required
                                 submited={submited || submitedlist}
-                                onChange={(val) => handleChange(["otherCreditorJuristic", "juristicTypeId"], val)}
+                                onChange={(val) => handleChange("intellectualPropertyTypeId", val)}
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                             />
                         </BaseForm>
@@ -384,37 +384,37 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                         <BaseForm label="ชนิด/ประเภทสทรัพย์สินทางปัญญาอื่นๆ" required={true}>
                             <InputText
                                 placeholder="ชนิด/ประเภทสทรัพย์สินทางปัญญาอื่นๆ"
-                                value={""
+                                value={selectedIntellectualProperty?.intellectualPropertyTypeOtherDetail ?? ""
                                 }
                                 required
                                 submited={submited || submitedlist}
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
+                                onChange={(val) => handleChange("intellectualPropertyTypeOtherDetail", val)} />
                         </BaseForm>
 
                         {isRegistered && (
                             <>
-                                <BaseForm label="เอกสารแสดงสิทธิอื่นๆ" required={true}>
+                                <BaseForm label="เลขที่คำขอทรัพย์สินทางปัญญา" required={true}>
                                     <InputText
-                                        placeholder="เอกสารแสดงสิทธิอื่นๆ"
-                                        value={""
+                                        placeholder="เลขที่คำขอทรัพย์สินทางปัญญา"
+                                        value={selectedIntellectualProperty?.intellectualPropertyRequestNumber ?? ""
                                         }
                                         required
                                         submited={submited || submitedlist}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                        onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
+                                        onChange={(val) => handleChange("intellectualPropertyRequestNumber", val)} />
                                 </BaseForm>
 
-                                <BaseForm label="ชนิด/ประเภทสัตว์พาหนะ" required={true}>
+                                <BaseForm label="เลขทะเบียนทรัพย์สินทางปัญญา" required={true}>
                                     <Dropdown
                                         data={[]}
-                                        placeholder="ชนิด/ประเภทสัตว์พาหนะ"
-                                        value={""}
+                                        placeholder="เลขทะเบียนทรัพย์สินทางปัญญา"
+                                        value={selectedIntellectualProperty.intellectualPropertyRegisteredNumber ?? ""}
                                         labelKey="juristicName"
                                         valueKey="juristicTypeId"
                                         required
                                         submited={submited || submitedlist}
-                                        onChange={(val) => handleChange(["otherCreditorJuristic", "juristicTypeId"], val)}
+                                        onChange={(val) => handleChange("intellectualPropertyRegisteredNumber", val)}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
@@ -423,12 +423,12 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                     <DatePicker
                                         pickerType="date"
                                         placeholder="วันที่จดทะเบียน"
-                                        value={undefined}
+                                        value={selectedIntellectualProperty?.intellectualPropertyRegisteredDate ?? ""}
                                         onChange={(val: Dayjs | null) =>
-                                            handleChange(["letterOfConsent", "documentDate"], val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                                            handleChange("intellectualPropertyRegisteredDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                                         }
                                         onClear={() => {
-                                            handleChange(["letterOfConsent", "documentDate"], undefined);
+                                            handleChange("intellectualPropertyRegisteredDate", undefined);
                                         }}
 
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -439,12 +439,12 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                     <DatePicker
                                         pickerType="date"
                                         placeholder="วันที่ครบกำหนด"
-                                        value={undefined}
+                                        value={selectedIntellectualProperty?.expiredDate ?? undefined}
                                         onChange={(val: Dayjs | null) =>
-                                            handleChange(["letterOfConsent", "documentDate"], val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                                            handleChange("expiredDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                                         }
                                         onClear={() => {
-                                            handleChange(["letterOfConsent", "documentDate"], undefined);
+                                            handleChange("expiredDate", undefined);
                                         }}
 
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -456,19 +456,19 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                         <BaseForm label="ชื่อทรัพย์สินทางปัญญา" >
                             <InputText
                                 placeholder="ชื่อทรัพย์สินทางปัญญา"
-                                value={""
+                                value={selectedIntellectualProperty?.intellectualPropertyName ?? ""
                                 }
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
+                                onChange={(val) => handleChange("intellectualPropertyName", val)} />
                         </BaseForm>
 
                         <BaseForm label="ประเทศที่จดทะเบียน" required={true}>
                             <Dropdown
                                 data={nationalityDropDown}
                                 placeholder="ประเทศที่จดทะเบียน"
-                                value={undefined}
+                                value={selectedIntellectualProperty?.registeredCountryId ?? ""}
                                 onChange={(val) =>
-                                    handleChange(["otherCreditorIndividual", "nationalityId"], val)
+                                    handleChange("registeredCountryId", val)
                                 }
                                 labelKey="nationalityTh"
                                 valueKey="countryId"
@@ -481,31 +481,31 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                         <BaseForm label="หน่วยงานที่ขึ้นทะเบียน" required={true}>
                             <InputText
                                 placeholder="หน่วยงานที่ขึ้นทะเบียน"
-                                value={""
+                                value={selectedIntellectualProperty?.regsitraName ?? ""
                                 }
                                 required
                                 submited={submited || submitedlist}
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
+                                onChange={(val) => handleChange("regsitraName", val)} />
                         </BaseForm>
 
                         <BaseForm label="ชื่อหนังสือหลักฐานการจดทะเบียน" >
                             <InputText
                                 placeholder="ชื่อหนังสือหลักฐานการจดทะเบียน"
-                                value={""
+                                value={selectedIntellectualProperty?.registrationEvidenceDocumentName ?? ""
                                 }
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
+                                onChange={(val) => handleChange("registrationEvidenceDocumentName", val)} />
                         </BaseForm>
 
                         <BaseForm label="จำนวน/ปริมาณ" >
                             <InputNumberFormat
                                 placeholder="จำนวน/ปริมาณ"
                                 value={
-                                    undefined
+                                    selectedIntellectualProperty?.assetQuantity ?? undefined
                                 }
                                 onChange={(e) =>
-                                    handleChange("machinePurchaseAmount", e)
+                                    handleChange("assetQuantity", e)
                                 }
                                 maxDecimal={0}
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -517,7 +517,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                         <BaseForm label="มูลค่าทรัพย์สิน (บาท)" required={true}>
                             <InputNumberFormat
                                 placeholder="มูลค่าทรัพย์สิน (บาท)"
-                                value={0}
+                                value={selectedIntellectualProperty?.assetBahtAmount ?? 0}
                                 onChange={(val) =>
                                     handleChange("assetBahtAmount", val)
                                 }
@@ -531,16 +531,16 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
 
                         <BaseForm label="มูลค่าทรัพย์สิน (ตัวอักษร)" required>
                             <InputText placeholder="มูลค่าทรัพย์สิน (ตัวอักษร)"
-                                value={CurrencyTextService.numberToThaiText(0)} disabled />
+                                value={CurrencyTextService.numberToThaiText(selectedIntellectualProperty?.assetBahtAmount ?? 0)} disabled />
                         </BaseForm>
 
 
                         <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required={true}>
                             <InputNumberFormat
                                 placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
-                                value={0}
+                                value={selectedIntellectualProperty?.guaranteeBahtAmount ?? 0}
                                 onChange={(val) =>
-                                    handleChange("assetBahtAmount", val)
+                                    handleChange("guaranteeBahtAmount", val)
                                 }
                                 required
                                 submited={submited || submitedlist}
@@ -550,35 +550,31 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
 
                         <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
                             <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
-                                value={CurrencyTextService.numberToThaiText(0)} disabled />
+                                value={CurrencyTextService.numberToThaiText(selectedIntellectualProperty?.guaranteeBahtAmount ?? 0)} disabled />
                         </BaseForm>
                         <div className="col-span-2">
                             <DataTable
                                 header="ข้อมูลผู้ให้หลักประกัน"
-                                data={[]}
+                                data={selectedIntellectualProperty?.collacteralOwnerInfos ?? []}
                                 columns={[
                                     {
                                         header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                                            return ""
-                                            // data.personType?.personTypeTh
+                                            return data.personType?.personTypeTh
                                         },
                                     },
                                     {
                                         header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                                            return ""
-                                            //     data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                                            return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
                                         },
                                     },
                                     {
                                         header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                                            return ""
-                                            // data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
+                                            return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                                         },
                                     },
                                     {
                                         header: "CIF", key: "", render: (data) => {
-                                            return ""
-                                            // data.cifNumber
+                                            return data.cifNumber
                                         },
                                     },
                                 ]}
