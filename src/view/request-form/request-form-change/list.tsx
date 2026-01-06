@@ -1207,7 +1207,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
     return (
         <>
-            <Layout header="จดแก้ไข/จดแก้ไขสัญญาหลักประกันทางธุรกิจ">
+            <Layout header="จดแก้ไขสัญญาหลักประกันทางธุรกิจ">
                 <PopupDialog ref={popupRef} header="รายการแก้ไขสัญญาหลักประกัน" width={"min-w-[500px]"}>
                     <div className="px-[1.5rem] pb-[1.5rem] grid grid-cols-1 gap-[0.7rem]">
                         {listCkeckBox.map((list, index) => {
