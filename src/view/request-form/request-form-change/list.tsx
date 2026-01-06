@@ -178,7 +178,6 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                                                     return
                                                 }
-                                                showLoading("จดแก้ไข")
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                                                 // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                                                 //     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
