@@ -393,7 +393,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                 window.location.reload();
                                 }, 500)
                             }else{
-                                navigate(saveMode === "save" ? '/request-form' : '/maker-checker-task');
+                                navigate(saveMode === "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
                             }
                         })
                         .catch((err) => {
@@ -407,13 +407,113 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     }
 
     const handleSaveReject = () => {
-        if (rejectReason === undefined || rejectReason === "") return
-    }
+    if (rejectReason === undefined || rejectReason === "") return
+    showLoading();
+    const payload: IRegistrationPayloadForChange = {
+                    requestFormId:
+                        (approvalDataChange as IRegistrationGetEditResponse)?.requestFormId ??
+                        0,
+                    branchId:
+                        (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
+                    createDate: approvalData?.dateOfIssue ?? "",
+                    loanContractDate:
+                        (creditData as ICreditProps)
+                            ?.loanContractDate ?? "",
+                    loanContractNumber:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.loanContractNumber ?? "",
+                    loanContractDocumentName:
+                        (creditData as ICreditProps)
+                            ?.loanContractDocumentName ?? "",
+                    assetItem: policyData,
+                    createAt:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.createAt ?? "",
+                    dateOfIssue:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.dateOfIssue ?? "",
+                    debtorInfo: debtorData,
+                    collacteralOwnerInfos: (guarantorData || []),
+                    assignedRm2:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.assignedRm2,
+                    witness1:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.witness1,
+                    selectedChangeOptions: [],
+                    cancelRegistrationDate: approvalDataChange.cancelRegistrationDate,
+                    cancelRegistrationReason: approvalDataChange.cancelRegistrationReason,
+          rejectReason: rejectReason
+                };
 
-    const handleSaveRejectDraft = () => {
-        if (rejectDraftReason === undefined || rejectDraftReason === "") return
-    }
+    RequestFormService.putRegistrationModeCancel("reject", payload)
+      .then(() => {
+        popupRejectRef.current?.closePopup();
+        success({ title: "ส่งคืนสำเร็จ" });
+        hideLoading();
+        setTimeout(() => {
+          window.location.reload();
+        }, 500)
+      })
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      });
+  }
 
+  const handleSaveRejectDraft = () => {
+    if (rejectDraftReason === undefined || rejectDraftReason === "") return
+    showLoading();
+    const payload: IRegistrationPayloadForChange = {
+                    requestFormId:
+                        (approvalDataChange as IRegistrationGetEditResponse)?.requestFormId ??
+                        0,
+                    branchId:
+                        (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
+                    createDate: approvalData?.dateOfIssue ?? "",
+                    loanContractDate:
+                        (creditData as ICreditProps)
+                            ?.loanContractDate ?? "",
+                    loanContractNumber:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.loanContractNumber ?? "",
+                    loanContractDocumentName:
+                        (creditData as ICreditProps)
+                            ?.loanContractDocumentName ?? "",
+                    assetItem: policyData,
+                    createAt:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.createAt ?? "",
+                    dateOfIssue:
+                        (approvalData as IRegistrationGetEditResponse)
+                            ?.dateOfIssue ?? "",
+                    debtorInfo: debtorData,
+                    collacteralOwnerInfos: (guarantorData || []),
+                    assignedRm2:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.assignedRm2,
+                    witness1:
+                        (insuranceDataChange as IinsuranceProps)
+                            ?.witness1,
+                    selectedChangeOptions: [],
+                    cancelRegistrationDate: approvalDataChange.cancelRegistrationDate,
+                    cancelRegistrationReason: approvalDataChange.cancelRegistrationReason,
+          rejectReason: rejectReason
+                };
+             RequestFormService.putRegistrationModeCancel("reject", payload)
+      .then(() => {
+        popupRejectRef.current?.closePopup();
+        success({ title: "ส่งคืนสำเร็จ" });
+        hideLoading();
+        setTimeout(() => {
+          window.location.reload();
+        }, 500)
+      })
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      });
+  }
     const handleChange = (path: (string | number)[], index: number, value: any) => {
         setGuarantorDataChange((prev) => {
             const newData = structuredClone(prev);

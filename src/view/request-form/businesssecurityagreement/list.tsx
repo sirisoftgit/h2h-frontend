@@ -821,7 +821,7 @@ const InsuranceregistrationPage: React.FC = () => {
                   window.location.reload();
                 }, 500)
               }else{
-                navigate(saveMode === "save" ? '/request-form' : '/maker-checker-task');
+                navigate(saveMode === "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0)  ? '/request-form' : '/maker-checker-task');
               }
               // setTimeout(() => {
               //   window.location.reload();
