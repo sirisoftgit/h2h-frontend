@@ -475,10 +475,24 @@ export interface IAssetItemBeastOfBurden {
 export interface IAssetItemIntellectualProperty {
   isRegisteredNumber?: boolean;
   changeDetail?: string
+  intellectualPropertyTypeId?: number;
+  intellectualPropertyTypeOtherDetail?: string;
+  intellectualPropertyRequestNumber?: string;
+  intellectualPropertyRegisteredNumber?: string;
+  intellectualPropertyRegisteredDate?: string;
+  expiredDate?: string;
+  intellectualPropertyName?: string;
+  registeredCountryId?: number;
+  regsitraName?: string;
+  registrationEvidenceDocumentName?: string;
+  assetQuantity?: number;
+  assetBahtAmount?: number;
+  guaranteeBahtAmount?: number;
   otherCreditorPersonType?: IPersonType;
   otherCreditorIndividual?: IIndividualInfo;
   otherCreditorAddress?: IAddress;
   otherCreditorJuristic?: IJuristicInfo;
+  collacteralOwnerInfos?: IPersonInfo[];
 }
 export interface IAssetItemOtherAsset {
   changeDetail?: string
