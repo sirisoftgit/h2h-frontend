@@ -73,20 +73,24 @@ export default function LoginPage() {
                             title: "เข้าสู่ระบบผิดพลาด",
                             message: "ล็อกบัญชีชั่วคราวเป็นระยะเวลา " + err.unlock_in_secs +" นาที"
                         })
-                    } else if (err.error === "missing accessable") {
-                        openErrorDialog({
-                            title: "เข้าสู่ระบบผิดพลาด",
-                            message: "ไม่มีสิทธิ์เข้าใช้งาน"
-                        })
-                    } else {
-                        error({ title: err.error })
-                    }
+      } else if (err.error === "missing accessable") {
+          openErrorDialog({
+              title: "เข้าสู่ระบบผิดพลาด",
+              message: "ไม่มีสิทธิ์เข้าใช้งาน"
+          })
+      } else {
+          // error({ title: err.error })
+          setFieldError({
+            username: "รหัสพนักงานไม่ถูกต้อง กรุณาตรวจสอบ",
+            password: "รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบ",
+            });
+      }
 
         // error({ title: "เข้าสู่ระบบไม่สำเร็จ" })
-        setFieldError({
-          username: "รหัสพนักงานไม่ถูกต้อง กรุณาตรวจสอบ",
-          password: "รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบ",
-        });
+        // setFieldError({
+        //   username: "รหัสพนักงานไม่ถูกต้อง กรุณาตรวจสอบ",
+        //   password: "รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบ",
+        // });
 
         // openErrorDialog({
         //   title: "เข้าสู่ระบบผิดพลาด",
