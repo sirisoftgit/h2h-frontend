@@ -14,6 +14,15 @@ import {
   IAssetItemMachine,
   IAssetItemRentalRight,
   IAssetItemTree,
+  IAssetItemAircraft,
+  IAssetItemBeastOfBurden,
+  IAssetItemBussiness,
+  IAssetItemCar,
+  IAssetItemIntellectualProperty,
+  IAssetItemOtherAsset,
+  IAssetItemProperty,
+  IAssetItemShip,
+  IAssetItemTotal
 } from "../../../model/request-form/insuranceregistration/assetitem.model";
 import { TreeData } from "./policydatatable/treedata";
 import InputText from "../../../component/ui/inputtext.component";
@@ -27,6 +36,10 @@ interface IFormData {
   assetItemMachine?: IAssetItemMachine[];
   assetItemRentalRight?: IAssetItemRentalRight[];
   assetItemTree?: IAssetItemTree[];
+  assetItemAircraft?: IAssetItemAircraft[];
+  assetItemBeastOfBurden?: IAssetItemBeastOfBurden[];
+  assetItemBussiness?: IAssetItemBussiness[];
+  assetItemCar?: IAssetItemCar[];
 }
 interface Props {
   modeChange?: boolean
