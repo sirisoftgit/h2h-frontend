@@ -28,6 +28,15 @@ import { TreeData } from "./policydatatable/treedata";
 import InputText from "../../../component/ui/inputtext.component";
 import InputNumberFormat from "../../../component/ui/inputnumber.component";
 import CurrencyTextService from "../../../service/currencytext.service";
+import { Aircraft } from "./policydatatable/aircraft";
+import { BeastOfBurden } from "./policydatatable/beastofburden";
+import { Bussiness } from "./policydatatable/bussiness";
+import { Car } from "./policydatatable/car";
+import { IntellectualProperty } from "./policydatatable/intellectualproperty";
+import { OtherAsset } from "./policydatatable/otherasset";
+import { Property } from "./policydatatable/property";
+import { Ship } from "./policydatatable/ship";
+import { Total } from "./policydatatable/total";
 
 interface IFormData {
   assetItemClaimRight?: IAssetItemClaimRight[];
@@ -40,6 +49,11 @@ interface IFormData {
   assetItemBeastOfBurden?: IAssetItemBeastOfBurden[];
   assetItemBussiness?: IAssetItemBussiness[];
   assetItemCar?: IAssetItemCar[];
+  assetItemIntellectualProperty?: IAssetItemIntellectualProperty[];
+  assetItemOtherAsset?: IAssetItemOtherAsset[];
+  assetItemProperty?: IAssetItemProperty[];
+  assetItemShip?: IAssetItemShip[];
+  assetItemTotal?: IAssetItemTotal[];
 }
 interface Props {
   modeChange?: boolean
@@ -47,10 +61,10 @@ interface Props {
   id?: number[]
   isEdit?: boolean
   onChange?: (data: any) => void;
-  status?:number
-  submitedlist?:boolean
+  status?: number
+  submitedlist?: boolean
 }
-export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedlist, id ,isEdit,status=0 , modeChange = undefined}) => {
+export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedlist, id, isEdit, status = 0, modeChange = undefined }) => {
   const [assetsHasData, setAssetsHasData] = useState<(keyof IFormData)[]>([]);
 
   const getAssetKeysHasData = (value?: Partial<IFormData>) => {
@@ -76,7 +90,8 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
     // copyArray[index] = data;
     // setAssetsHasData({ ...assetsHasData, [key]: copyArray });
 
-    onChange?.({...value,
+    onChange?.({
+      ...value,
       [key]: data,
     });
   };
@@ -99,6 +114,9 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
     "ทรัพย์สินรวม",
   ];
 
+
+
+
   const labelToAssetKeyMap: Record<string, keyof IFormData> = {
     เงินฝาก: "assetItemDepositAccount",
     เครื่องจักร: "assetItemMachine",
@@ -106,12 +124,21 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
     สินค้าคงคลัง: "assetItemInventoryGoods",
     สิทธิเรียกร้อง: "assetItemClaimRight",
     สิทธิการเช่า: "assetItemRentalRight",
+    เครื่องบิน: "assetItemAircraft",
+    สัตว์ภาหนะ: "assetItemBeastOfBurden",
+    กิจการ: "assetItemBussiness",
+    รถยนต์: "assetItemCar",
+    ทรัพย์สินทางปัญญา: "assetItemIntellectualProperty",
+    ทรัพย์สินอื่น: "assetItemOtherAsset",
+    อสังหาริมทรัพย์: "assetItemProperty",
+    เรือ: "assetItemShip",
+    ทรัพย์สินรวม: "assetItemTotal"
   };
 
   const isAssetChecked = (label: string) => {
     const assetKey = labelToAssetKeyMap[label];
     if (!assetKey) return false;
-   
+
 
     return assetsHasData.includes(assetKey);
   };
@@ -120,35 +147,35 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
     <>
       <div className=" lg:grid-cols-2 gap-6 mt-3 mx-3">
         {/* เช็คบ็อกซ์ด้านซ้าย */}
-        <BaseForm required  label="ประเภทหลักประกัน">
+        <BaseForm required label="ประเภทหลักประกัน">
           <div className="border rounded-lg p-4">
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {items.map((label) => {
                 var checked = isAssetChecked(label);
-                if(label === "สิทธิเรียกร้อง"){
+                if (label === "สิทธิเรียกร้อง") {
                   const toggleIndex = items?.findIndex(
-                        item => item === "สินค้าคงคลัง"
-                      )
-                    if (toggleIndex !== undefined && toggleIndex !== -1) {
-                      checked = false
-                    }
+                    item => item === "สินค้าคงคลัง"
+                  )
+                  if (toggleIndex !== undefined && toggleIndex !== -1) {
+                    checked = false
+                  }
                 }
                 return (
                   <Checkbox
                     key={label}
-                    label={label === "สินค้าคงคลัง"? "สินค้าคงคลัง - สิทธิเรียกร้อง":label}
+                    label={label === "สินค้าคงคลัง" ? "สินค้าคงคลัง - สิทธิเรียกร้อง" : label}
                     checked={checked}
                     disabled={true}
                     bgColor={`${COLORS.GREEN[600]}`}
                     bgColorDisabled={
                       checked ? `${COLORS.GREEN[600]}` : undefined
                     }
-                    
+
                   />
                 );
-                
+
               })}
-              
+
             </div>
           </div>
         </BaseForm>
@@ -224,25 +251,126 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
           />
         )}
 
+
+        {assetsHasData.includes("assetItemAircraft") && (
+          <Aircraft
+            value={value?.assetItemAircraft}
+            onChange={(data) => handleChange("assetItemAircraft", data)}
+            id={id}
+            isEdit={isEdit || false}
+            status={status}
+            submitedlist={submitedlist}
+            modeChange={modeChange}
+          />
+        )}
+        {assetsHasData.includes("assetItemBeastOfBurden") && (
+          <BeastOfBurden
+            value={value?.assetItemBeastOfBurden}
+            onChange={(data) => handleChange("assetItemBeastOfBurden", data)}
+            id={id}
+            isEdit={isEdit || false}
+            status={status}
+            submitedlist={submitedlist}
+            modeChange={modeChange}
+          />
+        )}
+        {assetsHasData.includes("assetItemBussiness") && (
+          <Bussiness
+            value={value?.assetItemBussiness}
+            onChange={(data) => handleChange("assetItemBussiness", data)}
+            id={id}
+            isEdit={isEdit || false}
+            status={status}
+            submitedlist={submitedlist}
+            modeChange={modeChange}
+          />
+        )}
+        {assetsHasData.includes("assetItemCar") && (
+          <Car
+            value={value?.assetItemCar}
+            onChange={(data) => handleChange("assetItemCar", data)}
+            id={id}
+            isEdit={isEdit || false}
+            status={status}
+            submitedlist={submitedlist}
+            modeChange={modeChange}
+          />
+        )}
+        {assetsHasData.includes("assetItemIntellectualProperty") && (
+          <IntellectualProperty
+            value={value?.assetItemIntellectualProperty}
+            onChange={(data) => handleChange("assetItemIntellectualProperty", data)}
+            id={id}
+            isEdit={isEdit || false}
+            status={status}
+            submitedlist={submitedlist}
+            modeChange={modeChange}
+          />
+        )}
+        {assetsHasData.includes("assetItemOtherAsset") && (
+          <OtherAsset
+            value={value?.assetItemOtherAsset}
+            onChange={(data) => handleChange("assetItemOtherAsset", data)}
+            id={id}
+            isEdit={isEdit || false}
+            status={status}
+            submitedlist={submitedlist}
+            modeChange={modeChange}
+          />
+        )}
+        {assetsHasData.includes("assetItemProperty") && (
+          <Property
+            value={value?.assetItemProperty}
+            onChange={(data) => handleChange("assetItemProperty", data)}
+            id={id}
+            isEdit={isEdit || false}
+            status={status}
+            submitedlist={submitedlist}
+            modeChange={modeChange}
+          />
+        )}
+        {assetsHasData.includes("assetItemShip") && (
+          <Ship
+            value={value?.assetItemShip}
+            onChange={(data) => handleChange("assetItemShip", data)}
+            id={id}
+            isEdit={isEdit || false}
+            status={status}
+            submitedlist={submitedlist}
+            modeChange={modeChange}
+          />
+        )}
+        {assetsHasData.includes("assetItemTotal") && (
+          <Total
+            value={value?.assetItemTotal}
+            onChange={(data) => handleChange("assetItemTotal", data)}
+            id={id}
+            isEdit={isEdit || false}
+            status={status}
+            submitedlist={submitedlist}
+            modeChange={modeChange}
+          />
+        )}
+
         {/* <ClaimRights /> */}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3 ml-[25px] mr-[25px]">
-      <BaseForm required label="มูลค่าหลักประกันรวม (บาท)">
-          <div className="w-full">
-            <InputNumberFormat
-             value={(value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-              + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
-              disabled
-            />
-          </div>
-        </BaseForm>
-        <BaseForm required label="มูลค่าหลักประกันรวม (ตัวอักษร)">
-          <div className="w-full">
-            <InputText
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 mx-3 ml-[25px] mr-[25px]">
+          <BaseForm required label="มูลค่าหลักประกันรวม (บาท)">
+            <div className="w-full">
+              <InputNumberFormat
+                value={(value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
+                disabled
+              />
+            </div>
+          </BaseForm>
+          <BaseForm required label="มูลค่าหลักประกันรวม (ตัวอักษร)">
+            <div className="w-full">
+              <InputText
                 value={CurrencyTextService.numberToThaiText((value?.assetItemDepositAccount?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
                   + (value?.assetItemInventoryGoods?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
                   + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)

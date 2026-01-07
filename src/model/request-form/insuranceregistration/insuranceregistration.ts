@@ -155,7 +155,7 @@ export interface ICreditProps {
   loanContractDate?: string;
   loanContractNumber?: string;
   creditLimit?: number;
-  interestRate?: string;
+  interestRate?: number;
   checked?: undefined;
   loanContractDocumentName?: string
 }
