@@ -141,7 +141,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
     showLoading("tree");
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
+        RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);
@@ -227,11 +227,19 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
               { header: "ไร่", key: "raiQuantity" },
               { header: "งาน", key: "nganQuantity" },
               { header: "ตารางวา", key: "squareWaQuantity" },
-              { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" ,render: (data) => data.assetBahtAmount != null ? Number(data.assetBahtAmount).toLocaleString("th-TH") : "-" },
+              {
+                header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount", render: (data) => data.assetBahtAmount != null ? Number(data.assetBahtAmount).toLocaleString("th-TH", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }) : "-"
+              },
               {
                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                 key: "guaranteeBahtAmount",
-                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-",
+                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }) : "-",
               },
               {
                 header: "สถานะการกรอกข้อมูล",
@@ -655,7 +663,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 ) ?? 0}
                 disabled />
             </BaseForm>
-            
+
             <BaseForm></BaseForm>
 
 
@@ -721,7 +729,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   },
                   {
                     header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                          return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
+                      return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                     },
                   },
                   {

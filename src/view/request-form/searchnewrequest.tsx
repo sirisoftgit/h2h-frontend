@@ -63,14 +63,14 @@ const RequestFormSearchCreateNew: React.FC = () => {
     }
     const handleSave = () => {
         if (selectAssets.length === 0 || !currentSearch) return
-        const targetAssetType = searchResult.find(assetType=>(assetType.assetType === selectAssetType))
-        if(!targetAssetType) { return;}
+        const targetAssetType = searchResult.find(assetType => (assetType.assetType === selectAssetType))
+        if (!targetAssetType) { return; }
         showLoading()
-        const payload = [{...targetAssetType,assetItems:selectAssets}]
+        const payload = [{ ...targetAssetType, assetItems: selectAssets }]
         RequestFormService.registration(payload)
-            .then((res:{requestFormId:string|null}) => {
+            .then((res: { requestFormId: string | null }) => {
                 hideLoading()
-                navigate("/request-form/insuranceregistration/"+res.requestFormId)
+                navigate("/request-form/insuranceregistration/" + res.requestFormId)
             })
             .catch(err => {
                 error({ title: err.error })
@@ -185,6 +185,13 @@ const RequestFormSearchCreateNew: React.FC = () => {
                                             {
                                                 header: "มูลค่าหลักประกัน",
                                                 key: "collateralValue",
+                                                render: (data) =>
+                                                    data.collateralValue != null
+                                                        ? Number(data.collateralValue).toLocaleString("th-TH", {
+                                                            minimumFractionDigits: 2,
+                                                            maximumFractionDigits: 2,
+                                                        })
+                                                        : "-",
                                                 class: "whitespace-nowrap"
                                             }
                                         ]}
@@ -199,13 +206,13 @@ const RequestFormSearchCreateNew: React.FC = () => {
             <div className="mt-[20px]">
                 <div className="ml-auto flex justify-end space-x-4 h-[40px]">
                     <div className="w-[85px]">
-                    <Button
-                        text="ย้อนกลับ"
-                        textColor="white"
-                        bgColor="#6C757E"
-                        onClick={() => navigate(-1)}
-                        className="p-[12px] text-[16px]"
-                    />
+                        <Button
+                            text="ย้อนกลับ"
+                            textColor="white"
+                            bgColor="#6C757E"
+                            onClick={() => navigate(-1)}
+                            className="p-[12px] text-[16px]"
+                        />
                     </div>
                     {(searchResult.length > 0) && <div className="w-[100px]"><Button text="บันทึก"
                         className="p-[12px] text-[16px]"

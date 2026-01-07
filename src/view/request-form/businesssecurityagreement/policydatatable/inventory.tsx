@@ -83,7 +83,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
     showLoading();
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(4, undefined, undefined,'provinces')
+        RequestFormService.getRegistrationCreate(4, undefined, undefined, 'provinces')
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);
@@ -308,8 +308,18 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                   return unit ? unit.dbdInventoryGoodsUnitName : "-";
                 }
               },
-              { header: "มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)", key: "assetBahtAmount" ,render: (data) => data.assetBahtAmount != null ? Number(data.assetBahtAmount).toLocaleString("th-TH") : "-" },
-              { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "guaranteeBahtAmount" ,render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-" },
+              {
+                header: "มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)", key: "assetBahtAmount", render: (data) => data.assetBahtAmount != null ? Number(data.assetBahtAmount).toLocaleString("th-TH", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }) : "-"
+              },
+              {
+                header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "guaranteeBahtAmount", render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }) : "-"
+              },
               {
                 header: "สถานะการกรอกข้อมูล",
                 key: "status",
@@ -717,7 +727,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                   },
                   {
                     header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                      return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
+                      return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                     },
                   },
                   {
