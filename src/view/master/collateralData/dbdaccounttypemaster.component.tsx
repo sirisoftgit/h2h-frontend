@@ -304,7 +304,7 @@ export const DbdAccountTypeMaster: React.FC = () => {
                         key: "createDate",
                         type: "datetime",
                         class: "whitespace-nowrap",
-                        truncate: true,
+                        truncate: false,
                     },
                     {
                         header: "แก้ไขโดย",
@@ -318,7 +318,7 @@ export const DbdAccountTypeMaster: React.FC = () => {
                         key: "updateDate",
                         type: "datetime",
                         class: "whitespace-nowrap",
-                        truncate: true,
+                        truncate: false,
                     },
                 ]}
                 onPageChange={(newPage) => {

@@ -462,8 +462,8 @@ export const BaacBranchMaster: React.FC = () => {
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            width:"8rem",
-            truncate:true,
+            width:"12rem",
+            truncate:false,
           },
           {
             header: "แก้ไขโดย",
@@ -477,8 +477,8 @@ export const BaacBranchMaster: React.FC = () => {
             key: "updateDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            width:"8rem",
-            truncate:true,
+            width:"12rem",
+            truncate:false,
           },
         ]}
         onPageChange={(newPage) => {

@@ -368,7 +368,7 @@ export const DepositAccountType: React.FC = () => {
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate: true,
+            truncate: false,
             width: "12rem",
           },
           {
@@ -383,7 +383,7 @@ export const DepositAccountType: React.FC = () => {
             key: "updateDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate: true,
+            truncate: false,
             width: "12rem",
           },
         ]}

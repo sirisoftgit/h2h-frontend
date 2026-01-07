@@ -505,8 +505,8 @@ export const DistrictMaster: React.FC = () => {
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate: true,
-            width: "10rem",
+            truncate: false,
+            width: "12rem",
           },
           {
             header: "แก้ไขโดย",
@@ -520,8 +520,8 @@ export const DistrictMaster: React.FC = () => {
             key: "updateDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate: true,
-            width: "10rem",
+            truncate: false,
+            width: "12rem",
           },
         ]}
         onPageChange={(newPage) => {
