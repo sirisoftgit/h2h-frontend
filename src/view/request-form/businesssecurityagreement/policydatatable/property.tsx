@@ -305,12 +305,24 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                         header="หลักประกันประเภทอสังหาริมทรัพย์"
                         data={value ?? []}
                         columns={[
-                            { header: "ประเภทเอกสารสิทธิ", key: "snapDbdDepositAccountTypeName" },
-                            { header: "วันที่จดทะเบียน", key: "snapDbdDepositAccountTypeName" },
-                            { header: "ชื่อนายทะเบียน", key: "snapDbdDepositAccountTypeName" },
+                            {
+                                header: "ประเภทเอกสารสิทธิ", key: "propertyDocumentTypeId",
+                                render: (row: IAssetItemProperty) => {
+                                    const type = propertyDocumentTypeDropDown.find(
+                                        (type) => type.propertyDocumentTypeId === row.propertyDocumentTypeId
+                                    );
+                                    return type ? type.dbdPropertyDocumentTypeName : "-";
+                                }
+                            },
+                            { header: "วันที่จดทะเบียน", key: "propertyRegisteredDate" },
+                            { header: "ชื่อนายทะเบียน", key: "registraName" },
                             {
                                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                                 key: "guaranteeBahtAmount",
+                                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                }) : "-",
                             },
                             {
                                 header: "สถานะการกรอกข้อมูล",

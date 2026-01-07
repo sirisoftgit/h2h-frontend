@@ -111,7 +111,7 @@ export const Car: React.FC<ICarProps> = ({
         showLoading();
         if (id && id.length > 0) {
             id.forEach((itemId) => {
-                RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
+                RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
                     .then((res) => {
                         setProvinceDropDown(res.provinces);
                         setDistrictTypeDropDown(res.districts);
@@ -315,12 +315,23 @@ export const Car: React.FC<ICarProps> = ({
                         columns={[
                             { header: "ประเภทสังหาริมทรัพย์", key: "" },
                             {
-                                header: "ชนิด/ประเภทรถยนต์", key: ""
+                                header: "ชนิด/ประเภทรถยนต์", key: "carTypeId",
+                                render: (row: IAssetItemCar) => {
+                                    const type = carDropDown.find(
+                                        (type) => type.carTypeId === row.carTypeId
+                                    );
+                                    return type ? type.cbsCarTypeName : "-";
+                                }
                             },
-                            { header: "ยี่ห้อ", key: "" },
-                            { header: "รุ่น", key: "" },
+                            { header: "ยี่ห้อ", key: "carBrand" },
+                            { header: "รุ่น", key: "carModel" },
                             {
-                                header: "จำนวนเงินที่ใช้ในหลักประกัน (บาท)", key: ""
+                                header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
+                                key: "guaranteeBahtAmount",
+                                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                }) : "-",
                             },
                             {
                                 header: "สถานะการกรอกข้อมูล",

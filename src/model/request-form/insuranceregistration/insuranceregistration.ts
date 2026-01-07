@@ -194,6 +194,7 @@ export interface IRegistrationCreate {
   rentalAssetType: []
   claimspecificDebtor: []
   identificationDocumentType: []
+  intellectualProperty:[]
   beastOfBurdenType: []
   carTypes: []
   prefixs: []

@@ -101,10 +101,14 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                         header="หลักประกันประเภททรัพย์สินอื่น"
                         data={value ?? []}
                         columns={[
-                            { header: "ชนิด/ประเภททรัพย์สินอื่น", key: "snapDbdDepositAccountTypeName" },
+                            { header: "ชนิด/ประเภททรัพย์สินอื่น", key: "otherAssetDescription" },
                             {
                                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                                 key: "guaranteeBahtAmount",
+                                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                }) : "-",
                             },
                             {
                                 header: "สถานะการกรอกข้อมูล",
@@ -260,7 +264,7 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                                     },
                                     {
                                         header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                                            return  data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
+                                            return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
 
                                         },
                                     },

@@ -250,6 +250,8 @@ const RoleForm: React.FC = () => {
         });
     } else {
       showLoading();
+
+     
       RoleService.putRole(payload)
       .then(()=>{
         success({title: "แก้ไขสำเร็จ"})

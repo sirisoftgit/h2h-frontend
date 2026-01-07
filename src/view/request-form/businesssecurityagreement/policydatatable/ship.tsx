@@ -106,7 +106,7 @@ export const Ship: React.FC<IShipProps> = ({
         showLoading();
         if (id && id.length > 0) {
             id.forEach((itemId) => {
-                RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
+                RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
                     .then((res) => {
                         setProvinceDropDown(res.provinces);
                         setDistrictTypeDropDown(res.districts);
@@ -307,12 +307,17 @@ export const Ship: React.FC<IShipProps> = ({
                     columns={[
                         { header: "ประเภทสังหาริมทรัพย์", key: "" },
                         {
-                            header: "ชื่อเรือ", key: ""
+                            header: "ชื่อเรือ", key: "shipName"
                         },
-                        { header: "ยี่ห่อ", key: "" },
-                        { header: "รุ่น", key: "" },
+                        { header: "ยี่ห่อ", key: "shipBrand" },
+                        { header: "รุ่น", key: "shipModel" },
                         {
-                            header: "จำนวนเงินที่ใช้ในหลักประกัน (บาท)", key: ""
+                            header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
+                            key: "guaranteeBahtAmount",
+                            render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                            }) : "-",
                         },
                         {
                             header: "สถานะการกรอกข้อมูล",

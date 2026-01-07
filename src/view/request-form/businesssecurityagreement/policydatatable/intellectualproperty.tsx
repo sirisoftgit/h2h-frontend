@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ICountryMaster, IDistrictMaster, IIdentificationDocumentType, IJuristicType, IPrefixMaster, IProvinceMaster, ISubDistrictMaster } from "../../../../model/master/masterdata.model";
+import { ICountryMaster, IDistrictMaster, IIdentificationDocumentType, IIntellectualPropertyTypeMaster, IJuristicType, IPrefixMaster, IProvinceMaster, ISubDistrictMaster } from "../../../../model/master/masterdata.model";
 import { IAssetItemBeastOfBurden, IAssetItemCar, IAssetItemIntellectualProperty } from "../../../../model/request-form/insuranceregistration/assetitem.model";
 import PopupDialog, { IPopupRef } from "../../../../component/ui/popupdialog.component";
 import { useToast } from "../../../../component/ui/toastnotify.component";
@@ -67,6 +67,10 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
         IPrefixMaster[]
     >([]);
 
+    const [IntellectualPropertyDropDown, setIntellectualPropertyDropDown] = useState<
+        IIntellectualPropertyTypeMaster[]
+    >([]);
+
 
     const popupRef = useRef<IPopupRef>(null);
 
@@ -116,6 +120,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                         setPrefixDropDown(res.prefixs)
                         setJuristicTypeDropDown(res.juristic)
                         setidentificationDropDown(res.identificationDocumentType)
+                        setIntellectualPropertyDropDown(res.intellectualProperty)
                         hideLoading();
                     })
                     .catch((err) => {
@@ -309,11 +314,30 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                         data={value ?? []}
                         columns={[
                             {
-                                header: "ชื่อทรัพย์สินทางปัญญา", key: ""
+                                header: "ชื่อทรัพย์สินทางปัญญา", key: "intellectualPropertyTypeId",
+                                render: (row: IAssetItemIntellectualProperty) => {
+                                    const type = IntellectualPropertyDropDown.find(
+                                        (type) => type.intellectualPropertyTypeId === row.intellectualPropertyTypeId
+                                    );
+                                    return type ? type.dbdIntellectualPropertyTypeName : "-";
+                                }
                             },
-                            { header: "ประเทศที่จดทะเบียน", key: "" },
                             {
-                                header: "จำนวนเงินที่ใช้ในหลักประกัน (บาท)", key: ""
+                                header: "ประเทศที่จดทะเบียน", key: "registeredCountryId",
+                                render: (row: IAssetItemIntellectualProperty) => {
+                                    const type = nationalityDropDown.find(
+                                        (type) => type.countryId === row.registeredCountryId
+                                    );
+                                    return type ? type.nationalityTh : "-";
+                                }
+                            },
+                            {
+                                header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
+                                key: "guaranteeBahtAmount",
+                                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                }) : "-",
                             },
                             {
                                 header: "สถานะการกรอกข้อมูล",
@@ -369,11 +393,11 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
 
                         <BaseForm label="ชนิด/ประเภทสทรัพย์สินทางปัญญา" required={true}>
                             <Dropdown
-                                data={[]}
+                                data={IntellectualPropertyDropDown}
                                 placeholder="ชนิด/ประเภทสทรัพย์สินทางปัญญา"
                                 value={selectedIntellectualProperty?.intellectualPropertyTypeId ?? undefined}
-                                labelKey="juristicName"
-                                valueKey="juristicTypeId"
+                                labelKey="dbdIntellectualPropertyTypeName"
+                                valueKey="intellectualPropertyTypeId"
                                 required
                                 submited={submited || submitedlist}
                                 onChange={(val) => handleChange("intellectualPropertyTypeId", val)}

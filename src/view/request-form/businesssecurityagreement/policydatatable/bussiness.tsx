@@ -83,7 +83,7 @@ export const Bussiness: React.FC<IBussinessProps> = ({
         showLoading();
         if (id && id.length > 0) {
             id.forEach((itemId) => {
-                RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
+                RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
                     .then((res) => {
                         setProvinceDropDown(res.provinces);
                         setDistrictTypeDropDown(res.districts);
@@ -207,14 +207,33 @@ export const Bussiness: React.FC<IBussinessProps> = ({
                         header="หลักประกันประเภทกิจการ"
                         data={value ?? []}
                         columns={[
-                            { header: "ประเภทนิติบุคคล", key: "" },
                             {
-                                header: "ประเทศที่จดทะเบียนนิติบุคคล", key: ""
+                                header: "ประเภทนิติบุคคล", key: "juristicTypeId",
+                                render: (row: IAssetItemBussiness) => {
+                                    const type = juristicDropDown.find(
+                                        (type) => type.juristicTypeId === row.juristicTypeId
+                                    );
+                                    return type ? type.juristicName : "-";
+                                }
                             },
-                            { header: "เลขทะเบียนนิติบุคคล", key: "" },
-                            { header: "ชื่อกิจการ", key: "" },
                             {
-                                header: "จำนวนเงินที่ใช้ในหลักประกัน (บาท)", key: ""
+                                header: "ประเทศที่จดทะเบียนนิติบุคคล", key: "registeredCountryId",
+                                render: (row: IAssetItemBussiness) => {
+                                    const type = nationalityDropDown.find(
+                                        (type) => type.countryId === row.registeredCountryId
+                                    );
+                                    return type ? type.nationalityTh : "-";
+                                }
+                            },
+                            { header: "เลขทะเบียนนิติบุคคล", key: "registrationNumber" },
+                            { header: "ชื่อกิจการ", key: "juristicNameTh" },
+                            {
+                                header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
+                                key: "guaranteeBahtAmount",
+                                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                }) : "-",
                             },
                             {
                                 header: "สถานะการกรอกข้อมูล",
