@@ -21,7 +21,7 @@ import { useToast } from "../../../component/ui/toastnotify.component";
 import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
-  orgBranchCode: string;
+  org48BranchCode: string;
   branchName: string;
   branchCode: string;
   baacProvinceOfficeId: number;
@@ -29,7 +29,7 @@ interface IFormData {
 }
 
 interface IErrorMessage {
-  orgBranchCode?: string;
+  org48BranchCode?: string;
   branchName?: string;
   branchCode?: string;
   baacProvinceOfficeId?: string;
@@ -39,7 +39,7 @@ interface IErrorMessage {
 export const BaacBranchMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
-    orgBranchCode: "",
+    org48BranchCode: "",
     branchName: "",
     branchCode: "",
     baacProvinceOfficeId: 0,
@@ -50,7 +50,7 @@ export const BaacBranchMaster: React.FC = () => {
   const [submited, setSubmited] = useState<boolean>(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [editTarget, setEditTarget] = useState<IBaacBranchMaster>({
-    orgBranchCode: "",
+    org48BranchCode: "",
     branchName: "",
     branchCode: "",
     baacBranchId: 0,
@@ -119,21 +119,21 @@ export const BaacBranchMaster: React.FC = () => {
   const handleSave = () => {
     setSubmited(true)
 
-    if (!formData.orgBranchCode || !formData.branchCode || !formData.branchName || !formData.baacProvinceOfficeId) {
+    if (!formData.org48BranchCode || !formData.branchCode || !formData.branchName || !formData.baacProvinceOfficeId) {
       return
     }
 
     showLoading();
     const payload: IBaacBranchMasterPayload = {
       baacBranchId: 0,
-      orgBranchCode: "",
+      org48BranchCode: "",
       branchCode: "",
       branchName: "",
       baacProvinceOfficeId: 0,
     };
 
     if (mode === "add") {
-      payload.orgBranchCode = formData.orgBranchCode;
+      payload.org48BranchCode = formData.org48BranchCode;
       payload.branchCode = formData.branchCode;
       payload.branchName = formData.branchName;
       payload.baacProvinceOfficeId = formData.baacProvinceOfficeId;
@@ -155,7 +155,7 @@ export const BaacBranchMaster: React.FC = () => {
     } else {
       payload.baacBranchId = editTarget.baacBranchId;
       payload.baacProvinceOfficeId = editTarget.baacProvinceOfficeId;
-      payload.orgBranchCode = formData.orgBranchCode;
+      payload.org48BranchCode = formData.org48BranchCode;
       payload.branchCode = formData.branchCode;
       payload.branchName = formData.branchName;
 
@@ -180,7 +180,7 @@ export const BaacBranchMaster: React.FC = () => {
   const handleAdd = () => {
     setSubmited(false)
     setFormData({
-      orgBranchCode: "",
+      org48BranchCode: "",
       branchName: "",
       branchCode: "",
       baacProvinceOfficeId: 0,
@@ -207,7 +207,7 @@ export const BaacBranchMaster: React.FC = () => {
     setEditTarget(data)
     setFormData({
       baacBranchId: data.baacBranchId,
-      orgBranchCode: data.orgBranchCode,
+      org48BranchCode: data.org48BranchCode,
       branchName: data.branchName,
       branchCode: data.branchCode,
       baacProvinceOfficeId: data.baacProvinceOfficeId,
@@ -323,14 +323,14 @@ export const BaacBranchMaster: React.FC = () => {
               <BaseForm label="รหัสองค์กรระดับสาขา" required={true}>
                 <InputText
                   placeholder="รหัสองค์กรค์ระดับสาขา"
-                  value={formData.orgBranchCode}
+                  value={formData.org48BranchCode}
                   maxLength={9}
                   onChange={(val: string) => {
-                    handleChange("orgBranchCode", val);
+                    handleChange("org48BranchCode", val);
                   }}
                   required
                   submited={submited}
-                  forceErrorMessage={errorMessage.orgBranchCode}
+                  forceErrorMessage={errorMessage.org48BranchCode}
                 />
               </BaseForm>
             </div>
@@ -395,7 +395,7 @@ export const BaacBranchMaster: React.FC = () => {
                 className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
-                  handleChange("orgBranchCode", "");
+                  handleChange("org48BranchCode", "");
                   handleChange("branchName", "");
                   handleChange("branchCode", "");
                   handleChange("baacProvinceOfficeId", 0);
@@ -432,7 +432,7 @@ export const BaacBranchMaster: React.FC = () => {
         columns={[
           {
             header: "รหัสองค์กรระดับสาขา",
-            key: "orgBranchCode",
+            key: "org48BranchCode",
             class: "whitespace-nowrap",
             width:"15rem",
             truncate:true,

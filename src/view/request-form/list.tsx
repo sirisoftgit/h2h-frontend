@@ -25,7 +25,7 @@ interface IPaggingWithCardStatus extends IPaggingSearch {
 }
 
 interface ISearch {
-    orgBranchCode?: string,
+    org48BranchCode?: string,
     statusId?: number,
     cifNumber?: string,
     loanContractNumber?: string

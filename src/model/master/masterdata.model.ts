@@ -686,7 +686,7 @@ export interface IBaacRegionMaster {
   createDate: string;
   isActive: boolean;
   isDelete: boolean;
-  orgRegionCode: string;
+  org48RegionCode: string;
   regionCode: string;
   regionName: string;
   updateBy: number;
@@ -695,7 +695,7 @@ export interface IBaacRegionMaster {
 
 export interface IBaacRegionMasterPayload {
   baacRegionId: number;
-  orgRegionCode: string;
+  org48RegionCode: string;
   regionCode: string;
   regionName: string;
   regionShortName: string;
@@ -711,7 +711,7 @@ export interface IBaacProvinceOfficeMaster {
   createDate: string;
   isActive: boolean;
   isDelete: boolean;
-  orgProvinceOfficeCode: string;
+  org48ProvinceOfficeCode: string;
   provinceOfficeCode: string;
   provinceOfficeName: string;
   updateBy: number;
@@ -721,7 +721,7 @@ export interface IBaacProvinceOfficeMaster {
 
 export interface IBaacProvinceOfficeMasterPayload {
   baacProvinceOfficeId: number;
-  orgProvinceOfficeCode: string;
+  org48ProvinceOfficeCode: string;
   provinceOfficeCode: string;
   provinceOfficeName: string;
   baacRegionId: number;
@@ -729,7 +729,7 @@ export interface IBaacProvinceOfficeMasterPayload {
 }
 
 export interface IBaacBranchMaster {
-  orgBranchCode: string;
+  org48BranchCode: string;
   branchName: string;
   branchCode: string;
   baacBranchId: number;
@@ -748,7 +748,7 @@ export interface IBaacBranchMasterPayload {
   baacProvinceOfficeId: number;
   branchCode: string;
   branchName: string;
-  orgBranchCode: string;
+  org48BranchCode: string;
 }
 
 export interface IBeastOfBurdenTypeMaster {

@@ -21,7 +21,7 @@ import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   baacProvinceOfficeId: number;
-  orgProvinceOfficeCode: string;
+  org48ProvinceOfficeCode: string;
   provinceOfficeName: string;
   provinceOfficeCode: string;
   baacRegionId: number;
@@ -30,7 +30,7 @@ interface IFormData {
 
 interface IErrorMessage {
   baacProvinceOfficeId?: string;
-  orgProvinceOfficeCode?: string;
+  org48ProvinceOfficeCode?: string;
   provinceOfficeName?: string;
   provinceOfficeCode?: string;
   baacRegionId?: string;
@@ -41,7 +41,7 @@ export const BaacProvinceMaster: React.FC = () => {
   const popupRef = useRef<IPopupRef>(null);
   const [formData, setFormData] = useState<IFormData>({
     baacProvinceOfficeId: 0,
-    orgProvinceOfficeCode: "",
+    org48ProvinceOfficeCode: "",
     provinceOfficeName: "",
     provinceOfficeCode: "",
     baacRegionId: 0,
@@ -59,7 +59,7 @@ export const BaacProvinceMaster: React.FC = () => {
     createDate: "",
     isActive: false,
     isDelete: false,
-    orgProvinceOfficeCode: "",
+    org48ProvinceOfficeCode: "",
     provinceOfficeCode: "",
     provinceOfficeName: "",
     updateBy: 0,
@@ -123,7 +123,7 @@ export const BaacProvinceMaster: React.FC = () => {
   const handleSave = () => {
     setSubmited(true)
 
-    if (!formData.orgProvinceOfficeCode) {
+    if (!formData.org48ProvinceOfficeCode) {
       return;
     }
 
@@ -145,7 +145,7 @@ export const BaacProvinceMaster: React.FC = () => {
 
     const payload: IBaacProvinceOfficeMasterPayload = {
       baacProvinceOfficeId: 0,
-      orgProvinceOfficeCode: "",
+      org48ProvinceOfficeCode: "",
       provinceOfficeCode: "",
       provinceOfficeName: "",
       baacRegionId: 0,
@@ -154,7 +154,7 @@ export const BaacProvinceMaster: React.FC = () => {
 
     showLoading();
     if (mode === "add") {
-      payload.orgProvinceOfficeCode = formData.orgProvinceOfficeCode;
+      payload.org48ProvinceOfficeCode = formData.org48ProvinceOfficeCode;
       payload.provinceOfficeCode = formData.provinceOfficeCode;
       payload.provinceOfficeName = formData.provinceOfficeName;
       payload.baacRegionId = formData.baacRegionId;
@@ -176,7 +176,7 @@ export const BaacProvinceMaster: React.FC = () => {
         .finally(() => { });
     } else {
       payload.baacProvinceOfficeId = editTarget.baacProvinceOfficeId;
-      payload.orgProvinceOfficeCode = formData.orgProvinceOfficeCode;
+      payload.org48ProvinceOfficeCode = formData.org48ProvinceOfficeCode;
       payload.provinceOfficeCode = formData.provinceOfficeCode;
       payload.provinceOfficeName = formData.provinceOfficeName;
       payload.baacRegionId = formData.baacRegionId;
@@ -252,7 +252,7 @@ export const BaacProvinceMaster: React.FC = () => {
     setMode("add");
     setFormData({
       baacProvinceOfficeId: 0,
-      orgProvinceOfficeCode: "",
+      org48ProvinceOfficeCode: "",
       provinceOfficeName: "",
       provinceOfficeCode: "",
       baacRegionId: 0,
@@ -278,7 +278,7 @@ export const BaacProvinceMaster: React.FC = () => {
     setEditTarget(data)
     setFormData({
       baacProvinceOfficeId: data.baacProvinceOfficeId,
-      orgProvinceOfficeCode: data.orgProvinceOfficeCode,
+      org48ProvinceOfficeCode: data.org48ProvinceOfficeCode,
       provinceOfficeName: data.provinceOfficeName,
       provinceOfficeCode: data.provinceOfficeCode,
       baacRegionId: data.baacRegionId,
@@ -344,14 +344,14 @@ export const BaacProvinceMaster: React.FC = () => {
               <BaseForm label="รหัสองค์กรระดับจังหวัด" required={true}>
                 <InputText
                   placeholder="รหัสองค์กรระดับจังหวัด"
-                  value={formData.orgProvinceOfficeCode}
+                  value={formData.org48ProvinceOfficeCode}
                   maxLength={9}
                   onChange={(val: string) => {
-                    handleChange("orgProvinceOfficeCode", val);
+                    handleChange("org48ProvinceOfficeCode", val);
                   }}
                   required
                   submited={submited}
-                  forceErrorMessage={errorMessage.orgProvinceOfficeCode}
+                  forceErrorMessage={errorMessage.org48ProvinceOfficeCode}
                 />
               </BaseForm>
             </div>
@@ -434,7 +434,7 @@ export const BaacProvinceMaster: React.FC = () => {
                 className="p-[12px] text-[16px]"
                 onClick={() => {
                   popupRef.current?.closePopup();
-                  handleChange("orgProvinceOfficeCode", "");
+                  handleChange("org48ProvinceOfficeCode", "");
                   handleChange("provinceOfficeName", "");
                   handleChange("provinceOfficeCode", "");
                   handleChange("baacRegionId", 0);
@@ -471,7 +471,7 @@ export const BaacProvinceMaster: React.FC = () => {
         columns={[
           {
             header: "รหัสองค์กรระดับจังหวัด",
-            key: "orgProvinceOfficeCode",
+            key: "org48ProvinceOfficeCode",
             class: "whitespace-nowrap",
             truncate:true,
             width:"13rem",
