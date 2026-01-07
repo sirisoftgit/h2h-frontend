@@ -7,6 +7,7 @@ type DialogType = "confirm" | "success" | "warning" | "error";
 interface IBaseDialogConfig {
   title?: string | TrustedHTML;
   message?: string | TrustedHTML;
+  messageDetail?: string | TrustedHTML;
   onClose?: () => any;
 }
 
@@ -29,6 +30,7 @@ interface IDialogState {
   type: DialogType;
   title?: string | TrustedHTML;
   message?: string | TrustedHTML;
+  messageDetail?: string | TrustedHTML;
   onConfirm?: () => any;
   onClose?: () => any;
   open: boolean;
@@ -48,6 +50,7 @@ export const DialogProvider: React.FC<IDialogContextProps> = ({ children }) => {
       type: "confirm",
       title: config.title ?? "",
       message: config.message ?? "",
+      messageDetail: config.messageDetail ?? "",
       onConfirm: config.onConfirm,
       onClose: config.onClose,
       open: true,
@@ -123,6 +126,7 @@ export const DialogProvider: React.FC<IDialogContextProps> = ({ children }) => {
               </div>
               <div className="py-[16px] px-[20px]">
                 <p className="text-[14px] text-[#515254]" dangerouslySetInnerHTML={{ __html: dialog.message ?? "" }}></p>
+                {dialog.messageDetail && <p className="text-[14px] text-[#515254]" dangerouslySetInnerHTML={{ __html: dialog.messageDetail ?? "" }}></p>}
               </div>
               <div className="p-[16px] flex justify-end gap-3">
                 <div className="w-[70px]">

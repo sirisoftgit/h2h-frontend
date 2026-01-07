@@ -93,6 +93,9 @@ const SuperCheckerAssignTask: React.FC = () => {
 
     const handleSearchClear = () => {
         setSearch({});
+        const p = { ...pagging, page: 1 };
+                  setPagging(p);
+                  handleGetData(p);
     }
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {
@@ -165,7 +168,7 @@ const SuperCheckerAssignTask: React.FC = () => {
 
     return (
         <div>
-            <Layout header="สัญญาหลักประกันทางธุรกิจ">
+            <Layout header="มอบหมายงาน">
                 <div className="space-y-8">
                     <PanelSearch>
                         <div className="grid grid-cols-1 md:grid-cols-2 text-[#404040] gap-x-[20px] gap-y-[8px]">

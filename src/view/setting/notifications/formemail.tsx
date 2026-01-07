@@ -13,6 +13,7 @@ import { useLoading } from "../../../component/ui/loading.component";
 import DropdownMultiple from "../../../component/ui/dropdownmultiple.component";
 import NotificationService from "../../../service/notification.service";
 import { useToast } from "../../../component/ui/toastnotify.component";
+import { useDialog } from "../../../component/ui/dialog.component";
 
 
 
@@ -46,11 +47,13 @@ const EmailForm: React.FC = () => {
     const [urlByRole, setUrlByRole] = useState("request-form")
     const { showLoading, hideLoading } = useLoading();
     const [submited, setSubmited] = useState<boolean>(false);
+    const [change, setChange] = useState<boolean>(false);
     const [roleDropDown, setRoleDropDown] = useState<
         IRoleData[]
     >([]);
     const { success, error } = useToast();
     const navigate = useNavigate();
+    const { openConfirmDialog } = useDialog();
 
     useEffect(() => {
         handleGetData()
@@ -77,6 +80,7 @@ const EmailForm: React.FC = () => {
     };
 
     const handleChange = (path: string | string[], value: any) => {
+        setChange(true)
         setEmailForm((prev) => {
             if (!prev) return prev;
 
@@ -102,13 +106,26 @@ const EmailForm: React.FC = () => {
             return updated;
         });
     };
-
+    const handleCancel = () => {
+        if (change) {
+            openConfirmDialog({
+                title: "ยืนยันการย้อนกลับ",
+                message: "ยืนยันการย้อนกลับใช่หรือไม่ ?",
+                messageDetail: "หมายเหตุ : หากย้อนกลับจะไม่บันทึกข้อมูลที่กรอก",
+                onConfirm: () => {
+                    navigate("/setting/notifications/list");
+                },
+                onClose: () => { }
+            })
+        } else {
+            navigate("/setting/notifications/list");
+        }
+    }
     const handleSave = () => {
         setSubmited(true)
-
         if (!emailForm?.subject || !emailForm?.header
             || !emailForm.footer || !emailForm.body
-            || !emailForm.receiver || !emailForm.cc
+            || (emailForm.receiver || []).length === 0
         ) {
             return
         }
@@ -116,6 +133,7 @@ const EmailForm: React.FC = () => {
 
         const payload: IEmailForm = {
             emailNotificationId: Number(id),
+            emailNotificationName: emailForm.emailNotificationName,
             subject: emailForm.subject,
             receiver: emailForm.receiver,
             cc: emailForm.cc,
@@ -180,7 +198,8 @@ const EmailForm: React.FC = () => {
                                             <InputText
                                                 placeholder="หัวข้อการแจ้งเตือน"
                                                 value={emailForm.emailNotificationName}
-                                                maxLength={51}
+                                                maxLength={100}
+                                                onChange={(e) => handleChange("emailNotificationName", e)}
                                                 disabled
                                             />
                                         </BaseForm>
@@ -188,7 +207,7 @@ const EmailForm: React.FC = () => {
                                             <InputText
                                                 placeholder="เรื่อง"
                                                 value={emailForm.subject}
-                                                maxLength={51}
+                                                maxLength={200}
                                                 onChange={(e) => handleChange("subject", e)}
                                                 required
                                                 submited={submited}
@@ -279,14 +298,14 @@ const EmailForm: React.FC = () => {
 
                 <div className="flex justify-end gap-3 mt-8 px-4">
                     <div className="w-[90px] h-[40px]">
-                        <Link to={"/" + urlByRole + ""}>
-                            <Button
-                                text="ย้อนกลับ"
-                                bgColor={`${COLORS.BLACK[500]}`}
-                                textColor="#ffffffff"
-                                className="w-[140px] h-[34px]"
-                            />
-                        </Link>
+                        <Button
+                            text="ย้อนกลับ"
+                            bgColor={`${COLORS.BLACK[500]}`}
+                            textColor="#ffffffff"
+                            className="w-[140px] h-[34px]"
+                            onClick={handleCancel}
+
+                        />
                     </div>
                     <div className="w-[90px] h-[40px]">
                         <Button

@@ -19,5 +19,6 @@ export interface IDepositProductTypeBase {
     cbsProductTypeId: number
     cbsProductTypeCode: string
     cbsProductTypeName: string
+    cbsProductName: string
     cbsAccountTypeId: number
 }

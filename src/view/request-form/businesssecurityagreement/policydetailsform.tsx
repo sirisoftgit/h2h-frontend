@@ -29,6 +29,7 @@ interface IFormData {
   assetItemTree?: IAssetItemTree[];
 }
 interface Props {
+  modeChange?: boolean
   value?: Partial<IFormData>;
   id?: number[]
   isEdit?: boolean
@@ -36,7 +37,7 @@ interface Props {
   status?:number
   submitedlist?:boolean
 }
-export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedlist, id ,isEdit,status=0}) => {
+export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedlist, id ,isEdit,status=0 , modeChange = undefined}) => {
   const [assetsHasData, setAssetsHasData] = useState<(keyof IFormData)[]>([]);
 
   const getAssetKeysHasData = (value?: Partial<IFormData>) => {
@@ -97,6 +98,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
   const isAssetChecked = (label: string) => {
     const assetKey = labelToAssetKeyMap[label];
     if (!assetKey) return false;
+   
 
     return assetsHasData.includes(assetKey);
   };
@@ -109,12 +111,19 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
           <div className="border rounded-lg p-4">
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {items.map((label) => {
-                const checked = isAssetChecked(label);
-
+                var checked = isAssetChecked(label);
+                if(label === "สิทธิเรียกร้อง"){
+                  const toggleIndex = items?.findIndex(
+                        item => item === "สินค้าคงคลัง"
+                      )
+                    if (toggleIndex !== undefined && toggleIndex !== -1) {
+                      checked = false
+                    }
+                }
                 return (
                   <Checkbox
                     key={label}
-                    label={label}
+                    label={label === "สินค้าคงคลัง"? "สินค้าคงคลัง - สิทธิเรียกร้อง":label}
                     checked={checked}
                     disabled={true}
                     bgColor={`${COLORS.GREEN[600]}`}
@@ -140,6 +149,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             isEdit={isEdit || false}
             status={status}
             submitedlist={submitedlist}
+            modeChange={modeChange}
           />
         )}
         {assetsHasData.includes("assetItemInventoryGoods") && (
@@ -150,6 +160,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             isEdit={isEdit || false}
             status={status}
             submitedlist={submitedlist}
+            modeChange={modeChange}
           />
         )}
         {assetsHasData.includes("assetItemRentalRight") && (
@@ -160,6 +171,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             isEdit={isEdit || false}
             status={status}
             submitedlist={submitedlist}
+            modeChange={modeChange}
           />
         )}
         {assetsHasData.includes("assetItemClaimRight") && (
@@ -170,6 +182,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             isEdit={isEdit || false}
             status={status}
             submitedlist={submitedlist}
+            modeChange={modeChange}
           />
         )}
         {assetsHasData.includes("assetItemMachine") && (
@@ -180,6 +193,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             isEdit={isEdit || false}
             status={status}
             submitedlist={submitedlist}
+            modeChange={modeChange}
           />
         )}
         {/* <ClaimRights value={value?.assetItemClaimRight} onChange={onChange} /> */}
@@ -193,6 +207,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             isEdit={isEdit || false}
             status={status}
             submitedlist={submitedlist}
+            modeChange={modeChange}
           />
         )}
 
@@ -228,6 +243,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
         </div>
 
       </div>
+
     </>
   );
 };

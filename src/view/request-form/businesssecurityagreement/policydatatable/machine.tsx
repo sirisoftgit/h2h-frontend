@@ -39,10 +39,11 @@ interface IMachineProps {
   id?: number[]
   isEdit: boolean
   status?: number
-  submitedlist?:boolean
+  submitedlist?: boolean
+  modeChange?: boolean
 }
 
-export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,submitedlist, status = 0 }) => {
+export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, submitedlist, status = 0, modeChange = undefined }) => {
   const popupRef = useRef<IPopupRef>(null);
 
   const [submited, setSubmited] = useState<boolean>(false);
@@ -57,6 +58,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
       row
         ? {
           ...row,
+          isRegisteredNumber: row.isRegisteredNumber ?? true,
+          registraName: (row.registraName ?? "").trim() !== "" ? row.registraName : "สำนักงานทะเบียนเครื่องจักรกลาง กรมโรงงานอุตสาหกรรม",
+          machineryOwnerShipDocument: (row.machineryOwnerShipDocument ?? "").trim() !== "" ? row.machineryOwnerShipDocument : "กรรมสิทธิ์",
           otherCreditorAddress: {
             ...row.otherCreditorAddress,
             otherCreditorAddressId: row.otherCreditorAddressId,
@@ -109,7 +113,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
       !!person?.identificationDocument?.value ||
       !!person?.identificationDocument?.expiredDate ||
       !!person?.identificationDocument?.identificationDocumentType?.identificationDocumentTypeId ||
-      !!person?.identificationDocument?.identificationDocumentTypeOthervalue;
+      !!person?.identificationDocument?.identificationDocumentTypeOtherValue;
 
     const hasJuristicData =
       !!juristic?.juristicNameTh ||
@@ -145,7 +149,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
     selectedMachine?.otherCreditorIndividual?.identificationDocument?.value,
     selectedMachine?.otherCreditorIndividual?.identificationDocument?.expiredDate,
     selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentType?.identificationDocumentTypeId,
-    selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOthervalue,
+    selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue,
 
     // JURISTIC
     selectedMachine?.otherCreditorJuristic?.juristicNameTh,
@@ -173,7 +177,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
 
 
   useEffect(() => {
-    const provinceId = selectedMachine?.otherCreditorAddress?.provinceId;
+    const provinceId = selectedMachine?.address?.provinceId;
 
     if (!provinceId) {
       setDistrictTypeDropDown([]);
@@ -192,10 +196,10 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
       .catch((err) => {
         error({ title: err.error });
       });
-  }, [selectedMachine?.otherCreditorAddress?.provinceId]);
+  }, [selectedMachine?.address?.provinceId]);
 
   useEffect(() => {
-    const districtId = selectedMachine?.otherCreditorAddress?.districtId;
+    const districtId = selectedMachine?.address?.districtId;
 
     if (!districtId) {
       setSubDistrictDropDown([]);
@@ -209,7 +213,47 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
       .catch((err) => {
         error({ title: err.error });
       });
-  }, [selectedMachine?.otherCreditorAddress?.districtId]);
+  }, [selectedMachine?.address?.districtId]);
+
+
+  useEffect(() => {
+    const provinceId = selectedMachine?.address?.provinceId;
+
+    if (!provinceId) {
+      setDistrictTypeDropDown([]);
+      setSubDistrictDropDown([]);
+      return;
+    }
+
+    RequestFormService.getRegistrationCreate(
+      undefined,
+      provinceId,
+      undefined
+    )
+      .then((res) => {
+        setDistrictTypeDropDown(res.districts);
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+  }, [selectedMachine?.address?.provinceId]);
+
+  useEffect(() => {
+    const districtId = selectedMachine?.address?.districtId;
+
+    if (!districtId) {
+      setSubDistrictDropDown([]);
+      return;
+    }
+
+    RequestFormService.getRegistrationCreate(undefined, undefined, districtId)
+      .then((res) => {
+        setSubDistrictDropDown(res.subDistricts);
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+  }, [selectedMachine?.address?.districtId]);
 
 
 
@@ -253,7 +297,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
     showLoading();
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(itemId)
+        RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);
@@ -342,13 +386,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
   // );
 
   const handleSave = () => {
-
     setSubmited(true)
-
-
     if (
       selectedMachine?.isRegisteredNumber === true &&
       (
+        !selectedMachine?.machineryList ||
+        !selectedMachine?.machineryType ||
         !selectedMachine?.machineName ||
         !selectedMachine?.machineBrand ||
         !selectedMachine?.machineModel ||
@@ -358,12 +401,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
         !selectedMachine?.assetBahtAmount ||
         !selectedMachine?.guaranteeBahtAmount ||
         !selectedMachine?.registraName ||
-        !selectedMachine?.otherCreditorAddress?.addressNumber ||
-        !selectedMachine?.otherCreditorAddress?.moo ||
-        !selectedMachine?.otherCreditorAddress?.provinceId ||
-        !selectedMachine?.otherCreditorAddress?.districtId ||
-        !selectedMachine?.otherCreditorAddress?.subDistrictId ||
-        !selectedMachine?.otherCreditorAddress?.postalCode ||
+        !selectedMachine?.address?.addressNumber ||
+        !selectedMachine?.address?.moo ||
+        !selectedMachine?.address?.provinceId ||
+        !selectedMachine?.address?.districtId ||
+        !selectedMachine?.address?.subDistrictId ||
+        !selectedMachine?.address?.postalCode ||
         !selectedMachine?.referenceMachineDocumentNumber || // ✅ เฉพาะมีทะเบียน
         !selectedMachine?.countryOfManufacture ||
         !selectedMachine?.machinePurchaseYear ||
@@ -379,6 +422,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
 
     if (selectedMachine?.isRegisteredNumber === false &&
       (
+        !selectedMachine?.machineryList ||
+        !selectedMachine?.machineryType ||
         !selectedMachine?.machineName
         || !selectedMachine?.machineBrand
         || !selectedMachine?.machineModel
@@ -387,12 +432,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
         || !selectedMachine?.machineQuantity
         || !selectedMachine?.assetBahtAmount
         || !selectedMachine?.guaranteeBahtAmount
-        || !selectedMachine?.otherCreditorAddress?.addressNumber
-        || !selectedMachine?.otherCreditorAddress?.moo
-        || !selectedMachine?.otherCreditorAddress?.provinceId
-        || !selectedMachine?.otherCreditorAddress?.districtId
-        || !selectedMachine?.otherCreditorAddress?.subDistrictId
-        || !selectedMachine?.otherCreditorAddress?.postalCode
+        || !selectedMachine?.address?.addressNumber
+        || !selectedMachine?.address?.moo
+        || !selectedMachine?.address?.provinceId
+        || !selectedMachine?.address?.districtId
+        || !selectedMachine?.address?.subDistrictId
+        || !selectedMachine?.address?.postalCode
         || !selectedMachine?.machineType
         || !selectedMachine?.countryOfManufacture
         || !selectedMachine?.machinePurchaseYear
@@ -434,10 +479,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
               { header: "เลขทะเบียนเครื่องจักร", key: "machineRegisteredNumber" },
               { header: "ชื่อยี่ห้อ", key: "machineBrand" },
               { header: "รุ่น", key: "machineModel" },
-              { header: "มูลค่าหลักประกัน", key: "assetBahtAmount" },
+              { header: "มูลค่าหลักประกัน", key: "assetBahtAmount" 
+                ,render: (data) => data.assetBahtAmount != null ? Number(data.assetBahtAmount).toLocaleString("th-TH") : "-"
+              },
               {
                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                 key: "guaranteeBahtAmount",
+                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-"
               },
               {
                 header: "สถานะการกรอกข้อมูล",
@@ -447,6 +495,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   if (
                     rowIsRegistered &&
                     (
+                      (data.machineryList || 0) == 0 ||
+                      (data.machineryType || 0) == 0 ||
                       (data.machineName || 0) == 0 ||
                       (data.machineBrand || 0) == 0 ||
                       (data.machineModel || 0) == 0 ||
@@ -456,12 +506,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       (data.assetBahtAmount || 0) == 0 ||
                       (data.guaranteeBahtAmount || 0) == 0 ||
                       (data.registraName || 0) == 0 ||
-                      (data.otherCreditorAddress?.addressNumber || 0) == 0 ||
-                      (data.otherCreditorAddress?.moo || 0) == 0 ||
-                      (data.otherCreditorAddress?.provinceId || 0) == 0 ||
-                      (data.otherCreditorAddress?.districtId || 0) == 0 ||
-                      (data.otherCreditorAddress?.subDistrictId || 0) == 0 ||
-                      (data.otherCreditorAddress?.postalCode || 0) == 0 ||
+                      (data.address?.addressNumber || 0) == 0 ||
+                      (data.address?.moo || 0) == 0 ||
+                      (data.address?.provinceId || 0) == 0 ||
+                      (data.address?.districtId || 0) == 0 ||
+                      (data.address?.subDistrictId || 0) == 0 ||
+                      (data.address?.postalCode || 0) == 0 ||
                       (data.referenceMachineDocumentNumber || 0) == 0 ||
                       (data?.countryOfManufacture || 0) == 0
                       || (data?.machinePurchaseYear || 0) == 0
@@ -471,12 +521,15 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       || (data?.machineStatus || 0) == 0
                     )
                   ) {
+
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
                   }
 
                   if (
                     !rowIsRegistered &&
                     (
+                      (data.machineryList || 0) == 0 ||
+                      (data.machineryType || 0) == 0 ||
                       (data.machineName || 0) == 0 ||
                       (data.machineBrand || 0) == 0 ||
                       (data.machineModel || 0) == 0 ||
@@ -486,12 +539,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       (data.assetBahtAmount || 0) == 0 ||
                       (data.guaranteeBahtAmount || 0) == 0 ||
                       (data.machineType || 0) == 0 ||
-                      (data.otherCreditorAddress?.addressNumber || 0) == 0 ||
-                      (data.otherCreditorAddress?.moo || 0) == 0 ||
-                      (data.otherCreditorAddress?.provinceId || 0) == 0 ||
-                      (data.otherCreditorAddress?.districtId || 0) == 0 ||
-                      (data.otherCreditorAddress?.subDistrictId || 0) == 0 ||
-                      (data.otherCreditorAddress?.postalCode || 0) == 0 ||
+                      (data.address?.addressNumber || 0) == 0 ||
+                      (data.address?.moo || 0) == 0 ||
+                      (data.address?.provinceId || 0) == 0 ||
+                      (data.address?.districtId || 0) == 0 ||
+                      (data.address?.subDistrictId || 0) == 0 ||
+                      (data.address?.postalCode || 0) == 0 ||
                       (data?.countryOfManufacture || 0) == 0
                       || (data?.referenceMachineDocumentTypeId || 0) == 0
                       || (data?.machinePurchaseYear || 0) == 0
@@ -524,7 +577,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
       <PopupDialog ref={popupRef} header="เครื่องจักร">
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
-            <BaseForm  required label="ประเภทการมีทะเบียน" >
+            <BaseForm required label="ประเภทการมีทะเบียน" >
               <div className="flex gap-12">
                 <SingleRadio
                   id="hasRegister"
@@ -550,6 +603,29 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
             {isRegistered && (
               <>
                 {/* ================= ข้อมูลเครื่องจักร ================= */}
+                <BaseForm label="รายการเครื่องจักรและอุปกรณ์" required={true}>
+                  <InputText
+                    placeholder="รายการเครื่องจักรและอุปกรณ์"
+                    value={selectedMachine?.machineryList ?? undefined}
+                    maxLength={200}
+                    onChange={(val) => handleChange("machineryList", val)}
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
+                
+                <BaseForm label="ประเภท" required={true}>
+                  <InputText
+                    placeholder="ประเภท"
+                    value={selectedMachine?.machineryType ?? undefined}
+                    maxLength={200}
+                    onChange={(val) => handleChange("machineryType", val)}
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
                 <BaseForm label="ชื่อเครื่องจักร" required={true}>
                   <InputText
@@ -558,7 +634,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     maxLength={51}
                     onChange={(val) => handleChange("machineName", val)}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -587,7 +663,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     maxLength={51}
                     onChange={(val) => handleChange("machineBrand", val)}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -601,7 +677,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     maxLength={51}
                     onChange={(val) => handleChange("machineModel", val)}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -615,10 +691,10 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       selectedMachine?.yearOfManufacture?.toString() ?? ""
                     }
                     onChange={(val) =>
-                      handleChange("yearOfManufacture", Number(val) || 0)
+                      handleChange("yearOfManufacture", val)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -634,7 +710,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("machineSerialNumber", val)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -649,7 +725,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("machineQuantity", Number(val) || 0)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -668,7 +744,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("assetBahtAmount", val)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -684,11 +760,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
 
 
                 <BaseForm
-                  label="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
+                  label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
                   required={true}
                 >
                   <InputNumberFormat
-                    placeholder="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
+                    placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
                     value={
                       selectedMachine?.guaranteeBahtAmount ?? undefined
                     }
@@ -696,15 +772,15 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("guaranteeBahtAmount", val)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
 
 
-                <BaseForm label="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)" required>
-                  <InputText placeholder="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)"
+                <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
+                  <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
                     value={CurrencyTextService.numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)} disabled />
                 </BaseForm>
 
@@ -713,23 +789,22 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                 <BaseForm label="หน่วยงานที่ออกเลขทะเบียน" required={true}>
                   <InputText
                     placeholder="หน่วยงานที่ออกเลขทะเบียน"
-                    value={selectedMachine?.registraName ?? undefined}
+                    value={selectedMachine?.registraName }
                     maxLength={51}
                     onChange={(val) => handleChange("registraName", val)}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
 
 
-                <BaseForm  label="ประเภทจดทะเบียน">
+                <BaseForm label="ประเภทจดทะเบียน">
                   <InputText
                     placeholder="ประเภทจดทะเบียน"
                     value={
-                      selectedMachine?.machineryOwnerShipDocument ??
-                      undefined
+                      selectedMachine?.machineryOwnerShipDocument 
                     }
                     maxLength={51}
                     onChange={(val) =>
@@ -746,17 +821,17 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="เลขที่ตั้งเครื่องจักร"
                     value={
-                      selectedMachine?.otherCreditorAddress?.addressNumber ??
+                      selectedMachine?.address?.addressNumber ??
                       ""
                     }
                     onChange={(val) =>
                       handleChange(
-                        ["otherCreditorAddress", "addressNumber"],
+                        ["address", "addressNumber"],
                         val
                       )
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -767,14 +842,14 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="หมู่ที่"
                     value={
-                      selectedMachine?.otherCreditorAddress?.moo ?? undefined
+                      selectedMachine?.address?.moo ?? undefined
                     }
                     maxLength={3}
                     onChange={(val) =>
-                      handleChange(["otherCreditorAddress", "moo"], val)
+                      handleChange(["address", "moo"], val)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -785,12 +860,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="อาคาร"
                     value={
-                      selectedMachine?.otherCreditorAddress?.building ??
+                      selectedMachine?.address?.building ??
                       undefined
                     }
                     maxLength={51}
                     onChange={(val) =>
-                      handleChange(["otherCreditorAddress", "building"], val)
+                      handleChange(["address", "building"], val)
                     }
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
@@ -802,13 +877,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="เลขที่ห้อง"
                     value={
-                      selectedMachine?.otherCreditorAddress?.roomNumber ??
+                      selectedMachine?.address?.roomNumber ??
                       undefined
                     }
                     maxLength={51}
                     onChange={(val) =>
                       handleChange(
-                        ["otherCreditorAddress", "roomNumber"],
+                        ["address", "roomNumber"],
                         val
                       )
                     }
@@ -822,12 +897,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="ชั้นที่"
                     value={
-                      selectedMachine?.otherCreditorAddress?.floor ??
+                      selectedMachine?.address?.floor ??
                       undefined
                     }
                     maxLength={51}
                     onChange={(val) =>
-                      handleChange(["otherCreditorAddress", "floor"], val)
+                      handleChange(["address", "floor"], val)
                     }
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
@@ -838,12 +913,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="หมู่บ้าน"
                     value={
-                      selectedMachine?.otherCreditorAddress?.village ??
+                      selectedMachine?.address?.village ??
                       undefined
                     }
                     maxLength={51}
                     onChange={(e) =>
-                      handleChange(["otherCreditorAddress", "village"], e)
+                      handleChange(["address", "village"], e)
                     }
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
@@ -854,12 +929,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="ตรอก/ซอย"
                     value={
-                      selectedMachine?.otherCreditorAddress?.alley ??
+                      selectedMachine?.address?.alley ??
                       undefined
                     }
                     maxLength={51}
                     onChange={(e) =>
-                      handleChange(["otherCreditorAddress", "alley"], e)
+                      handleChange(["address", "alley"], e)
                     }
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
@@ -870,11 +945,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="ถนน"
                     value={
-                      selectedMachine?.otherCreditorAddress?.road ?? undefined
+                      selectedMachine?.address?.road ?? undefined
                     }
                     maxLength={51}
                     onChange={(e) =>
-                      handleChange(["otherCreditorAddress", "road"], e)
+                      handleChange(["address", "road"], e)
                     }
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
@@ -885,23 +960,23 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <Dropdown
                     data={provinceDropDown}
                     value={
-                      selectedMachine?.otherCreditorAddress?.provinceId ??
+                      selectedMachine?.address?.provinceId ??
                       undefined
                     }
                     onChange={(val, data) => {
-                      const prevProvinceId = selectedMachine?.otherCreditorAddress?.provinceId;
+                      const prevProvinceId = selectedMachine?.address?.provinceId;
 
                       // ถ้าเลือกค่าใหม่ (หรือเลือกจาก list)
                       const nextProvinceId = data ? data.provinceId : undefined;
 
                       // set จังหวัด
-                      handleChange(["otherCreditorAddress", "provinceId"], nextProvinceId);
+                      handleChange(["address", "provinceId"], nextProvinceId);
 
                       // ✅ ถ้าเปลี่ยนจังหวัดจริง ๆ ให้ล้าง chain ลงไปทั้งหมด
                       if (nextProvinceId !== prevProvinceId) {
-                        handleChange(["otherCreditorAddress", "districtId"], undefined);
-                        handleChange(["otherCreditorAddress", "subDistrictId"], undefined);
-                        handleChange(["otherCreditorAddress", "postalCode"], undefined);
+                        handleChange(["address", "districtId"], undefined);
+                        handleChange(["address", "subDistrictId"], undefined);
+                        handleChange(["address", "postalCode"], undefined);
 
                         setDistrictTypeDropDown([]);
                         setSubDistrictDropDown([]);
@@ -912,24 +987,24 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     placeholder="เลือกจังหวัด"
                     onClear={() => {
                       handleChange(
-                        ["otherCreditorAddress", "provinceId"],
+                        ["address", "provinceId"],
                         undefined
                       );
                       handleChange(
-                        ["otherCreditorAddress", "districtId"],
+                        ["address", "districtId"],
                         undefined
                       );
                       handleChange(
-                        ["otherCreditorAddress", "subDistrictId"],
+                        ["address", "subDistrictId"],
                         undefined
                       );
                       handleChange(
-                        ["otherCreditorAddress", "postalCode"],
+                        ["address", "postalCode"],
                         undefined
                       );
                     }}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -939,19 +1014,19 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <Dropdown
                     data={districtDropDown}
                     value={
-                      selectedMachine?.otherCreditorAddress?.districtId ??
+                      selectedMachine?.address?.districtId ??
                       undefined
                     }
                     onChange={(val) => {
-                      const prevDistrictId = selectedMachine?.otherCreditorAddress?.districtId;
+                      const prevDistrictId = selectedMachine?.address?.districtId;
                       const nextDistrictId = val ?? undefined;
 
-                      handleChange(["otherCreditorAddress", "districtId"], nextDistrictId);
+                      handleChange(["address", "districtId"], nextDistrictId);
 
                       // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
                       if (nextDistrictId !== prevDistrictId) {
-                        handleChange(["otherCreditorAddress", "subDistrictId"], undefined);
-                        handleChange(["otherCreditorAddress", "postalCode"], undefined);
+                        handleChange(["address", "subDistrictId"], undefined);
+                        handleChange(["address", "postalCode"], undefined);
                         setSubDistrictDropDown([]);
                       }
                     }
@@ -961,27 +1036,27 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     placeholder="เลือกอำเภอ/เขต"
                     onClear={() => {
                       handleChange(
-                        ["otherCreditorAddress", "districtId"],
+                        ["address", "districtId"],
                         undefined
                       );
                       handleChange(
-                        ["otherCreditorAddress", "subDistrictId"],
+                        ["address", "subDistrictId"],
                         undefined
                       );
                       handleChange(
-                        ["otherCreditorAddress", "postalCode"],
+                        ["address", "postalCode"],
                         undefined
                       );
                     }}
                     onOpen={() => {
                       if (
-                        !selectedMachine?.otherCreditorAddress?.provinceId
+                        !selectedMachine?.address?.provinceId
                       ) {
                         setDistrictTypeDropDown([]);
                         setSubDistrictDropDown([]);
                       } else {
                         RequestFormService.getRegistrationCreate(undefined,
-                          selectedMachine?.otherCreditorAddress?.provinceId, undefined
+                          selectedMachine?.address?.provinceId, undefined
                         )
                           .then((res) => {
                             setDistrictTypeDropDown(res.districts);
@@ -992,7 +1067,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       }
                     }}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -1002,37 +1077,37 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <Dropdown
                     data={subDistrictDropDown}
                     value={
-                      selectedMachine?.otherCreditorAddress?.subDistrictId ??
+                      selectedMachine?.address?.subDistrictId ??
                       undefined
                     }
                     onChange={(val, data) => {
                       handleChange(
-                        ["otherCreditorAddress", "subDistrictId"],
+                        ["address", "subDistrictId"],
                         val
                       )
-                      handleChange(["otherCreditorAddress", "postalCode"], data?.postalCode);
+                      handleChange(["address", "postalCode"], data?.postalCode);
                     }}
                     labelKey="dbdSubDistrictName"
                     valueKey="subDistrictId"
                     placeholder="เลือกตำบล/แขวง"
                     onClear={() => {
                       handleChange(
-                        ["otherCreditorAddress", "subDistrictId"],
+                        ["address", "subDistrictId"],
                         undefined
                       )
                       handleChange(
-                        ["otherCreditorAddress", "postalCode"],
+                        ["address", "postalCode"],
                         undefined
                       );
                     }}
                     onOpen={() => {
                       if (
-                        !selectedMachine?.otherCreditorAddress?.districtId
+                        !selectedMachine?.address?.districtId
                       ) {
                         setSubDistrictDropDown([]);
                       } else {
                         RequestFormService.getRegistrationCreate(undefined, undefined,
-                          selectedMachine?.otherCreditorAddress?.districtId
+                          selectedMachine?.address?.districtId
                         )
                           .then((res) => {
                             setSubDistrictDropDown(res.subDistricts);
@@ -1043,7 +1118,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       }
                     }}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -1053,15 +1128,15 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="รหัสไปรษณีย์"
                     value={
-                      selectedMachine?.otherCreditorAddress?.postalCode ??
+                      selectedMachine?.address?.postalCode ??
                       undefined
                     }
                     onChange={(e) =>
-                      handleChange(["otherCreditorAddress", "postalCode"], e)
+                      handleChange(["address", "postalCode"], e)
                     }
                     maxLength={5}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -1082,7 +1157,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("referenceMachineDocumentNumber", e)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -1109,7 +1184,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("countryOfManufacture", e)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -1126,7 +1201,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("machinePurchaseYear", undefined);
                     }}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -1142,7 +1217,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("assetCategory", e)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -1160,7 +1235,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("machineStartDate", undefined);
                     }}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -1176,7 +1251,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("machinePurchaseAmount", e)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -1194,7 +1269,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("machineStatus", e)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -1226,12 +1301,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       },
                       {
                         header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                          return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                          return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
                         },
                       },
                       {
                         header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                          return data.individualInfo?.identificationDocument?.value
+                          return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                         },
                       },
                       {
@@ -1343,10 +1418,10 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     </BaseForm>
 
 
-                    <BaseForm label="ระบุหลักฐานแสดงตัวตนอื่นๆ">
+                    <BaseForm label="ระบุหลักฐานแสดงตัวตน กรณีบัตรอื่นๆ">
                       <InputText
-                        placeholder="ระบุหลักฐานแสดงตัวตนอื่นๆ"
-                        value={selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOthervalue ?? undefined}
+                        placeholder="ระบุหลักฐานแสดงตัวตน กรณีบัตรอื่นๆ"
+                        value={selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
                         maxLength={51}
                         onChange={(val) =>
                           handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], val)
@@ -1358,9 +1433,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
 
 
 
-                    <BaseForm label="เลขหลักฐานแสดงตัวตน">
+                    <BaseForm label="เลขที่หลักฐานแสดงตัวตน">
                       <InputText
-                        placeholder="เลขหลักฐานแสดงตัวตน"
+                        placeholder="เลขที่หลักฐานแสดงตัวตน"
                         value={selectedMachine?.otherCreditorIndividual?.identificationDocument?.value ?? undefined}
                         maxLength={51}
                         onChange={(val) =>
@@ -2063,6 +2138,29 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
             {!isRegistered && (
               <>
                 {/* ================= ข้อมูลเครื่องจักร ================= */}
+                <BaseForm label="รายการเครื่องจักรและอุปกรณ์" required={true}>
+                  <InputText
+                    placeholder="รายการเครื่องจักรและอุปกรณ์"
+                    value={selectedMachine?.machineryList ?? undefined}
+                    maxLength={200}
+                    onChange={(val) => handleChange("machineryList", val)}
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
+                
+                <BaseForm label="ประเภท" required={true}>
+                  <InputText
+                    placeholder="ประเภท"
+                    value={selectedMachine?.machineryType ?? undefined}
+                    maxLength={200}
+                    onChange={(val) => handleChange("machineryType", val)}
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
                 <BaseForm label="ชื่อเครื่องจักร" required={true}>
                   <InputText
@@ -2071,7 +2169,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     maxLength={51}
                     onChange={(val) => handleChange("machineName", val)}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2086,7 +2184,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     maxLength={51}
                     onChange={(val) => handleChange("machineBrand", val)}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2100,7 +2198,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     maxLength={51}
                     onChange={(val) => handleChange("machineModel", val)}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2117,7 +2215,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("yearOfManufacture", Number(val) || 0)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2133,7 +2231,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("machineSerialNumber", val)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2148,7 +2246,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("machineQuantity", Number(val) || 0)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2165,7 +2263,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("assetBahtAmount", val)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2179,11 +2277,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
 
 
                 <BaseForm
-                  label="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
+                  label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
                   required={true}
                 >
                   <InputNumberFormat
-                    placeholder="จำนวนเงินได้รับเป็นหลักประกัน (บาท)"
+                    placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
                     value={
                       selectedMachine?.guaranteeBahtAmount ?? undefined
                     }
@@ -2191,15 +2289,15 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("guaranteeBahtAmount", val)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
 
 
-                <BaseForm label="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)" required>
-                  <InputText placeholder="จำนวนเงินได้รับเป็นหลักประกัน (ตัวอักษร)"
+                <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
+                  <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
                     value={CurrencyTextService.numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)} disabled />
                 </BaseForm>
 
@@ -2210,17 +2308,17 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="เลขที่ตั้งเครื่องจักร"
                     value={
-                      selectedMachine?.otherCreditorAddress?.addressNumber ??
+                      selectedMachine?.address?.addressNumber ??
                       ""
                     }
                     onChange={(val) =>
                       handleChange(
-                        ["otherCreditorAddress", "addressNumber"],
+                        ["address", "addressNumber"],
                         val
                       )
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2231,14 +2329,14 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="หมู่ที่"
                     value={
-                      selectedMachine?.otherCreditorAddress?.moo ?? undefined
+                      selectedMachine?.address?.moo ?? undefined
                     }
                     maxLength={3}
                     onChange={(val) =>
-                      handleChange(["otherCreditorAddress", "moo"], val)
+                      handleChange(["address", "moo"], val)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2249,12 +2347,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="อาคาร"
                     value={
-                      selectedMachine?.otherCreditorAddress?.building ??
+                      selectedMachine?.address?.building ??
                       undefined
                     }
                     maxLength={51}
                     onChange={(val) =>
-                      handleChange(["otherCreditorAddress", "building"], val)
+                      handleChange(["address", "building"], val)
                     }
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
@@ -2266,13 +2364,13 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="เลขที่ห้อง"
                     value={
-                      selectedMachine?.otherCreditorAddress?.roomNumber ??
+                      selectedMachine?.address?.roomNumber ??
                       undefined
                     }
                     maxLength={51}
                     onChange={(val) =>
                       handleChange(
-                        ["otherCreditorAddress", "roomNumber"],
+                        ["address", "roomNumber"],
                         val
                       )
                     }
@@ -2286,12 +2384,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="ชั้นที่"
                     value={
-                      selectedMachine?.otherCreditorAddress?.floor ??
+                      selectedMachine?.address?.floor ??
                       undefined
                     }
                     maxLength={51}
                     onChange={(val) =>
-                      handleChange(["otherCreditorAddress", "floor"], val)
+                      handleChange(["address", "floor"], val)
                     }
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
@@ -2302,12 +2400,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="หมู่บ้าน"
                     value={
-                      selectedMachine?.otherCreditorAddress?.village ??
+                      selectedMachine?.address?.village ??
                       undefined
                     }
                     maxLength={51}
                     onChange={(e) =>
-                      handleChange(["otherCreditorAddress", "village"], e)
+                      handleChange(["address", "village"], e)
                     }
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
@@ -2318,12 +2416,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="ตรอก/ซอย"
                     value={
-                      selectedMachine?.otherCreditorAddress?.alley ??
+                      selectedMachine?.address?.alley ??
                       undefined
                     }
                     maxLength={51}
                     onChange={(e) =>
-                      handleChange(["otherCreditorAddress", "alley"], e)
+                      handleChange(["address", "alley"], e)
                     }
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
@@ -2334,11 +2432,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="ถนน"
                     value={
-                      selectedMachine?.otherCreditorAddress?.road ?? undefined
+                      selectedMachine?.address?.road ?? undefined
                     }
                     maxLength={51}
                     onChange={(e) =>
-                      handleChange(["otherCreditorAddress", "road"], e)
+                      handleChange(["address", "road"], e)
                     }
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
@@ -2348,23 +2446,23 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <Dropdown
                     data={provinceDropDown}
                     value={
-                      selectedMachine?.otherCreditorAddress?.provinceId ??
+                      selectedMachine?.address?.provinceId ??
                       undefined
                     }
                     onChange={(val, data) => {
-                      const prevProvinceId = selectedMachine?.otherCreditorAddress?.provinceId;
+                      const prevProvinceId = selectedMachine?.address?.provinceId;
 
                       // ถ้าเลือกค่าใหม่ (หรือเลือกจาก list)
                       const nextProvinceId = data ? data.provinceId : undefined;
 
                       // set จังหวัด
-                      handleChange(["otherCreditorAddress", "provinceId"], nextProvinceId);
+                      handleChange(["address", "provinceId"], nextProvinceId);
 
                       // ✅ ถ้าเปลี่ยนจังหวัดจริง ๆ ให้ล้าง chain ลงไปทั้งหมด
                       if (nextProvinceId !== prevProvinceId) {
-                        handleChange(["otherCreditorAddress", "districtId"], undefined);
-                        handleChange(["otherCreditorAddress", "subDistrictId"], undefined);
-                        handleChange(["otherCreditorAddress", "postalCode"], undefined);
+                        handleChange(["address", "districtId"], undefined);
+                        handleChange(["address", "subDistrictId"], undefined);
+                        handleChange(["address", "postalCode"], undefined);
 
                         setDistrictTypeDropDown([]);
                         setSubDistrictDropDown([]);
@@ -2375,24 +2473,24 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     placeholder="เลือกจังหวัด"
                     onClear={() => {
                       handleChange(
-                        ["otherCreditorAddress", "provinceId"],
+                        ["address", "provinceId"],
                         undefined
                       );
                       handleChange(
-                        ["otherCreditorAddress", "districtId"],
+                        ["address", "districtId"],
                         undefined
                       );
                       handleChange(
-                        ["otherCreditorAddress", "subDistrictId"],
+                        ["address", "subDistrictId"],
                         undefined
                       );
                       handleChange(
-                        ["otherCreditorAddress", "postalCode"],
+                        ["address", "postalCode"],
                         undefined
                       );
                     }}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2402,19 +2500,19 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <Dropdown
                     data={districtDropDown}
                     value={
-                      selectedMachine?.otherCreditorAddress?.districtId ??
+                      selectedMachine?.address?.districtId ??
                       undefined
                     }
                     onChange={(val) => {
-                      const prevDistrictId = selectedMachine?.otherCreditorAddress?.districtId;
+                      const prevDistrictId = selectedMachine?.address?.districtId;
                       const nextDistrictId = val ?? undefined;
 
-                      handleChange(["otherCreditorAddress", "districtId"], nextDistrictId);
+                      handleChange(["address", "districtId"], nextDistrictId);
 
                       // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
                       if (nextDistrictId !== prevDistrictId) {
-                        handleChange(["otherCreditorAddress", "subDistrictId"], undefined);
-                        handleChange(["otherCreditorAddress", "postalCode"], undefined);
+                        handleChange(["address", "subDistrictId"], undefined);
+                        handleChange(["address", "postalCode"], undefined);
                         setSubDistrictDropDown([]);
                       }
                     }
@@ -2424,27 +2522,27 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     placeholder="เลือกอำเภอ/เขต"
                     onClear={() => {
                       handleChange(
-                        ["otherCreditorAddress", "districtId"],
+                        ["address", "districtId"],
                         undefined
                       );
                       handleChange(
-                        ["otherCreditorAddress", "subDistrictId"],
+                        ["address", "subDistrictId"],
                         undefined
                       );
                       handleChange(
-                        ["otherCreditorAddress", "postalCode"],
+                        ["address", "postalCode"],
                         undefined
                       );
                     }}
                     onOpen={() => {
                       if (
-                        !selectedMachine?.otherCreditorAddress?.provinceId
+                        !selectedMachine?.address?.provinceId
                       ) {
                         setDistrictTypeDropDown([]);
                         setSubDistrictDropDown([]);
                       } else {
                         RequestFormService.getRegistrationCreate(undefined,
-                          selectedMachine?.otherCreditorAddress?.provinceId, undefined
+                          selectedMachine?.address?.provinceId, undefined
                         )
                           .then((res) => {
                             setDistrictTypeDropDown(res.districts);
@@ -2455,7 +2553,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       }
                     }}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2465,17 +2563,17 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <Dropdown
                     data={subDistrictDropDown}
                     value={
-                      selectedMachine?.otherCreditorAddress?.subDistrictId ??
+                      selectedMachine?.address?.subDistrictId ??
                       undefined
                     }
                     onChange={(val, data) => {
                       handleChange(
-                        ["otherCreditorAddress", "subDistrictId"],
+                        ["address", "subDistrictId"],
                         val
                       )
 
                       handleChange(
-                        ["otherCreditorAddress", "postalCode"],
+                        ["address", "postalCode"],
                         data?.postalCode
                       )
 
@@ -2485,22 +2583,22 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     placeholder="เลือกตำบล/แขวง"
                     onClear={() => {
                       handleChange(
-                        ["otherCreditorAddress", "subDistrictId"],
+                        ["address", "subDistrictId"],
                         undefined
                       );
                       handleChange(
-                        ["otherCreditorAddress", "postalCode"],
+                        ["address", "postalCode"],
                         undefined
                       );
                     }}
                     onOpen={() => {
                       if (
-                        !selectedMachine?.otherCreditorAddress?.districtId
+                        !selectedMachine?.address?.districtId
                       ) {
                         setSubDistrictDropDown([]);
                       } else {
                         RequestFormService.getRegistrationCreate(undefined, undefined,
-                          selectedMachine?.otherCreditorAddress?.districtId
+                          selectedMachine?.address?.districtId
                         )
                           .then((res) => {
                             setSubDistrictDropDown(res.subDistricts);
@@ -2511,7 +2609,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       }
                     }}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2520,15 +2618,15 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                   <InputText
                     placeholder="รหัสไปรษณีย์"
                     value={
-                      selectedMachine?.otherCreditorAddress?.postalCode ??
+                      selectedMachine?.address?.postalCode ??
                       undefined
                     }
                     onChange={(e) =>
-                      handleChange(["otherCreditorAddress", "postalCode"], e)
+                      handleChange(["address", "postalCode"], e)
                     }
                     maxLength={5}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                   />
                 </BaseForm>
 
@@ -2543,7 +2641,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     valueKey="machineDocumentTypeId"
                     placeholder="ขนิด/ประเภททรัพย์การเช่า"
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2580,7 +2678,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("countryOfManufacture", e)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2597,7 +2695,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("machinePurchaseYear", undefined);
                     }}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2613,7 +2711,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("assetCategory", e)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2631,7 +2729,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("machineStartDate", undefined);
                     }}
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2647,7 +2745,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("machinePurchaseAmount", e)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2665,7 +2763,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       handleChange("machineStatus", e)
                     }
                     required
-                     submited={submited || submitedlist}
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -2696,12 +2794,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                       },
                       {
                         header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                          return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                          return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
                         },
                       },
                       {
                         header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                          return data.individualInfo?.identificationDocument?.value
+                          return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                         },
                       },
                       {
@@ -2716,11 +2814,20 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit,s
                     showPagging={false}
                   />
                 </div>
-
-
               </>
             )}
           </div>
+          {modeChange && (
+            <div className="w-[calc(100%-8px)] ">
+              <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
+                <textarea value={selectedMachine?.changeDetail}
+                  onChange={(e) => handleChange("changeDetail", e.target.value)}
+                  className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                  placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
+                </textarea>
+              </BaseForm>
+            </div>
+          )}
         </div>
 
         {/* ปุ่มด้านล่าง */}

@@ -17,9 +17,18 @@ export interface IRegistrationGetEditResponse {
   assignedRM1?: IEmployeeProps;
   assignedRm2?: number;
   witness1?: number;
+  assignedRM2?: IEmployeeProps
+  witness_1?: IEmployeeProps
   cbsLoanProductSubTypeId?: number;
   cbsLoanProductTypeId?: number;
   isEdit?: boolean;
+  oldStatus?: number
+  requestFormNumber?: number
+  dbdContractnumber?: number
+  statusName?: string
+  dbdRejectReason?: string
+  dbdRegistrationDate?: string
+  rejectReason?: string
 }
 
 export interface IRegistrationGetCancelResponse extends IRegistrationGetEditResponse {
@@ -86,10 +95,10 @@ export interface IAddress {
 export interface IIndividualInfo {
   expiredDate?: Date
   individualId?: number;
-  prefixId?: number;
+  prefixEnId?: number;
   prefixThId?: number
   prefixMaster?: IPrefixMaster
-  fristNameEn?: string;
+  firstNameEn?: string;
   lastNameEn?: string;
   firstNameTh?: string;
   lastNameTh?: string;
@@ -110,7 +119,7 @@ export interface IdentificationDocument {
   identificationDocumentTypeId?: number
   value?: string
   expiredDate?: string
-  identificationDocumentTypeOthervalue?: string
+  identificationDocumentTypeOtherValue?: string
   identificationDocumentType?: IIdentificationDocumentType
 
 }
@@ -185,9 +194,13 @@ export interface IRegistrationCreate {
   rentalAssetType: []
   claimspecificDebtor: []
   identificationDocumentType: []
+  beastOfBurdenType: []
+  carTypes: []
   prefixs: []
   titleDeeds: []
   treeTypeOption: []
+  propertyDocumentTypeMasters: []
+  propertyBuildingTypeMasters: []
 }
 
 export interface IEmployeeProps {
@@ -204,6 +217,8 @@ export interface IEmployeeProps {
 export interface IinsuranceProps {
   assignedRm2?: number
   witness1?: number
+  assignedRM2?: IEmployeeProps
+  witness_1?: IEmployeeProps
   assignedRM1?: IEmployeeProps
   collacteralOwnerPartner?: string
 }
@@ -218,3 +233,20 @@ export interface IRm2Props {
   employeeId?: number
   employeePosition: any
 }
+
+export interface IDbd {
+  requestFormNumber?: number
+  dbdCollateralContractNumber?: number
+  statusName?: string
+  dbdRejectReason?: string
+  dbdRegisterationDate?: string
+  dbdRequestFormNumber?: number
+} 
+
+export interface ILoanContract  {
+  cbsLoanProductTypeId?: number
+  loanContractNumber?: string
+  loanAccountCloseDate?: string
+  dbdCollateralContractNumber?: string
+  registrationDate?: string
+} 

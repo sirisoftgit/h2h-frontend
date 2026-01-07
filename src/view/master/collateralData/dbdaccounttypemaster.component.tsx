@@ -23,6 +23,11 @@ interface IFormData {
     dbdAccountTypeName: string;
 }
 
+interface IErrorMessage {
+    dbdAccountTypeCode?: string;
+    dbdAccountTypeName?: string;
+}
+
 export const DbdAccountTypeMaster: React.FC = () => {
     //form
     const [formData, setFormData] = useState<IFormData>({
@@ -35,6 +40,7 @@ export const DbdAccountTypeMaster: React.FC = () => {
         dbdAccountTypeId: 0,
         dbdAccountTypeCode: "",
         dbdAccountTypeName: "",
+        DbdAccountName: "",
         isDelete: false,
         createBy: 0,
         createDate: "",
@@ -43,6 +49,8 @@ export const DbdAccountTypeMaster: React.FC = () => {
     });
 
     const [DbdAccountTypeData, setDbdAccountTypeData] = useState<IDbdAccountType[]>([]);
+
+    const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
@@ -81,6 +89,7 @@ export const DbdAccountTypeMaster: React.FC = () => {
 
     const handleAdd = () => {
         setSubmit(false);
+        setErrorMessage({})
         setMode("add");
         setFormData({
             dbdAccountTypeCode: "",
@@ -91,6 +100,7 @@ export const DbdAccountTypeMaster: React.FC = () => {
 
     const handleEdit = (data: IDbdAccountType) => {
         setSubmit(false);
+        setErrorMessage({})
         setMode("edit");
         setEditTarget(data);
         setFormData({
@@ -102,6 +112,9 @@ export const DbdAccountTypeMaster: React.FC = () => {
 
     const handleChange = (key: keyof IFormData, value: any) => {
         setFormData((prev) => ({ ...prev, [key]: value }));
+        if (errorMessage[key]) {
+            setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+        }
     };
 
     const handleSave = () => {
@@ -131,6 +144,7 @@ export const DbdAccountTypeMaster: React.FC = () => {
                 })
                 .catch((err) => {
                     error({ title: err.error });
+                    setErrorMessage({ ...err.message })
                     hideLoading();
                 })
                 .finally(() => { });
@@ -149,6 +163,7 @@ export const DbdAccountTypeMaster: React.FC = () => {
                 })
                 .catch((err) => {
                     error({ title: err.error });
+                    setErrorMessage({ ...err.message })
                     hideLoading();
                 })
                 .finally(() => { });
@@ -204,6 +219,7 @@ export const DbdAccountTypeMaster: React.FC = () => {
                                     }}
                                     required
                                     submited={submit}
+                                    forceErrorMessage={errorMessage.dbdAccountTypeCode}
                                 />
                             </BaseForm>
                         </div>
@@ -276,7 +292,6 @@ export const DbdAccountTypeMaster: React.FC = () => {
                         key: "dbdAccountTypeName",
                         class: "whitespace-nowrap",
                         truncate: true,
-                        width: "14rem",
                     },
                     {
                         header: "สร้างโดย",
@@ -290,7 +305,6 @@ export const DbdAccountTypeMaster: React.FC = () => {
                         type: "datetime",
                         class: "whitespace-nowrap",
                         truncate: true,
-                        width: "10rem",
                     },
                     {
                         header: "แก้ไขโดย",
@@ -305,7 +319,6 @@ export const DbdAccountTypeMaster: React.FC = () => {
                         type: "datetime",
                         class: "whitespace-nowrap",
                         truncate: true,
-                        width: "10rem",
                     },
                 ]}
                 onPageChange={(newPage) => {
@@ -326,6 +339,8 @@ export const DbdAccountTypeMaster: React.FC = () => {
                     };
                     handleSearch(p);
                 }}
+                page={pagging.page}
+                itemsPerPage={pagging.size}
                 totalItem={totalItem}
                 totalPage={totalPage}
             />

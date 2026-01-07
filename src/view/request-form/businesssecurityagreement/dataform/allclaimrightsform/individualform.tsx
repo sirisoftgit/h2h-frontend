@@ -15,9 +15,9 @@ interface IFormData {
   prefixTh: string;
   firstNameTh: string;
   lastNameTh: string;
-  prefixEng: string;
-  firstNameEng: string;
-  lastNameEng: string;
+  prefixEn: string;
+  firstNameEn: string;
+  lastNameEn: string;
   AssetType: string;
   AssetCode: string;
 }
@@ -30,9 +30,9 @@ interface IErrorMessage {
   prefixTh?: string;
   firstNameTh?: string;
   lastNameTh?: string;
-  prefixEng?: string;
-  firstNameEng?: string;
-  lastNameEng?: string;
+  prefixEn?: string;
+  firstNameEn?: string;
+  lastNameEn?: string;
   AssetType?: string;
   AssetCode?: string;
 }
@@ -63,9 +63,9 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
     prefixTh: "",
     firstNameTh: "",
     lastNameTh: "",
-    prefixEng: "",
-    firstNameEng: "",
-    lastNameEng: "",
+    prefixEn: "",
+    firstNameEn: "",
+    lastNameEn: "",
     AssetType: "",
     AssetCode: "",
   });
@@ -184,8 +184,8 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       <BaseForm label="คำนำหน้าชื่อ (ภาษาอังกฤษ)">
         <Dropdown
           data={dropDown}
-          value={formData.prefixEng ?? undefined}
-          onChange={(val) => handleChange("prefixEng", val)}
+          value={formData.prefixEn ?? undefined}
+          onChange={(val) => handleChange("prefixEn", val)}
           labelKey="label"
           valueKey="value"
           placeholder="คำนำหน้าชื่อ (ภาษาอังกฤษ)"
@@ -197,18 +197,18 @@ export const IndividualForm: React.FC<Props> = ({ onChange }) => {
       <BaseForm label="ชื่อ (ภาษาอังกฤษ)">
         <InputText
           placeholder="ชื่อ (ภาษาอังกฤษ)"
-          value={formData.firstNameEng ?? undefined}
+          value={formData.firstNameEn ?? undefined}
           maxLength={51}
-          onChange={(e) => handleChange("firstNameEng", e)}
+          onChange={(e) => handleChange("firstNameEn", e)}
         />
       </BaseForm>
 
       <BaseForm label="นามสกุล (ภาษาอังกฤษ)">
         <InputText
           placeholder="นามสกุล (ภาษาอังกฤษ)"
-          value={formData.lastNameEng ?? undefined}
+          value={formData.lastNameEn ?? undefined}
           maxLength={51}
-          onChange={(e) => handleChange("lastNameEng", e)}
+          onChange={(e) => handleChange("lastNameEn", e)}
         />
       </BaseForm>
 

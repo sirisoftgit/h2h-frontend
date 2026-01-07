@@ -1,6 +1,7 @@
 import { IMenuCategory } from "./menu.model";
 
 export interface IUser {
+  employeeId:number
   employeecode: string
   role: string
   fullName: string
@@ -13,11 +14,13 @@ export interface IUser {
   isChecker: boolean
   isSuperChecker: boolean
   isLoanOfficer: boolean
+  navigatePath: string
 }
 
 export interface LoginResponse {
   MenuCategorys: IMenuCategory[]
   token: string
+  employeeId:number
   role: string
   fullName: string
   position: string

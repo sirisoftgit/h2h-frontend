@@ -4,7 +4,7 @@ import { useState } from "react";
 import InputPassword from "../../component/ui/inputpassword.component";
 import InputText from "../../component/ui/inputtext.component";
 import { Button } from "../../component/ui/button.component";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "../../component/ui/toastnotify.component";
 import { useLoading } from "../../component/ui/loading.component";
 import { IUser } from "../../model/user.model";
@@ -33,7 +33,8 @@ export default function LoginPage() {
       "เกิดข้อผิดพลาด กรุณาลองใหม่"
     );
   };
-
+  const location = useLocation(); // เอา path ปัจจุบัน
+  const redirectUrl = btoa(location.pathname); // encode base64
 
   const handleLogin = () => {
     setSubmited(true)
@@ -47,6 +48,7 @@ export default function LoginPage() {
       .then((res) => {
         setFieldError({});
         const userData: IUser = {
+          employeeId:res.employeeId,
           employeecode: username,
           role: res.role,
           fullName: res.fullName,
@@ -58,7 +60,8 @@ export default function LoginPage() {
           isSuperChecker: res.isSuperChecker,
           isLoanOfficer: res.isLoanOfficer,
           orgBranchCode: res.orgBranchCode,
-          branchName: res.branchName
+          branchName: res.branchName,
+          navigatePath: res.navigatePath
         };
         login(userData, res);
         navigate(res.navigatePath)
@@ -66,13 +69,29 @@ export default function LoginPage() {
       })
       .catch((err) => {
 
+      if (err.response_message === "account locked") {
+                        openErrorDialog({
+                            title: "เข้าสู่ระบบผิดพลาด",
+                            message: "ล็อกบัญชีชั่วคราวเป็นระยะเวลา " + err.unlock_in_secs +" นาที"
+                        })
+      } else if (err.error === "missing accessable") {
+          openErrorDialog({
+              title: "เข้าสู่ระบบผิดพลาด",
+              message: "ไม่มีสิทธิ์เข้าใช้งาน"
+          })
+      } else {
+          // error({ title: err.error })
+          setFieldError({
+            username: "รหัสพนักงานไม่ถูกต้อง กรุณาตรวจสอบ",
+            password: "รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบ",
+            });
+      }
 
-
-        error({ title: "เข้าสู่ระบบไม่สำเร็จ" })
-        setFieldError({
-          username: "รหัสพนักงานไม่ถูกต้อง กรุณาตรวจสอบ",
-          password: "รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบ",
-        });
+        // error({ title: "เข้าสู่ระบบไม่สำเร็จ" })
+        // setFieldError({
+        //   username: "รหัสพนักงานไม่ถูกต้อง กรุณาตรวจสอบ",
+        //   password: "รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบ",
+        // });
 
         // openErrorDialog({
         //   title: "เข้าสู่ระบบผิดพลาด",
@@ -157,7 +176,7 @@ export default function LoginPage() {
               </div>
 
               <div className="flex justify-end items-center text-sm font-medium">
-                <a href="/" className="text-[#008000]">
+                <a href={`http://172.26.82.211:9105/resetpassword?redirecturl=${redirectUrl}`} className="text-[#008000]">
                   ลืมรหัสผ่าน
                 </a>
               </div>

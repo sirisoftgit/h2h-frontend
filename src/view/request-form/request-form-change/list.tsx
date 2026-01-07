@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import PopupDialog, { IPopupRef } from "../../../component/ui/popupdialog.component";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
@@ -11,7 +11,7 @@ import { useDialog } from "../../../component/ui/dialog.component";
 import Panel from "../../../component/ui/panel.component";
 import { DBDresponseform } from "../businesssecurityagreement/dbdresponseform";
 import { Insuranceform } from "../businesssecurityagreement/insuranceform";
-import { ICreditProps, IinsuranceProps, IPersonInfo, IRegistrationGetEditResponse, IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { ICreditProps, IDbd, IinsuranceProps, ILoanContract, IPersonInfo, IRegistrationGetEditResponse, IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { RequestFormChangeForm } from "./requestformchangeform";
 import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
 import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
@@ -43,6 +43,7 @@ type Params = {
 };
 
 const InsuranceregistrationChangePage: React.FC = () => {
+    const navigate = useNavigate();
     const { id } = useParams<Params>();
     const [mode, setMode] = useState<"edit" | "view">("view");
 
@@ -54,7 +55,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const [currentEditTargetDialog, setCurrentEditTargetDialog] = useState<number[]>([])
 
     const [listCkeckBox, setCheckBox] = useState<IChangeRegistrationOption[]>([])
-
+    const [oldStatus, setOldStatus] = useState<number>(); //doc status id 
     const [status, setStatus] = useState<number>(); //doc status id
     const [isEdit, setIsEdit] = useState<boolean>(); //doc editable 
 
@@ -62,7 +63,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const [assetId, setAssetId] = useState<number[]>([]);
     const [cbsLoanProductSubTypeId, setCbsLoanProductSubTypeId] = useState<number>();
     const [cbsLoanProductTypeId, setCbsLoanProductTypeId] = useState<number>();
-
+    const [dbd, setDbd] = useState<IDbd>({});
+    const [loan, setloan] = useState<ILoanContract>({});
     const [dbdData, setDbdData] = useState({}); //ผลการตอบกลับจาก DBD
     const [approvalData, setApprovalData] =
         useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
@@ -70,7 +72,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const [debtorData, setDebtorData] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
     const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
     const [policyData, setPolicyData] = useState<IAssetItem>({}); // รายละเอียดหลักประกัน
-    const [amountData, setAmountData] = useState({}); //จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์
+    const [amountData, setAmountData] = useState({}); //จํานวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์
     const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
 
     const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
@@ -89,7 +91,6 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
     const uploadRefsChange = useRef<Record<string, IUploadSessionRef | null>>({});
 
-    const [downloadUrl, setDownloadUrl] = useState<string>("");
     const [submited, setSubmited] = useState<boolean>(false);
 
     const [policyDataChangeDetail, setPolicyDataChangeDetail] = useState<string>("");
@@ -135,11 +136,15 @@ const InsuranceregistrationChangePage: React.FC = () => {
             setUrlByRole("request-form")
         }
 
-        showLoading();
+        showLoading("จดแก้ไข");
         RequestFormService.getRegistrationChangeById(Number(id))
             .then((res) => {
+                setRejectReason(res.rejectReason || '')
                 setStatus(res.statusId)
-                setIsEdit(res.isEdit)
+                setOldStatus(res.oldStatus)
+                setDbd(res);
+                setloan(res);
+                setIsEdit(res.isEdit && currentPath.includes("loan-officer") == false)
                 setCheckBox(res.changeRegistrationOptions)
                 setCurrentEditTarget(res.selectedChangeOptions)
                 //forperson
@@ -151,14 +156,17 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     assignedRM1: res.oldRequestForm.assignedRM1,
                     assignedRm2: res.oldRequestForm.assignedRm2,
                     witness1: res.oldRequestForm.witness1,
+                    witness_1: res.oldRequestForm.witness_1,
+                    assignedRM2: res.oldRequestForm.assignedRM2,
                 });
                 setPolicyData(res.oldRequestForm.assetItem || {});
+                hideLoading("จดแก้ไข")
                 if (true) {//download old files
-                    showLoading();
+                    showLoading("จดแก้ไข");
                     RequestFormFileAttachmentService.getFileAttachmentTemplate(res.oldRequestForm.requestFormId ?? "").then(res => {
                         const convertLink = [...res.attachmentGroups]
                         const errorTemplates: string[] = []
-
+                        hideLoading("จดแก้ไข")
                         const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
                             if (groupIndex < group.length) {
                                 if (group[groupIndex].templates.length > 0) {
@@ -169,16 +177,16 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                                                     return
                                                 }
-                                                showLoading()
-                                                api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
-                                                    group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
-                                                    recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                                                    hideLoading()
-                                                }).catch(error => {
-                                                    console.error(error)
-                                                    recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
-                                                    hideLoading()
-                                                })
+                                                recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
+                                                //     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
+                                                //     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                //     hideLoading("จดแก้ไข")
+                                                // }).catch(error => {
+                                                //     console.error(error)
+                                                //     recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                                                //     hideLoading("จดแก้ไข")
+                                                // })
                                             }
                                             else {
                                                 recursiveGroup(group, groupIndex, templateIndex + 1, 0)
@@ -206,11 +214,11 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         recursiveGroup(res.attachmentGroups, 0, 0, 0)
                     }).catch(err => {
                         error({ title: err.error })
-                        hideLoading()
+                        hideLoading("จดแก้ไข")
                     })
                 }
                 //---------
-
+                showLoading("จดแก้ไข")
                 setCbsLoanProductSubTypeId(res.cbsLoanProductSubTypeId)
                 setCbsLoanProductTypeId(res.cbsLoanProductTypeId)
 
@@ -225,25 +233,16 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 setPolicyDataChange(res.assetItem || {});
 
                 setAssetId(res.assetItem?.assetTypeId || [])
-                hideLoading();
+                hideLoading("จดแก้ไข");
 
                 if ((res.statusId ?? 0) >= 2) {
-                    showLoading()
-                    api.downloadFile("/api/registeration/pdf/" + id).then(newlink => {
-                        setDownloadUrl(newlink)
-                        hideLoading()
-                    }).catch(error => {
-                        console.error(error)
-                        hideLoading()
-                    })
                     //get new request template
                     if ((res.statusId ?? 0) >= 3) {
-                        showLoading();
+                        showLoading("จดแก้ไข");
                         RequestFormFileAttachmentService.getFileAttachmentTemplate(res.requestFormId ?? "").then(res => {
-                            hideLoading()
                             const convertLink = [...res.attachmentGroups]
                             const errorTemplates: string[] = []
-
+                            hideLoading("จดแก้ไข")
                             const recursiveGroupChange = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
                                 if (groupIndex < group.length) {
                                     if (group[groupIndex].templates.length > 0) {
@@ -254,16 +253,17 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                         recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
                                                         return
                                                     }
-                                                    showLoading()
-                                                    api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
-                                                        group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
-                                                        recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
-                                                        hideLoading()
-                                                    }).catch(error => {
-                                                        console.error(error)
-                                                        recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
-                                                        hideLoading()
-                                                    })
+                                                    // showLoading("จดแก้ไข")
+                                                    recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
+                                                    // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
+                                                    //     group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
+                                                    //     recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
+                                                    //     hideLoading("จดแก้ไข")
+                                                    // }).catch(error => {
+                                                    //     console.error(error)
+                                                    //     recursiveGroupChange(group, groupIndex, templateIndex, fileIndex + 1)
+                                                    //     hideLoading("จดแก้ไข")
+                                                    // })
                                                 }
                                                 else {
                                                     recursiveGroupChange(group, groupIndex, templateIndex + 1, 0)
@@ -294,14 +294,14 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             recursiveGroupChange(res.attachmentGroups, 0, 0, 0)
                         }).catch(err => {
                             error({ title: err.error })
-                            hideLoading()
+                            hideLoading("จดแก้ไข")
                         })
                     }
                 }
             })
             .catch((err) => {
                 error({ title: err.error });
-                hideLoading();
+                hideLoading("จดแก้ไข");
             });
 
     }, [mode, id]);
@@ -341,21 +341,21 @@ const InsuranceregistrationChangePage: React.FC = () => {
             title: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกัน" :
                 saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกัน" :
                     saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน" :
-                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกัน" :
+                        saveMode === "send approve" ? INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ยืนยันส่งคำขอการตรวจสอบสัญญาหลักประกัน" : "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกัน" :
                             saveMode === "save approve" ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจ" : "",
             message: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกันใช่หรือไม่ ?" :
                 saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
                     saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
-                        saveMode === "send approve" ? "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" :
+                        saveMode === "send approve" ? INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ยืนยันส่งคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" : "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" :
                             saveMode === "save approve" ? (
                                 true/*pls logic is not legacy*/ ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?" : '<p>ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?</p><p>หมายเหตุ : ร่างสัญญาที่ยกเลิกจะกลับไปอยู่สถานะ "รายการรอสร้างสัญญาหลักประกันทางธรุกิจ"</p>'
                             ) : "",
             onConfirm: () => {
-                if (!saveMode) return;
-                showLoading()
+                if (!saveMode) { console.error("Save Mode is missing"); return; }
+                showLoading("จดแก้ไข")
                 const debtBuffer = { ...debtorData }
                 if (currentEditTarget.includes(9)) {
-                    if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixId = debtorDataChange.individualInfo?.prefixId
+                    if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
                 }
                 if (currentEditTarget.includes(10)) {
                     if (debtBuffer.individualInfo) debtBuffer.individualInfo.firstNameTh = debtorDataChange.individualInfo?.firstNameTh
@@ -380,7 +380,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 const guarantorBuffer = [...guarantorData]
                 guarantorBuffer.forEach((guarantor, index) => {
                     if (currentEditTarget.includes(6)) {
-                        if (guarantor.individualInfo) guarantor.individualInfo.prefixId = guarantorDataChange[index].individualInfo?.prefixId
+                        if (guarantor.individualInfo) guarantor.individualInfo.prefixThId = guarantorDataChange[index].individualInfo?.prefixThId
                     }
                     if (currentEditTarget.includes(7)) {
                         if (guarantor.individualInfo) guarantor.individualInfo.firstNameTh = guarantorDataChange[index].individualInfo?.firstNameTh
@@ -434,15 +434,19 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     selectedChangeOptions: currentEditTarget
                 };
 
-                if (saveMode === "draft" || saveMode === "cancel") {
-                    RequestFormService.putRegistrationModeChange(saveMode, payload)
+                if (saveMode === "draft" || saveMode === "cancel" || saveMode === "save approve") {
+                    let forceMode: "save" | "draft" | "cancel" | "reject" = saveMode === "save approve" ? "save" :
+                        saveMode === "cancel" ? "cancel" :
+                            saveMode === "draft" ? "draft" : "draft"
+                            
+                    RequestFormService.putRegistrationModeChange(forceMode, payload)
                         .then(() => {
                             popupRef.current?.closePopup();
                             if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
                             else {
                                 success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
                             }
-                            hideLoading();
+                            hideLoading("จดแก้ไข");
                             setTimeout(() => {
                                 window.location.reload();
                             }, 500)
@@ -450,7 +454,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         .catch((err) => {
                             popupRef.current?.closePopup();
                             error({ title: err.error });
-                            hideLoading();
+                            hideLoading("จดแก้ไข");
                         });
                 }
                 else if (saveMode === "save" || saveMode === "send approve") {
@@ -469,9 +473,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     errorInput.push(`collacteralOwnerInfos[${index}]`)
                                     return
                                 }
-                                if (!data?.individualInfo?.prefixId
+                                if (!data?.individualInfo?.prefixThId
                                 ) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}].individualInfo.prefixId`)
+                                    errorInput.push(`collacteralOwnerInfos[${index}].individualInfo.prefixThId`)
                                     return
                                 }
                             })
@@ -560,9 +564,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         const Is = debtorData.personType?.personTypeId === 2
 
                         if (currentEditTarget.includes(9)) {
-                            if (!debtorDataChange.individualInfo?.prefixId) {
+                            if (!debtorDataChange.individualInfo?.prefixThId) {
                                 errorInput.push(
-                                    `debtorInfo.individualInfo.prefixId`
+                                    `debtorInfo.individualInfo.prefixThId`
                                 )
                             }
                         }
@@ -600,27 +604,27 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         if (!debtorDataChange?.address?.addressNumber
                         ) {
                             errorInput.push(`debtorInfo.address.addressNumber`)
-                            return
+
                         }
                         if (!debtorDataChange?.address?.provinceId
                         ) {
                             errorInput.push(`debtorInfo.address.provinceId`)
-                            return
+
                         }
                         if (!debtorDataChange?.address?.districtId
                         ) {
                             errorInput.push(`debtorInfo.address.districtId`)
-                            return
+
                         }
                         if (!debtorDataChange?.address?.subDistrictId
                         ) {
                             errorInput.push(`debtorInfo.address.subDistrictId`)
-                            return
+
                         }
                         if (!debtorDataChange?.address?.postalCode
                         ) {
                             errorInput.push(`debtorInfo.address.postalCode`)
-                            return
+
                         }
                     }
 
@@ -794,6 +798,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 }
 
                                 // --- base required fields ---
+                                if (!data.machineryList) errorInput.push(`assetItemMachine[${index}].machineryList`);
+                                if (!data.machineryType) errorInput.push(`assetItemMachine[${index}].machineryType`);
                                 if (!data.machineName) errorInput.push(`assetItemMachine[${index}].machineName`);
                                 if (!data.machineBrand) errorInput.push(`assetItemMachine[${index}].machineBrand`);
                                 if (!data.machineModel) errorInput.push(`assetItemMachine[${index}].machineModel`);
@@ -804,18 +810,18 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 if (!data.guaranteeBahtAmount) errorInput.push(`assetItemMachine[${index}].guaranteeBahtAmount`);
                                 if (!data.registraName) errorInput.push(`assetItemMachine[${index}].registraName`);
 
-                                if (!data.otherCreditorAddress?.addressNumber)
-                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.addressNumber`);
-                                if (!data.otherCreditorAddress?.moo)
-                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.moo`);
-                                if (!data.otherCreditorAddress?.provinceId)
-                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.provinceId`);
-                                if (!data.otherCreditorAddress?.districtId)
-                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.districtId`);
-                                if (!data.otherCreditorAddress?.subDistrictId)
-                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.subDistrictId`);
-                                if (!data.otherCreditorAddress?.postalCode)
-                                    errorInput.push(`assetItemMachine[${index}].otherCreditorAddress.postalCode`);
+                                if (!data.address?.addressNumber)
+                                    errorInput.push(`assetItemMachine[${index}].address.addressNumber`);
+                                if (!data.address?.moo)
+                                    errorInput.push(`assetItemMachine[${index}].address.moo`);
+                                if (!data.address?.provinceId)
+                                    errorInput.push(`assetItemMachine[${index}].address.provinceId`);
+                                if (!data.address?.districtId)
+                                    errorInput.push(`assetItemMachine[${index}].address.districtId`);
+                                if (!data.address?.subDistrictId)
+                                    errorInput.push(`assetItemMachine[${index}].address.subDistrictId`);
+                                if (!data.address?.postalCode)
+                                    errorInput.push(`assetItemMachine[${index}].address.postalCode`);
 
                                 if (!data.countryOfManufacture)
                                     errorInput.push(`assetItemMachine[${index}].countryOfManufacture`);
@@ -854,10 +860,18 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     )
                                 }
 
-                                if (!data.rentalType?.dbdRentalTypeName) {
+                                if (!data.rentalAssetTypeId) {
                                     errorInput.push(
-                                        `assetItemRentalRight[${index}].rentalType.dbdRentalTypeName`
+                                        `assetItemRentalRight[${index}].rentalAssetTypeId`
                                     )
+                                }
+
+                                if (data.rentalAssetTypeId === 6) {
+                                    if (!data.rentalAssetTypeOtherDetail) {
+                                        errorInput.push(
+                                            `assetItemRentalRight[${index}].rentalAssetTypeOtherDetail`
+                                        )
+                                    }
                                 }
 
                                 if (!data.contractNumber) {
@@ -926,25 +940,34 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     }
 
                     if (errorInput.length > 0) {
-                        console.error(errorInput)
-                        hideLoading();
+                        console.error("error", errorInput)
+                        hideLoading("จดแก้ไข");
                         return
                     }
+
+                    // console.log("payload.debtorInfo.prefixThId =", payload.debtorInfo?.individualInfo?.prefixThId);
+                    // console.log("payload.debtorInfo.prefixThId =", payload.debtorInfo?.individualInfo?.firstNameTh);
+                    // console.log("payload.collacteralOwnerInfos[0].prefixThId =", payload.collacteralOwnerInfos?.[0]?.individualInfo?.prefixThId);
+
 
                     //call api
                     RequestFormService.putRegistrationModeChange(forceMode, payload)
                         .then(() => {
                             popupRef.current?.closePopup();
                             if (forceMode === "save") success({ title: "บันทึกข้อมูลสำเร็จ" });
-                            hideLoading();
-                            setTimeout(() => {
-                                window.location.reload();
-                            }, 500)
+                            hideLoading("จดแก้ไข");
+                            if ((status ?? 0) < 3) {
+                                setTimeout(() => {
+                                    window.location.reload();
+                                }, 500)
+                            } else {
+                                navigate(forceMode == "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
+                            }
                         })
                         .catch((err) => {
                             popupRef.current?.closePopup();
                             error({ title: err.error });
-                            hideLoading();
+                            hideLoading("จดแก้ไข");
                         });
                 }
 
@@ -956,19 +979,62 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const handleResetField = (checkBoxId: number) => {
         //reset logic here
     }
+const handelViewFile = () => {
+    showLoading("จดยกเลิก")
+         api.downloadFile("/api/registeration/pdf/" + id,'รายงาน')
+            .then(res => {
+                const link = document.createElement("a");
+                link.href = res;
+                link.target = "_blank";
+                //link.download = "loan-officer-doc.pdf";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
 
+                URL.revokeObjectURL(res);
+    hideLoading("จดยกเลิก")
+            })
+            .catch(err => { error({ title: err.error }) 
+    hideLoading("จดยกเลิก")
+        })
+    }
+  const handelDownloadFile = () => {
+  showLoading("จดยกเลิก");
 
-    console.log("currentEditTarget =", currentEditTarget);
-    console.log("isArray =", Array.isArray(currentEditTarget));
-    console.log("includes 5 =", currentEditTarget?.includes?.(5));
+  api.downloadFile("/api/registeration/pdf/" + id, "รายงาน")
+    .then((res) => {
+      const link = document.createElement("a");
+      link.href = res;
+      link.download = "รายงาน.pdf"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
+      link.style.display = "none";
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // เคลียร์ memory หลังโหลดเสร็จ
+      setTimeout(() => {
+        URL.revokeObjectURL(res);
+      }, 1000);
+    hideLoading("จดยกเลิก")
+    })
+    .catch((err) => {
+      error({ title: err?.error || "Download failed" });
+    hideLoading("จดยกเลิก")
+    });
+};
+
+    // console.log("currentEditTarget =", currentEditTarget);
+    // console.log("isArray =", Array.isArray(currentEditTarget));
+    // console.log("includes 5 =", currentEditTarget?.includes?.(5));
 
 
     const handleSaveReject = () => {
         if (rejectReason === undefined || rejectReason === "") return
-        showLoading();
+       showLoading("จดแก้ไข");
         const debtBuffer = { ...debtorData }
         if (currentEditTarget.includes(9)) {
-            if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixId = debtorDataChange.individualInfo?.prefixId
+            if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
         }
         if (currentEditTarget.includes(10)) {
             if (debtBuffer.individualInfo) debtBuffer.individualInfo.firstNameTh = debtorDataChange.individualInfo?.firstNameTh
@@ -993,7 +1059,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
         const guarantorBuffer = [...guarantorData]
         guarantorBuffer.forEach((guarantor, index) => {
             if (currentEditTarget.includes(6)) {
-                if (guarantor.individualInfo) guarantor.individualInfo.prefixId = guarantorDataChange[index].individualInfo?.prefixId
+                if (guarantor.individualInfo) guarantor.individualInfo.prefixThId = guarantorDataChange[index].individualInfo?.prefixThId
             }
             if (currentEditTarget.includes(7)) {
                 if (guarantor.individualInfo) guarantor.individualInfo.firstNameTh = guarantorDataChange[index].individualInfo?.firstNameTh
@@ -1051,7 +1117,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             .then(() => {
                 popupRef.current?.closePopup();
                 success({ title: "ส่งคืนสำเร็จ" });
-                hideLoading();
+                hideLoading("จดแก้ไข");
                 /*setTimeout(() => {
                     window.location.reload();
                 }, 500)*/
@@ -1059,16 +1125,16 @@ const InsuranceregistrationChangePage: React.FC = () => {
             .catch((err) => {
                 popupRef.current?.closePopup();
                 error({ title: err.error });
-                hideLoading();
+                hideLoading("จดแก้ไข");
             });
     }
 
     const handleSaveRejectDraft = () => {
         if (rejectDraftReason === undefined || rejectDraftReason === "") return
-        showLoading();
+       showLoading("จดแก้ไข");
         const debtBuffer = { ...debtorData }
         if (currentEditTarget.includes(9)) {
-            if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixId = debtorDataChange.individualInfo?.prefixId
+            if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
         }
         if (currentEditTarget.includes(10)) {
             if (debtBuffer.individualInfo) debtBuffer.individualInfo.firstNameTh = debtorDataChange.individualInfo?.firstNameTh
@@ -1093,7 +1159,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
         const guarantorBuffer = [...guarantorData]
         guarantorBuffer.forEach((guarantor, index) => {
             if (currentEditTarget.includes(6)) {
-                if (guarantor.individualInfo) guarantor.individualInfo.prefixId = guarantorDataChange[index].individualInfo?.prefixId
+                if (guarantor.individualInfo) guarantor.individualInfo.prefixThId = guarantorDataChange[index].individualInfo?.prefixThId
             }
             if (currentEditTarget.includes(7)) {
                 if (guarantor.individualInfo) guarantor.individualInfo.firstNameTh = guarantorDataChange[index].individualInfo?.firstNameTh
@@ -1147,11 +1213,13 @@ const InsuranceregistrationChangePage: React.FC = () => {
             selectedChangeOptions: currentEditTarget
         };
 
+
+
         RequestFormService.putRegistrationModeChange("reject", payload)
             .then(() => {
                 popupRef.current?.closePopup();
                 success({ title: "ส่งคืนสำเร็จ" });
-                hideLoading();
+                hideLoading("จดแก้ไข");
                 /*setTimeout(() => {
                     window.location.reload();
                 }, 500)*/
@@ -1159,7 +1227,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             .catch((err) => {
                 popupRef.current?.closePopup();
                 error({ title: err.error });
-                hideLoading();
+                hideLoading("จดแก้ไข");
             });
     }
 
@@ -1168,11 +1236,12 @@ const InsuranceregistrationChangePage: React.FC = () => {
         status === 5 ||
         status === 9 ||
         status === 10 ||
-        status === 13;
+        status === 13 ||
+        oldStatus === 18;
 
     return (
         <>
-            <Layout header="จดแก้ไข/เปลี่ยนแปลงสัญญาหลักประกัน">
+            <Layout header="จดแก้ไขสัญญาหลักประกันทางธุรกิจ">
                 <PopupDialog ref={popupRef} header="รายการแก้ไขสัญญาหลักประกัน" width={"min-w-[500px]"}>
                     <div className="px-[1.5rem] pb-[1.5rem] grid grid-cols-1 gap-[0.7rem]">
                         {listCkeckBox.map((list, index) => {
@@ -1269,20 +1338,20 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     </div>
                 </PopupDialog>
                 <div className="space-y-8 mt-8 px-4">
-                    {IsStatus && (
+                    {IsStatus && rejectReason && (
                         <div className="w-full bg-[#F7C1C3] px-5 py-4 rounded-md flex items-center">
                             <span className="font-semibold mr-1">
                                 หมายเหตุการไม่อนุมัติ :
                             </span>
-                            <span>ข้อมูลสัญญาหลักประกันและเอกสารแนบไม่ถูกต้อง</span>
+                            <span>{rejectReason}</span>
                         </div>
                     )}
                     <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
-                        <DBDresponseform />
+                        <DBDresponseform onChange={setDbd} value={dbd} status={status} />
                     </Panel>
 
-                    <Panel header="แก้ไข/เปลี่ยนแปลงสัญญาหลักประกัน" defaultOpen={true}>
-                        <RequestFormChangeForm />
+                    <Panel header="แก้ไขสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>
+                        <RequestFormChangeForm onChange={setloan} value={loan} />
                     </Panel>
 
                     <div className="bg-white border rounded-[12px] overflow-hidden">
@@ -1312,6 +1381,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     value={guarantorDataChange || []}
                                     mode={mode}
                                     id={assetId}
+                                    submitedlist={submited}
                                     isEdit={isEdit || false}
                                     control={currentEditTarget}
                                 />
@@ -1326,7 +1396,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                 {
                                                     /*info*/
                                                     <>
-                                                        {(guarantorData[index].individualInfo?.prefixId !== personInfo.individualInfo?.prefixId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {guarantorData[index].individualInfo?.prefixId ?? "-"} เป็น {personInfo.individualInfo?.prefixId ?? "-"}</p> : <></>}
+                                                        {(guarantorData[index].individualInfo?.prefixThId !== personInfo.individualInfo?.prefixThId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {guarantorData[index].individualInfo?.prefixThId ?? "-"} เป็น {personInfo.individualInfo?.prefixThId ?? "-"}</p> : <></>}
                                                         {(guarantorData[index].individualInfo?.firstNameTh !== personInfo.individualInfo?.firstNameTh) ? <p>ชื่อ แก้ไขจากเดิม {guarantorData[index].individualInfo?.firstNameTh ?? "-"} เป็น {personInfo.individualInfo?.firstNameTh ?? "-"}</p> : <></>}
                                                         {(guarantorData[index].individualInfo?.lastNameTh !== personInfo.individualInfo?.lastNameTh) ? <p>นามสกุล แก้ไขจากเดิม {guarantorData[index].individualInfo?.lastNameTh ?? "-"} เป็น {personInfo.individualInfo?.lastNameTh ?? "-"}</p> : <></>}
                                                         {(guarantorData[index].juristicInfo?.juristicNameTh !== personInfo.juristicInfo?.juristicNameTh) ? <p>นามสกุล แก้ไขจากเดิม {guarantorData[index].juristicInfo?.juristicNameTh ?? "-"} เป็น {personInfo.juristicInfo?.juristicNameTh ?? "-"}</p> : <></>}
@@ -1425,9 +1495,10 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     isEdit={isEdit || false}
                                     submited={submited}
                                     control={currentEditTarget} />
+
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลลูกหนี้</div>
                                 <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
-                                    {(currentEditTarget.includes(9)) && (debtorData.individualInfo?.prefixId !== debtorDataChange.individualInfo?.prefixId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {debtorData.individualInfo?.prefixId ?? "-"} เป็น {debtorDataChange.individualInfo?.prefixId ?? "-"}</p> : <></>}
+                                    {(currentEditTarget.includes(9)) && (debtorData.individualInfo?.prefixThId !== debtorDataChange.individualInfo?.prefixThId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {debtorData.individualInfo?.prefixThId ?? "-"} เป็น {debtorDataChange.individualInfo?.prefixThId ?? "-"}</p> : <></>}
                                     {(currentEditTarget.includes(10)) && (debtorData.individualInfo?.firstNameTh !== debtorDataChange.individualInfo?.firstNameTh) ? <p>ชื่อ แก้ไขจากเดิม {debtorData.individualInfo?.firstNameTh ?? "-"} เป็น {debtorDataChange.individualInfo?.firstNameTh ?? "-"}</p> : <></>}
                                     {(currentEditTarget.includes(11)) && (debtorData.individualInfo?.lastNameTh !== debtorDataChange.individualInfo?.lastNameTh) ? <p>นามสกุล แก้ไขจากเดิม {debtorData.individualInfo?.lastNameTh ?? "-"} เป็น {debtorDataChange.individualInfo?.lastNameTh ?? "-"}</p> : <></>}
                                     {(currentEditTarget.includes(13)) && (debtorData.juristicInfo?.juristicNameTh !== debtorDataChange.juristicInfo?.juristicNameTh) ? <p>นามสกุล แก้ไขจากเดิม {debtorData.juristicInfo?.juristicNameTh ?? "-"} เป็น {debtorDataChange.juristicInfo?.juristicNameTh ?? "-"}</p> : <></>}
@@ -1464,11 +1535,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <div className={`${currentEditTarget.includes(1) ? "" : "hidden"} w-full`}>
                             <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true}
                                 onDelete={() => { handleConfirmDelete(1) }}>
-                                <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} isEdit={isEdit || false} status={status} />
-                                <div className="mt-[12px]">รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน</div>
-                                <textarea value={policyDataChangeDetail} onChange={(e) => setPolicyDataChangeDetail(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                                    placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                                </textarea>
+                                <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} isEdit={isEdit || false} status={status} modeChange={true} />
                             </ShareSection>
                         </div>
                     </div>
@@ -1564,7 +1631,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <Policydetailsform value={policyData} id={assetId} submitedlist={submited} />
                     </Panel>
                     <Panel
-                        header="จำนวนเงินที่ใช้เป็นหลักประกันทุนทรัพย์"
+                        header="จํานวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์"
                         defaultOpen={false}
                     >
                         <Amountinputform value={policyData} />
@@ -1610,13 +1677,12 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     </div>
                     {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
                         <div className="w-[90px] h-[40px]">
-                            <a href={downloadUrl} target="_blank">
                                 <Button
                                     text="ดูตัวอย่าง"
                                     bgColor={`#B3E5FC`}
                                     textColor="#1565C0"
+                                        onClick={handelViewFile}
                                 />
-                            </a>
                         </div>
                         <div className="w-[90px] h-[40px]">
                             {((status ?? 0) < 3) ?
@@ -1626,13 +1692,12 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     textColor="#ffffffff"
                                     disabled={(status ?? 0) < 3}
                                 /> :
-                                <a href={downloadUrl} target="_blank" rel="noopener noreferrer" download={"สัญญาหลักประกันทางธุรกิจ"}>
                                     <Button
                                         text="ดาวน์โหลด"
                                         bgColor={"#D7FFD8"}
                                         textColor="#006064"
+                                        onClick={handelDownloadFile}
                                     />
-                                </a>
                             }
                         </div>
                         <div className="w-[90px] h-[40px]">
@@ -1663,7 +1728,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                         <div className="w-[100px] h-[40px]">
                             <Button
-                                text="ยกเลิกร่าง"
+                                text="ยกเลิกใบงาน"
                                 bgColor={`#FFA4A7`}
                                 textColor="#CF171D"
                                 onClick={() => handleSave("cancel")}
@@ -1693,7 +1758,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         </div>
                         <div className="w-[100px] h-[40px]">
                             <Button
-                                text="ส่งสัญญา"
+                                text={INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ส่งคำขอ" : INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0) ? "ยืนยันคำขอ" : "ส่งสัญญา"}
                                 bgColor={`${COLORS.GREEN[600]}`}
                                 textColor="#ffffff"
                                 onClick={() => { handleSave("send approve") }}
@@ -1751,13 +1816,13 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 <div className="w-full px-4">
                     {
                         <>
-                            <BaseForm label="เหตุผลการยกเลิกร่างสัญญาหลักประกัน" required>
+                            <BaseForm label="เหตุผลการยกเลิกใบงานสัญญาหลักประกัน" required>
                                 <textarea value={rejectDraftReason} onChange={(e) => setRejectDraftReason(e.target.value)} className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                                    placeholder="เหตุผลการยกเลิกร่างสัญญาหลักประกัน" rows={4}>
+                                    placeholder="เหตุผลการยกเลิกใบงานสัญญาหลักประกัน" rows={4}>
                                 </textarea>
                             </BaseForm>
                             <p>
-                                หมายเหตุ : ร่างสัญญาที่ไม่อนุมัติยกเลิกร่างจะกลับไปอยู่สถานะ
+                                หมายเหตุ : ร่างสัญญาที่ไม่อนุมัติยกเลิกใบงานจะกลับไปอยู่สถานะ
                             </p>
                             <p>
                                 "อยู่ระหว่างร่างสัญญาหลักประกันทางธรุกิจ"

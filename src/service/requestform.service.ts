@@ -71,23 +71,26 @@ const RequestFormService = {
   async getRegistrationCreate(
     id?: number,
     provinceId?: number,
-    districtId?: number,): Promise<IRegistrationCreate> {
+    districtId?: number, mode?: string): Promise<IRegistrationCreate> {
       
     if (id != null) {
-      return api.get(`/api/registeration/create?assetTypeId=${id}`);
+      return api.get(`/api/registeration/create?assetTypeId=${id}${mode?`&mode=${mode}`:""}`);
     }
     if (provinceId != null) {
-      return api.get(`/api/registeration/create?provinceId=${provinceId}`);
+      return api.get(`/api/registeration/create?provinceId=${provinceId}${mode?`&mode=${mode}`:""}`);
     }
     if (districtId != null) {
-      return api.get(`/api/registeration/create?districtId=${districtId}`);
+      return api.get(`/api/registeration/create?districtId=${districtId}${mode?`&mode=${mode}`:""}`);
     }
 
-    return api.get(`/api/registeration/create?assetTypeId=${id}`);
+    return api.get(`/api/registeration/create?assetTypeId=${id}${mode?`&mode=${mode}`:""}`);
   },
 
   async getRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
     return api.get(`/api/registeration/edit/${id}`,)
+  },
+  async getExternalRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
+    return api.get(`/api/registeration/get-external-request-form/${id}`,)
   },
 
   async getRegistrationChangeById(id: number): Promise<IRegistrationGetEditChangeResponse> {
@@ -116,6 +119,12 @@ const RequestFormService = {
 
   async assignTask(payload: IRequestFormList[]): Promise<unknown> {
     return api.post(`/api/registeration/taskassignment`, payload);
+  },
+
+  async externalRequestForm(
+    id: number,
+  ): Promise<{ requestFormId: string | null , requestType: string | null}> {
+    return api.put(`/api/registeration/external-request-form/${id}`);
   },
 };
 export default RequestFormService;

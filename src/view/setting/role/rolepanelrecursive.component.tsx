@@ -71,11 +71,12 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
     childIndex: number,
     itemIndex?: number,
     checked?: boolean,
-    isToggle?: boolean
+    isToggle?: boolean,
+    itemId?: number,
   ): IMenuCategoryView => {
     if (itemIndex !== undefined) {
         if (checked && isToggle) {
-          node.toggle = itemIndex
+          node.toggle = itemId
         }else{
           node.toggle =undefined
         }
@@ -115,7 +116,16 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
 
   const isCategory = (d: any): d is IMenuCategoryView =>
     "subMenuCategorys" in d;
+  const toggleItem = data.menuItem?.find(
+    item => item.isChecked && item.isToggle
+  )
 
+  if (toggleItem) {
+    data.toggle = toggleItem.menuItemId
+    console.log('data.toggle',data.toggle)
+    console.log('toggleItem',toggleItem.menuItemName)
+    console.log('data.menuItem?',data.menuItem)
+  }
   return (
     <div
       className="border"
@@ -200,9 +210,9 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
       {/* แสดง MenuItems */}
       {data.checkOpen &&
         data.menuItem?.map((item, idx) => {
-             if(item.isChecked && item.isToggle){
-                data.toggle = idx
-              }
+            //  if(item.isChecked && item.isToggle){
+            //     data.toggle = idx
+            //   }
           return(
           <div
             key={`item-${item.menuItemId}-${idx}`}
@@ -221,9 +231,9 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
               <Checkbox
                 bgColor={COLORS.SPECIAL.OCEAN_BLUE}
                 checked={item.isChecked}
-                disabled={disabled || (data.toggle != idx && data.toggle != undefined)}
+                disabled={disabled || (data.toggle != item.menuItemId && data.toggle != undefined)}
                 onChange={(checked) => {
-                  const updated = toggleCheckChild(data, -1, idx, checked,item.isToggle);
+                  const updated = toggleCheckChild(data, -1, idx, checked,item.isToggle,item.menuItemId);
                   onChange?.(updated);
                 }}
               />

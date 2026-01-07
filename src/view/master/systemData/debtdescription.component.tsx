@@ -74,7 +74,7 @@ export const DebtDescriptionMaster: React.FC = () => {
 
   const handleSave = () => {
     if (formData.debtDescription === null || formData.debtDescription === "") {
-      error({ title: "กรุณากรอกข้อมูลเหตุบังคับหลักประกัน" })
+      error({ title: "กรุณากรอกข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ" })
       return;
     }
 

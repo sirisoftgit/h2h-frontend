@@ -75,7 +75,7 @@ const LoanOfficer: React.FC = () => {
     }
 
     const handelDownloadFile = (data: ILoanOfficerRes) => {
-        api.downloadFile("/api/registeration/get-file-dbd/"+data.requestFormId)
+        api.downloadFile("/api/registeration/get-file-dbd/"+data.requestFormId,'รายงาน')
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
@@ -141,7 +141,7 @@ const LoanOfficer: React.FC = () => {
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "ผู้รับผิดชอบ",
-                                key: "rm1FullName",
+                                key: "currentOwnerFullName",
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "ช่องทาง",
@@ -228,7 +228,7 @@ const LoanOfficer: React.FC = () => {
                                             </Link>
                                         }
                                         {
-                                            data.statusId === 14||true ? <>
+                                            data.statusId === 14 ? <>
                                                 <Button
                                                     iconSrc="/icons/pdf-icon.svg"
                                                     outline

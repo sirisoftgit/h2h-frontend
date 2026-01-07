@@ -58,6 +58,7 @@ interface Props {
 }
 const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProductSubTypeId, cbsLoanProductTypeId, submitedlist, isEdit, status = 0 }) => {
 
+    console.log("teststatus",status)
   const [submited, setSubmited] = useState<boolean>(false);
 
   const popupRef = useRef<IPopupRef>(null);
@@ -172,10 +173,10 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
     popupRef.current?.closePopup();
   };
   const handleGetData = () => {
-    showLoading();
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(itemId, undefined, undefined)
+        showLoading("guaran1");
+        RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);
@@ -183,11 +184,11 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
             setNationalityDropDown(res.countryClass);
             setPrefixTypeDropDown(res.prefixs)
             setJuristicTypeDropDown(res.juristic)
-            hideLoading();
+            hideLoading("guaran1");
           })
           .catch((err) => {
             error({ title: err.error });
-            hideLoading();
+            hideLoading("guaran1");
           });
       })
     }
@@ -279,12 +280,16 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
             },
             {
               header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                return data.personType?.personTypeId === 2
+                  ? data.juristicInfo?.juristicNameTh 
+                  : `${data.individualInfo?.firstNameTh ?? ""} ${data.individualInfo?.lastNameTh ?? ""}`;
               },
             },
             {
-              header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                return data.individualInfo?.identificationDocumentValue
+              header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                return data.personType?.personTypeId === 2
+                  ? data.juristicInfo?.registrationNumber 
+                  : data.individualInfo?.identificationDocumentValue; 
               },
             },
             {
@@ -310,7 +315,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                   (data.juristicInfo?.juristicSignatory?.length ?? 0) < 1;
 
                 if (
-                  (!Is && missingAddressOrPhone ) ||
+                  (!Is && missingAddressOrPhone) ||
                   (Is && (missingAddressOrPhone || missingSignatory))
                 ) {
                   return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>;
@@ -322,9 +327,11 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
           ]}
           showNo
           showAction
-          showEdit
+          showEdit={isEdit && (INPUT_CONTROL.ENABLED_RM1.includes(status))}
+          showView={!(isEdit && (INPUT_CONTROL.ENABLED_RM1.includes(status)))}
           showHeader={false}
           editFunction={handleEdit}
+          viewFunction={handleEdit}
           showPagging={false}
         />
 
@@ -419,7 +426,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
               <BaseForm required label="คำนำหน้าชื่อ">
                 <Dropdown
                   data={prefixTypeDropDown}
-                  value={formData.individualInfo?.prefixId ?? undefined}
+                  value={formData.individualInfo?.prefixThId ?? undefined}
                   onChange={(val) =>
                     handleChange(["individualInfo", "prefixId"], val)
                   }
@@ -873,7 +880,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
               />
             </BaseForm>}
 
-            {Is && <BaseForm required label="เลขทะเบียนนิติบุลคล">
+            {Is && <BaseForm required label="เลขทะเบียนนิติบุคคล">
               <InputText
                 placeholder="เลขทะเบียนนิติบุลคล"
                 maxLength={10}

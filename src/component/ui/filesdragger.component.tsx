@@ -4,7 +4,7 @@ import { IFileInfo } from "../../model/file.model";
 import TooltipCustom from "./tooltipcustom.component";
 import { Link } from "react-router-dom";
 import { Button } from "./button.component";
-import { BASE_URL } from "../../service/http.service";
+import { api, BASE_URL } from "../../service/http.service";
 
 interface FilesDraggerProps {
   initialFiles: IFileInfo[];
@@ -59,13 +59,19 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
 
         //ไฟล์ถูกต้องให้ทำต่อ
         const fileBuffer: File = new File([file], file.name, { type: file.type });
-        const fileBufferURL: string = URL.createObjectURL(file)
+
+        const blobUrl = URL.createObjectURL(fileBuffer);
+        const fileBufferURL = `${blobUrl}#${encodeURIComponent(fileBuffer.name)}`;
+
+        console.log("blobUrl:", blobUrl);
+        console.log("fileBufferURL:", fileBufferURL);
+
         newFilesInput.push({
           name: fileBuffer.name,
           link: fileBufferURL,
           file: fileBuffer,
           isDelete: false,
-        })
+        });
       } else {//ไม่มีให้บันทึก error
         errorList.push({ fileName: "ไม่พบชื่อไฟล์", index: index, errorMessage: "ไม่พบไฟล์หรือไฟล์ว่างเปล่า" })
       }
@@ -146,19 +152,45 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                   <tbody>
                     {
                       oldFiles.map((oldfile, index) => {
+                        const handleViewFile = async () => {
+                        // เปิด tab เปล่าไว้ก่อน จาก click event โดยตรง
+                        const tab = window.open("", "_blank");
+
+                        try {
+                          const newlink = await api.downloadFile(
+                            "/" + oldfile.link,
+                            oldfile.name
+                          );
+
+                          console.log("newlink", newlink);
+
+                          if (tab) {
+                            tab.location.href = newlink;
+                          }
+
+                          // ถ้าจะเก็บ link ใน state ให้ update ผ่าน setState
+                          // setOldFile(prev => ({ ...prev, link: newlink }));
+
+                          // optional: revoke หลังจากเปิดไปแล้วสักพัก
+                          setTimeout(() => URL.revokeObjectURL(newlink), 60_000);
+
+                        } catch (error) {
+                          console.error(error);
+                          tab?.close();
+                        }
+                      };
                         return <tr className={`${oldfile.isDelete ? "hidden" : ""}`} key={index}>
                           <td className="text-left text-[14px] whitespace-nowrap p-[0.5rem] border-t border-gray-300">{oldfile.name}</td>
                           <td className="p-[0.5rem] border-t border-gray-300">
                             <div className="flex gap-[1rem]">
                               <TooltipCustom title="ดูไฟล์">
-                                <a href={oldfile.link} target="_blank" rel="noopener noreferrer">
                                   <Button
                                     iconSrc="/icons/view.svg"
                                     outline
                                     bgColor="BLUE.500"
                                     className="!w-[42px] !h-[32px]"
+                                    onClick={handleViewFile}
                                   />
-                                </a>
                               </TooltipCustom>
                               {props.disabled !== true && <TooltipCustom title="ลบไฟล์">
                                 <Button
@@ -242,19 +274,45 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                 <tbody>
                   {
                     oldFiles.map((oldfile, index) => {
+                      const handleViewFile = async () => {
+                        // เปิด tab เปล่าไว้ก่อน จาก click event โดยตรง
+                        const tab = window.open("", "_blank");
+
+                        try {
+                          const newlink = await api.downloadFile(
+                            "/" + oldfile.link,
+                            oldfile.name
+                          );
+
+                          console.log("newlink", newlink);
+
+                          if (tab) {
+                            tab.location.href = newlink;
+                          }
+
+                          // ถ้าจะเก็บ link ใน state ให้ update ผ่าน setState
+                          // setOldFile(prev => ({ ...prev, link: newlink }));
+
+                          // optional: revoke หลังจากเปิดไปแล้วสักพัก
+                          setTimeout(() => URL.revokeObjectURL(newlink), 60_000);
+
+                        } catch (error) {
+                          console.error(error);
+                          tab?.close();
+                        }
+                      };
                       return <tr className={`${oldfile.isDelete ? "hidden" : ""}`} key={index}>
                         <td className="text-left text-[14px] whitespace-nowrap p-[0.5rem] border-t border-gray-300">{oldfile.name}</td>
                         <td className="p-[0.5rem] border-t border-gray-300">
                           <div className="flex gap-[1rem]">
                             <TooltipCustom title="ดูไฟล์">
-                              <a href={oldfile.link} target="_blank" rel="noopener noreferrer">
                                 <Button
                                   iconSrc="/icons/view.svg"
                                   outline
                                   bgColor="BLUE.500"
                                   className="!w-[42px] !h-[32px]"
+                                  onClick={handleViewFile}
                                 />
-                              </a>
                             </TooltipCustom>
                             {props.disabled !== true && <TooltipCustom title="ลบไฟล์">
                               <Button

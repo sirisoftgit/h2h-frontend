@@ -222,10 +222,10 @@ const RoleForm: React.FC = () => {
       return;
     }
 
-    if (!roleData.description || roleData.description.trim() === "") {
-      //error({ title: "กรุณากรอกรายละเอียด" });
-      return;
-    }
+    // if (!roleData.description || roleData.description.trim() === "") {
+    //   //error({ title: "กรุณากรอกรายละเอียด" });
+    //   return;
+    // }
     //validate end
 
     const payload: IRolePayload = {
@@ -265,14 +265,14 @@ const RoleForm: React.FC = () => {
 
   return (
     <div>
-      <Layout header="เพิ่มบทบาท">
+      <Layout header={mode === "add" ?"เพิ่มบทบาท":"แก้ไขบทบาท"}>
         <div>
           <div className="bg-white rounded-[20px] overflow-hidden p-5 mb-[50px] shadow-md space-y-4 ">
             <div className="flex gap-1">
               <div className="w-full">
                 <BaseForm label="บทบาท" required>
                   <InputText
-                    placeholder="Admin IT"
+                    placeholder="บทบาท"
                     disabled={mode === "view"}
                     value={roleData?.roleName ?? ""}
                     onChange={(value: string) => {
@@ -288,17 +288,17 @@ const RoleForm: React.FC = () => {
                 </BaseForm>
               </div>
               <div className="w-full">
-                <BaseForm label="รายละเอียด" required>
+                <BaseForm label="รายละเอียด">
                   <InputText
+                    placeholder="รายละเอียด"
                     value={roleData?.description ?? ""}
                     disabled={mode === "view"}
                     onChange={(value: string) => {
                       setRoleData({ ...roleData, description: value });
-                      if(errorMessage.description){
-                        setErrorMessage({...errorMessage,description: undefined});
-                      }
+                      // if(errorMessage.description){
+                      //   setErrorMessage({...errorMessage,description: undefined});
+                      // }
                     }}
-                    required
                     submited={submited}
                     forceErrorMessage={errorMessage.description}
                   />

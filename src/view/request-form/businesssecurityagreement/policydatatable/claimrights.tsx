@@ -32,6 +32,7 @@ interface IClaimRightsProps {
   isEdit: boolean
   status?: number
   submitedlist?: boolean
+  modeChange?: boolean
 }
 
 export const ClaimRights: React.FC<IClaimRightsProps> = ({
@@ -40,7 +41,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   id,
   isEdit,
   submitedlist,
-  status = 0
+  status = 0,
+  modeChange = undefined
 }) => {
   const [submited, setSubmited] = useState<boolean>(false);
   const popupRef = useRef<IPopupRef>(null);
@@ -58,7 +60,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   const [showForm, setShowForm] = useState(false);
   const { showLoading, hideLoading } = useLoading();
   const handleGetData = () => {
-    showLoading();
+    showLoading("claim");
     if (id && id.length > 0) {
       id.forEach((itemId) => {
         RequestFormService.getRegistrationCreate(5)
@@ -69,8 +71,10 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             setClaimSpecificDebtorropDown(res.claimspecificDebtor);
             setPrefixDropDown(res.prefixs);
             setIdentificationDocumentTypeMasterDropDown(res.identificationDocumentType)
+            hideLoading("claim");
           })
           .catch(() => { });
+        hideLoading("claim");
       });
     }
 
@@ -161,7 +165,6 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
     const newClaimRight = [...value];
     newClaimRight[editIndex] = selectedClaimRight;
-
     onChange?.(newClaimRight);
 
     popupRef.current?.closePopup();
@@ -201,6 +204,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               {
                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                 key: "guaranteeBahtAmount",
+                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-"
               },
               {
                 header: "สถานะการกรอกข้อมูล",
@@ -472,7 +476,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <BaseForm label="หลักฐานแสดงตัวตน กรณีอื่น">
                 <InputText
                   placeholder="หลักฐานแสดงตัวตน กรณีอื่น"
-                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeOthervalue ?? undefined}
+                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], e)}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || !Is}
@@ -507,8 +511,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <BaseForm label="คำนำหน้าชื่อ">
                 <Dropdown
                   data={prefixDropDown}
-                  value={selectedClaimRight?.rightDebtorIndividual?.prefixId ?? undefined}
-                  onChange={(val) => handleChange(["rightDebtorIndividual", "prefixId"], val)}
+                  value={selectedClaimRight?.rightDebtorIndividual?.prefixThId ?? undefined}
+                  onChange={(val) => handleChange(["rightDebtorIndividual", "prefixThId"], val)}
                   labelKey="dbdPrefixNameTh"
                   valueKey="prefixId"
                   placeholder="คำนำหน้าชื่อ"
@@ -541,8 +545,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <BaseForm label="คำนำหน้าชื่อ (ภาษาอังกฤษ)">
                 <Dropdown
                   data={prefixDropDown}
-                  value={selectedClaimRight?.rightDebtorIndividual?.prefixId ?? undefined}
-                  onChange={(val) => handleChange(["rightDebtorIndividual", "prefixId"], val)}
+                  value={selectedClaimRight?.rightDebtorIndividual?.prefixEnId ?? undefined}
+                  onChange={(val) => handleChange(["rightDebtorIndividual", "prefixEnId"], val)}
                   labelKey="dbdPrefixNameEn"
                   valueKey="prefixId"
                   placeholder="คำนำหน้าชื่อ (ภาษาอังกฤษ)"
@@ -555,9 +559,9 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <BaseForm label="ชื่อ (ภาษาอังกฤษ)">
                 <InputText
                   placeholder="ชื่อ (ภาษาอังกฤษ)"
-                  value={selectedClaimRight?.rightDebtorIndividual?.fristNameEn ?? undefined}
+                  value={selectedClaimRight?.rightDebtorIndividual?.firstNameEn ?? undefined}
                   maxLength={51}
-                  onChange={(e) => handleChange(["rightDebtorIndividual", "fristNameEn"], e)}
+                  onChange={(e) => handleChange(["rightDebtorIndividual", "firstNameEn"], e)}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
@@ -672,38 +676,6 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
 
 
-            <div className="col-span-2">
-              <DataTable
-                header="ข้อมูลผู้ให้หลักประกัน"
-                data={selectedClaimRight?.collacteralOwnerInfos ?? []}
-                columns={[
-                  {
-                    header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                      return data.personType?.personTypeTh
-                    },
-                  },
-                  {
-                    header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                      return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
-                    },
-                  },
-                  {
-                    header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                      return data.individualInfo?.identificationDocument?.value
-                    },
-                  },
-                  {
-                    header: "CIF", key: "", render: (data) => {
-                      return data.cifNumber
-                    },
-                  },
-                ]}
-                showNo
-                showAction={false}
-                showEdit={false}
-                showPagging={false}
-              />
-            </div>
           </div>
         </div>
 
@@ -800,6 +772,54 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               </BaseForm>
             </div>
           </>)}
+
+            <div className="grid grid-cols-2 gap-4 px-6">
+            <div className="col-span-2">
+              <DataTable
+                header="ข้อมูลผู้ให้หลักประกัน"
+                data={selectedClaimRight?.collacteralOwnerInfos ?? []}
+                columns={[
+                  {
+                    header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.personType?.personTypeTh
+                    },
+                  },
+                  {
+                    header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                      return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                    },
+                  },
+                  {
+                    header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                      return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
+                    },
+                  },
+                  {
+                    header: "CIF", key: "", render: (data) => {
+                      return data.cifNumber
+                    },
+                  },
+                ]}
+                showNo
+                showAction={false}
+                showEdit={false}
+                showPagging={false}
+              />
+            </div>
+            </div>
+        {modeChange && (
+            <div className="grid gap-4 px-6 mt-4">
+          <div className="w-[calc(100%-8px)] ">
+            <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
+              <textarea value={selectedClaimRight?.changeDetail}
+                onChange={(e) => handleChange("changeDetail", e.target.value)}
+                className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
+              </textarea>
+            </BaseForm>
+            </div>
+          </div>
+        )}
 
 
         {/* ปุ่มด้านล่าง */}

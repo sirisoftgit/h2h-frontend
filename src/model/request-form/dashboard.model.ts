@@ -53,6 +53,7 @@ export interface IRequestFormList{
   loanContractDate:string
   maturityDate:string
   dbdRequestFormNumber:string
+  currentOwnerFullName:string
   currentOwner:string
   assignedSuperChecker:string
   assignedMaker:string

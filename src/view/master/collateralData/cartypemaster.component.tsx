@@ -150,13 +150,17 @@ export const CarTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
 
   const handleSave = () => {
     setSubmited(true);
+
+    if (!formData.dbdCarTypeCode || !formData.dbdCarTypeName) {
+      return
+    }
     const payload: ICarTypeMasterPayload = {
       carTypeId: 0,
       cbsCarTypeCode: "",
@@ -183,7 +187,7 @@ export const CarTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -205,7 +209,7 @@ export const CarTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -288,7 +292,7 @@ export const CarTypeMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(pagging,search);
+                handleSearch(pagging, search);
               }}
             />
           </div>

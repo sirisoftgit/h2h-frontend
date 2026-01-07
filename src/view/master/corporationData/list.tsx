@@ -23,12 +23,12 @@ const CorporationData: React.FC = () => {
                 <JuristicType />
               </Panel>
             }
-            {accessItem.includes(14) &&
+            {accessItem.includes(43) &&
               <Panel header="ข้อมูลประเภทนิติบุคคล (CBS)">
                 <CbsCustomerType />
               </Panel>
             }
-            {accessItem.includes(14) &&
+            {accessItem.includes(44) &&
               <Panel header="ข้อมูลประเภทนิติบุคคล (Mapping)">
                 <CustomerJuristicMapping />
               </Panel>

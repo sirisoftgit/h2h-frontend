@@ -22,6 +22,7 @@ const RequestFormSearchCreateEdit: React.FC = () => {
     const [currentSearch, setCurrentSearch] = useState<string>()
     const [searchResult, setSearchResult] = useState<IDataForCreate[]>([])
 
+    const { openConfirmDialog } = useDialog();
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
     const { openErrorDialog } = useDialog();
@@ -56,23 +57,37 @@ const RequestFormSearchCreateEdit: React.FC = () => {
             return
         } else {
             if (mode === "change") {
-                showLoading()
-                RequestFormService.registrationChange(searchResult[0].requestFormId).then((res: { requestFormId: string | null }) => {
-                    hideLoading()
-                    navigate("/request-form/insuranceregistration-change/" + res.requestFormId)
-                }).catch(err => {
-                    error({ title: err.error })
-                    hideLoading()
+                openConfirmDialog({
+                    title: "ยืนยันจดแก้ไขสัญญาหลักประกัน",
+                    message: "ยืนยันจดแก้ไขสัญญาหลักประกันใช่หรือไม่ ?",
+                    onConfirm: () => {
+                        showLoading()
+                        RequestFormService.registrationChange(searchResult[0].requestFormId).then((res: { requestFormId: string | null }) => {
+                            hideLoading()
+                            navigate("/request-form/insuranceregistration-change/" + res.requestFormId)
+                        }).catch(err => {
+                            error({ title: err.error })
+                            hideLoading()
+                        })
+                    },
+                    onClose: () => { }
                 })
             }
             if (mode === "cancel") {
-                showLoading()
-                RequestFormService.registrationCancel(searchResult[0].requestFormId).then((res: { requestFormId: string | null }) => {
-                    hideLoading()
-                    navigate("/request-form/insuranceregistration-cancel/" + res.requestFormId)
-                }).catch(err => {
-                    error({ title: err.error })
-                    hideLoading()
+                openConfirmDialog({
+                    title: "ยืนยันจดยกเลิกสัญญาหลักประกัน",
+                    message: "ยืนยันจดยกเลิกสัญญาหลักประกันใช่หรือไม่ ?",
+                    onConfirm: () => {
+                        showLoading()
+                        RequestFormService.registrationCancel(searchResult[0].requestFormId).then((res: { requestFormId: string | null }) => {
+                            hideLoading()
+                            navigate("/request-form/insuranceregistration-cancel/" + res.requestFormId)
+                        }).catch(err => {
+                            error({ title: err.error })
+                            hideLoading()
+                        })
+                    },
+                    onClose: () => { }
                 })
             }
         }
@@ -146,11 +161,11 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "ประเภทผลิตภัณฑ์",
-                                key: "c",
+                                key: "cbsLoanProductTypeName",
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "ประเภทหลักประกัน",
-                                key: "b",
+                                key: "assetTypeName",
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "เลขที่สัญญาหลักประกัน",
@@ -173,7 +188,7 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                             className="p-[12px] text-[16px]"
                         />
                     </div>
-                    {(searchResult.length > 0) && <div className="w-[100px]"><Button text="บันทึก"
+                    {(searchResult.length > 0) && <div className="w-[100px]"><Button text={mode === "change"? "จดแก้ไข": mode === "cancel"? "จดยกเลิก":"บันทึก"}
                         className="p-[12px] text-[16px]"
                         onClick={handleSave}
                         bgColor={searchResult.length === 0 ? "#A4A4A4" : undefined}

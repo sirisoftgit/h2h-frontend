@@ -155,17 +155,17 @@ export const Customercreditform: React.FC<Props> = ({
       <BaseForm label="Credit Limit (บาท)">
         <div className="w-full">
           <InputNumberFormat
-            placeholder="100,000.00"
+            placeholder="Credit Limit (บาท)"
             value={value.creditLimit}
             onChange={(e) => handleChange("creditLimit", e)}
             disabled
           />
         </div>
       </BaseForm>
-      <BaseForm label="จำนวนเงิน">
+      <BaseForm label="Credit Limit (ตัวอักษร)">
         <div className="w-full">
           <InputText
-            placeholder="หนึ่งแสนบาท"
+            placeholder="Credit Limit (ตัวอักษร)"
             value={CurrencyTextService.numberToThaiText(value.creditLimit || 0)}
             maxLength={51}
             onChange={(e) => handleChange("creditLimit", e)}
@@ -177,7 +177,7 @@ export const Customercreditform: React.FC<Props> = ({
         <BaseForm required label="อัตราดอกเบี้ย">
           <div className="w-full">
             <InputText
-              placeholder="6.2955 %"
+              placeholder="อัตราดอกเบี้ย"
               value={value.interestRate ?? undefined}
               maxLength={51}
               onChange={(e) => handleChange("interestRate", e)}

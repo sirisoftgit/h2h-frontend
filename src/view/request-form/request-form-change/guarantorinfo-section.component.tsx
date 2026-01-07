@@ -51,9 +51,10 @@ interface Props {
     onChange?: (data: IPersonInfo[]) => void;
     id?: number[]
     control: number[]
+    submitedlist?: boolean
     isEdit: boolean
 }
-const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id, control, isEdit }) => {
+const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id, control, isEdit, submitedlist }) => {
 
     const [submited, setSubmited] = useState<boolean>(false);
 
@@ -129,7 +130,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
         setSubmited(true)
 
         if (control.includes(6)) {
-            if (!formData?.individualInfo?.prefixId
+            if (!formData?.individualInfo?.prefixThId
             ) {
                 return
             }
@@ -171,11 +172,12 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
 
         popupRef.current?.closePopup();
     };
+    
     const handleGetData = () => {
-        showLoading();
         if (id && id.length > 0) {
             id.forEach((itemId) => {
-                RequestFormService.getRegistrationCreate(itemId)
+                showLoading();
+                RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
                     .then((res) => {
                         setProvinceDropDown(res.provinces);
                         setDistrictTypeDropDown(res.districts);
@@ -216,12 +218,12 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                         },
                         {
                             header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                                return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                                return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
                             },
                         },
                         {
                             header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                                return data.individualInfo?.identificationDocumentValue
+                                return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                             },
                         },
                         {
@@ -256,14 +258,14 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                             <BaseForm required={true} label="คำนำหน้าชื่อ">
                                 <Dropdown
                                     data={prefixTypeDropDown}
-                                    value={formData.individualInfo?.prefixId ?? undefined}
+                                    value={formData.individualInfo?.prefixThId ?? undefined}
                                     onChange={(val) =>
-                                        handleChange(["individualInfo", "prefixId"], val)
+                                        handleChange(["individualInfo", "prefixThId"], val)
                                     }
                                     labelKey="dbdPrefixNameTh"
                                     valueKey="prefixId"
                                     required
-                                    submited={submited}
+                                    submited={submited || submitedlist}
                                     disabled={(!isEdit) || (!control.includes(6))}
                                 />
                             </BaseForm>
@@ -274,6 +276,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     placeholder="ชื่อ"
                                     value={formData.individualInfo?.firstNameTh ?? undefined}
                                     maxLength={51}
+                                    required
                                     onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
                                     disabled={(!isEdit) || (!control.includes(7))}
                                 />
@@ -285,6 +288,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     placeholder="นามสกุล"
                                     value={formData.individualInfo?.lastNameTh ?? undefined}
                                     maxLength={51}
+                                    required
                                     onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
                                     disabled={(!isEdit) || (!control.includes(8))}
                                 />
@@ -298,7 +302,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     maxLength={51}
                                     onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
                                     required
-                                    submited={submited}
+                                    submited={submited || submitedlist}
                                     disabled={(!isEdit) || (!control.includes(12))}
                                 />
                             </BaseForm>
@@ -311,7 +315,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 maxLength={51}
                                 onChange={(e) => handleChange(["address", "addressNumber"], e)}
                                 required
-                                submited={submited}
+                                submited={submited || submitedlist}
                                 disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
@@ -405,7 +409,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     handleChange(["address", "postalCode"], undefined);
                                 }}
                                 required
-                                submited={submited}
+                                submited={submited || submitedlist}
                                 disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
@@ -439,7 +443,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     }
                                 }}
                                 required
-                                submited={submited}
+                                submited={submited || submitedlist}
                                 disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
@@ -471,7 +475,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     }
                                 }}
                                 required
-                                submited={submited}
+                                submited={submited || submitedlist}
                                 disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>
@@ -482,7 +486,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                 value={formData.address?.postalCode ?? undefined}
                                 onChange={(e) => handleChange(["address", "postalCode"], e)}
                                 required
-                                submited={submited}
+                                submited={submited || submitedlist}
                                 disabled={(!isEdit) || (!control.includes(3))}
                             />
                         </BaseForm>

@@ -227,7 +227,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
     <>
       <div className="flex   ">
         <div className="w-full">
-          <BaseForm label="ประเภทสิ่งปลูกสร้าง">
+          <BaseForm label="ประเภทสิ่งก่อสร้าง">
             <Dropdown
               data={dropdown}
               value={search.dbdPropertyBuildingTypeName}
@@ -243,7 +243,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
               }}
               labelKey="dbdPropertyBuildingTypeName"
               valueKey="propertyBuildingTypeId"
-              placeholder="ประเภทสิ่งปลูกสร้าง"
+              placeholder="ประเภทสิ่งก่อสร้าง"
               onOpen={() => {
                 MasterService.getPropertyBuildingTypeMaster()
                   .then((res) => {
@@ -288,8 +288,8 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
       <PopupDialog
         header={
           mode === "add"
-            ? "เพิ่มประเภทสิ่งปลูกสร้าง"
-            : "แก้ไขประเภทสิ่งปลูกสร้าง"
+            ? "เพิ่มประเภทสิ่งก่อสร้าง"
+            : "แก้ไขประเภทสิ่งก่อสร้าง"
         }
         ref={popupRef}
         onClose={() => {}}
@@ -297,9 +297,9 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         <div className="w-full">
           <div className="flex gap-4 mx-8">
             <div className="w-full">
-              <BaseForm label="รหัสประเภทสิ่งปลูกสร้าง" required>
+              <BaseForm label="รหัสประเภทสิ่งก่อสร้าง" required>
                 <InputText
-                  placeholder="รหัสประเภทสิ่งปลูกสร้าง"
+                  placeholder="รหัสประเภทสิ่งก่อสร้าง"
                   value={formData.dbdPropertyBuildingTypeCode}
                   maxLength={1}
                   onChange={(val: string) => {
@@ -313,9 +313,9 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
             </div>
 
             <div className="w-full">
-              <BaseForm label="ประเภทสิ่งปลูกสร้าง" required>
+              <BaseForm label="ประเภทสิ่งก่อสร้าง" required>
                 <InputText
-                  placeholder="ประเภทสิ่งปลูกสร้าง"
+                  placeholder="ประเภทสิ่งก่อสร้าง"
                   value={formData.dbdPropertyBuildingTypeName}
                   maxLength={50}
                   onChange={(val: string) => {
@@ -353,7 +353,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
       </PopupDialog>
 
       <DataTable
-        header="รายการประเภทสิ่งปลูกสร้าง"
+        header="รายการประเภทสิ่งก่อสร้าง"
         addButtonText="เพิ่ม"
         showAdd
         showAction
@@ -368,12 +368,12 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         data={propertyBuildingTypeMasterData}
         columns={[
           {
-            header: "รหัสประเภทสิ่งปลูกสร้าง",
+            header: "รหัสประเภทสิ่งก่อสร้าง",
             key: "dbdPropertyBuildingTypeCode",
             class: "whitespace-nowrap",
           },
           {
-            header: "ประเภทสิ่งปลูกสร้าง",
+            header: "ประเภทสิ่งก่อสร้าง",
             key: "dbdPropertyBuildingTypeName",
             class: "whitespace-nowrap",
             truncate: true,

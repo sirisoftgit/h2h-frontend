@@ -134,13 +134,17 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
 
   const handleSave = () => {
     setSubmited(true);
+
+    if (!formData.dbdIntellectualPropertyTypeCode || !formData.dbdIntellectualPropertyTypeName) {
+      return
+    }
     const payload: IIntellectualPropertyTypeMasterPayload = {
       dbdIntellectualPropertyTypeCode: "",
       dbdIntellectualPropertyTypeName: "",
@@ -164,7 +168,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -186,7 +190,7 @@ export const IntellectualPropertyTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });

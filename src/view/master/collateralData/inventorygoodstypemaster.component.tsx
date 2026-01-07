@@ -200,6 +200,9 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
     setSearchText({
       dbdInventoryGoodsTypeName: undefined,
     });
+     const p = { ...pagging, page: 1 };
+                  setPagging(p);
+                  handleGetData(p);
   };
 
   const handleSearch = (pagging: IPaggingSearch, searchText?: ISearchData) => {

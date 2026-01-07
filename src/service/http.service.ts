@@ -74,6 +74,7 @@ export async function HttpService<T = unknown>(
 }
 
 export async function HttpServiceDownload(
+  fileName: string,
   endpoint: string,
   options: RequestInit | undefined,
   type: "pdf" | "excel"
@@ -112,7 +113,7 @@ export async function HttpServiceDownload(
 
     const blob = new Blob([buffer], { type: contentType });
 
-    return (URL.createObjectURL(blob));
+    return (`${URL.createObjectURL(blob)}#${encodeURIComponent(fileName)}`);
   } catch (error) {
     console.error("API Download Error:", error);
     throw error;
@@ -147,12 +148,12 @@ export const api = {
       body: formData,
       ...options,
     }),
-  downloadFile: (url: string) =>
-    HttpServiceDownload(url, {
+  downloadFile: (url: string,fileName: string) =>
+    HttpServiceDownload(fileName,url, {
       method: "GET",
     }, "pdf"),
-  downloadFileExcelPost: (url: string, body?: any,) =>
-    HttpServiceDownload(url, {
+  downloadFileExcelPost: (url: string,fileName: string, body?: any) =>
+    HttpServiceDownload(fileName,url, {
       method: "Post",
       body: body !== undefined ? JSON.stringify(body) : undefined,
     }, "excel"),

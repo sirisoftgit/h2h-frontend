@@ -33,7 +33,7 @@ const InputTextArea: React.FC<IInputTextProps> = ({
   placeholder = "",
   onChange,
   required = false,
-  maxLength = 300,
+  maxLength = 1000000,
   bgColor = "white",
   textColor = "BLACK.700",
   borderColor = "BLACK.300",
@@ -100,7 +100,7 @@ const InputTextArea: React.FC<IInputTextProps> = ({
         disabled={disabled}
         rows={rows}
         style={{
-          backgroundColor: getColorValue(bgColor),
+          // backgroundColor: getColorValue(bgColor),
           color: getColorValue(textColor),
           border: `1px solid ${currentBorderColor}`,
           boxShadow: "none",

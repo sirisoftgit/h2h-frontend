@@ -43,6 +43,7 @@ interface ITreeProps {
   isEdit: boolean
   status?: number
   submitedlist?: boolean
+  modeChange?: boolean
 }
 // interface IFormDataArray extends IAssetItemTreeType {
 //   assetItemTreeId: number
@@ -51,7 +52,7 @@ interface ITreeProps {
 //   treeQuantity: number | null
 //   isDisable: boolean
 // }
-export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedlist, isEdit, status = 0 }) => {
+export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedlist, isEdit, status = 0, modeChange = undefined }) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedTree, setSelectedTree] = useState<IAssetItemTree | null>(null);
 
@@ -137,21 +138,21 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
 
 
   const handleGetData = () => {
-    showLoading();
+    showLoading("tree");
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(itemId)
+        RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);
             setSubDistrictDropDown(res.subDistricts);
             setTitleDeedDropDown(res.titleDeeds)
             setTreeTypeDropDown(res.treeTypeOption)
-            hideLoading();
+            hideLoading("tree");
           })
           .catch((err) => {
             error({ title: err.error });
-            hideLoading();
+            hideLoading("tree");
           });
       })
     };
@@ -226,10 +227,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
               { header: "ไร่", key: "raiQuantity" },
               { header: "งาน", key: "nganQuantity" },
               { header: "ตารางวา", key: "squareWaQuantity" },
-              { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" },
+              { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount" ,render: (data) => data.assetBahtAmount != null ? Number(data.assetBahtAmount).toLocaleString("th-TH") : "-" },
               {
                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                 key: "guaranteeBahtAmount",
+                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-",
               },
               {
                 header: "สถานะการกรอกข้อมูล",
@@ -653,6 +655,8 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 ) ?? 0}
                 disabled />
             </BaseForm>
+            
+            <BaseForm></BaseForm>
 
 
             {/* ================= มูลค่าหลักประกัน ================= */}
@@ -712,12 +716,12 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   },
                   {
                     header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                      return data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                      return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
                     },
                   },
                   {
                     header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                      return data.individualInfo?.identificationDocumentValue
+                          return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                     },
                   },
                   {
@@ -734,6 +738,17 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
             </div>
 
           </div>
+          {modeChange && (
+            <div className="w-[calc(100%-8px)] ">
+              <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
+                <textarea value={selectedTree?.changeDetail}
+                  onChange={(e) => handleChange("changeDetail", e.target.value)}
+                  className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                  placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
+                </textarea>
+              </BaseForm>
+            </div>
+          )}
 
 
 
