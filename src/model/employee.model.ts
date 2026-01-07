@@ -34,9 +34,9 @@ export interface IEmployeePosition {
     jobCode: string;
     jobName: string;
     lastnameTh: string;
-    orgBranchCode: string;
-    orgProvinceOfficeCode: string;
-    orgRegionCode: string;
+    org48BranchCode: string;
+    org48ProvinceOfficeCode: string;
+    org48RegionCode: string;
     phoneNumber: string;
     prefixTh: string;
     provinceOfficeCode: string;

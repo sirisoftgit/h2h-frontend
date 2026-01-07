@@ -20,14 +20,14 @@ import { useDialog } from "../../../component/ui/dialog.component";
 
 interface IFormData {
   regionName: string;
-  orgRegionCode: string;
+  org48RegionCode: string;
   regionCode: string;
   regionShortName: string;
 }
 
 interface IErrorMessage {
   regionName?: string;
-  orgRegionCode?: string;
+  org48RegionCode?: string;
   regionCode?: string;
   regionShortName?: string;
 }
@@ -37,7 +37,7 @@ export const BaacRegionMaster: React.FC = () => {
   const [submited, setSubmited] = useState<boolean>(false)
   const [formData, setFormData] = useState<IFormData>({
     regionName: "",
-    orgRegionCode: "",
+    org48RegionCode: "",
     regionCode: "",
     regionShortName: "",
   });
@@ -49,7 +49,7 @@ export const BaacRegionMaster: React.FC = () => {
     baacRegionId: 0,
     regionCode: "",
     regionShortName: "",
-    orgRegionCode: "",
+    org48RegionCode: "",
     regionName: "",
     isActive: false,
     isDelete: false,
@@ -108,7 +108,7 @@ export const BaacRegionMaster: React.FC = () => {
   const handleSave = () => {
     setSubmited(true)
 
-    if (!formData.orgRegionCode) {
+    if (!formData.org48RegionCode) {
       return;
     }
 
@@ -126,7 +126,7 @@ export const BaacRegionMaster: React.FC = () => {
 
     const payload: IBaacRegionMasterPayload = {
       baacRegionId: 0,
-      orgRegionCode: "",
+      org48RegionCode: "",
       regionCode: "",
       regionName: "",
       regionShortName: "",
@@ -138,7 +138,7 @@ export const BaacRegionMaster: React.FC = () => {
       payload.regionCode = formData.regionCode;
       payload.regionName = formData.regionName;
       payload.regionShortName = formData.regionShortName;
-      payload.orgRegionCode = formData.orgRegionCode;
+      payload.org48RegionCode = formData.org48RegionCode;
 
       MasterService.postBaacRegionMaster(payload)
         .then(() => {
@@ -149,7 +149,7 @@ export const BaacRegionMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
-          setErrorMessage({...err.message, orgRegionCode:err.message.orgProvinceRegionCode})
+          setErrorMessage({...err.message, org48RegionCode:err.message.orgProvinceRegionCode})
           hideLoading()
         })
         .finally(() => { });
@@ -157,7 +157,7 @@ export const BaacRegionMaster: React.FC = () => {
       payload.baacRegionId = editTarget.baacRegionId;
       payload.regionCode = formData.regionCode;
       payload.regionName = formData.regionName;
-      payload.orgRegionCode = formData.orgRegionCode;
+      payload.org48RegionCode = formData.org48RegionCode;
       payload.regionShortName = formData.regionShortName;
 
       MasterService.putBaacRegionMaster(payload)
@@ -169,7 +169,7 @@ export const BaacRegionMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
-          setErrorMessage({...err.message, orgRegionCode:err.message.orgProvinceRegionCode})
+          setErrorMessage({...err.message, org48RegionCode:err.message.orgProvinceRegionCode})
           hideLoading()
         })
         .finally(() => { });
@@ -181,7 +181,7 @@ export const BaacRegionMaster: React.FC = () => {
     setSubmited(false)
     setFormData({
       regionName: "",
-      orgRegionCode: "",
+      org48RegionCode: "",
       regionCode: "",
       regionShortName: "",
     })
@@ -197,7 +197,7 @@ export const BaacRegionMaster: React.FC = () => {
     setFormData({
       regionCode: data.regionCode,
       regionName: data.regionName,
-      orgRegionCode: data.orgRegionCode,
+      org48RegionCode: data.org48RegionCode,
       regionShortName: data.regionShortName,
     })
     setErrorMessage({})
@@ -255,14 +255,14 @@ export const BaacRegionMaster: React.FC = () => {
               <BaseForm label="รหัสองค์กร" required={true}>
                 <InputText
                   placeholder="รหัสองค์กร"
-                  value={formData.orgRegionCode ?? undefined}
+                  value={formData.org48RegionCode ?? undefined}
                   maxLength={9}
                   onChange={(val: string) => {
-                    handleChange("orgRegionCode", val);
+                    handleChange("org48RegionCode", val);
                   }}
                   required
                   submited={submited}
-                  forceErrorMessage={errorMessage.orgRegionCode}
+                  forceErrorMessage={errorMessage.org48RegionCode}
                 />
               </BaseForm>
             </div>
@@ -324,7 +324,7 @@ export const BaacRegionMaster: React.FC = () => {
                   popupRef.current?.closePopup();
                   handleChange("regionCode", "");
                   handleChange("regionName", "");
-                  handleChange("orgRegionCode", "");
+                  handleChange("org48RegionCode", "");
                   handleChange("regionShortName", "");
                 }}
               />
@@ -359,7 +359,7 @@ export const BaacRegionMaster: React.FC = () => {
         columns={[
           {
             header: "รหัสองค์กร",
-            key: "orgRegionCode",
+            key: "org48RegionCode",
             class: "whitespace-nowrap",
             truncate:true,
           },

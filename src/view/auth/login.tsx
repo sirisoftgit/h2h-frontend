@@ -59,7 +59,7 @@ export default function LoginPage() {
           isChecker: res.isChecker,
           isSuperChecker: res.isSuperChecker,
           isLoanOfficer: res.isLoanOfficer,
-          orgBranchCode: res.orgBranchCode,
+          org48BranchCode: res.org48BranchCode,
           branchName: res.branchName,
           navigatePath: res.navigatePath
         };
