@@ -509,8 +509,8 @@ export const CustomerJuristicMapping: React.FC = () => {
                         key: "createDate",
                         type: "datetime",
                         class: "whitespace-nowrap",
-                        truncate: true,
-                        width: "8rem",
+                        truncate: false,
+                        width: "12rem",
                     },
                     {
                         header: "แก้ไขโดย",
@@ -525,8 +525,8 @@ export const CustomerJuristicMapping: React.FC = () => {
                         key: "updateDate",
                         type: "datetime",
                         class: "whitespace-nowrap",
-                        truncate: true,
-                        width: "8rem",
+                        truncate: false,
+                        width: "12rem",
                     },
                 ]}
                 onPageChange={(newPage) => {

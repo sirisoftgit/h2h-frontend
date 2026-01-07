@@ -50,24 +50,32 @@ export const Approvalrequestform: React.FC<Props> = ({
   // useEffect(() => {
   //   handleGetData();
   // }, []);
-  const DEFAULT_CREATE_AT = "สาขาที่จัดทำนิติกรรมสัญญา";
+
 
   useEffect(() => {
     if (!value) return;
+    if (!value.branchId) return;
+    if (!branchDropDown || branchDropDown.length === 0) return;
 
     const current = (value.createAt ?? "").trim();
-    if (current === "") {
+    if (current !== "") return;
+
+    const branch = branchDropDown.find(
+      (b) => b.baacBranchId === value.branchId
+    );
+
+    if (branch?.branchName) {
       onChange?.({
         ...value,
-        createAt: DEFAULT_CREATE_AT,
+        createAt: branch.branchName,
       });
     }
-    // ใช้ key ที่เสถียร ป้องกัน loop
-  }, [value?.createAt]);
+  }, [value.branchId, value.createAt, branchDropDown]);
 
   useEffect(() => {
     handleGetData();
   }, [id]);
+
 
 
 

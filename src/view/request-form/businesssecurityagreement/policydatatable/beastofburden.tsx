@@ -314,11 +314,22 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                         data={value ?? []}
                         columns={[
                             {
-                                header: "ชนิด/ประเภทสัตว์พาหนะ", key: ""
+                                header: "ชนิด/ประเภทสัตว์พาหนะ", key: "beastOfBurdenTypeId",
+                                render: (row: IAssetItemBeastOfBurden) => {
+                                    const type = BeastOfBurdenDropDown.find(
+                                        (type) => type.beastOfBurdenTypeId === row.beastOfBurdenTypeId
+                                    );
+                                    return type ? type.dbdBeastOfBurdenTypeName : "-";
+                                }
                             },
-                            { header: "ตั๋วรูปพรรณ", key: "" },
+                            { header: "ตั๋วรูปพรรณ", key: "identityTicket" },
                             {
-                                header: "จำนวนเงินที่ใช้ในหลักประกัน (บาท)", key: ""
+                                header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
+                                key: "guaranteeBahtAmount",
+                                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                }) : "-",
                             },
                             {
                                 header: "สถานะการกรอกข้อมูล",

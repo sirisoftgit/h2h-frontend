@@ -297,7 +297,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
     showLoading();
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
+        RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);
@@ -479,13 +479,20 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
               { header: "เลขทะเบียนเครื่องจักร", key: "machineRegisteredNumber" },
               { header: "ชื่อยี่ห้อ", key: "machineBrand" },
               { header: "รุ่น", key: "machineModel" },
-              { header: "มูลค่าหลักประกัน", key: "assetBahtAmount" 
-                ,render: (data) => data.assetBahtAmount != null ? Number(data.assetBahtAmount).toLocaleString("th-TH") : "-"
+              {
+                header: "มูลค่าหลักประกัน", key: "assetBahtAmount"
+                , render: (data) => data.assetBahtAmount != null ? Number(data.assetBahtAmount).toLocaleString("th-TH", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }) : "-"
               },
               {
                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                 key: "guaranteeBahtAmount",
-                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-"
+                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }) : "-"
               },
               {
                 header: "สถานะการกรอกข้อมูล",
@@ -614,7 +621,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
-                
+
                 <BaseForm label="ประเภท" required={true}>
                   <InputText
                     placeholder="ประเภท"
@@ -789,7 +796,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                 <BaseForm label="หน่วยงานที่ออกเลขทะเบียน" required={true}>
                   <InputText
                     placeholder="หน่วยงานที่ออกเลขทะเบียน"
-                    value={selectedMachine?.registraName }
+                    value={selectedMachine?.registraName}
                     maxLength={51}
                     onChange={(val) => handleChange("registraName", val)}
                     required
@@ -804,7 +811,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                   <InputText
                     placeholder="ประเภทจดทะเบียน"
                     value={
-                      selectedMachine?.machineryOwnerShipDocument 
+                      selectedMachine?.machineryOwnerShipDocument
                     }
                     maxLength={51}
                     onChange={(val) =>
@@ -1306,7 +1313,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                       },
                       {
                         header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                          return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
+                          return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                         },
                       },
                       {
@@ -2149,7 +2156,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
-                
+
                 <BaseForm label="ประเภท" required={true}>
                   <InputText
                     placeholder="ประเภท"
@@ -2799,7 +2806,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                       },
                       {
                         header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                          return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
+                          return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                         },
                       },
                       {

@@ -90,11 +90,11 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
   const handleEdit = (row: any, index: number) => {
     setSelectedLeasehold(value?.[index] ?? null);
     if (
-      ((value?.[index].letterOfConsent?.organizationName || 0) !== 0) 
-      || ((value?.[index].letterOfConsent?.documentName || 0) !== 0) 
-     || ((value?.[index].letterOfConsent?.documentNumber || 0) !== 0)
-     || ((value?.[index].letterOfConsent?.documentDate || 0) !== 0)
-     || ((value?.[index].letterOfConsent?.remark || 0) !== 0)
+      ((value?.[index].letterOfConsent?.organizationName || 0) !== 0)
+      || ((value?.[index].letterOfConsent?.documentName || 0) !== 0)
+      || ((value?.[index].letterOfConsent?.documentNumber || 0) !== 0)
+      || ((value?.[index].letterOfConsent?.documentDate || 0) !== 0)
+      || ((value?.[index].letterOfConsent?.remark || 0) !== 0)
     ) {
       setShowForm(true)
     }
@@ -102,19 +102,19 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
     popupRef.current?.openPopup();
   };
   const clearLetterOfConsent = () => {
-    handleChange(["letterOfConsent", "organizationName"],undefined)
-    handleChange(["letterOfConsent", "documentName"],undefined)
-    handleChange(["letterOfConsent", "documentNumber"],undefined)
-    handleChange(["letterOfConsent", "documentDate"],undefined)
-    handleChange(["letterOfConsent", "remark"],undefined)
-      setShowForm(false)
+    handleChange(["letterOfConsent", "organizationName"], undefined)
+    handleChange(["letterOfConsent", "documentName"], undefined)
+    handleChange(["letterOfConsent", "documentNumber"], undefined)
+    handleChange(["letterOfConsent", "documentDate"], undefined)
+    handleChange(["letterOfConsent", "remark"], undefined)
+    setShowForm(false)
   };
 
   const handleGetData = () => {
     showLoading();
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
+        RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);
@@ -209,7 +209,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
     setSubmited(true)
 
     if (!selectedLeasehold?.guaranteeBahtAmount || !selectedLeasehold?.rentalType?.dbdRentalTypeName
-       || !selectedLeasehold?.rentalAssetTypeId
+      || !selectedLeasehold?.rentalAssetTypeId
       || (((selectedLeasehold?.rentalAssetTypeId || 0) === 6) && (selectedLeasehold?.rentalAssetTypeOtherDetail || 0) == 0)
       || !selectedLeasehold?.contractNumber || !selectedLeasehold?.contractDate
       || !selectedLeasehold?.rentalUnitQuantity || !selectedLeasehold?.contractPeriod
@@ -271,7 +271,12 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 }
               },
               { header: "เลขที่สัญญาเช่า", key: "contractNumber" },
-              { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "guaranteeBahtAmount" ,render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-" },
+              {
+                header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "guaranteeBahtAmount", render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }) : "-"
+              },
               {
                 header: "สถานะการกรอกข้อมูล",
                 key: "status",
@@ -355,7 +360,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 maxLength={51}
                 onChange={(e) => handleChange("rentalAssetTypeOtherDetail", e)}
                 disabled={(!isDepositOther) || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
-                required = {(isDepositOther)}
+                required={(isDepositOther)}
               />
             </BaseForm>
 
@@ -818,53 +823,53 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
         </>)}
 
 
-            <div className="grid grid-cols-2 gap-4 px-6">
-            <div className="col-span-2">
-              <DataTable
-                header="ข้อมูลผู้ให้หลักประกัน"
-                data={selectedLeasehold?.collacteralOwnerInfos ?? []}
-                columns={[
-                  {
-                    header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                      return data.personType?.personTypeTh
-                    },
+        <div className="grid grid-cols-2 gap-4 px-6">
+          <div className="col-span-2">
+            <DataTable
+              header="ข้อมูลผู้ให้หลักประกัน"
+              data={selectedLeasehold?.collacteralOwnerInfos ?? []}
+              columns={[
+                {
+                  header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                    return data.personType?.personTypeTh
                   },
-                  {
-                    header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                      return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
-                    },
+                },
+                {
+                  header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                    return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
                   },
-                  {
-                    header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                      return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
-                    },
+                },
+                {
+                  header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                    return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                   },
-                  {
-                    header: "CIF", key: "", render: (data) => {
-                      return data.cifNumber
-                    },
+                },
+                {
+                  header: "CIF", key: "", render: (data) => {
+                    return data.cifNumber
                   },
-                ]}
-                showNo
-                showAction={false}
-                showEdit={false}
-                showPagging={false}
-              />
-            </div>
-            </div>
+                },
+              ]}
+              showNo
+              showAction={false}
+              showEdit={false}
+              showPagging={false}
+            />
+          </div>
+        </div>
 
 
         {modeChange && (
-            <div className="grid gap-4 px-6 mt-4">
-          <div className="w-[calc(100%-8px)] mt-4">
-            <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-              <textarea value={selectedLeasehold?.changeDetail}
-                onChange={(e) => handleChange("changeDetail", e.target.value)}
-                className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-              </textarea>
-            </BaseForm>
-          </div>
+          <div className="grid gap-4 px-6 mt-4">
+            <div className="w-[calc(100%-8px)] mt-4">
+              <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
+                <textarea value={selectedLeasehold?.changeDetail}
+                  onChange={(e) => handleChange("changeDetail", e.target.value)}
+                  className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                  placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
+                </textarea>
+              </BaseForm>
+            </div>
           </div>
         )}
 

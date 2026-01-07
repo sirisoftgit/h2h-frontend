@@ -381,7 +381,7 @@ const RequestFormList: React.FC = () => {
                                     case "change":
                                         return "จดแก้ไข"
                                     case "cancel":
-                                        return "ยกเลิก"
+                                        return "จดยกเลิก"
                                     default:
                                         return "-"
                                 }

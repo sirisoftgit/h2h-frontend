@@ -82,16 +82,30 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
               { header: "ประเภทของบัญชีเงินฝาก", key: "snapDbdDepositAccountTypeName" },
               { header: "เลขที่บัญชีเงินฝาก", key: "accountNumber" },
               { header: "ชื่อบัญชีเงินฝาก", key: "accountName" },
-              { header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount", render: (data) => data.assetBahtAmount != null ? Number(data.assetBahtAmount).toLocaleString("th-TH") : "-" },
-              
+              {
+                header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount", render: (data) =>
+                  data.assetBahtAmount != null
+                    ? Number(data.assetBahtAmount).toLocaleString("th-TH", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })
+                    : "-",
+              },
+
               {
                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                 key: "guaranteeBahtAmount",
-                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH") : "-",
+                render: (data) =>
+                  data.guaranteeBahtAmount != null
+                    ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })
+                    : "-",
               },
-              {
-                header: "สถานะการกรอกข้อมูล",
-                key: "status",
+          {
+            header: "สถานะการกรอกข้อมูล",
+          key: "status",
                 render: (data) => {
                   if ((data.assetBahtAmount || 0) == 0 || (data.guaranteeBahtAmount || 0) == 0) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
@@ -101,13 +115,13 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
                 },
               },
             ]}
-            showNo
-            showAction
-            showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
-            showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-            editFunction={handleEdit}
-            viewFunction={handleEdit}
-            showPagging={false}
+          showNo
+          showAction
+          showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
+          showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+          editFunction={handleEdit}
+          viewFunction={handleEdit}
+          showPagging={false}
           />
         </div>
       </div>
@@ -229,7 +243,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
                   },
                   {
                     header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                      return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
+                      return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                     },
                   },
                   {

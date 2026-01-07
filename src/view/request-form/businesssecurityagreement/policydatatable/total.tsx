@@ -104,6 +104,10 @@ export const Total: React.FC<ITotalProps> = ({
                             {
                                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
                                 key: "guaranteeBahtAmount",
+                                render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                }) : "-",
                             },
                             {
                                 header: "สถานะการกรอกข้อมูล",
@@ -131,7 +135,7 @@ export const Total: React.FC<ITotalProps> = ({
             <PopupDialog ref={popupRef} header="ทรัพย์สินรวม">
                 <div className="w-full">
                     <div className="flex gap-4 mx-8 flex-wrap">
-                        
+
                         <div className="w-[calc(50%-8px)]">
                             <BaseForm label="มูลค่าหลักประกัน (บาท)" required={true}>
                                 <InputNumberFormat
@@ -201,7 +205,7 @@ export const Total: React.FC<ITotalProps> = ({
                                     },
                                     {
                                         header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                                            return  data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
+                                            return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
 
                                         },
                                     },

@@ -356,8 +356,8 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate: true,
-            width: "9rem",
+            truncate: false,
+            width: "12rem",
           },
           {
             header: "แก้ไขโดย",
@@ -371,8 +371,8 @@ export const PropertyDocumentTypeMaster: React.FC = () => {
             key: "updateDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate: true,
-            width: "9rem",
+            truncate: false,
+            width: "12rem",
           },
         ]}
         onPageChange={(newPage) => {

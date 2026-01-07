@@ -305,14 +305,19 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                     header="หลักประกันประเภทเครื่องบิน"
                     data={value ?? []}
                     columns={[
-                        { header: "รุ่นของอากาศยาน", key: "" },
+                        { header: "รุ่นของอากาศยาน", key: "aircraftModel" },
                         {
-                            header: "Serial Number", key: ""
+                            header: "Serial Number", key: "serialNumber"
                         },
-                        { header: "ชนิดเครื่องยนต์", key: "" },
-                        { header: "หมายเลขเครื่องยนต์", key: "" },
+                        { header: "ชนิดเครื่องยนต์", key: "engineTypeId" },
+                        { header: "หมายเลขเครื่องยนต์", key: "engineNumber" },
                         {
-                            header: "จำนวนเงินที่ใช้ในหลักประกัน (บาท)", key: ""
+                            header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
+                            key: "guaranteeBahtAmount",
+                            render: (data) => data.guaranteeBahtAmount != null ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                            }) : "-",
                         },
                         {
                             header: "สถานะการกรอกข้อมูล",
@@ -516,7 +521,7 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                                     value={selectedAircraft?.ownStatus ?? ""}
                                     labelKey="dbdProvinceName"
                                     valueKey="provinceId"
-                                    onChange={(val) => handleChange( "ownStatus", val)}
+                                    onChange={(val) => handleChange("ownStatus", val)}
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 />
                             </BaseForm>
