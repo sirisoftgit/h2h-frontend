@@ -416,7 +416,35 @@ export interface IAssetItemProperty {
   changeDetail?: string
   propertyDocumentTypeId?: number;
   propertyBuildingTypeId?: number;
+  propertyRegisteredDate?: string;
+  registraName?: string;
+  propertyNumber?: number;
+  utmMap?: number;
+  umtLandNumber?: number;
+  surveyNumber?: number;
+  raiQuantity?: number;
+  constructionListItem?: string;
+  assetBahtAmount?: number;
+  guaranteeBahtAmount?: number;
   // propertyDocumentTypeMaster?: IPropertyDocumentTypeMaster
+  parcelPageNumber?: number;
+  parcelNumber?: number;
+  parcelSheet?: number;
+
+  totalAreaSquareMetreQuantity?: number;
+  propertyBiuldingTypeOtherDetail?: string;
+  propertyLocation?: string;
+
+  parcelBookNumber?: number;
+
+  pacelFloor?: number;
+  buildingNumber?: number;
+  buildingName?: string;
+  balconyAreaSquareMetreQuantity?: number;
+  buildingRegisteredNumber?: number;
+  buildingFloorQuantity?: number;
+
+  collacteralOwnerInfos?: IPersonInfo[];
   otherCreditorPersonType?: IPersonType;
   otherCreditorIndividual?: IIndividualInfo;
   otherCreditorAddress?: IAddress;

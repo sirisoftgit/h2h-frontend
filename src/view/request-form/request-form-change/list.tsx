@@ -438,7 +438,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     let forceMode: "save" | "draft" | "cancel" | "reject" = saveMode === "save approve" ? "save" :
                         saveMode === "cancel" ? "cancel" :
                             saveMode === "draft" ? "draft" : "draft"
-                            
+
                     RequestFormService.putRegistrationModeChange(forceMode, payload)
                         .then(() => {
                             popupRef.current?.closePopup();
@@ -979,9 +979,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const handleResetField = (checkBoxId: number) => {
         //reset logic here
     }
-const handelViewFile = () => {
-    showLoading("จดยกเลิก")
-         api.downloadFile("/api/registeration/pdf/" + id,'รายงาน')
+    const handelViewFile = () => {
+        showLoading("จดยกเลิก")
+        api.downloadFile("/api/registeration/pdf/" + id, 'รายงาน')
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
@@ -992,37 +992,38 @@ const handelViewFile = () => {
                 document.body.removeChild(link);
 
                 URL.revokeObjectURL(res);
-    hideLoading("จดยกเลิก")
+                hideLoading("จดยกเลิก")
             })
-            .catch(err => { error({ title: err.error }) 
-    hideLoading("จดยกเลิก")
-        })
+            .catch(err => {
+                error({ title: err.error })
+                hideLoading("จดยกเลิก")
+            })
     }
-  const handelDownloadFile = () => {
-  showLoading("จดยกเลิก");
+    const handelDownloadFile = () => {
+        showLoading("จดยกเลิก");
 
-  api.downloadFile("/api/registeration/pdf/" + id, "รายงาน")
-    .then((res) => {
-      const link = document.createElement("a");
-      link.href = res;
-      link.download = "รายงาน.pdf"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
-      link.style.display = "none";
+        api.downloadFile("/api/registeration/pdf/" + id, "รายงาน")
+            .then((res) => {
+                const link = document.createElement("a");
+                link.href = res;
+                link.download = "รายงาน.pdf"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
+                link.style.display = "none";
 
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
 
-      // เคลียร์ memory หลังโหลดเสร็จ
-      setTimeout(() => {
-        URL.revokeObjectURL(res);
-      }, 1000);
-    hideLoading("จดยกเลิก")
-    })
-    .catch((err) => {
-      error({ title: err?.error || "Download failed" });
-    hideLoading("จดยกเลิก")
-    });
-};
+                // เคลียร์ memory หลังโหลดเสร็จ
+                setTimeout(() => {
+                    URL.revokeObjectURL(res);
+                }, 1000);
+                hideLoading("จดยกเลิก")
+            })
+            .catch((err) => {
+                error({ title: err?.error || "Download failed" });
+                hideLoading("จดยกเลิก")
+            });
+    };
 
     // console.log("currentEditTarget =", currentEditTarget);
     // console.log("isArray =", Array.isArray(currentEditTarget));
@@ -1031,7 +1032,7 @@ const handelViewFile = () => {
 
     const handleSaveReject = () => {
         if (rejectReason === undefined || rejectReason === "") return
-       showLoading("จดแก้ไข");
+        showLoading("จดแก้ไข");
         const debtBuffer = { ...debtorData }
         if (currentEditTarget.includes(9)) {
             if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
@@ -1118,9 +1119,9 @@ const handelViewFile = () => {
                 popupRef.current?.closePopup();
                 success({ title: "ส่งคืนสำเร็จ" });
                 hideLoading("จดแก้ไข");
-                /*setTimeout(() => {
+                setTimeout(() => {
                     window.location.reload();
-                }, 500)*/
+                }, 500)
             })
             .catch((err) => {
                 popupRef.current?.closePopup();
@@ -1131,7 +1132,7 @@ const handelViewFile = () => {
 
     const handleSaveRejectDraft = () => {
         if (rejectDraftReason === undefined || rejectDraftReason === "") return
-       showLoading("จดแก้ไข");
+        showLoading("จดแก้ไข");
         const debtBuffer = { ...debtorData }
         if (currentEditTarget.includes(9)) {
             if (debtBuffer.individualInfo) debtBuffer.individualInfo.prefixThId = debtorDataChange.individualInfo?.prefixThId
@@ -1220,9 +1221,9 @@ const handelViewFile = () => {
                 popupRef.current?.closePopup();
                 success({ title: "ส่งคืนสำเร็จ" });
                 hideLoading("จดแก้ไข");
-                /*setTimeout(() => {
+                setTimeout(() => {
                     window.location.reload();
-                }, 500)*/
+                }, 500)
             })
             .catch((err) => {
                 popupRef.current?.closePopup();
@@ -1677,12 +1678,12 @@ const handelViewFile = () => {
                     </div>
                     {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
                         <div className="w-[90px] h-[40px]">
-                                <Button
-                                    text="ดูตัวอย่าง"
-                                    bgColor={`#B3E5FC`}
-                                    textColor="#1565C0"
-                                        onClick={handelViewFile}
-                                />
+                            <Button
+                                text="ดูตัวอย่าง"
+                                bgColor={`#B3E5FC`}
+                                textColor="#1565C0"
+                                onClick={handelViewFile}
+                            />
                         </div>
                         <div className="w-[90px] h-[40px]">
                             {((status ?? 0) < 3) ?
@@ -1692,12 +1693,12 @@ const handelViewFile = () => {
                                     textColor="#ffffffff"
                                     disabled={(status ?? 0) < 3}
                                 /> :
-                                    <Button
-                                        text="ดาวน์โหลด"
-                                        bgColor={"#D7FFD8"}
-                                        textColor="#006064"
-                                        onClick={handelDownloadFile}
-                                    />
+                                <Button
+                                    text="ดาวน์โหลด"
+                                    bgColor={"#D7FFD8"}
+                                    textColor="#006064"
+                                    onClick={handelDownloadFile}
+                                />
                             }
                         </div>
                         <div className="w-[90px] h-[40px]">

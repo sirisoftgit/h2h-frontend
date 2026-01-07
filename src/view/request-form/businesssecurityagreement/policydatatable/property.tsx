@@ -105,7 +105,7 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
         showLoading();
         if (id && id.length > 0) {
             id.forEach((itemId) => {
-                RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
+                RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
                     .then((res) => {
                         setProvinceDropDown(res.provinces);
                         setDistrictTypeDropDown(res.districts);
@@ -356,12 +356,12 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                 <DatePicker
                                     pickerType="date"
                                     placeholder="วันที่จดทะเบียน"
-                                    value={undefined}
+                                    value={selectedProperty?.propertyRegisteredDate ?? undefined}
                                     onChange={(val: Dayjs | null) =>
-                                        handleChange(["letterOfConsent", "documentDate"], val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                                        handleChange("propertyRegisteredDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                                     }
                                     onClear={() => {
-                                        handleChange(["letterOfConsent", "documentDate"], undefined);
+                                        handleChange("propertyRegisteredDate", undefined);
                                     }}
 
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -371,8 +371,11 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                             <BaseForm label="ชื่อนายทะเบียน" required={true}>
                                 <InputText
                                     placeholder="ชื่อนายทะเบียน"
-                                    value={""}
+                                    value={selectedProperty?.registraName ?? undefined}
                                     required
+                                    onChange={(e) =>
+                                        handleChange("registraName", e)
+                                    }
                                     submited={submited || submitedlist}
                                     maxLength={51}
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -387,10 +390,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="เลขที่โฉนด"
                                         value={
-                                            undefined
+                                            selectedProperty?.propertyNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("propertyNumber", e)
                                         }
                                         maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -401,10 +404,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="ระวาง"
                                         value={
-                                            undefined
+                                            selectedProperty?.utmMap ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("utmMap", e)
                                         }
                                         maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -415,10 +418,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="เลขที่ดิน"
                                         value={
-                                            undefined
+                                            selectedProperty?.umtLandNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("umtLandNumber", e)
                                         }
                                         maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -429,10 +432,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="หน้าสำรวจ"
                                         value={
-                                            undefined
+                                            selectedProperty?.surveyNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("surveyNumber", e)
                                         }
                                         maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -443,14 +446,14 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
 
                             {selectedProperty?.propertyDocumentTypeId === 2 && (<>
 
-                                <BaseForm label="เลขที่โฉนด" required={true}>
+                                <BaseForm label="เลขที่ดิน" required={true}>
                                     <InputNumberFormat
-                                        placeholder="เลขที่โฉนด"
+                                        placeholder="เลขที่ดิน"
                                         value={
-                                            undefined
+                                            selectedProperty?.propertyNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("propertyNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -463,10 +466,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="หน้า"
                                         value={
-                                            undefined
+                                            selectedProperty?.parcelPageNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("parcelPageNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -479,10 +482,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="หมายเลข"
                                         value={
-                                            undefined
+                                            selectedProperty?.parcelNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("parcelNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -495,10 +498,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="แผ่นที่"
                                         value={
-                                            undefined
+                                            selectedProperty?.parcelSheet ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("parcelSheet", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -516,10 +519,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="เลขที่โฉนด"
                                         value={
-                                            undefined
+                                            selectedProperty?.propertyNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("propertyNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -532,10 +535,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="ระวาง"
                                         value={
-                                            undefined
+                                            selectedProperty?.utmMap ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("utmMap", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -548,10 +551,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="เลขที่ดิน"
                                         value={
-                                            undefined
+                                            selectedProperty?.umtLandNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("umtLandNumber", e)
                                         }
                                         maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -562,10 +565,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="หน้าสำรวจ"
                                         value={
-                                            undefined
+                                            selectedProperty?.surveyNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("surveyNumber", e)
                                         }
 
                                         maxDecimal={0}
@@ -577,10 +580,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="เนื้อที่รวม (ตารางเมตร)"
                                         value={
-                                            undefined
+                                            selectedProperty?.totalAreaSquareMetreQuantity ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("totalAreaSquareMetreQuantity", e)
                                         }
 
                                         maxDecimal={0}
@@ -599,7 +602,7 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                         valueKey="propertyBuildingTypeId"
                                         required
                                         submited={submited || submitedlist}
-                                        onChange={(val) => handleChange(["otherCreditorJuristic", "registeredProvinceId"], val)}
+                                        onChange={(val) => handleChange("propertyBuildingTypeId", val)}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
@@ -607,21 +610,21 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                 <BaseForm label="ประเภทสิ่งก่อสร้างอื่นๆ" required>
                                     <InputText
                                         placeholder="ประเภทสิ่งก่อสร้างอื่นๆ"
-                                        value={""}
+                                        value={selectedProperty.propertyBiuldingTypeOtherDetail ?? undefined}
                                         required
                                         submited={submited || submitedlist}
                                         disabled={(!building) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                        onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
+                                        onChange={(val) => handleChange("propertyBiuldingTypeOtherDetail", val)} />
                                 </BaseForm>
 
                                 <BaseForm label="ที่ตั้ง" >
                                     <InputText
                                         placeholder="ที่ตั้ง"
-                                        value={selectedProperty?.address?.building ?? undefined}
+                                        value={selectedProperty?.propertyLocation ?? undefined}
 
                                         submited={submited || submitedlist}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                        onChange={(val) => handleChange(["address", "building"], val)} />
+                                        onChange={(val) => handleChange("propertyLocation", val)} />
                                 </BaseForm>
 
                                 <BaseForm label="เลขที่" >
@@ -702,10 +705,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="เลขที่เอกสารสิทธิ"
                                         value={
-                                            undefined
+                                            selectedProperty?.propertyNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("propertyNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -718,10 +721,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="เลขที่ดิน"
                                         value={
-                                            undefined
+                                            selectedProperty?.umtLandNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("umtLandNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -734,10 +737,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="เล่ม"
                                         value={
-                                            undefined
+                                            selectedProperty?.parcelBookNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("parcelBookNumber", e)
                                         }
                                         maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -748,10 +751,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="หน้า"
                                         value={
-                                            undefined
+                                            selectedProperty?.parcelPageNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("parcelPageNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -765,10 +768,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="หมายเลข"
                                         value={
-                                            undefined
+                                            selectedProperty?.parcelNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("parcelNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -782,10 +785,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="แผ่นที่"
                                         value={
-                                            undefined
+                                            selectedProperty?.parcelSheet ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("parcelSheet", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -798,10 +801,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="เนื้อที่รวม (ตารางเมตร)"
                                         value={
-                                            undefined
+                                            selectedProperty?.totalAreaSquareMetreQuantity ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("totalAreaSquareMetreQuantity", e)
                                         }
 
                                         maxDecimal={0}
@@ -828,21 +831,21 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                 <BaseForm label="ประเภทสิ่งก่อสร้างอื่นๆ" required>
                                     <InputText
                                         placeholder="ประเภทสิ่งก่อสร้างอื่นๆ"
-                                        value={""}
+                                        value={selectedProperty?.propertyBiuldingTypeOtherDetail ?? undefined}
                                         required
                                         submited={submited || submitedlist}
                                         disabled={(!building) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                        onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
+                                        onChange={(val) => handleChange("propertyBiuldingTypeOtherDetail", val)} />
                                 </BaseForm>
 
                                 <BaseForm label="ที่ตั้ง" >
                                     <InputText
                                         placeholder="ที่ตั้ง"
-                                        value={selectedProperty?.address?.building ?? undefined}
+                                        value={selectedProperty?.propertyLocation ?? undefined}
 
                                         submited={submited || submitedlist}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                        onChange={(val) => handleChange(["address", "building"], val)} />
+                                        onChange={(val) => handleChange("propertyLocation", val)} />
                                 </BaseForm>
 
                                 <BaseForm label="เลขที่" >
@@ -923,10 +926,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="ชั้นที่"
                                         value={
-                                            undefined
+                                            selectedProperty?.pacelFloor ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("pacelFloor", e)
                                         }
 
                                         maxDecimal={0}
@@ -938,10 +941,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="อาคารเลขที่"
                                         value={
-                                            undefined
+                                            selectedProperty?.buildingNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("buildingNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -954,10 +957,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="เนื้อที่ประมาณ (ตารางเมตร)"
                                         value={
-                                            undefined
+                                            selectedProperty?.totalAreaSquareMetreQuantity ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("totalAreaSquareMetreQuantity", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -970,10 +973,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputText
                                         placeholder="ชื่ออาคารชุด"
                                         value={
-                                            undefined
+                                            selectedProperty?.buildingName ?? undefined
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("buildingName", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -985,10 +988,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="ระเบียง"
                                         value={
-                                            undefined
+                                            selectedProperty?.balconyAreaSquareMetreQuantity ?? undefined
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("balconyAreaSquareMetreQuantity", e)
                                         }
 
                                         maxDecimal={0}
@@ -1000,10 +1003,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="ทะเบียนอาคารชุดเลขที่"
                                         value={
-                                            undefined
+                                            selectedProperty?.buildingRegisteredNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("buildingRegisteredNumber", e)
                                         }
 
                                         maxDecimal={0}
@@ -1015,10 +1018,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="อาคารชั้นสูง(ชั้น)"
                                         value={
-                                            undefined
+                                            selectedProperty?.buildingFloorQuantity ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("buildingFloorQuantity", e)
                                         }
 
                                         maxDecimal={0}
@@ -1031,16 +1034,14 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
 
                             {selectedProperty?.propertyDocumentTypeId === 7 && (<>
 
-
-
                                 <BaseForm label="เนื้อที่รวม (ตารางเมตร)">
                                     <InputNumberFormat
                                         placeholder="เนื้อที่รวม (ตารางเมตร)"
                                         value={
-                                            undefined
+                                            selectedProperty?.totalAreaSquareMetreQuantity ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("totalAreaSquareMetreQuantity", e)
                                         }
 
                                         maxDecimal={0}
@@ -1067,21 +1068,21 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                 <BaseForm label="ประเภทสิ่งก่อสร้างอื่นๆ" required>
                                     <InputText
                                         placeholder="ประเภทสิ่งก่อสร้างอื่นๆ"
-                                        value={""}
+                                        value={selectedProperty?.propertyBiuldingTypeOtherDetail ?? undefined}
                                         required
                                         submited={submited || submitedlist}
                                         disabled={(!building) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                        onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
+                                        onChange={(val) => handleChange("propertyBiuldingTypeOtherDetail", val)} />
                                 </BaseForm>
 
                                 <BaseForm label="ที่ตั้ง" >
                                     <InputText
                                         placeholder="ที่ตั้ง"
-                                        value={selectedProperty?.address?.building ?? undefined}
+                                        value={selectedProperty?.propertyLocation ?? undefined}
 
                                         submited={submited || submitedlist}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                        onChange={(val) => handleChange(["address", "building"], val)} />
+                                        onChange={(val) => handleChange("propertyLocation", val)} />
                                 </BaseForm>
 
                                 <BaseForm label="เลขที่" >
@@ -1162,10 +1163,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="เลขที่อาคาร"
                                         value={
-                                            undefined
+                                            selectedProperty?.buildingRegisteredNumber ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("buildingRegisteredNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -1178,10 +1179,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                     <InputNumberFormat
                                         placeholder="เนื้อที่รวม (ตารางเมตร)"
                                         value={
-                                            undefined
+                                            selectedProperty?.totalAreaSquareMetreQuantity ?? 0
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("totalAreaSquareMetreQuantity", e)
                                         }
 
                                         maxDecimal={0}
@@ -1206,21 +1207,21 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                 <BaseForm label="ประเภทสิ่งก่อสร้างอื่นๆ" required>
                                     <InputText
                                         placeholder="ประเภทสิ่งก่อสร้างอื่นๆ"
-                                        value={""}
+                                        value={selectedProperty?.propertyBiuldingTypeOtherDetail ?? undefined}
                                         required
                                         submited={submited || submitedlist}
                                         disabled={(!building) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                        onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
+                                        onChange={(val) => handleChange("propertyBiuldingTypeOtherDetail", val)} />
                                 </BaseForm>
 
                                 <BaseForm label="ชื่ออาคาร" required={true}>
                                     <InputText
                                         placeholder="ชื่ออาคาร"
                                         value={
-                                            undefined
+                                            selectedProperty?.buildingName ?? undefined
                                         }
                                         onChange={(e) =>
-                                            handleChange("machinePurchaseAmount", e)
+                                            handleChange("buildingName", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
@@ -1233,11 +1234,11 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                 <BaseForm label="ที่ตั้ง" >
                                     <InputText
                                         placeholder="ที่ตั้ง"
-                                        value={selectedProperty?.address?.building ?? undefined}
+                                        value={selectedProperty?.propertyLocation ?? undefined}
 
                                         submited={submited || submitedlist}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                        onChange={(val) => handleChange(["address", "building"], val)} />
+                                        onChange={(val) => handleChange("propertyLocation", val)} />
                                 </BaseForm>
 
                                 <BaseForm label="เลขที่" >
@@ -1333,7 +1334,7 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                         if (nextProvinceId !== prevProvinceId) {
                                             handleChange(["address", "districtId"], undefined);
                                             handleChange(["address", "subDistrictId"], undefined);
-                                            handleChange(["address", "postalCode"], undefined);
+
 
                                             setDistrictTypeDropDown([]);
                                             setSubDistrictDropDown([]);
@@ -1381,7 +1382,7 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                         // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
                                         if (nextDistrictId !== prevDistrictId) {
                                             handleChange(["address", "subDistrictId"], undefined);
-                                            handleChange(["address", "postalCode"], undefined);
+
                                             setSubDistrictDropDown([]);
                                         }
                                     }
@@ -1438,7 +1439,7 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                             ["address", "subDistrictId"],
                                             val
                                         )
-                                        handleChange(["address", "postalCode"], data?.postalCode);
+
                                     }}
                                     labelKey="dbdSubDistrictName"
                                     valueKey="subDistrictId"
@@ -1477,10 +1478,10 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                                 <InputNumberFormat
                                     placeholder="เนื้อที่ของที่ดิน (ไร่)"
                                     value={
-                                        undefined
+                                        selectedProperty?.raiQuantity ?? undefined
                                     }
                                     onChange={(e) =>
-                                        handleChange("machinePurchaseAmount", e)
+                                        handleChange("raiQuantity", e)
                                     }
                                     maxDecimal={0}
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -1492,9 +1493,9 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                             <BaseForm label="รายการสิ่งปลูกสร้าง" >
                                 <InputText
                                     placeholder="รายการสิ่งปลูกสร้าง"
-                                    value={undefined}
+                                    value={selectedProperty?.constructionListItem ?? undefined}
                                     maxLength={51}
-                                    onChange={(e) => handleChange("accountName", e)}
+                                    onChange={(e) => handleChange("constructionListItem", e)}
                                     disabled
                                 />
                             </BaseForm>
@@ -1505,7 +1506,7 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                             <BaseForm label="มูลค่าหลักประกัน (บาท)" required={true}>
                                 <InputNumberFormat
                                     placeholder="มูลค่าหลักประกัน"
-                                    value={0}
+                                    value={selectedProperty?.assetBahtAmount ?? 0}
                                     onChange={(val) =>
                                         handleChange("assetBahtAmount", Number(val) || 0)
                                     }
@@ -1520,7 +1521,7 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                             <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
                                 <InputText
                                     placeholder="มูลค่าหลักประกัน (ตัวอักษร)"
-                                    value={CurrencyTextService.numberToThaiText(0)}
+                                    value={CurrencyTextService.numberToThaiText(selectedProperty?.assetBahtAmount ?? 0)}
                                     disabled
                                 />
                             </BaseForm>
@@ -1530,7 +1531,7 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                             <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required={true}>
                                 <InputNumberFormat
                                     placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
-                                    value={0}
+                                    value={selectedProperty?.guaranteeBahtAmount ?? 0}
                                     onChange={(val) =>
                                         handleChange("guaranteeBahtAmount", Number(val) || 0)
                                     }
@@ -1545,7 +1546,7 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                             <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
                                 <InputText
                                     placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
-                                    value={CurrencyTextService.numberToThaiText(0)}
+                                    value={CurrencyTextService.numberToThaiText(selectedProperty?.guaranteeBahtAmount ?? 0)}
                                     disabled
                                 />
                             </BaseForm>
@@ -1555,29 +1556,29 @@ export const OtherAsset: React.FC<IPropertyProps> = ({
                             <div className="w-full mt-4">
                                 <DataTable
                                     header="ข้อมูลผู้ให้หลักประกัน"
-                                    data={[]}
+                                    data={selectedProperty?.collacteralOwnerInfos ?? []}
                                     columns={[
                                         {
                                             header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                                                return "data.personType?.personTypeTh"
+                                                return data.personType?.personTypeTh
 
                                             },
                                         },
                                         {
                                             header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                                                return " data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh"
+                                                return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
                                             },
 
                                         },
                                         {
                                             header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                                                return " data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue"
+                                                return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
 
                                             },
                                         },
                                         {
                                             header: "CIF", key: "", render: (data) => {
-                                                return "data.cifNumber"
+                                                return data.cifNumber
 
                                             },
                                         },
