@@ -695,7 +695,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                   <InputText
                     placeholder="ปีผลิต"
                     value={
-                      selectedMachine?.yearOfManufacture?.toString() ?? ""
+                      selectedMachine?.yearOfManufacture ?? ""
                     }
                     onChange={(val) =>
                       handleChange("yearOfManufacture", val)
