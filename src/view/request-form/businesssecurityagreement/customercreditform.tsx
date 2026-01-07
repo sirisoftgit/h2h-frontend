@@ -27,7 +27,7 @@ interface Props {
   cbsLoanProductTypeId?: number
   submited?: boolean
   isEdit: boolean
-  status?:number
+  status?: number
 }
 export const Customercreditform: React.FC<Props> = ({
   assetChecked,
@@ -49,7 +49,7 @@ export const Customercreditform: React.FC<Props> = ({
     // setFormData((prev) => ({ ...prev, [key]: value }));
     onChange?.({ ...value, [key]: valueInput })
   };
-  
+
   const isSyncingFromParent = useRef(false);
 
   // useEffect(() => {
@@ -83,10 +83,13 @@ export const Customercreditform: React.FC<Props> = ({
               onChange={(e) => handleChange("guaranteeOfficer", e)}
               required
               submited={submited}
-            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
+              disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
             />
           </div>
         </BaseForm>
+      )}
+      {Is && (
+        <BaseForm></BaseForm>
       )}
       {!Is && (
         <BaseForm required={true} label="ชื่อหนังสือสัญญาเงินกู้">
@@ -98,7 +101,7 @@ export const Customercreditform: React.FC<Props> = ({
               onChange={(e) => handleChange("loanContractDocumentName", e)}
               required
               submited={submited}
-            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
+              disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
             />
           </div>
         </BaseForm>
@@ -176,10 +179,27 @@ export const Customercreditform: React.FC<Props> = ({
       {Is && (
         <BaseForm required label="อัตราดอกเบี้ย">
           <div className="w-full">
-            <InputText
+            <InputNumberFormat
               placeholder="อัตราดอกเบี้ย"
               value={value.interestRate ?? undefined}
-              maxLength={51}
+              maxDecimal={3}
+              onChange={(e) => handleChange("interestRate", e)}
+              disabled
+            />
+          </div>
+        </BaseForm>
+      )}
+      {Is && (
+        <BaseForm required label="อัตราดอกเบี้ย (กรณีผิดนัดชำระ)">
+          <div className="w-full">
+            <InputNumberFormat
+              placeholder="อัตราดอกเบี้ย"
+              value={
+                value.interestRate != null
+                  ? value.interestRate + 3
+                  : undefined
+              }
+              maxDecimal={3}
               onChange={(e) => handleChange("interestRate", e)}
               disabled
             />

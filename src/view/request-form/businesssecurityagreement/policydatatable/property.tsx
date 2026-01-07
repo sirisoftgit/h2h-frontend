@@ -28,7 +28,7 @@ interface IPropertyProps {
     modeChange?: boolean
 }
 
-export const OtherAsset: React.FC<IPropertyProps> = ({
+export const Property: React.FC<IPropertyProps> = ({
     value,
     onChange,
     id,
