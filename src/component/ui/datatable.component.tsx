@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../ui/button.component";
 import TooltipCustom from "./tooltipcustom.component";
@@ -143,6 +143,8 @@ export default function DataTable<
   const [sortKey, setSortKey] = useState<keyof T | string | null>(null);
   const [sortMode, setSortMode] = useState<"asc" | "desc" | null>(null);
 
+  const tableTopRef = useRef<HTMLDivElement>(null);
+
   const createURL = (rowIndex: number, urlOption?: IRedirectOption<T>) => {
     if (!urlOption) return "#";
     let url = urlOption.path.replace(/\/+$/, "");
@@ -165,15 +167,30 @@ export default function DataTable<
     return url;
   };
 
+  const scrollToTableTop = () => {
+    tableTopRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+    setTimeout(() => {
+      window.scrollBy({ top: -60, left: 0, behavior: "smooth" });
+    }, 0);
+  };
+
   const handlePageChange = (newPage: number) => {
+    //สั่งsco จุดนี้
     setRenderChildIndex([])
     onPageChange(newPage);
+    scrollToTableTop();
   };
 
   const handleSizeChange = (newSize: number) => {
     setRenderChildIndex([])
     onSizeChange(newSize);
+    scrollToTableTop();
   };
+
+
 
   const handleSortChange = (newSortKey: keyof T | string) => {
     setRenderChildIndex([])
@@ -210,7 +227,7 @@ export default function DataTable<
   return (
     /*/className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-3  p-4  border-gray-200"*/
     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
-      <div className="w-full bg-white rounded-lg">
+      <div ref={tableTopRef} className="w-full bg-white rounded-lg">
         {showHeader && <div className="flex flex-row justify-between items-center mt-2 gap-3 bg-white p-4 rounded-t-lg  ">
           <h2 className="text-[16px] font-bold text-gray-800 text-left ">
             {header}
@@ -360,19 +377,19 @@ export default function DataTable<
                                   <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.date(
                                     row[col.key as keyof T] as string
                                   )} width={col.width} />
-                                  : <TruncatedTextWithTooltip text="-"/>}
+                                  : <TruncatedTextWithTooltip text="-" />}
                             </>
                           ) : col.type === "datetime" ? (
                             <>
                               {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.datetime(
                                 row[col.key as keyof T] as string
-                              )} width={col.width} /> : <TruncatedTextWithTooltip text="-"/>}
+                              )} width={col.width} /> : <TruncatedTextWithTooltip text="-" />}
                             </>
                           ) : col.type === "time" ? (
                             <>
                               {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.time(
                                 row[col.key as keyof T] as string
-                              )} width={col.width} /> : <TruncatedTextWithTooltip text="-"/>}
+                              )} width={col.width} /> : <TruncatedTextWithTooltip text="-" />}
                             </>
                           ) : (
                             <>

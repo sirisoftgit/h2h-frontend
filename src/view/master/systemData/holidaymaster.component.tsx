@@ -31,7 +31,6 @@ export const HolidayMaster: React.FC = () => {
   const { openConfirmDialog, openErrorDialog } = useDialog();
 
 
-
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
     size: 20,
@@ -79,6 +78,8 @@ export const HolidayMaster: React.FC = () => {
     });
   };
 
+
+
   const handleUpdateData = () => {
     openConfirmDialog({
       title: "ดึงข้อมูลวันหยุดประจำปี",
@@ -89,6 +90,12 @@ export const HolidayMaster: React.FC = () => {
         MasterService.getHolidayFromDbd()
           .then(() => {
             success({ title: "ดึงข้อมูลวันหยุดประจำปีสำเร็จ" });
+            const p: IPaggingSearch = { ...pagging, page: 1 }; // จะให้กลับหน้า 1 เสมอ
+            setPagging(p);
+            handleSearch(p);
+            // setTimeout(() => {
+            //   window.location.reload();
+            // }, 500)
           })
           .catch((err) => {
             error({ title: err.error ?? "ดึงข้อมูลวันหยุดประจำปีไม่สำเร็จ" });
@@ -98,7 +105,6 @@ export const HolidayMaster: React.FC = () => {
           });
       },
       onClose: () => {
-        // กด “ยกเลิก” หรือปิด dialog ก็ไม่ต้องทำอะไร
       },
     });
   };

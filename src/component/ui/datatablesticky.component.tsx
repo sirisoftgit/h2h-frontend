@@ -1,5 +1,5 @@
 import { ConfigProvider, Select, Switch } from "antd";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "./button.component";
 import { Link } from "react-router-dom";
 import TooltipCustom from "./tooltipcustom.component";
@@ -136,6 +136,8 @@ export default function DataTableSticky<
     const [sortKey, setSortKey] = useState<keyof T | string | null>(null);
     const [sortMode, setSortMode] = useState<"asc" | "desc" | null>(null);
 
+    const tableTopRef = useRef<HTMLDivElement>(null);
+
     const createURL = (rowIndex: number, urlOption?: IRedirectOption<T>) => {
         if (!urlOption) return "#";
         let url = urlOption.path.replace(/\/+$/, "");
@@ -158,12 +160,24 @@ export default function DataTableSticky<
         return url;
     };
 
+    const scrollToTableTop = () => {
+        tableTopRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+        });
+        setTimeout(() => {
+            window.scrollBy({ top: -60, left: 0, behavior: "smooth" });
+        }, 0);
+    };
+
     const handlePageChange = (newPage: number) => {
         onPageChange(newPage);
+        scrollToTableTop();
     };
 
     const handleSizeChange = (newSize: number) => {
         onSizeChange(newSize);
+        scrollToTableTop();
     };
 
     const handleSortChange = (newSortKey: keyof T | string) => {
@@ -190,7 +204,7 @@ export default function DataTableSticky<
                     break;
             }
         }
-        
+
 
         //fire event to out side
         onSort(currentKey, currentMode);
@@ -207,7 +221,7 @@ export default function DataTableSticky<
     };
     return (
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
-            <div className="w-full bg-white rounded-lg">
+            <div ref={tableTopRef} className="w-full bg-white rounded-lg">
                 {showHeader && <div className="flex flex-row justify-between items-center mt-2 gap-3 bg-white p-4 rounded-t-lg  ">
                     <div className="flex gap-[20px] items-center">
                         <h2 className="text-[16px] font-bold text-gray-800 text-left ">
