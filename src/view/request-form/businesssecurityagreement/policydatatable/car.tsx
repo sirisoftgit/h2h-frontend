@@ -284,11 +284,28 @@ export const Car: React.FC<ICarProps> = ({
     const handleSave = () => {
         setSubmited(true)
 
-        if (!selectedCar || editIndex === null || !value) return;
-        const newCar = [...value];
-        // newCar[editIndex] = selectedCar;
+        if (!selectedCar?.guaranteeBahtAmount || !selectedCar?.assetBahtAmount
+            || !selectedCar?.address?.provinceId
+            || !selectedCar?.address?.districtId
+            || !selectedCar?.address?.subDistrictId
+            || !selectedCar?.carTypeId
+            || !selectedCar?.carBrand
+            || !selectedCar?.chassisNumber
+        ) {
+            return
+        }
 
-        // onChange?.(newCar);
+        // if (
+        //     selectedCar?.isRegisteredNumber === true &&
+        //     (
+        //         !selectedCar?.guaranteeBahtAmount
+        //     ))
+
+            if (!selectedCar || editIndex === null || !value) return;
+        const newCar = [...value];
+        newCar[editIndex] = selectedCar;
+
+        onChange?.(newCar);
 
         popupRef.current?.closePopup();
     };

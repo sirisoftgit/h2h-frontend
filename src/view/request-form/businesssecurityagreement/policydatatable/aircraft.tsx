@@ -278,6 +278,15 @@ export const Aircraft: React.FC<IAircraftProps> = ({
     const handleSave = () => {
         setSubmited(true)
 
+        if (!selectedAircraft?.guaranteeBahtAmount || !selectedAircraft?.assetBahtAmount
+            || !selectedAircraft?.address?.provinceId
+            || !selectedAircraft?.address?.districtId
+            || !selectedAircraft?.address?.subDistrictId
+            || !selectedAircraft?.address?.postalCode
+        ) {
+            return
+        }
+
         if (!selectedAircraft || editIndex === null || !value) return;
         const newAircraft = [...value];
         newAircraft[editIndex] = selectedAircraft;
@@ -322,16 +331,16 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                         {
                             header: "สถานะการกรอกข้อมูล",
                             key: "status",
-                            // render: (data) => {
-                            //     if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
-                            //         || (data.inventoryGoodsQuantity || 0) == 0 || (data.address?.addressNumber || 0) == 0
-                            //         || (data.address?.provinceId || 0) == 0 || (data.address?.districtId || 0) == 0
-                            //         || (data.address?.subDistrictId || 0) == 0) {
-                            //         return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-                            //     } else {
-                            //         return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
-                            //     }
-                            // },
+                            render: (data) => {
+                                if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
+                                    || (data.address?.postalCode || 0) == 0
+                                    || (data.address?.provinceId || 0) == 0 || (data.address?.districtId || 0) == 0
+                                    || (data.address?.subDistrictId || 0) == 0) {
+                                    return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                                } else {
+                                    return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                                }
+                            },
                         },
                     ]}
                     showNo

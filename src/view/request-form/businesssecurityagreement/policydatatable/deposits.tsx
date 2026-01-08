@@ -103,9 +103,9 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
                     })
                     : "-",
               },
-          {
-            header: "สถานะการกรอกข้อมูล",
-          key: "status",
+              {
+                header: "สถานะการกรอกข้อมูล",
+                key: "status",
                 render: (data) => {
                   if ((data.assetBahtAmount || 0) == 0 || (data.guaranteeBahtAmount || 0) == 0) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
@@ -115,13 +115,13 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
                 },
               },
             ]}
-          showNo
-          showAction
-          showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
-          showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-          editFunction={handleEdit}
-          viewFunction={handleEdit}
-          showPagging={false}
+            showNo
+            showAction
+            showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
+            showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+            editFunction={handleEdit}
+            viewFunction={handleEdit}
+            showPagging={false}
           />
         </div>
       </div>

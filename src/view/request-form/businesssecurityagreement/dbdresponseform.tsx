@@ -53,7 +53,7 @@ export const DBDresponseform: React.FC<Props> = ({ onChange, value, status = 0 }
             <InputText
               placeholder="เลขที่คำขอ"
               value={
-                [13, 14].includes(status)
+                [11 ,13, 14].includes(status)
                   ? value?.dbdRequestFormNumber?.toString() ?? undefined
                   : undefined
               }
