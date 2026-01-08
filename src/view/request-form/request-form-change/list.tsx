@@ -961,7 +961,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     window.location.reload();
                                 }, 500)
                             } else {
-                                navigate(forceMode == "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
+                                navigate((forceMode == "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0) && !INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0)) ? '/request-form' : '/maker-checker-task');
                             }
                         })
                         .catch((err) => {
