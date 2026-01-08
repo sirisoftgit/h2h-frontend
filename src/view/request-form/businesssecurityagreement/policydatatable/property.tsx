@@ -114,8 +114,8 @@ export const Property: React.FC<IPropertyProps> = ({
                         setPrefixDropDown(res.prefixs)
                         setJuristicTypeDropDown(res.juristic)
                         setidentificationDropDown(res.identificationDocumentType)
-                        setPropertyDocumentTypeDropDown(res.propertyDocumentTypeMasters)
-                        setPropertyBuildingTypeDropDown(res.propertyBuildingTypeMasters)
+                        setPropertyDocumentTypeDropDown(res.propertyDocumentTypeOption)
+                        setPropertyBuildingTypeDropDown(res.propertyBuildingTypeOption)
                         hideLoading();
                     })
                     .catch((err) => {
@@ -369,6 +369,7 @@ export const Property: React.FC<IPropertyProps> = ({
     const Is = selectedProperty?.otherCreditorJuristic?.juristicTypeId === 10
 
     const building = selectedProperty?.propertyBuildingTypeId === 8
+
     return (
         <>
             <div className="w-full mt-4 px-[25px]">
@@ -768,8 +769,6 @@ export const Property: React.FC<IPropertyProps> = ({
                                     <InputText
                                         placeholder="ประเภทสิ่งก่อสร้างอื่นๆ"
                                         value={selectedProperty.propertyBiuldingTypeOtherDetail ?? undefined}
-                                        required
-                                        submited={submited || submitedlist}
                                         disabled={(!building) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange("propertyBiuldingTypeOtherDetail", val)} />
                                 </BaseForm>
@@ -989,8 +988,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                     <InputText
                                         placeholder="ประเภทสิ่งก่อสร้างอื่นๆ"
                                         value={selectedProperty?.propertyBiuldingTypeOtherDetail ?? undefined}
-                                        required
-                                        submited={submited || submitedlist}
+                                       
                                         disabled={(!building) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange("propertyBiuldingTypeOtherDetail", val)} />
                                 </BaseForm>
@@ -1077,116 +1075,119 @@ export const Property: React.FC<IPropertyProps> = ({
                             )}
 
 
-                            {selectedProperty?.propertyDocumentTypeId === 5 || selectedProperty?.propertyDocumentTypeId === 6 && (<>
+                            {(selectedProperty?.propertyDocumentTypeId === 5 ||
+                                selectedProperty?.propertyDocumentTypeId === 6) && (<>
 
-                                <BaseForm label="ชั้นที่" >
-                                    <InputNumberFormat
-                                        placeholder="ชั้นที่"
-                                        value={
-                                            selectedProperty?.pacelFloor ?? 0
-                                        }
-                                        onChange={(e) =>
-                                            handleChange("pacelFloor", e)
-                                        }
+                                    <BaseForm label="ชั้นที่" >
+                                        <InputNumberFormat
+                                            placeholder="ชั้นที่"
+                                            value={
+                                                selectedProperty?.pacelFloor ?? 0
+                                            }
+                                            onChange={(e) =>
+                                                handleChange("pacelFloor", e)
+                                            }
 
-                                        maxDecimal={0}
-                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                    />
-                                </BaseForm>
+                                            maxDecimal={0}
+                                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                        />
+                                    </BaseForm>
 
-                                <BaseForm label="อาคารเลขที่" required={true}>
-                                    <InputNumberFormat
-                                        placeholder="อาคารเลขที่"
-                                        value={
-                                            selectedProperty?.buildingNumber ?? 0
-                                        }
-                                        onChange={(e) =>
-                                            handleChange("buildingNumber", e)
-                                        }
-                                        required
-                                        submited={submited || submitedlist}
-                                        maxDecimal={0}
-                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                    />
-                                </BaseForm>
+                                    <BaseForm label="อาคารเลขที่" required={true}>
+                                        <InputNumberFormat
+                                            placeholder="อาคารเลขที่"
+                                            value={
+                                                selectedProperty?.buildingNumber ?? 0
+                                            }
+                                            onChange={(e) =>
+                                                handleChange("buildingNumber", e)
+                                            }
+                                            required
+                                            submited={submited || submitedlist}
+                                            maxDecimal={0}
+                                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                        />
+                                    </BaseForm>
 
-                                <BaseForm label="เนื้อที่ประมาณ (ตารางเมตร)" required={true}>
-                                    <InputNumberFormat
-                                        placeholder="เนื้อที่ประมาณ (ตารางเมตร)"
-                                        value={
-                                            selectedProperty?.totalAreaSquareMetreQuantity ?? 0
-                                        }
-                                        onChange={(e) =>
-                                            handleChange("totalAreaSquareMetreQuantity", e)
-                                        }
-                                        required
-                                        submited={submited || submitedlist}
-                                        maxDecimal={0}
-                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                    />
-                                </BaseForm>
+                                    <BaseForm label="เนื้อที่ประมาณ (ตารางเมตร)" required={true}>
+                                        <InputNumberFormat
+                                            placeholder="เนื้อที่ประมาณ (ตารางเมตร)"
+                                            value={
+                                                selectedProperty?.totalAreaSquareMetreQuantity ?? 0
+                                            }
+                                            onChange={(e) =>
+                                                handleChange("totalAreaSquareMetreQuantity", e)
+                                            }
+                                            required
+                                            submited={submited || submitedlist}
+                                            maxDecimal={0}
+                                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                        />
+                                    </BaseForm>
 
-                                <BaseForm label="ชื่ออาคารชุด" required={true}>
-                                    <InputText
-                                        placeholder="ชื่ออาคารชุด"
-                                        value={
-                                            selectedProperty?.buildingName ?? undefined
-                                        }
-                                        onChange={(e) =>
-                                            handleChange("buildingName", e)
-                                        }
-                                        required
-                                        submited={submited || submitedlist}
-                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                    />
-                                </BaseForm>
+                                    <BaseForm label="ชื่ออาคารชุด" required={true}>
+                                        <InputText
+                                            placeholder="ชื่ออาคารชุด"
+                                            value={
+                                                selectedProperty?.buildingName ?? undefined
+                                            }
+                                            onChange={(e) =>
+                                                handleChange("buildingName", e)
+                                            }
+                                            required
+                                            submited={submited || submitedlist}
+                                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                        />
+                                    </BaseForm>
 
-                                <BaseForm label="ระเบียง" >
-                                    <InputNumberFormat
-                                        placeholder="ระเบียง"
-                                        value={
-                                            selectedProperty?.balconyAreaSquareMetreQuantity ?? undefined
-                                        }
-                                        onChange={(e) =>
-                                            handleChange("balconyAreaSquareMetreQuantity", e)
-                                        }
+                                    <BaseForm label="ระเบียง" >
+                                        <InputNumberFormat
+                                            placeholder="ระเบียง"
+                                            value={
+                                                selectedProperty?.balconyAreaSquareMetreQuantity ?? undefined
+                                            }
+                                            onChange={(e) =>
+                                                handleChange("balconyAreaSquareMetreQuantity", e)
+                                            }
 
-                                        maxDecimal={0}
-                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                    />
-                                </BaseForm>
+                                            maxDecimal={0}
+                                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                        />
+                                    </BaseForm>
 
-                                <BaseForm label="ทะเบียนอาคารชุดเลขที่" >
-                                    <InputNumberFormat
-                                        placeholder="ทะเบียนอาคารชุดเลขที่"
-                                        value={
-                                            selectedProperty?.buildingRegisteredNumber ?? 0
-                                        }
-                                        onChange={(e) =>
-                                            handleChange("buildingRegisteredNumber", e)
-                                        }
+                                    <BaseForm label="ทะเบียนอาคารชุดเลขที่" >
+                                        <InputNumberFormat
+                                            placeholder="ทะเบียนอาคารชุดเลขที่"
+                                            value={
+                                                selectedProperty?.buildingRegisteredNumber ?? 0
+                                            }
+                                            onChange={(e) =>
+                                                handleChange("buildingRegisteredNumber", e)
+                                            }
 
-                                        maxDecimal={0}
-                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                    />
-                                </BaseForm>
+                                            maxDecimal={0}
+                                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                        />
+                                    </BaseForm>
 
-                                <BaseForm label="อาคารชั้นสูง(ชั้น)" >
-                                    <InputNumberFormat
-                                        placeholder="อาคารชั้นสูง(ชั้น)"
-                                        value={
-                                            selectedProperty?.buildingFloorQuantity ?? 0
-                                        }
-                                        onChange={(e) =>
-                                            handleChange("buildingFloorQuantity", e)
-                                        }
+                                    <BaseForm label="อาคารชั้นสูง(ชั้น)" >
+                                        <InputNumberFormat
+                                            placeholder="อาคารชั้นสูง(ชั้น)"
+                                            value={
+                                                selectedProperty?.buildingFloorQuantity ?? 0
+                                            }
+                                            onChange={(e) =>
+                                                handleChange("buildingFloorQuantity", e)
+                                            }
 
-                                        maxDecimal={0}
-                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                    />
-                                </BaseForm>
-                            </>
-                            )}
+                                            maxDecimal={0}
+                                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                        />
+                                    </BaseForm>
+
+                                    <BaseForm></BaseForm>
+                                </>
+                                )}
 
 
                             {selectedProperty?.propertyDocumentTypeId === 7 && (<>
@@ -1226,8 +1227,6 @@ export const Property: React.FC<IPropertyProps> = ({
                                     <InputText
                                         placeholder="ประเภทสิ่งก่อสร้างอื่นๆ"
                                         value={selectedProperty?.propertyBiuldingTypeOtherDetail ?? undefined}
-                                        required
-                                        submited={submited || submitedlist}
                                         disabled={(!building) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange("propertyBiuldingTypeOtherDetail", val)} />
                                 </BaseForm>
@@ -1365,8 +1364,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                     <InputText
                                         placeholder="ประเภทสิ่งก่อสร้างอื่นๆ"
                                         value={selectedProperty?.propertyBiuldingTypeOtherDetail ?? undefined}
-                                        required
-                                        submited={submited || submitedlist}
+                                    
                                         disabled={(!building) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange("propertyBiuldingTypeOtherDetail", val)} />
                                 </BaseForm>
@@ -1631,6 +1629,8 @@ export const Property: React.FC<IPropertyProps> = ({
                                 />
                             </BaseForm>
 
+                            <BaseForm></BaseForm>
+
                             <BaseForm label="เนื้อที่ของที่ดิน (ไร่)" >
                                 <InputNumberFormat
                                     placeholder="เนื้อที่ของที่ดิน (ไร่)"
@@ -1653,7 +1653,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                     value={selectedProperty?.constructionListItem ?? undefined}
                                     maxLength={51}
                                     onChange={(e) => handleChange("constructionListItem", e)}
-                                    disabled
+                                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 />
                             </BaseForm>
 
@@ -1710,7 +1710,7 @@ export const Property: React.FC<IPropertyProps> = ({
 
 
 
-                            <div className="w-full mt-4">
+                            <div className="col-span-2">
                                 <DataTable
                                     header="ข้อมูลผู้ให้หลักประกัน"
                                     data={selectedProperty?.collacteralOwnerInfos ?? []}
@@ -1747,6 +1747,8 @@ export const Property: React.FC<IPropertyProps> = ({
                                     showPagging={false}
                                 />
                             </div>
+
+
                             <div className="grid grid-cols-2 ">
                                 <label className="mt-2">เจ้าหนี้บุริมสิทธิรายอื่น</label>
                                 <div>

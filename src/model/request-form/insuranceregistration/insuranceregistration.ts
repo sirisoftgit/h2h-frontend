@@ -184,6 +184,7 @@ export interface IRegistrationCreate {
   machineDocumentType: []
   provinces: [],
   districts: [],
+  shipDocumentTypeOption:[],
   subDistricts: [],
   countryClass: [],
   inventoryGoodTypes: [],
@@ -194,14 +195,17 @@ export interface IRegistrationCreate {
   rentalAssetType: []
   claimspecificDebtor: []
   identificationDocumentType: []
-  intellectualProperty:[]
-  beastOfBurdenType: []
-  carTypes: []
+  chettleTypeOption:[]
+  aircraftDocumentType:[]
+  intellectualPropertyTypeOption:[]
+  beastOfBurdenTypeOption: []
+  carTypeOption: []
+  carDocumentTypeOption:[]
   prefixs: []
   titleDeeds: []
   treeTypeOption: []
-  propertyDocumentTypeMasters: []
-  propertyBuildingTypeMasters: []
+  propertyDocumentTypeOption: []
+  propertyBuildingTypeOption: []
 }
 
 export interface IEmployeeProps {

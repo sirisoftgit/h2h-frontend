@@ -368,6 +368,7 @@ export interface IAssetItemCar {
   carPlateNumber?: string;
   carRegisterdDate?: string;
   registraName?: string;
+  // chettleTypeId?: number
   referanceCarDocumentDate?: string;
   carTypeId?: number;
   carBrand?: string;
@@ -389,6 +390,11 @@ export interface IAssetItemCar {
   otherCreditorJuristic?: IJuristicInfo;
   address?: IAddress
   collacteralOwnerInfos?: IPersonInfo[];
+}
+
+export interface IChettleType {
+  assetTypeId?:number
+  cbsAssetName?:string
 }
 export interface IAssetItemShip {
   isRegisteredNumber?: boolean;
