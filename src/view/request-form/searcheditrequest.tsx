@@ -107,7 +107,7 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                             <InputText
                                 placeholder="เลขที่สัญญาหลักประกัน"
                                 value={search}
-                                maxLength={12}
+                                maxLength={14}
                                 onChange={(e) => setSearch(e)}
                             />
                         </BaseForm>

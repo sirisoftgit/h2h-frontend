@@ -385,7 +385,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                     window.location.reload();
                                 }, 500)
                             } else {
-                                navigate(saveMode === "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
+                                navigate((forceMode == "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0)) && !INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
                             }
                         })
                         .catch((err) => {
@@ -420,7 +420,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const handelDownloadFile = () => {
         showLoading("จดยกเลิก");
 
-        api.downloadFile("/api/registeration/pdf/" + id +"&type='download'", "รายงาน")
+        api.downloadFile("/api/registeration/pdf/" + id +"?type='download'", "รายงาน")
             .then((res) => {
                 const link = document.createElement("a");
                 link.href = res;

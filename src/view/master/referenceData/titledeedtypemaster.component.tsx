@@ -287,6 +287,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdTitleDeedTypeName}
                 />
               </BaseForm>
             </div>
