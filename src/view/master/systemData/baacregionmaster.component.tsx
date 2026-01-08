@@ -149,7 +149,7 @@ export const BaacRegionMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
-          setErrorMessage({...err.message, org48RegionCode:err.message.orgProvinceRegionCode})
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });
@@ -169,7 +169,7 @@ export const BaacRegionMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
-          setErrorMessage({...err.message, org48RegionCode:err.message.orgProvinceRegionCode})
+          setErrorMessage({...err.message})
           hideLoading()
         })
         .finally(() => { });

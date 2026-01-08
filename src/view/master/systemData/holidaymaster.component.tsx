@@ -27,9 +27,10 @@ export const HolidayMaster: React.FC = () => {
   );
 
   const { showLoading, hideLoading } = useLoading();
-  const { error } = useToast();
-  const { openConfirmDialog , openErrorDialog } = useDialog();
-  
+  const { success, error } = useToast();
+  const { openConfirmDialog, openErrorDialog } = useDialog();
+
+
 
   const [pagging, setPagging] = useState<IPaggingSearch>({
     page: 1,
@@ -79,19 +80,27 @@ export const HolidayMaster: React.FC = () => {
   };
 
   const handleUpdateData = () => {
-    MasterService.getHolidayFromDbd()
-    .then(() => {
-      openConfirmDialog({
-        title: "ดึงข้อมูลวันหยุดประจำปี",
-        message: "ดึงข้อมูลวันหยุดประจำปีสำเร็จ",
-      });
-    })
-      .catch(() => {
-        openErrorDialog({
-          title: "ดึงข้อมูลวันหยุดประจำปี",
-          message: "ดึงข้อมูลวันหยุดประจำปีไม่สำเร็จ",
-        });
-      })
+    openConfirmDialog({
+      title: "ดึงข้อมูลวันหยุดประจำปี",
+      message: "ต้องการดึงข้อมูลวันหยุดประจำปีใช่หรือไม่ ?",
+      onConfirm: () => {
+        showLoading();
+
+        MasterService.getHolidayFromDbd()
+          .then(() => {
+            success({ title: "ดึงข้อมูลวันหยุดประจำปีสำเร็จ" });
+          })
+          .catch((err) => {
+            error({ title: err.error ?? "ดึงข้อมูลวันหยุดประจำปีไม่สำเร็จ" });
+          })
+          .finally(() => {
+            hideLoading();
+          });
+      },
+      onClose: () => {
+        // กด “ยกเลิก” หรือปิด dialog ก็ไม่ต้องทำอะไร
+      },
+    });
   };
 
   return (
