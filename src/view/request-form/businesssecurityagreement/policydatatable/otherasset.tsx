@@ -85,6 +85,11 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
     const handleSave = () => {
         setSubmited(true)
 
+        if (!selectedOtherAsset?.guaranteeBahtAmount || !selectedOtherAsset?.assetBahtAmount
+        ) {
+            return
+        }
+
         if (!selectedOtherAsset || editIndex === null || !value) return;
         const newOtherAsset = [...value];
         newOtherAsset[editIndex] = selectedOtherAsset;
@@ -113,13 +118,13 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                             {
                                 header: "สถานะการกรอกข้อมูล",
                                 key: "status",
-                                // render: (data) => {
-                                //     if ((data.assetBahtAmount || 0) == 0 || (data.guaranteeBahtAmount || 0) == 0) {
-                                //         return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-                                //     } else {
-                                //         return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
-                                //     }
-                                // },
+                                render: (data) => {
+                                    if ((data.assetBahtAmount || 0) == 0 || (data.guaranteeBahtAmount || 0) == 0) {
+                                        return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                                    } else {
+                                        return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                                    }
+                                },
                             },
                         ]}
                         showNo

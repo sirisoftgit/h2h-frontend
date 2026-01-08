@@ -67,7 +67,7 @@ const FileAttachment: React.FC = () => {
                       recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                       return
                     }
-                      recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                    recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                     // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link).then(newlink => {
                     //   group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                     //   recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
@@ -184,14 +184,14 @@ const FileAttachment: React.FC = () => {
         RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body, documentType ?? "", mode === "save",).then(res => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading()
-         navigate(
-          "/" +
+          navigate(
+            "/" +
             urlByRole +
             "/insuranceregistration" +
             (documentType !== "new" ? "-" + documentType : "") +
             "/" +
             id
-        );
+          );
           // setTimeout(() => {
           //   window.location.reload();
           // }, 500);
@@ -266,7 +266,7 @@ const FileAttachment: React.FC = () => {
             <div className="grid mt-6 space-x-4">
               <div className="ml-auto flex space-x-4">
                 <div className=" w-[85px] h-[40px]">
-                  <Link to={"/" + urlByRole + "/insuranceregistration"+(documentType !== "new"?"-"+documentType:"")+"/" + id}>
+                  <Link to={"/" + urlByRole + "/insuranceregistration" + (documentType !== "new" ? "-" + documentType : "") + "/" + id}>
                     <Button
                       text="ย้อนกลับ"
                       bgColor={`#6C757E`}
@@ -287,7 +287,7 @@ const FileAttachment: React.FC = () => {
                 </div>
                 <div className=" w-[100px] h-[40px]">
                   <Button
-                    text="บันทึก"
+                    text="ส่งใบงาน"
                     className="text-[16px] font-bold"
                     onClick={() => { handleSave("save") }}
                     bgColor={currentMode === "view" ? COLORS.BLACK[400] : undefined}

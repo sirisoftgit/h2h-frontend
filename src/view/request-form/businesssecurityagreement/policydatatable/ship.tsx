@@ -277,6 +277,35 @@ export const Ship: React.FC<IShipProps> = ({
     const handleSave = () => {
         setSubmited(true)
 
+        if (!selectedShip?.guaranteeBahtAmount || !selectedShip?.assetBahtAmount
+            || !selectedShip?.address?.provinceId
+            || !selectedShip?.address?.districtId
+            || !selectedShip?.address?.subDistrictId
+            || !selectedShip?.shipType
+        ) {
+            return
+        }
+
+        if (
+            selectedShip?.isRegisteredNumber === true &&
+            (
+                !selectedShip?.shipPlateNumber ||
+                !selectedShip?.registraName ||
+                !selectedShip?.shipName ||
+                !selectedShip?.shipQuantity
+            )) {
+            return
+        }
+
+        if (
+            selectedShip?.isRegisteredNumber === false &&
+            (
+                !selectedShip?.referanceShipDocumentTypeId ||
+                !selectedShip?.referanceShipDocumentNumber
+            )) {
+            return
+        }
+
         if (!selectedShip || editIndex === null || !value) return;
         const newShip = [...value];
         newShip[editIndex] = selectedShip;
@@ -322,16 +351,43 @@ export const Ship: React.FC<IShipProps> = ({
                         {
                             header: "สถานะการกรอกข้อมูล",
                             key: "status",
-                            // render: (data) => {
-                            //     if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
-                            //         || (data.inventoryGoodsQuantity || 0) == 0 || (data.address?.addressNumber || 0) == 0
-                            //         || (data.address?.provinceId || 0) == 0 || (data.address?.districtId || 0) == 0
-                            //         || (data.address?.subDistrictId || 0) == 0) {
-                            //         return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-                            //     } else {
-                            //         return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
-                            //     }
-                            // },
+                            render: (data) => {
+                                const rowIsRegistered = data?.isRegisteredNumber === true;
+
+                                if (
+                                    // ===== base required =====
+                                    (data.guaranteeBahtAmount || 0) == 0 ||
+                                    (data.assetBahtAmount || 0) == 0 ||
+                                    (data.shipType || 0) == 0 ||
+                                    (data.address?.provinceId || 0) == 0 ||
+                                    (data.address?.districtId || 0) == 0 ||
+                                    (data.address?.subDistrictId || 0) == 0 ||
+
+                                    // ===== registered ship =====
+                                    (
+                                        rowIsRegistered &&
+                                        (
+                                            (data.shipPlateNumber || 0) == 0 ||
+                                            (data.registraName || 0) == 0 ||
+                                            (data.shipName || 0) == 0 ||
+                                            (data.shipQuantity || 0) == 0
+                                        )
+                                    ) ||
+
+                                    // ===== not registered ship =====
+                                    (
+                                        data?.isRegisteredNumber === false &&
+                                        (
+                                            (data.referanceShipDocumentTypeId || 0) == 0 ||
+                                            (data.referanceShipDocumentNumber || 0) == 0
+                                        )
+                                    )
+                                ) {
+                                    return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>;
+                                }
+
+                                return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>;
+                            },
                         },
                     ]}
                     showNo

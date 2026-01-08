@@ -178,6 +178,17 @@ export const Bussiness: React.FC<IBussinessProps> = ({
     const handleSave = () => {
         setSubmited(true)
 
+        if (!selectedBussiness?.guaranteeBahtAmount || !selectedBussiness?.assetBahtAmount
+            || !selectedBussiness?.address?.provinceId
+            || !selectedBussiness?.address?.districtId
+            || !selectedBussiness?.address?.subDistrictId
+            || !selectedBussiness?.address?.postalCode
+            || !selectedBussiness?.juristicTypeId
+            || !selectedBussiness?.juristicNameTh
+        ) {
+            return
+        }
+
         if (!selectedBussiness || editIndex === null || !value) return;
         const newBussiness = [...value];
         newBussiness[editIndex] = selectedBussiness;
@@ -238,16 +249,19 @@ export const Bussiness: React.FC<IBussinessProps> = ({
                             {
                                 header: "สถานะการกรอกข้อมูล",
                                 key: "status",
-                                // render: (data) => {
-                                //     if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
-                                //         || (data.inventoryGoodsQuantity || 0) == 0 || (data.address?.addressNumber || 0) == 0
-                                //         || (data.address?.provinceId || 0) == 0 || (data.address?.districtId || 0) == 0
-                                //         || (data.address?.subDistrictId || 0) == 0) {
-                                //         return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-                                //     } else {
-                                //         return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
-                                //     }
-                                // },
+                                render: (data) => {
+                                    if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
+                                        || (data.address?.postalCode || 0) == 0
+                                        || (data.address?.provinceId || 0) == 0 || (data.address?.districtId || 0) == 0
+                                        || (data.address?.subDistrictId || 0) == 0 
+                                        || (data.juristicTypeId || 0) == 0
+                                        || (data.juristicNameTh || undefined) == undefined
+                                    ) {
+                                        return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                                    } else {
+                                        return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                                    }
+                                },
                             },
                         ]}
                         showNo
