@@ -9,6 +9,15 @@ export interface IAssetItem {
   assetItemMachine?: IAssetItemMachine[];
   assetItemRentalRight?: IAssetItemRentalRight[];
   assetItemTree?: IAssetItemTree[];
+  assetItemAircraft?: IAssetItemAircraft[];
+  assetItemBeastOfBurden?: IAssetItemBeastOfBurden[];
+  assetItemBussiness?: IAssetItemBussiness[];
+  assetItemCar?: IAssetItemCar[];
+  assetItemIntellectualProperty?: IAssetItemIntellectualProperty[];
+  assetItemOtherAsset?: IAssetItemOtherAsset[];
+  assetItemProperty?: IAssetItemProperty[];
+  assetItemShip?: IAssetItemShip[];
+  assetItemTotal?: IAssetItemTotal[];
 }
 
 export interface IAssetItemClaimRight {

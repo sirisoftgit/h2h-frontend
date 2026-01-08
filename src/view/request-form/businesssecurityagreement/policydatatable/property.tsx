@@ -278,6 +278,78 @@ export const Property: React.FC<IPropertyProps> = ({
     const handleSave = () => {
         setSubmited(true)
 
+        if (!selectedProperty?.guaranteeBahtAmount || !selectedProperty?.assetBahtAmount
+            || !selectedProperty?.address?.provinceId
+            || !selectedProperty?.address?.districtId
+            || !selectedProperty?.address?.subDistrictId
+            || !selectedProperty?.registraName
+            || !selectedProperty?.propertyDocumentTypeId
+        ) {
+            return
+        }
+
+        if (
+            selectedProperty?.propertyDocumentTypeId === 2 &&
+            (
+                !selectedProperty?.umtLandNumber ||
+                !selectedProperty?.parcelPageNumber ||
+                !selectedProperty?.parcelNumber ||
+                !selectedProperty?.parcelSheet
+            )) {
+            return
+        }
+
+        if (
+            selectedProperty?.propertyDocumentTypeId === 3 &&
+            (
+                !selectedProperty?.propertyNumber ||
+                !selectedProperty?.utmMap ||
+                !selectedProperty?.propertyBuildingTypeId
+            )) {
+            return
+        }
+
+        if (
+            selectedProperty?.propertyDocumentTypeId === 4 &&
+            (
+                !selectedProperty?.umtLandNumber ||
+                !selectedProperty?.parcelPageNumber ||
+                !selectedProperty?.propertyNumber ||
+                !selectedProperty?.parcelNumber ||
+                !selectedProperty?.parcelSheet ||
+                !selectedProperty?.propertyBuildingTypeId
+            )) {
+            return
+        }
+
+        if (
+            selectedProperty?.propertyDocumentTypeId === 5 || selectedProperty?.propertyDocumentTypeId === 6 &&
+            (
+                !selectedProperty?.buildingNumber ||
+                !selectedProperty?.parcelBookNumber ||
+                !selectedProperty?.buildingName
+            )) {
+            return
+        }
+
+        if (
+            selectedProperty?.propertyDocumentTypeId === 7 &&
+            (
+                !selectedProperty?.propertyBuildingTypeId
+            )) {
+            return
+        }
+
+        if (
+            selectedProperty?.propertyDocumentTypeId === 8 &&
+            (
+                !selectedProperty?.buildingRegisteredNumber ||
+                !selectedProperty?.buildingName ||
+                !selectedProperty?.propertyBuildingTypeId
+            )) {
+            return
+        }
+
         if (!selectedProperty || editIndex === null || !value) return;
         const newProperty = [...value];
         newProperty[editIndex] = selectedProperty;
@@ -327,13 +399,86 @@ export const Property: React.FC<IPropertyProps> = ({
                             {
                                 header: "สถานะการกรอกข้อมูล",
                                 key: "status",
-                                // render: (data) => {
-                                //     if ((data.assetBahtAmount || 0) == 0 || (data.guaranteeBahtAmount || 0) == 0) {
-                                //         return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-                                //     } else {
-                                //         return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
-                                //     }
-                                // },
+                                render: (data) => {
+                                    const docType = data?.propertyDocumentTypeId;
+
+                                    if (
+                                        // ===== base required =====
+                                        (data.guaranteeBahtAmount || 0) == 0 ||
+                                        (data.assetBahtAmount || 0) == 0 ||
+                                        (data.address?.provinceId || 0) == 0 ||
+                                        (data.address?.districtId || 0) == 0 ||
+                                        (data.address?.subDistrictId || 0) == 0 ||
+                                        (data.registraName || 0) == 0 ||
+                                        (data.propertyDocumentTypeId || 0) == 0 ||
+
+                                        // ===== docType === 2 =====
+                                        (
+                                            docType === 2 &&
+                                            (
+                                                (data.umtLandNumber || 0) == 0 ||
+                                                (data.parcelPageNumber || 0) == 0 ||
+                                                (data.parcelNumber || 0) == 0 ||
+                                                (data.parcelSheet || 0) == 0
+                                            )
+                                        ) ||
+
+                                        // ===== docType === 3 =====
+                                        (
+                                            docType === 3 &&
+                                            (
+                                                (data.propertyNumber || 0) == 0 ||
+                                                (data.utmMap || 0) == 0 ||
+                                                (data.propertyBuildingTypeId || 0) == 0
+                                            )
+                                        ) ||
+
+                                        // ===== docType === 4 =====
+                                        (
+                                            docType === 4 &&
+                                            (
+                                                (data.umtLandNumber || 0) == 0 ||
+                                                (data.parcelPageNumber || 0) == 0 ||
+                                                (data.propertyNumber || 0) == 0 ||
+                                                (data.parcelNumber || 0) == 0 ||
+                                                (data.parcelSheet || 0) == 0 ||
+                                                (data.propertyBuildingTypeId || 0) == 0
+                                            )
+                                        ) ||
+
+                                        // ===== docType === 5 or 6 =====
+                                        (
+                                            (docType === 5 || docType === 6) &&
+                                            (
+                                                (data.buildingNumber || 0) == 0 ||
+                                                (data.parcelBookNumber || 0) == 0 ||
+                                                (data.buildingName || 0) == 0
+                                            )
+                                        ) ||
+
+                                        // ===== docType === 7 =====
+                                        (
+                                            docType === 7 &&
+                                            (
+                                                (data.propertyBuildingTypeId || 0) == 0
+                                            )
+                                        ) ||
+
+                                        // ===== docType === 8 =====
+                                        (
+                                            docType === 8 &&
+                                            (
+                                                (data.buildingRegisteredNumber || 0) == 0 ||
+                                                (data.buildingName || 0) == 0 ||
+                                                (data.propertyBuildingTypeId || 0) == 0
+                                            )
+                                        )
+                                    ) {
+                                        return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>;
+                                    }
+
+                                    return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>;
+                                },
                             },
                         ]}
                         showNo

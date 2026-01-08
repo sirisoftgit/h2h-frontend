@@ -295,13 +295,27 @@ export const Car: React.FC<ICarProps> = ({
             return
         }
 
-        // if (
-        //     selectedCar?.isRegisteredNumber === true &&
-        //     (
-        //         !selectedCar?.guaranteeBahtAmount
-        //     ))
+        if (
+            selectedCar?.isRegisteredNumber === true &&
+            (
+                !selectedCar?.carPlateNumber ||
+                !selectedCar?.provinceId ||
+                !selectedCar?.carRegisterdDate ||
+                !selectedCar?.registraName ||
+                !selectedCar?.referanceCarDocumentDate
+            )) {
+            return
+        }
 
-            if (!selectedCar || editIndex === null || !value) return;
+        if (
+            selectedCar?.isRegisteredNumber === false &&
+            (
+                !selectedCar?.referanceCarDocumentTypeID
+            )) {
+            return
+        }
+
+        if (!selectedCar || editIndex === null || !value) return;
         const newCar = [...value];
         newCar[editIndex] = selectedCar;
 
@@ -353,16 +367,41 @@ export const Car: React.FC<ICarProps> = ({
                             {
                                 header: "สถานะการกรอกข้อมูล",
                                 key: "status",
-                                // render: (data) => {
-                                //     if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
-                                //         || (data.inventoryGoodsQuantity || 0) == 0 || (data.address?.addressNumber || 0) == 0
-                                //         || (data.address?.provinceId || 0) == 0 || (data.address?.districtId || 0) == 0
-                                //         || (data.address?.subDistrictId || 0) == 0) {
-                                //         return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-                                //     } else {
-                                //         return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
-                                //     }
-                                // },
+                                render: (data) => {
+                                    const rowIsRegistered = data?.isRegisteredNumber === true;
+
+                                    if (
+                                        // ===== base required =====
+                                        (data.guaranteeBahtAmount || 0) == 0 ||
+                                        (data.assetBahtAmount || 0) == 0 ||
+                                        (data.carTypeId || 0) == 0 ||
+                                        (data.carBrand || 0) == 0 ||
+                                        (data.chassisNumber || 0) == 0 ||
+                                        (data.address?.provinceId || 0) == 0 ||
+                                        (data.address?.districtId || 0) == 0 ||
+                                        (data.address?.subDistrictId || 0) == 0 ||
+                                        (
+                                            rowIsRegistered &&
+                                            (
+                                                (data.carPlateNumber || 0) == 0 ||
+                                                (data.provinceId || 0) == 0 ||
+                                                (data.carRegisterdDate || 0) == 0 ||
+                                                (data.registraName || 0) == 0 ||
+                                                (data.referanceCarDocumentDate || 0) == 0
+                                            )
+                                        ) ||
+                                        (
+                                            !rowIsRegistered  &&
+                                            (
+                                                (data.referanceCarDocumentTypeID || 0) == 0
+                                            )
+                                        )
+                                    ) {
+                                        return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>;
+                                    }
+
+                                    return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>;
+                                },
                             },
                         ]}
                         showNo

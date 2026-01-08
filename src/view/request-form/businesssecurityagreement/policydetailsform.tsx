@@ -363,7 +363,16 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
                   + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
                   + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
                   + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-                  + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
+                  + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemAircraft?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemBeastOfBurden?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemBussiness?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemCar?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemIntellectualProperty?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemOtherAsset?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemTotal?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemShip?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemProperty?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
                 disabled
               />
             </div>
@@ -376,7 +385,16 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
                   + (value?.assetItemRentalRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
                   + (value?.assetItemClaimRight?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
                   + (value?.assetItemMachine?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
-                  + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0))}
+                  + (value?.assetItemTree?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemAircraft?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemBeastOfBurden?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemBussiness?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemCar?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemIntellectualProperty?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemOtherAsset?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemTotal?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemShip?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
+                  + (value?.assetItemProperty?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0))}
                 disabled
               />
             </div>

@@ -85,6 +85,11 @@ export const Total: React.FC<ITotalProps> = ({
     const handleSave = () => {
         setSubmited(true)
 
+        if (!selectedTotal?.guaranteeBahtAmount || !selectedTotal?.assetBahtAmount
+        ) {
+            return
+        }
+
         if (!selectedTotal || editIndex === null || !value) return;
         const newTotal = [...value];
         newTotal[editIndex] = selectedTotal;
@@ -112,13 +117,13 @@ export const Total: React.FC<ITotalProps> = ({
                             {
                                 header: "สถานะการกรอกข้อมูล",
                                 key: "status",
-                                // render: (data) => {
-                                //     if ((data.assetBahtAmount || 0) == 0 || (data.guaranteeBahtAmount || 0) == 0) {
-                                //         return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
-                                //     } else {
-                                //         return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
-                                //     }
-                                // },
+                                render: (data) => {
+                                    if ((data.assetBahtAmount || 0) == 0 || (data.guaranteeBahtAmount || 0) == 0) {
+                                        return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
+                                    } else {
+                                        return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
+                                    }
+                                },
                             },
                         ]}
                         showNo

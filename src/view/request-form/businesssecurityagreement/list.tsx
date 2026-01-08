@@ -66,7 +66,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const [popupMode, setPopupMode] = useState("");
   const popupRef = useRef<IPopupRef>(null);
 
-  const [dbdData, setDbdData] = useState({}); //ผลการตอบกลับจาก DBD
+  const [dbdData, setDbdData] = useState({});
   const [approvalData, setApprovalData] =
     useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
   const [guarantorData, setGuarantorData] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
@@ -74,7 +74,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
   const [rejectReason, setRejectReason] = useState<string>(""); //ข้อมูลสัญญาเงินกู้
   const [policyData, setPolicyData] = useState<IAssetItem>({});
-  const [dbd, setDbd] = useState<IDbd>({});
+  const [dbd, setDbd] = useState<IDbd>({}); //ผลการตอบกลับจาก DBD
   // รายละเอียดหลักประกัน
   const [amountData, setAmountData] = useState({}); //จํานวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์
   const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
@@ -156,7 +156,7 @@ const InsuranceregistrationPage: React.FC = () => {
                             recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                             return
                           }
-                            recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                          recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
                           // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
                           //   group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
                           //   recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
@@ -208,7 +208,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
   }, [mode, id]);
 
-  
+
 
 
   const { openConfirmDialog } = useDialog();
@@ -322,7 +322,7 @@ const InsuranceregistrationPage: React.FC = () => {
             errorInput.push("createAt")
           }
 
-         
+
           // if (!insuranceData.assignedRm2) {
           //   errorInput.push("assignedRm2")
           // }
@@ -813,8 +813,8 @@ const InsuranceregistrationPage: React.FC = () => {
                 setTimeout(() => {
                   window.location.reload();
                 }, 500)
-              }else{
-                                navigate((forceMode == "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0)) && !INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) && !INPUT_CONTROL.ENABLED_RM2_CHECKER.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
+              } else {
+                navigate((forceMode == "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0)) && !INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) && !INPUT_CONTROL.ENABLED_RM2_CHECKER.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
               }
               // setTimeout(() => {
               //   window.location.reload();
@@ -952,50 +952,51 @@ const InsuranceregistrationPage: React.FC = () => {
         hideLoading();
       });
   }
- const handelViewFile = () => {
+  const handelViewFile = () => {
     showLoading("จดยกเลิก")
-         api.downloadFile("/api/registeration/pdf/" + id,'รายงาน')
-            .then(res => {
-                const link = document.createElement("a");
-                link.href = res;
-                link.target = "_blank";
-                //link.download = "loan-officer-doc.pdf";
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+    api.downloadFile("/api/registeration/pdf/" + id, 'รายงาน')
+      .then(res => {
+        const link = document.createElement("a");
+        link.href = res;
+        link.target = "_blank";
+        //link.download = "loan-officer-doc.pdf";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
 
-                URL.revokeObjectURL(res);
-    hideLoading("จดยกเลิก")
-            })
-            .catch(err => { error({ title: err.error }) 
-    hideLoading("จดยกเลิก")
-          })
-    }
+        URL.revokeObjectURL(res);
+        hideLoading("จดยกเลิก")
+      })
+      .catch(err => {
+        error({ title: err.error })
+        hideLoading("จดยกเลิก")
+      })
+  }
   const handelDownloadFile = () => {
 
-  showLoading("จดยกเลิก");
-  api.downloadFile("/api/registeration/pdf/" + id +"?type='download'", "รายงาน")
-    .then((res) => {
-      const link = document.createElement("a");
-      link.href = res;
-      link.download = "รายงาน.pdf"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
-      link.style.display = "none";
+    showLoading("จดยกเลิก");
+    api.downloadFile("/api/registeration/pdf/" + id + "?type='download'", "รายงาน")
+      .then((res) => {
+        const link = document.createElement("a");
+        link.href = res;
+        link.download = "รายงาน.pdf"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
+        link.style.display = "none";
 
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
 
-      // เคลียร์ memory หลังโหลดเสร็จ
-      setTimeout(() => {
-        URL.revokeObjectURL(res);
-      }, 1000);
-    hideLoading("จดยกเลิก")
-    })
-    .catch((err) => {
-      error({ title: err?.error || "Download failed" });
-    hideLoading("จดยกเลิก")
-    });
-};
+        // เคลียร์ memory หลังโหลดเสร็จ
+        setTimeout(() => {
+          URL.revokeObjectURL(res);
+        }, 1000);
+        hideLoading("จดยกเลิก")
+      })
+      .catch((err) => {
+        error({ title: err?.error || "Download failed" });
+        hideLoading("จดยกเลิก")
+      });
+  };
   const IsStatus =
     status === 5 ||
     status === 9 ||
@@ -1020,8 +1021,8 @@ const InsuranceregistrationPage: React.FC = () => {
           )}
 
 
-          <Panel header="ผลการตอบกลับจาก DBD" defaultOpen={true}>
-            <DBDresponseform onChange={setDbd} value={dbd} status={status}/>
+          <Panel header="ผลการพิจารณาจาก DBD" defaultOpen={true}>
+            <DBDresponseform onChange={setDbd} value={dbd} status={status} />
           </Panel>
 
           <Panel header="รายละเอียดสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>
@@ -1151,126 +1152,143 @@ const InsuranceregistrationPage: React.FC = () => {
           })}
         </div>
 
+
+
         {/* ปุ่มด้านล่าง */}
-        <div className="flex justify-end gap-3 mt-8 px-4">
-          <div className="w-[90px] h-[40px]">
-            <Link to={"/" + urlByRole + ""}>
-              <Button
-                text="ย้อนกลับ"
-                bgColor={`${COLORS.BLACK[500]}`}
-                textColor="#ffffffff"
-                className="w-[140px] h-[34px]"
-              />
-            </Link>
+        <div className="flex justify-between gap-3 mt-8 px-4">
+          <div className="flex gap-3 ml-6">
+            <div className="w-[90px] h-[40px]  ">
+              <Link to={"/" + urlByRole + ""}>
+                <Button
+                  text="ย้อนกลับ"
+                  bgColor={`${COLORS.BLACK[500]}`}
+                  textColor="#ffffffff"
+                  className="w-[140px] h-[34px]"
+                />
+              </Link>
+            </div>
+            {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (
+              <div className="w-[100px] h-[40px]">
+                <Button
+                  text="ยกเลิกใบงาน"
+                  bgColor="#FFA4A7"
+                  textColor="#CF171D"
+                  onClick={() => handleSave("cancel")}
+                />
+              </div>
+            )}
           </div>
-          {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
-            <div className="w-[90px] h-[40px]">
+          <div className="flex gap-3">
+            {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
+
+              <div className="w-[90px] h-[40px]">
+                <Button
+                  text="บันทึกร่าง"
+                  bgColor="#ffe0b2"
+                  textColor="#f17e1c"
+                  onClick={() => handleSave("draft")}
+                />
+              </div>
+              <div className="w-[90px] h-[40px]">
                 <Button
                   text="ดูตัวอย่าง"
                   bgColor={`#B3E5FC`}
                   textColor="#1565C0"
-                      onClick={handelViewFile}
+                  onClick={handelViewFile}
                 />
-            </div>
-            <div className="w-[90px] h-[40px]">
-              {((status ?? 0) < 3) ?
-                <Button
-                  text="ดาวน์โหลด"
-                  bgColor={COLORS.BLACK[400]}
-                  textColor="#ffffffff"
-                  disabled={(status ?? 0) < 3}
-                /> :
+              </div>
+              <div className="w-[90px] h-[40px]">
+                {((status ?? 0) < 3) ?
+                  <Button
+                    text="ดาวน์โหลด"
+                    bgColor={COLORS.BLACK[400]}
+                    textColor="#ffffffff"
+                    disabled={(status ?? 0) < 3}
+                  /> :
                   <Button
                     text="ดาวน์โหลด"
                     bgColor={"#D7FFD8"}
                     textColor="#006064"
-                      onClick={handelDownloadFile}
+                    onClick={handelDownloadFile}
                   />
-              }
-            </div>
-            <div className="w-[90px] h-[40px]">
-              {(status ?? 0) < 3 ?
-                <Button
-                  text="แนบไฟล์"
-                  bgColor={COLORS.BLACK[400]}
-                  textColor="#ffffffff"
-                  disabled={(status ?? 0) < 3}
-                /> :
-                <Link to={"/" + urlByRole + "/fileattachment/" + id}>
+                }
+              </div>
+              <div className="w-[90px] h-[40px]">
+                {(status ?? 0) < 3 ?
                   <Button
                     text="แนบไฟล์"
-                    bgColor={"#FFEBAC"}
-                    textColor="#404040"
-                  />
-                </Link>
-              }
-            </div>
-            <div className="w-[90px] h-[40px]">
-              <Button
-                text="บันทึกร่าง"
-                bgColor="#ffe0b2"
-                textColor="#f17e1c"
-                onClick={() => handleSave("draft")}
-              />
-            </div>
-
-            <div className="w-[100px] h-[40px]">
-              <Button
-                text="ยกเลิกใบงาน"
-                bgColor={`#FFA4A7`}
-                textColor="#CF171D"
-                onClick={() => handleSave("cancel")}
-              />
-            </div>
-
-            <div className="w-[90px] h-[40px]">
-              <Button
-                text="บันทึก"
-                bgColor={`${COLORS.GREEN[600]}`}
-                textColor="#ffffff"
-                onClick={() => handleSave("save")}
-              />
-            </div>
-          </>)}
+                    bgColor={COLORS.BLACK[400]}
+                    textColor="#ffffffff"
+                    disabled={(status ?? 0) < 3}
+                  /> :
+                  <Link to={"/" + urlByRole + "/fileattachment/" + id}>
+                    <Button
+                      text="แนบไฟล์"
+                      bgColor={"#FFEBAC"}
+                      textColor="#404040"
+                    />
+                  </Link>
+                }
+              </div>
 
 
+              {/* <div className="w-[100px] h-[40px]">
+                <Button
+                  text="ยกเลิกใบงาน"
+                  bgColor={`#FFA4A7`}
+                  textColor="#CF171D"
+                  onClick={() => handleSave("cancel")}
+                />
+              </div> */}
 
-          {(isEdit && INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0)) && (<>
-            <div className="w-[65px] h-[40px]">
-              <Button
-                text="ส่งคืน"
-                bgColor={"#FFE0B2"}
-                textColor="#EF6C00"
-                onClick={() => handleSave("reject")}
-              />
-            </div>
-            <div className="w-[100px] h-[40px]">
-              <Button
-                text={INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ส่งคำขอ" : INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0) ? "ยืนยันคำขอ" : "ส่งสัญญา"}
-                bgColor={`${COLORS.GREEN[600]}`}
-                textColor="#ffffff"
-                onClick={() => { handleSave("send approve") }}
-              />
-            </div>
-          </>)}
-          {(isEdit && INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && (<>
-            <div className="w-[82px] h-[40px]">
-              <Button
-                text="ไม่อนุมัติ"
-                bgColor={"#ffe0b2"}
-                textColor="#f17e1c"
-                onClick={() => handleSave("reject approve")}
-              />
-            </div>
-            <div className="w-[100px] h-[40px]">
-              <Button
-                text="อนุมัติ"
-                bgColor={`${COLORS.GREEN[600]}`}
-                textColor="#ffffff"
-                onClick={() => handleSave("save approve")}
-              />
-            </div>
-          </>)}
+              <div className="w-[90px] h-[40px]">
+                <Button
+                  text="บันทึก"
+                  bgColor={`${COLORS.GREEN[600]}`}
+                  textColor="#ffffff"
+                  onClick={() => handleSave("save")}
+                />
+              </div>
+
+            </>)}
+
+            {(isEdit && INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0)) && (<>
+              <div className="w-[65px] h-[40px]">
+                <Button
+                  text="ส่งคืน"
+                  bgColor={"#FFE0B2"}
+                  textColor="#EF6C00"
+                  onClick={() => handleSave("reject")}
+                />
+              </div>
+              <div className="w-[100px] h-[40px]">
+                <Button
+                  text={INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ส่งคำขอ" : INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0) ? "ยืนยันคำขอ" : "ส่งสัญญา"}
+                  bgColor={`${COLORS.GREEN[600]}`}
+                  textColor="#ffffff"
+                  onClick={() => { handleSave("send approve") }}
+                />
+              </div>
+            </>)}
+            {(isEdit && INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && (<>
+              <div className="w-[82px] h-[40px]">
+                <Button
+                  text="ไม่อนุมัติ"
+                  bgColor={"#ffe0b2"}
+                  textColor="#f17e1c"
+                  onClick={() => handleSave("reject approve")}
+                />
+              </div>
+              <div className="w-[100px] h-[40px]">
+                <Button
+                  text="อนุมัติ"
+                  bgColor={`${COLORS.GREEN[600]}`}
+                  textColor="#ffffff"
+                  onClick={() => handleSave("save approve")}
+                />
+              </div>
+            </>)}
+          </div>
         </div>
       </>
       <PopupDialog ref={popupRejectRef} header="ยืนยันส่งคืนคำขอการตรวจสอบสัญญาหลักประกัน" width="w-[500px]">
