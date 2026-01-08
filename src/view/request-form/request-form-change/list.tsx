@@ -1347,7 +1347,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             <span>{rejectReason}</span>
                         </div>
                     )}
-                    <Panel header="ผลการพิจารณาจาก DBD" defaultOpen={true}>
+                    <Panel header="ผลข้อมูลการพิจารณาคำขอจาก DBD" defaultOpen={true}>
                         <DBDresponseform onChange={setDbd} value={dbd} status={status} />
                     </Panel>
 
