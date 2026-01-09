@@ -374,9 +374,9 @@ export interface IAssetItemCar {
   carBrand?: string;
   carModel?: string;
   provinceId?: number;
-  referanceCarDocumentTypeID?: number;
-  referanceCarDocumentOtherDetail?: string;
-  referanceCarDocumentNumber?: string;
+  referenceCarDocumentTypeID?: number;
+  referenceCarDocumentOtherDetail?: string;
+  referenceCarDocumentNumber?: string;
 
   chassisNumber?: string;
   manufactureYear?: string;
