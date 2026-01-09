@@ -353,7 +353,7 @@ export interface IAssetItemBussiness {
   juristicTypeId?: number;
   juristicTypeOtherDetail?: string;
   registeredCountryId?: number;
-  registrationNumber?: number;
+  registrationNumber?: string;
   juristicNameTh?: string;
   assetBahtAmount?: number;
   guaranteeBahtAmount?: number;

@@ -144,6 +144,11 @@ export const Bussiness: React.FC<IBussinessProps> = ({
             });
     }, [selectedBussiness?.address?.districtId]);
 
+    useEffect(() => {
+        setShowForm(!!selectedBussiness?.letterOfConsent);
+    }, [selectedBussiness?.letterOfConsent]);
+
+
 
 
 
@@ -253,7 +258,7 @@ export const Bussiness: React.FC<IBussinessProps> = ({
                                     if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
                                         || (data.address?.postalCode || 0) == 0
                                         || (data.address?.provinceId || 0) == 0 || (data.address?.districtId || 0) == 0
-                                        || (data.address?.subDistrictId || 0) == 0 
+                                        || (data.address?.subDistrictId || 0) == 0
                                         || (data.juristicTypeId || 0) == 0
                                         || (data.juristicNameTh || undefined) == undefined
                                     ) {
@@ -317,10 +322,9 @@ export const Bussiness: React.FC<IBussinessProps> = ({
 
 
                         <BaseForm label="เลขทะเบียนนิติบุคคล" >
-                            <InputNumberFormat
+                            <InputText
                                 placeholder="เลขทะเบียนนิติบุคคล"
                                 value={selectedBussiness?.registrationNumber || undefined}
-                                maxDecimal={0}
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 onChange={(val) => handleChange("registrationNumber", val)} />
                         </BaseForm>

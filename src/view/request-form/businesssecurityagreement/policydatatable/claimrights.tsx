@@ -174,6 +174,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
   const Is = selectedClaimRight?.rightDebtorIndividual?.identificationDocumentId === 2
 
+  const Isju = selectedClaimRight?.rightDebtorJuristic?.juristicTypeId === 10
+
   return (
     <>
       <div className="w-full mt-4 px-[25px] ">
@@ -620,7 +622,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   value={selectedClaimRight?.rightDebtorJuristic?.juristicTypeOtherValue ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["rightDebtorJuristic", "juristicTypeOtherValue"], e)}
-                  disabled
+                  disabled={!Isju}
                 />
               </BaseForm>
 

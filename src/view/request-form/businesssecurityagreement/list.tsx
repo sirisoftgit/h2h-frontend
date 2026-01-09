@@ -1155,30 +1155,48 @@ const InsuranceregistrationPage: React.FC = () => {
 
 
         {/* ปุ่มด้านล่าง */}
-        <div className="flex justify-between gap-3 mt-8 px-4">
-          <div className="flex gap-3 ml-6">
-            <div className="w-[90px] h-[40px]  ">
-              <Link to={"/" + urlByRole + ""}>
-                <Button
-                  text="ย้อนกลับ"
-                  bgColor={`${COLORS.BLACK[500]}`}
-                  textColor="#ffffffff"
-                  className="w-[140px] h-[34px]"
-                />
-              </Link>
-            </div>
+        <div className="flex justify-between  gap-3 mt-8 px-4">
+
+          <div className="flex gap-3">
             {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (
-              <div className="w-[100px] h-[40px]">
-                <Button
-                  text="ยกเลิกใบงาน"
-                  bgColor="#FFA4A7"
-                  textColor="#CF171D"
-                  onClick={() => handleSave("cancel")}
-                />
-              </div>
+              <>
+                <div className="w-[90px] h-[40px]">
+                  <Link to={`/${urlByRole}`}>
+                    <Button
+                      text="ย้อนกลับ"
+                      bgColor={COLORS.BLACK[500]}
+                      textColor="#ffffff"
+                      className="w-[140px] h-[34px]"
+                    />
+                  </Link>
+                </div>
+
+                <div className="w-[100px] h-[40px]">
+                  <Button
+                    text="ยกเลิกใบงาน"
+                    bgColor="#FFA4A7"
+                    textColor="#CF171D"
+                    onClick={() => handleSave("cancel")}
+                  />
+                </div>
+              </>
             )}
           </div>
           <div className="flex gap-3">
+            {(!INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (
+              <div className="w-[90px] h-[40px]  ">
+                <Link to={"/" + urlByRole + ""}>
+                  <Button
+                    text="ย้อนกลับ"
+                    bgColor={`${COLORS.BLACK[500]}`}
+                    textColor="#ffffffff"
+                    className="w-[140px] h-[34px]"
+                  />
+                </Link>
+              </div>
+            )}
+           
+            {/* <div className="flex gap-3"> */}
             {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
 
               <div className="w-[90px] h-[40px]">

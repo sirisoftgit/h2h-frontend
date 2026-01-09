@@ -125,7 +125,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
     สิทธิเรียกร้อง: "assetItemClaimRight",
     สิทธิการเช่า: "assetItemRentalRight",
     เครื่องบิน: "assetItemAircraft",
-    สัตว์ภาหนะ: "assetItemBeastOfBurden",
+    สัตว์พาหนะ: "assetItemBeastOfBurden",
     กิจการ: "assetItemBussiness",
     รถยนต์: "assetItemCar",
     ทรัพย์สินทางปัญญา: "assetItemIntellectualProperty",
@@ -152,7 +152,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {items.map((label) => {
                 var checked = isAssetChecked(label);
-                if (label === "สิทธิเรียกร้อง") {
+                if (label === "สินค้าคงคลัง - สิทธิเรียกร้อง") {
                   const toggleIndex = items?.findIndex(
                     item => item === "สินค้าคงคลัง"
                   )
