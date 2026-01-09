@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ICarTypeMaster, ICountryMaster, IDistrictMaster, IIdentificationDocumentType, IJuristicType, IPrefixMaster, IProvinceMaster, ISubDistrictMaster } from "../../../../model/master/masterdata.model";
-import { IAssetItemCar } from "../../../../model/request-form/insuranceregistration/assetitem.model";
+import { ICarDocumentTypeMaster, ICarTypeMaster, ICountryMaster, IDistrictMaster, IIdentificationDocumentType, IJuristicType, IPrefixMaster, IProvinceMaster, ISubDistrictMaster } from "../../../../model/master/masterdata.model";
+import { IAssetItemCar, IChettleType } from "../../../../model/request-form/insuranceregistration/assetitem.model";
 import PopupDialog, { IPopupRef } from "../../../../component/ui/popupdialog.component";
 import { useToast } from "../../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../../component/ui/loading.component";
@@ -63,12 +63,20 @@ export const Car: React.FC<ICarProps> = ({
         IIdentificationDocumentType[]
     >([]);
 
+    const [carDocumentTypeDropDown, setCarDocumentTypeDropDown] = useState<
+        ICarDocumentTypeMaster[]
+    >([]);
+
     const [prefixDropDown, setPrefixDropDown] = useState<
         IPrefixMaster[]
     >([]);
 
     const [carDropDown, setCarDropDown] = useState<
         ICarTypeMaster[]
+    >([]);
+
+    const [ChettleTypeDropDown, setChettleTypeDropDown] = useState<
+        IChettleType[]
     >([]);
 
 
@@ -119,8 +127,10 @@ export const Car: React.FC<ICarProps> = ({
                         setNationalityDropDown(res.countryClass);
                         setPrefixDropDown(res.prefixs)
                         setJuristicTypeDropDown(res.juristic)
+                        setCarDocumentTypeDropDown(res.carDocumentTypeOption)
                         setidentificationDropDown(res.identificationDocumentType)
-                        setCarDropDown(res.carTypes)
+                        setCarDropDown(res.carTypeOption)
+                        setChettleTypeDropDown(res.chettleTypeOption)
                         hideLoading();
                     })
                     .catch((err) => {
@@ -344,14 +354,14 @@ export const Car: React.FC<ICarProps> = ({
                         header="หลักประกันประเภทรถยนต์"
                         data={value ?? []}
                         columns={[
-                            { header: "ประเภทสังหาริมทรัพย์", key: "" },
+                            { header: "ประเภทสังหาริมทรัพย์", key: "" ,render: () => "รถยนต์",},
                             {
                                 header: "ชนิด/ประเภทรถยนต์", key: "carTypeId",
                                 render: (row: IAssetItemCar) => {
                                     const type = carDropDown.find(
                                         (type) => type.carTypeId === row.carTypeId
                                     );
-                                    return type ? type.cbsCarTypeName : "-";
+                                    return type ? type.dbdCarTypeName : "-";
                                 }
                             },
                             { header: "ยี่ห้อ", key: "carBrand" },
@@ -391,7 +401,7 @@ export const Car: React.FC<ICarProps> = ({
                                             )
                                         ) ||
                                         (
-                                            !rowIsRegistered  &&
+                                            !rowIsRegistered &&
                                             (
                                                 (data.referanceCarDocumentTypeID || 0) == 0
                                             )
@@ -418,23 +428,24 @@ export const Car: React.FC<ICarProps> = ({
             <PopupDialog ref={popupRef} header="รถยนต์">
                 <div className="w-full">
                     <div className="grid grid-cols-2 gap-4 px-6">
-                        <BaseForm label="ประเภทสังหาริมทรัพย์" required={true}>
+                        <BaseForm label="ประเภทสังหาริมทรัพย์" required>
                             <Dropdown
-                                data={[]}
+                                data={ChettleTypeDropDown}
                                 placeholder="เลือกประเภทสังหาริมทรัพย์"
-                                value={""}
-                                labelKey="juristicName"
-                                valueKey="juristicTypeId"
-                                required
-                                submited={submited || submitedlist}
-                                onChange={(val) => handleChange(["otherCreditorJuristic", "juristicTypeId"], val)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                value={8}
+                                labelKey="cbsAssetName"
+                                valueKey="assetTypeId"
+                                // required
+                                // submited={submited || submitedlist}
+                                onChange={(val) => {}}
+                                // disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                disabled
                             />
                         </BaseForm>
 
                         <BaseForm></BaseForm>
 
-                        <BaseForm required label="ประเภทการมีทะเบียน" >
+                        <BaseForm label="ประเภทการมีทะเบียน" >
                             <div className="flex gap-12">
                                 <SingleRadio
                                     id="hasRegister"
@@ -528,6 +539,8 @@ export const Car: React.FC<ICarProps> = ({
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
+
+                                <BaseForm> </BaseForm>
                             </>
                         )}
 
@@ -535,11 +548,11 @@ export const Car: React.FC<ICarProps> = ({
                             <>
                                 <BaseForm label="ประเภทเอกสารอ้างอิง" required={true}>
                                     <Dropdown
-                                        data={juristicTypeDropDown}
+                                        data={carDocumentTypeDropDown}
                                         placeholder="เลือกประเภทเอกสารอ้างอิง"
                                         value={selectedCar?.referanceCarDocumentTypeID || ""}
-                                        labelKey="juristicName"
-                                        valueKey="juristicTypeId"
+                                        labelKey="dbdCarDocumentTypeName"
+                                        valueKey="carDocumentTypeId"
                                         required
                                         submited={submited || submitedlist}
                                         onChange={(val) => handleChange("referanceCarDocumentTypeID", val)}
@@ -583,12 +596,14 @@ export const Car: React.FC<ICarProps> = ({
                             </>
                         )}
 
+
+
                         <BaseForm label="ชนิด/ประเภทรถยนต์" required={true}>
                             <Dropdown
                                 data={carDropDown}
                                 placeholder="เลือกชนิด/ประเภทรถยนต์"
                                 value={selectedCar?.carTypeId || ""}
-                                labelKey="cbsCarTypeName"
+                                labelKey="dbdCarTypeName"
                                 valueKey="carTypeId"
                                 required
                                 submited={submited || submitedlist}
@@ -757,7 +772,7 @@ export const Car: React.FC<ICarProps> = ({
                             />
                         </BaseForm>
 
-                        <BaseForm label="จังหวัด">
+                        <BaseForm label="จังหวัด" required={true}>
                             <Dropdown
                                 data={provinceDropDown}
                                 value={
@@ -803,14 +818,15 @@ export const Car: React.FC<ICarProps> = ({
                                         undefined
                                     );
                                 }}
-
+                                required
+                                submited={submited || submitedlist}
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                             />
                         </BaseForm>
 
 
 
-                        <BaseForm label="อำเภอ/เขต">
+                        <BaseForm label="อำเภอ/เขต" required={true}>
                             <Dropdown
                                 data={districtDropDown}
                                 value={
@@ -866,6 +882,8 @@ export const Car: React.FC<ICarProps> = ({
                                             });
                                     }
                                 }}
+                                required
+                                submited={submited || submitedlist}
 
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                             />
@@ -873,7 +891,7 @@ export const Car: React.FC<ICarProps> = ({
 
 
 
-                        <BaseForm label="ตำบล/แขวง">
+                        <BaseForm label="ตำบล/แขวง" required={true}>
                             <Dropdown
                                 data={subDistrictDropDown}
                                 value={
@@ -917,14 +935,15 @@ export const Car: React.FC<ICarProps> = ({
                                             });
                                     }
                                 }}
-
+                                required
+                                submited={submited || submitedlist}
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                             />
                         </BaseForm>
 
 
 
-                        <BaseForm label="รหัสไปรษณีย์">
+                        <BaseForm label="รหัสไปรษณีย์" required={true}>
                             <InputText
                                 placeholder="รหัสไปรษณีย์"
                                 value={selectedCar?.address?.postalCode || ""}
@@ -932,7 +951,8 @@ export const Car: React.FC<ICarProps> = ({
                                 onChange={(e) =>
                                     handleChange(["address", "postalCode"], e)
                                 }
-
+                                required
+                                submited={submited || submitedlist}
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                             />
                         </BaseForm>
@@ -1010,818 +1030,820 @@ export const Car: React.FC<ICarProps> = ({
                                 showPagging={false}
                             />
                         </div>
-                    </div>
-                </div>
-                <div className="grid grid-cols-2 ">
-                    <label className="mt-2">เจ้าหนี้บุริมสิทธิรายอื่น</label>
-                    <div>
-                        <div>
-                            {!showForm && isEdit && (
-                                <div className="w-[120px] h-[40px]">
-                                    <Button
-                                        text="เพิ่มเจ้าหนี้"
-                                        outline
-                                        onClick={() => setShowForm(true)}
-                                    />
+                        <div className="grid grid-cols-2 ">
+                            <label className="mt-2">เจ้าหนี้บุริมสิทธิรายอื่น</label>
+                            <div>
+                                <div>
+                                    {!showForm && isEdit && (
+                                        <div className="w-[120px] h-[40px]">
+                                            <Button
+                                                text="เพิ่มเจ้าหนี้"
+                                                outline
+                                                onClick={() => setShowForm(true)}
+                                            />
+                                        </div>
+                                    )}
+                                    {showForm && isEdit && (
+                                        <>
+                                            <div className="w-[43px] h-[34px]">
+                                                <Button
+                                                    outline
+                                                    bgColor="red"
+                                                    iconSrc="/icons/delete.svg"
+                                                    onClick={() => setShowForm(false)}
+                                                />
+                                            </div>
+                                        </>
+                                    )}
                                 </div>
-                            )}
-                            {showForm && isEdit && (
-                                <>
-                                    <div className="w-[43px] h-[34px]">
-                                        <Button
-                                            outline
-                                            bgColor="red"
-                                            iconSrc="/icons/delete.svg"
-                                            onClick={() => setShowForm(false)}
+                            </div>
+                        </div>
+                        <div></div>
+
+                        {showForm && (<>
+                            <div className="w-[calc(100%-8px)]">
+                                <BaseForm label="ประเภทเจ้าหนี้บุริมสิทธิ">
+                                    <div className="flex gap-6 pl-2 pt-1">
+                                        <SingleRadio
+                                            id="person"
+                                            value="PERSON"
+                                            label="บุคคลธรรมดา"
+                                            selectedValue={creditorType}
+                                            onChange={(e) => {
+                                                handleChange(
+                                                    ["otherCreditorPersonType", "personTypeId"],
+                                                    1
+                                                )
+                                            }}
+                                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+
+                                        />
+                                        <SingleRadio
+                                            id="juristic"
+                                            value="JURISTIC"
+                                            label="นิติบุคคล"
+                                            selectedValue={creditorType}
+                                            onChange={(e) => {
+                                                handleChange(
+                                                    ["otherCreditorPersonType", "personTypeId"],
+                                                    2
+                                                )
+                                            }}
+                                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+
                                         />
                                     </div>
-                                </>
-                            )}
-                        </div>
+                                </BaseForm>
+                            </div>
+
+                            {creditorType === "PERSON" && (<>
+                                <div></div>
+                                <BaseForm className="col-span-2" label="สัญชาติ">
+                                    <Dropdown
+                                        data={nationalityDropDown}
+                                        value={selectedCar?.otherCreditorIndividual?.nationalityId ?? undefined}
+                                        onChange={(val) =>
+                                            handleChange(["otherCreditorIndividual", "nationalityId"], val)
+                                        }
+                                        labelKey="nationalityTh"
+                                        valueKey="countryId"
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+                                <div></div>
+
+                                <BaseForm label="หลักฐานแสดงตัวตน">
+                                    <Dropdown
+                                        data={identificationDropDown}
+                                        value={selectedCar?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId ?? undefined}
+                                        onChange={(val) =>
+                                            handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeId"], val)
+                                        }
+                                        labelKey="identificationDocumentTypeTh"
+                                        valueKey="identificationDocumentTypeId"
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+                                <BaseForm label="ระบุหลักฐานแสดงตัวตน กรณีบัตรอื่นๆ">
+                                    <InputText
+                                        placeholder="ระบุหลักฐานแสดงตัวตน กรณีบัตรอื่นๆ"
+                                        value={selectedCar?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
+                                        maxLength={51}
+                                        onChange={(val) =>
+                                            handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], val)
+                                        }
+                                        disabled={((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) || identification}
+                                    />
+                                </BaseForm>
+
+
+
+
+                                <BaseForm label="เลขที่หลักฐานแสดงตัวตน">
+                                    <InputText
+                                        placeholder="เลขที่หลักฐานแสดงตัวตน"
+                                        value={selectedCar?.otherCreditorIndividual?.identificationDocument?.value ?? undefined}
+                                        maxLength={51}
+                                        onChange={(val) =>
+                                            handleChange(["otherCreditorIndividual", "identificationDocument", "value"], val)
+                                        }
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="วันหมดอายุหลักฐานแสดงตัวตน">
+                                    <DatePicker
+                                        pickerType="date"
+                                        placeholder="วันหมดอายุหลักฐานแสดงตัวตน"
+                                        value={selectedCar?.otherCreditorIndividual?.identificationDocument?.expiredDate ?? ""}
+                                        onChange={(date: Dayjs, dateString: string | string[]) =>
+                                            handleChange(["otherCreditorIndividual", "identificationDocument", "expiredDate"], date?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                                        }
+                                        onClear={() => {
+                                            handleChange(["otherCreditorIndividual", "identificationDocument", "expiredDate"], undefined);
+                                        }}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+                                <BaseForm label="คำนำหน้า">
+                                    <Dropdown
+                                        data={prefixDropDown}
+                                        value={selectedCar?.otherCreditorIndividual?.prefixThId ?? undefined}
+                                        labelKey="dbdPrefixNameTh"
+                                        valueKey="prefixId"
+                                        onChange={(val) =>
+                                            handleChange(["otherCreditorIndividual", "prefixThId"], val)
+                                        }
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+                                <div></div>
+
+                                <BaseForm label="ชื่อ">
+                                    <InputText
+                                        placeholder="ชื่อ"
+                                        value={selectedCar?.otherCreditorIndividual?.firstNameTh ?? undefined}
+                                        maxLength={51}
+                                        onChange={(val) =>
+                                            handleChange(["otherCreditorIndividual", "firstNameTh"], val)
+                                        }
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+                                <BaseForm label="นามสกุล">
+                                    <InputText
+                                        placeholder="ชื่อ"
+                                        value={selectedCar?.otherCreditorIndividual?.lastNameTh ?? undefined}
+                                        maxLength={51}
+                                        onChange={(val) =>
+                                            handleChange(["otherCreditorIndividual", "lastNameTh"], val)
+                                        }
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="เลขที่">
+                                    <InputText
+                                        placeholder="เลขที่"
+                                        value={selectedCar?.otherCreditorAddress?.addressNumber ?? undefined}
+                                        maxLength={51}
+                                        onChange={(val) =>
+                                            handleChange(["otherCreditorAddress", "addressNumber"], val)
+                                        }
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="หมู่">
+                                    <InputText
+                                        placeholder="หมู่"
+                                        value={selectedCar?.otherCreditorAddress?.moo ?? undefined}
+                                        maxLength={51}
+                                        onChange={(val) =>
+                                            handleChange(["otherCreditorAddress", "moo"], val)
+                                        }
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+                                <BaseForm label="อาคาร">
+                                    <InputText
+                                        placeholder="อาคาร"
+                                        value={selectedCar?.otherCreditorAddress?.building ?? undefined}
+                                        maxLength={51}
+                                        onChange={(e) => handleChange(["otherCreditorAddress", "building"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+                                <BaseForm label="เลขที่ห้อง">
+                                    <InputText
+                                        placeholder="เลขที่ห้อง"
+                                        value={selectedCar?.otherCreditorAddress?.roomNumber ?? undefined}
+                                        maxLength={51}
+                                        onChange={(e) => handleChange(["otherCreditorAddress", "roomNumber"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+                                <BaseForm label="ชั้นที่">
+                                    <InputText
+                                        placeholder="ชั้นที่"
+                                        value={selectedCar?.otherCreditorAddress?.floor ?? undefined}
+                                        maxLength={51}
+                                        onChange={(e) => handleChange(["otherCreditorAddress", "floor"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+                                <BaseForm label="หมู่บ้าน">
+                                    <InputText
+                                        placeholder="หมู่บ้าน"
+                                        value={selectedCar?.otherCreditorAddress?.village ?? undefined}
+                                        maxLength={51}
+                                        onChange={(e) => handleChange(["otherCreditorAddress", "village"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+                                <BaseForm label="ตรอก/ซอย">
+                                    <InputText
+                                        placeholder="ตรอก/ซอย"
+                                        value={selectedCar?.otherCreditorAddress?.alley ?? undefined}
+                                        maxLength={51}
+                                        onChange={(e) => handleChange(["otherCreditorAddress", "alley"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+                                <BaseForm label="ถนน">
+                                    <InputText
+                                        placeholder="ถนน"
+                                        value={selectedCar?.otherCreditorAddress?.road ?? undefined}
+                                        maxLength={51}
+                                        onChange={(e) => handleChange(["otherCreditorAddress", "road"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+                                <BaseForm label="จังหวัด">
+                                    <Dropdown
+                                        data={provinceDropDown}
+                                        value={
+                                            selectedCar?.otherCreditorAddress?.provinceId ??
+                                            undefined
+                                        }
+                                        onChange={(val, data) => {
+                                            const prevProvinceId = selectedCar?.otherCreditorAddress?.provinceId;
+
+                                            // ถ้าเลือกค่าใหม่ (หรือเลือกจาก list)
+                                            const nextProvinceId = data ? data.provinceId : undefined;
+
+                                            // set จังหวัด
+                                            handleChange(["otherCreditorAddress", "provinceId"], nextProvinceId);
+
+                                            // ✅ ถ้าเปลี่ยนจังหวัดจริง ๆ ให้ล้าง chain ลงไปทั้งหมด
+                                            if (nextProvinceId !== prevProvinceId) {
+                                                handleChange(["otherCreditorAddress", "districtId"], undefined);
+                                                handleChange(["otherCreditorAddress", "subDistrictId"], undefined);
+                                                handleChange(["otherCreditorAddress", "postalCode"], undefined);
+
+                                                setDistrictTypeDropDown([]);
+                                                setSubDistrictDropDown([]);
+                                            }
+                                        }}
+                                        labelKey="dbdProvinceName"
+                                        valueKey="provinceId"
+                                        placeholder="เลือกจังหวัด"
+                                        onClear={() => {
+                                            handleChange(
+                                                ["otherCreditorAddress", "provinceId"],
+                                                undefined
+                                            );
+                                            handleChange(
+                                                ["otherCreditorAddress", "districtId"],
+                                                undefined
+                                            );
+                                            handleChange(
+                                                ["otherCreditorAddress", "subDistrictId"],
+                                                undefined
+                                            );
+                                            handleChange(
+                                                ["otherCreditorAddress", "postalCode"],
+                                                undefined
+                                            );
+                                        }}
+
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="อำเภอ/เขต">
+                                    <Dropdown
+                                        data={districtDropDown}
+                                        value={
+                                            selectedCar?.otherCreditorAddress?.districtId ??
+                                            undefined
+                                        }
+                                        onChange={(val) => {
+                                            const prevDistrictId = selectedCar?.otherCreditorAddress?.districtId;
+                                            const nextDistrictId = val ?? undefined;
+
+                                            handleChange(["otherCreditorAddress", "districtId"], nextDistrictId);
+
+                                            // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
+                                            if (nextDistrictId !== prevDistrictId) {
+                                                handleChange(["otherCreditorAddress", "subDistrictId"], undefined);
+                                                handleChange(["otherCreditorAddress", "postalCode"], undefined);
+                                                setSubDistrictDropDown([]);
+                                            }
+                                        }
+                                        }
+                                        labelKey="dbdDistrictName"
+                                        valueKey="districtId"
+                                        placeholder="เลือกอำเภอ/เขต"
+                                        onClear={() => {
+                                            handleChange(
+                                                ["otherCreditorAddress", "districtId"],
+                                                undefined
+                                            );
+                                            handleChange(
+                                                ["otherCreditorAddress", "subDistrictId"],
+                                                undefined
+                                            );
+                                            handleChange(
+                                                ["otherCreditorAddress", "postalCode"],
+                                                undefined
+                                            );
+                                        }}
+                                        onOpen={() => {
+                                            if (
+                                                !selectedCar?.otherCreditorAddress?.provinceId
+                                            ) {
+                                                setDistrictTypeDropDown([]);
+                                                setSubDistrictDropDown([]);
+                                            } else {
+                                                RequestFormService.getRegistrationCreate(undefined,
+                                                    selectedCar?.otherCreditorAddress?.provinceId, undefined
+                                                )
+                                                    .then((res) => {
+                                                        setDistrictTypeDropDown(res.districts);
+                                                    })
+                                                    .catch((err) => {
+                                                        error({ title: err.error });
+                                                    });
+                                            }
+                                        }}
+
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="ตำบล/แขวง">
+                                    <Dropdown
+                                        data={subDistrictDropDown}
+                                        value={
+                                            selectedCar?.otherCreditorAddress?.subDistrictId ??
+                                            undefined
+                                        }
+                                        onChange={(val, data) => {
+                                            handleChange(
+                                                ["otherCreditorAddress", "subDistrictId"],
+                                                val
+                                            )
+                                            handleChange(["otherCreditorAddress", "postalCode"], data?.postalCode);
+                                        }}
+                                        labelKey="dbdSubDistrictName"
+                                        valueKey="subDistrictId"
+                                        placeholder="เลือกตำบล/แขวง"
+                                        onClear={() => {
+                                            handleChange(
+                                                ["otherCreditorAddress", "subDistrictId"],
+                                                undefined
+                                            );
+                                            handleChange(
+                                                ["otherCreditorAddress", "postalCode"],
+                                                undefined
+                                            );
+                                        }}
+                                        onOpen={() => {
+                                            if (
+                                                !selectedCar?.otherCreditorAddress?.districtId
+                                            ) {
+                                                setSubDistrictDropDown([]);
+                                            } else {
+                                                RequestFormService.getRegistrationCreate(undefined, undefined,
+                                                    selectedCar?.otherCreditorAddress?.districtId
+                                                )
+                                                    .then((res) => {
+                                                        setSubDistrictDropDown(res.subDistricts);
+                                                    })
+                                                    .catch((err) => {
+                                                        error({ title: err.error });
+                                                    });
+                                            }
+                                        }}
+
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="รหัสไปรษณีย์">
+                                    <InputText
+                                        placeholder="รหัสไปรษณีย์"
+                                        value={selectedCar?.otherCreditorAddress?.postalCode ?? undefined}
+                                        maxLength={5}
+                                        onChange={(e) =>
+                                            handleChange(["otherCreditorAddress", "postalCode"], e)
+                                        }
+
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+                                <BaseForm label="โทรศัพท์">
+                                    <InputText
+                                        placeholder="เบอร์โทร"
+                                        maxLength={10}
+                                        value={selectedCar?.otherCreditorIndividual?.phoneNumber ?? undefined}
+                                        onChange={(e) => handleChange(["otherCreditorIndividual", "phoneNumber"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+
+
+
+                            </>)}
+                            {creditorType === "JURISTIC" && (<>
+                                {/* ================= ข้อมูลนิติบุคคล ================= */}
+                                <div></div>
+
+                                <BaseForm label="ประเภทนิติบุคคล" >
+                                    <Dropdown
+                                        data={juristicTypeDropDown}
+                                        placeholder="เลือกประเภทนิติบุคคล"
+                                        value={
+                                            selectedCar?.otherCreditorJuristic?.juristicTypeId ??
+                                            undefined
+                                        }
+                                        labelKey="juristicName"
+                                        valueKey="juristicTypeId"
+                                        onChange={(val) => handleChange(["otherCreditorJuristic", "juristicTypeId"], val)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="ระบุประเภทนิติบุคคลอื่นๆ">
+                                    <InputText
+                                        placeholder="ระบุประเภทนิติบุคคลอื่นๆ"
+                                        value={
+                                            selectedCar?.otherCreditorJuristic?.juristicTypeOtherValue ??
+                                            undefined
+                                        }
+                                        onChange={(val) => handleChange(["otherCreditorJuristic", "juristicTypeOtherValue"], val)}
+                                        disabled={((!Is) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
+                                    />
+                                </BaseForm>
+
+
+                                <BaseForm label="ประเทศที่จดทะเบียนนิติบุคคล" >
+                                    <Dropdown
+                                        data={nationalityDropDown}
+                                        placeholder="ประเทศที่จดทะเบียนนิติบุคคล"
+                                        value={
+
+                                            selectedCar?.otherCreditorJuristic?.registeredCountryId ??
+                                            undefined
+                                        }
+                                        labelKey="nationalityTh"
+                                        valueKey="countryId"
+                                        onChange={(val) => handleChange(["otherCreditorJuristic", "registeredCountryId"], val)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="เลขทะเบียนนิติบุคคล" >
+                                    <InputText
+                                        placeholder="เลขทะเบียนนิติบุคคล"
+                                        value={
+                                            selectedCar?.otherCreditorJuristic?.registrationNumber ??
+                                            undefined
+                                        }
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                        onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="ชื่อนิติบุคคล" >
+                                    <InputText
+                                        placeholder="ชื่อนิติบุคคล"
+                                        value={
+                                            selectedCar?.otherCreditorJuristic?.juristicNameTh ??
+                                            undefined
+                                        }
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                        onChange={(val) => handleChange(["otherCreditorJuristic", "juristicNameTh"], val)} />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="เลขที่">
+                                    <InputText
+                                        placeholder="เลขที่"
+                                        value={selectedCar?.otherCreditorAddress?.addressNumber ?? undefined}
+                                        maxLength={51}
+                                        onChange={(val) =>
+                                            handleChange(["otherCreditorAddress", "addressNumber"], val)
+                                        }
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="หมู่">
+                                    <InputText
+                                        placeholder="หมู่"
+                                        value={selectedCar?.otherCreditorAddress?.moo ?? undefined}
+                                        maxLength={51}
+                                        onChange={(val) =>
+                                            handleChange(["otherCreditorAddress", "moo"], val)
+                                        }
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+                                <BaseForm label="อาคาร">
+                                    <InputText
+                                        placeholder="อาคาร"
+                                        value={selectedCar?.otherCreditorAddress?.building ?? undefined}
+                                        maxLength={51}
+                                        onChange={(e) => handleChange(["otherCreditorAddress", "building"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+                                <BaseForm label="เลขที่ห้อง">
+                                    <InputText
+                                        placeholder="เลขที่ห้อง"
+                                        value={selectedCar?.otherCreditorAddress?.roomNumber ?? undefined}
+                                        maxLength={51}
+                                        onChange={(e) => handleChange(["otherCreditorAddress", "roomNumber"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+                                <BaseForm label="ชั้นที่">
+                                    <InputText
+                                        placeholder="ชั้นที่"
+                                        value={selectedCar?.otherCreditorAddress?.floor ?? undefined}
+                                        maxLength={51}
+                                        onChange={(e) => handleChange(["otherCreditorAddress", "floor"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+                                <BaseForm label="หมู่บ้าน">
+                                    <InputText
+                                        placeholder="หมู่บ้าน"
+                                        value={selectedCar?.otherCreditorAddress?.village ?? undefined}
+                                        maxLength={51}
+                                        onChange={(e) => handleChange(["otherCreditorAddress", "village"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+                                <BaseForm label="ตรอก/ซอย">
+                                    <InputText
+                                        placeholder="ตรอก/ซอย"
+                                        value={selectedCar?.otherCreditorAddress?.alley ?? undefined}
+                                        maxLength={51}
+                                        onChange={(e) => handleChange(["otherCreditorAddress", "alley"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+                                <BaseForm label="ถนน">
+                                    <InputText
+                                        placeholder="ถนน"
+                                        value={selectedCar?.otherCreditorAddress?.road ?? undefined}
+                                        maxLength={51}
+                                        onChange={(e) => handleChange(["otherCreditorAddress", "road"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+                                <BaseForm label="จังหวัด">
+                                    <Dropdown
+                                        data={provinceDropDown}
+                                        value={
+                                            selectedCar?.otherCreditorAddress?.provinceId ??
+                                            undefined
+                                        }
+                                        onChange={(val, data) => {
+                                            const prevProvinceId = selectedCar?.otherCreditorAddress?.provinceId;
+
+                                            // ถ้าเลือกค่าใหม่ (หรือเลือกจาก list)
+                                            const nextProvinceId = data ? data.provinceId : undefined;
+
+                                            // set จังหวัด
+                                            handleChange(["otherCreditorAddress", "provinceId"], nextProvinceId);
+
+                                            // ✅ ถ้าเปลี่ยนจังหวัดจริง ๆ ให้ล้าง chain ลงไปทั้งหมด
+                                            if (nextProvinceId !== prevProvinceId) {
+                                                handleChange(["otherCreditorAddress", "districtId"], undefined);
+                                                handleChange(["otherCreditorAddress", "subDistrictId"], undefined);
+                                                handleChange(["otherCreditorAddress", "postalCode"], undefined);
+
+                                                setDistrictTypeDropDown([]);
+                                                setSubDistrictDropDown([]);
+                                            }
+                                        }}
+                                        labelKey="dbdProvinceName"
+                                        valueKey="provinceId"
+                                        placeholder="เลือกจังหวัด"
+                                        onClear={() => {
+                                            handleChange(
+                                                ["otherCreditorAddress", "provinceId"],
+                                                undefined
+                                            );
+                                            handleChange(
+                                                ["otherCreditorAddress", "districtId"],
+                                                undefined
+                                            );
+                                            handleChange(
+                                                ["otherCreditorAddress", "subDistrictId"],
+                                                undefined
+                                            );
+                                            handleChange(
+                                                ["otherCreditorAddress", "postalCode"],
+                                                undefined
+                                            );
+                                        }}
+
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="อำเภอ/เขต">
+                                    <Dropdown
+                                        data={districtDropDown}
+                                        value={
+                                            selectedCar?.otherCreditorAddress?.districtId ??
+                                            undefined
+                                        }
+                                        onChange={(val) => {
+                                            const prevDistrictId = selectedCar?.otherCreditorAddress?.districtId;
+                                            const nextDistrictId = val ?? undefined;
+
+                                            handleChange(["otherCreditorAddress", "districtId"], nextDistrictId);
+
+                                            // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
+                                            if (nextDistrictId !== prevDistrictId) {
+                                                handleChange(["otherCreditorAddress", "subDistrictId"], undefined);
+                                                handleChange(["otherCreditorAddress", "postalCode"], undefined);
+                                                setSubDistrictDropDown([]);
+                                            }
+                                        }
+                                        }
+                                        labelKey="dbdDistrictName"
+                                        valueKey="districtId"
+                                        placeholder="เลือกอำเภอ/เขต"
+                                        onClear={() => {
+                                            handleChange(
+                                                ["otherCreditorAddress", "districtId"],
+                                                undefined
+                                            );
+                                            handleChange(
+                                                ["otherCreditorAddress", "subDistrictId"],
+                                                undefined
+                                            );
+                                            handleChange(
+                                                ["otherCreditorAddress", "postalCode"],
+                                                undefined
+                                            );
+                                        }}
+                                        onOpen={() => {
+                                            if (
+                                                !selectedCar?.otherCreditorAddress?.provinceId
+                                            ) {
+                                                setDistrictTypeDropDown([]);
+                                                setSubDistrictDropDown([]);
+                                            } else {
+                                                RequestFormService.getRegistrationCreate(undefined,
+                                                    selectedCar?.otherCreditorAddress?.provinceId, undefined
+                                                )
+                                                    .then((res) => {
+                                                        setDistrictTypeDropDown(res.districts);
+                                                    })
+                                                    .catch((err) => {
+                                                        error({ title: err.error });
+                                                    });
+                                            }
+                                        }}
+
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="ตำบล/แขวง">
+                                    <Dropdown
+                                        data={subDistrictDropDown}
+                                        value={
+                                            selectedCar?.otherCreditorAddress?.subDistrictId ??
+                                            undefined
+                                        }
+                                        onChange={(val, data) => {
+                                            handleChange(
+                                                ["otherCreditorAddress", "subDistrictId"],
+                                                val
+                                            )
+                                            handleChange(["otherCreditorAddress", "postalCode"], data?.postalCode);
+                                        }}
+                                        labelKey="dbdSubDistrictName"
+                                        valueKey="subDistrictId"
+                                        placeholder="เลือกตำบล/แขวง"
+                                        onClear={() => {
+                                            handleChange(
+                                                ["otherCreditorAddress", "subDistrictId"],
+                                                undefined
+                                            );
+                                            handleChange(
+                                                ["otherCreditorAddress", "postalCode"],
+                                                undefined
+                                            );
+                                        }}
+                                        onOpen={() => {
+                                            if (
+                                                !selectedCar?.otherCreditorAddress?.districtId
+                                            ) {
+                                                setSubDistrictDropDown([]);
+                                            } else {
+                                                RequestFormService.getRegistrationCreate(undefined, undefined,
+                                                    selectedCar?.otherCreditorAddress?.districtId
+                                                )
+                                                    .then((res) => {
+                                                        setSubDistrictDropDown(res.subDistricts);
+                                                    })
+                                                    .catch((err) => {
+                                                        error({ title: err.error });
+                                                    });
+                                            }
+                                        }}
+
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+
+
+                                <BaseForm label="รหัสไปรษณีย์">
+                                    <InputText
+                                        placeholder="รหัสไปรษณีย์"
+                                        value={selectedCar?.otherCreditorAddress?.postalCode ?? undefined}
+                                        maxLength={5}
+                                        onChange={(e) =>
+                                            handleChange(["otherCreditorAddress", "postalCode"], e)
+                                        }
+
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+
+                                <BaseForm label="โทรศัพท์">
+                                    <InputText
+                                        placeholder="เบอร์โทร"
+                                        maxLength={10}
+                                        value={selectedCar?.otherCreditorIndividual?.phoneNumber ?? undefined}
+                                        onChange={(e) => handleChange(["otherCreditorIndividual", "phoneNumber"], e)}
+                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                    />
+                                </BaseForm>
+                            </>)}
+                        </>)}
                     </div>
                 </div>
-                <div></div>
 
-                {showForm && (<>
-                    <div className="w-[calc(100%-8px)]">
-                        <BaseForm label="ประเภทเจ้าหนี้บุริมสิทธิ">
-                            <div className="flex gap-6 pl-2 pt-1">
-                                <SingleRadio
-                                    id="person"
-                                    value="PERSON"
-                                    label="บุคคลธรรมดา"
-                                    selectedValue={creditorType}
-                                    onChange={(e) => {
-                                        handleChange(
-                                            ["otherCreditorPersonType", "personTypeId"],
-                                            1
-                                        )
-                                    }}
-                                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
 
-                                />
-                                <SingleRadio
-                                    id="juristic"
-                                    value="JURISTIC"
-                                    label="นิติบุคคล"
-                                    selectedValue={creditorType}
-                                    onChange={(e) => {
-                                        handleChange(
-                                            ["otherCreditorPersonType", "personTypeId"],
-                                            2
-                                        )
-                                    }}
-                                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-
-                                />
-                            </div>
-                        </BaseForm>
-                    </div>
-
-                    {creditorType === "PERSON" && (<>
-                        <div></div>
-                        <BaseForm className="col-span-2" label="สัญชาติ">
-                            <Dropdown
-                                data={nationalityDropDown}
-                                value={selectedCar?.otherCreditorIndividual?.nationalityId ?? undefined}
-                                onChange={(val) =>
-                                    handleChange(["otherCreditorIndividual", "nationalityId"], val)
-                                }
-                                labelKey="nationalityTh"
-                                valueKey="countryId"
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-                        <div></div>
-
-                        <BaseForm label="หลักฐานแสดงตัวตน">
-                            <Dropdown
-                                data={identificationDropDown}
-                                value={selectedCar?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId ?? undefined}
-                                onChange={(val) =>
-                                    handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeId"], val)
-                                }
-                                labelKey="identificationDocumentTypeTh"
-                                valueKey="identificationDocumentTypeId"
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-                        <BaseForm label="ระบุหลักฐานแสดงตัวตน กรณีบัตรอื่นๆ">
-                            <InputText
-                                placeholder="ระบุหลักฐานแสดงตัวตน กรณีบัตรอื่นๆ"
-                                value={selectedCar?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
-                                maxLength={51}
-                                onChange={(val) =>
-                                    handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], val)
-                                }
-                                disabled={((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) || identification}
-                            />
-                        </BaseForm>
-
-
-
-
-                        <BaseForm label="เลขที่หลักฐานแสดงตัวตน">
-                            <InputText
-                                placeholder="เลขที่หลักฐานแสดงตัวตน"
-                                value={selectedCar?.otherCreditorIndividual?.identificationDocument?.value ?? undefined}
-                                maxLength={51}
-                                onChange={(val) =>
-                                    handleChange(["otherCreditorIndividual", "identificationDocument", "value"], val)
-                                }
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="วันหมดอายุหลักฐานแสดงตัวตน">
-                            <DatePicker
-                                pickerType="date"
-                                placeholder="วันหมดอายุหลักฐานแสดงตัวตน"
-                                value={selectedCar?.otherCreditorIndividual?.identificationDocument?.expiredDate ?? ""}
-                                onChange={(date: Dayjs, dateString: string | string[]) =>
-                                    handleChange(["otherCreditorIndividual", "identificationDocument", "expiredDate"], date?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
-                                }
-                                onClear={() => {
-                                    handleChange(["otherCreditorIndividual", "identificationDocument", "expiredDate"], undefined);
-                                }}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-                        <BaseForm label="คำนำหน้า">
-                            <Dropdown
-                                data={prefixDropDown}
-                                value={selectedCar?.otherCreditorIndividual?.prefixThId ?? undefined}
-                                labelKey="dbdPrefixNameTh"
-                                valueKey="prefixId"
-                                onChange={(val) =>
-                                    handleChange(["otherCreditorIndividual", "prefixThId"], val)
-                                }
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-                        <div></div>
-
-                        <BaseForm label="ชื่อ">
-                            <InputText
-                                placeholder="ชื่อ"
-                                value={selectedCar?.otherCreditorIndividual?.firstNameTh ?? undefined}
-                                maxLength={51}
-                                onChange={(val) =>
-                                    handleChange(["otherCreditorIndividual", "firstNameTh"], val)
-                                }
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-                        <BaseForm label="นามสกุล">
-                            <InputText
-                                placeholder="ชื่อ"
-                                value={selectedCar?.otherCreditorIndividual?.lastNameTh ?? undefined}
-                                maxLength={51}
-                                onChange={(val) =>
-                                    handleChange(["otherCreditorIndividual", "lastNameTh"], val)
-                                }
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="เลขที่">
-                            <InputText
-                                placeholder="เลขที่"
-                                value={selectedCar?.otherCreditorAddress?.addressNumber ?? undefined}
-                                maxLength={51}
-                                onChange={(val) =>
-                                    handleChange(["otherCreditorAddress", "addressNumber"], val)
-                                }
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="หมู่">
-                            <InputText
-                                placeholder="หมู่"
-                                value={selectedCar?.otherCreditorAddress?.moo ?? undefined}
-                                maxLength={51}
-                                onChange={(val) =>
-                                    handleChange(["otherCreditorAddress", "moo"], val)
-                                }
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-                        <BaseForm label="อาคาร">
-                            <InputText
-                                placeholder="อาคาร"
-                                value={selectedCar?.otherCreditorAddress?.building ?? undefined}
-                                maxLength={51}
-                                onChange={(e) => handleChange(["otherCreditorAddress", "building"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-                        <BaseForm label="เลขที่ห้อง">
-                            <InputText
-                                placeholder="เลขที่ห้อง"
-                                value={selectedCar?.otherCreditorAddress?.roomNumber ?? undefined}
-                                maxLength={51}
-                                onChange={(e) => handleChange(["otherCreditorAddress", "roomNumber"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-                        <BaseForm label="ชั้นที่">
-                            <InputText
-                                placeholder="ชั้นที่"
-                                value={selectedCar?.otherCreditorAddress?.floor ?? undefined}
-                                maxLength={51}
-                                onChange={(e) => handleChange(["otherCreditorAddress", "floor"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-                        <BaseForm label="หมู่บ้าน">
-                            <InputText
-                                placeholder="หมู่บ้าน"
-                                value={selectedCar?.otherCreditorAddress?.village ?? undefined}
-                                maxLength={51}
-                                onChange={(e) => handleChange(["otherCreditorAddress", "village"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-                        <BaseForm label="ตรอก/ซอย">
-                            <InputText
-                                placeholder="ตรอก/ซอย"
-                                value={selectedCar?.otherCreditorAddress?.alley ?? undefined}
-                                maxLength={51}
-                                onChange={(e) => handleChange(["otherCreditorAddress", "alley"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-                        <BaseForm label="ถนน">
-                            <InputText
-                                placeholder="ถนน"
-                                value={selectedCar?.otherCreditorAddress?.road ?? undefined}
-                                maxLength={51}
-                                onChange={(e) => handleChange(["otherCreditorAddress", "road"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-                        <BaseForm label="จังหวัด">
-                            <Dropdown
-                                data={provinceDropDown}
-                                value={
-                                    selectedCar?.otherCreditorAddress?.provinceId ??
-                                    undefined
-                                }
-                                onChange={(val, data) => {
-                                    const prevProvinceId = selectedCar?.otherCreditorAddress?.provinceId;
-
-                                    // ถ้าเลือกค่าใหม่ (หรือเลือกจาก list)
-                                    const nextProvinceId = data ? data.provinceId : undefined;
-
-                                    // set จังหวัด
-                                    handleChange(["otherCreditorAddress", "provinceId"], nextProvinceId);
-
-                                    // ✅ ถ้าเปลี่ยนจังหวัดจริง ๆ ให้ล้าง chain ลงไปทั้งหมด
-                                    if (nextProvinceId !== prevProvinceId) {
-                                        handleChange(["otherCreditorAddress", "districtId"], undefined);
-                                        handleChange(["otherCreditorAddress", "subDistrictId"], undefined);
-                                        handleChange(["otherCreditorAddress", "postalCode"], undefined);
-
-                                        setDistrictTypeDropDown([]);
-                                        setSubDistrictDropDown([]);
-                                    }
-                                }}
-                                labelKey="dbdProvinceName"
-                                valueKey="provinceId"
-                                placeholder="เลือกจังหวัด"
-                                onClear={() => {
-                                    handleChange(
-                                        ["otherCreditorAddress", "provinceId"],
-                                        undefined
-                                    );
-                                    handleChange(
-                                        ["otherCreditorAddress", "districtId"],
-                                        undefined
-                                    );
-                                    handleChange(
-                                        ["otherCreditorAddress", "subDistrictId"],
-                                        undefined
-                                    );
-                                    handleChange(
-                                        ["otherCreditorAddress", "postalCode"],
-                                        undefined
-                                    );
-                                }}
-
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="อำเภอ/เขต">
-                            <Dropdown
-                                data={districtDropDown}
-                                value={
-                                    selectedCar?.otherCreditorAddress?.districtId ??
-                                    undefined
-                                }
-                                onChange={(val) => {
-                                    const prevDistrictId = selectedCar?.otherCreditorAddress?.districtId;
-                                    const nextDistrictId = val ?? undefined;
-
-                                    handleChange(["otherCreditorAddress", "districtId"], nextDistrictId);
-
-                                    // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
-                                    if (nextDistrictId !== prevDistrictId) {
-                                        handleChange(["otherCreditorAddress", "subDistrictId"], undefined);
-                                        handleChange(["otherCreditorAddress", "postalCode"], undefined);
-                                        setSubDistrictDropDown([]);
-                                    }
-                                }
-                                }
-                                labelKey="dbdDistrictName"
-                                valueKey="districtId"
-                                placeholder="เลือกอำเภอ/เขต"
-                                onClear={() => {
-                                    handleChange(
-                                        ["otherCreditorAddress", "districtId"],
-                                        undefined
-                                    );
-                                    handleChange(
-                                        ["otherCreditorAddress", "subDistrictId"],
-                                        undefined
-                                    );
-                                    handleChange(
-                                        ["otherCreditorAddress", "postalCode"],
-                                        undefined
-                                    );
-                                }}
-                                onOpen={() => {
-                                    if (
-                                        !selectedCar?.otherCreditorAddress?.provinceId
-                                    ) {
-                                        setDistrictTypeDropDown([]);
-                                        setSubDistrictDropDown([]);
-                                    } else {
-                                        RequestFormService.getRegistrationCreate(undefined,
-                                            selectedCar?.otherCreditorAddress?.provinceId, undefined
-                                        )
-                                            .then((res) => {
-                                                setDistrictTypeDropDown(res.districts);
-                                            })
-                                            .catch((err) => {
-                                                error({ title: err.error });
-                                            });
-                                    }
-                                }}
-
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="ตำบล/แขวง">
-                            <Dropdown
-                                data={subDistrictDropDown}
-                                value={
-                                    selectedCar?.otherCreditorAddress?.subDistrictId ??
-                                    undefined
-                                }
-                                onChange={(val, data) => {
-                                    handleChange(
-                                        ["otherCreditorAddress", "subDistrictId"],
-                                        val
-                                    )
-                                    handleChange(["otherCreditorAddress", "postalCode"], data?.postalCode);
-                                }}
-                                labelKey="dbdSubDistrictName"
-                                valueKey="subDistrictId"
-                                placeholder="เลือกตำบล/แขวง"
-                                onClear={() => {
-                                    handleChange(
-                                        ["otherCreditorAddress", "subDistrictId"],
-                                        undefined
-                                    );
-                                    handleChange(
-                                        ["otherCreditorAddress", "postalCode"],
-                                        undefined
-                                    );
-                                }}
-                                onOpen={() => {
-                                    if (
-                                        !selectedCar?.otherCreditorAddress?.districtId
-                                    ) {
-                                        setSubDistrictDropDown([]);
-                                    } else {
-                                        RequestFormService.getRegistrationCreate(undefined, undefined,
-                                            selectedCar?.otherCreditorAddress?.districtId
-                                        )
-                                            .then((res) => {
-                                                setSubDistrictDropDown(res.subDistricts);
-                                            })
-                                            .catch((err) => {
-                                                error({ title: err.error });
-                                            });
-                                    }
-                                }}
-
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="รหัสไปรษณีย์">
-                            <InputText
-                                placeholder="รหัสไปรษณีย์"
-                                value={selectedCar?.otherCreditorAddress?.postalCode ?? undefined}
-                                maxLength={5}
-                                onChange={(e) =>
-                                    handleChange(["otherCreditorAddress", "postalCode"], e)
-                                }
-
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-                        <BaseForm label="โทรศัพท์">
-                            <InputText
-                                placeholder="เบอร์โทร"
-                                maxLength={10}
-                                value={selectedCar?.otherCreditorIndividual?.phoneNumber ?? undefined}
-                                onChange={(e) => handleChange(["otherCreditorIndividual", "phoneNumber"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-
-
-
-                    </>)}
-                    {creditorType === "JURISTIC" && (<>
-                        {/* ================= ข้อมูลนิติบุคคล ================= */}
-                        <div></div>
-
-                        <BaseForm label="ประเภทนิติบุคคล" >
-                            <Dropdown
-                                data={juristicTypeDropDown}
-                                placeholder="เลือกประเภทนิติบุคคล"
-                                value={
-                                    selectedCar?.otherCreditorJuristic?.juristicTypeId ??
-                                    undefined
-                                }
-                                labelKey="juristicName"
-                                valueKey="juristicTypeId"
-                                onChange={(val) => handleChange(["otherCreditorJuristic", "juristicTypeId"], val)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="ระบุประเภทนิติบุคคลอื่นๆ">
-                            <InputText
-                                placeholder="ระบุประเภทนิติบุคคลอื่นๆ"
-                                value={
-                                    selectedCar?.otherCreditorJuristic?.juristicTypeOtherValue ??
-                                    undefined
-                                }
-                                onChange={(val) => handleChange(["otherCreditorJuristic", "juristicTypeOtherValue"], val)}
-                                disabled={((!Is) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
-                            />
-                        </BaseForm>
-
-
-                        <BaseForm label="ประเทศที่จดทะเบียนนิติบุคคล" >
-                            <Dropdown
-                                data={nationalityDropDown}
-                                placeholder="ประเทศที่จดทะเบียนนิติบุคคล"
-                                value={
-
-                                    selectedCar?.otherCreditorJuristic?.registeredCountryId ??
-                                    undefined
-                                }
-                                labelKey="nationalityTh"
-                                valueKey="countryId"
-                                onChange={(val) => handleChange(["otherCreditorJuristic", "registeredCountryId"], val)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="เลขทะเบียนนิติบุคคล" >
-                            <InputText
-                                placeholder="เลขทะเบียนนิติบุคคล"
-                                value={
-                                    selectedCar?.otherCreditorJuristic?.registrationNumber ??
-                                    undefined
-                                }
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                onChange={(val) => handleChange(["otherCreditorJuristic", "registrationNumber"], val)} />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="ชื่อนิติบุคคล" >
-                            <InputText
-                                placeholder="ชื่อนิติบุคคล"
-                                value={
-                                    selectedCar?.otherCreditorJuristic?.juristicNameTh ??
-                                    undefined
-                                }
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                onChange={(val) => handleChange(["otherCreditorJuristic", "juristicNameTh"], val)} />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="เลขที่">
-                            <InputText
-                                placeholder="เลขที่"
-                                value={selectedCar?.otherCreditorAddress?.addressNumber ?? undefined}
-                                maxLength={51}
-                                onChange={(val) =>
-                                    handleChange(["otherCreditorAddress", "addressNumber"], val)
-                                }
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="หมู่">
-                            <InputText
-                                placeholder="หมู่"
-                                value={selectedCar?.otherCreditorAddress?.moo ?? undefined}
-                                maxLength={51}
-                                onChange={(val) =>
-                                    handleChange(["otherCreditorAddress", "moo"], val)
-                                }
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-                        <BaseForm label="อาคาร">
-                            <InputText
-                                placeholder="อาคาร"
-                                value={selectedCar?.otherCreditorAddress?.building ?? undefined}
-                                maxLength={51}
-                                onChange={(e) => handleChange(["otherCreditorAddress", "building"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-                        <BaseForm label="เลขที่ห้อง">
-                            <InputText
-                                placeholder="เลขที่ห้อง"
-                                value={selectedCar?.otherCreditorAddress?.roomNumber ?? undefined}
-                                maxLength={51}
-                                onChange={(e) => handleChange(["otherCreditorAddress", "roomNumber"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-                        <BaseForm label="ชั้นที่">
-                            <InputText
-                                placeholder="ชั้นที่"
-                                value={selectedCar?.otherCreditorAddress?.floor ?? undefined}
-                                maxLength={51}
-                                onChange={(e) => handleChange(["otherCreditorAddress", "floor"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-                        <BaseForm label="หมู่บ้าน">
-                            <InputText
-                                placeholder="หมู่บ้าน"
-                                value={selectedCar?.otherCreditorAddress?.village ?? undefined}
-                                maxLength={51}
-                                onChange={(e) => handleChange(["otherCreditorAddress", "village"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-                        <BaseForm label="ตรอก/ซอย">
-                            <InputText
-                                placeholder="ตรอก/ซอย"
-                                value={selectedCar?.otherCreditorAddress?.alley ?? undefined}
-                                maxLength={51}
-                                onChange={(e) => handleChange(["otherCreditorAddress", "alley"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-                        <BaseForm label="ถนน">
-                            <InputText
-                                placeholder="ถนน"
-                                value={selectedCar?.otherCreditorAddress?.road ?? undefined}
-                                maxLength={51}
-                                onChange={(e) => handleChange(["otherCreditorAddress", "road"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-                        <BaseForm label="จังหวัด">
-                            <Dropdown
-                                data={provinceDropDown}
-                                value={
-                                    selectedCar?.otherCreditorAddress?.provinceId ??
-                                    undefined
-                                }
-                                onChange={(val, data) => {
-                                    const prevProvinceId = selectedCar?.otherCreditorAddress?.provinceId;
-
-                                    // ถ้าเลือกค่าใหม่ (หรือเลือกจาก list)
-                                    const nextProvinceId = data ? data.provinceId : undefined;
-
-                                    // set จังหวัด
-                                    handleChange(["otherCreditorAddress", "provinceId"], nextProvinceId);
-
-                                    // ✅ ถ้าเปลี่ยนจังหวัดจริง ๆ ให้ล้าง chain ลงไปทั้งหมด
-                                    if (nextProvinceId !== prevProvinceId) {
-                                        handleChange(["otherCreditorAddress", "districtId"], undefined);
-                                        handleChange(["otherCreditorAddress", "subDistrictId"], undefined);
-                                        handleChange(["otherCreditorAddress", "postalCode"], undefined);
-
-                                        setDistrictTypeDropDown([]);
-                                        setSubDistrictDropDown([]);
-                                    }
-                                }}
-                                labelKey="dbdProvinceName"
-                                valueKey="provinceId"
-                                placeholder="เลือกจังหวัด"
-                                onClear={() => {
-                                    handleChange(
-                                        ["otherCreditorAddress", "provinceId"],
-                                        undefined
-                                    );
-                                    handleChange(
-                                        ["otherCreditorAddress", "districtId"],
-                                        undefined
-                                    );
-                                    handleChange(
-                                        ["otherCreditorAddress", "subDistrictId"],
-                                        undefined
-                                    );
-                                    handleChange(
-                                        ["otherCreditorAddress", "postalCode"],
-                                        undefined
-                                    );
-                                }}
-
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="อำเภอ/เขต">
-                            <Dropdown
-                                data={districtDropDown}
-                                value={
-                                    selectedCar?.otherCreditorAddress?.districtId ??
-                                    undefined
-                                }
-                                onChange={(val) => {
-                                    const prevDistrictId = selectedCar?.otherCreditorAddress?.districtId;
-                                    const nextDistrictId = val ?? undefined;
-
-                                    handleChange(["otherCreditorAddress", "districtId"], nextDistrictId);
-
-                                    // ✅ ถ้าเปลี่ยนอำเภอจริง ๆ → ล้างตำบล/รหัสไปรษณีย์
-                                    if (nextDistrictId !== prevDistrictId) {
-                                        handleChange(["otherCreditorAddress", "subDistrictId"], undefined);
-                                        handleChange(["otherCreditorAddress", "postalCode"], undefined);
-                                        setSubDistrictDropDown([]);
-                                    }
-                                }
-                                }
-                                labelKey="dbdDistrictName"
-                                valueKey="districtId"
-                                placeholder="เลือกอำเภอ/เขต"
-                                onClear={() => {
-                                    handleChange(
-                                        ["otherCreditorAddress", "districtId"],
-                                        undefined
-                                    );
-                                    handleChange(
-                                        ["otherCreditorAddress", "subDistrictId"],
-                                        undefined
-                                    );
-                                    handleChange(
-                                        ["otherCreditorAddress", "postalCode"],
-                                        undefined
-                                    );
-                                }}
-                                onOpen={() => {
-                                    if (
-                                        !selectedCar?.otherCreditorAddress?.provinceId
-                                    ) {
-                                        setDistrictTypeDropDown([]);
-                                        setSubDistrictDropDown([]);
-                                    } else {
-                                        RequestFormService.getRegistrationCreate(undefined,
-                                            selectedCar?.otherCreditorAddress?.provinceId, undefined
-                                        )
-                                            .then((res) => {
-                                                setDistrictTypeDropDown(res.districts);
-                                            })
-                                            .catch((err) => {
-                                                error({ title: err.error });
-                                            });
-                                    }
-                                }}
-
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="ตำบล/แขวง">
-                            <Dropdown
-                                data={subDistrictDropDown}
-                                value={
-                                    selectedCar?.otherCreditorAddress?.subDistrictId ??
-                                    undefined
-                                }
-                                onChange={(val, data) => {
-                                    handleChange(
-                                        ["otherCreditorAddress", "subDistrictId"],
-                                        val
-                                    )
-                                    handleChange(["otherCreditorAddress", "postalCode"], data?.postalCode);
-                                }}
-                                labelKey="dbdSubDistrictName"
-                                valueKey="subDistrictId"
-                                placeholder="เลือกตำบล/แขวง"
-                                onClear={() => {
-                                    handleChange(
-                                        ["otherCreditorAddress", "subDistrictId"],
-                                        undefined
-                                    );
-                                    handleChange(
-                                        ["otherCreditorAddress", "postalCode"],
-                                        undefined
-                                    );
-                                }}
-                                onOpen={() => {
-                                    if (
-                                        !selectedCar?.otherCreditorAddress?.districtId
-                                    ) {
-                                        setSubDistrictDropDown([]);
-                                    } else {
-                                        RequestFormService.getRegistrationCreate(undefined, undefined,
-                                            selectedCar?.otherCreditorAddress?.districtId
-                                        )
-                                            .then((res) => {
-                                                setSubDistrictDropDown(res.subDistricts);
-                                            })
-                                            .catch((err) => {
-                                                error({ title: err.error });
-                                            });
-                                    }
-                                }}
-
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-
-
-                        <BaseForm label="รหัสไปรษณีย์">
-                            <InputText
-                                placeholder="รหัสไปรษณีย์"
-                                value={selectedCar?.otherCreditorAddress?.postalCode ?? undefined}
-                                maxLength={5}
-                                onChange={(e) =>
-                                    handleChange(["otherCreditorAddress", "postalCode"], e)
-                                }
-
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-
-                        <BaseForm label="โทรศัพท์">
-                            <InputText
-                                placeholder="เบอร์โทร"
-                                maxLength={10}
-                                value={selectedCar?.otherCreditorIndividual?.phoneNumber ?? undefined}
-                                onChange={(e) => handleChange(["otherCreditorIndividual", "phoneNumber"], e)}
-                                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                            />
-                        </BaseForm>
-                    </>)}
-                </>)}
                 {modeChange && (
                     <div className="w-[calc(100%-8px)] ">
                         <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >

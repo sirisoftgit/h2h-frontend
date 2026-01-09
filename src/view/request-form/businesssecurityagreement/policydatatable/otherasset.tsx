@@ -142,7 +142,7 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                 <div className="w-full">
                     <div className="flex gap-4 mx-8 flex-wrap">
                         <div className="w-[calc(50%-8px)]">
-                            <BaseForm label="ชนิด/ประเภททรัพย์สินอื่น" required>
+                            <BaseForm label="ชนิด/ประเภททรัพย์สินอื่น" >
                                 <InputText
                                     placeholder="ชนิด/ประเภททรัพย์สินอื่น"
                                     value={selectedOtherAsset?.otherAssetDescription ?? ""}
