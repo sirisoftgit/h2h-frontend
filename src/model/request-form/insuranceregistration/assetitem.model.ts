@@ -366,10 +366,10 @@ export interface IAssetItemCar {
   isRegisteredNumber?: boolean;
   changeDetail?: string
   carPlateNumber?: string;
-  carRegisterdDate?: string;
+  carRegisteredDate?: string;
   registraName?: string;
   // chettleTypeId?: number
-  referanceCarDocumentDate?: string;
+  referenceCarDocumentDate?: string;
   carTypeId?: number;
   carBrand?: string;
   carModel?: string;
@@ -379,7 +379,7 @@ export interface IAssetItemCar {
   referanceCarDocumentNumber?: string;
 
   chassisNumber?: string;
-  manufactureYear?: number;
+  manufactureYear?: string;
   assetQuantity?: number;
   registraOrganization?: string;
   assetBahtAmount?: number;

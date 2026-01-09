@@ -310,9 +310,9 @@ export const Car: React.FC<ICarProps> = ({
             (
                 !selectedCar?.carPlateNumber ||
                 !selectedCar?.provinceId ||
-                !selectedCar?.carRegisterdDate ||
+                !selectedCar?.carRegisteredDate ||
                 !selectedCar?.registraName ||
-                !selectedCar?.referanceCarDocumentDate
+                !selectedCar?.referenceCarDocumentDate
             )) {
             return
         }
@@ -345,6 +345,8 @@ export const Car: React.FC<ICarProps> = ({
     const identification = selectedCar?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId !== 2
 
     const Is = selectedCar?.otherCreditorJuristic?.juristicTypeId === 10
+
+    const Cd =selectedCar?.referanceCarDocumentTypeID ===5
 
     return (
         <>
@@ -395,9 +397,9 @@ export const Car: React.FC<ICarProps> = ({
                                             (
                                                 (data.carPlateNumber || 0) == 0 ||
                                                 (data.provinceId || 0) == 0 ||
-                                                (data.carRegisterdDate || 0) == 0 ||
+                                                (data.carRegisteredDate || 0) == 0 ||
                                                 (data.registraName || 0) == 0 ||
-                                                (data.referanceCarDocumentDate || 0) == 0
+                                                (data.referenceCarDocumentDate || 0) == 0
                                             )
                                         ) ||
                                         (
@@ -499,12 +501,12 @@ export const Car: React.FC<ICarProps> = ({
                                     <DatePicker
                                         pickerType="date"
                                         placeholder="วันที่จดทะเบียนรถยนต์"
-                                        value={selectedCar?.carRegisterdDate ?? undefined}
+                                        value={selectedCar?.carRegisteredDate ?? undefined}
                                         onChange={(val: Dayjs | null) =>
-                                            handleChange("carRegisterdDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                                            handleChange("carRegisteredDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                                         }
                                         onClear={() => {
-                                            handleChange("carRegisterdDate", undefined);
+                                            handleChange("carRegisteredDate", undefined);
                                         }}
                                         required
                                         submited={submited || submitedlist}
@@ -527,13 +529,13 @@ export const Car: React.FC<ICarProps> = ({
                                     <DatePicker
                                         pickerType="date"
                                         placeholder="วันที่เอกสารอ้างอิง"
-                                        value={selectedCar?.referanceCarDocumentDate ?? undefined}
+                                        value={selectedCar?.referenceCarDocumentDate ?? undefined}
 
                                         onChange={(val: Dayjs | null) =>
-                                            handleChange("referanceCarDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                                            handleChange("referenceCarDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                                         }
                                         onClear={() => {
-                                            handleChange("referanceCarDocumentDate", undefined);
+                                            handleChange("referenceCarDocumentDate", undefined);
                                         }}
 
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -564,7 +566,7 @@ export const Car: React.FC<ICarProps> = ({
                                     <InputText
                                         placeholder="ประเภทเอกสารอ้างอิงอื่นๆ"
                                         value={selectedCar?.referanceCarDocumentOtherDetail || ""}
-                                        disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                        disabled={(!Cd) ||  (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange("referanceCarDocumentOtherDetail", val)} />
                                 </BaseForm>
 
@@ -580,13 +582,13 @@ export const Car: React.FC<ICarProps> = ({
                                     <DatePicker
                                         pickerType="date"
                                         placeholder="วันที่เอกสารอ้างอิง"
-                                        value={selectedCar?.referanceCarDocumentDate ?? undefined}
+                                        value={selectedCar?.referenceCarDocumentDate ?? undefined}
 
                                         onChange={(val: Dayjs | null) =>
-                                            handleChange("referanceCarDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                                            handleChange("referenceCarDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                                         }
                                         onClear={() => {
-                                            handleChange("referanceCarDocumentDate", undefined);
+                                            handleChange("referenceCarDocumentDate", undefined);
                                         }}
 
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -655,8 +657,9 @@ export const Car: React.FC<ICarProps> = ({
                                 placeholder="ปีผลิต"
                                 value={selectedCar?.manufactureYear?.toString() ?? ""}
                                 onChange={(val) =>
-                                    handleChange("manufactureYear", Number(val) || 0)
+                                    handleChange("manufactureYear", val)
                                 }
+                                maxLength={10}
                                 required
                                 submited={submited || submitedlist}
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -960,7 +963,7 @@ export const Car: React.FC<ICarProps> = ({
                         <BaseForm label="มูลค่าทรัพย์สิน (บาท)" required={true}>
                             <InputNumberFormat
                                 placeholder="มูลค่าทรัพย์สิน (บาท)"
-                                value={0}
+                                value={selectedCar.assetBahtAmount ?? 0}
                                 onChange={(val) =>
                                     handleChange("assetBahtAmount", val)
                                 }
@@ -974,16 +977,16 @@ export const Car: React.FC<ICarProps> = ({
 
                         <BaseForm label="มูลค่าทรัพย์สิน (ตัวอักษร)" required>
                             <InputText placeholder="มูลค่าทรัพย์สิน (ตัวอักษร)"
-                                value={CurrencyTextService.numberToThaiText(0)} disabled />
+                                value={CurrencyTextService.numberToThaiText(selectedCar.assetBahtAmount ?? 0)} disabled />
                         </BaseForm>
 
 
                         <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required={true}>
                             <InputNumberFormat
                                 placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
-                                value={0}
+                                value={selectedCar.guaranteeBahtAmount ?? 0}
                                 onChange={(val) =>
-                                    handleChange("assetBahtAmount", val)
+                                    handleChange("guaranteeBahtAmount", val)
                                 }
                                 required
                                 submited={submited || submitedlist}
@@ -995,7 +998,7 @@ export const Car: React.FC<ICarProps> = ({
 
                         <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
                             <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
-                                value={CurrencyTextService.numberToThaiText(0)} disabled />
+                                value={CurrencyTextService.numberToThaiText(selectedCar.guaranteeBahtAmount ?? 0)} disabled />
                         </BaseForm>
 
                         <div className="col-span-2">
