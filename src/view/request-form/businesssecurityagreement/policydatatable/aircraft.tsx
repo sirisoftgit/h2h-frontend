@@ -31,11 +31,11 @@ interface IAircraftProps {
 
 const mockrstatus = [
     {
-        id: 1,
+        id: "L",
         option: "เช่าซื้อ (LEASING)"
     },
     {
-        id: 2,
+        id: "O",
         option: "เจ้าของ (OWNED)"
     },
 ];
@@ -339,7 +339,7 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                         {
                             header: "Serial Number", key: "serialNumber"
                         },
-                        { header: "ชนิดเครื่องยนต์", key: "engineTypeId" },
+                        { header: "ชนิดเครื่องยนต์", key: "engineType" },
                         { header: "หมายเลขเครื่องยนต์", key: "engineNumber" },
                         {
                             header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",
@@ -387,7 +387,7 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                             valueKey="assetTypeId"
                             // required
                             // submited={submited || submitedlist}
-                            onChange={(val) => {}}
+                            onChange={(val) => { }}
                             // disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                             disabled
                         />
@@ -444,10 +444,10 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                                 <InputText
                                     placeholder="ปีผลิต"
                                     value={
-                                        selectedAircraft?.manufacturingYear?.toString() ?? ""
+                                        selectedAircraft?.manufacturingYear ?? ""
                                     }
                                     onChange={(val) =>
-                                        handleChange("manufacturingYear", Number(val) || 0)
+                                        handleChange("manufacturingYear", val)
                                     }
 
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -458,10 +458,10 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                                 <InputNumberFormat
                                     placeholder="อายุ: ปี"
                                     value={
-                                        selectedAircraft?.ageYears ?? undefined
+                                        selectedAircraft?.ageYear ?? undefined
                                     }
                                     onChange={(val) =>
-                                        handleChange("ageYears", val)
+                                        handleChange("ageYear", val)
                                     }
                                     maxDecimal={0}
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -472,10 +472,10 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                                 <InputNumberFormat
                                     placeholder="อายุ: เดือน"
                                     value={
-                                        selectedAircraft?.ageMounths ?? undefined
+                                        selectedAircraft?.ageMonth ?? undefined
                                     }
                                     onChange={(val) =>
-                                        handleChange("ageMounths", val)
+                                        handleChange("ageMonth", val)
                                     }
                                     maxDecimal={0}
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -486,10 +486,10 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                                 <InputNumberFormat
                                     placeholder="อายุ: วัน"
                                     value={
-                                        selectedAircraft?.ageDays ?? undefined
+                                        selectedAircraft?.ageDay ?? undefined
                                     }
                                     onChange={(val) =>
-                                        handleChange("ageDays", val)
+                                        handleChange("ageDay", val)
                                     }
                                     maxDecimal={0}
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -497,15 +497,14 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                             </BaseForm>
 
                             <BaseForm label="ชนิดเครื่องยนต์"  >
-                                <Dropdown
-                                    data={[]}
+                                <InputText
+
                                     placeholder="ชนิดเครื่องยนต์"
-                                    value={selectedAircraft?.engineTypeId ?? ""
+                                    value={selectedAircraft?.engineType ?? ""
                                     }
-                                    labelKey="dbdProvinceName"
-                                    valueKey="provinceId"
+
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                    onChange={(val) => handleChange("engineTypeId", val)} />
+                                    onChange={(val) => handleChange("engineType", val)} />
                             </BaseForm>
 
                             <BaseForm label="หมายเลขเครื่องยนต์"  >
@@ -551,7 +550,7 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                                     placeholder="สถานะ"
                                     value={selectedAircraft?.ownStatus ?? ""}
                                     labelKey="option"
-                                    valueKey="option"
+                                    valueKey="id"
                                     onChange={(val) => handleChange("ownStatus", val)}
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 />
@@ -561,12 +560,12 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                                 <DatePicker
                                     pickerType="date"
                                     placeholder="วันที่จดทะเบียน"
-                                    value={selectedAircraft.aircraftRegistrationDate ?? undefined}
+                                    value={selectedAircraft.aircraftRegisteredDate ?? undefined}
                                     onChange={(val: Dayjs | null) =>
-                                        handleChange("aircraftRegistrationDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                                        handleChange("aircraftRegisteredDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                                     }
                                     onClear={() => {
-                                        handleChange("aircraftRegistrationDate", undefined);
+                                        handleChange("aircraftRegisteredDate", undefined);
                                     }}
 
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -640,11 +639,11 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                                 <Dropdown
                                     data={aircraftDocumentDropDown}
                                     placeholder="เลือกประเภทเอกสารอ้างอิง"
-                                    value={selectedAircraft?.referanceAircraftDocumentTypeId ?? ""}
+                                    value={selectedAircraft?.referenceAircraftDocumentTypeId ?? ""}
                                     labelKey="dbdAircraftDocumentTypeName"
                                     valueKey="aircraftDocumentTypeId"
 
-                                    onChange={(val) => handleChange("referanceAircraftDocumentTypeId", val)}
+                                    onChange={(val) => handleChange("referenceAircraftDocumentTypeId", val)}
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 />
                             </BaseForm>
@@ -652,23 +651,23 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                             <BaseForm label="เลขที่เอกสารอ้างอิง"  >
                                 <InputText
                                     placeholder="เลขที่เอกสารอ้างอิง"
-                                    value={selectedAircraft?.referanceAircraftDocumentNumber ?? ""
+                                    value={selectedAircraft?.referenceAircraftDocumentNumber ?? ""
                                     }
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                    onChange={(val) => handleChange("referanceAircraftDocumentNumber", val)} />
+                                    onChange={(val) => handleChange("referenceAircraftDocumentNumber", val)} />
                             </BaseForm>
 
                             <BaseForm label="วันที่เอกสารอ้างอิง">
                                 <DatePicker
                                     pickerType="date"
                                     placeholder="วันที่เอกสารอ้างอิง"
-                                    value={selectedAircraft?.referanceAircraftDocumentDate ?? undefined}
+                                    value={selectedAircraft?.referenceAircraftDocumentDate ?? undefined}
 
                                     onChange={(val: Dayjs | null) =>
-                                        handleChange("referanceAircraftDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                                        handleChange("referenceAircraftDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                                     }
                                     onClear={() => {
-                                        handleChange("referanceAircraftDocumentDate", undefined);
+                                        handleChange("referenceAircraftDocumentDate", undefined);
                                     }}
 
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}

@@ -545,57 +545,54 @@ export const Property: React.FC<IPropertyProps> = ({
                             {selectedProperty?.propertyDocumentTypeId === 1 && (<>
 
                                 <BaseForm label="เลขที่โฉนด" >
-                                    <InputNumberFormat
+                                    <InputText
                                         placeholder="เลขที่โฉนด"
                                         value={
-                                            selectedProperty?.propertyNumber ?? 0
+                                            selectedProperty?.propertyNumber ?? undefined
                                         }
                                         onChange={(e) =>
                                             handleChange("propertyNumber", e)
                                         }
-                                        maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
 
                                 <BaseForm label="ระวาง" >
-                                    <InputNumberFormat
+                                    <InputText
                                         placeholder="ระวาง"
                                         value={
-                                            selectedProperty?.utmMap ?? 0
+                                            selectedProperty?.utmMap ?? undefined
                                         }
                                         onChange={(e) =>
                                             handleChange("utmMap", e)
                                         }
-                                        maxDecimal={0}
+
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
 
                                 <BaseForm label="เลขที่ดิน" >
-                                    <InputNumberFormat
+                                    <InputText
                                         placeholder="เลขที่ดิน"
                                         value={
-                                            selectedProperty?.umtLandNumber ?? 0
+                                            selectedProperty?.umtLandNumber ?? undefined
                                         }
                                         onChange={(e) =>
                                             handleChange("umtLandNumber", e)
                                         }
-                                        maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
 
                                 <BaseForm label="หน้าสำรวจ" >
-                                    <InputNumberFormat
+                                    <InputText
                                         placeholder="หน้าสำรวจ"
                                         value={
-                                            selectedProperty?.surveyNumber ?? 0
+                                            selectedProperty?.surveyNumber ?? undefined
                                         }
                                         onChange={(e) =>
                                             handleChange("surveyNumber", e)
                                         }
-                                        maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
@@ -605,17 +602,16 @@ export const Property: React.FC<IPropertyProps> = ({
                             {selectedProperty?.propertyDocumentTypeId === 2 && (<>
 
                                 <BaseForm label="เลขที่ดิน" required={true}>
-                                    <InputNumberFormat
+                                    <InputText
                                         placeholder="เลขที่ดิน"
                                         value={
-                                            selectedProperty?.propertyNumber ?? 0
+                                            selectedProperty?.propertyNumber ?? undefined
                                         }
                                         onChange={(e) =>
                                             handleChange("propertyNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
-                                        maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
@@ -674,62 +670,58 @@ export const Property: React.FC<IPropertyProps> = ({
                             {selectedProperty?.propertyDocumentTypeId === 3 && (<>
 
                                 <BaseForm label="เลขที่โฉนด" required={true}>
-                                    <InputNumberFormat
+                                    <InputText
                                         placeholder="เลขที่โฉนด"
                                         value={
-                                            selectedProperty?.propertyNumber ?? 0
+                                            selectedProperty?.propertyNumber ?? undefined
                                         }
                                         onChange={(e) =>
                                             handleChange("propertyNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
-                                        maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
 
                                 <BaseForm label="ระวาง" required={true}>
-                                    <InputNumberFormat
+                                    <InputText
                                         placeholder="ระวาง"
                                         value={
-                                            selectedProperty?.utmMap ?? 0
+                                            selectedProperty?.utmMap ?? undefined
                                         }
                                         onChange={(e) =>
                                             handleChange("utmMap", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
-                                        maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
 
                                 <BaseForm label="เลขที่ดิน" >
-                                    <InputNumberFormat
+                                    <InputText
                                         placeholder="เลขที่ดิน"
                                         value={
-                                            selectedProperty?.umtLandNumber ?? 0
+                                            selectedProperty?.umtLandNumber ?? undefined
                                         }
                                         onChange={(e) =>
                                             handleChange("umtLandNumber", e)
                                         }
-                                        maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
 
                                 <BaseForm label="หน้าสำรวจ">
-                                    <InputNumberFormat
+                                    <InputText
                                         placeholder="หน้าสำรวจ"
                                         value={
-                                            selectedProperty?.surveyNumber ?? 0
+                                            selectedProperty?.surveyNumber ?? undefined
                                         }
                                         onChange={(e) =>
                                             handleChange("surveyNumber", e)
                                         }
 
-                                        maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
@@ -858,33 +850,31 @@ export const Property: React.FC<IPropertyProps> = ({
                             {selectedProperty?.propertyDocumentTypeId === 4 && (<>
 
                                 <BaseForm label="เลขที่เอกสารสิทธิ" required={true}>
-                                    <InputNumberFormat
+                                    <InputText
                                         placeholder="เลขที่เอกสารสิทธิ"
                                         value={
-                                            selectedProperty?.propertyNumber ?? 0
+                                            selectedProperty?.propertyNumber ?? undefined
                                         }
                                         onChange={(e) =>
                                             handleChange("propertyNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
-                                        maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
 
                                 <BaseForm label="เลขที่ดิน" required={true}>
-                                    <InputNumberFormat
+                                    <InputText
                                         placeholder="เลขที่ดิน"
                                         value={
-                                            selectedProperty?.umtLandNumber ?? 0
+                                            selectedProperty?.umtLandNumber ?? undefined
                                         }
                                         onChange={(e) =>
                                             handleChange("umtLandNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}
-                                        maxDecimal={0}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
@@ -988,7 +978,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                     <InputText
                                         placeholder="ประเภทสิ่งก่อสร้างอื่นๆ"
                                         value={selectedProperty?.propertyBiuldingTypeOtherDetail ?? undefined}
-                                       
+
                                         disabled={(!building) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange("propertyBiuldingTypeOtherDetail", val)} />
                                 </BaseForm>
@@ -1364,7 +1354,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                     <InputText
                                         placeholder="ประเภทสิ่งก่อสร้างอื่นๆ"
                                         value={selectedProperty?.propertyBiuldingTypeOtherDetail ?? undefined}
-                                    
+
                                         disabled={(!building) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange("propertyBiuldingTypeOtherDetail", val)} />
                                 </BaseForm>

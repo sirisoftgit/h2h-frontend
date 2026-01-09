@@ -402,10 +402,10 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                             <BaseForm label="เอกสารแสดงสิทธิอื่นๆ" >
                                 <InputText
                                     placeholder="เอกสารแสดงสิทธิอื่นๆ"
-                                    value={selectedBeastOfBurden?.referanceBeastOfBurdenDocumentOtherDetail ?? ""
+                                    value={selectedBeastOfBurden?.referenceBeastOfBurdenDocumentOtherDetail ?? ""
                                     }
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                    onChange={(val) => handleChange("referanceBeastOfBurdenDocumentOtherDetail", val)} />
+                                    onChange={(val) => handleChange("referenceBeastOfBurdenDocumentOtherDetail", val)} />
                             </BaseForm>
                         )}
 
