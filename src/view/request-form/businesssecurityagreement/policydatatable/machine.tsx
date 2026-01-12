@@ -61,10 +61,12 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
           isRegisteredNumber: row.isRegisteredNumber ?? true,
           registraName: (row.registraName ?? "").trim() !== "" ? row.registraName : "สำนักงานทะเบียนเครื่องจักรกลาง กรมโรงงานอุตสาหกรรม",
           machineryOwnerShipDocument: (row.machineryOwnerShipDocument ?? "").trim() !== "" ? row.machineryOwnerShipDocument : "กรรมสิทธิ์",
-          otherCreditorAddress: {
-            ...row.otherCreditorAddress,
-            otherCreditorAddressId: row.otherCreditorAddressId,
-          },
+          otherCreditorAddress: row.otherCreditorAddressId
+            ? {
+              ...row.otherCreditorAddress,
+              otherCreditorAddressId: row.otherCreditorAddressId,
+            }
+            : null,
         }
         : null
     );

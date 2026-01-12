@@ -95,10 +95,12 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                 ? {
                     ...row,
                     isRegisteredNumber: row.isRegisteredNumber ?? true,
-                    otherCreditorAddress: {
-                        ...row.otherCreditorAddress,
-                        otherCreditorAddressId: row.otherCreditorAddressId,
-                    },
+                   otherCreditorAddress: row.otherCreditorAddressId
+  ? {
+      ...row.otherCreditorAddress,
+      otherCreditorAddressId: row.otherCreditorAddressId,
+    }
+  : null,
                 }
                 : null
         );

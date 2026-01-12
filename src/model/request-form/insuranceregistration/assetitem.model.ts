@@ -374,7 +374,7 @@ export interface IAssetItemCar {
   carBrand?: string;
   carModel?: string;
   provinceId?: number;
-  referenceCarDocumentTypeID?: number;
+  referenceCarDocumentTypeId?: number;
   referenceCarDocumentOtherDetail?: string;
   referenceCarDocumentNumber?: string;
 
@@ -435,29 +435,29 @@ export interface IAssetItemProperty {
   registraName?: string;
   propertyNumber?: string;
   utmMap?: string;
-  umtLandNumber?: string;
+  utmLandNumber?: string;
   surveyNumber?: string;
   raiQuantity?: number;
   constructionListItem?: string;
   assetBahtAmount?: number;
   guaranteeBahtAmount?: number;
   // propertyDocumentTypeMaster?: IPropertyDocumentTypeMaster
-  parcelPageNumber?: number;
-  parcelNumber?: number;
-  parcelSheet?: number;
+  parcelPageNumber?: string;
+  parcelNumber?: string;
+  parcelSheet?: string;
 
   totalAreaSquareMetreQuantity?: number;
-  propertyBiuldingTypeOtherDetail?: string;
+  propertyBuildingTypeOtherDetail?: string;
   propertyLocation?: string;
 
-  parcelBookNumber?: number;
+  parcelBookNumber?: string;
 
-  pacelFloor?: number;
-  buildingNumber?: number;
+  parcelFloor?: number;
+  buildingNumber?: string;
   buildingName?: string;
-  balconyAreaSquareMetreQuantity?: number;
-  buildingRegisteredNumber?: number;
-  buildingFloorQuantity?: number;
+  balconyAreaSquareMetreQuantity?: string;
+  buildingRegisteredNumber?: string;
+  buildingFloorQuantity?: string;
 
   collacteralOwnerInfos?: IPersonInfo[];
   otherCreditorPersonType?: IPersonType;

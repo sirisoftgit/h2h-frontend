@@ -95,10 +95,12 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                 ? {
                     ...row,
                     isRegisteredNumber: row.isRegisteredNumber ?? true,
-                    otherCreditorAddress: {
-                        ...row.otherCreditorAddress,
-                        otherCreditorAddressId: row.otherCreditorAddressId,
-                    },
+                   otherCreditorAddress: row.otherCreditorAddressId
+  ? {
+      ...row.otherCreditorAddress,
+      otherCreditorAddressId: row.otherCreditorAddressId,
+    }
+  : null,
                 }
                 : null
         );

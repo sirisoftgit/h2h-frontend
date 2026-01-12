@@ -103,10 +103,12 @@ export const Car: React.FC<ICarProps> = ({
                 ? {
                     ...row,
                     isRegisteredNumber: row.isRegisteredNumber ?? true,
-                    otherCreditorAddress: {
-                        ...row.otherCreditorAddress,
-                        otherCreditorAddressId: row.otherCreditorAddressId,
-                    },
+                    otherCreditorAddress: row.otherCreditorAddressId
+                        ? {
+                            ...row.otherCreditorAddress,
+                            otherCreditorAddressId: row.otherCreditorAddressId,
+                        }
+                        : null,
                 }
                 : null
         );
@@ -320,7 +322,7 @@ export const Car: React.FC<ICarProps> = ({
         if (
             selectedCar?.isRegisteredNumber === false &&
             (
-                !selectedCar?.referenceCarDocumentTypeID
+                !selectedCar?.referenceCarDocumentTypeId
             )) {
             return
         }
@@ -346,7 +348,9 @@ export const Car: React.FC<ICarProps> = ({
 
     const Is = selectedCar?.otherCreditorJuristic?.juristicTypeId === 10
 
-    const Cd =selectedCar?.referenceCarDocumentTypeID ===5
+    const Cd = selectedCar?.referenceCarDocumentTypeId === 5
+
+
 
     return (
         <>
@@ -356,7 +360,7 @@ export const Car: React.FC<ICarProps> = ({
                         header="หลักประกันประเภทรถยนต์"
                         data={value ?? []}
                         columns={[
-                            { header: "ประเภทสังหาริมทรัพย์", key: "" ,render: () => "รถยนต์",},
+                            { header: "ประเภทสังหาริมทรัพย์", key: "", render: () => "รถยนต์", },
                             {
                                 header: "ชนิด/ประเภทรถยนต์", key: "carTypeId",
                                 render: (row: IAssetItemCar) => {
@@ -405,7 +409,7 @@ export const Car: React.FC<ICarProps> = ({
                                         (
                                             !rowIsRegistered &&
                                             (
-                                                (data.referenceCarDocumentTypeID || 0) == 0
+                                                (data.referenceCarDocumentTypeId || 0) == 0
                                             )
                                         )
                                     ) {
@@ -439,7 +443,7 @@ export const Car: React.FC<ICarProps> = ({
                                 valueKey="assetTypeId"
                                 // required
                                 // submited={submited || submitedlist}
-                                onChange={(val) => {}}
+                                onChange={(val) => { }}
                                 // disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 disabled
                             />
@@ -552,12 +556,12 @@ export const Car: React.FC<ICarProps> = ({
                                     <Dropdown
                                         data={carDocumentTypeDropDown}
                                         placeholder="เลือกประเภทเอกสารอ้างอิง"
-                                        value={selectedCar?.referenceCarDocumentTypeID || ""}
+                                        value={selectedCar?.referenceCarDocumentTypeId || ""}
                                         labelKey="dbdCarDocumentTypeName"
                                         valueKey="carDocumentTypeId"
                                         required
                                         submited={submited || submitedlist}
-                                        onChange={(val) => handleChange("referenceCarDocumentTypeID", val)}
+                                        onChange={(val) => handleChange("referenceCarDocumentTypeId", val)}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
@@ -566,7 +570,7 @@ export const Car: React.FC<ICarProps> = ({
                                     <InputText
                                         placeholder="ประเภทเอกสารอ้างอิงอื่นๆ"
                                         value={selectedCar?.referenceCarDocumentOtherDetail || ""}
-                                        disabled={(!Cd) ||  (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                                        disabled={(!Cd) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange("referenceCarDocumentOtherDetail", val)} />
                                 </BaseForm>
 

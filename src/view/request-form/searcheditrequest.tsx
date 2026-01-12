@@ -169,7 +169,7 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "เลขที่สัญญาหลักประกัน",
-                                key: "dbdRequestFormNumber",
+                                key: "dbdCollateralContractNumber",
                                 class: "whitespace-nowrap"
                             }
                         ]}
