@@ -12,6 +12,7 @@ interface IInputNumberFormatProps {
   errorColor?: string,
   submited?: boolean,
   forceErrorMessage?: string;
+  suffix?: string;
 }
 
 const getColorValue = (colorKey?: string): string | undefined => {
@@ -33,6 +34,7 @@ const InputNumberFormat = memo(
     errorColor = "RED.600",
     submited = false,
     forceErrorMessage = undefined,
+    suffix = "",
   }: IInputNumberFormatProps) => {
     const [isFocused, setIsFocused] = useState(false);
     const [isDirty, setIsDirty] = useState(false);
@@ -56,11 +58,20 @@ const InputNumberFormat = memo(
 
       const [start, end] = n.toFixed(maxDecimal).split(".");
       const v = start.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-      return maxDecimal > 0 ? `${v}.${end}` : v;
+      const base = maxDecimal > 0 ? `${v}.${end}` : v;
+      // return maxDecimal > 0 ? `${v}.${end}` : v;
+
+      return suffix ? `${base}${suffix}` : base; //
+
+
     };
 
     const parser: InputNumberProps<number>["parser"] = (val) => {
-      const raw = String(val ?? "").replace(/,/g, "").trim();
+      const raw = String(val ?? "")
+        .replace(/,/g, "")
+        .replace(suffix, "") // ✅ ตัด suffix ออก
+        .replace(/%/g, "")   // กันพิมพ์ % เอง
+        .trim();
       if (raw === "") return NaN; // must return number
       const n = Number(raw);
       return Number.isNaN(n) ? NaN : n;
@@ -86,7 +97,7 @@ const InputNumberFormat = memo(
       }
     }
 
-    const isEmpty = value === null || value === undefined ||  value === 0;
+    const isEmpty = value === null || value === undefined || value === 0;
 
     const isError =
       !!forceErrorMessage ||
