@@ -98,10 +98,12 @@ export const Ship: React.FC<IShipProps> = ({
                 ? {
                     ...row,
                     isRegisteredNumber: row.isRegisteredNumber ?? true,
-                    otherCreditorAddress: {
-                        ...row.otherCreditorAddress,
-                        otherCreditorAddressId: row.otherCreditorAddressId,
-                    },
+                    otherCreditorAddress: row.otherCreditorAddressId
+                        ? {
+                            ...row.otherCreditorAddress,
+                            otherCreditorAddressId: row.otherCreditorAddressId,
+                        }
+                        : null,
                 }
                 : null
         );
@@ -310,8 +312,8 @@ export const Ship: React.FC<IShipProps> = ({
         if (
             selectedShip?.isRegisteredNumber === false &&
             (
-                !selectedShip?.referanceShipDocumentTypeId ||
-                !selectedShip?.referanceShipDocumentNumber
+                !selectedShip?.referenceShipDocumentTypeId ||
+                !selectedShip?.referenceShipDocumentNumber
             )) {
             return
         }
@@ -337,7 +339,9 @@ export const Ship: React.FC<IShipProps> = ({
 
     const identification = selectedShip?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId !== 2
 
-    const rs = selectedShip.referanceShipDocumentTypeId === 6
+    const rs = selectedShip.referenceShipDocumentTypeId === 6
+
+
 
     return (<>
         <div className="w-full mt-4 px-[25px] ">
@@ -346,7 +350,7 @@ export const Ship: React.FC<IShipProps> = ({
                     header="หลักประกันประเภทเรือ"
                     data={value ?? []}
                     columns={[
-                        { header: "ประเภทสังหาริมทรัพย์", key: " ",render: () => "เรือ", },
+                        { header: "ประเภทสังหาริมทรัพย์", key: " ", render: () => "เรือ", },
                         {
                             header: "ชื่อเรือ", key: "shipName"
                         },
@@ -390,8 +394,8 @@ export const Ship: React.FC<IShipProps> = ({
                                     (
                                         data?.isRegisteredNumber === false &&
                                         (
-                                            (data.referanceShipDocumentTypeId || 0) == 0 ||
-                                            (data.referanceShipDocumentNumber || 0) == 0
+                                            (data.referenceShipDocumentTypeId || 0) == 0 ||
+                                            (data.referenceShipDocumentNumber || 0) == 0
                                         )
                                     )
                                 ) {
@@ -531,12 +535,12 @@ export const Ship: React.FC<IShipProps> = ({
                                 <Dropdown
                                     data={shipDocumentTypeDropDown}
                                     placeholder="เลือกประเภทเอกสารอ้างอิง"
-                                    value={selectedShip?.referanceShipDocumentTypeId ?? ""}
+                                    value={selectedShip?.referenceShipDocumentTypeId ?? ""}
                                     labelKey="dbdShipDocumentTypeName"
                                     valueKey="shipDocumentTypeId"
                                     required
                                     submited={submited || submitedlist}
-                                    onChange={(val) => handleChange("referanceShipDocumentTypeId", val)}
+                                    onChange={(val) => handleChange("referenceShipDocumentTypeId", val)}
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 />
                             </BaseForm>
@@ -544,32 +548,32 @@ export const Ship: React.FC<IShipProps> = ({
                             <BaseForm label="ประเภทเอกสารอ้างอิงอื่นๆ" required >
                                 <InputText
                                     placeholder="ประเภทเอกสารอ้างอิงอื่นๆ"
-                                    value={selectedShip.referanceShipDocumentOtherDetail ?? ""
+                                    value={selectedShip.referenceShipDocumentOtherDetail ?? ""
                                     }
                                     disabled={(!rs) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                    onChange={(val) => handleChange("referanceShipDocumentOtherDetail", val)} />
+                                    onChange={(val) => handleChange("referenceShipDocumentOtherDetail", val)} />
                             </BaseForm>
 
                             <BaseForm label="เลขที่เอกสารอ้างอิง" required >
                                 <InputText
                                     placeholder="เลขที่เอกสารอ้างอิง"
-                                    value={selectedShip.referanceShipDocumentNumber ?? ""
+                                    value={selectedShip.referenceShipDocumentNumber ?? ""
                                     }
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                    onChange={(val) => handleChange("referanceShipDocumentNumber", val)} />
+                                    onChange={(val) => handleChange("referenceShipDocumentNumber", val)} />
                             </BaseForm>
 
                             <BaseForm label="วันที่เอกสารอ้างอิง">
                                 <DatePicker
                                     pickerType="date"
                                     placeholder="วันที่เอกสารอ้างอิง"
-                                    value={selectedShip.referanceShipDocumentDate ?? undefined}
+                                    value={selectedShip.referenceShipDocumentDate ?? undefined}
 
                                     onChange={(val: Dayjs | null) =>
-                                        handleChange("referanceShipDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                                        handleChange("referenceShipDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                                     }
                                     onClear={() => {
-                                        handleChange("referanceShipDocumentDate", undefined);
+                                        handleChange("referenceShipDocumentDate", undefined);
                                     }}
 
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -629,7 +633,7 @@ export const Ship: React.FC<IShipProps> = ({
                                 selectedShip.shipTonGross ?? ""
                             }
                             onChange={(val) =>
-                                handleChange("shipTonGross", Number(val) || 0)
+                                handleChange("shipTonGross", val)
                             }
                             required
                             disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -641,7 +645,7 @@ export const Ship: React.FC<IShipProps> = ({
                             placeholder="ระวางเรือ"
                             value={selectedShip.shipTonnage ?? ""}
                             onChange={(val) =>
-                                handleChange("shipTonnage", Number(val) || 0)
+                                handleChange("shipTonnage", val)
                             }
                             disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                         />
@@ -673,10 +677,10 @@ export const Ship: React.FC<IShipProps> = ({
                         <InputText
                             placeholder="ปีผลิต"
                             value={
-                                selectedShip?.manufactureYear?.toString() ?? ""
+                                selectedShip?.manufactureYear ?? ""
                             }
                             onChange={(val) =>
-                                handleChange("manufactureYear", Number(val) || 0)
+                                handleChange("manufactureYear", val)
                             }
 
                             disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}

@@ -353,7 +353,7 @@ export interface IAssetItemBussiness {
   juristicTypeId?: number;
   juristicTypeOtherDetail?: string;
   registeredCountryId?: number;
-  registrationNumber?: number;
+  registrationNumber?: string;
   juristicNameTh?: string;
   assetBahtAmount?: number;
   guaranteeBahtAmount?: number;
@@ -366,20 +366,20 @@ export interface IAssetItemCar {
   isRegisteredNumber?: boolean;
   changeDetail?: string
   carPlateNumber?: string;
-  carRegisterdDate?: string;
+  carRegisteredDate?: string;
   registraName?: string;
   // chettleTypeId?: number
-  referanceCarDocumentDate?: string;
+  referenceCarDocumentDate?: string;
   carTypeId?: number;
   carBrand?: string;
   carModel?: string;
   provinceId?: number;
-  referanceCarDocumentTypeID?: number;
-  referanceCarDocumentOtherDetail?: string;
-  referanceCarDocumentNumber?: string;
+  referenceCarDocumentTypeId?: number;
+  referenceCarDocumentOtherDetail?: string;
+  referenceCarDocumentNumber?: string;
 
   chassisNumber?: string;
-  manufactureYear?: number;
+  manufactureYear?: string;
   assetQuantity?: number;
   registraOrganization?: string;
   assetBahtAmount?: number;
@@ -412,14 +412,14 @@ export interface IAssetItemShip {
   shipTonnage?: string;
   shipBrand?: string;
   shipModel?: string;
-  manufactureYear?: number;
+  manufactureYear?: string;
   assetQuantity?: number;
   assetBahtAmount?: number;
   guaranteeBahtAmount?: number;
-  referanceShipDocumentTypeId?: number;
-  referanceShipDocumentOtherDetail?: string;
-  referanceShipDocumentNumber?: string;
-  referanceShipDocumentDate?: string;
+  referenceShipDocumentTypeId?: number;
+  referenceShipDocumentOtherDetail?: string;
+  referenceShipDocumentNumber?: string;
+  referenceShipDocumentDate?: string;
   collacteralOwnerInfos?: IPersonInfo[];
   otherCreditorPersonType?: IPersonType;
   otherCreditorIndividual?: IIndividualInfo;
@@ -433,31 +433,31 @@ export interface IAssetItemProperty {
   propertyBuildingTypeId?: number;
   propertyRegisteredDate?: string;
   registraName?: string;
-  propertyNumber?: number;
-  utmMap?: number;
-  umtLandNumber?: number;
-  surveyNumber?: number;
+  propertyNumber?: string;
+  utmMap?: string;
+  utmLandNumber?: string;
+  surveyNumber?: string;
   raiQuantity?: number;
   constructionListItem?: string;
   assetBahtAmount?: number;
   guaranteeBahtAmount?: number;
   // propertyDocumentTypeMaster?: IPropertyDocumentTypeMaster
-  parcelPageNumber?: number;
-  parcelNumber?: number;
-  parcelSheet?: number;
+  parcelPageNumber?: string;
+  parcelNumber?: string;
+  parcelSheet?: string;
 
   totalAreaSquareMetreQuantity?: number;
-  propertyBiuldingTypeOtherDetail?: string;
+  propertyBuildingTypeOtherDetail?: string;
   propertyLocation?: string;
 
-  parcelBookNumber?: number;
+  parcelBookNumber?: string;
 
-  pacelFloor?: number;
-  buildingNumber?: number;
+  parcelFloor?: number;
+  buildingNumber?: string;
   buildingName?: string;
-  balconyAreaSquareMetreQuantity?: number;
-  buildingRegisteredNumber?: number;
-  buildingFloorQuantity?: number;
+  balconyAreaSquareMetreQuantity?: string;
+  buildingRegisteredNumber?: string;
+  buildingFloorQuantity?: string;
 
   collacteralOwnerInfos?: IPersonInfo[];
   otherCreditorPersonType?: IPersonType;
@@ -469,23 +469,23 @@ export interface IAssetItemProperty {
 export interface IAssetItemAircraft {
   aircraftModel?: string;
   serialNumber?: string;
-  referanceAircraftDocumentTypeId?: number;
-  referanceAircraftDocumentNumber?: string;
-  referanceAircraftDocumentDate?: string;
+  referenceAircraftDocumentTypeId?: number;
+  referenceAircraftDocumentNumber?: string;
+  referenceAircraftDocumentDate?: string;
   aircraftBrand?: string;
   isRegisteredNumber?: boolean;
   registrationMark?: string;
   registraName?: string;
-  manufacturingYear?: number;
-  ageYears?: number;
-  ageMounths?: number;
-  ageDays?: number;
-  engineTypeId?: number;
+  manufacturingYear?: string;
+  ageYear?: number;
+  ageMonth?: number;
+  ageDay?: number;
+  engineType?: string;
   engineNumber?: string;
   engineQuantity?: number;
   maxTakeOffMass?: number;
   ownStatus?: string;
-  aircraftRegistrationDate?: string;
+  aircraftRegisteredDate?: string;
   assetQuantity?: number;
   registraOrganization?: string;
   changeDetail?: string
@@ -508,7 +508,7 @@ export interface IAssetItemBeastOfBurden {
   changeDetail?: string
   assetBahtAmount?: number;
   guaranteeBahtAmount?: number;
-  referanceBeastOfBurdenDocumentOtherDetail?: string;
+  referenceBeastOfBurdenDocumentOtherDetail?: string;
   otherCreditorPersonType?: IPersonType;
   otherCreditorIndividual?: IIndividualInfo;
   otherCreditorAddress?: IAddress;
@@ -523,11 +523,11 @@ export interface IAssetItemIntellectualProperty {
   intellectualPropertyRequestNumber?: string;
   intellectualPropertyRegisteredNumber?: string;
   intellectualPropertyRegisteredDate?: string;
-  expiredDate?: string;
+  expiryDate?: string;
   intellectualPropertyName?: string;
   registeredCountryId?: number;
-  regsitraName?: string;
-  registrationEvidenceDocumentName?: string;
+  registraName?: string;
+  registrationEvidenceDocument?: string;
   assetQuantity?: number;
   assetBahtAmount?: number;
   guaranteeBahtAmount?: number;

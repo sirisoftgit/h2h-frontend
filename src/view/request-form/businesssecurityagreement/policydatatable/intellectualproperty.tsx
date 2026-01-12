@@ -95,10 +95,12 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                 ? {
                     ...row,
                     isRegisteredNumber: row.isRegisteredNumber ?? true,
-                    otherCreditorAddress: {
-                        ...row.otherCreditorAddress,
-                        otherCreditorAddressId: row.otherCreditorAddressId,
-                    },
+                   otherCreditorAddress: row.otherCreditorAddressId
+  ? {
+      ...row.otherCreditorAddress,
+      otherCreditorAddressId: row.otherCreditorAddressId,
+    }
+  : null,
                 }
                 : null
         );
@@ -288,7 +290,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
             || !selectedIntellectualProperty?.intellectualPropertyTypeId || !selectedIntellectualProperty?.intellectualPropertyRequestNumber
             || !selectedIntellectualProperty?.intellectualPropertyRegisteredNumber
             || !selectedIntellectualProperty?.registeredCountryId
-            || !selectedIntellectualProperty?.regsitraName
+            || !selectedIntellectualProperty?.registraName
         ) {
             return
         }
@@ -358,7 +360,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                         || (data.intellectualPropertyTypeId || 0) == 0 || (data.intellectualPropertyRequestNumber || 0) == 0
                                         || (data.intellectualPropertyRegisteredNumber || 0) == 0
                                         || (data.registeredCountryId || 0) == 0
-                                        || (data.regsitraName || 0) == 0
+                                        || (data.registraName || 0) == 0
                                     ) {
                                         return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
                                     } else {
@@ -473,12 +475,12 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                     <DatePicker
                                         pickerType="date"
                                         placeholder="วันที่ครบกำหนด"
-                                        value={selectedIntellectualProperty?.expiredDate ?? undefined}
+                                        value={selectedIntellectualProperty?.expiryDate ?? undefined}
                                         onChange={(val: Dayjs | null) =>
-                                            handleChange("expiredDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                                            handleChange("expiryDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                                         }
                                         onClear={() => {
-                                            handleChange("expiredDate", undefined);
+                                            handleChange("expiryDate", undefined);
                                         }}
 
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -515,21 +517,21 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                         <BaseForm label="หน่วยงานที่ขึ้นทะเบียน" required={true}>
                             <InputText
                                 placeholder="หน่วยงานที่ขึ้นทะเบียน"
-                                value={selectedIntellectualProperty?.regsitraName ?? ""
+                                value={selectedIntellectualProperty?.registraName ?? ""
                                 }
                                 required
                                 submited={submited || submitedlist}
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                onChange={(val) => handleChange("regsitraName", val)} />
+                                onChange={(val) => handleChange("registraName", val)} />
                         </BaseForm>
 
                         <BaseForm label="ชื่อหนังสือหลักฐานการจดทะเบียน" >
                             <InputText
                                 placeholder="ชื่อหนังสือหลักฐานการจดทะเบียน"
-                                value={selectedIntellectualProperty?.registrationEvidenceDocumentName ?? ""
+                                value={selectedIntellectualProperty?.registrationEvidenceDocument ?? ""
                                 }
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                                onChange={(val) => handleChange("registrationEvidenceDocumentName", val)} />
+                                onChange={(val) => handleChange("registrationEvidenceDocument", val)} />
                         </BaseForm>
 
                         <BaseForm label="จำนวน/ปริมาณ" >
