@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Input } from "antd";
 import { COLORS } from "../../const/color.const";
+import { TextAreaProps } from "antd/es/input";
 
 interface IInputTextProps {
   placeholder?: string;
@@ -17,7 +18,8 @@ interface IInputTextProps {
   disabled?: boolean;
   rows?: number;
   submited?: boolean;
-  forceErrorMessage?: string
+  forceErrorMessage?: string;
+  autoSize?: TextAreaProps["autoSize"];
 }
 
 const getColorValue = (colorKey?: string): string | undefined => {
@@ -42,8 +44,10 @@ const InputTextArea: React.FC<IInputTextProps> = ({
   invalid = false,
   disabled,
   rows = 4,
+  autoSize,
   submited = false,
   forceErrorMessage = undefined
+
 }) => {
   const [value, setValue] = useState(initialValue);
 
@@ -99,6 +103,7 @@ const InputTextArea: React.FC<IInputTextProps> = ({
         maxLength={maxLength}
         disabled={disabled}
         rows={rows}
+        autoSize={autoSize}
         style={{
           // backgroundColor: getColorValue(bgColor),
           color: getColorValue(textColor),

@@ -39,7 +39,7 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
       id.forEach((itemId) => {
         RequestFormService.getRegistrationCreate(itemId)
           .then((res) => {
-            let rm2List: IRm1Props[] = res.rm2 || [];
+            let rm2List: IRm2Props[] = res.rm2 || [];
             const rm2 = value?.assignedRM2;
             console.log('value', value)
             console.log('rm2', rm2)
@@ -50,7 +50,7 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
               );
 
               if (!found) {
-                const newRm1: IRm1Props = {
+                const newRm1: IRm2Props = {
                   employeeId: rm2.employeeId,
                   employeeName: rm2.firstnameTh + ' ' + rm2.lastnameTh,
                   employeePosition: { name: rm2.jobName },

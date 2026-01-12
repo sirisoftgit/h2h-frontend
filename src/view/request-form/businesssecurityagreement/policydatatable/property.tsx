@@ -13,7 +13,7 @@ import InputText from "../../../../component/ui/inputtext.component";
 import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import CurrencyTextService from "../../../../service/currencytext.service";
 import DatePicker from "../../../../component/ui/datepicker.component";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import SingleRadio from "../../../../component/ui/radiobutton.component";
 import Dropdown from "../../../../component/ui/dropdown.component";
 import RequestFormService from "../../../../service/requestform.service";
@@ -394,7 +394,18 @@ export const Property: React.FC<IPropertyProps> = ({
                                     return type ? type.dbdPropertyDocumentTypeName : "-";
                                 }
                             },
-                            { header: "วันที่จดทะเบียน", key: "propertyRegisteredDate" },
+                            {
+                                header: "วันที่จดทะเบียน", key: "propertyRegisteredDate", render: (row: IAssetItemProperty) => {
+                                    const value = row.propertyRegisteredDate;
+
+                                    if (!value) return "-";
+
+                                    const d = dayjs(value);
+                                    if (!d.isValid()) return "-";
+
+                                    return `${d.format("DD/MM")}/${d.year() + 543}`;
+                                },
+                            },
                             { header: "ชื่อนายทะเบียน", key: "registraName" },
                             {
                                 header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)",

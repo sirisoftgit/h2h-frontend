@@ -11,12 +11,15 @@ import TextArea from "antd/es/input/TextArea";
 import { useToast } from "../../../component/ui/toastnotify.component";
 
 import { useLoading } from "../../../component/ui/loading.component";
+import InputTextArea from "../../../component/ui/inputtextarea.component";
 
 interface IFormData {
   debtControlId: number;
   controlDescription: string;
   oldControlDescription: string;
 }
+
+
 
 export const DebtControlMaster: React.FC = () => {
   const [formData, setFormData] = useState<IFormData>({
@@ -41,7 +44,10 @@ export const DebtControlMaster: React.FC = () => {
   const { showLoading, hideLoading } = useLoading();
 
 
+
   const { success, error } = useToast();
+
+  const [submited, setSubmited] = useState<boolean>(false);
 
 
   useEffect(() => {
@@ -79,10 +85,16 @@ export const DebtControlMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    if (formData.controlDescription === null || formData.controlDescription === "") {
-      error({ title: "กรุณากรอกข้อมูลเหตุบังคับหลักประกัน" })
-      return;
+    setSubmited(true)
+
+    if(!formData.controlDescription) {
+      return
     }
+
+    // if (!formData.controlDescription === null || formData.controlDescription === "") {
+    //   error({ title: "กรุณากรอกข้อมูลเหตุบังคับหลักประกัน" })
+    //   return;
+    // }
 
     const payload: IDebtControlMasterPayload = {
       controlDescription: "",
@@ -127,16 +139,18 @@ export const DebtControlMaster: React.FC = () => {
   return (
     <>
       <div className=" lg:flex-row gap-4 mx-[35px] ">
-        <BaseForm label="ข้อมูลเหตุบังคับหลักประกัน" required>
+        <BaseForm label="ข้อมูลเหตุบังคับหลักประกัน" required={true}>
           <div className="w-full">
-            <TextArea
+            <InputTextArea
               value={formData.controlDescription}
               onChange={(e) =>
-                handleChange("controlDescription", e.target.value)
+                handleChange("controlDescription", e)
               }
               placeholder="กรอกข้อมูลเหตุบังคับหลักประกัน"
               autoSize={{ minRows: 18, maxRows: 18 }}
-              style={{fontFamily:"IBM Plex Sans Thai"}}
+              // style={{ fontFamily: "IBM Plex Sans Thai" }}
+              required
+              submited={submited}
             />
 
             <div className="ml-auto flex space-x-4 w-[200px] h-[40px] mt-5 mb-5">
