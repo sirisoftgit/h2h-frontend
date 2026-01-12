@@ -74,6 +74,8 @@ const DateRangePickerComponent: React.FC<ICalendarOptionsProps> = ({
 }) => {
     const [isDirty, setIsDirty] = React.useState(false);
 
+    const [open, setOpen] = React.useState(false);
+
     const getColorValue = (colorKey?: string): string | undefined => {
         if (!colorKey) return undefined;
         const [group, shade] = colorKey.split(".");
@@ -169,6 +171,7 @@ const DateRangePickerComponent: React.FC<ICalendarOptionsProps> = ({
                     <RangePicker
                         getPopupContainer={() => document.body}
                         value={pickerValue}
+                        open={open}
                         placeholder={placeholder}
                         defaultValue={undefined}
                         picker={"date"}
@@ -177,8 +180,12 @@ const DateRangePickerComponent: React.FC<ICalendarOptionsProps> = ({
                         onChange={(dates, dateStrings) => {
                             setIsDirty(true);
                             onChange?.(dates, dateStrings);
+                            setOpen(false);
                         }}
-                        onOpenChange={onOpenChange}
+                        onOpenChange={(nextOpen) => {
+                            setOpen(nextOpen);     // ✅ คลิกที่อื่น/กด ESC/กด input จะ sync ให้ปิด-เปิดได้
+                            onOpenChange(nextOpen); // ✅ ของเดิมคุณ (ทำ พ.ศ.)
+                        }}
                         className="w-full h-full text-base !text-gray-700 placeholder:!text-gray-400 "
                         suffixIcon={null}
                         locale={locale}
@@ -186,7 +193,8 @@ const DateRangePickerComponent: React.FC<ICalendarOptionsProps> = ({
                         separator=" - "
                         disabled={disabled}
                     />
-                    <div className="absolute right-0 h-full w-10 flex items-center justify-center bg-[#009640] text-white rounded-r-lg">
+                    <div className="absolute right-0 h-full w-10 flex items-center justify-center bg-[#009640] text-white rounded-r-lg"
+                        onClick={() => setOpen((v) => !v)}>
                         <CalendarOutlined />
                     </div>
 
