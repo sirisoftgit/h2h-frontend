@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { url } from "inspector";
 import { INPUT_CONTROL } from "../../const/requestform.const";
 import { useAuth } from "../../auth/authcontext";
+import DateService from "../../service/date.service";
 
 const NotifyButton: React.FC = () => {
 
@@ -203,6 +204,7 @@ const NotifyButton: React.FC = () => {
                                                     value={noti.message }
                                                     style={{ resize: "none", background: "transparent" }}
                                                 ></textarea>
+                                                <p className="font-bold text-[10.5px] text-right">{DateService.datetime(noti.notificationDate)}</p>
                                             </div>
                                         </div>
                                     })}

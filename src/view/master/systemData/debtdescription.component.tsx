@@ -9,6 +9,7 @@ import MasterService from "../../../service/master.service";
 import TextArea from "antd/es/input/TextArea";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
+import InputTextArea from "../../../component/ui/inputtextarea.component";
 
 interface IFormData {
   debtControlId: number;
@@ -40,6 +41,8 @@ export const DebtDescriptionMaster: React.FC = () => {
   // const [debtDescriptionMasterData, setDebtDescriptionMasterData] = useState<
   //   IDebtControlMaster[]
   // >([]);
+
+  const [submited, setSubmited] = useState<boolean>(false);
 
   const { showLoading, hideLoading } = useLoading();
   const { success, error } = useToast();
@@ -73,10 +76,16 @@ export const DebtDescriptionMaster: React.FC = () => {
   };
 
   const handleSave = () => {
-    if (formData.debtDescription === null || formData.debtDescription === "") {
-      error({ title: "กรุณากรอกข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ" })
-      return;
+
+    setSubmited(true)
+
+    if (!formData.debtDescription) {
+      return
     }
+    // if (formData.debtDescription === null || formData.debtDescription === "") {
+    //   error({ title: "กรุณากรอกข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ" })
+    //   return;
+    // }
 
     showLoading();
     const payload: IDebtDescriptionMasterPayload = {
@@ -120,14 +129,16 @@ export const DebtDescriptionMaster: React.FC = () => {
   return (
     <>
       <div className=" lg:flex-row gap-4 mx-[35px] ">
-        <BaseForm label="ข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ" required>
+        <BaseForm label="ข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ" required={true}>
           <div className="w-full">
-            <TextArea
+            <InputTextArea
               value={formData.debtDescription}
-              onChange={(e) => handleChange("debtDescription", e.target.value)}
+              onChange={(e) => handleChange("debtDescription", e)}
               placeholder="กรอกข้อมูลหนี้ที่กำหนดให้มีการรับประกันการชำระ"
               autoSize={{ minRows: 18, maxRows: 18 }}
-              style={{ fontFamily: "IBM Plex Sans Thai" }}
+              required
+              submited={submited}
+            // style={{ fontFamily: "IBM Plex Sans Thai" }}
             />
 
             <div className="ml-auto flex space-x-4 w-[200px] h-[40px] mt-5 mb-5">

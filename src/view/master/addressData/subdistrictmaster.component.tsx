@@ -195,6 +195,7 @@ export const SubDistrictMaster: React.FC = () => {
     MasterService.getSubDistrictMasterEditDropdown(data.subDistrictId)
       .then((res) => {
         setDistrictDropDownCreateDropDown(res.districts);
+         hideLoading();
       })
       .catch((err) => {
         hideLoading();

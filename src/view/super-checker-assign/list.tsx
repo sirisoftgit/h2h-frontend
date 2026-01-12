@@ -238,7 +238,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                             </div>
                         </BaseForm>
                     </PanelSearch>
-                    <PanelCustomHeader header="รายการสัญญาหลักประกัน" defaultOpen={true}
+                    <PanelCustomHeader header="หลักประกันทางทางธุรกิจ" defaultOpen={true}
                         render={() => {
                             return <>
                                 <div className="w-[121px] h-[40px]">

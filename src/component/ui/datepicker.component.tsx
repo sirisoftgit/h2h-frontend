@@ -72,6 +72,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
 
 }) => {
   const [isDirty, setIsDirty] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
   const minDateValue: Dayjs | null =
     typeof minDate === "string"
       ? minDate.trim() === ""
@@ -171,6 +172,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
             <DatePicker
               getPopupContainer={() => document.body}
               value={pickerValue}
+              open={open}
               placeholder={placeholderText}
               defaultValue={null}
               picker={pickerType === "date" ? undefined : pickerType}
@@ -178,8 +180,12 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
               onChange={(date: dayjs.Dayjs, dateString: string | string[]) => {
                 setIsDirty(true)
                 onChange(date, dateString)
+                setOpen(false);
               }}
-              onOpenChange={onOpenChange}
+              onOpenChange={(nextOpen) => {
+                setOpen(nextOpen);     // ✅ คลิกที่อื่น/กด ESC/กด input จะ sync ให้ปิด-เปิดได้
+                onOpenChange(nextOpen); // ✅ ของเดิมคุณ (ทำ พ.ศ.)
+              }}
               className="w-full h-full text-base !text-gray-700 placeholder:!text-gray-400 "
               suffixIcon={null}
               locale={locale}
@@ -198,7 +204,8 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
             />
           )}
 
-          <div className="absolute right-0 h-full w-10 flex items-center justify-center bg-[#009640] text-white rounded-r-lg">
+          <div className="absolute right-0 h-full w-10 flex items-center justify-center bg-[#009640] text-white rounded-r-lg"
+            onClick={() => setOpen((v) => !v)}>
             {pickerType === "time" ? (
               <ClockCircleOutlined />
             ) : (

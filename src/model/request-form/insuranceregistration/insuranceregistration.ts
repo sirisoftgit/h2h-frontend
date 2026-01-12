@@ -235,7 +235,7 @@ export interface IRm1Props {
 }
 export interface IRm2Props {
   employeeName?: string;
-  employeeId?: number
+  employeeId?: number 
   employeePosition: any
 }
 
