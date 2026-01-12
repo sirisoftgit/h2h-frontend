@@ -203,6 +203,7 @@ const NotifyButton: React.FC = () => {
                                                     value={noti.message }
                                                     style={{ resize: "none", background: "transparent" }}
                                                 ></textarea>
+                                                <p className="font-bold text-[#FF383C] text-[คpx]">{noti.notificationDate}</p>
                                             </div>
                                         </div>
                                     })}
