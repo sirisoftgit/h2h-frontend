@@ -626,7 +626,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
 
                             handleChange(["treeTypes"], next);
                           }}
-                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || row.isDisable}
+                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) }
                         />
                       );
                     }
@@ -637,7 +637,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                     class: "font-medium whitespace-nowrap min-w-[200px]",
                     placeHolder: "รายละเอียดชนิดพันธ์ุไม้",
                     maxLength: 100,
-                    disabled: (row) => (row.treeTypeId !== 77 || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) || row.isDisable),
+                    disabled: (row) => (row.treeTypeId !== 77 || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) ),
                   },
                   {
                     header: "จำนวน (ต้น)",
@@ -647,7 +647,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                     class: "font-medium whitespace-nowrap min-w-[200px]",
                     placeHolder: "จำนวน (ต้น)",
                     maxLength: 50,
-                    disabled: (row) => (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status) || row.isDisable),
+                    disabled: (row) => (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status) ),
                   },
                 ]}
 
