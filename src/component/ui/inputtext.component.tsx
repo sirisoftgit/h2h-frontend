@@ -8,6 +8,7 @@ interface IInputTextProps {
   onChange?: (value: string) => void;
   required?: boolean;
   maxLength?: number;
+  minLength?: number;
   bgColor?: string;
   textColor?: string;
   borderColor?: string;
@@ -33,6 +34,7 @@ const InputText = memo(({
   onChange,
   required = false,
   maxLength = undefined,
+  minLength = undefined,
   bgColor = "white",
   
   textColor = "BLACK.800",
@@ -90,6 +92,7 @@ const InputText = memo(({
             value={value}
             placeholder={placeholder}
             maxLength={maxLength}
+            minLength={minLength}
             onChange={handleChange}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}

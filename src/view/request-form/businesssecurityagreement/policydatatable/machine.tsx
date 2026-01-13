@@ -1165,6 +1165,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                     onChange={(e) =>
                       handleChange("referenceMachineDocumentNumber", e)
                     }
+                    minLength={6}
+                    maxLength={6}
                     required
                     submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}

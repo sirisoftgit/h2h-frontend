@@ -373,6 +373,18 @@ const InsuranceregistrationPage: React.FC = () => {
                   `juristicInfo.juristicNameTh`
                 )
               }
+
+              if (!debtorData.juristicInfo?.phoneNumber) {
+                errorInput.push(
+                  `juristicInfo.phoneNumber`
+                )
+              }
+            } else {
+              if (!debtorData.individualInfo?.phoneNumber) {
+                errorInput.push(
+                  `individualInfo.phoneNumber`
+                )
+              }
             }
 
             if (!debtorData.address?.addressNumber) {
@@ -405,11 +417,7 @@ const InsuranceregistrationPage: React.FC = () => {
               )
             }
 
-            if (!debtorData.individualInfo?.phoneNumber) {
-              errorInput.push(
-                `individualInfo.phoneNumber`
-              )
-            }
+
 
           }
 
@@ -436,8 +444,22 @@ const InsuranceregistrationPage: React.FC = () => {
                   )
                 }
 
+                if (!data.juristicInfo?.phoneNumber) {
+                  errorInput.push(
+                    `collacteralOwnerInfos[${index}].juristicInfo.phoneNumber`
+                  )
+                }
+
                 if ((data.juristicInfo?.juristicSignatory?.length ?? 0) < 1) {
                   errorInput.push(`collacteralOwnerInfos[${index}].juristicInfo.juristicSignatory`)
+                }
+
+
+              } else {
+                if (!data.individualInfo?.phoneNumber) {
+                  errorInput.push(
+                    `collacteralOwnerInfos[${index}].individualInfo.phoneNumber`
+                  )
                 }
               }
 
@@ -472,11 +494,7 @@ const InsuranceregistrationPage: React.FC = () => {
                 )
               }
 
-              if (!data.individualInfo?.phoneNumber) {
-                errorInput.push(
-                  `collacteralOwnerInfos[${index}].individualInfo.phoneNumber`
-                )
-              }
+
             })
 
 
@@ -575,7 +593,7 @@ const InsuranceregistrationPage: React.FC = () => {
                 )
               }
 
-              const treeTypes = data.treeTypes ?? []; 
+              const treeTypes = data.treeTypes ?? [];
 
               if (treeTypes.length < 1) {
                 errorInput.push(`assetItemTree[${index}].treeTypes`)

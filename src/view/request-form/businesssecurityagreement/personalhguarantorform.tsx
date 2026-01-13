@@ -58,7 +58,7 @@ interface Props {
 }
 const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProductSubTypeId, cbsLoanProductTypeId, submitedlist, isEdit, status = 0 }) => {
 
-    console.log("teststatus",status)
+  console.log("teststatus", status)
   const [submited, setSubmited] = useState<boolean>(false);
 
   const popupRef = useRef<IPopupRef>(null);
@@ -153,14 +153,26 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
       !formData?.address?.provinceId ||
       !formData?.address?.districtId ||
       !formData?.address?.subDistrictId ||
-      !formData?.address?.postalCode ||
-      !formData?.individualInfo?.phoneNumber
+      !formData?.address?.postalCode
     ) {
       return
     }
 
-    if (Is && ((formData?.juristicInfo?.juristicSignatory?.length ?? 0) < 1)) {
-      return
+    if (Is) {
+      // นิติบุคคล
+      if (!formData?.juristicInfo?.phoneNumber) {
+        return
+      }
+
+      // ต้องมีผู้มีอำนาจลงนามอย่างน้อย 1 คน
+      if ((formData?.juristicInfo?.juristicSignatory?.length ?? 0) < 1) {
+        return
+      }
+    } else {
+      // บุคคลธรรมดา
+      if (!formData?.individualInfo?.phoneNumber) {
+        return
+      }
     }
 
     if (!formData || editIndex === null || !value) return;
@@ -176,7 +188,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
     if (id && id.length > 0) {
       id.forEach((itemId) => {
         showLoading("guaran1");
-        RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
+        RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);
@@ -281,15 +293,15 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
             {
               header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
                 return data.personType?.personTypeId === 2
-                  ? data.juristicInfo?.juristicNameTh 
+                  ? data.juristicInfo?.juristicNameTh
                   : `${data.individualInfo?.firstNameTh ?? ""} ${data.individualInfo?.lastNameTh ?? ""}`;
               },
             },
             {
               header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุคคล", key: "", render: (data) => {
                 return data.personType?.personTypeId === 2
-                  ? data.juristicInfo?.registrationNumber 
-                  : data.individualInfo?.identificationDocumentValue; 
+                  ? data.juristicInfo?.registrationNumber
+                  : data.individualInfo?.identificationDocumentValue;
               },
             },
             {
@@ -303,21 +315,26 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
               header: "สถานะการกรอกข้อมูล",
               key: "status",
               render: (data) => {
-                const missingAddressOrPhone =
+                // ✅ ตัดสินจากข้อมูลจริงของแถว
+                const isJuristic =
+                  (data.juristicInfo?.juristicTypeId || 0) !== 0;
+
+                const missingAddress =
                   (data.address?.addressNumber || 0) === 0 ||
                   (data.address?.provinceId || 0) === 0 ||
                   (data.address?.districtId || 0) === 0 ||
                   (data.address?.subDistrictId || 0) === 0 ||
-                  (data.address?.postalCode || 0) === 0 ||
-                  (data.individualInfo?.phoneNumber || 0) === 0;
+                  (data.address?.postalCode || 0) === 0;
+
+                const missingPhone = isJuristic
+                  ? (data.juristicInfo?.phoneNumber || 0) === 0
+                  : (data.individualInfo?.phoneNumber || 0) === 0;
 
                 const missingSignatory =
-                  (data.juristicInfo?.juristicSignatory?.length ?? 0) < 1;
+                  isJuristic &&
+                  ((data.juristicInfo?.juristicSignatory?.length || 0) < 1);
 
-                if (
-                  (!Is && missingAddressOrPhone) ||
-                  (Is && (missingAddressOrPhone || missingSignatory))
-                ) {
+                if (missingAddress || missingPhone || missingSignatory) {
                   return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>;
                 }
 
@@ -857,8 +874,8 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
               <InputText
                 placeholder="เบอร์โทร"
                 maxLength={10}
-                value={formData.individualInfo?.phoneNumber ?? undefined}
-                onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
+                value={formData.juristicInfo?.phoneNumber ?? undefined}
+                onChange={(e) => handleChange(["juristicInfo", "phoneNumber"], e)}
                 required
                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
