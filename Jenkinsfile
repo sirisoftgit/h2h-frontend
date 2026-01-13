@@ -16,7 +16,7 @@ pipeline {
     }
 
     environment {
-        PIPELINE_VERSION = "1.3.7"
+        PIPELINE_VERSION = "1.3.8"
         TAG = ""
     }
 
