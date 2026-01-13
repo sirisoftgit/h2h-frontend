@@ -179,7 +179,7 @@ const NotifyButton: React.FC = () => {
                             <div ref={listRef} id="notify-list-area" className="hide-scrollbar max-h-[min(60vh,600px)] overflow-y-scroll ">
                                 <div className="grid grid-cols-1">
                                     {currentNotify.map((noti, index) => {
-                                        return <div key={index} className={`${!noti.isRead ? "bg-[#DBFFEB]" : "bg-[#FFFFFF]"} p-[1rem] flex gap-[0.5rem] cursor-pointer`}
+                                        return <div key={index} className={`${!noti.isRead ? "bg-[#DBFFEB]" : "bg-[#FFFFFF]"} p-[1rem] flex gap-[0.5rem] cursor-pointer border-b border-[#E2E8F0]`}
                                             onClick={() => {
                                                 setShowNotify(false);
                                                 handleSetRead(noti);
@@ -198,15 +198,22 @@ const NotifyButton: React.FC = () => {
                                                 alt={noti.inAppNotification.iconPath}
                                                 className="w-[42px] h-[42px] translate-y-[0%]"
                                             />
-                                            <div className="flex-1 min-w-0">
+                                            <div className="flex-1 min-w-0 ">
                                                 <p className="font-bold text-[#FF383C] text-[14px]">{noti.inAppNotification.inAppNotificationName}</p>
                                                 <textarea
-                                                    className="text-[14px] w-full cursor-pointer focus:outline-none focus:ring-0 focus:ring-offset-0 hide-scrollbar"
+                                                    ref={(el) => {
+                                                        if (el) {
+                                                            el.style.height = "auto";
+                                                            el.style.height = el.scrollHeight + "px";
+                                                        }
+                                                    }}
+                                                    className="text-[14px] w-full cursor-pointer focus:outline-none focus:ring-0 focus:ring-offset-0 hide-scrollbar overflow-hidden"
                                                     readOnly
                                                     value={noti.message}
                                                     style={{ resize: "none", background: "transparent" }}
-                                                ></textarea>
+                                                />
                                                 <p className="font-bold text-[10.5px] text-right">{DateService.datetime(noti.notificationDate)}</p>
+
                                             </div>
                                         </div>
                                     })}

@@ -322,11 +322,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
             <div></div>
 
             <BaseForm label="ไร่" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="ไร่"
-                value={selectedTree?.raiQuantity?.toString() ?? ""}
+                value={selectedTree?.raiQuantity ?? 0}
                 onChange={(val) =>
-                  handleChange("raiQuantity", Number(val) || 0)
+                  handleChange("raiQuantity", val)
                 }
                 required
                 submited={submited || submitedlist}
@@ -336,11 +336,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
 
 
             <BaseForm label="งาน" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="งาน"
-                value={selectedTree?.nganQuantity?.toString() ?? ""}
+                value={selectedTree?.nganQuantity ?? 0}
                 onChange={(val) =>
-                  handleChange("nganQuantity", Number(val) || 0)
+                  handleChange("nganQuantity", val)
                 }
                 required
                 submited={submited || submitedlist}
@@ -350,11 +350,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
 
 
             <BaseForm label="ตารางวา" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="ตารางวา"
-                value={selectedTree?.squareWaQuantity?.toString() ?? ""}
+                value={selectedTree?.squareWaQuantity ?? 0}
                 onChange={(val) =>
-                  handleChange("squareWaQuantity", Number(val) || 0)
+                  handleChange("squareWaQuantity", val)
                 }
                 required
                 submited={submited || submitedlist}
