@@ -722,6 +722,23 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                         `assetItemTree[${index}].subDistrictId`
                                     )
                                 }
+
+                                const treeTypes = data.treeTypes ?? []; 
+
+                                if (treeTypes.length < 1) {
+                                    errorInput.push(`assetItemTree[${index}].treeTypes`)
+                                    return
+                                }
+
+
+                                treeTypes.forEach((t, tIndex) => {
+                                    if (!t?.treeTypeId) {
+                                        errorInput.push(`assetItemTree[${index}].treeTypes[${tIndex}].treeTypeId`)
+                                    }
+                                    if (t?.treeQuantity === null || t?.treeQuantity === undefined || Number(t.treeQuantity) <= 0) {
+                                        errorInput.push(`assetItemTree[${index}].treeTypes[${tIndex}].treeQuantity`)
+                                    }
+                                })
                             })
                         }
 

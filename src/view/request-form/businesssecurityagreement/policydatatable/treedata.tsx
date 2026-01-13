@@ -193,6 +193,18 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
     ) {
       return
     }
+
+    const treeTypes = selectedTree?.treeTypes ?? [];
+    const hasInvalidTreeType = treeTypes.some((r) => !r?.treeTypeId);
+    const hasInvalidQty = treeTypes.some(
+      (r) => r?.treeQuantity === null || r?.treeQuantity === undefined || Number(r.treeQuantity) <= 0
+    );
+
+    if (treeTypes.length === 0 || hasInvalidTreeType || hasInvalidQty) {
+      return;
+    }
+
+
     if (!selectedTree || editIndex === null || !value) return;
 
     const newTrees = [...value];
@@ -590,6 +602,8 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   next[index] = newRow;
                   handleChange(["treeTypes"], next);
                 }}
+
+
                 data={selectedTree?.treeTypes ?? []}
                 columns={[
                   {
@@ -623,10 +637,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                             const prev = selectedTree?.treeTypes ?? [];
                             const next = [...prev];
                             next[index] = newRow;
-
                             handleChange(["treeTypes"], next);
                           }}
-                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) }
+                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                          required
+                          submited={submited || submitedlist}
                         />
                       );
                     }
@@ -637,17 +652,38 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                     class: "font-medium whitespace-nowrap min-w-[200px]",
                     placeHolder: "รายละเอียดชนิดพันธ์ุไม้",
                     maxLength: 100,
-                    disabled: (row) => (row.treeTypeId !== 77 || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) ),
+                    disabled: (row) => (row.treeTypeId !== 77 || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))),
                   },
                   {
                     header: "จำนวน (ต้น)",
                     key: "treeQuantity",
-                    type: "number",
+                    type: "custom",
                     required: true,
                     class: "font-medium whitespace-nowrap min-w-[200px]",
                     placeHolder: "จำนวน (ต้น)",
-                    maxLength: 50,
-                    disabled: (row) => (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status) ),
+                    render: (row, index) => {
+                      return (
+                        <InputNumberFormat
+                          placeholder="จำนวน (ต้น)"
+                          value={row?.treeQuantity ?? 0}
+                          onChange={(val) => {
+                            const intVal = val === null || val === undefined ? null : Math.trunc(Number(val));
+
+                            const newRow = { ...row, treeQuantity: intVal };
+
+                            const prev = selectedTree?.treeTypes ?? [];
+                            const next = [...prev];
+                            next[index] = newRow;
+
+                            handleChange(["treeTypes"], next);
+                          }}
+                          required
+                          submited={submited || submitedlist}
+                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                          maxDecimal={0}      // ✅ ไม่มีทศนิยม
+                        />
+                      );
+                    },
                   },
                 ]}
 
