@@ -122,7 +122,7 @@ const LoanOfficer: React.FC = () => {
                     </PanelSearch>
                     {(searchResult.length > 0) && <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
                         <DataTableSticky<ILoanOfficerRes>
-                            header={"หลักประกันทางทางธุรกิจ"}
+                            header={"รายการสัญญาหลักประกันทางธุรกิจ"}
                             showHeader={true}
                             showPagging={false}
                             data={searchResult}
