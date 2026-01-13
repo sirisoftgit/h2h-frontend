@@ -206,6 +206,7 @@ export interface IRegistrationCreate {
   treeTypeOption: []
   propertyDocumentTypeOption: []
   propertyBuildingTypeOption: []
+  depositAccountTypes:[]
 }
 
 export interface IEmployeeProps {

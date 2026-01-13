@@ -41,9 +41,6 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
           .then((res) => {
             let rm2List: IRm2Props[] = res.rm2 || [];
             const rm2 = value?.assignedRM2;
-            console.log('value', value)
-            console.log('rm2', rm2)
-            console.log('rm2?.employeeId', rm2?.employeeId)
             if (rm2?.employeeId) {
               const found = rm2List.some(
                 (item) => item.employeeId === rm2.employeeId
@@ -59,7 +56,6 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
                 rm2List = [...rm2List, newRm1];
               }
             }
-            console.log('rm2List', rm2List)
 
             setRm2DropDown(rm2List);
 

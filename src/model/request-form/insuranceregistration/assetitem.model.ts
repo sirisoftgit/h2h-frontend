@@ -1,4 +1,4 @@
-import { ILetterOfConsentMaster, IPropertyDocumentTypeMaster, IRentalAssetTypeMaster, IRentalTypeMaster } from "../../master/masterdata.model";
+import { IDbdAccountType, ILetterOfConsentMaster, IPropertyDocumentTypeMaster, IRentalAssetTypeMaster, IRentalTypeMaster } from "../../master/masterdata.model";
 import { IAddress, IIndividualInfo, IJuristicInfo, IPersonInfo, IPersonType } from "./insuranceregistration";
 
 export interface IAssetItem {
@@ -83,6 +83,7 @@ export interface IAssetItemDepositAccount {
 
   financialInstituteId?: number;
   depositAccountTypeId?: number;
+  dbdAccountTypeMaster: IDbdAccountType
 
 
   assetBahtAmount?: number;
@@ -393,8 +394,8 @@ export interface IAssetItemCar {
 }
 
 export interface IChettleType {
-  assetTypeId?:number
-  cbsAssetName?:string
+  assetTypeId?: number
+  cbsAssetName?: string
 }
 export interface IAssetItemShip {
   isRegisteredNumber?: boolean;

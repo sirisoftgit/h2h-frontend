@@ -78,19 +78,25 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         setBeastOfBurdenTypeMasterData(res.data);
         hideLoading();
       })
-      .catch((err) => {})
-      .finally(() => {});
+      .catch((err) => { })
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
 
   const handleSave = () => {
     setSubmited(true);
+
+    if (!formData?.dbdBeastOfBurdenTypeCode || !formData?.dbdBeastOfBurdenTypeName
+    ) {
+      return
+    }
+
     const payload: IBeastOfBurdenTypeMasterPayload = {
       beastOfBurdenTypeId: 0,
       dbdBeastOfBurdenTypeCode: "",
@@ -112,10 +118,10 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.beastOfBurdenTypeId = editTarget.beastOfBurdenTypeId;
       payload.isActive = editTarget.isActive;
@@ -131,10 +137,10 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -180,7 +186,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
 
@@ -202,7 +208,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
           mode === "add" ? "เพิ่มประเภทสัตว์พาหนะ" : "แก้ไขประเภทสัตว์พาหนะ"
         }
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
