@@ -283,6 +283,7 @@ export interface IDepositAccountType {
   isDelete: boolean;
   updateBy: number;
   updateDate: string;
+  dbdAccountTypeMaster:IDbdAccountType
 }
 
 export interface IDepositAccountTypePayload {

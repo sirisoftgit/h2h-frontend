@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../../component/ui/button.component";
 import DataTable from "../../../../component/ui/datatable.component";
 import PopupDialog, {
@@ -12,6 +12,11 @@ import InputText from "../../../../component/ui/inputtext.component";
 import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import CurrencyTextService from "../../../../service/currencytext.service";
 import { INPUT_CONTROL } from "../../../../const/requestform.const";
+import { IDepositAccountType } from "../../../../model/master/masterdata.model";
+import RequestFormService from "../../../../service/requestform.service";
+import { useLoading } from "../../../../component/ui/loading.component";
+import { useToast } from "../../../../component/ui/toastnotify.component";
+
 
 interface IDepositProps {
   value?: IAssetItemDepositAccount[];
@@ -23,7 +28,7 @@ interface IDepositProps {
   submitedlist?: boolean
 }
 
-export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, submitedlist, status = 0, modeChange = undefined }) => {
+export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id, submitedlist, status = 0, modeChange = undefined }) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedDeposit, setselectedDeposits] =
     useState<IAssetItemDepositAccount | null>(null);
@@ -32,20 +37,43 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
 
   const [editIndex, setEditIndex] = useState<number | null>(null);
 
+  const { success, error } = useToast();
+
+  const { showLoading, hideLoading } = useLoading();
+
+  const [depositAccountDropDown, setDepositAccountDropDown] = useState<
+    IDepositAccountType[]
+  >([]);
+
+  const handleGetData = () => {
+    showLoading();
+    if (id && id.length > 0) {
+      id.forEach((itemId) => {
+        RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
+          .then((res) => {
+            setDepositAccountDropDown(res.depositAccountTypes)
+            hideLoading();
+          })
+          .catch((err) => {
+            error({ title: err.error });
+            hideLoading();
+          });
+      })
+    }
+  };
+
+  useEffect(() => {
+    handleGetData();
+
+  }, []);
+
   const handleEdit = (row: any, index: number) => {
     setselectedDeposits(row);
     setEditIndex(index);
     popupRef.current?.openPopup();
   };
 
-  const tableData =
-    value?.map((item) => ({
-      accountNumber: item.accountName ?? "-",
-      accountName: item.accountName ?? "-",
-      branchName: item.branchName ?? "-",
-      assetBahtAmount: item.assetBahtAmount ?? "-",
-      guaranteeBahtAmount: item.guaranteeBahtAmount ?? "-",
-    })) ?? [];
+
 
   const handleChange = <K extends keyof IAssetItemDepositAccount>(
     key: K,
@@ -71,6 +99,21 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
     popupRef.current?.closePopup();
   };
 
+  const depositAccountOptions = (depositAccountDropDown ?? []).map(
+    (item: IDepositAccountType) => ({
+      ...item,
+      dbdAccountTypeName:
+        item.dbdAccountTypeMaster?.dbdAccountTypeName ?? "",
+    })
+  );
+
+
+
+
+
+
+  console.log("test", depositAccountOptions)
+
   return (
     <>
       <div className="w-full mt-4 px-[25px]">
@@ -79,7 +122,11 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
             header="หลักประกันประเภทเงินฝาก"
             data={value ?? []}
             columns={[
-              { header: "ประเภทของบัญชีเงินฝาก", key: "snapDbdDepositAccountTypeName" },
+              {
+                header: "ประเภทของบัญชีเงินฝาก",
+                key: "dbdAccountTypeName",
+                render: (row) => row.dbdAccountTypeMaster?.dbdAccountTypeName ?? "-"
+              },
               { header: "เลขที่บัญชีเงินฝาก", key: "accountNumber" },
               { header: "ชื่อบัญชีเงินฝาก", key: "accountName" },
               {
@@ -131,10 +178,13 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, sub
           <div className="flex gap-4 mx-8 flex-wrap">
             <div className="w-[calc(50%-8px)]">
               <BaseForm label="ประเภทของบัญชีเงินฝาก" required>
-                <InputText
+                <Dropdown
+                  data={depositAccountOptions}
                   placeholder="ประเภทของบัญชีเงินฝาก"
-                  value={selectedDeposit?.snapDbdDepositAccountTypeName ?? ""}
-                  maxLength={51}
+                  value={selectedDeposit?.depositAccountTypeId ?? ""}
+                  onChange={() => { }}
+                  labelKey="dbdAccountTypeName"
+                  valueKey="depositAccountTypeId"
                   disabled
                 />
               </BaseForm>

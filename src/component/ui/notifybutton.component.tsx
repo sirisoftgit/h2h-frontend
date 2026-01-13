@@ -19,6 +19,7 @@ const NotifyButton: React.FC = () => {
     const [initLoad, setInitLoad] = useState(true);
     const [unreadCount, setUnreadCount] = useState(0);
     const [currentNotify, setCurrentNotify] = useState<IUserNotify[]>([])
+    const [notiOpen, setNotiOpen] = useState(false);
 
     const notifyRef = useRef<HTMLDivElement>(null);
     const toggleRef = useRef<HTMLDivElement>(null);
@@ -180,13 +181,14 @@ const NotifyButton: React.FC = () => {
                                     {currentNotify.map((noti, index) => {
                                         return <div key={index} className={`${!noti.isRead ? "bg-[#DBFFEB]" : "bg-[#FFFFFF]"} p-[1rem] flex gap-[0.5rem] cursor-pointer`}
                                             onClick={() => {
+                                                setShowNotify(false);
                                                 handleSetRead(noti);
                                                 UserNotificationService.markAsRead([noti.notificationId]).then(res => { }).catch(() => { });
-                                                    console.log('currentUserData.employeeId',currentUserData.employeeId)
-                                                if (noti.transactionRequestForm.assignedMaker == currentUserData.employeeId || noti.transactionRequestForm.assignedChecker == currentUserData.employeeId ){
+                                                console.log('currentUserData.employeeId', currentUserData.employeeId)
+                                                if (noti.transactionRequestForm.assignedMaker == currentUserData.employeeId || noti.transactionRequestForm.assignedChecker == currentUserData.employeeId) {
                                                     console.log('maker-checker-task')
                                                     navigate("/maker-checker-task/insuranceregistration" + (noti.transactionRequestForm.requestType === "change" ? "-change" : noti.transactionRequestForm.requestType === "cancel" ? "-cancel" : "") + "/" + noti.transactionRequestForm.requestFormId)
-                                                }else if (noti.transactionRequestForm.assignedRm1 == currentUserData.employeeId || noti.transactionRequestForm.assignedRm2 == currentUserData.employeeId ){
+                                                } else if (noti.transactionRequestForm.assignedRm1 == currentUserData.employeeId || noti.transactionRequestForm.assignedRm2 == currentUserData.employeeId) {
                                                     console.log('request-form')
                                                     navigate("/request-form/insuranceregistration" + (noti.transactionRequestForm.requestType === "change" ? "-change" : noti.transactionRequestForm.requestType === "cancel" ? "-cancel" : "") + "/" + noti.transactionRequestForm.requestFormId)
                                                 }
@@ -199,9 +201,9 @@ const NotifyButton: React.FC = () => {
                                             <div className="flex-1 min-w-0">
                                                 <p className="font-bold text-[#FF383C] text-[14px]">{noti.inAppNotification.inAppNotificationName}</p>
                                                 <textarea
-                                                    className="text-[14px] w-full cursor-pointer focus:outline-none focus:ring-0 focus:ring-offset-0 hide-scrollbar" 
+                                                    className="text-[14px] w-full cursor-pointer focus:outline-none focus:ring-0 focus:ring-offset-0 hide-scrollbar"
                                                     readOnly
-                                                    value={noti.message }
+                                                    value={noti.message}
                                                     style={{ resize: "none", background: "transparent" }}
                                                 ></textarea>
                                                 <p className="font-bold text-[10.5px] text-right">{DateService.datetime(noti.notificationDate)}</p>
