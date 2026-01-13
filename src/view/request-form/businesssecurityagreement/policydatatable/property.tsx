@@ -806,6 +806,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                         placeholder="หมู่"
                                         value={selectedProperty?.address?.moo ??
                                             undefined}
+                                        maxLength={3}
 
                                         submited={submited || submitedlist}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -1022,7 +1023,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                         placeholder="หมู่"
                                         value={selectedProperty?.address?.moo ??
                                             undefined}
-
+                                        maxLength={3}
                                         submited={submited || submitedlist}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange(["address", "moo"], val)} />
@@ -1253,7 +1254,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                         placeholder="หมู่"
                                         value={selectedProperty?.address?.moo ??
                                             undefined}
-
+                                        maxLength={3}
                                         submited={submited || submitedlist}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange(["address", "moo"], val)} />
@@ -1407,7 +1408,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                         placeholder="หมู่"
                                         value={selectedProperty?.address?.moo ??
                                             undefined}
-
+                                        maxLength={3}
                                         submited={submited || submitedlist}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange(["address", "moo"], val)} />
@@ -1942,7 +1943,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                         <InputText
                                             placeholder="หมู่"
                                             value={selectedProperty?.otherCreditorAddress?.moo ?? undefined}
-                                            maxLength={51}
+                                            maxLength={3}
                                             onChange={(val) =>
                                                 handleChange(["otherCreditorAddress", "moo"], val)
                                             }
@@ -2298,7 +2299,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                         <InputText
                                             placeholder="หมู่"
                                             value={selectedProperty?.otherCreditorAddress?.moo ?? undefined}
-                                            maxLength={51}
+                                            maxLength={3}
                                             onChange={(val) =>
                                                 handleChange(["otherCreditorAddress", "moo"], val)
                                             }

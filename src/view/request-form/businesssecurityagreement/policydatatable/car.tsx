@@ -715,7 +715,7 @@ export const Car: React.FC<ICarProps> = ({
                             <InputText
                                 placeholder="หมู่"
                                 value={selectedCar?.address?.moo || ""}
-                                maxLength={51}
+                                maxLength={3}
                                 onChange={(val) =>
                                     handleChange(["address", "moo"], val)
                                 }
@@ -1235,7 +1235,7 @@ export const Car: React.FC<ICarProps> = ({
                                     <InputText
                                         placeholder="หมู่"
                                         value={selectedCar?.otherCreditorAddress?.moo ?? undefined}
-                                        maxLength={51}
+                                        maxLength={3}
                                         onChange={(val) =>
                                             handleChange(["otherCreditorAddress", "moo"], val)
                                         }
@@ -1591,7 +1591,7 @@ export const Car: React.FC<ICarProps> = ({
                                     <InputText
                                         placeholder="หมู่"
                                         value={selectedCar?.otherCreditorAddress?.moo ?? undefined}
-                                        maxLength={51}
+                                        maxLength={3}
                                         onChange={(val) =>
                                             handleChange(["otherCreditorAddress", "moo"], val)
                                         }

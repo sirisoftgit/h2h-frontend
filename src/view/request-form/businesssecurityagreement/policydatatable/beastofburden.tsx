@@ -95,12 +95,12 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                 ? {
                     ...row,
                     isRegisteredNumber: row.isRegisteredNumber ?? true,
-                   otherCreditorAddress: row.otherCreditorAddressId
-  ? {
-      ...row.otherCreditorAddress,
-      otherCreditorAddressId: row.otherCreditorAddressId,
-    }
-  : null,
+                    otherCreditorAddress: row.otherCreditorAddressId
+                        ? {
+                            ...row.otherCreditorAddress,
+                            otherCreditorAddressId: row.otherCreditorAddressId,
+                        }
+                        : null,
                 }
                 : null
         );
@@ -364,7 +364,7 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
             <PopupDialog ref={popupRef} header="สัตว์พาหนะ">
                 <div className="w-full">
                     <div className="grid grid-cols-2 gap-4 px-6">
-                        <BaseForm  label="ประเภทการมีทะเบียน" >
+                        <BaseForm label="ประเภทการมีทะเบียน" >
                             <div className="flex gap-12">
                                 <SingleRadio
                                     id="hasRegister"
@@ -729,7 +729,7 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                                     <InputText
                                         placeholder="หมู่"
                                         value={selectedBeastOfBurden?.otherCreditorAddress?.moo ?? undefined}
-                                        maxLength={51}
+                                        maxLength={3}
                                         onChange={(val) =>
                                             handleChange(["otherCreditorAddress", "moo"], val)
                                         }
@@ -1085,7 +1085,7 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                                     <InputText
                                         placeholder="หมู่"
                                         value={selectedBeastOfBurden?.otherCreditorAddress?.moo ?? undefined}
-                                        maxLength={51}
+                                        maxLength={3}
                                         onChange={(val) =>
                                             handleChange(["otherCreditorAddress", "moo"], val)
                                         }

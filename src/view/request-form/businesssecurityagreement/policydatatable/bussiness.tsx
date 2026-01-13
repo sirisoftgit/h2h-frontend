@@ -360,7 +360,7 @@ export const Bussiness: React.FC<IBussinessProps> = ({
                             <InputText
                                 placeholder="หมู่"
                                 value={selectedBussiness?.address?.moo || ""}
-                                maxLength={51}
+                                maxLength={3}
                                 onChange={(val) =>
                                     handleChange(["address", "moo"], val)
                                 }

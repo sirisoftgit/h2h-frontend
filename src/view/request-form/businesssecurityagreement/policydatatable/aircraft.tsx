@@ -110,12 +110,12 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                 ? {
                     ...row,
                     isRegisteredNumber: row.isRegisteredNumber ?? true,
-                   otherCreditorAddress: row.otherCreditorAddressId
-  ? {
-      ...row.otherCreditorAddress,
-      otherCreditorAddressId: row.otherCreditorAddressId,
-    }
-  : null,
+                    otherCreditorAddress: row.otherCreditorAddressId
+                        ? {
+                            ...row.otherCreditorAddress,
+                            otherCreditorAddressId: row.otherCreditorAddressId,
+                        }
+                        : null,
                 }
                 : null
         );
@@ -716,7 +716,7 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                         <InputText
                             placeholder="หมู่"
                             value={selectedAircraft?.address?.moo || ""}
-                            maxLength={51}
+                            maxLength={3}
                             onChange={(val) =>
                                 handleChange(["address", "moo"], val)
                             }
@@ -1235,7 +1235,7 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                                 <InputText
                                     placeholder="หมู่"
                                     value={selectedAircraft?.otherCreditorAddress?.moo ?? undefined}
-                                    maxLength={51}
+                                    maxLength={3}
                                     onChange={(val) =>
                                         handleChange(["otherCreditorAddress", "moo"], val)
                                     }
@@ -1591,7 +1591,7 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                                 <InputText
                                     placeholder="หมู่"
                                     value={selectedAircraft?.otherCreditorAddress?.moo ?? undefined}
-                                    maxLength={51}
+                                    maxLength={3}
                                     onChange={(val) =>
                                         handleChange(["otherCreditorAddress", "moo"], val)
                                     }
