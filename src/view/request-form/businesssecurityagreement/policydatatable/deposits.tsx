@@ -125,7 +125,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
               {
                 header: "ประเภทของบัญชีเงินฝาก",
                 key: "dbdAccountTypeName",
-                render: (row) => row.dbdAccountTypeMaster?.dbdAccountTypeName ?? "-"
+                render: (row) =>  depositAccountOptions.filter((item) => { return item.depositAccountTypeId == row.depositAccountTypeId })[0]?.dbdAccountTypeName ?? "-"
               },
               { header: "เลขที่บัญชีเงินฝาก", key: "accountNumber" },
               { header: "ชื่อบัญชีเงินฝาก", key: "accountName" },
