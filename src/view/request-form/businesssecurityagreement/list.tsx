@@ -738,8 +738,8 @@ const InsuranceregistrationPage: React.FC = () => {
                 errorInput.push(`assetItemMachine[${index}].machineStatus`);
 
               // --- conditional required fields ---
-              if (data.isRegisteredNumber === true && !data.referenceMachineDocumentNumber) {
-                errorInput.push(`assetItemMachine[${index}].referenceMachineDocumentNumber`);
+              if (data.isRegisteredNumber === true && !data.machineRegisterationDocumentNumber) {
+                errorInput.push(`assetItemMachine[${index}].machineRegisterationDocumentNumber`);
               }
 
               if (data.isRegisteredNumber === true && !data.registraName) {

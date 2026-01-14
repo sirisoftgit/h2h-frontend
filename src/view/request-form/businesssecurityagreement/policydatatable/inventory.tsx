@@ -418,12 +418,13 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
 
 
             <BaseForm label="จำนวน/ปริมาณ" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="จำนวน/ปริมาณ"
-                value={selectedInventory?.inventoryGoodsQuantity?.toString() ?? ""}
-                maxLength={51}
-                onChange={(e) => handleChange("inventoryGoodsQuantity", Number(e) || 0)}
+                value={selectedInventory?.inventoryGoodsQuantity ?? 0}
+                // maxLength={51}
+                onChange={(e) => handleChange("inventoryGoodsQuantity", e)}
                 required
+                maxDecimal={0}
                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />

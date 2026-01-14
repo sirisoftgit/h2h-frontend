@@ -409,8 +409,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
         !selectedMachine?.address?.districtId ||
         !selectedMachine?.address?.subDistrictId ||
         !selectedMachine?.address?.postalCode ||
-        !selectedMachine?.referenceMachineDocumentNumber ||
-        selectedMachine.referenceMachineDocumentNumber.length !== 6 || // ✅ เฉพาะมีทะเบียน
+        !selectedMachine?.machineRegisterationDocumentNumber ||
         !selectedMachine?.countryOfManufacture ||
         !selectedMachine?.machinePurchaseYear ||
         !selectedMachine?.assetCategory ||
@@ -522,7 +521,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                       (data.address?.districtId || 0) == 0 ||
                       (data.address?.subDistrictId || 0) == 0 ||
                       (data.address?.postalCode || 0) == 0 ||
-                      (data.referenceMachineDocumentNumber || 0) == 0 ||
+                      (data.machineRegisterationDocumentNumber || 0) == 0 ||
                       (data?.countryOfManufacture || 0) == 0
                       || (data?.machinePurchaseYear || 0) == 0
                       || (data?.assetCategory || 0) == 0
@@ -1160,12 +1159,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                   <InputText
                     placeholder="เลขที่หนังสือสำคัญแสดงการจดทะเบียนเครื่องจักร (ร.2/1)"
                     value={
-                      selectedMachine?.referenceMachineDocumentNumber ??
+                      selectedMachine?.machineRegisterationDocumentNumber ??
                       undefined
                     }
                     onChange={(e) => {
-                      const onlyNumber = e.replace(/\D/g, "");
-                      handleChange("referenceMachineDocumentNumber", onlyNumber);
+                      handleChange("machineRegisterationDocumentNumber", e);
                     }}
                     minLength={6}
                     maxLength={6}
@@ -1180,7 +1178,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                         ? "กรุณากรอกเลขที่ให้ครบ 6 ตัว"
                         : undefined
                     }
-
                   />
 
                 </BaseForm>
@@ -2650,6 +2647,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                     maxLength={5}
                     required
                     submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
