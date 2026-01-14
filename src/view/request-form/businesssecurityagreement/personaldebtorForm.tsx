@@ -143,7 +143,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
   const handleGetData = () => {
     if (id && id.length > 0) {
       id.forEach((itemId) => {
-        RequestFormService.getRegistrationCreate(itemId,undefined,undefined,'provinces')
+        RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
           .then((res) => {
             setProvinceDropDown(res.provinces);
             setDistrictTypeDropDown(res.districts);
@@ -333,7 +333,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
       )}
 
 
-      {(!Is && !Is35) && (
+      {/* {(!Is && !Is35) && (
         <BaseForm required label="กลุ่ม">
           <InputText
             placeholder="กลุ่ม"
@@ -347,6 +347,10 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
             disabled
           />
         </BaseForm>
+      )} */}
+
+      {(!Is && !Is35) && (
+        <div> </div>
       )}
 
       {Is && (

@@ -1095,6 +1095,10 @@ const InsuranceregistrationPage: React.FC = () => {
   console.log("isMakerChecker", INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0));
 
 
+  const Deposit = approvalData.assetItem?.assetTypeId?.includes(1) === true;
+
+
+
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
       {/* <>{status}</> */}
@@ -1134,6 +1138,7 @@ const InsuranceregistrationPage: React.FC = () => {
               onChange={setGuarantorData}
               value={guarantorData || []}
               id={assetId}
+              isDeposit={Deposit}
               cbsLoanProductTypeId={cbsLoanProductTypeId}
               cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
               submitedlist={submited}
