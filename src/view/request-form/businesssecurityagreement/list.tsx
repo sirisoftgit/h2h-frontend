@@ -1089,6 +1089,12 @@ const InsuranceregistrationPage: React.FC = () => {
     oldStatus === 18;
   console.log("status", status)
 
+  // console.log("status", status);
+  console.log("RM2", INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0));
+  console.log("isMaker", INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0));
+  console.log("isMakerChecker", INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0));
+
+
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
       {/* <>{status}</> */}
@@ -1380,7 +1386,7 @@ const InsuranceregistrationPage: React.FC = () => {
               </div>
               <div className="w-[100px] h-[40px]">
                 <Button
-                  text={INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ส่งคำขอ" : INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0) ? "ยืนยันคำขอ" : "ส่งสัญญา"}
+                  text={INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ส่งคำขอ" : INPUT_CONTROL.ENABLED_MAKER_CHECKER.includes(status ?? 0) ? "ยืนยันคำขอ" : "ส่งสัญญา"}
                   bgColor={`${COLORS.GREEN[600]}`}
                   textColor="#ffffff"
                   onClick={() => { handleSave("send approve") }}

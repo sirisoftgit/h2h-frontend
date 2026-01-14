@@ -289,7 +289,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
             value={value.juristicInfo?.juristicTypeOtherValue ?? undefined}
             maxLength={51}
             onChange={(e) => handleChange(["juristicInfo", "juristicTypeOtherValue"], e)}
-            disabled={!Isju}
+            disabled={!Isju || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
           />
         </BaseForm>
       )}
