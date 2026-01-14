@@ -751,6 +751,10 @@ const InsuranceregistrationPage: React.FC = () => {
               if (data.isRegisteredNumber === false && !data.machineType) {
                 errorInput.push(`assetItemMachine[${index}].machineType`);
               }
+
+              if (data.isRegisteredNumber === false && !data.referenceMachineDocumentDate) {
+                errorInput.push(`assetItemMachine[${index}].referenceMachineDocumentDate`);
+              }
             });
           }
 
