@@ -907,7 +907,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
 
             {Is && <BaseForm required label="เลขทะเบียนนิติบุคคล">
               <InputText
-                placeholder="เลขทะเบียนนิติบุลคล"
+                placeholder="เลขทะเบียนนิติบุคคล"
                 maxLength={10}
                 value={formData.juristicInfo?.registrationNumber ?? undefined}
                 onChange={(e) => handleChange(["juristicInfo", "registrationNumber"], e)}
