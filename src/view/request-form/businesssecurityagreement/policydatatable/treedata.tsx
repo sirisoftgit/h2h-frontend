@@ -693,12 +693,17 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
 
             <BaseForm label="จำนวนรวม (ต้น)">
               <InputNumberFormat
-                value={selectedTree?.iAssetTree?.reduce(
-                  (acc, cur) => acc + (cur.treeQuantity ?? 0),
-                  0
-                ) ?? 0}
-                disabled />
+                value={
+                  selectedTree?.treeTypes?.reduce(
+                    (acc, cur) => acc + (cur.treeQuantity ?? 0),
+                    0
+                  ) ?? 0
+                }
+                disabled
+                maxDecimal={0}
+              />
             </BaseForm>
+
 
             <BaseForm></BaseForm>
 
