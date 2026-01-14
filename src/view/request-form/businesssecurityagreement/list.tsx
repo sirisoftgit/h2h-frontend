@@ -40,6 +40,10 @@ import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadse
 import { create } from "domain";
 import { INPUT_CONTROL } from "../../../const/requestform.const";
 
+interface IErrorMessage {
+
+}
+
 type Params = {
   id?: string;
 };
@@ -101,6 +105,8 @@ const InsuranceregistrationPage: React.FC = () => {
 
   const location = useLocation();
   const [urlByRole, setUrlByRole] = useState("request-form")
+
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   useEffect(() => {
     const currentPath = location.pathname;
@@ -298,7 +304,16 @@ const InsuranceregistrationPage: React.FC = () => {
             })
             .catch((err) => {
               popupRef.current?.closePopup();
-              error({ title: err.error });
+
+              const errorMessage =
+                err?.response?.data?.message ??
+                err?.message ??
+                "เกิดข้อผิดพลาดจากระบบ";
+
+              error({
+                message: errorMessage,
+              });
+
               hideLoading();
             });
         } else if (saveMode === "save" || saveMode === "send approve") {
@@ -856,9 +871,20 @@ const InsuranceregistrationPage: React.FC = () => {
             })
             .catch((err) => {
               popupRef.current?.closePopup();
-              error({ title: err.error });
+
+              const errorMessage =
+                err?.response?.data?.message ??
+                err?.message ??
+                "เกิดข้อผิดพลาดจากระบบ";
+
+              error({
+                message: errorMessage,
+              });
+
               hideLoading();
             });
+
+
         }
       },
       onClose: () => { },
@@ -923,7 +949,17 @@ const InsuranceregistrationPage: React.FC = () => {
         }, 500)
       })
       .catch((err) => {
-        error({ title: err.error });
+        popupRef.current?.closePopup();
+
+        const errorMessage =
+          err?.response?.data?.message ??
+          err?.message ??
+          "เกิดข้อผิดพลาดจากระบบ";
+
+        error({
+          message: errorMessage,
+        });
+
         hideLoading();
       });
   }
@@ -982,7 +1018,17 @@ const InsuranceregistrationPage: React.FC = () => {
         }, 500)
       })
       .catch((err) => {
-        error({ title: err.error });
+        popupRef.current?.closePopup();
+
+        const errorMessage =
+          err?.response?.data?.message ??
+          err?.message ??
+          "เกิดข้อผิดพลาดจากระบบ";
+
+        error({
+          message: errorMessage,
+        });
+
         hideLoading();
       });
   }

@@ -723,7 +723,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     )
                                 }
 
-                                const treeTypes = data.treeTypes ?? []; 
+                                const treeTypes = data.treeTypes ?? [];
 
                                 if (treeTypes.length < 1) {
                                     errorInput.push(`assetItemTree[${index}].treeTypes`)
@@ -983,9 +983,20 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         })
                         .catch((err) => {
                             popupRef.current?.closePopup();
-                            error({ title: err.error });
-                            hideLoading("จดแก้ไข");
+
+                            const errorMessage =
+                                err?.response?.data?.message ??
+                                err?.message ??
+                                "เกิดข้อผิดพลาดจากระบบ";
+
+                            error({
+                                message: errorMessage,
+                            });
+
+                            hideLoading();
                         });
+
+
                 }
 
             },
@@ -1011,10 +1022,20 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 URL.revokeObjectURL(res);
                 hideLoading("จดยกเลิก")
             })
-            .catch(err => {
-                error({ title: err.error })
-                hideLoading("จดยกเลิก")
-            })
+            .catch((err) => {
+                popupRef.current?.closePopup();
+
+                const errorMessage =
+                    err?.response?.data?.message ??
+                    err?.message ??
+                    "เกิดข้อผิดพลาดจากระบบ";
+
+                error({
+                    message: errorMessage,
+                });
+
+                hideLoading();
+            });
     }
     const handelDownloadFile = () => {
         showLoading("จดยกเลิก");
@@ -1142,8 +1163,17 @@ const InsuranceregistrationChangePage: React.FC = () => {
             })
             .catch((err) => {
                 popupRef.current?.closePopup();
-                error({ title: err.error });
-                hideLoading("จดแก้ไข");
+
+                const errorMessage =
+                    err?.response?.data?.message ??
+                    err?.message ??
+                    "เกิดข้อผิดพลาดจากระบบ";
+
+                error({
+                    message: errorMessage,
+                });
+
+                hideLoading();
             });
     }
 
@@ -1244,8 +1274,17 @@ const InsuranceregistrationChangePage: React.FC = () => {
             })
             .catch((err) => {
                 popupRef.current?.closePopup();
-                error({ title: err.error });
-                hideLoading("จดแก้ไข");
+
+                const errorMessage =
+                    err?.response?.data?.message ??
+                    err?.message ??
+                    "เกิดข้อผิดพลาดจากระบบ";
+
+                error({
+                    message: errorMessage,
+                });
+
+                hideLoading();
             });
     }
 

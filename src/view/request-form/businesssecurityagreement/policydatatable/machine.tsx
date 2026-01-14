@@ -409,7 +409,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
         !selectedMachine?.address?.districtId ||
         !selectedMachine?.address?.subDistrictId ||
         !selectedMachine?.address?.postalCode ||
-        !selectedMachine?.referenceMachineDocumentNumber || // ✅ เฉพาะมีทะเบียน
+        !selectedMachine?.referenceMachineDocumentNumber ||
+        selectedMachine.referenceMachineDocumentNumber.length !== 6 || // ✅ เฉพาะมีทะเบียน
         !selectedMachine?.countryOfManufacture ||
         !selectedMachine?.machinePurchaseYear ||
         !selectedMachine?.assetCategory ||
@@ -1162,15 +1163,26 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                       selectedMachine?.referenceMachineDocumentNumber ??
                       undefined
                     }
-                    onChange={(e) =>
-                      handleChange("referenceMachineDocumentNumber", e)
-                    }
+                    onChange={(e) => {
+                      const onlyNumber = e.replace(/\D/g, "");
+                      handleChange("referenceMachineDocumentNumber", onlyNumber);
+                    }}
                     minLength={6}
                     maxLength={6}
                     required
                     submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                    forceErrorMessage={
+                      selectedMachine?.isRegisteredNumber === true &&
+                        selectedMachine?.referenceMachineDocumentNumber &&
+                        selectedMachine.referenceMachineDocumentNumber.length > 0 &&
+                        selectedMachine.referenceMachineDocumentNumber.length !== 6
+                        ? "กรุณากรอกเลขที่ให้ครบ 6 ตัว"
+                        : undefined
+                    }
+
                   />
+
                 </BaseForm>
 
 
