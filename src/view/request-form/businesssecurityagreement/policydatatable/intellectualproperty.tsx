@@ -95,12 +95,12 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                 ? {
                     ...row,
                     isRegisteredNumber: row.isRegisteredNumber ?? true,
-                   otherCreditorAddress: row.otherCreditorAddressId
-  ? {
-      ...row.otherCreditorAddress,
-      otherCreditorAddressId: row.otherCreditorAddressId,
-    }
-  : null,
+                    otherCreditorAddress: row.otherCreditorAddressId
+                        ? {
+                            ...row.otherCreditorAddress,
+                            otherCreditorAddressId: row.otherCreditorAddressId,
+                        }
+                        : null,
                 }
                 : null
         );
@@ -383,7 +383,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
             <PopupDialog ref={popupRef} header="ทรัพย์สินทางปัญญา">
                 <div className="w-full">
                     <div className="grid grid-cols-2 gap-4 px-6">
-                        <BaseForm  label="ประเภทการมีทะเบียน" >
+                        <BaseForm label="ประเภทการมีทะเบียน" >
                             <div className="flex gap-12">
                                 <SingleRadio
                                     id="hasRegister"
@@ -818,7 +818,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                     <InputText
                                         placeholder="หมู่"
                                         value={selectedIntellectualProperty?.otherCreditorAddress?.moo ?? undefined}
-                                        maxLength={51}
+                                        maxLength={3}
                                         onChange={(val) =>
                                             handleChange(["otherCreditorAddress", "moo"], val)
                                         }
@@ -1178,7 +1178,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                     <InputText
                                         placeholder="หมู่"
                                         value={selectedIntellectualProperty?.otherCreditorAddress?.moo ?? undefined}
-                                        maxLength={51}
+                                        maxLength={3}
                                         onChange={(val) =>
                                             handleChange(["otherCreditorAddress", "moo"], val)
                                         }

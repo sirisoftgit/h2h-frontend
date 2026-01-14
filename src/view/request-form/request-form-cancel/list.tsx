@@ -389,7 +389,15 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                             }
                         })
                         .catch((err) => {
-                            error({ title: err.error });
+                            const errorMessage =
+                                err?.response?.data?.message ??
+                                err?.message ??
+                                "เกิดข้อผิดพลาดจากระบบ";
+
+                            error({
+                                message: errorMessage,
+                            });
+
                             hideLoading();
                         });
                 }
@@ -493,7 +501,16 @@ const InsuranceregistrationCancelPage: React.FC = () => {
             })
             .catch((err) => {
                 popupRejectRef.current?.closePopup();
-                error({ title: err.error });
+
+                const errorMessage =
+                    err?.response?.data?.message ??
+                    err?.message ??
+                    "เกิดข้อผิดพลาดจากระบบ";
+
+                error({
+                    message: errorMessage,
+                });
+
                 hideLoading();
             });
     }
@@ -548,7 +565,16 @@ const InsuranceregistrationCancelPage: React.FC = () => {
             })
             .catch((err) => {
                 popupRejectRef.current?.closePopup();
-                error({ title: err.error });
+
+                const errorMessage =
+                    err?.response?.data?.message ??
+                    err?.message ??
+                    "เกิดข้อผิดพลาดจากระบบ";
+
+                error({
+                    message: errorMessage,
+                });
+
                 hideLoading();
             });
     }

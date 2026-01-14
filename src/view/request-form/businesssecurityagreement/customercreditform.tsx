@@ -182,7 +182,7 @@ export const Customercreditform: React.FC<Props> = ({
             <InputNumberFormat
               placeholder="อัตราดอกเบี้ย"
               value={value.creditLimit ?? undefined}
-              maxDecimal={3}
+              maxDecimal={2}
               suffix=" %"
               onChange={(e) => handleChange("interestRate", e)}
               disabled
@@ -201,7 +201,7 @@ export const Customercreditform: React.FC<Props> = ({
                   : undefined
               }
               suffix=" %"
-              maxDecimal={3}
+              maxDecimal={2}
               onChange={(e) => handleChange("interestRate", e)}
               disabled
             />

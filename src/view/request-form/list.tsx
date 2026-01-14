@@ -335,7 +335,7 @@ const RequestFormList: React.FC = () => {
                 </div>
                 <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
                     <DataTableSticky<IRequestFormList>
-                        header="หลักประกันทางทางธุรกิจ"
+                        header="รายการสัญญาหลักประกันทางธุรกิจ"
                         customExtendHeader={<>
                             <Checkbox checked={showOnlyMyTask} label="กรองเฉพาะงานตัวเอง" onChange={(checked) => {
                                 handleSearch(pagging, undefined, undefined, checked);

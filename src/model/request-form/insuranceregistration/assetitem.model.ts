@@ -162,6 +162,7 @@ export interface IAssetItemMachine {
   assetCategory?: string
   changeDetail?: string
   collateralOwnerId?: number;
+  machineRegisterationDocumentNumber?:string
   machineRegisterationDocumentDate?: string
   addressId?: number;
   address?: IAddress

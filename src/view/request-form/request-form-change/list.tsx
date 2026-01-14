@@ -722,6 +722,23 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                         `assetItemTree[${index}].subDistrictId`
                                     )
                                 }
+
+                                const treeTypes = data.treeTypes ?? [];
+
+                                if (treeTypes.length < 1) {
+                                    errorInput.push(`assetItemTree[${index}].treeTypes`)
+                                    return
+                                }
+
+
+                                treeTypes.forEach((t, tIndex) => {
+                                    if (!t?.treeTypeId) {
+                                        errorInput.push(`assetItemTree[${index}].treeTypes[${tIndex}].treeTypeId`)
+                                    }
+                                    if (t?.treeQuantity === null || t?.treeQuantity === undefined || Number(t.treeQuantity) <= 0) {
+                                        errorInput.push(`assetItemTree[${index}].treeTypes[${tIndex}].treeQuantity`)
+                                    }
+                                })
                             })
                         }
 
@@ -966,9 +983,20 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         })
                         .catch((err) => {
                             popupRef.current?.closePopup();
-                            error({ title: err.error });
-                            hideLoading("จดแก้ไข");
+
+                            const errorMessage =
+                                err?.response?.data?.message ??
+                                err?.message ??
+                                "เกิดข้อผิดพลาดจากระบบ";
+
+                            error({
+                                message: errorMessage,
+                            });
+
+                            hideLoading();
                         });
+
+
                 }
 
             },
@@ -994,10 +1022,20 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 URL.revokeObjectURL(res);
                 hideLoading("จดยกเลิก")
             })
-            .catch(err => {
-                error({ title: err.error })
-                hideLoading("จดยกเลิก")
-            })
+            .catch((err) => {
+                popupRef.current?.closePopup();
+
+                const errorMessage =
+                    err?.response?.data?.message ??
+                    err?.message ??
+                    "เกิดข้อผิดพลาดจากระบบ";
+
+                error({
+                    message: errorMessage,
+                });
+
+                hideLoading();
+            });
     }
     const handelDownloadFile = () => {
         showLoading("จดยกเลิก");
@@ -1125,8 +1163,17 @@ const InsuranceregistrationChangePage: React.FC = () => {
             })
             .catch((err) => {
                 popupRef.current?.closePopup();
-                error({ title: err.error });
-                hideLoading("จดแก้ไข");
+
+                const errorMessage =
+                    err?.response?.data?.message ??
+                    err?.message ??
+                    "เกิดข้อผิดพลาดจากระบบ";
+
+                error({
+                    message: errorMessage,
+                });
+
+                hideLoading();
             });
     }
 
@@ -1227,8 +1274,17 @@ const InsuranceregistrationChangePage: React.FC = () => {
             })
             .catch((err) => {
                 popupRef.current?.closePopup();
-                error({ title: err.error });
-                hideLoading("จดแก้ไข");
+
+                const errorMessage =
+                    err?.response?.data?.message ??
+                    err?.message ??
+                    "เกิดข้อผิดพลาดจากระบบ";
+
+                error({
+                    message: errorMessage,
+                });
+
+                hideLoading();
             });
     }
 

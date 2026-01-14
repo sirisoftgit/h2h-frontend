@@ -114,6 +114,14 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
     "ทรัพย์สินรวม",
   ];
 
+  const hasInventory =
+    assetsHasData.includes("assetItemInventoryGoods");
+
+  const hasClaimRight =
+    assetsHasData.includes("assetItemClaimRight");
+
+  const hasInventoryWithClaim = hasInventory && hasClaimRight;
+
 
 
 
@@ -135,13 +143,32 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
     ทรัพย์สินรวม: "assetItemTotal"
   };
 
+  // const isAssetChecked = (label: string) => {
+  //   const assetKey = labelToAssetKeyMap[label];
+  //   if (!assetKey) return false;
+
+
+  //   return assetsHasData.includes(assetKey);
+  // };
+
   const isAssetChecked = (label: string) => {
+    // case รวม
+    if (label === "สินค้าคงคลัง - สิทธิเรียกร้อง") {
+      return hasInventoryWithClaim;
+    }
+
+    // ถ้าเป็นสิทธิเรียกร้องเดี่ยว และมันถูก merge แล้ว → ไม่ให้ติ๊ก
+    if (label === "สิทธิเรียกร้อง" && hasInventoryWithClaim) {
+      return false;
+    }
+
+    // ปกติ
     const assetKey = labelToAssetKeyMap[label];
     if (!assetKey) return false;
 
-
     return assetsHasData.includes(assetKey);
   };
+
 
   return (
     <>
@@ -150,7 +177,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
         <BaseForm required label="ประเภทหลักประกัน">
           <div className="border rounded-lg p-4">
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              {items.map((label) => {
+              {/* {items.map((label) => {
                 var checked = isAssetChecked(label);
                 if (label === "สินค้าคงคลัง - สิทธิเรียกร้อง") {
                   const toggleIndex = items?.findIndex(
@@ -174,7 +201,27 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
                   />
                 );
 
-              })}
+              })} */}
+              {items.map((label) => (
+                <Checkbox
+                  key={label}
+                  label={
+                    label === "สินค้าคงคลัง"
+                      ? "สินค้าคงคลัง - สิทธิเรียกร้อง"
+                      : label
+                  }
+                  checked={isAssetChecked(
+                    label === "สินค้าคงคลัง"
+                      ? "สินค้าคงคลัง - สิทธิเรียกร้อง"
+                      : label
+                  )}
+                  disabled={true}
+                  bgColor={COLORS.GREEN[600]}
+                  bgColorDisabled={
+                    isAssetChecked(label) ? COLORS.GREEN[600] : undefined
+                  }
+                />
+              ))}
 
             </div>
           </div>

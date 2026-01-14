@@ -790,8 +790,8 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
         <InputText
           placeholder="เบอร์โทร"
           maxLength={10}
-          value={value.individualInfo?.phoneNumber ?? undefined}
-          onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
+          value={value.juristicInfo?.phoneNumber ?? undefined}
+          onChange={(e) => handleChange(["juristicInfo", "phoneNumber"], e)}
           required
           submited={submited}
           disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
@@ -812,9 +812,9 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
         />
       </BaseForm>}
 
-      {Is && <BaseForm required label="เลขทะเบียนนิติบุลคล">
+      {Is && <BaseForm required label="เลขทะเบียนนิติบุคคล">
         <InputText
-          placeholder="เลขทะเบียนนิติบุลคล"
+          placeholder="เลขทะเบียนนิติบุคคล"
           maxLength={10}
           value={value.juristicInfo?.registrationNumber ?? undefined}
           onChange={(e) => handleChange(["juristicInfo", "registrationNumber"], e)}

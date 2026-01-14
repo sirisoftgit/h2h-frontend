@@ -268,7 +268,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
-                link.download = "loanproduct.xlsx";
+                link.download = "รายงานตามประเภทคำขอ และประเภทผลิตภัณฑ์สินเชื่อ.xlsx";
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);

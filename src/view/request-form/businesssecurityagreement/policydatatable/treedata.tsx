@@ -193,6 +193,18 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
     ) {
       return
     }
+
+    const treeTypes = selectedTree?.treeTypes ?? [];
+    const hasInvalidTreeType = treeTypes.some((r) => !r?.treeTypeId);
+    const hasInvalidQty = treeTypes.some(
+      (r) => r?.treeQuantity === null || r?.treeQuantity === undefined || Number(r.treeQuantity) <= 0
+    );
+
+    if (treeTypes.length === 0 || hasInvalidTreeType || hasInvalidQty) {
+      return;
+    }
+
+
     if (!selectedTree || editIndex === null || !value) return;
 
     const newTrees = [...value];
@@ -322,11 +334,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
             <div></div>
 
             <BaseForm label="ไร่" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="ไร่"
-                value={selectedTree?.raiQuantity?.toString() ?? ""}
+                value={selectedTree?.raiQuantity ?? 0}
                 onChange={(val) =>
-                  handleChange("raiQuantity", Number(val) || 0)
+                  handleChange("raiQuantity", val)
                 }
                 required
                 submited={submited || submitedlist}
@@ -336,11 +348,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
 
 
             <BaseForm label="งาน" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="งาน"
-                value={selectedTree?.nganQuantity?.toString() ?? ""}
+                value={selectedTree?.nganQuantity ?? 0}
                 onChange={(val) =>
-                  handleChange("nganQuantity", Number(val) || 0)
+                  handleChange("nganQuantity", val)
                 }
                 required
                 submited={submited || submitedlist}
@@ -350,11 +362,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
 
 
             <BaseForm label="ตารางวา" required={true}>
-              <InputText
+              <InputNumberFormat
                 placeholder="ตารางวา"
-                value={selectedTree?.squareWaQuantity?.toString() ?? ""}
+                value={selectedTree?.squareWaQuantity ?? 0}
                 onChange={(val) =>
-                  handleChange("squareWaQuantity", Number(val) || 0)
+                  handleChange("squareWaQuantity", val)
                 }
                 required
                 submited={submited || submitedlist}
@@ -590,6 +602,8 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                   next[index] = newRow;
                   handleChange(["treeTypes"], next);
                 }}
+
+
                 data={selectedTree?.treeTypes ?? []}
                 columns={[
                   {
@@ -623,10 +637,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                             const prev = selectedTree?.treeTypes ?? [];
                             const next = [...prev];
                             next[index] = newRow;
-
                             handleChange(["treeTypes"], next);
                           }}
-                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || row.isDisable}
+                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                          required
+                          submited={submited || submitedlist}
                         />
                       );
                     }
@@ -637,17 +652,38 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                     class: "font-medium whitespace-nowrap min-w-[200px]",
                     placeHolder: "รายละเอียดชนิดพันธ์ุไม้",
                     maxLength: 100,
-                    disabled: (row) => (row.treeTypeId !== 77 || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) || row.isDisable),
+                    disabled: (row) => (row.treeTypeId !== 77 || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))),
                   },
                   {
                     header: "จำนวน (ต้น)",
                     key: "treeQuantity",
-                    type: "number",
+                    type: "custom",
                     required: true,
                     class: "font-medium whitespace-nowrap min-w-[200px]",
                     placeHolder: "จำนวน (ต้น)",
-                    maxLength: 50,
-                    disabled: (row) => (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status) || row.isDisable),
+                    render: (row, index) => {
+                      return (
+                        <InputNumberFormat
+                          placeholder="จำนวน (ต้น)"
+                          value={row?.treeQuantity ?? 0}
+                          onChange={(val) => {
+                            const intVal = val === null || val === undefined ? null : Math.trunc(Number(val));
+
+                            const newRow = { ...row, treeQuantity: intVal };
+
+                            const prev = selectedTree?.treeTypes ?? [];
+                            const next = [...prev];
+                            next[index] = newRow;
+
+                            handleChange(["treeTypes"], next);
+                          }}
+                          required
+                          submited={submited || submitedlist}
+                          disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                          maxDecimal={0}      // ✅ ไม่มีทศนิยม
+                        />
+                      );
+                    },
                   },
                 ]}
 
@@ -657,12 +693,17 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
 
             <BaseForm label="จำนวนรวม (ต้น)">
               <InputNumberFormat
-                value={selectedTree?.iAssetTree?.reduce(
-                  (acc, cur) => acc + (cur.treeQuantity ?? 0),
-                  0
-                ) ?? 0}
-                disabled />
+                value={
+                  selectedTree?.treeTypes?.reduce(
+                    (acc, cur) => acc + (cur.treeQuantity ?? 0),
+                    0
+                  ) ?? 0
+                }
+                disabled
+                maxDecimal={0}
+              />
             </BaseForm>
+
 
             <BaseForm></BaseForm>
 

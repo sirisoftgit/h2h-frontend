@@ -40,6 +40,10 @@ import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadse
 import { create } from "domain";
 import { INPUT_CONTROL } from "../../../const/requestform.const";
 
+interface IErrorMessage {
+
+}
+
 type Params = {
   id?: string;
 };
@@ -101,6 +105,8 @@ const InsuranceregistrationPage: React.FC = () => {
 
   const location = useLocation();
   const [urlByRole, setUrlByRole] = useState("request-form")
+
+  const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   useEffect(() => {
     const currentPath = location.pathname;
@@ -298,7 +304,16 @@ const InsuranceregistrationPage: React.FC = () => {
             })
             .catch((err) => {
               popupRef.current?.closePopup();
-              error({ title: err.error });
+
+              const errorMessage =
+                err?.response?.data?.message ??
+                err?.message ??
+                "เกิดข้อผิดพลาดจากระบบ";
+
+              error({
+                message: errorMessage,
+              });
+
               hideLoading();
             });
         } else if (saveMode === "save" || saveMode === "send approve") {
@@ -373,6 +388,18 @@ const InsuranceregistrationPage: React.FC = () => {
                   `juristicInfo.juristicNameTh`
                 )
               }
+
+              if (!debtorData.juristicInfo?.phoneNumber) {
+                errorInput.push(
+                  `juristicInfo.phoneNumber`
+                )
+              }
+            } else {
+              if (!debtorData.individualInfo?.phoneNumber) {
+                errorInput.push(
+                  `individualInfo.phoneNumber`
+                )
+              }
             }
 
             if (!debtorData.address?.addressNumber) {
@@ -405,11 +432,7 @@ const InsuranceregistrationPage: React.FC = () => {
               )
             }
 
-            if (!debtorData.individualInfo?.phoneNumber) {
-              errorInput.push(
-                `individualInfo.phoneNumber`
-              )
-            }
+
 
           }
 
@@ -436,8 +459,22 @@ const InsuranceregistrationPage: React.FC = () => {
                   )
                 }
 
+                if (!data.juristicInfo?.phoneNumber) {
+                  errorInput.push(
+                    `collacteralOwnerInfos[${index}].juristicInfo.phoneNumber`
+                  )
+                }
+
                 if ((data.juristicInfo?.juristicSignatory?.length ?? 0) < 1) {
                   errorInput.push(`collacteralOwnerInfos[${index}].juristicInfo.juristicSignatory`)
+                }
+
+
+              } else {
+                if (!data.individualInfo?.phoneNumber) {
+                  errorInput.push(
+                    `collacteralOwnerInfos[${index}].individualInfo.phoneNumber`
+                  )
                 }
               }
 
@@ -472,11 +509,7 @@ const InsuranceregistrationPage: React.FC = () => {
                 )
               }
 
-              if (!data.individualInfo?.phoneNumber) {
-                errorInput.push(
-                  `collacteralOwnerInfos[${index}].individualInfo.phoneNumber`
-                )
-              }
+
             })
 
 
@@ -574,6 +607,22 @@ const InsuranceregistrationPage: React.FC = () => {
                   `assetItemTree[${index}].subDistrictId`
                 )
               }
+
+              const treeTypes = data.treeTypes ?? [];
+
+              if (treeTypes.length < 1) {
+                errorInput.push(`assetItemTree[${index}].treeTypes`)
+                return
+              }
+
+              treeTypes.forEach((t, tIndex) => {
+                if (!t?.treeTypeId) {
+                  errorInput.push(`assetItemTree[${index}].treeTypes[${tIndex}].treeTypeId`)
+                }
+                if (t?.treeQuantity === null || t?.treeQuantity === undefined || Number(t.treeQuantity) <= 0) {
+                  errorInput.push(`assetItemTree[${index}].treeTypes[${tIndex}].treeQuantity`)
+                }
+              })
             })
           }
 
@@ -689,8 +738,8 @@ const InsuranceregistrationPage: React.FC = () => {
                 errorInput.push(`assetItemMachine[${index}].machineStatus`);
 
               // --- conditional required fields ---
-              if (data.isRegisteredNumber === true && !data.referenceMachineDocumentNumber) {
-                errorInput.push(`assetItemMachine[${index}].referenceMachineDocumentNumber`);
+              if (data.isRegisteredNumber === true && !data.machineRegisterationDocumentNumber) {
+                errorInput.push(`assetItemMachine[${index}].machineRegisterationDocumentNumber`);
               }
 
               if (data.isRegisteredNumber === true && !data.registraName) {
@@ -822,9 +871,20 @@ const InsuranceregistrationPage: React.FC = () => {
             })
             .catch((err) => {
               popupRef.current?.closePopup();
-              error({ title: err.error });
+
+              const errorMessage =
+                err?.response?.data?.message ??
+                err?.message ??
+                "เกิดข้อผิดพลาดจากระบบ";
+
+              error({
+                message: errorMessage,
+              });
+
               hideLoading();
             });
+
+
         }
       },
       onClose: () => { },
@@ -889,7 +949,17 @@ const InsuranceregistrationPage: React.FC = () => {
         }, 500)
       })
       .catch((err) => {
-        error({ title: err.error });
+        popupRef.current?.closePopup();
+
+        const errorMessage =
+          err?.response?.data?.message ??
+          err?.message ??
+          "เกิดข้อผิดพลาดจากระบบ";
+
+        error({
+          message: errorMessage,
+        });
+
         hideLoading();
       });
   }
@@ -948,7 +1018,17 @@ const InsuranceregistrationPage: React.FC = () => {
         }, 500)
       })
       .catch((err) => {
-        error({ title: err.error });
+        popupRef.current?.closePopup();
+
+        const errorMessage =
+          err?.response?.data?.message ??
+          err?.message ??
+          "เกิดข้อผิดพลาดจากระบบ";
+
+        error({
+          message: errorMessage,
+        });
+
         hideLoading();
       });
   }
@@ -975,7 +1055,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const handelDownloadFile = () => {
 
     showLoading("จดยกเลิก");
-    api.downloadFile("/api/registeration/pdf/" + id + "?type='download'", "รายงาน")
+    api.downloadFile("/api/registeration/pdf/" + id + "?type=download", "รายงาน")
       .then((res) => {
         const link = document.createElement("a");
         link.href = res;
@@ -1195,7 +1275,7 @@ const InsuranceregistrationPage: React.FC = () => {
                 </Link>
               </div>
             )}
-           
+
             {/* <div className="flex gap-3"> */}
             {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
 
