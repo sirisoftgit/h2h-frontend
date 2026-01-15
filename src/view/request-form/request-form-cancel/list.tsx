@@ -428,7 +428,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const handelDownloadFile = () => {
         showLoading("จดยกเลิก");
 
-        api.downloadFile("/api/registeration/pdf/" + id + "?type='download'", "รายงาน")
+        api.downloadFile("/api/registeration/pdf/" + id + "?type=download", "รายงาน")
             .then((res) => {
                 const link = document.createElement("a");
                 link.href = res;
