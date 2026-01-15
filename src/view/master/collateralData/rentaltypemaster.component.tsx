@@ -192,7 +192,7 @@ export const RentalTypeMaster: React.FC = () => {
   const handleSearch = (p: IPaggingSearch) => {
     const payload: IPaggingSearch = {
       ...p,
-      page: 1,
+      // page: 1,
       filter: {
         dbdRentalTypeName: searchText || undefined,
       },
@@ -200,6 +200,8 @@ export const RentalTypeMaster: React.FC = () => {
     setPagging(payload);
     handleGetData(payload);
   };
+
+  
   return (
     <>
       {false && <><div className="flex   ">

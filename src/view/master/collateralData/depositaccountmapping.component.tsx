@@ -388,7 +388,7 @@ export const DepositAccountMapping: React.FC = () => {
                     </BaseForm>
                 </div>
                 <div className="w-[calc(50%-8px)]">
-                    <BaseForm label="ประเภทบัญชีเงินฝาก (CBS)">
+                    <BaseForm label="ประเภทผลิตภัณฑ์ (CBS)">
                         <Dropdown
                             data={search.cbsAccountTypeId ? cbsProductSearchDropdown : []}
                             value={search.cbsProductTypeId ?? undefined}
@@ -401,7 +401,7 @@ export const DepositAccountMapping: React.FC = () => {
                             }}
                             labelKey="cbsProductName"
                             valueKey="cbsProductTypeId"
-                            placeholder="ประเภทบัญชีเงินฝาก (CBS)"
+                            placeholder="ประเภทผลิตภัณฑ์ (CBS)"
                             onClear={() => handleSearchChange("cbsProductTypeId", undefined)}
                             onOpen={() => {
                                 if (!search.cbsAccountTypeId) { setCbsProductSearchDropdown([]) }
@@ -504,7 +504,7 @@ export const DepositAccountMapping: React.FC = () => {
                         </div>
 
                         <div className="w-[calc(50%-8px)]">
-                            <BaseForm label="ประเภทบัญชีเงินฝาก (CBS)" required={true}>
+                            <BaseForm label="ประเภทผลิตภัณฑ์ (CBS)" required={true}>
                                 <Dropdown
                                     data={formData.cbsAccountTypeId ? cbsProductFormDropdown : []}
                                     value={formData.cbsProductTypeId ?? undefined}
@@ -517,7 +517,7 @@ export const DepositAccountMapping: React.FC = () => {
                                     }}
                                     labelKey="cbsProductName"
                                     valueKey="cbsProductTypeId"
-                                    placeholder="ประเภทบัญชีเงินฝาก (CBS)"
+                                    placeholder="ประเภทผลิตภัณฑ์ (CBS)"
                                     onClear={() => handleChange("cbsProductTypeId", 0)}
                                     required
                                     submited={submited}
@@ -599,7 +599,7 @@ export const DepositAccountMapping: React.FC = () => {
                         width: "12rem",
                     },
                     {
-                        header: "ประเภทบัญชีเงินฝาก (CBS)",
+                        header: "ประเภทผลิตภัณฑ์ (CBS)",
                         key: "cbsProductName",
                         class: "whitespace-nowrap",
                         truncate: true,
