@@ -765,6 +765,10 @@ const InsuranceregistrationPage: React.FC = () => {
                 errorInput.push(`assetItemMachine[${index}].registraName`);
               }
 
+              if (data.isRegisteredNumber === true && !data.machineRegisterationDocumentDate) {
+                errorInput.push(`assetItemMachine[${index}].machineRegisterationDocumentDate`);
+              }
+
               // if (!data.registraName) errorInput.push(`assetItemMachine[${index}].registraName`);
 
               if (data.isRegisteredNumber === false && !data.machineType) {
@@ -1077,19 +1081,19 @@ const InsuranceregistrationPage: React.FC = () => {
   }
 
   const zip = (approvalData.assetItem?.assetItemAircraft?.length ?? 0) > 1 || (approvalData.assetItem?.assetItemBeastOfBurden?.length ?? 0) > 1
-  || (approvalData.assetItem?.assetItemBussiness?.length ?? 0) > 1 
-  || (approvalData.assetItem?.assetItemCar?.length ?? 0) > 1
-  || (approvalData.assetItem?.assetItemClaimRight?.length ?? 0) > 1
-  || (approvalData.assetItem?.assetItemDepositAccount?.length ?? 0) > 5 
-  || (approvalData.assetItem?.assetItemIntellectualProperty?.length ?? 0) > 1
-  || (approvalData.assetItem?.assetItemInventoryGoods?.length ?? 0) > 5
-  || (approvalData.assetItem?.assetItemMachine?.length ?? 0) > 0
-  || (approvalData.assetItem?.assetItemOtherAsset?.length ?? 0) > 1
-  || (approvalData.assetItem?.assetItemProperty?.length ?? 0) > 1
-  || (approvalData.assetItem?.assetItemRentalRight?.length ?? 0) > 1
-  || (approvalData.assetItem?.assetItemShip?.length ?? 0) > 1
-  || (approvalData.assetItem?.assetItemTotal?.length ?? 0) > 1
-  || (approvalData.assetItem?.assetItemTree?.length ?? 0) > 12
+    || (approvalData.assetItem?.assetItemBussiness?.length ?? 0) > 1
+    || (approvalData.assetItem?.assetItemCar?.length ?? 0) > 1
+    || (approvalData.assetItem?.assetItemClaimRight?.length ?? 0) > 1
+    || (approvalData.assetItem?.assetItemDepositAccount?.length ?? 0) > 5
+    || (approvalData.assetItem?.assetItemIntellectualProperty?.length ?? 0) > 1
+    || (approvalData.assetItem?.assetItemInventoryGoods?.length ?? 0) > 5
+    || (approvalData.assetItem?.assetItemMachine?.length ?? 0) > 0
+    || (approvalData.assetItem?.assetItemOtherAsset?.length ?? 0) > 1
+    || (approvalData.assetItem?.assetItemProperty?.length ?? 0) > 1
+    || (approvalData.assetItem?.assetItemRentalRight?.length ?? 0) > 1
+    || (approvalData.assetItem?.assetItemShip?.length ?? 0) > 1
+    || (approvalData.assetItem?.assetItemTotal?.length ?? 0) > 1
+    || (approvalData.assetItem?.assetItemTree?.length ?? 0) > 12
 
   const handelDownloadFile = () => {
 

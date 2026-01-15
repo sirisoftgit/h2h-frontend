@@ -415,7 +415,8 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
         !selectedMachine?.assetCategory ||
         !selectedMachine?.machineStartDate ||
         !selectedMachine?.machinePurchaseAmount ||
-        !selectedMachine?.machineStatus
+        !selectedMachine?.machineStatus ||
+        !selectedMachine?.machineRegisterationDocumentDate
       )
     ) {
       return;
@@ -1184,8 +1185,25 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
 
                 </BaseForm>
 
+                <BaseForm label="วันที่จดทะเบียนเครื่องจักรกับสจก. " required={true}>
+                  <DatePickerComponent
+                    pickerType="date"
+                    value={selectedMachine?.machineRegisterationDocumentDate}
+                    onChange={(val: Dayjs | null) =>
+                      handleChange("machineRegisterationDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                    }
+                    placeholder="วันที่จดทะเบียนเครื่องจักรกับสจก."
+                    onClear={() => {
+                      handleChange("machineRegisterationDocumentDate", undefined);
+                    }}
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-                <BaseForm label="วันที่จดทะเบียนเครื่องจักรกับสจก. " required>
+
+                {/* <BaseForm label="วันที่จดทะเบียนเครื่องจักรกับสจก. " required>
                   <InputText
                     placeholder="วันที่จดทะเบียนเครื่องจักรกับสจก."
                     value={formatThaiDate(
@@ -1193,7 +1211,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                     )}
                     disabled
                   />
-                </BaseForm>
+                </BaseForm> */}
 
                 <BaseForm label="ประเทศที่ผลิต" required={true}>
                   <InputText
@@ -2805,14 +2823,14 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                   />
                 </BaseForm>
 
-                <BaseForm label="วันที่จดทะเบียนเครื่องจักรกับสจก." required={true}>
+                <BaseForm label="วันที่เอกสารอ้างอิง" required={true}>
                   <DatePickerComponent
                     pickerType="date"
                     value={selectedMachine?.referenceMachineDocumentDate}
                     onChange={(val: Dayjs | null) =>
                       handleChange("referenceMachineDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
                     }
-                    placeholder="วันที่จดทะเบียนเครื่องจักรกับสจก."
+                    placeholder="วันที่เอกสารอ้างอิง."
                     onClear={() => {
                       handleChange("referenceMachineDocumentDate", undefined);
                     }}
