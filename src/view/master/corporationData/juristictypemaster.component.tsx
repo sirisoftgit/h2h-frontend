@@ -200,13 +200,20 @@ export const JuristicType: React.FC = () => {
       size: p.size,
     };
 
+    setPagging({ ...p });
+
     showLoading();
-    MasterService.postGetSomeJuristicTypeMaster(payload)
+    MasterService.postGetSomeJuristicTypeMaster({
+      ...p,
+    })
       .then((res) => {
         setJuristicTypeData(res.data);
         hideLoading();
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        error({ title: err.error });
+        hideLoading();
+      });
   };
 
   return (
@@ -353,11 +360,11 @@ export const JuristicType: React.FC = () => {
           handleSearch(p);
         }}
         onSort={(sortKey, sortMode) => {
-          setPagging({
-            ...pagging,
-            sortBy: sortMode ? sortKey : undefined,
-            order: sortMode,
-          });
+          // setPagging({
+          //   ...pagging,
+          //   sortBy: sortMode ? sortKey : undefined,
+          //   order: sortMode,
+          // });
           handleSearch({
             ...pagging,
             sortBy: sortMode ? sortKey : undefined,
@@ -366,6 +373,8 @@ export const JuristicType: React.FC = () => {
         }}
         totalItem={totalItem}
         totalPage={totalPage}
+        page={pagging.page}
+        itemsPerPage={pagging.size}
       />
     </>
   );

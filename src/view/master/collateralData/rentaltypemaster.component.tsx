@@ -71,13 +71,17 @@ export const RentalTypeMaster: React.FC = () => {
   }, []);
 
   const handleGetData = (pagging: IPaggingSearch) => {
+    showLoading()
     MasterService.postGetSomeRentalTypeMaster(pagging)
       .then((res) => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setRentalTypeMasterData(res.data);
+        hideLoading()
       })
-      .catch((err) => { })
+      .catch((err) => { 
+        hideLoading()
+      })
       .finally(() => { });
   };
 

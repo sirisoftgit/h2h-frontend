@@ -585,6 +585,7 @@ export const DepositAccountMapping: React.FC = () => {
                 showDelete
                 addMode="function"
                 addFunction={handleAdd}
+                scrollOffset={-380}
                 editMode="function"
                 editFunction={handleEdit}
                 deleteMode="function"

@@ -604,6 +604,7 @@ export const SubDistrictMaster: React.FC = () => {
         showAction
         showEdit
         showDelete
+        scrollOffset={-390}
         addMode="function"
         addFunction={handleAdd}
         editMode="function"

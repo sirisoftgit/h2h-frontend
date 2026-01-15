@@ -470,6 +470,7 @@ export const DistrictMaster: React.FC = () => {
         showDelete
         addMode="function"
         addFunction={handleAdd}
+        scrollOffset={-300}
         editMode="function"
         editFunction={handleEdit}
         deleteMode="function"

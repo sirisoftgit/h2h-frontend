@@ -367,6 +367,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         editMode="function"
         editFunction={handleEdit}
         deleteMode="function"
+        scrollOffset={-300}
         deleteFunction={handleDelete}
         data={propertyBuildingTypeMasterData}
         columns={[

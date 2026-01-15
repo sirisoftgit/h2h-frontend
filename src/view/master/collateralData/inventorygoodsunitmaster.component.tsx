@@ -210,9 +210,9 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
     setSearchText({
       dbdInventoryGoodsUnitName: undefined,
     });
-     const p = { ...pagging, page: 1 };
-                  setPagging(p);
-                  handleGetData(p);
+    const p = { ...pagging, page: 1 };
+    setPagging(p);
+    handleGetData(p);
   };
 
   const handleReset = () => {
@@ -340,6 +340,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
         editMode="function"
         editFunction={handleEdit}
         deleteMode="function"
+        scrollOffset={-300}
         deleteFunction={handleDelete}
         data={inventoryGoodsUnitMasterData}
         columns={[
