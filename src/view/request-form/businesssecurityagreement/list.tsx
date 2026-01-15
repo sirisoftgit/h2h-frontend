@@ -19,6 +19,7 @@ import { Insuranceform } from "./insuranceform";
 import { Button } from "../../../component/ui/button.component";
 import { COLORS } from "../../../const/color.const";
 import RequestFormService from "../../../service/requestform.service";
+import dayjs, { Dayjs } from "dayjs";
 import {
   ICreditProps,
   IDbd,
@@ -1074,6 +1075,22 @@ const InsuranceregistrationPage: React.FC = () => {
         hideLoading("จดยกเลิก")
       })
   }
+
+  const zip = (approvalData.assetItem?.assetItemAircraft?.length ?? 0) > 1 || (approvalData.assetItem?.assetItemBeastOfBurden?.length ?? 0) > 1
+  || (approvalData.assetItem?.assetItemBussiness?.length ?? 0) > 1 
+  || (approvalData.assetItem?.assetItemCar?.length ?? 0) > 1
+  || (approvalData.assetItem?.assetItemClaimRight?.length ?? 0) > 1
+  || (approvalData.assetItem?.assetItemDepositAccount?.length ?? 0) > 5 
+  || (approvalData.assetItem?.assetItemIntellectualProperty?.length ?? 0) > 1
+  || (approvalData.assetItem?.assetItemInventoryGoods?.length ?? 0) > 5
+  || (approvalData.assetItem?.assetItemMachine?.length ?? 0) > 0
+  || (approvalData.assetItem?.assetItemOtherAsset?.length ?? 0) > 1
+  || (approvalData.assetItem?.assetItemProperty?.length ?? 0) > 1
+  || (approvalData.assetItem?.assetItemRentalRight?.length ?? 0) > 1
+  || (approvalData.assetItem?.assetItemShip?.length ?? 0) > 1
+  || (approvalData.assetItem?.assetItemTotal?.length ?? 0) > 1
+  || (approvalData.assetItem?.assetItemTree?.length ?? 0) > 12
+
   const handelDownloadFile = () => {
 
     showLoading("จดยกเลิก");
@@ -1081,7 +1098,13 @@ const InsuranceregistrationPage: React.FC = () => {
       .then((res) => {
         const link = document.createElement("a");
         link.href = res;
-        link.download = "รายงาน"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
+
+        if (!approvalData.assetItem?.assetTypeId?.includes(1) || zip) {
+          link.download = `สัญญาหลักประกันทางธุรกิจ_${dayjs().format("YYYYMMDDHHmmss")}`; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
+        } else {
+          link.download = `สัญญาหลักประกันทางธุรกิจ-สิทธิในเงินฝากเป็นหลักประกัน_${dayjs().format("YYYYMMDDHHmmss")}`;
+        }
+
         link.style.display = "none";
 
         document.body.appendChild(link);

@@ -10,7 +10,7 @@ export const REQUEST_FORM_STATUS_HTML: Record<number, JSX.Element> = {
     2: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[2]} truncate={true} width={"144px"} />
     </div>,
-    3: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">
+    3: <div className="bg-[#EEF0F1] border-[#D9DDDF] text-[#464F53] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border w-full">
         <TruncatedTextWithTooltip text={REQUEST_FORM_STATUS[3]} truncate={true} width={"144px"} />
     </div>,
     4: <div className="bg-[#FFF6CC] border-[#FEDE3B] text-[#9D3808] flex item-center text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border max-w-fit">

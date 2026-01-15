@@ -7,6 +7,7 @@ import DateRangePickerComponent, { DateRangeValue } from "../../component/ui/dat
 import Layout from "../../component/ui/layout.component";
 import PanelSearch from "../../component/ui/panelsearch.component";
 import BaseForm from "../../component/ui/baseform.component";
+import dayjs, { Dayjs } from "dayjs";
 import { Button } from "../../component/ui/button.component";
 import Dropdown from "../../component/ui/dropdown.component";
 import DataTableSticky, { IColumn } from "../../component/ui/datatablesticky.component";
@@ -268,7 +269,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
-                link.download = "รายงานตามประเภทคำขอ และประเภทผลิตภัณฑ์สินเชื่อ.xlsx";
+                link.download = `รายงานตามประเภทคำขอ และประเภทผลิตภัณฑ์สินเชื่อ_${dayjs().format("YYYYMMDDHHmmss")}.xlsx`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);

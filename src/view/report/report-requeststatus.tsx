@@ -12,6 +12,7 @@ import PanelSearch from "../../component/ui/panelsearch.component"
 import BaseForm from "../../component/ui/baseform.component"
 import { Button } from "../../component/ui/button.component"
 import Dropdown from "../../component/ui/dropdown.component"
+
 import DatePickerComponent from "../../component/ui/datepicker.component"
 import DataTableSticky from "../../component/ui/datatablesticky.component"
 import { IBaacBranchMaster, IBaacProvinceOfficeMaster, IBaacRegionMaster } from "../../model/master/masterdata.model"
@@ -165,11 +166,11 @@ const ReportRequestStatus: React.FC = () => {
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
 
-        api.downloadFileExcelPost("/api/report/requeststatus/getexcel",'รายงานสถานะคำขอ.xlsx', { ...pagging, filter: filter })
+        api.downloadFileExcelPost("/api/report/requeststatus/getexcel", 'รายงานสถานะคำขอ.xlsx', { ...pagging, filter: filter })
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
-                link.download = "รายงานสถานะคำขอ.xlsx";
+                link.download = `รายงานสถานะคำขอ_${dayjs().format("YYYYMMDDHHmmss")}.xlsx`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
