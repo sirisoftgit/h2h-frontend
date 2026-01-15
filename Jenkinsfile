@@ -18,6 +18,10 @@ pipeline {
     environment {
         PIPELINE_VERSION = "1.3.11"
         TAG = ""
+        IMAGE_REPO = "happyhours.inbaac.com:8843/dbd-host-to-host/dbd-host-to-host-frontend"
+        SONAR_SCANNER_HOME = "/opt/sonar-scanner"
+        SONAR_PROJECT_KEY = "h2h-frontend-sonarqube"
+        SONAR_HOST_URL = "http://172.26.195.8:9000/"
     }
 
     stages {
