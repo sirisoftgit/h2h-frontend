@@ -118,7 +118,7 @@ export const CountryMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -127,6 +127,9 @@ export const CountryMaster: React.FC = () => {
     setSearch({
       countryId: undefined
     })
+    const p = { ...pagging, page: 1 };
+    setPagging(p);
+    handleGetData(p);
   }
 
   const handleSave = () => {
@@ -166,7 +169,7 @@ export const CountryMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -188,7 +191,7 @@ export const CountryMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -471,66 +474,66 @@ export const CountryMaster: React.FC = () => {
             header: "รหัสประเทศ/สัญชาติ",
             key: "countryCode",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"10rem",
+            truncate: true,
+            width: "10rem",
           },
           {
             header: "ชื่อประเทศภาษาไทย",
             key: "countryTh",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"9rem",
+            truncate: true,
+            width: "9rem",
           },
           {
             header: "ชื่อประเทศภาษาอังกฤษ",
             key: "countryEn",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"11rem",
+            truncate: true,
+            width: "11rem",
           },
           {
             header: "สัญชาติภาษาไทย",
             key: "nationalityTh",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"8rem",
+            truncate: true,
+            width: "8rem",
           },
           {
             header: "สัญชาติภาษาอังกฤษ",
             key: "nationalityEn",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"10rem",
+            truncate: true,
+            width: "10rem",
           },
           {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"8rem",
+            truncate: true,
+            width: "8rem",
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate:false,
-            width:"12rem",
+            truncate: false,
+            width: "12rem",
           },
           {
             header: "แก้ไขโดย",
             key: "updateByName",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"8rem",
+            truncate: true,
+            width: "8rem",
           },
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate:false,
-            width:"12rem",
+            truncate: false,
+            width: "12rem",
           },
         ]}
         onPageChange={(newPage) => {

@@ -150,7 +150,7 @@ const ReportDebtorAccount: React.FC = () => {
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
-                link.download = "debtoraccount.xlsx";
+                link.download = "รายงานบัญชีเงินกู้/หนังสือค้ำประกันใกล้ครบกำหนดชำระ.xlsx";
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);

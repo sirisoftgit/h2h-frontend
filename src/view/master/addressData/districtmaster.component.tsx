@@ -133,15 +133,20 @@ export const DistrictMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
 
   const handleSearchClear = () => {
     setSearch({
+      provinceId: undefined,
       districtId: undefined,
     })
+    const p = { ...pagging, page: 1 };
+    setPagging(p);
+    handleGetData(p);
+
   }
 
   const handleSave = () => {
@@ -179,7 +184,7 @@ export const DistrictMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -199,7 +204,7 @@ export const DistrictMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         });
     }
@@ -304,7 +309,7 @@ export const DistrictMaster: React.FC = () => {
               }}
             />
           </BaseForm>
-  
+
           <BaseForm label="อำเภอ/เขต">
             <Dropdown
               data={districtSearchDropdown}
@@ -484,14 +489,14 @@ export const DistrictMaster: React.FC = () => {
             key: "dbdDistrictName",
             sort: true,
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"10rem",
+            truncate: true,
+            width: "10rem",
           },
           {
             header: "รหัสอำเภอ/เขตบน DBD",
             key: "dbdDistrictCode",
             class: "whitespace-nowrap",
-            
+
           },
           {
             header: "สร้างโดย",

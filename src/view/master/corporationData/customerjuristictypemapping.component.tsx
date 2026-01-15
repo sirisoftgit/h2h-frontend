@@ -156,8 +156,8 @@ export const CustomerJuristicMapping: React.FC = () => {
             suffix: data.suffix,
         });
         setErrorMessage({})
-                    handleGetDbd();
-                    handleGetCbs();
+        handleGetDbd();
+        handleGetCbs();
         popupRef.current?.openPopup();
     };
 
@@ -262,6 +262,9 @@ export const CustomerJuristicMapping: React.FC = () => {
             cbsCustomerName: undefined,
             juristicName: undefined,
         });
+        const p = { ...pagging, page: 1 };
+        setPagging(p);
+        handleGetData(p);
     };
 
     return (

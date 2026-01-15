@@ -111,13 +111,16 @@ export const BaacProvinceMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
 
   const handleReset = () => {
-    setSearchText({})
+    setSearchText({  })
+    const p = { ...pagging, page: 1 };
+    setPagging(p);
+    handleGetData(p);
   };
 
   const handleSave = () => {
@@ -170,7 +173,7 @@ export const BaacProvinceMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .finally(() => { });
@@ -192,7 +195,7 @@ export const BaacProvinceMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .catch(() => { })
@@ -473,58 +476,58 @@ export const BaacProvinceMaster: React.FC = () => {
             header: "รหัสองค์กรระดับจังหวัด",
             key: "org48ProvinceOfficeCode",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"13rem",
+            truncate: true,
+            width: "13rem",
           },
           {
             header: "ชื่อ สนจ.",
             key: "provinceOfficeName",
             class: "whitespace-nowrap",
-            width:"8rem",
-            truncate:true,
+            width: "8rem",
+            truncate: true,
           },
           {
             header: "ชื่อย่อ สนจ.",
             key: "provinceName",
             class: "whitespace-nowrap",
-            truncate:true,
+            truncate: true,
           },
           {
             header: "รหัส สนจ.",
             key: "provinceOfficeCode",
             class: "whitespace-nowrap",
-            width:"8rem",
-            truncate:true,
+            width: "8rem",
+            truncate: true,
           },
           {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
-            width:"8rem",
-            truncate:true,
+            width: "8rem",
+            truncate: true,
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            width:"12rem",
-            truncate:false,
+            width: "12rem",
+            truncate: false,
           },
           {
             header: "แก้ไขโดย",
             key: "updateByName",
             class: "whitespace-nowrap",
-            width:"8rem",
-            truncate:true,
+            width: "8rem",
+            truncate: true,
           },
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            width:"12rem",
-            truncate:false,
+            width: "12rem",
+            truncate: false,
           },
         ]}
         onPageChange={(newPage) => {

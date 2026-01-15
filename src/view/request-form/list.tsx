@@ -198,8 +198,8 @@ const RequestFormList: React.FC = () => {
         setSearch({});
         setAssetTypeId([])
         const p = { ...pagging, page: 1 };
-                  setPagging(p);
-                  handleGetData(p);
+        setPagging(p);
+        handleGetData(p);
     }
 
     return (
@@ -436,25 +436,34 @@ const RequestFormList: React.FC = () => {
                                 return <div className="flex justify-center">
                                     {data.isEdit ?
                                         data.statusId == 1 ?
-                                        <Link to={"/request-form/external-create/" + data.requestFormId}>
-                                            <Button
-                                                iconSrc="/icons/edit.svg"
-                                                outline
-                                                bgColor="GREEN.500"
-                                                className="!w-[42px] !h-[32px]"
-                                            />
-                                        </Link>
+                                            <Link to={"/request-form/external-create/" + data.requestFormId}
+                                                onClick={() => {
+                                                    window.scrollTo({ top: 0, behavior: "auto" });
+                                                }}>
+                                                <Button
+                                                    iconSrc="/icons/edit.svg"
+                                                    outline
+                                                    bgColor="GREEN.500"
+                                                    className="!w-[42px] !h-[32px]"
+                                                />
+                                            </Link>
+                                            :
+                                            <Link to={"/request-form/insuranceregistration" + (data.requestType === "change" ? "-change" : data.requestType === "cancel" ? "-cancel" : "") + "/" + data.requestFormId}
+                                                onClick={() => {
+                                                    window.scrollTo({ top: 0, behavior: "auto" });
+                                                }}>
+                                                <Button
+                                                    iconSrc="/icons/edit.svg"
+                                                    outline
+                                                    bgColor="GREEN.500"
+                                                    className="!w-[42px] !h-[32px]"
+                                                />
+                                            </Link>
                                         :
-                                        <Link to={"/request-form/insuranceregistration" + (data.requestType === "change" ? "-change" : data.requestType === "cancel" ? "-cancel" : "") + "/" + data.requestFormId}>
-                                            <Button
-                                                iconSrc="/icons/edit.svg"
-                                                outline
-                                                bgColor="GREEN.500"
-                                                className="!w-[42px] !h-[32px]"
-                                            />
-                                        </Link>
-                                        :
-                                        <Link to={"/request-form/insuranceregistration" + (data.requestType === "change" ? "-change" : data.requestType === "cancel" ? "-cancel" : "") + "/" + data.requestFormId}>
+                                        <Link to={"/request-form/insuranceregistration" + (data.requestType === "change" ? "-change" : data.requestType === "cancel" ? "-cancel" : "") + "/" + data.requestFormId}
+                                            onClick={() => {
+                                                window.scrollTo({ top: 0, behavior: "auto" });
+                                            }}>
                                             <Button
                                                 iconSrc="/icons/view.svg"
                                                 outline

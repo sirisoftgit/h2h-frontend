@@ -56,7 +56,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
     updateDate: "",
   });
 
-    const [currnetSearch, setCurrentSearch] = useState<ISearchData>({})
+  const [currnetSearch, setCurrentSearch] = useState<ISearchData>({})
   const [propertyBuildingTypeMasterData, setPropertyBuildingTypeMasterData] =
     useState<IPropertyBuildingTypeMaster[]>([]);
 
@@ -90,12 +90,12 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         error({ title: err.error });
         hideLoading();
       })
-      .finally(() => {});
+      .finally(() => { });
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -132,10 +132,10 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     } else {
       payload.propertyBuildingTypeId = editTarget.propertyBuildingTypeId;
       payload.isActive = editTarget.isActive;
@@ -153,10 +153,10 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
-        .finally(() => {});
+        .finally(() => { });
     }
   };
 
@@ -202,7 +202,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
 
@@ -210,6 +210,9 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
     setSearch({
       dbdPropertyBuildingTypeName: undefined,
     });
+    const p = { ...pagging, page: 1 };
+    setPagging(p);
+    handleGetData(p);
   };
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
     setSearch((prev) => ({ ...prev, [key]: value }));
@@ -278,7 +281,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
                 p.page = 1;
                 p.sortBy = undefined;
                 p.order = undefined;
-                handleSearch(pagging,search);
+                handleSearch(pagging, search);
               }}
             />
           </div>
@@ -292,7 +295,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
             : "แก้ไขประเภทสิ่งก่อสร้าง"
         }
         ref={popupRef}
-        onClose={() => {}}
+        onClose={() => { }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">

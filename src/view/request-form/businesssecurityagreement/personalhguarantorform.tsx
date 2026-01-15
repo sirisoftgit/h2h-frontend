@@ -50,14 +50,14 @@ interface Props {
   value?: IPersonInfo[];
   onChange?: (data: IPersonInfo[]) => void;
   id?: number[]
-  isDeposit? : boolean
+  isDeposit?: boolean
   isEdit: boolean
   submitedlist?: boolean
   status?: number
   cbsLoanProductSubTypeId?: number
   cbsLoanProductTypeId?: number
 }
-const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProductSubTypeId, cbsLoanProductTypeId, submitedlist, isEdit, status = 0 ,isDeposit }) => {
+const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProductSubTypeId, cbsLoanProductTypeId, submitedlist, isEdit, status = 0, isDeposit }) => {
 
   console.log("teststatus", status)
   const [submited, setSubmited] = useState<boolean>(false);
@@ -162,6 +162,18 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
     if (Is) {
       // นิติบุคคล
       if (!formData?.juristicInfo?.phoneNumber) {
+        return
+      }
+
+      if (!formData?.juristicInfo?.juristicTypeId) {
+        return
+      }
+
+      if (!formData?.juristicInfo?.juristicNameTh) {
+        return
+      }
+
+      if (!formData?.juristicInfo?.registrationNumber) {
         return
       }
 
@@ -538,7 +550,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
             )}
 
 
-            {(!Is && !Is35 && !isDeposit ) && (
+            {(!Is && !Is35 && !isDeposit) && (
               <BaseForm required label="กลุ่ม">
                 <InputText
                   placeholder="กลุ่ม"
@@ -905,12 +917,14 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
               />
             </BaseForm>}
 
-            {Is && <BaseForm required label="เลขทะเบียนนิติบุคคล">
+            {Is && <BaseForm required={true} label="เลขทะเบียนนิติบุคคล">
               <InputText
                 placeholder="เลขทะเบียนนิติบุคคล"
                 maxLength={10}
                 value={formData.juristicInfo?.registrationNumber ?? undefined}
                 onChange={(e) => handleChange(["juristicInfo", "registrationNumber"], e)}
+                required
+                submited={submited || submitedlist}
                 disabled
               />
             </BaseForm>}

@@ -816,11 +816,13 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
         />
       </BaseForm>}
 
-      {Is && <BaseForm required label="เลขทะเบียนนิติบุคคล">
+      {Is && <BaseForm required={true} label="เลขทะเบียนนิติบุคคล">
         <InputText
           placeholder="เลขทะเบียนนิติบุคคล"
           maxLength={10}
           value={value.juristicInfo?.registrationNumber ?? undefined}
+          required
+          submited={submited}
           onChange={(e) => handleChange(["juristicInfo", "registrationNumber"], e)}
           disabled
         />
