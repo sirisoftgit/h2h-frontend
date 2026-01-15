@@ -146,7 +146,7 @@ const ReportDebtorAccount: React.FC = () => {
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
 
-        api.downloadFileExcelPost("/api/report/debtor/getexcel",'loanproduct.xlsx', { ...pagging, filter: filter })
+        api.downloadFileExcelPost("/api/report/debtor/getexcel",'รายงานบัญชีเงินกู้/หนังสือค้ำประกันใกล้ครบกำหนดชำระ.xlsx', { ...pagging, filter: filter })
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
@@ -321,7 +321,7 @@ const ReportDebtorAccount: React.FC = () => {
                                 <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">สาขา</th>
                                 <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">ชื่อ-นามสกุล</th>
                                 <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">CIF</th>
-                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">ประเถทหลักประกัน</th>
+                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">ประเภทหลักประกัน</th>
                                 <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">ประเภทสิ่งก่อสร้าง</th>
                                 <th className="bg-[#009640] px-[0.7rem] py-[0.8rem]">
                                     <p className="whitespace-nowrap">
