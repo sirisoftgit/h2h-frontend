@@ -35,24 +35,23 @@ pipeline {
             }
         }
 
-        /*stage('SonarQube Analysis') {
+        stage('Run Sonar Scanner') {
             steps {
                 script {
-                    def scannerHome = tool 'SonarQube Scanner 7.2.0.5079'
-                    withCredentials([string(credentialsId: 'SONAR_TOKEN', variable: 'SONAR_TOKEN')]) {
-                        withSonarQubeEnv("${SONARQUBE_ENV}") {
-                            sh """
-                                echo "Running SonarQube Analysis..."
-                                "${scannerHome}/bin/sonar-scanner" \
-                                    -Dsonar.sources=src \
-                                    -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
-                                    -Dsonar.login=${SONAR_TOKEN}
-                            """
-                        }
+                    withCredentials([string(credentialsId: 'sonarQube_FrontEnd_Token', variable: 'SONAR_TOKEN')]) {
+                echo "Running Sonar Scanner..."
+                sh """
+                ${SONAR_SCANNER_HOME}/bin/sonar-scanner \
+                    -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
+                    -Dsonar.sources=. \
+                    -Dsonar.host.url=${SONAR_HOST_URL} \
+                    -Dsonar.login=${SONAR_TOKEN}
+                """
                     }
+                    
                 }
             }
-        }*/
+        }
 
         stage('Build') {
             when {
