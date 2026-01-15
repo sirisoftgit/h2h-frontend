@@ -50,13 +50,14 @@ interface Props {
   value?: IPersonInfo[];
   onChange?: (data: IPersonInfo[]) => void;
   id?: number[]
+  isDeposit? : boolean
   isEdit: boolean
   submitedlist?: boolean
   status?: number
   cbsLoanProductSubTypeId?: number
   cbsLoanProductTypeId?: number
 }
-const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProductSubTypeId, cbsLoanProductTypeId, submitedlist, isEdit, status = 0 }) => {
+const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProductSubTypeId, cbsLoanProductTypeId, submitedlist, isEdit, status = 0 ,isDeposit }) => {
 
   console.log("teststatus", status)
   const [submited, setSubmited] = useState<boolean>(false);
@@ -254,6 +255,11 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
 
   const Is = formData.personType?.personTypeId === 2
 
+  const Isju = formData.juristicInfo?.juristicTypeId === 10
+
+  const Is35 = cbsLoanProductTypeId === 10 && cbsLoanProductSubTypeId === 46 || cbsLoanProductTypeId === 3 && cbsLoanProductSubTypeId === 23
+
+
   useEffect(() => {
     if (!Is) return;
 
@@ -273,9 +279,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
     }
   }, [Is]);
 
-  const Isju = formData.juristicInfo?.juristicTypeId === 10
 
-  const Is35 = cbsLoanProductTypeId === 10 && cbsLoanProductSubTypeId === 46 || cbsLoanProductTypeId === 3 && cbsLoanProductSubTypeId === 23
 
 
   return (
@@ -534,7 +538,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
             )}
 
 
-            {(!Is && !Is35) && (
+            {(!Is && !Is35 && !isDeposit ) && (
               <BaseForm required label="กลุ่ม">
                 <InputText
                   placeholder="กลุ่ม"
@@ -548,6 +552,10 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                   disabled
                 />
               </BaseForm>
+            )}
+
+            {isDeposit && (
+              <div> </div>
             )}
 
             {Is && (
@@ -899,7 +907,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
 
             {Is && <BaseForm required label="เลขทะเบียนนิติบุคคล">
               <InputText
-                placeholder="เลขทะเบียนนิติบุลคล"
+                placeholder="เลขทะเบียนนิติบุคคล"
                 maxLength={10}
                 value={formData.juristicInfo?.registrationNumber ?? undefined}
                 onChange={(e) => handleChange(["juristicInfo", "registrationNumber"], e)}

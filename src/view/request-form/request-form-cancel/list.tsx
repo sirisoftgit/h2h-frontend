@@ -877,6 +877,20 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                             </div>
                         )}
 
+                        {(!isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (
+                            <div className="w-[90px] h-[40px]  ">
+                                <Link to={"/" + urlByRole + ""}>
+                                    <Button
+                                        text="ย้อนกลับ"
+                                        bgColor={`${COLORS.BLACK[500]}`}
+                                        textColor="#ffffffff"
+                                        className="w-[140px] h-[34px]"
+                                    />
+                                </Link>
+                            </div>
+                        )}
+
+
                         {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
                             <div className="w-[90px] h-[40px]">
                                 <Button

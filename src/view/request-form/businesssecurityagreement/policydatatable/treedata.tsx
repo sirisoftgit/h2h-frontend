@@ -809,7 +809,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
             columns={[
               { header: "ประเภทผู้ให้หลักประกัน", key: "a" },
               { header: "ชื่อผู้ให้หลักประกัน", key: "b" },
-              { header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุลคล", key: "c" },
+              { header: "หมายเลขบัตรประจำตัวประชาชน/เลขทะเบียนนิติบุคคล", key: "c" },
               { header: "CIF", key: "d" },
 
             ]}

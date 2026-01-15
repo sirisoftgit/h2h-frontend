@@ -448,6 +448,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
         || !selectedMachine?.machinePurchaseAmount
         || !selectedMachine?.machineStatus
         || !selectedMachine?.referenceMachineDocumentTypeId
+        || !selectedMachine?.referenceMachineDocumentDate
       )) {
       return
     }
@@ -561,6 +562,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                       || (data?.machineStartDate || 0) == 0
                       || (data?.machinePurchaseAmount || 0) == 0
                       || (data?.machineStatus || 0) == 0
+                      || (data?.referenceMachineDocumentDate || 0) == 0
                     )
                   ) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
@@ -2799,6 +2801,23 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                     onChange={(e) =>
                       handleChange("remark", e)
                     }
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
+
+                <BaseForm label="วันที่จดทะเบียนเครื่องจักรกับสจก." required={true}>
+                  <DatePickerComponent
+                    pickerType="date"
+                    value={selectedMachine?.referenceMachineDocumentDate}
+                    onChange={(val: Dayjs | null) =>
+                      handleChange("referenceMachineDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                    }
+                    placeholder="วันที่จดทะเบียนเครื่องจักรกับสจก."
+                    onClear={() => {
+                      handleChange("referenceMachineDocumentDate", undefined);
+                    }}
+                    required
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>

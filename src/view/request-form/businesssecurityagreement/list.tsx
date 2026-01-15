@@ -751,6 +751,10 @@ const InsuranceregistrationPage: React.FC = () => {
               if (data.isRegisteredNumber === false && !data.machineType) {
                 errorInput.push(`assetItemMachine[${index}].machineType`);
               }
+
+              if (data.isRegisteredNumber === false && !data.referenceMachineDocumentDate) {
+                errorInput.push(`assetItemMachine[${index}].referenceMachineDocumentDate`);
+              }
             });
           }
 
@@ -1085,6 +1089,16 @@ const InsuranceregistrationPage: React.FC = () => {
     oldStatus === 18;
   console.log("status", status)
 
+  // console.log("status", status);
+  console.log("RM2", INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0));
+  console.log("isMaker", INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0));
+  console.log("isMakerChecker", INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0));
+
+
+  const Deposit = approvalData.assetItem?.assetTypeId?.includes(1) === true;
+
+
+
   return (
     <Layout header="สัญญาหลักประกันทางธุรกิจ">
       {/* <>{status}</> */}
@@ -1124,6 +1138,7 @@ const InsuranceregistrationPage: React.FC = () => {
               onChange={setGuarantorData}
               value={guarantorData || []}
               id={assetId}
+              isDeposit={Deposit}
               cbsLoanProductTypeId={cbsLoanProductTypeId}
               cbsLoanProductSubTypeId={cbsLoanProductSubTypeId}
               submitedlist={submited}
@@ -1276,6 +1291,21 @@ const InsuranceregistrationPage: React.FC = () => {
               </div>
             )}
 
+            {(!isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (
+              <div className="w-[90px] h-[40px]  ">
+                <Link to={"/" + urlByRole + ""}>
+                  <Button
+                    text="ย้อนกลับ"
+                    bgColor={`${COLORS.BLACK[500]}`}
+                    textColor="#ffffffff"
+                    className="w-[140px] h-[34px]"
+                  />
+                </Link>
+              </div>
+            )}
+
+
+
             {/* <div className="flex gap-3"> */}
             {(isEdit && INPUT_CONTROL.ENABLED_RM1.includes(status ?? 0)) && (<>
 
@@ -1361,13 +1391,14 @@ const InsuranceregistrationPage: React.FC = () => {
               </div>
               <div className="w-[100px] h-[40px]">
                 <Button
-                  text={INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ส่งคำขอ" : INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0) ? "ยืนยันคำขอ" : "ส่งสัญญา"}
+                  text={INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ส่งคำขอ" : INPUT_CONTROL.ENABLED_MAKER_CHECKER.includes(status ?? 0) ? "ยืนยันคำขอ" : "ส่งสัญญา"}
                   bgColor={`${COLORS.GREEN[600]}`}
                   textColor="#ffffff"
                   onClick={() => { handleSave("send approve") }}
                 />
               </div>
             </>)}
+
             {(isEdit && INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0)) && (<>
               <div className="w-[82px] h-[40px]">
                 <Button

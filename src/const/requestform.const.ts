@@ -27,6 +27,7 @@ export const INPUT_CONTROL = {
     ENABLED_RM2_MAKER: [7,9],
     ENABLED_RM2_CHECKER: [8],
     ENABLED_RM2_MAKER_CHECKER: [4, 7, 8, 9/*for test ,11*/],
+    ENABLED_MAKER_CHECKER: [7, 8, 9/*for test ,11*/],
     ENABLED_RM2: [18],
     ENABLED_RM2_APPROVE: [4]
 }
