@@ -389,6 +389,12 @@ const InsuranceregistrationPage: React.FC = () => {
                 )
               }
 
+              if (!debtorData.juristicInfo?.registrationNumber) {
+                errorInput.push(
+                  `juristicInfo.juristicNameTh`
+                )
+              }
+
               if (!debtorData.juristicInfo?.phoneNumber) {
                 errorInput.push(
                   `juristicInfo.phoneNumber`
@@ -456,6 +462,12 @@ const InsuranceregistrationPage: React.FC = () => {
                 if (!data.juristicInfo?.juristicNameTh) {
                   errorInput.push(
                     `collacteralOwnerInfos[${index}].juristicInfo.juristicNameTh`
+                  )
+                }
+
+                if (!data.juristicInfo?.registrationNumber) {
+                  errorInput.push(
+                    `collacteralOwnerInfos[${index}].juristicInfo.registrationNumber`
                   )
                 }
 
@@ -635,6 +647,12 @@ const InsuranceregistrationPage: React.FC = () => {
               if (!data.guaranteeBahtAmount) {
                 errorInput.push(
                   `assetItemDepositAccount[${index}].guaranteeBahtAmount`
+                )
+              }
+
+              if (!data.depositAccountTypeId) {
+                errorInput.push(
+                  `assetItemDepositAccount[${index}].depositAccountTypeId`
                 )
               }
 
@@ -1063,7 +1081,7 @@ const InsuranceregistrationPage: React.FC = () => {
       .then((res) => {
         const link = document.createElement("a");
         link.href = res;
-        link.download = "รายงาน.pdf"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
+        link.download = "รายงาน"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
         link.style.display = "none";
 
         document.body.appendChild(link);

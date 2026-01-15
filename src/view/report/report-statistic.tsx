@@ -12,6 +12,7 @@ import DataTableSticky from "../../component/ui/datatablesticky.component"
 import DateService from "../../service/date.service"
 import ReportService from "../../service/report.service"
 import { api } from "../../service/http.service";
+import { ReportRequestStatisticResult } from "../../model/report/requeststatus.model"
 
 interface ISearch {
     date: DateRangeValue
@@ -37,7 +38,7 @@ const ReportStatistic: React.FC = () => {
     const [totalPage, setTotalPage] = useState<number>(0);
     const [totalItem, setTotalItem] = useState<number>(0);
 
-    const [tableData, setTableData] = useState<any[]>([])
+    const [tableData, setTableData] = useState<ReportRequestStatisticResult[]>([])
 
     const [additionalSearch, setAdditionalSearch] = useState<boolean>(true);
 
@@ -53,6 +54,7 @@ const ReportStatistic: React.FC = () => {
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();
         ReportService.GetStatistic(pagging).then((res) => {
+            setTableData(res.data ?? [])
             console.log(res)
             hideLoading()
         }).catch(err => {
@@ -99,7 +101,7 @@ const ReportStatistic: React.FC = () => {
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
 
-        api.downloadFileExcelPost("/api/report/employee/getexcel",'loanproduct.xlsx', { ...pagging, filter: filter })
+        api.downloadFileExcelPost("/api/report/employee/getexcel", 'loanproduct.xlsx', { ...pagging, filter: filter })
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
@@ -159,38 +161,39 @@ const ReportStatistic: React.FC = () => {
                 <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
                     <DataTableSticky<any>
                         header="รายงานสถิติจำนวนผู้ใช้งาน"
-                        data={[{}]}
+                        data={tableData}
                         columns={[{
                             header: "ผู้ใช้งาน",
-                            key: "c",
+                            key: "fullName",
                             class: "whitespace-nowrap px-[0.7rem]"
                         }, {
                             header: "ฝสข.",
-                            key: "c",
+                            key: "regionName",
                             class: "whitespace-nowrap px-[0.7rem]"
                         }, {
                             header: "สนจ.",
-                            key: "c",
+                            key: "provinceName",
                             class: "whitespace-nowrap px-[0.7rem]"
                         }, {
                             header: "สาขา",
-                            key: "c",
+                            key: "branchName",
                             class: "whitespace-nowrap px-[0.7rem]"
                         }, {
                             header: "บทบาท",
-                            key: "c",
+                            key: "roleName",
                             class: "whitespace-nowrap px-[0.7rem]"
                         }, {
                             header: "วันที่และเวลาที่ใช้งาน",
-                            key: "c",
+                            key: "totalTime",
+                            type: "datetime",
                             class: "whitespace-nowrap px-[0.7rem]"
                         }, {
                             header: "รายละเอียดการใช้งาน",
-                            key: "c",
+                            key: "action",
                             class: "whitespace-nowrap px-[0.7rem]"
                         }, {
                             header: "เนื้อหา",
-                            key: "c",
+                            key: "detail",
                             class: "whitespace-nowrap px-[0.7rem]"
                         }]}
                         customButton={

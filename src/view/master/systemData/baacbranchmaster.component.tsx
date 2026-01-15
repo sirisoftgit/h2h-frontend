@@ -107,13 +107,16 @@ export const BaacBranchMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
 
   const handleReset = () => {
-    setSearchText({});
+    setSearchText({ })
+    const p = { ...pagging, page: 1 };
+    setPagging(p);
+    handleGetData(p);
   };
 
   const handleSave = () => {
@@ -148,7 +151,7 @@ export const BaacBranchMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .finally(() => { });
@@ -170,7 +173,7 @@ export const BaacBranchMaster: React.FC = () => {
 
         .catch(err => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .finally(() => { });
@@ -434,51 +437,51 @@ export const BaacBranchMaster: React.FC = () => {
             header: "รหัสองค์กรระดับสาขา",
             key: "org48BranchCode",
             class: "whitespace-nowrap",
-            width:"15rem",
-            truncate:true,
+            width: "15rem",
+            truncate: true,
           },
           {
             header: "ชื่อสาขา",
             key: "branchName",
             class: "whitespace-nowrap",
-            width:"10rem",
-            truncate:true,
+            width: "10rem",
+            truncate: true,
           },
           {
             header: "รหัสสาขา",
             key: "branchCode",
             class: "whitespace-nowrap",
-            truncate:true,
+            truncate: true,
           },
           {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
-            width:"8rem",
-            truncate:true,
+            width: "8rem",
+            truncate: true,
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            width:"12rem",
-            truncate:false,
+            width: "12rem",
+            truncate: false,
           },
           {
             header: "แก้ไขโดย",
             key: "updateByName",
             class: "whitespace-nowrap",
-            width:"8rem",
-            truncate:true,
+            width: "8rem",
+            truncate: true,
           },
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            width:"12rem",
-            truncate:false,
+            width: "12rem",
+            truncate: false,
           },
         ]}
         onPageChange={(newPage) => {

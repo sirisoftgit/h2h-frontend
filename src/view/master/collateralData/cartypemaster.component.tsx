@@ -220,6 +220,9 @@ export const CarTypeMaster: React.FC = () => {
     setSearch({
       dbdCarTypeName: undefined,
     });
+    const p = { ...pagging, page: 1 };
+    setPagging(p);
+    handleGetData(p);
   };
 
   const handleSearchChange = (key: keyof ISearchData, value: any) => {

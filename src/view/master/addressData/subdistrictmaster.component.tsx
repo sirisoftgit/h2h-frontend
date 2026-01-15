@@ -146,19 +146,27 @@ export const SubDistrictMaster: React.FC = () => {
         setTotalPage(res.total_pages);
         setTotalItem(res.total);
         setSubdistrictMasterData(res.data);
+        hideLoading();
       })
-      .catch(() => { });
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading();
+      })
     MasterService.getProvinceMaster()
       .then((res) => {
         setProvinceDropDown(res);
+        hideLoading();
       })
-      .catch(() => { });
-    hideLoading();
+      .catch((err) => {
+        error({ title: err.error })
+        hideLoading();
+      })
+
   };
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -195,7 +203,7 @@ export const SubDistrictMaster: React.FC = () => {
     MasterService.getSubDistrictMasterEditDropdown(data.subDistrictId)
       .then((res) => {
         setDistrictDropDownCreateDropDown(res.districts);
-         hideLoading();
+        hideLoading();
       })
       .catch((err) => {
         hideLoading();
@@ -261,7 +269,7 @@ export const SubDistrictMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -284,7 +292,7 @@ export const SubDistrictMaster: React.FC = () => {
         .catch((err) => {
           hideLoading();
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
         })
         .finally(() => { });
     }
@@ -308,9 +316,12 @@ export const SubDistrictMaster: React.FC = () => {
       districtId: undefined,
       provinceId: undefined,
     });
+    const p = { ...pagging, page: 1 };
+    setPagging(p);
+    handleGetData(p);
   };
 
-  
+
   const handleReset = () => {
     setSearch({});
   };
@@ -605,23 +616,23 @@ export const SubDistrictMaster: React.FC = () => {
             header: "จังหวัด",
             key: "provinceName",
             class: "whitespace-nowrap",
-            truncate:true,
+            truncate: true,
             sort: true,
-            width:"5rem",
+            width: "5rem",
           },
           {
             header: "อำเภอ/เขต",
             key: "districtName",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"6rem",
+            truncate: true,
+            width: "6rem",
           },
           {
             header: "ตำบล/แขวง",
             key: "dbdSubDistrictName",
             class: "whitespace-nowrap",
             sort: true,
-            truncate:true,
+            truncate: true,
           },
           {
             header: "รหัสไปรษณีย์",
@@ -637,31 +648,31 @@ export const SubDistrictMaster: React.FC = () => {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"6rem",
+            truncate: true,
+            width: "6rem",
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate:false,
-            width:"12rem",
+            truncate: false,
+            width: "12rem",
           },
           {
             header: "แก้ไขโดย",
             key: "updateByName",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"6rem",
+            truncate: true,
+            width: "6rem",
           },
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate:false,
-            width:"12rem",
+            truncate: false,
+            width: "12rem",
           },
         ]}
         onPageChange={(newPage) => {

@@ -109,7 +109,7 @@ export const ProvinceMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -118,6 +118,9 @@ export const ProvinceMaster: React.FC = () => {
     setSearch({
       provinceId: undefined,
     })
+    const p = { ...pagging, page: 1 };
+    setPagging(p);
+    handleGetData(p);
   }
 
   const handleAdd = () => {
@@ -178,7 +181,7 @@ export const ProvinceMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         });
     } else {
@@ -195,7 +198,7 @@ export const ProvinceMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });

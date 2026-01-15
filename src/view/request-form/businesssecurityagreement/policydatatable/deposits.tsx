@@ -85,7 +85,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
   const handleSave = () => {
     setSubmited(true)
 
-    if (!selectedDeposit?.guaranteeBahtAmount || !selectedDeposit?.assetBahtAmount
+    if (!selectedDeposit?.guaranteeBahtAmount || !selectedDeposit?.assetBahtAmount || !selectedDeposit?.depositAccountTypeId
     ) {
       return
     }

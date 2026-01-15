@@ -432,7 +432,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
             .then((res) => {
                 const link = document.createElement("a");
                 link.href = res;
-                link.download = "รายงาน.pdf"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
+                link.download = "รายงาน"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
                 link.style.display = "none";
 
                 document.body.appendChild(link);

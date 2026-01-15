@@ -11,6 +11,18 @@ export interface ReportRequestStatusResult {
     updateDate: string;
 }
 
+export interface ReportRequestStatisticResult {
+    action: string;
+    detail: string;
+    branchName: string;
+    fullName: string;
+    regionName: string;
+    provinceName: string;
+    requestType: string;
+    roleName: string;
+    totalTime: string;
+}
+
 export interface IRequestStatusDropdownRes {
     requestType: IRequestType[]
     requestStatus: IStatus[]

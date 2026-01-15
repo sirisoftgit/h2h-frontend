@@ -180,7 +180,7 @@ export const PrefixMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -222,7 +222,7 @@ export const PrefixMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .finally(() => { });
@@ -247,7 +247,7 @@ export const PrefixMaster: React.FC = () => {
         })
         .catch(err => {
           error({ title: err.error })
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .finally(() => { });
@@ -264,6 +264,9 @@ export const PrefixMaster: React.FC = () => {
       dbdPrefixFullNameTh: undefined,
     });
     setSearchByID({})
+    const p = { ...pagging, page: 1 };
+    setPagging(p);
+    handleGetData(p);
   };
 
   const handleSearchChange = (key: keyof ISearchData, value: any) => {
@@ -321,7 +324,7 @@ export const PrefixMaster: React.FC = () => {
               }}
             />
           </BaseForm>
-          
+
           <BaseForm label="คำนำหน้า (เต็ม)">
             <Dropdown
               data={prefixDropdown}
@@ -482,46 +485,46 @@ export const PrefixMaster: React.FC = () => {
             header: "คำนำหน้า (ตัวย่อ)",
             key: "dbdPrefixNameTh",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"12rem",
+            truncate: true,
+            width: "12rem",
           },
           {
             header: "คำนำหน้า (เต็ม)",
             key: "dbdPrefixFullNameTh",
             sort: true,
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"12rem",
+            truncate: true,
+            width: "12rem",
           },
           {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"9rem",
+            truncate: true,
+            width: "9rem",
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate:false,
-            width:"12rem",
+            truncate: false,
+            width: "12rem",
           },
           {
             header: "แก้ไขโดย",
             key: "updateByName",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"9rem",
+            truncate: true,
+            width: "9rem",
           },
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            truncate:false,
-            width:"12rem",
+            truncate: false,
+            width: "12rem",
           },
         ]}
         onPageChange={(newPage) => {
