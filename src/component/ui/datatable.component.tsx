@@ -173,20 +173,24 @@ export default function DataTable<
   };
 
   const scrollToTableTop = () => {
-    const el = tableTopRef.current;
-    if (!el) return;
 
-    const offset =
-      typeof scrollOffset === "function"
-        ? scrollOffset(data.length)
-        : scrollOffset;
+    setTimeout(() => {
+      const el = tableTopRef.current;
+      if (!el) return;
 
-    const top = el.getBoundingClientRect().top + window.scrollY + offset;
+      const offset =
+        typeof scrollOffset === "function"
+          ? scrollOffset(data.length)
+          : scrollOffset;
 
-    window.scrollTo({
-      top: Math.max(0, top),
-      behavior: "smooth",
-    });
+      const top = el.getBoundingClientRect().top + window.scrollY + offset;
+
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: "smooth",
+      });
+    }, 500);
+
   };
 
   const handlePageChange = (newPage: number) => {
