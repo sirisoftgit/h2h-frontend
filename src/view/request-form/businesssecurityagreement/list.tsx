@@ -215,7 +215,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
   }, [mode, id]);
 
-  const validateBeforeSave = () => {
+  const validateBeforeSave = (forceMode: "save" | "draft" | "cancel" | "reject"): string[] => {
     const errorInput: string[] = []
 
     const Is = cbsLoanProductTypeId === 10 && cbsLoanProductSubTypeId === 46 || cbsLoanProductTypeId === 3 && cbsLoanProductSubTypeId === 23
@@ -764,10 +764,8 @@ const InsuranceregistrationPage: React.FC = () => {
       })
     }
 
-    if (errorTemplateName.length > 0) {
-      errorInput.push(
-        `Required Files is missing`
-      )
+    if (forceMode !== "draft" && errorTemplateName.length > 0) {
+      errorInput.push("Required Files is missing");
     }
 
     console.log("error", errorInput)
@@ -852,7 +850,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
           if (forceMode === "draft" && status === 3) {
             setSubmited(true)
-            const errors = validateBeforeSave();
+            const errors = validateBeforeSave(forceMode);
             if (errors.length > 0) {
               console.error(errors);
               hideLoading();
@@ -893,7 +891,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
           setSubmited(true)
 
-          const errors = validateBeforeSave();
+          const errors = validateBeforeSave(forceMode);
           if (errors.length > 0) {
             console.error(errors);
             hideLoading();

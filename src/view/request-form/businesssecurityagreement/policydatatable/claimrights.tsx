@@ -50,7 +50,13 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
     useState<IAssetItemClaimRight | null>(null);
   const [editIndex, setEditIndex] = useState<number | null>(null);
   const handleEdit = (row: any, index: number) => {
-    setSelectedClaimRight(row);
+
+    const nextRow = {
+      ...row,
+      contractTypeId: IsDuo ? 2 : row?.contractTypeId,
+    };
+
+    setSelectedClaimRight(nextRow);
     setEditIndex(index);
 
     const typeId = row?.rightDebtorPersonTypeId;
@@ -96,6 +102,13 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   useEffect(() => {
     setShowForm(!!selectedClaimRight?.letterOfConsent);
   }, [selectedClaimRight?.letterOfConsent]);
+
+  useEffect(() => {
+    if (IsDuo) {
+      handleChange("contractTypeId", 2); // 2 = ไม่เจาะจง
+    }
+  }, [id?.includes(4)]);
+
 
   const handleChange = (path: string | string[], value: any) => {
 
@@ -175,6 +188,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   const Is = selectedClaimRight?.rightDebtorIndividual?.identificationDocumentId === 2
 
   const Isju = selectedClaimRight?.rightDebtorJuristic?.juristicTypeId === 10
+
+  const IsDuo = id?.includes(4)
 
   return (
     <>
@@ -291,7 +306,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 placeholder="ชนิด/ประเภทเรียกร้อง แบบเจาะจง/ไม่เจาะจง"
                 required
                 submited={submited || submitedlist}
-                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                disabled={(IsDuo) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -370,6 +385,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 value={selectedClaimRight?.claimRightAssetQuantity ?? 0}
                 onChange={(e) => handleChange("claimRightAssetQuantity", Number(e) || 0)}
                 required
+                maxDecimal={0}
                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
