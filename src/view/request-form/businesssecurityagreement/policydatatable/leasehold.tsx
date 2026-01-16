@@ -7,7 +7,7 @@ import PopupDialog, {
 import { COLORS } from "../../../../const/color.const";
 import { LeaseholdForm } from "../dataform/leaseholdform";
 import { IAssetItemRentalRight } from "../../../../model/request-form/insuranceregistration/assetitem.model";
-import { IDistrictMaster, IProvinceMaster, IRentalAssetTypeMaster, ISubDistrictMaster } from "../../../../model/master/masterdata.model";
+import { IDistrictMaster, IProvinceMaster, IRentalAssetTypeMaster, IRentalTypeMaster, ISubDistrictMaster } from "../../../../model/master/masterdata.model";
 import { useToast } from "../../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../../component/ui/loading.component";
 import RequestFormService from "../../../../service/requestform.service";
@@ -120,6 +120,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
             setDistrictTypeDropDown(res.districts);
             setSubDistrictDropDown(res.subDistricts);
             setRentalAssetTypeMasterDropDown(res.rentalAssetType)
+            setRentalTypeMasterDropDown(res.rentalType)
             hideLoading();
           })
           .catch((err) => {
@@ -208,7 +209,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
   const handleSave = () => {
     setSubmited(true)
 
-    if (!selectedLeasehold?.guaranteeBahtAmount || !selectedLeasehold?.rentalType?.dbdRentalTypeName
+    if (!selectedLeasehold?.guaranteeBahtAmount || !selectedLeasehold?.rentalTypeId
       || !selectedLeasehold?.rentalAssetTypeId
       || (((selectedLeasehold?.rentalAssetTypeId || 0) === 6) && (selectedLeasehold?.rentalAssetTypeOtherDetail || 0) == 0)
       || !selectedLeasehold?.contractNumber || !selectedLeasehold?.contractDate
@@ -243,6 +244,11 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
   >([]
   );
 
+  const [rentalTypeDropDown, setRentalTypeMasterDropDown] = useState<
+    IRentalTypeMaster[]
+  >([]
+  );
+
   const isDepositOther = selectedLeasehold?.rentalAssetTypeId === 6;
 
   const isrentalContractNumberType = selectedLeasehold?.rentalContractNumberType === "ที่ดินราชพัชดุ";
@@ -257,9 +263,13 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
             columns={[
               {
                 header: "ชนิด/ประเภทสิทธิการเช่า",
-                key: "rentalType",
-                render: (row: IAssetItemRentalRight) =>
-                  row.rentalType?.dbdRentalTypeName ?? "-"
+                key: "rentalTypeId", 
+                render: (row: IAssetItemRentalRight) => {
+                  const unit = rentalTypeDropDown.find(
+                    (unit) => unit.rentalTypeId === row.rentalTypeId
+                  );
+                  return unit ? unit.dbdRentalTypeName : "-";
+                }
               },
               {
                 header: "ชนิด/ประเภททรัพย์ที่เช่า", key: "rentalAssetTypeId"
@@ -319,7 +329,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
 
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
-            <BaseForm label="ชนิด/ประเภทสิทธิการเช่า" required={true}>
+            {/* <BaseForm label="ชนิด/ประเภทสิทธิการเช่า" required={true}>
               <InputText
                 placeholder="ชนิด/ประเภทสิทธิการเช่า"
                 value={selectedLeasehold?.rentalType?.dbdRentalTypeName ?? undefined}
@@ -327,6 +337,20 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 onChange={(e) =>
                   handleChange(["rentalType", "dbdRentalTypeName"], e)
                 }
+                required
+                submited={submited || submitedlist}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+              />
+            </BaseForm> */}
+
+            <BaseForm label="ชนิด/ประเภทสิทธิการเช่า" required={true}>
+              <Dropdown
+                data={rentalTypeDropDown}
+                value={selectedLeasehold?.rentalTypeId ?? undefined}
+                onChange={(e) => handleChange(["rentalTypeId"], e)}
+                labelKey="dbdRentalTypeName"
+                valueKey="rentalTypeId"
+                placeholder="ชนิด/ประเภทสิทธิการเช่า"
                 required
                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}

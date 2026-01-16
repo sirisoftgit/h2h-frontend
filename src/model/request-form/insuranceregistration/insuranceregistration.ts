@@ -193,6 +193,7 @@ export interface IRegistrationCreate {
   juristic: [],
   contracts: []
   rentalAssetType: []
+  rentalType:[]
   claimspecificDebtor: []
   identificationDocumentType: []
   chettleTypeOption:[]

@@ -748,53 +748,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                 {/* ================= มูลค่าหลักประกัน ================= */}
 
 
-                <BaseForm label="มูลค่าหลักประกัน (บาท)" required={true}>
-                  <InputNumberFormat
-                    placeholder="มูลค่าหลักประกัน (บาท)"
-                    value={selectedMachine?.assetBahtAmount ?? undefined}
-                    onChange={(val) =>
-                      handleChange("assetBahtAmount", val)
-                    }
-                    required
-                    submited={submited || submitedlist}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                  />
-                </BaseForm>
 
-
-
-                <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
-                  <InputText placeholder="มูลค่าหลักประกัน (ตัวอักษร)"
-                    value={CurrencyTextService.numberToThaiText(selectedMachine?.assetBahtAmount ?? 0)}
-                    disabled />
-                </BaseForm>
-
-
-
-                <BaseForm
-                  label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
-                  required={true}
-                >
-                  <InputNumberFormat
-                    placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
-                    value={
-                      selectedMachine?.guaranteeBahtAmount ?? undefined
-                    }
-                    onChange={(val) =>
-                      handleChange("guaranteeBahtAmount", val)
-                    }
-                    required
-                    submited={submited || submitedlist}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                  />
-                </BaseForm>
-
-
-
-                <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
-                  <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
-                    value={CurrencyTextService.numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)} disabled />
-                </BaseForm>
 
 
 
@@ -1326,6 +1280,54 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                     }
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
+                </BaseForm>
+
+                <BaseForm label="มูลค่าหลักประกัน (บาท)" required={true}>
+                  <InputNumberFormat
+                    placeholder="มูลค่าหลักประกัน (บาท)"
+                    value={selectedMachine?.assetBahtAmount ?? undefined}
+                    onChange={(val) =>
+                      handleChange("assetBahtAmount", val)
+                    }
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
+
+
+
+                <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
+                  <InputText placeholder="มูลค่าหลักประกัน (ตัวอักษร)"
+                    value={CurrencyTextService.numberToThaiText(selectedMachine?.assetBahtAmount ?? 0)}
+                    disabled />
+                </BaseForm>
+
+
+
+                <BaseForm
+                  label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
+                  required={true}
+                >
+                  <InputNumberFormat
+                    placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
+                    value={
+                      selectedMachine?.guaranteeBahtAmount ?? undefined
+                    }
+                    onChange={(val) =>
+                      handleChange("guaranteeBahtAmount", val)
+                    }
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
+
+
+
+                <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
+                  <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
+                    value={CurrencyTextService.numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)} disabled />
                 </BaseForm>
 
 
@@ -2291,42 +2293,15 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                   />
                 </BaseForm>
 
-                <div></div>
-                {/* ================= มูลค่าหลักประกัน ================= */}
-
-
-                <BaseForm label="มูลค่าหลักประกัน (บาท)" required={true}>
-                  <InputNumberFormat
-                    placeholder="จำนวนเครื่อง"
-                    value={selectedMachine?.assetBahtAmount ?? undefined}
-                    onChange={(val) =>
-                      handleChange("assetBahtAmount", val)
-                    }
-                    required
-                    submited={submited || submitedlist}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                  />
-                </BaseForm>
-
-
-
-                <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
-                  <InputText placeholder="มูลค่าหลักประกัน (ตัวอักษร)"
-                    value={CurrencyTextService.numberToThaiText(selectedMachine?.assetBahtAmount ?? 0)} disabled />
-                </BaseForm>
-
-
-                <BaseForm
-                  label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
-                  required={true}
-                >
-                  <InputNumberFormat
-                    placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
+                <BaseForm label="ชนิด/ประเภทเครื่องจักร" required={true}>
+                  <InputText
+                    placeholder="ชนิด/ประเภทเครื่องจักร"
                     value={
-                      selectedMachine?.guaranteeBahtAmount ?? undefined
+                      selectedMachine?.machineType ??
+                      undefined
                     }
-                    onChange={(val) =>
-                      handleChange("guaranteeBahtAmount", val)
+                    onChange={(e) =>
+                      handleChange("machineType", e)
                     }
                     required
                     submited={submited || submitedlist}
@@ -2334,15 +2309,37 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                   />
                 </BaseForm>
 
-
-
-                <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
-                  <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
-                    value={CurrencyTextService.numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)} disabled />
+                <BaseForm label="ประเภทเอกสารสิทธิอ้างอิง" required={true}>
+                  <Dropdown
+                    data={machineDocumentDropDown}
+                    value={selectedMachine?.referenceMachineDocumentTypeId ?? undefined}
+                    onChange={(e) => handleChange("referenceMachineDocumentTypeId", e)}
+                    labelKey="dbdMachineDocumentTypeName"
+                    valueKey="machineDocumentTypeId"
+                    placeholder="ขนิด/ประเภททรัพย์การเช่า"
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
                 </BaseForm>
 
+                <BaseForm label="วันที่เอกสารอ้างอิง" required={true}>
+                  <DatePickerComponent
+                    pickerType="date"
+                    value={selectedMachine?.referenceMachineDocumentDate}
+                    onChange={(val: Dayjs | null) =>
+                      handleChange("referenceMachineDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                    }
+                    placeholder="วันที่เอกสารอ้างอิง."
+                    onClear={() => {
+                      handleChange("referenceMachineDocumentDate", undefined);
+                    }}
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-                {/* ================= ที่ตั้งเครื่องจักร ================= */}
 
                 <BaseForm label="เลขที่ตั้งเครื่องจักร" required={true}>
                   <InputText
@@ -2673,36 +2670,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
 
                 {/* ================= ข้อมูลการจดทะเบียน ================= */}
 
-                <BaseForm label="ประเภทเอกสารสิทธิอ้างอิง" required={true}>
-                  <Dropdown
-                    data={machineDocumentDropDown}
-                    value={selectedMachine?.referenceMachineDocumentTypeId ?? undefined}
-                    onChange={(e) => handleChange("referenceMachineDocumentTypeId", e)}
-                    labelKey="dbdMachineDocumentTypeName"
-                    valueKey="machineDocumentTypeId"
-                    placeholder="ขนิด/ประเภททรัพย์การเช่า"
-                    required
-                    submited={submited || submitedlist}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                  />
-                </BaseForm>
-
-
-                <BaseForm label="ชนิด/ประเภทเครื่องจักร" required={true}>
-                  <InputText
-                    placeholder="ชนิด/ประเภทเครื่องจักร"
-                    value={
-                      selectedMachine?.machineType ??
-                      undefined
-                    }
-                    onChange={(e) =>
-                      handleChange("machineType", e)
-                    }
-                    required
-                    submited={submited || submitedlist}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                  />
-                </BaseForm>
 
 
 
@@ -2823,22 +2790,56 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                   />
                 </BaseForm>
 
-                <BaseForm label="วันที่เอกสารอ้างอิง" required={true}>
-                  <DatePickerComponent
-                    pickerType="date"
-                    value={selectedMachine?.referenceMachineDocumentDate}
-                    onChange={(val: Dayjs | null) =>
-                      handleChange("referenceMachineDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                <BaseForm label="มูลค่าหลักประกัน (บาท)" required={true}>
+                  <InputNumberFormat
+                    placeholder="จำนวนเครื่อง"
+                    value={selectedMachine?.assetBahtAmount ?? undefined}
+                    onChange={(val) =>
+                      handleChange("assetBahtAmount", val)
                     }
-                    placeholder="วันที่เอกสารอ้างอิง."
-                    onClear={() => {
-                      handleChange("referenceMachineDocumentDate", undefined);
-                    }}
                     required
                     submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
+
+
+
+
+
+                <BaseForm label="มูลค่าหลักประกัน (ตัวอักษร)" required>
+                  <InputText placeholder="มูลค่าหลักประกัน (ตัวอักษร)"
+                    value={CurrencyTextService.numberToThaiText(selectedMachine?.assetBahtAmount ?? 0)} disabled />
+                </BaseForm>
+
+
+                <BaseForm
+                  label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
+                  required={true}
+                >
+                  <InputNumberFormat
+                    placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
+                    value={
+                      selectedMachine?.guaranteeBahtAmount ?? undefined
+                    }
+                    onChange={(val) =>
+                      handleChange("guaranteeBahtAmount", val)
+                    }
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
+
+
+
+                <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
+                  <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
+                    value={CurrencyTextService.numberToThaiText(selectedMachine?.guaranteeBahtAmount ?? 0)} disabled />
+                </BaseForm>
+
+
+
 
                 <div className="col-span-2">
                   <DataTable
