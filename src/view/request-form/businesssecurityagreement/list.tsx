@@ -1102,6 +1102,11 @@ const InsuranceregistrationPage: React.FC = () => {
       })
   }
 
+  const isAnyTreeTypeOverLimit =
+    approvalData.assetItem?.assetItemTree
+      ?.some(item => (item.treeTypes?.length ?? 0) > 12) ?? false;
+
+
   const zip = (approvalData.assetItem?.assetItemAircraft?.length ?? 0) > 1 || (approvalData.assetItem?.assetItemBeastOfBurden?.length ?? 0) > 1
     || (approvalData.assetItem?.assetItemBussiness?.length ?? 0) > 1
     || (approvalData.assetItem?.assetItemCar?.length ?? 0) > 1
@@ -1115,7 +1120,7 @@ const InsuranceregistrationPage: React.FC = () => {
     || (approvalData.assetItem?.assetItemRentalRight?.length ?? 0) > 1
     || (approvalData.assetItem?.assetItemShip?.length ?? 0) > 1
     || (approvalData.assetItem?.assetItemTotal?.length ?? 0) > 1
-    || (approvalData.assetItem?.assetItemTree?.length ?? 0) > 12
+    || isAnyTreeTypeOverLimit
 
   const handelDownloadFile = () => {
 
