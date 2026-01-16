@@ -263,7 +263,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
             columns={[
               {
                 header: "ชนิด/ประเภทสิทธิการเช่า",
-                key: "rentalTypeId", 
+                key: "rentalTypeId",
                 render: (row: IAssetItemRentalRight) => {
                   const unit = rentalTypeDropDown.find(
                     (unit) => unit.rentalTypeId === row.rentalTypeId
@@ -496,51 +496,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
             <div ></div>
 
 
-            <BaseForm label="มูลค่า (บาท)" required={true}>
-              <InputNumberFormat
-                placeholder="มูลค่า (บาท)"
-                value={selectedLeasehold?.assetBahtAmount ?? undefined}
-                onChange={(val) => handleChange("assetBahtAmount", val)}
-                required
-                submited={submited || submitedlist}
-                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-              />
-            </BaseForm>
 
-
-
-            <BaseForm label="มูลค่า (ตัวอักษร)" required>
-              <InputText
-                placeholder="มูลค่า (ตัวอักษร)"
-                value={CurrencyTextService.numberToThaiText(selectedLeasehold?.assetBahtAmount ?? 0)}
-                disabled
-              />
-            </BaseForm>
-
-
-
-            <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required={true}>
-              <InputNumberFormat
-                placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
-                value={selectedLeasehold?.guaranteeBahtAmount ?? undefined}
-                onChange={(e) => handleChange("guaranteeBahtAmount", e)}
-                required
-                submited={submited || submitedlist}
-                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-              />
-            </BaseForm>
-
-
-
-            <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
-              <InputText
-                placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-                value={
-                  CurrencyTextService.numberToThaiText(selectedLeasehold?.guaranteeBahtAmount ?? 0)
-                }
-                disabled
-              />
-            </BaseForm>
 
 
 
@@ -744,6 +700,52 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
 
 
             <div ></div>
+
+            <BaseForm label="มูลค่า (บาท)" required={true}>
+              <InputNumberFormat
+                placeholder="มูลค่า (บาท)"
+                value={selectedLeasehold?.assetBahtAmount ?? undefined}
+                onChange={(val) => handleChange("assetBahtAmount", val)}
+                required
+                submited={submited || submitedlist}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+              />
+            </BaseForm>
+
+
+
+            <BaseForm label="มูลค่า (ตัวอักษร)" required>
+              <InputText
+                placeholder="มูลค่า (ตัวอักษร)"
+                value={CurrencyTextService.numberToThaiText(selectedLeasehold?.assetBahtAmount ?? 0)}
+                disabled
+              />
+            </BaseForm>
+
+
+
+            <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required={true}>
+              <InputNumberFormat
+                placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
+                value={selectedLeasehold?.guaranteeBahtAmount ?? undefined}
+                onChange={(e) => handleChange("guaranteeBahtAmount", e)}
+                required
+                submited={submited || submitedlist}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+              />
+            </BaseForm>
+
+
+
+            <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)" required>
+              <InputText
+                placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
+                value={
+                  CurrencyTextService.numberToThaiText(selectedLeasehold?.guaranteeBahtAmount ?? 0)
+                }
+                disabled
+              />
+            </BaseForm>
 
 
           </div>
