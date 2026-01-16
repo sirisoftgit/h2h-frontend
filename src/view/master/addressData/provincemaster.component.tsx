@@ -371,6 +371,7 @@ export const ProvinceMaster: React.FC = () => {
         editMode="function"
         editFunction={handleEdit}
         deleteMode="function"
+        scrollOffset={-300}
         deleteFunction={handleDelete}
         data={provinceMasterData}
         columns={[

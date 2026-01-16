@@ -7,6 +7,7 @@ import { useLoading } from "../../component/ui/loading.component"
 import Layout from "../../component/ui/layout.component"
 import PanelSearch from "../../component/ui/panelsearch.component"
 import BaseForm from "../../component/ui/baseform.component"
+import dayjs, { Dayjs } from "dayjs";
 import Dropdown from "../../component/ui/dropdown.component"
 import { Button } from "../../component/ui/button.component"
 import DataTableSticky from "../../component/ui/datatablesticky.component"
@@ -150,7 +151,7 @@ const ReportDebtorAccount: React.FC = () => {
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
-                link.download = "รายงานบัญชีเงินกู้/หนังสือค้ำประกันใกล้ครบกำหนดชำระ.xlsx";
+                link.download = `รายงานบัญชีเงินกู้/หนังสือค้ำประกันใกล้ครบกำหนดชำระ_${dayjs().format("YYYYMMDDHHmmss")}.xlsx`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);

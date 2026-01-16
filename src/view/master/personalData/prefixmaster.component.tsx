@@ -474,6 +474,7 @@ export const PrefixMaster: React.FC = () => {
         deleteMode="function"
         deleteFunction={handleDelete}
         data={prefixMasterData}
+        scrollOffset={-300}
         columns={[
           {
             header: "รหัสคำนำหน้า",

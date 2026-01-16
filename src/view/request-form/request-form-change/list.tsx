@@ -22,6 +22,7 @@ import CorporateGuarantorForm from "../businesssecurityagreement/corporateguaran
 import { Customercreditform } from "../businesssecurityagreement/customercreditform";
 import { Policydetailsform } from "../businesssecurityagreement/policydetailsform";
 import { Amountinputform } from "../businesssecurityagreement/amountInputform";
+import dayjs, { Dayjs } from "dayjs";
 import BaseForm from "../../../component/ui/baseform.component";
 import SingleRadio from "../../../component/ui/radiobutton.component";
 import { COLORS } from "../../../const/color.const";
@@ -1044,7 +1045,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             .then((res) => {
                 const link = document.createElement("a");
                 link.href = res;
-                link.download = "รายงาน"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
+                link.download = `หนังสือยินยอมการแก้ไขรายการจดทะเบียนหรือการยกเลิกการจดทะเบียนสัญญาหลักประกันทางธุรกิจ_${dayjs().format("YYYYMMDDHHmmss")}`; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
                 link.style.display = "none";
 
                 document.body.appendChild(link);

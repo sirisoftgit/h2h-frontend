@@ -21,6 +21,7 @@ import PersonalDebtorForm from "../businesssecurityagreement/personaldebtorForm"
 import PersonalGuarantorForm from "../businesssecurityagreement/personalhguarantorform";
 import { Approvalrequestform } from "../businesssecurityagreement/approvalrequestform";
 import { DBDresponseform } from "../businesssecurityagreement/dbdresponseform";
+import dayjs, { Dayjs } from "dayjs";
 import InputText from "../../../component/ui/inputtext.component";
 import SingleRadio from "../../../component/ui/radiobutton.component";
 import DataTableEdit from "../../../component/ui/datatableedit.component";
@@ -432,7 +433,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
             .then((res) => {
                 const link = document.createElement("a");
                 link.href = res;
-                link.download = "รายงาน"; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
+                link.download = `หนังสือยินยอมการแก้ไขรายการจดทะเบียนหรือการยกเลิกการจดทะเบียนสัญญาหลักประกันทางธุรกิจ_${dayjs().format("YYYYMMDDHHmmss")}`; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
                 link.style.display = "none";
 
                 document.body.appendChild(link);

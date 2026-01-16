@@ -134,13 +134,18 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
 
   const handleSave = () => {
     setSubmited(true);
+
+    if (!formData.dbdClaimSpecificDebtorCode || !formData.dbdClaimSpecificDebtorName) {
+      return;
+    }
+
     const payload: IClaimSpecificDebtorMasterPayload = {
       claimSpecificDebtorId: 0,
       dbdClaimSpecificDebtorCode: "",
@@ -162,7 +167,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -181,7 +186,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
         })
         .catch((err) => {
           error({ title: err.error });
-          setErrorMessage({...err.message})
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -202,46 +207,46 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
   return (
     <>
       {false && <>
-      <div className="flex   ">
-        <div className="w-full">
-          <BaseForm label="เอกสารสิทธิเรียกร้อง">
-            <InputText
-              placeholder="เอกสารสิทธิเรียกร้อง"
-              value={searchText.dbdClaimSpecificDebtorName}
-              maxLength={50}
-              onChange={(val: string) => {
-                setSearchText({ dbdClaimSpecificDebtorName: val });
-              }}
-            />
-          </BaseForm>
-        </div>
-      </div>
-      <BaseForm>
-        <div className="flex justify-end gap-4">
-          <div className="w-[140px] h-[40px]">
-            <Button
-              text="ล้างการค้นหา"
-              outline
-              iconSrc={"/icons/cross.svg"}
-              onClick={handleSearchClear}
-              iconSize={13}
-            />
+        <div className="flex   ">
+          <div className="w-full">
+            <BaseForm label="เอกสารสิทธิเรียกร้อง">
+              <InputText
+                placeholder="เอกสารสิทธิเรียกร้อง"
+                value={searchText.dbdClaimSpecificDebtorName}
+                maxLength={50}
+                onChange={(val: string) => {
+                  setSearchText({ dbdClaimSpecificDebtorName: val });
+                }}
+              />
+            </BaseForm>
           </div>
+        </div>
+        <BaseForm>
+          <div className="flex justify-end gap-4">
+            <div className="w-[140px] h-[40px]">
+              <Button
+                text="ล้างการค้นหา"
+                outline
+                iconSrc={"/icons/cross.svg"}
+                onClick={handleSearchClear}
+                iconSize={13}
+              />
+            </div>
 
-          <div className="w-[120px] h-[40px]">
-            <Button
-              text="ค้นหา"
-              onClick={() => {
-                const p = pagging;
-                p.page = 1;
-                p.sortBy = undefined;
-                p.order = undefined;
-                handleSearch(pagging);
-              }}
-            />
+            <div className="w-[120px] h-[40px]">
+              <Button
+                text="ค้นหา"
+                onClick={() => {
+                  const p = pagging;
+                  p.page = 1;
+                  p.sortBy = undefined;
+                  p.order = undefined;
+                  handleSearch(pagging);
+                }}
+              />
+            </div>
           </div>
-        </div>
-      </BaseForm>
+        </BaseForm>
       </>}
 
       <PopupDialog
@@ -280,6 +285,7 @@ export const ClaimSpecificDebtorMaster: React.FC = () => {
                   }}
                   required
                   submited={submited}
+                  forceErrorMessage={errorMessage.dbdClaimSpecificDebtorName}
                 />
               </BaseForm>
             </div>

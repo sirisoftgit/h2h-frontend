@@ -467,6 +467,7 @@ export const BaacProvinceMaster: React.FC = () => {
         editMode="function"
         editFunction={handleEdit}
         deleteMode="function"
+        scrollOffset={-270}
         deleteFunction={(data: IBaacProvinceOfficeMasterPayload, index) => {
           handleDelete(data.baacProvinceOfficeId);
         }}

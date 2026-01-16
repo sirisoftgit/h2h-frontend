@@ -280,6 +280,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         editMode="function"
         editFunction={handleEdit}
         deleteMode="function"
+        
         deleteFunction={handleDelete}
         data={beastOfBurdenTypeMasterData}
         columns={[

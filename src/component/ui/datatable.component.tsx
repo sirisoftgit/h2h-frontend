@@ -81,6 +81,8 @@ interface IDataTableProps<T> {
   rowColor?: string;
   renderChildren?: boolean;
   customRenderChildren?: (row: T, index: number) => React.ReactNode;
+
+  scrollOffset?: number | ((rowCount?: number) => number);
 }
 
 export default function DataTable<
@@ -132,9 +134,12 @@ export default function DataTable<
 
   customButton = <></>,
 
+  scrollOffset = -160,
+
   rowColor = undefined,
   renderChildren = false,
   customRenderChildren = () => { return <></> }
+
 }: IDataTableProps<T>) {
 
   const indexOfLastItem = page * itemsPerPage;
@@ -172,9 +177,17 @@ export default function DataTable<
       behavior: "smooth",
       block: "start",
     });
-    setTimeout(() => {
-      window.scrollBy({ top: -60, left: 0, behavior: "smooth" });
-    }, 0);
+
+    const offset =
+      typeof scrollOffset === "function"
+        ? scrollOffset(data.length)
+        : scrollOffset;
+
+    if (offset !== 0) {
+      setTimeout(() => {
+        window.scrollBy({ top: offset, left: 0, behavior: "smooth" });
+      }, 0);
+    }
   };
 
   const handlePageChange = (newPage: number) => {

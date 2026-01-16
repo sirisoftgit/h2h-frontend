@@ -379,6 +379,7 @@ export const CarTypeMaster: React.FC = () => {
         editMode="function"
         editFunction={handleEdit}
         deleteMode="function"
+        scrollOffset={-300}
         deleteFunction={handleDelete}
         data={carTypeMasterData}
         columns={[

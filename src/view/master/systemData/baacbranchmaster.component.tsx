@@ -428,6 +428,7 @@ export const BaacBranchMaster: React.FC = () => {
         editMode="function"
         editFunction={handleEdit}
         deleteMode="function"
+        scrollOffset={-270}
         deleteFunction={(data: IBaacBranchMasterPayload, index) => {
           handleDelete(data.baacBranchId);
         }}

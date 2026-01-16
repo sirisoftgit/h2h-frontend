@@ -464,6 +464,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                 addFunction={handleAdd}
                 editMode="function"
                 editFunction={handleEdit}
+                scrollOffset={-300}
                 deleteMode="function"
                 deleteFunction={(data: ICustomerJuristicTypeMapping, index) => {
                     handleDelete(data.customerJuristicTypeMappingId);

@@ -465,6 +465,7 @@ export const CountryMaster: React.FC = () => {
         addMode="function"
         addFunction={handleAdd}
         editMode="function"
+        scrollOffset={-300}
         editFunction={handleEdit}
         deleteMode="function"
         deleteFunction={handleDelete}
