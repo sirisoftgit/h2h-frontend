@@ -484,7 +484,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
               { header: "ชื่อยี่ห้อ", key: "machineBrand" },
               { header: "รุ่น", key: "machineModel" },
               {
-                header: "มูลค่าหลักประกัน", key: "assetBahtAmount"
+                header: "มูลค่าหลักประกัน (บาท)", key: "assetBahtAmount"
                 , render: (data) => data.assetBahtAmount != null ? Number(data.assetBahtAmount).toLocaleString("th-TH", {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
