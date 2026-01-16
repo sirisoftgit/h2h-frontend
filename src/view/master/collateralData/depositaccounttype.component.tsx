@@ -243,7 +243,7 @@ export const DepositAccountType: React.FC = () => {
       }
 
       <PopupDialog
-        header={mode === "add" ? "เพิ่มข้อมูลประเภทบัญชีเงินฝาก (CBS)" : "แก้ไขข้อมูลประเภทบัญชีเงินฝาก (CBS)"}
+        header={mode === "add" ? "เพิ่มข้อมูลประเภทผลิตภัณฑ์ (CBS)" : "แก้ไขข้อมูลประเภทผลิตภัณฑ์ (CBS)"}
         ref={popupRef}
         onClose={() => { }}
       >

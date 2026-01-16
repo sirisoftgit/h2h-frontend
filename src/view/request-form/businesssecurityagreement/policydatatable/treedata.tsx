@@ -710,6 +710,31 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
 
             {/* ================= มูลค่าหลักประกัน ================= */}
 
+
+
+
+            <BaseForm label="มูลค่าไม้ยืนต้นรวม (บาท)" required={true}>
+              <InputNumberFormat
+                placeholder="มูลค่าไม้ยืนต้นรวม (บาท) "
+                value={selectedTree?.assetBahtAmount ?? undefined}
+                onChange={(val) =>
+                  handleChange("assetBahtAmount", val)
+                }
+                required
+                submited={submited || submitedlist}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+              />
+            </BaseForm>
+
+
+            <BaseForm
+              label="มูลค่าไม้ยืนต้นรวม (ตัวอักษร)"
+              required
+            >
+              <InputText placeholder="มูลค่าไม้ยืนต้นรวม (ตัวอักษร)"
+                value={CurrencyTextService.numberToThaiText(selectedTree?.assetBahtAmount ?? 0)} disabled />
+            </BaseForm>
+
             <BaseForm label="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)" required={true}>
               <InputNumberFormat
                 placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)"
@@ -728,29 +753,6 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
               <InputText
                 placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน (ตัวอักษร)"
                 value={CurrencyTextService.numberToThaiText(selectedTree?.guaranteeBahtAmount ?? 0)} disabled />
-            </BaseForm>
-
-
-            <BaseForm label="มูลค่าหลักประกันรวม (บาท)" required={true}>
-              <InputNumberFormat
-                placeholder="มูลค่าหลักประกันรวม (บาท) "
-                value={selectedTree?.assetBahtAmount ?? undefined}
-                onChange={(val) =>
-                  handleChange("assetBahtAmount", val)
-                }
-                required
-                submited={submited || submitedlist}
-                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-              />
-            </BaseForm>
-
-
-            <BaseForm
-              label="มูลค่าหลักประกันรวม (ตัวอักษร)"
-              required
-            >
-              <InputText placeholder="มูลค่าหลักประกันรวม (ตัวอักษร)"
-                value={CurrencyTextService.numberToThaiText(selectedTree?.assetBahtAmount ?? 0)} disabled />
             </BaseForm>
 
             <div className="col-span-2">

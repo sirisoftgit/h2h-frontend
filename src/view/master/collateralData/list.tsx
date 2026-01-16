@@ -38,7 +38,7 @@ const CollateralData: React.FC = () => {
             }
             {accessItem.includes(16) &&
               <Panel header="ข้อมูลประเภทบัญชีเงินฝาก">
-                <h3 className="text-[16px] font-bold p-4">ข้อมูลประเภทบัญชีเงินฝาก (CBS)</h3>
+                <h3 className="text-[16px] font-bold p-4">ประเภทผลิตภัณฑ์ (CBS)</h3>
                 <DepositAccountType />
                 <h3 className="text-[16px] font-bold p-4 mt-7">ข้อมูลประเภทบัญชีเงินฝาก (DBD)</h3>
                 <DbdAccountTypeMaster />

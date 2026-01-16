@@ -247,7 +247,7 @@ export interface IAssetItemRentalRight {
   contractDate?: string;
   contractPeriod?: number;
 
-  rentalType?: IRentalTypeMaster;
+  // rentalType?: IRentalTypeMaster;
   rentalAssetType?: IRentalAssetTypeMaster
   rentalTypeId?: number;
   rentalAssetTypeId?: number;

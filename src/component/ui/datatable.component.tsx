@@ -173,21 +173,24 @@ export default function DataTable<
   };
 
   const scrollToTableTop = () => {
-    tableTopRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
 
-    const offset =
-      typeof scrollOffset === "function"
-        ? scrollOffset(data.length)
-        : scrollOffset;
+    setTimeout(() => {
+      const el = tableTopRef.current;
+      if (!el) return;
 
-    if (offset !== 0) {
-      setTimeout(() => {
-        window.scrollBy({ top: offset, left: 0, behavior: "smooth" });
-      }, 0);
-    }
+      const offset =
+        typeof scrollOffset === "function"
+          ? scrollOffset(data.length)
+          : scrollOffset;
+
+      const top = el.getBoundingClientRect().top + window.scrollY + offset;
+
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: "smooth",
+      });
+    }, 500);
+
   };
 
   const handlePageChange = (newPage: number) => {
