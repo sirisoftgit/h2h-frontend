@@ -116,13 +116,13 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
     });
   };
 
-  
+
 
   const Is = cbsLoanProductTypeId === 10 && cbsLoanProductSubTypeId === 46 || cbsLoanProductTypeId === 3 && cbsLoanProductSubTypeId === 23
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 mx-3">
-      <BaseForm label="ชื่อผู้รับหลักประกัน" >
+      <BaseForm label="ชื่อผู้รับหลักประกัน" required={true}>
         <div className="w-full">
           <Dropdown
             data={rm2DropDown}
@@ -132,6 +132,8 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
             }
             labelKey="employeeName"
             valueKey="employeeId"
+            required
+            submited={submited}
             placeholder="ระบุชื่อผู้รับหลักประกัน"
             disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
           />
