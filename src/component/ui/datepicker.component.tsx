@@ -33,6 +33,7 @@ interface ICalendarOptionsProps {
   forceErrorMessage?: string;
   disabled?: boolean;
   minDate?: Dayjs | string;
+  maxDate?: Dayjs | string;
 }
 
 // Locale Buddhist
@@ -69,6 +70,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
   forceErrorMessage = undefined,
   disabled = false,
   minDate,
+  maxDate,
 
 }) => {
   const [isDirty, setIsDirty] = React.useState(false);
@@ -128,6 +130,14 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
       }
     }
   };
+
+  const maxDateValue: Dayjs | null =
+    typeof maxDate === "string"
+      ? maxDate.trim() === ""
+        ? null
+        : dayjs(maxDate)
+      : maxDate ?? null;
+
 
   const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited))
     ? getColorValue(errorColor)
@@ -198,8 +208,18 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
               }}
               disabled={disabled}
               disabledDate={(current) => {
-                if (!minDateValue) return false;
-                return current.isBefore(minDateValue, pickerType === "date" ? "day" : pickerType);
+                if (!current) return false;
+
+                const unit = pickerType === "date" ? "day" : pickerType;
+
+                // ✅ กันวันที่น้อยกว่า minDate
+                if (minDateValue && current.isBefore(minDateValue, unit)) return true;
+
+                // ✅ กันวันที่มากกว่า maxDate
+                if (maxDateValue && current.isAfter(maxDateValue, unit)) return true;
+
+                return false;
+
               }}
             />
           )}

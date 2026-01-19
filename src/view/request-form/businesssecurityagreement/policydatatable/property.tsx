@@ -282,77 +282,7 @@ export const Property: React.FC<IPropertyProps> = ({
     const handleSave = () => {
         setSubmited(true)
 
-        if (!selectedProperty?.guaranteeBahtAmount || !selectedProperty?.assetBahtAmount
-            || !selectedProperty?.address?.provinceId
-            || !selectedProperty?.address?.districtId
-            || !selectedProperty?.address?.subDistrictId
-            || !selectedProperty?.registraName
-            || !selectedProperty?.propertyDocumentTypeId
-        ) {
-            return
-        }
 
-        if (
-            selectedProperty?.propertyDocumentTypeId === 2 &&
-            (
-                !selectedProperty?.utmLandNumber ||
-                !selectedProperty?.parcelPageNumber ||
-                !selectedProperty?.parcelNumber ||
-                !selectedProperty?.parcelSheet
-            )) {
-            return
-        }
-
-        if (
-            selectedProperty?.propertyDocumentTypeId === 3 &&
-            (
-                !selectedProperty?.propertyNumber ||
-                !selectedProperty?.utmMap ||
-                !selectedProperty?.propertyBuildingTypeId
-            )) {
-            return
-        }
-
-        if (
-            selectedProperty?.propertyDocumentTypeId === 4 &&
-            (
-                !selectedProperty?.utmLandNumber ||
-                !selectedProperty?.parcelPageNumber ||
-                !selectedProperty?.propertyNumber ||
-                !selectedProperty?.parcelNumber ||
-                !selectedProperty?.parcelSheet ||
-                !selectedProperty?.propertyBuildingTypeId
-            )) {
-            return
-        }
-
-        if (
-            (selectedProperty?.propertyDocumentTypeId === 5 || selectedProperty?.propertyDocumentTypeId === 6) &&
-            (
-                !selectedProperty?.buildingNumber ||
-                !selectedProperty?.parcelBookNumber ||
-                !selectedProperty?.buildingName
-            )) {
-            return
-        }
-
-        if (
-            selectedProperty?.propertyDocumentTypeId === 7 &&
-            (
-                !selectedProperty?.propertyBuildingTypeId
-            )) {
-            return
-        }
-
-        if (
-            selectedProperty?.propertyDocumentTypeId === 8 &&
-            (
-                !selectedProperty?.buildingRegisteredNumber ||
-                !selectedProperty?.buildingName ||
-                !selectedProperty?.propertyBuildingTypeId
-            )) {
-            return
-        }
 
         if (!selectedProperty || editIndex === null || !value) return;
         const newProperty = [...value];
@@ -491,6 +421,12 @@ export const Property: React.FC<IPropertyProps> = ({
                                                 (data.buildingName || 0) == 0 ||
                                                 (data.propertyBuildingTypeId || 0) == 0
                                             )
+                                        ) ||
+                                        (
+                                            data.propertyBuildingTypeId === 8 &&
+                                            (
+                                                (data.propertyBuildingTypeOtherDetail || 0) == 0
+                                            )
                                         )
                                     ) {
                                         return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>;
@@ -539,7 +475,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                     onClear={() => {
                                         handleChange("propertyRegisteredDate", undefined);
                                     }}
-
+                                    maxDate={dayjs()}
                                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 />
                             </BaseForm>
@@ -596,8 +532,9 @@ export const Property: React.FC<IPropertyProps> = ({
                                             selectedProperty?.utmLandNumber ?? undefined
                                         }
                                         onChange={(e) =>
-                                            handleChange("utmLandNumber", e)
+                                            handleChange("utmLandNumber", e.toUpperCase())
                                         }
+                                        alphaNumeric
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
@@ -623,11 +560,12 @@ export const Property: React.FC<IPropertyProps> = ({
                                     <InputText
                                         placeholder="เลขที่ดิน"
                                         value={
-                                            selectedProperty?.propertyNumber ?? undefined
+                                            selectedProperty?.utmLandNumber ?? undefined
                                         }
                                         onChange={(e) =>
-                                            handleChange("propertyNumber", e)
+                                            handleChange("utmLandNumber", e.toUpperCase())
                                         }
+                                        alphaNumeric
                                         required
                                         submited={submited || submitedlist}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -721,8 +659,9 @@ export const Property: React.FC<IPropertyProps> = ({
                                             selectedProperty?.utmLandNumber ?? undefined
                                         }
                                         onChange={(e) =>
-                                            handleChange("utmLandNumber", e)
+                                            handleChange("utmLandNumber", e.toUpperCase())
                                         }
+                                        alphaNumeric
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     />
                                 </BaseForm>
@@ -887,8 +826,9 @@ export const Property: React.FC<IPropertyProps> = ({
                                             selectedProperty?.utmLandNumber ?? undefined
                                         }
                                         onChange={(e) =>
-                                            handleChange("utmLandNumber", e)
+                                            handleChange("utmLandNumber", e.toUpperCase())
                                         }
+                                        alphaNumeric
                                         required
                                         submited={submited || submitedlist}
                                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -1220,10 +1160,12 @@ export const Property: React.FC<IPropertyProps> = ({
                                     />
                                 </BaseForm>
 
-                                <BaseForm label="ประเภทสิ่งก่อสร้างอื่นๆ" required>
+                                <BaseForm label="ประเภทสิ่งก่อสร้างอื่นๆ" required={true}>
                                     <InputText
                                         placeholder="ประเภทสิ่งก่อสร้างอื่นๆ"
                                         value={selectedProperty?.propertyBuildingTypeOtherDetail ?? undefined}
+                                        required
+                                        submited={submited || submitedlist}
                                         disabled={(!building) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange("propertyBuildingTypeOtherDetail", val)} />
                                 </BaseForm>
@@ -1316,10 +1258,10 @@ export const Property: React.FC<IPropertyProps> = ({
                                     <InputText
                                         placeholder="เลขที่อาคาร"
                                         value={
-                                            selectedProperty?.buildingRegisteredNumber ?? undefined
+                                            selectedProperty?.buildingNumber ?? undefined
                                         }
                                         onChange={(e) =>
-                                            handleChange("buildingRegisteredNumber", e)
+                                            handleChange("buildingNumber", e)
                                         }
                                         required
                                         submited={submited || submitedlist}

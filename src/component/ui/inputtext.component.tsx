@@ -17,7 +17,8 @@ interface IInputTextProps {
   invalid?: boolean;
   disabled?: boolean;
   submited?: boolean;
-  forceErrorMessage?:string
+  forceErrorMessage?: string;
+  alphaNumeric?: boolean;
 }
 
 const getColorValue = (colorKey?: string): string | undefined => {
@@ -36,15 +37,16 @@ const InputText = memo(({
   maxLength = undefined,
   minLength = undefined,
   bgColor = "white",
-  
+
   textColor = "BLACK.800",
   borderColor = "BLACK.300",
   focusColor = "GREEN.500",
   errorColor = "RED.600",
   disabled,
   submited = false,
-  forceErrorMessage= undefined
-}:IInputTextProps) => {
+  forceErrorMessage = undefined,
+  alphaNumeric = false,
+}: IInputTextProps) => {
   const [isFocused, setIsFocused] = React.useState(false);
   //const [errorMsg, setErrorMsg] = React.useState("");
   const [isDirty, setIsDirty] = React.useState(false);
@@ -52,6 +54,10 @@ const InputText = memo(({
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setIsDirty(true)
     let val = e.target.value;
+
+    if (alphaNumeric) {
+      val = val.replace(/[^a-zA-Z0-9]/g, "");
+    }
 
     /*if (val.length >= maxLength) {
       val = val.slice(0, maxLength);
@@ -69,7 +75,7 @@ const InputText = memo(({
     onChange?.(val);
   };
 
-  const currentBorderColor = (forceErrorMessage||(required && isDirty && !(value)) || (required && !(value) && submited))
+  const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited))
     ? getColorValue(errorColor)
     : isFocused
       ? getColorValue(focusColor)

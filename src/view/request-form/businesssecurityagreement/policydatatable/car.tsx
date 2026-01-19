@@ -327,6 +327,16 @@ export const Car: React.FC<ICarProps> = ({
             return
         }
 
+        if (
+            selectedCar?.referenceCarDocumentTypeId === 5 &&
+            (
+                !selectedCar?.referenceCarDocumentOtherDetail
+            )) {
+            return
+        }
+
+
+
         if (!selectedCar || editIndex === null || !value) return;
         const newCar = [...value];
         newCar[editIndex] = selectedCar;
@@ -410,6 +420,12 @@ export const Car: React.FC<ICarProps> = ({
                                             !rowIsRegistered &&
                                             (
                                                 (data.referenceCarDocumentTypeId || 0) == 0
+                                            )
+                                        ) ||
+                                        (
+                                            data.referenceCarDocumentTypeId === 5 && 
+                                            (
+                                                (data.referenceCarDocumentOtherDetail || 0) == 0 
                                             )
                                         )
                                     ) {
@@ -566,10 +582,12 @@ export const Car: React.FC<ICarProps> = ({
                                     />
                                 </BaseForm>
 
-                                <BaseForm label="ประเภทเอกสารอ้างอิงอื่นๆ" required >
+                                <BaseForm label="ประเภทเอกสารอ้างอิงอื่นๆ" required={true} >
                                     <InputText
                                         placeholder="ประเภทเอกสารอ้างอิงอื่นๆ"
                                         value={selectedCar?.referenceCarDocumentOtherDetail || ""}
+                                        required
+                                        submited={submited || submitedlist}
                                         disabled={(!Cd) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange("referenceCarDocumentOtherDetail", val)} />
                                 </BaseForm>

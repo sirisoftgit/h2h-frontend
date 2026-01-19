@@ -117,7 +117,7 @@ const RequestFormExternalCreateNew: React.FC = () => {
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "ประเภทหลักประกัน",
-                                key: "assetTypeName",
+                                key: "assetName",
                                 class: "whitespace-nowrap"
                             }, {
                                 header: "เลขที่สัญญาหลักประกัน",

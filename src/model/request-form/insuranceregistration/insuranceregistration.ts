@@ -5,6 +5,7 @@ import { IAssetItem, IAssetItemMachine } from "./assetitem.model";
 export interface IRegistrationGetEditResponse {
   guaranteeOfficer?: string
   // loanContractDate?: string;
+  assetName?:string
   loanContractNumber?: string;
   requestFormId?: number;
   createAt?: string;
