@@ -295,6 +295,15 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
             return
         }
 
+        if (
+            selectedIntellectualProperty.intellectualPropertyTypeId === 6 &&
+            (
+                !selectedIntellectualProperty.intellectualPropertyTypeOtherDetail
+            )) {
+            return
+        }
+
+
         if (!selectedIntellectualProperty || editIndex === null || !value) return;
         const newBeastOfBurden = [...value];
         newBeastOfBurden[editIndex] = selectedIntellectualProperty;
@@ -360,7 +369,13 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                         || (data.intellectualPropertyTypeId || 0) == 0 || (data.intellectualPropertyRequestNumber || 0) == 0
                                         || (data.intellectualPropertyRegisteredNumber || 0) == 0
                                         || (data.registeredCountryId || 0) == 0
-                                        || (data.registraName || 0) == 0
+                                        || (data.registraName || 0) == 0 ||
+                                        (
+                                            data.intellectualPropertyTypeId === 6 &&
+                                            (
+                                                (data.intellectualPropertyTypeOtherDetail || 0) == 0
+                                            )
+                                        )
                                     ) {
                                         return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
                                     } else {

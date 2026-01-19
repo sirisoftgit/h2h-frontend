@@ -368,11 +368,11 @@ const ReportRequestStatus: React.FC = () => {
                         }
                         columns={[{
                             header: "",
-                            key: "requestFormNumber",
+                            key: "dbdRequestFormNumber",
                             class: "whitespace-nowrap"
                         }, {
                             header: "",
-                            key: "dbdRequestFormNumber",
+                            key: "requestFormNumber",
                             class: "whitespace-nowrap"
                         }, {
                             header: "",

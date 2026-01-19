@@ -318,6 +318,14 @@ export const Ship: React.FC<IShipProps> = ({
             return
         }
 
+        if (
+            selectedShip.referenceShipDocumentTypeId === 6 &&
+            (
+                !selectedShip.referenceShipDocumentOtherDetail
+            )) {
+            return
+        }
+
         if (!selectedShip || editIndex === null || !value) return;
         const newShip = [...value];
         newShip[editIndex] = selectedShip;
@@ -396,6 +404,13 @@ export const Ship: React.FC<IShipProps> = ({
                                         (
                                             (data.referenceShipDocumentTypeId || 0) == 0 ||
                                             (data.referenceShipDocumentNumber || 0) == 0
+                                        )
+                                    ) ||
+
+                                    (
+                                        data?.referenceShipDocumentTypeId === 6 &&
+                                        (
+                                            (data?.referenceShipDocumentOtherDetail || 0) == 0
                                         )
                                     )
                                 ) {
@@ -545,11 +560,13 @@ export const Ship: React.FC<IShipProps> = ({
                                 />
                             </BaseForm>
 
-                            <BaseForm label="ประเภทเอกสารอ้างอิงอื่นๆ" required >
+                            <BaseForm label="ประเภทเอกสารอ้างอิงอื่นๆ" required={true} >
                                 <InputText
                                     placeholder="ประเภทเอกสารอ้างอิงอื่นๆ"
                                     value={selectedShip.referenceShipDocumentOtherDetail ?? ""
                                     }
+                                    required
+                                    submited={submited || submitedlist}
                                     disabled={(!rs) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     onChange={(val) => handleChange("referenceShipDocumentOtherDetail", val)} />
                             </BaseForm>
