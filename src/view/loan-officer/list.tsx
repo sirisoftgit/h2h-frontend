@@ -59,11 +59,17 @@ const LoanOfficer: React.FC = () => {
             hideLoading()
         }).catch(err => {
             console.error(err)
-            openErrorDialog({
-                title: "ค้นหาสัญญาหลักประกันทางธุรกิจ",
-                message: err.error,
-                onClose: () => { }
-            })
+            if (err.message === "ไม่พบข้อมูล") {
+                openErrorDialog({
+                    title: "ค้นหาสัญญาหลักประกันทางธุรกิจ",
+                    message: "ไม่พบข้อมูลเลขที่บัญชีเงินกู้"
+                })
+            }
+            // openErrorDialog({
+            //     title: "ค้นหาสัญญาหลักประกันทางธุรกิจ",
+            //     message: "ไม่พบข้อมูลเลขที่บัญชีเงินกู้",
+            //     onClose: () => { }
+            // })
             hideLoading()
         })
     };
@@ -75,7 +81,7 @@ const LoanOfficer: React.FC = () => {
     }
 
     const handelDownloadFile = (data: ILoanOfficerRes) => {
-        api.downloadFile("/api/registeration/get-file-dbd/"+data.requestFormId,'รายงาน')
+        api.downloadFile("/api/registeration/get-file-dbd/" + data.requestFormId, 'รายงาน')
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
