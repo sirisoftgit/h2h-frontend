@@ -698,6 +698,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                         },
                                     ]}
                                     submited={submited}
+                                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status!))}
                                 />
                             </Panel>
                         })
