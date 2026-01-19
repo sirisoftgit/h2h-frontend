@@ -233,9 +233,9 @@ const InsuranceregistrationPage: React.FC = () => {
     }
 
 
-    // if (!insuranceData.assignedRm2) {
-    //   errorInput.push("assignedRm2")
-    // }
+    if (!insuranceData.assignedRm2) {
+      errorInput.push("assignedRm2")
+    }
 
     if (!insuranceData.witness1) {
       errorInput.push("witness1")
