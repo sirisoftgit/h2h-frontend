@@ -62,7 +62,7 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                     message: "ยืนยันจดแก้ไขสัญญาหลักประกันใช่หรือไม่ ?",
                     onConfirm: () => {
                         showLoading()
-                        RequestFormService.registrationChange(searchResult[0].requestFormId).then((res: { requestFormId: string | null }) => {
+                        RequestFormService.registrationChange(searchResult[searchResult.length-1].requestFormId).then((res: { requestFormId: string | null }) => {
                             hideLoading()
                             navigate("/request-form/insuranceregistration-change/" + res.requestFormId)
                         }).catch(err => {
