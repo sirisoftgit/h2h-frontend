@@ -98,6 +98,25 @@ const ReportRequestStatus: React.FC = () => {
         })
     }, []);
 
+    useEffect(() => {
+        const now = dayjs();
+        const threeMonthsAgo = now.subtract(3, "month");
+
+        const p = {
+            ...pagging,
+            filter: {
+                ...(pagging.filter ?? {}),
+                startDate: DateService.dateThai(threeMonthsAgo.toISOString()),
+                endDate: DateService.dateThai(now.toISOString()),
+            },
+        };
+
+        handleGetData(p);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+
+
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();
         ReportService.GetRequestStatus(pagging).then(res => {
@@ -413,8 +432,15 @@ const ReportRequestStatus: React.FC = () => {
                         }, {
                             header: "",
                             key: "guaranteeBahtAmount",
-                            class: "whitespace-nowrap",
-                            type: "currency"
+                            class: "whitespace-nowrap text-right",
+                            type: "currency",
+                            render: (data) =>
+                                data.guaranteeBahtAmount != null
+                                    ? Number(data.guaranteeBahtAmount).toLocaleString("th-TH", {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2,
+                                    })
+                                    : "-",
                         }, {
                             header: "",
                             key: "branchName",

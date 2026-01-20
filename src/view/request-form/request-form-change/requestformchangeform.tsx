@@ -36,7 +36,7 @@ export const RequestFormChangeForm: React.FC<Props> = ({ value , onChange }) => 
                     <div className="w-full">
                         <InputText
                             placeholder="วันที่ปิดบัญชีเงินกู้"
-                            value={value?.loanAccountCloseDate ?? undefined}
+                            value={value?.loanAccountCloseDate ? DateService.datetime(value?.loanAccountCloseDate) : "-"}
                             disabled={true}
                         />
                     </div>
@@ -54,7 +54,7 @@ export const RequestFormChangeForm: React.FC<Props> = ({ value , onChange }) => 
                     <div className="w-full">
                         <InputText
                             placeholder="วันที่จดทะเบียนสัญญาหลักประกันทางธุรกิจ"
-                            value={value?.registrationDate ?? undefined}
+                            value={value?.dbdRegistrationDate ? DateService.datetime(value?.dbdRegistrationDate) : undefined}
                             disabled={true}
                         />
                     </div>

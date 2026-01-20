@@ -69,7 +69,7 @@ const ReportDebtorAccount: React.FC = () => {
             const accessibleItemArray: number[] = JSON.parse(accessibleItem ?? "[]");
             setAssetDropdown(res.assetType)
             setAccessItem(accessibleItemArray);
-            console.log('accessibleItemArray',accessibleItemArray)
+            console.log('accessibleItemArray', accessibleItemArray)
             if (accessibleItemArray.includes(48)) {
                 setAdditionalSearch(true)
             }
@@ -81,6 +81,23 @@ const ReportDebtorAccount: React.FC = () => {
             error({ title: err.error })
             hideLoading()
         })
+    }, []);
+
+    useEffect(() => {
+        const now = dayjs();
+        const threeMonthsAgo = now.subtract(3, "month");
+
+        const p = {
+            ...pagging,
+            filter: {
+                ...(pagging.filter ?? {}),
+                startDate: DateService.dateThai(threeMonthsAgo.toISOString()),
+                endDate: DateService.dateThai(now.toISOString()),
+            },
+        };
+
+        handleGetData(p);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleGetData = (pagging: IPaggingSearch) => {
@@ -147,7 +164,7 @@ const ReportDebtorAccount: React.FC = () => {
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
 
-        api.downloadFileExcelPost("/api/report/debtor/getexcel",'รายงานบัญชีเงินกู้/หนังสือค้ำประกันใกล้ครบกำหนดชำระ.xlsx', { ...pagging, filter: filter })
+        api.downloadFileExcelPost("/api/report/debtor/getexcel", 'รายงานบัญชีเงินกู้/หนังสือค้ำประกันใกล้ครบกำหนดชำระ.xlsx', { ...pagging, filter: filter })
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
@@ -391,7 +408,14 @@ const ReportDebtorAccount: React.FC = () => {
                         }, {
                             header: "",
                             key: "creditLimit",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap",
+                            render: (data) =>
+                                data.creditLimit != null
+                                    ? Number(data.creditLimit).toLocaleString("th-TH", {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2,
+                                    })
+                                    : "-",
                         }, {
                             header: "",
                             key: "loanAccountCloseDate",

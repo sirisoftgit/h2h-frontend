@@ -780,6 +780,54 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                   />
                 </BaseForm>
 
+                <BaseForm
+                  label="เลขที่หนังสือสำคัญแสดงการจดทะเบียนเครื่องจักร (ร.2/1)"
+                  required={true}
+                >
+                  <InputText
+                    placeholder="เลขที่หนังสือสำคัญแสดงการจดทะเบียนเครื่องจักร (ร.2/1)"
+                    value={
+                      selectedMachine?.machineRegisterationDocumentNumber ??
+                      undefined
+                    }
+                    onChange={(e) => {
+                      handleChange("machineRegisterationDocumentNumber", e);
+                    }}
+                    minLength={6}
+                    maxLength={6}
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                    forceErrorMessage={
+                      selectedMachine?.isRegisteredNumber === true &&
+                        selectedMachine?.referenceMachineDocumentNumber &&
+                        selectedMachine.referenceMachineDocumentNumber.length > 0 &&
+                        selectedMachine.referenceMachineDocumentNumber.length !== 6
+                        ? "กรุณากรอกเลขที่ให้ครบ 6 ตัว"
+                        : undefined
+                    }
+                  />
+
+                </BaseForm>
+
+                <BaseForm label="วันที่จดทะเบียนเครื่องจักรกับสจก. " required={true}>
+                  <DatePickerComponent
+                    pickerType="date"
+                    value={selectedMachine?.machineRegisterationDocumentDate}
+                    onChange={(val: Dayjs | null) =>
+                      handleChange("machineRegisterationDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                    }
+                    placeholder="วันที่จดทะเบียนเครื่องจักรกับสจก."
+                    onClear={() => {
+                      handleChange("machineRegisterationDocumentDate", undefined);
+                    }}
+                    required
+                    submited={submited || submitedlist}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
+
+
 
                 {/* ================= ที่ตั้งเครื่องจักร ================= */}
 
@@ -1109,52 +1157,6 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
 
                 {/* ================= ข้อมูลการจดทะเบียน ================= */}
 
-                <BaseForm
-                  label="เลขที่หนังสือสำคัญแสดงการจดทะเบียนเครื่องจักร (ร.2/1)"
-                  required={true}
-                >
-                  <InputText
-                    placeholder="เลขที่หนังสือสำคัญแสดงการจดทะเบียนเครื่องจักร (ร.2/1)"
-                    value={
-                      selectedMachine?.machineRegisterationDocumentNumber ??
-                      undefined
-                    }
-                    onChange={(e) => {
-                      handleChange("machineRegisterationDocumentNumber", e);
-                    }}
-                    minLength={6}
-                    maxLength={6}
-                    required
-                    submited={submited || submitedlist}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                    forceErrorMessage={
-                      selectedMachine?.isRegisteredNumber === true &&
-                        selectedMachine?.referenceMachineDocumentNumber &&
-                        selectedMachine.referenceMachineDocumentNumber.length > 0 &&
-                        selectedMachine.referenceMachineDocumentNumber.length !== 6
-                        ? "กรุณากรอกเลขที่ให้ครบ 6 ตัว"
-                        : undefined
-                    }
-                  />
-
-                </BaseForm>
-
-                <BaseForm label="วันที่จดทะเบียนเครื่องจักรกับสจก. " required={true}>
-                  <DatePickerComponent
-                    pickerType="date"
-                    value={selectedMachine?.machineRegisterationDocumentDate}
-                    onChange={(val: Dayjs | null) =>
-                      handleChange("machineRegisterationDocumentDate", val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
-                    }
-                    placeholder="วันที่จดทะเบียนเครื่องจักรกับสจก."
-                    onClear={() => {
-                      handleChange("machineRegisterationDocumentDate", undefined);
-                    }}
-                    required
-                    submited={submited || submitedlist}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                  />
-                </BaseForm>
 
 
                 {/* <BaseForm label="วันที่จดทะเบียนเครื่องจักรกับสจก. " required>

@@ -49,6 +49,23 @@ const ReportStatistic: React.FC = () => {
     const { openConfirmDialog } = useDialog();
 
     useEffect(() => {
+        const now = dayjs();
+        const threeMonthsAgo = now.subtract(3, "month");
+
+        const p = {
+            ...pagging,
+            filter: {
+                ...(pagging.filter ?? {}),
+                startDate: DateService.dateThai(threeMonthsAgo.toISOString()),
+                endDate: DateService.dateThai(now.toISOString()),
+            },
+        };
+
+        handleGetData(p);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -166,7 +183,7 @@ const ReportStatistic: React.FC = () => {
                         columns={[{
                             header: "ผู้ใช้งาน",
                             key: "fullName",
-                            class: "whitespace-nowrap px-[0.7rem]"
+                            class: "whitespace-nowrap px-[0.7rem] "
                         }, {
                             header: "ฝสข.",
                             key: "regionName",

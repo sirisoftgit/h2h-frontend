@@ -31,6 +31,7 @@ import { INPUT_CONTROL } from "../../../const/requestform.const";
 import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
 import { api } from "../../../service/http.service";
 import { IRegistrationPayloadForChange } from "../../../model/request-form/change/formchange.model";
+import DateService from "../../../service/date.service";
 
 type Params = {
     id?: string;
@@ -645,7 +646,11 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                     <div className="w-full">
                                         <InputText
                                             placeholder="เมื่อวันที่"
-                                            value={undefined}
+                                            value={
+                                                approvalDataChange.cancelRegistrationReason === "หนี้ที่เป็นประกันระงับสิ้นไปด้วยเหตุชำระหนี้เสร็จสิ้นแล้ว" && approvalDataChange.cancelRegistrationDate != null ?
+                                                DateService.date(approvalDataChange.cancelRegistrationDate) :
+                                                ""
+                                            }
                                             disabled={true}
                                         />
                                     </div>
@@ -698,6 +703,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                         },
                                     ]}
                                     submited={submited}
+                                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status!))}
                                 />
                             </Panel>
                         })
