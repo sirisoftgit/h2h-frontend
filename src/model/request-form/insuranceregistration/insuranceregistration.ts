@@ -256,5 +256,5 @@ export interface ILoanContract  {
   loanContractNumber?: string
   loanAccountCloseDate?: string
   dbdCollateralContractNumber?: string
-  registrationDate?: string
+  dbdRegistrationDate?: string
 } 
