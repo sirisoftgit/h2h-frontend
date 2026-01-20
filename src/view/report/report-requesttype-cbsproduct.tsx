@@ -88,6 +88,23 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
     }, [])
 
     useEffect(() => {
+        const now = dayjs();
+        const threeMonthsAgo = now.subtract(3, "month");
+
+        const p = {
+            ...pagging,
+            filter: {
+                ...(pagging.filter ?? {}),
+                startDate: DateService.dateThai(threeMonthsAgo.toISOString()),
+                endDate: DateService.dateThai(now.toISOString()),
+            },
+        };
+
+        handleGetData(p);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -174,12 +191,12 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                                         if (index < (tableData[0].productSums.length - 1)) {
                                             return <th className="py-[1rem] bg-[#009640] px-[0.7rem] whitespace-nowrap">
                                                 <p className="whitespace-nowrap">{productSum.loanProductSubType}</p>
-                                             <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
+                                                <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
                                             </th>
                                         }
                                         return <th className="py-[1rem] bg-[#009640] rounded-br-[10px] px-[0.7rem] border-r border-[#ffffff] whitespace-nowrap">
                                             <p className="whitespace-nowrap">{productSum.loanProductSubType}</p>
-                                             <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
+                                            <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
                                         </th>
                                     })
                                 }
@@ -245,7 +262,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                     return <>{value ?? 0.00}</>
                 }
             })
-            console.log('colums',colums)
+            console.log('colums', colums)
         })
     }
 
@@ -265,7 +282,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
 
-        api.downloadFileExcelPost("/api/report/loanproduct/getexcel",'loanproduct.xlsx', { ...pagging, filter: filter })
+        api.downloadFileExcelPost("/api/report/loanproduct/getexcel", 'loanproduct.xlsx', { ...pagging, filter: filter })
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
