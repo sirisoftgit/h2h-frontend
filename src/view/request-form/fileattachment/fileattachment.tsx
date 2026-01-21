@@ -306,12 +306,7 @@ const FileAttachment: React.FC = () => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading()
           navigate(
-            "/" +
-            urlByRole +
-            "/insuranceregistration" +
-            (documentType !== "new" ? "-" + documentType : "") +
-            "/" +
-            id
+           "/" + urlByRole + ""
           );
           // setTimeout(() => {
           //   window.location.reload();
