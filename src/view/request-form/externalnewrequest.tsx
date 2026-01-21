@@ -33,9 +33,10 @@ const RequestFormExternalCreateNew: React.FC = () => {
             message: "ยืนยันเลือกสัญญาหลักประกันใช่หรือไม่ ?",
             onConfirm: () => {
                 showLoading()
-                RequestFormService.externalRequestForm(Number(id)).then((res: { requestFormId: string | null , requestType: string | null}) => {
+                RequestFormService.externalRequestForm(Number(id)).then((res) => {
                             hideLoading()
-                            navigate("/request-form/insuranceregistration" + (res.requestType === "change" ? "-change" : res.requestType === "cancel" ? "-cancel" : "") + "/" + res.requestFormId)
+                             const requestType = res?.response?.data?.requestType; 
+                            navigate("/request-form/insuranceregistration" + (requestType === "change" ? "-change" : res.requestType === "cancel" ? "-cancel" : "") + "/" + Number(id))
                         }).catch(err => {
                             error({ title: err.error })
                             hideLoading()
@@ -44,6 +45,7 @@ const RequestFormExternalCreateNew: React.FC = () => {
             onClose: () => { }
         })
     }
+    
     useEffect(() => {
             showLoading()
     RequestFormService.getExternalRegistrationById(Number(id))
@@ -119,11 +121,7 @@ const RequestFormExternalCreateNew: React.FC = () => {
                                 header: "ประเภทหลักประกัน",
                                 key: "assetName",
                                 class: "whitespace-nowrap"
-                            }, {
-                                header: "เลขที่สัญญาหลักประกัน",
-                                key: "dbdRequestFormNumber",
-                                class: "whitespace-nowrap"
-                            }
+                            }, 
                         ]}
                     />
                 </div>

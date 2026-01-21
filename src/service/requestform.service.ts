@@ -123,7 +123,7 @@ const RequestFormService = {
 
   async externalRequestForm(
     id: number,
-  ): Promise<{ requestFormId: string | null , requestType: string | null}> {
+  ): Promise<any> {
     return api.put(`/api/registeration/external-request-form/${id}`);
   },
 };
