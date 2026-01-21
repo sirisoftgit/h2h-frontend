@@ -142,6 +142,9 @@ const ReportDebtorAccount: React.FC = () => {
             baacRegionId: undefined,
             assetTypeId: undefined
         });
+        const p = { ...pagging, page: 1 };
+        setPagging(p);
+        handleGetData(p);
     }
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {

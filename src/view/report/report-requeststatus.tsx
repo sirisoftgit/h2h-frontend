@@ -161,6 +161,9 @@ const ReportRequestStatus: React.FC = () => {
             statusId: undefined,
             requestType: undefined
         });
+        const p = { ...pagging, page: 1 };
+        setPagging(p);
+        handleGetData(p);
     }
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {

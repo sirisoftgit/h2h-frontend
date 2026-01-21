@@ -7,16 +7,21 @@ import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadse
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
+
 import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
 import { IFileAttachmentCancelReason, IFileAttachmentTemplate, IFileAttachmentTemplateItem } from "../../../model/request-form/fileattachment.model";
 import SingleRadio from "../../../component/ui/radiobutton.component";
 import { api } from "../../../service/http.service";
 import { useDialog } from "../../../component/ui/dialog.component";
 import { COLORS } from "../../../const/color.const";
+import RequestFormService from "../../../service/requestform.service";
+import { ICreditProps, IDbd, IinsuranceProps, IPersonInfo, IRegistrationGetEditResponse, IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
 
 type Params = {
   id?: string;
 };
+
 
 const FileAttachment: React.FC = () => {
   const { id } = useParams<Params>();
@@ -41,6 +46,26 @@ const FileAttachment: React.FC = () => {
 
   const location = useLocation();
   const [urlByRole, setUrlByRole] = useState("request-form")
+
+  const [approvalData, setApprovalData] =
+    useState<IRegistrationGetEditResponse>({}); //รายละเอียดสัญญาหลักประกันทางธุรกิจ
+  const [guarantorData, setGuarantorData] = useState<IPersonInfo[]>([]); //ข้อมูลผู้ให้หลักประกัน
+  const [debtorData, setDebtorData] = useState<IPersonInfo>({}); //ข้อมูลลูกหนี้
+  const [creditData, setCreditData] = useState<ICreditProps>({}); //ข้อมูลสัญญาเงินกู้
+  const [rejectReason, setRejectReason] = useState<string>(""); //ข้อมูลสัญญาเงินกู้
+  const [policyData, setPolicyData] = useState<IAssetItem>({});
+  const [dbd, setDbd] = useState<IDbd>({}); //ผลการตอบกลับจาก DBD
+  // รายละเอียดหลักประกัน
+  const [amountData, setAmountData] = useState({}); //จํานวนเงินที่ใช้เป็นหลักประกันทุกทรัพย์
+  const [insuranceData, setInsuranceData] = useState<IinsuranceProps>({}); //ผู้ลงนาม
+
+  const [oldStatus, setOldStatus] = useState<number>(); //doc status id 
+  const [isEdit, setIsEdit] = useState<boolean>(); //doc status id 
+  const [assetId, setAssetId] = useState<number[]>([]);
+  const [cbsLoanProductSubTypeId, setCbsLoanProductSubTypeId] = useState<number>();
+  const [cbsLoanProductTypeId, setCbsLoanProductTypeId] = useState<number>();
+
+
 
   useEffect(() => {
     const currentPath = location.pathname;
@@ -117,6 +142,102 @@ const FileAttachment: React.FC = () => {
 
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  useEffect(() => {
+    const currentPath = location.pathname;
+
+    RequestFormService.getRegistrationById(Number(id))
+      .then((res) => {
+        setStatus(res.statusId)
+        setOldStatus(res.oldStatus)
+        setIsEdit(res.isEdit && currentPath.includes("loan-officer") == false)
+        setRejectReason(res.rejectReason || '')
+        setApprovalData(res);
+        setCreditData(res);
+        setDbd(res);
+        setDebtorData(res.debtorInfo || {});
+        setGuarantorData(
+          res.collacteralOwnerInfos ||
+          []
+        );
+        setInsuranceData({
+          assignedRM1: res.assignedRM1,
+          assignedRm2: res.assignedRm2,
+          witness1: res.witness1,
+          witness_1: res.witness_1,
+          assignedRM2: res.assignedRM2
+        });
+        setPolicyData(res.assetItem || {});
+        setCbsLoanProductSubTypeId(res.cbsLoanProductSubTypeId)
+        setCbsLoanProductTypeId(res.cbsLoanProductTypeId)
+        setAssetId(res.assetItem?.assetTypeId || [])
+
+        if ((res.statusId ?? 0) >= 2) {
+          if ((res.statusId ?? 0) >= 3) {
+            RequestFormFileAttachmentService.getFileAttachmentTemplate(id ?? "").then(res => {
+              const convertLink = [...res.attachmentGroups]
+              const errorTemplates: string[] = []
+              const recursiveGroup = (group: IFileAttachmentTemplate[], groupIndex: number, templateIndex: number, fileIndex: number) => {
+                if (groupIndex < group.length) {
+                  if (group[groupIndex].templates.length > 0) {
+                    if (templateIndex < group[groupIndex].templates.length) {
+                      if (group[groupIndex].templates[templateIndex].attachmentItems.length > 0) {
+                        if (fileIndex < group[groupIndex].templates[templateIndex].attachmentItems.length) {
+                          if (group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].isDelete === true) {
+                            recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                            return
+                          }
+                          recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                          // api.downloadFile("/" + group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link,group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].name).then(newlink => {
+                          //   group[groupIndex].templates[templateIndex].attachmentItems[fileIndex].link = newlink
+                          //   recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                          // }).catch(error => {
+                          //   console.error(error)
+                          //   recursiveGroup(group, groupIndex, templateIndex, fileIndex + 1)
+                          // })
+                        }
+                        else {
+                          recursiveGroup(group, groupIndex, templateIndex + 1, 0)
+                        }
+                      }
+                      else {
+                        if (group[groupIndex].templates[templateIndex].isRequired) {
+                          errorTemplates.push(group[groupIndex].templates[templateIndex].templateNameEn)
+                        }
+                        recursiveGroup(group, groupIndex, templateIndex + 1, 0)
+                      }
+                    }
+                    else {
+                      recursiveGroup(group, groupIndex + 1, 0, 0)
+                    }
+                  }
+                  else {
+                    recursiveGroup(group, groupIndex + 1, 0, 0)
+                  }
+                }
+                else {
+                  setTemplate(convertLink)
+                  if (errorTemplates.length) {
+                    setErrorTemplateName([...errorTemplates])
+                  }
+                }
+              }
+              recursiveGroup(res.attachmentGroups, 0, 0, 0)
+              setSelectCancelReason(res.cancelReasonId ?? 1)
+              setCancelReason(res.cancelReasons)
+              setStatus(res.statusId)
+              setDocumentType(res.requestType)
+            }).catch(err => {
+              error({ title: err.error })
+            })
+          }
+        }
+      })
+      .catch((err) => {
+        error({ title: err.error });
+      });
+
   }, [id]);
 
   const handleSave = (mode: "draft" | "save") => {
@@ -203,6 +324,75 @@ const FileAttachment: React.FC = () => {
     })
   };
 
+  // const backToMainPath =
+  //   "/" +
+  //   urlByRole +
+  //   "/insuranceregistration" +
+  //   (documentType !== "new" ? "-" + documentType : "") +
+  //   "/" +
+  //   id;
+
+  // const handleCancel = () => {
+  //   openConfirmDialog({
+  //     title: "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน",
+  //     message: "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?",
+
+  //     onConfirm: () => {
+  //       showLoading();
+
+  //       const payload: IRegistrationPayload = {
+  //         request: {
+  //           requestForm: {
+  //             requestFormId:
+  //               (approvalData as IRegistrationGetEditResponse)?.requestFormId ?? 0,
+  //             branchId:
+  //               (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
+  //             createDate: approvalData?.dateOfIssue ?? "",
+  //             loanContractDate:
+  //               (creditData as ICreditProps)?.loanContractDate ?? "",
+  //             loanContractNumber:
+  //               (approvalData as IRegistrationGetEditResponse)?.loanContractNumber ?? "",
+  //             loanContractDocumentName:
+  //               (creditData as ICreditProps)?.loanContractDocumentName ?? "",
+  //             guaranteeOfficer:
+  //               (creditData as ICreditProps)?.guaranteeOfficer ?? "",
+  //             assetItem: policyData,
+  //             createAt:
+  //               (approvalData as IRegistrationGetEditResponse)?.createAt ?? "",
+  //             dateOfIssue:
+  //               (approvalData as IRegistrationGetEditResponse)?.dateOfIssue ?? "",
+  //             debtorInfo: debtorData,
+  //             collacteralOwnerInfos: guarantorData || [],
+  //             assignedRm2:
+  //               (insuranceData as IinsuranceProps)?.assignedRm2,
+  //             witness1:
+  //               (insuranceData as IinsuranceProps)?.witness1,
+  //           },
+  //         },
+  //       };
+
+  //       RequestFormService.putRegistrationMode("cancel", payload)
+  //         .then(() => {
+  //           success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
+  //           hideLoading();
+  //           navigate(backToMainPath);
+  //           setTimeout(() => window.location.reload(), 500);
+  //         })
+  //         .catch((err) => {
+  //           const errorMessage =
+  //             err?.response?.data?.message ??
+  //             err?.message ??
+  //             "เกิดข้อผิดพลาดจากระบบ";
+
+  //           error({ message: errorMessage });
+  //           hideLoading();
+  //         });
+  //     },
+
+  //     onClose: () => { },
+  //   });
+  // };
+
   return (
     <div>
       <Layout header="แนบไฟล์สัญญาหลักประกัน">
@@ -275,6 +465,14 @@ const FileAttachment: React.FC = () => {
                     />
                   </Link>
                 </div>
+                {/* <div className="w-[100px] h-[40px]">
+                  <Button
+                    text="ยกเลิกใบงาน"
+                    bgColor="#FFA4A7"
+                    textColor="#CF171D"
+                    onClick={handleCancel}
+                  />
+                </div> */}
                 <div className=" w-[93px] h-[40px]">
                   <Button
                     text="บันทึกร่าง"

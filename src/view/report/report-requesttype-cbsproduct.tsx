@@ -65,6 +65,33 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
     const [accessItem, setAccessItem] = useState<number[]>([]);
     const [defaultBranchId, setDefaultBranchId] = useState<number>();
 
+    const getDefaultFilter = (): Ifilter => {
+        const now = dayjs();
+        const threeMonthsAgo = now.subtract(3, "month");
+
+        return {
+            startDate: DateService.dateThai(threeMonthsAgo.toISOString()),
+            endDate: DateService.dateThai(now.toISOString()),
+        };
+    };
+
+    useEffect(() => {
+        const def = getDefaultFilter();
+
+        // ให้ <th> แสดงช่วงวัน default
+        setCurrentSearch(def);
+
+        // โหลดตารางครั้งแรกด้วย default
+        handleGetData({
+            ...pagging,
+            filter: def,
+        });
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+
+
     useEffect(() => {
         showLoading()
         console.log("test")
@@ -87,26 +114,12 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
         })
     }, [])
 
-    useEffect(() => {
-        const now = dayjs();
-        const threeMonthsAgo = now.subtract(3, "month");
 
-        const p = {
-            ...pagging,
-            filter: {
-                ...(pagging.filter ?? {}),
-                startDate: DateService.dateThai(threeMonthsAgo.toISOString()),
-                endDate: DateService.dateThai(now.toISOString()),
-            },
-        };
 
-        handleGetData(p);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
 
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    // useEffect(() => {
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, []);
 
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();
@@ -122,26 +135,38 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
         })
     };
 
-    const handleSearch = (pagging: IPaggingSearch, search?: ISearch) => {
-        const filter: Ifilter = {
-            startDate: undefined,
-            endDate: undefined,
-            baacBranchId: search?.baacBranchId,
-            baacProvinceOfficeId: search?.baacProvinceOfficeId,
-            baacRegionId: search?.baacRegionId,
-            cbsLoanProductTypeId: search?.cbsLoanProductTypeId
-        }
-        if (search?.date[0]) {
-            filter.startDate = DateService.dateThai(search?.date[0].toISOString())
-        }
-        if (search?.date[1]) {
-            filter.endDate = DateService.dateThai(search?.date[1].toISOString())
+
+
+    const handleSearch = (p: IPaggingSearch, s?: ISearch) => {
+        const start = s?.date?.[0] ?? null;
+        const end = s?.date?.[1] ?? null;
+
+
+        const base: Ifilter = {
+            baacBranchId: s?.baacBranchId,
+            baacProvinceOfficeId: s?.baacProvinceOfficeId,
+            baacRegionId: s?.baacRegionId,
+            cbsLoanProductTypeId: s?.cbsLoanProductTypeId,
+        };
+
+        let filter: Ifilter;
+
+
+        if (!start && !end) {
+            filter = { ...base, ...getDefaultFilter() };
+        } else {
+            filter = {
+                ...base,
+                startDate: start ? DateService.dateThai(start.toISOString()) : undefined,
+                endDate: end ? DateService.dateThai(end.toISOString()) : undefined,
+            };
         }
 
-        setPagging(pagging);
-        if (search) setCurrentSearch(filter);
-        handleGetData({ ...pagging, filter: search ? filter : currentSearch });
+        setPagging(p);
+        setCurrentSearch(filter);                
+        handleGetData({ ...p, filter });         
     };
+
 
     const handleSearchClear = () => {
         setSearch({
@@ -149,14 +174,24 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
             baacBranchId: undefined,
             baacProvinceOfficeId: undefined,
             baacRegionId: undefined,
-            cbsLoanProductTypeId: undefined
+            cbsLoanProductTypeId: undefined,
         });
-    }
+
+        const def = getDefaultFilter();
+        setCurrentSearch(def);
+
+        const p: IPaggingSearch = { ...pagging, page: 1, sortBy: undefined, order: undefined };
+        setPagging(p);
+
+        handleGetData({ ...p, filter: def });     
+    };
+
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {
         console.log("handleS")
         setSearch((prev) => ({ ...prev, [key]: value }));
     };
+
 
     const customTHead = (<>
         <thead className="text-[#ffffff]">
