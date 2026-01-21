@@ -370,6 +370,7 @@ export interface IAssetItemCar {
   carPlateNumber?: string;
   carRegisteredDate?: string;
   registraName?: string;
+  engineNumber?: string;
   // chettleTypeId?: number
   referenceCarDocumentDate?: string;
   carTypeId?: number;

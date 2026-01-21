@@ -323,7 +323,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         (approvalData as IRegistrationGetEditResponse)
                             ?.dateOfIssue ?? "",
                     debtorInfo: debtorData,
-                    collacteralOwnerInfos: (guarantorData || []),
+                    collacteralOwnerInfos: (guarantorDataChange  || []),
                     assignedRm2:
                         (insuranceDataChange as IinsuranceProps)
                             ?.assignedRm2,
@@ -339,6 +339,8 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     let forceMode: "save" | "draft" | "cancel" | "reject" = saveMode === "save approve" ? "save" :
                         saveMode === "cancel" ? "cancel" :
                             saveMode === "draft" ? "draft" : "draft"
+
+                            console.log("s" , payload)
                     RequestFormService.putRegistrationModeCancel(forceMode, payload)
                         .then(() => {
                             if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
@@ -479,7 +481,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                 (approvalData as IRegistrationGetEditResponse)
                     ?.dateOfIssue ?? "",
             debtorInfo: debtorData,
-            collacteralOwnerInfos: (guarantorData || []),
+            collacteralOwnerInfos: (guarantorDataChange || []),
             assignedRm2:
                 (insuranceDataChange as IinsuranceProps)
                     ?.assignedRm2,
@@ -544,7 +546,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                 (approvalData as IRegistrationGetEditResponse)
                     ?.dateOfIssue ?? "",
             debtorInfo: debtorData,
-            collacteralOwnerInfos: (guarantorData || []),
+            collacteralOwnerInfos: (guarantorDataChange || []),
             assignedRm2:
                 (insuranceDataChange as IinsuranceProps)
                     ?.assignedRm2,
@@ -648,8 +650,8 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                             placeholder="เมื่อวันที่"
                                             value={
                                                 approvalDataChange.cancelRegistrationReason === "หนี้ที่เป็นประกันระงับสิ้นไปด้วยเหตุชำระหนี้เสร็จสิ้นแล้ว" && approvalDataChange.cancelRegistrationDate != null ?
-                                                DateService.date(approvalDataChange.cancelRegistrationDate) :
-                                                ""
+                                                    DateService.date(approvalDataChange.cancelRegistrationDate) :
+                                                    ""
                                             }
                                             disabled={true}
                                         />
@@ -666,8 +668,8 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                             return <Panel header={"ผู้มีอำนาจลงนาม (CIF : " + personInfo.cifNumber + ")"} key={index} defaultOpen={true}>
                                 <DataTableEdit
                                     addButtonText="เพิ่ม"
-                                    showAdd={(personInfo?.juristicInfo?.juristicSignatory?.length ?? 0) < 3}
-                                    showAction
+                                    showAdd={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status!)) || (personInfo?.juristicInfo?.juristicSignatory?.length ?? 0) == 3)}
+                                    showAction={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status!)))}
                                     addFunction={() => {
                                         const prev = personInfo?.juristicInfo?.juristicSignatory ?? []
 
@@ -679,16 +681,16 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                         ])
                                     }}
                                     showDelete
-                                    deleteFunction={(_, index) => {
+                                    deleteFunction={(_, indexs) => {
                                         const prev = personInfo?.juristicInfo?.juristicSignatory ?? []
                                         const next = prev.slice()
-                                        next.splice(index, 1)
+                                        next.splice(indexs, 1)
                                         handleChange(["juristicInfo", "juristicSignatory"], index, next)
                                     }}
-                                    onChange={(newRow, index) => {
+                                    onChange={(newRow, indexs) => {
                                         const prev = personInfo?.juristicInfo?.juristicSignatory ?? []
                                         const next = [...prev]
-                                        next[index] = newRow
+                                        next[indexs] = newRow
                                         handleChange(["juristicInfo", "juristicSignatory"], index, next)
                                     }}
                                     data={personInfo?.juristicInfo?.juristicSignatory ?? []}

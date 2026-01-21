@@ -73,6 +73,8 @@ const ReportStatistic: React.FC = () => {
         showLoading();
         ReportService.GetStatistic(pagging).then((res) => {
             setTableData(res.data ?? [])
+            setTotalPage(res.total_pages);
+            setTotalItem(res.total);
             console.log(res)
             hideLoading()
         }).catch(err => {
@@ -100,6 +102,9 @@ const ReportStatistic: React.FC = () => {
 
     const handleSearchClear = () => {
         setSearch({ date: [null, null] });
+        const p = { ...pagging, page: 1 };
+        setPagging(p);
+        handleGetData(p);
     }
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {

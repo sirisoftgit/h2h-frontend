@@ -325,6 +325,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 value={selectedTree?.titleDeedNumber ?? ""}
                 onChange={(val) => handleChange("titleDeedNumber", val)}
                 required
+                maxLength={50}
                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />

@@ -773,7 +773,6 @@ const InsuranceregistrationPage: React.FC = () => {
     return errorInput;
   }
 
-
   const { openConfirmDialog } = useDialog();
   const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject" | "send approve" | "reject approve" | "save approve") => {
     if (saveMode === "reject") {
@@ -1159,12 +1158,12 @@ const InsuranceregistrationPage: React.FC = () => {
     status === 10 ||
     status === 13 ||
     oldStatus === 18;
-  console.log("status", status)
+  // console.log("status", status)
 
-  // console.log("status", status);
-  console.log("RM2", INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0));
-  console.log("isMaker", INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0));
-  console.log("isMakerChecker", INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0));
+  // // console.log("status", status);
+  // console.log("RM2", INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0));
+  // console.log("isMaker", INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0));
+  // console.log("isMakerChecker", INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0));
 
 
   const Deposit = approvalData.assetItem?.assetTypeId?.includes(1) === true;

@@ -79,7 +79,7 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                     message: "ยืนยันจดยกเลิกสัญญาหลักประกันใช่หรือไม่ ?",
                     onConfirm: () => {
                         showLoading()
-                        RequestFormService.registrationCancel(searchResult[0].requestFormId).then((res: { requestFormId: string | null }) => {
+                        RequestFormService.registrationCancel(searchResult[searchResult.length-1].requestFormId).then((res: { requestFormId: string | null }) => {
                             hideLoading()
                             navigate("/request-form/insuranceregistration-cancel/" + res.requestFormId)
                         }).catch(err => {
