@@ -308,6 +308,7 @@ const FileAttachment: React.FC = () => {
           navigate(
            "/" + urlByRole + ""
           );
+          
           // setTimeout(() => {
           //   window.location.reload();
           // }, 500);

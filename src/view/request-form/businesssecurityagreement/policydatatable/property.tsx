@@ -282,7 +282,87 @@ export const Property: React.FC<IPropertyProps> = ({
     const handleSave = () => {
         setSubmited(true)
 
+        const docType = selectedProperty?.propertyDocumentTypeId;
 
+        if (!selectedProperty?.guaranteeBahtAmount || !selectedProperty?.assetBahtAmount
+            || !selectedProperty?.address?.provinceId
+            || !selectedProperty?.address?.districtId
+            || !selectedProperty?.address?.subDistrictId
+            || !selectedProperty?.address?.postalCode
+            || !selectedProperty?.registraName
+            || !selectedProperty?.propertyDocumentTypeId
+        ) {
+            return
+        }
+
+        if (
+            docType === 2 &&
+            (
+                !selectedProperty.utmLandNumber ||
+                !selectedProperty.parcelPageNumber ||
+                !selectedProperty.parcelNumber ||
+                !selectedProperty.parcelSheet
+            )) {
+            return
+        }
+
+        if (
+            docType === 3 &&
+            (
+                !selectedProperty.propertyNumber ||
+                !selectedProperty.utmMap ||
+                !selectedProperty.propertyBuildingTypeId
+            )) {
+            return
+        }
+
+        if (
+            docType === 4 &&
+            (
+                !selectedProperty.utmLandNumber ||
+                !selectedProperty.parcelPageNumber ||
+                !selectedProperty.propertyNumber ||
+                !selectedProperty.parcelSheet ||
+                !selectedProperty.propertyBuildingTypeId
+            )) {
+            return
+        }
+
+        if (
+            (docType === 5 || docType === 6) &&
+            (
+                !selectedProperty.buildingNumber ||
+                !selectedProperty.parcelBookNumber ||
+                !selectedProperty.buildingName
+            )) {
+            return
+        }
+
+        if (
+            docType === 7 &&
+            (
+                !selectedProperty.propertyBuildingTypeId
+            )) {
+            return
+        }
+
+        if (
+            docType === 8 &&
+            (
+                !selectedProperty.buildingRegisteredNumber ||
+                !selectedProperty.buildingName ||
+                !selectedProperty.propertyBuildingTypeId
+            )) {
+            return
+        }
+
+        if (
+            selectedProperty.propertyBuildingTypeId === 8 &&
+            (
+                !selectedProperty.propertyBuildingTypeOtherDetail
+            )) {
+            return
+        }
 
         if (!selectedProperty || editIndex === null || !value) return;
         const newProperty = [...value];
