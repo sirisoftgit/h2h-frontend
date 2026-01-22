@@ -126,6 +126,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
 
     useEffect(() => {
+        setTimeout(() => {
+            window.scrollTo({ top: 0, left: 0 });
+        }, 0);
         const currentPath = location.pathname;
         if (currentPath.includes("maker-checker-task")) {
             setUrlByRole("maker-checker-task")
@@ -1291,7 +1294,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             });
     }
 
-    console.log("RM111",insuranceDataChange)
+    console.log("RM111", insuranceDataChange)
 
     const IsStatus =
         status === 5 ||

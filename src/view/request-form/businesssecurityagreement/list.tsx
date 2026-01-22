@@ -110,6 +110,9 @@ const InsuranceregistrationPage: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
   useEffect(() => {
+    setTimeout(() => {
+      window.scrollTo({ top: 0, left: 0 });
+    }, 0);
     const currentPath = location.pathname;
     if (currentPath.includes("maker-checker-task")) {
       setUrlByRole("maker-checker-task")
