@@ -305,10 +305,16 @@ const FileAttachment: React.FC = () => {
         RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body, documentType ?? "", mode === "save",).then(res => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading()
-          navigate(
-           "/" + urlByRole + ""
-          );
-          
+
+          if (mode = "draft") {
+            navigate("/" + urlByRole + "/insuranceregistration" + (documentType !== "new" ? "-" + documentType : "") + "/" + id)
+          } else {
+            navigate(
+              "/" + urlByRole + ""
+            );
+          }
+
+
           // setTimeout(() => {
           //   window.location.reload();
           // }, 500);
