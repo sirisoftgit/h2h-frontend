@@ -185,39 +185,54 @@ const ReportStatistic: React.FC = () => {
                     <DataTableSticky<any>
                         header="รายงานสถิติจำนวนผู้ใช้งาน"
                         data={tableData}
+                        customTHead={
+                            <thead className="text-[#ffffff]">
+                                <tr>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ผู้ใช้งาน</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ฝสข.</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สนจ.</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สาขา</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">บทบาท</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">วันที่และเวลาที่ใช้งาน</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">รายละเอียดการใช้งาน</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">เนื้อหา</th>
+                                    
+                                </tr>
+                            </thead>
+                        }
                         columns={[{
-                            header: "ผู้ใช้งาน",
+                            header: "",
                             key: "fullName",
                             class: "whitespace-nowrap px-[0.7rem] "
                         }, {
-                            header: "ฝสข.",
+                            header: "",
                             key: "regionName",
                             class: "whitespace-nowrap px-[0.7rem]"
                         }, {
-                            header: "สนจ.",
+                            header: "",
                             key: "provinceName",
                             class: "whitespace-nowrap px-[0.7rem]"
                         }, {
-                            header: "สาขา",
+                            header: "",
                             key: "branchName",
                             class: "whitespace-nowrap px-[0.7rem]"
                         }, {
-                            header: "บทบาท",
+                            header: "",
                             key: "roleName",
                             class: "whitespace-nowrap px-[0.7rem]"
                         }, {
-                            header: "วันที่และเวลาที่ใช้งาน",
+                            header: "",
                             key: "totalTime",
                             type: "datetime",
                             class: "whitespace-nowrap px-[0.7rem]"
                         }, {
-                            header: "รายละเอียดการใช้งาน",
-                            key: "action",
-                            class: "whitespace-nowrap px-[0.7rem]"
-                        }, {
-                            header: "เนื้อหา",
+                            header: "",
                             key: "detail",
                             class: "whitespace-nowrap px-[0.7rem]"
+                        }, {
+                            header: "",
+                            key: "action",
+                            class: "whitespace-nowrap text-center  px-[0.7rem] "
                         }]}
                         customButton={
                             <div className="flex gap-[10px]">

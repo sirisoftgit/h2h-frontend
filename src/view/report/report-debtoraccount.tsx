@@ -97,7 +97,7 @@ const ReportDebtorAccount: React.FC = () => {
             },
         };
 
-        console.log("pp" , p)
+        console.log("pp", p)
 
         handleGetData(p);
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -375,47 +375,87 @@ const ReportDebtorAccount: React.FC = () => {
                         {
                             header: "",
                             key: "regionName",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.regionName && data.regionName !== ""
+                                    ? data.regionName
+                                    : "-"
                         }, {
                             header: "",
                             key: "provinceName",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.provinceName && data.provinceName !== ""
+                                    ? data.provinceName
+                                    : "-"
                         }, {
                             header: "",
                             key: "branchName",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.branchName && data.branchName !== ""
+                                    ? data.branchName
+                                    : "-"
                         }, {
                             header: "",
                             key: "fullName",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.fullName && data.fullName !== ""
+                                    ? data.fullName
+                                    : "-"
                         }, {
                             header: "",
                             key: "cif",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.cif && data.cif !== ""
+                                    ? data.cif
+                                    : "-"
                         }, {
                             header: "",
                             key: "assetType",
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.assetType && data.assetType !== ""
+                                    ? data.assetType
+                                    : "-"
                         }, {
                             header: "",
                             key: "buildingType",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.buildingType && data.buildingType !== ""
+                                    ? data.buildingType
+                                    : "-"
                         }, {
                             header: "",
                             key: "otherAsset",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.otherAsset && data.otherAsset !== ""
+                                    ? data.otherAsset
+                                    : "-"
                         }, {
                             header: "",
                             key: "loanContractNumber",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.loanContractNumber && data.loanContractNumber !== ""
+                                    ? data.loanContractNumber
+                                    : "-"
                         }, {
                             header: "",
                             key: "requestFormNumber",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.requestFormNumber && data.requestFormNumber !== ""
+                                    ? data.requestFormNumber
+                                    : "-"
                         }, {
                             header: "",
                             key: "creditLimit",
-                            class: "text-center whitespace-nowrap",
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
                             render: (data) =>
                                 data.creditLimit != null
                                     ? Number(data.creditLimit).toLocaleString("th-TH", {

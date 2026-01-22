@@ -391,51 +391,95 @@ const ReportRequestStatus: React.FC = () => {
                         columns={[{
                             header: "",
                             key: "dbdRequestFormNumber",
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap text-center px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.dbdRequestFormNumber && data.dbdRequestFormNumber !== ""
+                                    ? data.dbdRequestFormNumber
+                                    : "-"
                         }, {
                             header: "",
                             key: "requestFormNumber",
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap text-center px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.requestFormNumber && data.requestFormNumber !== ""
+                                    ? data.requestFormNumber
+                                    : "-"
                         }, {
                             header: "",
                             key: "requestType",
-                            class: "text-left whitespace-nowrap"
+                            class: "text-left whitespace-nowrap text-center px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.requestType && data.requestType !== ""
+                                    ? data.requestType
+                                    : "-"
                         }, {
                             header: "",
                             key: "collateralOwnerName",
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap  px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.collateralOwnerName && data.collateralOwnerName !== ""
+                                    ? data.collateralOwnerName
+                                    : "-"
                         }, {
                             header: "",
                             key: "debtorName",
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap px-[1.25rem] py-[0.8rem] ",
+                            render: (data) =>
+                                data?.debtorName && data.debtorName !== ""
+                                    ? data.debtorName
+                                    : "-"
                         }, {
                             header: "",
                             key: "assetType",
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.assetType && data.assetType !== ""
+                                    ? data.assetType
+                                    : "-"
                         }, {
                             header: "",
                             key: "collateralNumber",
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.collateralNumber && data.collateralNumber !== ""
+                                    ? data.collateralNumber
+                                    : "-"
                         }, {
                             header: "",
                             key: "createDate",
-                            type: "datetime"
+                            type: "datetime",
+                            // render: (data) =>
+                            //     data?.createDate && data.createDate !== ""
+                            //         ? data.createDate
+                            //         : "-"
                         }, {
                             header: "",
                             key: "status",
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.status && data.status !== ""
+                                    ? data.status
+                                    : "-"
                         }, {
                             header: "",
                             key: "statusDate",
-                            type: "datetime"
+                            type: "datetime",
+                            // render: (data) =>
+                            //     data?.statusDate && data.statusDate !== ""
+                            //         ? data.statusDate
+                            //         : "-"
                         }, {
                             header: "",
                             key: "assignRM1",
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.assignRM1 && data.assignRM1 !== ""
+                                    ? data.assignRM1
+                                    : "-"
                         }, {
                             header: "",
                             key: "guaranteeBahtAmount",
-                            class: "whitespace-nowrap text-right",
+                            class: "whitespace-nowrap text-right px-[1.25rem] py-[0.8rem]",
                             type: "currency",
                             render: (data) =>
                                 data.guaranteeBahtAmount != null
@@ -447,7 +491,11 @@ const ReportRequestStatus: React.FC = () => {
                         }, {
                             header: "",
                             key: "branchName",
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.branchName && data.branchName !== ""
+                                    ? data.branchName
+                                    : "-"
                         }]}
                         customButton={
                             <div className="flex gap-[10px]">
