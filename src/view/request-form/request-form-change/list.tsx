@@ -126,6 +126,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
 
     useEffect(() => {
+        setTimeout(() => {
+            window.scrollTo({ top: 0, left: 0 });
+        }, 0);
         const currentPath = location.pathname;
         if (currentPath.includes("maker-checker-task")) {
             setUrlByRole("maker-checker-task")
@@ -230,6 +233,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     assignedRM1: res.assignedRM1,
                     assignedRm2: res.assignedRm2,
                     witness1: res.witness1,
+                    witness_1: res.witness_1,
+                    assignedRM2: res.assignedRM2,
                 });
                 setPolicyDataChange(res.assetItem || {});
 
@@ -1289,6 +1294,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
             });
     }
 
+    console.log("RM111", insuranceDataChange)
 
     const IsStatus =
         status === 5 ||

@@ -62,7 +62,7 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                     message: "ยืนยันจดแก้ไขสัญญาหลักประกันใช่หรือไม่ ?",
                     onConfirm: () => {
                         showLoading()
-                        RequestFormService.registrationChange(searchResult[searchResult.length-1].requestFormId).then((res: { requestFormId: string | null }) => {
+                        RequestFormService.registrationChange(searchResult[searchResult.length - 1].requestFormId).then((res: { requestFormId: string | null }) => {
                             hideLoading()
                             navigate("/request-form/insuranceregistration-change/" + res.requestFormId)
                         }).catch(err => {
@@ -79,7 +79,7 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                     message: "ยืนยันจดยกเลิกสัญญาหลักประกันใช่หรือไม่ ?",
                     onConfirm: () => {
                         showLoading()
-                        RequestFormService.registrationCancel(searchResult[searchResult.length-1].requestFormId).then((res: { requestFormId: string | null }) => {
+                        RequestFormService.registrationCancel(searchResult[searchResult.length - 1].requestFormId).then((res: { requestFormId: string | null }) => {
                             hideLoading()
                             navigate("/request-form/insuranceregistration-cancel/" + res.requestFormId)
                         }).catch(err => {
@@ -184,11 +184,16 @@ const RequestFormSearchCreateEdit: React.FC = () => {
                             text="ย้อนกลับ"
                             textColor="white"
                             bgColor="#6C757E"
-                            onClick={() => navigate(-1)}
+                            onClick={() => {
+                                navigate(-1);
+                                setTimeout(() => {
+                                    window.scrollTo({ top: 0, left: 0 });
+                                }, 0);
+                            }}
                             className="p-[12px] text-[16px]"
                         />
                     </div>
-                    {(searchResult.length > 0) && <div className="w-[100px]"><Button text={mode === "change"? "จดแก้ไข": mode === "cancel"? "จดยกเลิก":"บันทึก"}
+                    {(searchResult.length > 0) && <div className="w-[100px]"><Button text={mode === "change" ? "จดแก้ไข" : mode === "cancel" ? "จดยกเลิก" : "บันทึก"}
                         className="p-[12px] text-[16px]"
                         onClick={handleSave}
                         bgColor={searchResult.length === 0 ? "#A4A4A4" : undefined}

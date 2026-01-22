@@ -34,32 +34,32 @@ const RequestFormExternalCreateNew: React.FC = () => {
             onConfirm: () => {
                 showLoading()
                 RequestFormService.externalRequestForm(Number(id)).then((res) => {
-                            hideLoading()
-                             const requestType = res?.response?.data?.requestType; 
-                            navigate("/request-form/insuranceregistration" + (requestType === "change" ? "-change" : res.requestType === "cancel" ? "-cancel" : "") + "/" + Number(id))
-                        }).catch(err => {
-                            error({ title: err.error })
-                            hideLoading()
-                        })
+                    hideLoading()
+                    const requestType = res?.response?.data?.requestType;
+                    navigate("/request-form/insuranceregistration" + (requestType === "change" ? "-change" : res.requestType === "cancel" ? "-cancel" : "") + "/" + Number(id))
+                }).catch(err => {
+                    error({ title: err.error })
+                    hideLoading()
+                })
             },
             onClose: () => { }
         })
     }
-    
+
     useEffect(() => {
-            showLoading()
-    RequestFormService.getExternalRegistrationById(Number(id))
-      .then((res) => {
-            hideLoading()
-        setSearch(res.loanContractNumber)
-        const list: IRegistrationGetEditResponse[] = []
-        list.push(res)
-        setSearchResult(list)
-      })
-      .catch((err) => {
-        error({ title: err.error });
-            hideLoading()
-      });
+        showLoading()
+        RequestFormService.getExternalRegistrationById(Number(id))
+            .then((res) => {
+                hideLoading()
+                setSearch(res.loanContractNumber)
+                const list: IRegistrationGetEditResponse[] = []
+                list.push(res)
+                setSearchResult(list)
+            })
+            .catch((err) => {
+                error({ title: err.error });
+                hideLoading()
+            });
     }, []);
 
     return <div>
@@ -121,7 +121,7 @@ const RequestFormExternalCreateNew: React.FC = () => {
                                 header: "ประเภทหลักประกัน",
                                 key: "assetName",
                                 class: "whitespace-nowrap"
-                            }, 
+                            },
                         ]}
                     />
                 </div>
@@ -134,7 +134,12 @@ const RequestFormExternalCreateNew: React.FC = () => {
                             text="ย้อนกลับ"
                             textColor="white"
                             bgColor="#6C757E"
-                            onClick={() => navigate(-1)}
+                            onClick={() => {
+                                navigate(-1);
+                                setTimeout(() => {
+                                    window.scrollTo({ top: 0, left: 0 });
+                                }, 0);
+                            }}
                             className="p-[12px] text-[16px]"
                         />
                     </div>

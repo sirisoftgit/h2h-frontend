@@ -210,7 +210,12 @@ const RequestFormSearchCreateNew: React.FC = () => {
                             text="ย้อนกลับ"
                             textColor="white"
                             bgColor="#6C757E"
-                            onClick={() => navigate(-1)}
+                            onClick={() => {
+                                navigate(-1);
+                                setTimeout(() => {
+                                    window.scrollTo({ top: 0, left: 0 });
+                                }, 0);
+                            }}
                             className="p-[12px] text-[16px]"
                         />
                     </div>

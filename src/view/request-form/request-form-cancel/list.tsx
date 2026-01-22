@@ -90,6 +90,9 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const [urlByRole, setUrlByRole] = useState("request-form")
 
     useEffect(() => {
+        setTimeout(() => {
+            window.scrollTo({ top: 0, left: 0 });
+        }, 0);
         const currentPath = location.pathname;
         if (currentPath.includes("maker-checker-task")) {
             setUrlByRole("maker-checker-task")
@@ -191,6 +194,8 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     assignedRM1: res.assignedRM1,
                     assignedRm2: res.assignedRm2,
                     witness1: res.witness1,
+                    witness_1: res.witness_1,
+                    assignedRM2: res.assignedRM2,
                 });
 
                 setAssetId(res.assetItem?.assetTypeId || [])
@@ -323,7 +328,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         (approvalData as IRegistrationGetEditResponse)
                             ?.dateOfIssue ?? "",
                     debtorInfo: debtorData,
-                    collacteralOwnerInfos: (guarantorDataChange  || []),
+                    collacteralOwnerInfos: (guarantorDataChange || []),
                     assignedRm2:
                         (insuranceDataChange as IinsuranceProps)
                             ?.assignedRm2,
@@ -340,7 +345,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         saveMode === "cancel" ? "cancel" :
                             saveMode === "draft" ? "draft" : "draft"
 
-                            console.log("s" , payload)
+                    console.log("s", payload)
                     RequestFormService.putRegistrationModeCancel(forceMode, payload)
                         .then(() => {
                             if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });

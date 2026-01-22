@@ -16,6 +16,7 @@ import DateService from "../../service/date.service"
 import ReportService from "../../service/report.service"
 import { IReportAssetTypeDropdown, ReportDebtorResult } from "../../model/report/debtor.model"
 import { api } from "../../service/http.service";
+import { data } from "react-router-dom"
 
 interface ISearch {
     date: DateRangeValue
@@ -95,6 +96,8 @@ const ReportDebtorAccount: React.FC = () => {
                 endDate: DateService.dateThai(now.toISOString()),
             },
         };
+
+        console.log("pp", p)
 
         handleGetData(p);
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -193,6 +196,7 @@ const ReportDebtorAccount: React.FC = () => {
                                     value={search.date ?? [null, null]}
                                     onChange={(e) => handleSearchChange("date", e)}
                                     onClear={() => handleSearchChange("date", [null, null])}
+                                    maxRangeMonths={3}
                                 />
                             </BaseForm>
                         </div>
@@ -343,7 +347,7 @@ const ReportDebtorAccount: React.FC = () => {
                                 <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">ชื่อ-นามสกุล</th>
                                 <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">CIF</th>
                                 <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">ประเภทหลักประกัน</th>
-                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">ประเภทสิ่งก่อสร้าง</th>
+                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">ประเภทสิ่งปลูกสร้าง</th>
                                 <th className="bg-[#009640] px-[0.7rem] py-[0.8rem]">
                                     <p className="whitespace-nowrap">
                                         รายละเอียดหลักประกัน
@@ -371,47 +375,87 @@ const ReportDebtorAccount: React.FC = () => {
                         {
                             header: "",
                             key: "regionName",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.regionName && data.regionName !== ""
+                                    ? data.regionName
+                                    : "-"
                         }, {
                             header: "",
                             key: "provinceName",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.provinceName && data.provinceName !== ""
+                                    ? data.provinceName
+                                    : "-"
                         }, {
                             header: "",
                             key: "branchName",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.branchName && data.branchName !== ""
+                                    ? data.branchName
+                                    : "-"
                         }, {
                             header: "",
                             key: "fullName",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.fullName && data.fullName !== ""
+                                    ? data.fullName
+                                    : "-"
                         }, {
                             header: "",
                             key: "cif",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.cif && data.cif !== ""
+                                    ? data.cif
+                                    : "-"
                         }, {
                             header: "",
                             key: "assetType",
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.assetType && data.assetType !== ""
+                                    ? data.assetType
+                                    : "-"
                         }, {
                             header: "",
                             key: "buildingType",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.buildingType && data.buildingType !== ""
+                                    ? data.buildingType
+                                    : "-"
                         }, {
                             header: "",
                             key: "otherAsset",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.otherAsset && data.otherAsset !== ""
+                                    ? data.otherAsset
+                                    : "-"
                         }, {
                             header: "",
                             key: "loanContractNumber",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.loanContractNumber && data.loanContractNumber !== ""
+                                    ? data.loanContractNumber
+                                    : "-"
                         }, {
                             header: "",
                             key: "requestFormNumber",
-                            class: "text-center whitespace-nowrap"
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                            render: (data) =>
+                                data?.requestFormNumber && data.requestFormNumber !== ""
+                                    ? data.requestFormNumber
+                                    : "-"
                         }, {
                             header: "",
                             key: "creditLimit",
-                            class: "text-center whitespace-nowrap",
+                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
                             render: (data) =>
                                 data.creditLimit != null
                                     ? Number(data.creditLimit).toLocaleString("th-TH", {
@@ -422,7 +466,11 @@ const ReportDebtorAccount: React.FC = () => {
                         }, {
                             header: "",
                             key: "loanAccountCloseDate",
-                            type: "datetime"
+                            type: "datetime",
+                            render: (data) =>
+                                data?.loanAccountCloseDate
+                                    ? DateService.date(data.loanAccountCloseDate)
+                                    : "-"
                         }]}
                         customButton={
                             <div className="flex gap-[10px]">

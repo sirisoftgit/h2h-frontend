@@ -180,6 +180,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
       }
 
       current[keys[keys.length - 1]] = value;
+      console.log("s",updated)
       return updated;
     });
   };

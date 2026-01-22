@@ -71,6 +71,9 @@ const RequestFormList: React.FC = () => {
 
     useEffect(() => {
         showLoading()
+        setTimeout(() => {
+            window.scrollTo({ top: 0, left: 0 });
+        }, 0);
         RequestFormService.dashboardOption().then((res) => {
             setDashboardMapping(res)
             hideLoading()

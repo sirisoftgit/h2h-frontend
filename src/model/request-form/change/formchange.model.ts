@@ -23,6 +23,8 @@ export interface IRegistrationGetEditChangeResponse {
     oldStatus?: number
     assignedRM1?: IEmployeeProps;
     assignedRm2?: number;
+    assignedRM2?: IEmployeeProps
+    witness_1?: IEmployeeProps
     witness1?: number;
     cbsLoanProductSubTypeId?: number;
     cbsLoanProductTypeId?: number;
