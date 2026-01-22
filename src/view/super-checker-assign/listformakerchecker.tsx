@@ -72,6 +72,9 @@ const RequestFormListForMakerChecker: React.FC = () => {
 
     useEffect(() => {
         showLoading()
+        setTimeout(() => {
+            window.scrollTo({ top: 0, left: 0 });
+        }, 0);
         RequestFormService.dashboardMCOption().then((res) => {
             setDashboardMapping(res)
             hideLoading()
@@ -199,8 +202,8 @@ const RequestFormListForMakerChecker: React.FC = () => {
         setSearch({});
         setAssetTypeId([])
         const p = { ...pagging, page: 1 };
-                  setPagging(p);
-                  handleGetData(p);
+        setPagging(p);
+        handleGetData(p);
     }
 
     return (
