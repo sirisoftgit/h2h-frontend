@@ -112,8 +112,6 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
 
 
 
-  console.log("test", depositAccountOptions)
-
   return (
     <>
       <div className="w-full mt-4 px-[25px]">

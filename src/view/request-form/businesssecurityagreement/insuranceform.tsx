@@ -24,15 +24,23 @@ interface Props {
   submited?: boolean
 }
 export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLoanProductTypeId, cbsLoanProductSubTypeId, isEdit, status = 0, submited }) => {
+
   const { success, error } = useToast();
 
+  const [rm2DropDown, setRm2DropDown] = useState<
+    IRm2Props[]
+  >([]);
+
+
   useEffect(() => {
+
     handleGetData();
     // if (value) {
     //   isSyncingFromParent.current = true;
     //   setFormData(value);
     // }
   }, [value]);
+
 
   const handleGetData = () => {
     if (id && id.length > 0) {
@@ -54,10 +62,14 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
                 };
 
                 rm2List = [...rm2List, newRm1];
+
               }
             }
 
             setRm2DropDown(rm2List);
+
+
+            console.log("rm2List", rm2DropDown)
 
             let rm1List: IRm1Props[] = res.rm1 || [];
 
@@ -88,9 +100,7 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
     }
   };
 
-  const [rm2DropDown, setRm2DropDown] = useState<
-    IRm2Props[]
-  >([]);
+
 
   const [rm1DropDown, setRm1DropDown] =
     useState<IRm1Props[]>([]);
@@ -132,6 +142,7 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
             }
             labelKey="employeeName"
             valueKey="employeeId"
+            render={(item) => item.employeeName}
             required
             submited={submited}
             placeholder="ระบุชื่อผู้รับหลักประกัน"
@@ -139,6 +150,7 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
           />
         </div>
       </BaseForm>
+
       <BaseForm label="ตำแหน่งผู้รับหลักประกัน">
         <div className="w-full">
           <Dropdown

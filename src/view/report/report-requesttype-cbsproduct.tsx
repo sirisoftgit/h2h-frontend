@@ -94,7 +94,6 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
 
     useEffect(() => {
         showLoading()
-        console.log("test")
         ReportService.GetLoanProductDropdown().then((res) => {
             console.log("test2")
             const accessibleItem = localStorage.getItem("accessItem");
@@ -163,8 +162,8 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
         }
 
         setPagging(p);
-        setCurrentSearch(filter);                
-        handleGetData({ ...p, filter });         
+        setCurrentSearch(filter);
+        handleGetData({ ...p, filter });
     };
 
 
@@ -183,7 +182,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
         const p: IPaggingSearch = { ...pagging, page: 1, sortBy: undefined, order: undefined };
         setPagging(p);
 
-        handleGetData({ ...p, filter: def });     
+        handleGetData({ ...p, filter: def });
     };
 
 
@@ -206,11 +205,11 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                 <th className="py-[1rem] bg-[#009640] px-[0.7rem]">สาขา</th>
                 <th className="py-[1rem] bg-[#009640] px-[0.7rem]">
                     <p className="whitespace-nowrap">จดทะเบียนใหม่</p>
-                    <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
+                    <p className="whitespace-nowrap">(หน่วย:รายงาน)</p>
                 </th>
                 <th className="py-[1rem] bg-[#009640] px-[0.7rem]">
                     <p className="whitespace-nowrap">จดทะเบียนยกเลิก</p>
-                    <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
+                    <p className="whitespace-nowrap">(หน่วย:รายงาน)</p>
                 </th>
 
                 {
@@ -219,19 +218,19 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                             tableData[0].productSums.length !== 0 ? <>
                                 <th className="py-[1rem] bg-[#009640] px-[0.7rem]">
                                     <p className="whitespace-nowrap">จดทะเบียนแก้ไข/เปลี่ยนแปลง</p>
-                                    <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
+                                    <p className="whitespace-nowrap">(หน่วย:รายงาน)</p>
                                 </th>
                                 {
                                     tableData[0].productSums.map((productSum, index) => {
                                         if (index < (tableData[0].productSums.length - 1)) {
                                             return <th className="py-[1rem] bg-[#009640] px-[0.7rem] whitespace-nowrap">
                                                 <p className="whitespace-nowrap">{productSum.loanProductSubType}</p>
-                                                <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
+                                                <p className="whitespace-nowrap">(หน่วย:บาท)</p>
                                             </th>
                                         }
                                         return <th className="py-[1rem] bg-[#009640] rounded-br-[10px] px-[0.7rem] border-r border-[#ffffff] whitespace-nowrap">
                                             <p className="whitespace-nowrap">{productSum.loanProductSubType}</p>
-                                            <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
+                                            <p className="whitespace-nowrap">(หน่วย:บาท)</p>
                                         </th>
                                     })
                                 }
@@ -239,14 +238,14 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                                 :
                                 <th className="py-[1rem] bg-[#009640] rounded-br-[10px] px-[0.7rem] border-r border-[#ffffff]">
                                     <p className="whitespace-nowrap">จดทะเบียนแก้ไข/เปลี่ยนแปลง</p>
-                                    <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
+                                    <p className="whitespace-nowrap">(หน่วย:บาท)</p>
                                 </th>
                         }
                     </>
                         :
                         <th className="py-[1rem] bg-[#009640] rounded-br-[10px] px-[0.7rem] border-r border-[#ffffff]">
                             <p className="whitespace-nowrap">จดทะเบียนแก้ไข/เปลี่ยนแปลง</p>
-                            <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
+                            <p className="whitespace-nowrap">(หน่วย:บาท)</p>
                         </th>
                 }
             </tr>
@@ -294,8 +293,19 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                 class: "text-center whitespace-nowrap px-[0.7rem]",
                 render: (data) => {
                     const value = data?.productSums?.[index]?.guaranteeAmount
-                    return <>{value ?? 0.00}</>
+
+                    return (
+                        <>
+                            {value != null
+                                ? Number(value).toLocaleString("th-TH", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })
+                                : "-"}
+                        </>
+                    )
                 }
+
             })
             console.log('colums', colums)
         })

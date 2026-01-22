@@ -142,7 +142,6 @@ const EmailForm: React.FC = () => {
             footer: emailForm.footer
         };
 
-        console.log("test", payload)
 
         NotificationService.updateNotificationEmail(payload)
             .then(() => {
