@@ -7,7 +7,7 @@ import RequestFormController from "./requestform.controller";
 import SuperCheckerAssignController from "./supercheckerassign.controller";
 import ReportController from "./report.controller";
 import LoanOfficerController from "./loanofficer";
-import ScrollToTop from "../component/ui/ScrollToTop";
+import ScrollToTop from "../component/ui/scrolltotop";
 
 function MainController() {
     return (
