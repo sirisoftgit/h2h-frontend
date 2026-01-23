@@ -506,7 +506,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                   value={formData.juristicInfo?.juristicTypeOtherValue ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["juristicInfo", "juristicTypeOtherValue"], e)}
-                  disabled={!Isju}
+                  disabled={ (!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)) || (!Isju)}
                 />
               </BaseForm>
             )}

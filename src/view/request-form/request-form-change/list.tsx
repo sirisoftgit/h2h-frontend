@@ -312,6 +312,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
     }, [mode, id]);
 
+    
 
     const handleConfirmDelete = (section: number) => {
         openConfirmDialog({

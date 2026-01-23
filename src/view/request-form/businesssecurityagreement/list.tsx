@@ -99,6 +99,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
   const [selectCancelReason, setSelectCancelReason] = useState<number | undefined>(1)
   const [documentType, setDocumentType] = useState<string>()
+  const [filename, setfilename] = useState<string>()
   const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
   const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
 
@@ -138,6 +139,7 @@ const InsuranceregistrationPage: React.FC = () => {
           res.collacteralOwnerInfos ||
           []
         );
+        setfilename(res.fileName)
         setInsuranceData({
           assignedRM1: res.assignedRM1,
           assignedRm2: res.assignedRm2,
@@ -1322,7 +1324,7 @@ const InsuranceregistrationPage: React.FC = () => {
     }
 
 
-    if (forceMode !== "draft"  && errorTemplateName.length > 0) {
+    if (forceMode !== "draft" && errorTemplateName.length > 0) {
       errorInput.push("Required Files is missing");
     }
 
@@ -1722,11 +1724,13 @@ const InsuranceregistrationPage: React.FC = () => {
         const link = document.createElement("a");
         link.href = res;
 
-        if (!approvalData.assetItem?.assetTypeId?.includes(1) || zip) {
-          link.download = `สัญญาหลักประกันทางธุรกิจ_${dayjs().format("YYYYMMDDHHmmss")}`; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
-        } else {
-          link.download = `สัญญาหลักประกันทางธุรกิจ-สิทธิในเงินฝากเป็นหลักประกัน_${dayjs().format("YYYYMMDDHHmmss")}`;
-        }
+        link.download = `${filename}_${dayjs().format("YYYYMMDDHHmmss")}`
+
+        // if (!approvalData.assetItem?.assetTypeId?.includes(1) || zip) {
+        //   link.download = `สัญญาหลักประกันทางธุรกิจ_${dayjs().format("YYYYMMDDHHmmss")}`; // ⭐ ใส่ชื่อไฟล์ที่ต้องการ
+        // } else {
+        //   link.download = `สัญญาหลักประกันทางธุรกิจ-สิทธิในเงินฝากเป็นหลักประกัน_${dayjs().format("YYYYMMDDHHmmss")}`;
+        // }
 
         link.style.display = "none";
 

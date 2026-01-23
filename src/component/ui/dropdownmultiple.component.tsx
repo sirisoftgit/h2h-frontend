@@ -62,7 +62,7 @@ function DropdownMultiple<
     return colorGroup[shade] || colorGroup;
   };
 
-  const currentBorderColor = (forceErrorMessage || (required && isDirty && (value?.length ===0)) || (required && (value?.length ===0) && submited))
+  const currentBorderColor = (forceErrorMessage || (required && isDirty && (value?.length === 0)) || (required && (value?.length === 0) && submited))
     ? getColorValue(errorColor)
     : isFocused
       ? getColorValue(focusColor)
@@ -76,7 +76,7 @@ function DropdownMultiple<
       .join(", ");
   };
 
-  const getSelected = (item:V) => {
+  const getSelected = (item: V) => {
     if (!value || value.length === 0) return undefined;
     return value.includes(item)
   };
@@ -129,8 +129,15 @@ function DropdownMultiple<
           onOpenChange={onOpen}
         >
           {data.map((item, index) => (
-            <Select.Option key={item[valueKey]} value={item[valueKey]} label={item[labelKey]}>
-              <Checkbox checked={getSelected(item[valueKey])} bgColor="#009640" label={item[labelKey]}/>
+            <Select.Option key={item[valueKey]} value={item[valueKey] as any} label={item[labelKey] as any}>
+              {/* <Checkbox checked={getSelected(item[valueKey])} bgColor="#009640" label={item[labelKey]}/> */}
+              <div className="w-full pointer-events-none">
+                <Checkbox
+                  checked={getSelected(item[valueKey] as any)}
+                  bgColor="#009640"
+                  label={item[labelKey]}
+                />
+              </div>
             </Select.Option>
           ))}
         </Select>

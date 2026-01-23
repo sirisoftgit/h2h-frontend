@@ -54,6 +54,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
     const nextRow = {
       ...row,
       contractTypeId: IsDuo ? 2 : row?.contractTypeId,
+      rightDebtorPersonTypeId: 1,
     };
 
     setSelectedClaimRight(nextRow);
@@ -485,8 +486,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <BaseForm label="หลักฐานแสดงตัวตน">
                 <Dropdown
                   data={IdentificationDocumentTypeMasterDropDown}
-                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocumentId ?? undefined}
-                  onChange={(val) => handleChange(["rightDebtorIndividual", "identificationDocumentId"], val)}
+                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId ?? undefined}
+                  onChange={(val) => handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeId"], val)}
                   labelKey="identificationDocumentTypeTh"
                   valueKey="identificationDocumentTypeId"
                   placeholder="หลักฐานแสดงตัวตน"

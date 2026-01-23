@@ -250,7 +250,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                                 :
                                 <th className="py-[1rem] bg-[#009640] rounded-br-[10px] px-[0.7rem] border-r border-[#ffffff]">
                                     <p className="whitespace-nowrap">จดทะเบียนแก้ไข/เปลี่ยนแปลง</p>
-                                    <p className="whitespace-nowrap">(หน่วย:บาท)</p>
+                                    <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
                                 </th>
                         }
                     </>
