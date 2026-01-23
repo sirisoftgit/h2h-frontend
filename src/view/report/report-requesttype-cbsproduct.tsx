@@ -65,30 +65,39 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
     const [accessItem, setAccessItem] = useState<number[]>([]);
     const [defaultBranchId, setDefaultBranchId] = useState<number>();
 
-    const getDefaultFilter = (): Ifilter => {
+
+    const getDefaultRange = (): DateRangeValue => {
         const now = dayjs();
         const threeMonthsAgo = now.subtract(3, "month");
+        return [threeMonthsAgo, now];
+    };
 
+    const buildFilterFromRange = (range: DateRangeValue): Ifilter => {
+        const [start, end] = range;
         return {
-            startDate: DateService.dateThai(threeMonthsAgo.toISOString()),
-            endDate: DateService.dateThai(now.toISOString()),
+            startDate: start ? DateService.dateThai(start.toISOString()) : undefined,
+            endDate: end ? DateService.dateThai(end.toISOString()) : undefined,
         };
     };
 
+
     useEffect(() => {
-        const def = getDefaultFilter();
+        const range = getDefaultRange();
+        const defFilter = buildFilterFromRange(range);
 
-        // ให้ <th> แสดงช่วงวัน default
-        setCurrentSearch(def);
+        setSearch(prev => ({
+            ...prev,
+            date: range,
+        }));
 
-        // โหลดตารางครั้งแรกด้วย default
-        handleGetData({
-            ...pagging,
-            filter: def,
-        });
+        setCurrentSearch(defFilter);
 
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        const p = { ...pagging, filter: defFilter };
+        setPagging(prev => ({ ...prev, filter: defFilter })); 
+        handleGetData(p);
+
     }, []);
+
 
 
 
@@ -137,10 +146,6 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
 
 
     const handleSearch = (p: IPaggingSearch, s?: ISearch) => {
-        const start = s?.date?.[0] ?? null;
-        const end = s?.date?.[1] ?? null;
-
-
         const base: Ifilter = {
             baacBranchId: s?.baacBranchId,
             baacProvinceOfficeId: s?.baacProvinceOfficeId,
@@ -148,18 +153,21 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
             cbsLoanProductTypeId: s?.cbsLoanProductTypeId,
         };
 
-        let filter: Ifilter;
+        const range = s?.date ?? [null, null];
 
+        // ถ้าไม่เลือกวันเลย -> ใช้ default 3 เดือน
+        const isEmpty = !range?.[0] && !range?.[1];
+        const finalRange = isEmpty ? getDefaultRange() : range;
 
-        if (!start && !end) {
-            filter = { ...base, ...getDefaultFilter() };
-        } else {
-            filter = {
-                ...base,
-                startDate: start ? DateService.dateThai(start.toISOString()) : undefined,
-                endDate: end ? DateService.dateThai(end.toISOString()) : undefined,
-            };
+        // ✅ ถ้า user ไม่เลือกวัน ให้โชว์ default ในช่องด้วย
+        if (isEmpty) {
+            setSearch(prev => ({ ...prev, date: finalRange }));
         }
+
+        const filter: Ifilter = {
+            ...base,
+            ...buildFilterFromRange(finalRange),
+        };
 
         setPagging(p);
         setCurrentSearch(filter);
@@ -167,23 +175,27 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
     };
 
 
+
     const handleSearchClear = () => {
+        const range = getDefaultRange();
+        const def = buildFilterFromRange(range);
+
         setSearch({
-            date: [null, null],
+            date: range, // ✅ โชว์ default
             baacBranchId: undefined,
             baacProvinceOfficeId: undefined,
             baacRegionId: undefined,
             cbsLoanProductTypeId: undefined,
         });
 
-        const def = getDefaultFilter();
         setCurrentSearch(def);
 
         const p: IPaggingSearch = { ...pagging, page: 1, sortBy: undefined, order: undefined };
-        setPagging(p);
+        setPagging({ ...p, filter: def });
 
         handleGetData({ ...p, filter: def });
     };
+
 
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {
@@ -205,11 +217,11 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                 <th className="py-[1rem] bg-[#009640] px-[0.7rem]">สาขา</th>
                 <th className="py-[1rem] bg-[#009640] px-[0.7rem]">
                     <p className="whitespace-nowrap">จดทะเบียนใหม่</p>
-                    <p className="whitespace-nowrap">(หน่วย:รายงาน)</p>
+                    <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
                 </th>
                 <th className="py-[1rem] bg-[#009640] px-[0.7rem]">
                     <p className="whitespace-nowrap">จดทะเบียนยกเลิก</p>
-                    <p className="whitespace-nowrap">(หน่วย:รายงาน)</p>
+                    <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
                 </th>
 
                 {
@@ -218,7 +230,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                             tableData[0].productSums.length !== 0 ? <>
                                 <th className="py-[1rem] bg-[#009640] px-[0.7rem]">
                                     <p className="whitespace-nowrap">จดทะเบียนแก้ไข/เปลี่ยนแปลง</p>
-                                    <p className="whitespace-nowrap">(หน่วย:รายงาน)</p>
+                                    <p className="whitespace-nowrap">(หน่วย:รายการ)</p>
                                 </th>
                                 {
                                     tableData[0].productSums.map((productSum, index) => {

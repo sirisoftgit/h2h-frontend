@@ -332,6 +332,249 @@ const InsuranceregistrationChangePage: React.FC = () => {
         })
     }
 
+    type ForceMode = "save" | "draft" | "cancel" | "reject";
+
+    const validateBeforeSave = (forceMode: ForceMode): string[] => {
+        const errorInput: string[] = [];
+
+        const push = (path: string) => {
+            errorInput.push(path);
+        };
+
+        const forEachGuarantor = (
+            cb: (data: any, index: number) => void
+        ) => {
+            (guarantorDataChange ?? []).forEach((data, index) => {
+                if (!data) {
+                    push(`collacteralOwnerInfos[${index}]`);
+                    return;
+                }
+                cb(data, index);
+            });
+        };
+
+        // =========================
+        // Section: CollateralOwner (2)
+        // =========================
+        if (currentEditTarget.includes(2)) {
+            if (currentEditTarget.includes(6)) {
+                forEachGuarantor((data, index) => {
+                    if (!data?.individualInfo?.prefixThId) {
+                        push(`collacteralOwnerInfos[${index}].individualInfo.prefixThId`);
+                    }
+                });
+            }
+
+            if (currentEditTarget.includes(7)) {
+                forEachGuarantor((data, index) => {
+                    if (!data?.individualInfo?.firstNameTh) {
+                        push(`collacteralOwnerInfos[${index}].individualInfo.firstNameTh`);
+                    }
+                });
+            }
+
+            if (currentEditTarget.includes(8)) {
+                forEachGuarantor((data, index) => {
+                    if (!data?.individualInfo?.lastNameTh) {
+                        push(`collacteralOwnerInfos[${index}].individualInfo.lastNameTh`);
+                    }
+                });
+            }
+
+            if (currentEditTarget.includes(12)) {
+                forEachGuarantor((data, index) => {
+                    if (!data?.juristicInfo?.juristicNameTh) {
+                        push(`collacteralOwnerInfos[${index}].juristicInfo.juristicNameTh`);
+                    }
+                });
+            }
+
+            if (currentEditTarget.includes(3)) {
+                forEachGuarantor((data, index) => {
+                    if (!data?.address?.addressNumber) push(`collacteralOwnerInfos[${index}].address.addressNumber`);
+                    if (!data?.address?.provinceId) push(`collacteralOwnerInfos[${index}].address.provinceId`);
+                    if (!data?.address?.districtId) push(`collacteralOwnerInfos[${index}].address.districtId`);
+                    if (!data?.address?.subDistrictId) push(`collacteralOwnerInfos[${index}].address.subDistrictId`);
+                    if (!data?.address?.postalCode) push(`collacteralOwnerInfos[${index}].address.postalCode`);
+                });
+            }
+        }
+
+
+
+        if (!insuranceDataChange.assignedRm2) {
+            errorInput.push("assignedRm2")
+        }
+
+        if (!insuranceDataChange.witness1) {
+            errorInput.push("witness1")
+        }
+
+        // =========================
+        // Section: Debtor (4) + Debtor Address (5)
+        // =========================
+        if (currentEditTarget.includes(4)) {
+            const isJuristic = debtorData.personType?.personTypeId === 2;
+
+            if (currentEditTarget.includes(9)) {
+                if (!debtorDataChange.individualInfo?.prefixThId) push(`debtorInfo.individualInfo.prefixThId`);
+            }
+            if (currentEditTarget.includes(10)) {
+                if (!debtorDataChange.individualInfo?.firstNameTh) push(`debtorInfo.individualInfo.firstNameTh`);
+            }
+            if (currentEditTarget.includes(11)) {
+                if (!debtorDataChange.individualInfo?.lastNameTh) push(`debtorInfo.individualInfo.lastNameTh`);
+            }
+
+            if (isJuristic && currentEditTarget.includes(13)) {
+                if (!debtorDataChange.juristicInfo?.juristicNameTh) push(`debtorInfo.juristicInfo.juristicNameTh`);
+            }
+        }
+
+        if (currentEditTarget.includes(5)) {
+            if (!debtorDataChange?.address?.addressNumber) push(`debtorInfo.address.addressNumber`);
+            if (!debtorDataChange?.address?.provinceId) push(`debtorInfo.address.provinceId`);
+            if (!debtorDataChange?.address?.districtId) push(`debtorInfo.address.districtId`);
+            if (!debtorDataChange?.address?.subDistrictId) push(`debtorInfo.address.subDistrictId`);
+            if (!debtorDataChange?.address?.postalCode) push(`debtorInfo.address.postalCode`);
+        }
+
+        // =========================
+        // Section: Asset Items (1)
+        // =========================
+        if (currentEditTarget.includes(1)) {
+            if (approvalData.assetItem?.assetItemClaimRight) {
+                policyData.assetItemClaimRight?.forEach((data, index) => {
+                    if (!data) return push(`assetItemClaimRight[${index}]`);
+                    if (!data.guaranteeBahtAmount) push(`assetItemClaimRight[${index}].guaranteeBahtAmount`);
+                    if (!data.contractDate) push(`assetItemClaimRight[${index}].contractDate`);
+                    if (!data.claimRightAssetQuantity) push(`assetItemClaimRight[${index}].claimRightAssetQuantity`);
+                    if (!data.assetBahtAmount) push(`assetItemClaimRight[${index}].assetBahtAmount`);
+                    if (!data.contractTypeId) push(`assetItemClaimRight[${index}].contractTypeId`);
+                });
+            }
+
+            if (approvalData.assetItem?.assetItemTree) {
+                policyData.assetItemTree?.forEach((data, index) => {
+                    if (!data) return push(`assetItemTree[${index}]`);
+
+                    if (!data.guaranteeBahtAmount) push(`assetItemTree[${index}].contractTypeId`);
+                    if (!data.raiQuantity) push(`assetItemTree[${index}].raiQuantity`);
+                    if (!data.squareWaQuantity) push(`assetItemTree[${index}].squareWaQuantity`);
+                    if (!data.assetBahtAmount) push(`assetItemTree[${index}].assetBahtAmount`);
+                    if (!data.nganQuantity) push(`assetItemTree[${index}].nganQuantity`);
+                    if (!data.provinceId) push(`assetItemTree[${index}].provinceId`);
+                    if (!data.districtId) push(`assetItemTree[${index}].districtId`);
+                    if (!data.subDistrictId) push(`assetItemTree[${index}].subDistrictId`);
+
+                    const treeTypes = data.treeTypes ?? [];
+                    if (treeTypes.length < 1) return push(`assetItemTree[${index}].treeTypes`);
+
+                    treeTypes.forEach((t: any, tIndex: number) => {
+                        if (!t?.treeTypeId) push(`assetItemTree[${index}].treeTypes[${tIndex}].treeTypeId`);
+                        if (t?.treeQuantity === null || t?.treeQuantity === undefined || Number(t.treeQuantity) <= 0) {
+                            push(`assetItemTree[${index}].treeTypes[${tIndex}].treeQuantity`);
+                        }
+                    });
+                });
+            }
+
+            if (approvalData.assetItem?.assetItemDepositAccount) {
+                policyData.assetItemDepositAccount?.forEach((data, index) => {
+                    if (!data) return push(`assetItemDepositAccount[${index}]`);
+                    if (!data.guaranteeBahtAmount) push(`assetItemDepositAccount[${index}].guaranteeBahtAmount`);
+                    if (!data.assetBahtAmount) push(`assetItemDepositAccount[${index}].assetBahtAmount`);
+                });
+            }
+
+            if (approvalData.assetItem?.assetItemInventoryGoods) {
+                policyData.assetItemInventoryGoods?.forEach((data, index) => {
+                    if (!data) return push(`assetItemInventoryGoods[${index}]`);
+                    if (!data.guaranteeBahtAmount) push(`assetItemInventoryGoods[${index}].guaranteeBahtAmount`);
+                    if (!data.assetBahtAmount) push(`assetItemInventoryGoods[${index}].assetBahtAmount`);
+                    if (!data.inventoryGoodsQuantity) push(`assetItemInventoryGoods[${index}].inventoryGoodsQuantity`);
+                    if (!data.address?.addressNumber) push(`assetItemInventoryGoods[${index}].address.addressNumber`);
+                    if (!data.address?.provinceId) push(`assetItemInventoryGoods[${index}].address.provinceId`);
+                    if (!data.address?.districtId) push(`assetItemInventoryGoods[${index}].address.districtId`);
+                    if (!data.address?.subDistrictId) push(`assetItemInventoryGoods[${index}].address.subDistrictId`);
+                });
+            }
+
+            if (approvalData.assetItem?.assetItemMachine) {
+                policyData.assetItemMachine?.forEach((data, index) => {
+                    if (!data) return push(`assetItemMachine[${index}]`);
+
+                    if (!data.machineryList) push(`assetItemMachine[${index}].machineryList`);
+                    if (!data.machineryType) push(`assetItemMachine[${index}].machineryType`);
+                    if (!data.machineName) push(`assetItemMachine[${index}].machineName`);
+                    if (!data.machineBrand) push(`assetItemMachine[${index}].machineBrand`);
+                    if (!data.machineModel) push(`assetItemMachine[${index}].machineModel`);
+                    if (!data.machineSerialNumber) push(`assetItemMachine[${index}].machineSerialNumber`);
+                    if (!data.yearOfManufacture) push(`assetItemMachine[${index}].yearOfManufacture`);
+                    if (!data.machineQuantity) push(`assetItemMachine[${index}].machineQuantity`);
+                    if (!data.assetBahtAmount) push(`assetItemMachine[${index}].assetBahtAmount`);
+                    if (!data.guaranteeBahtAmount) push(`assetItemMachine[${index}].guaranteeBahtAmount`);
+                    if (!data.registraName) push(`assetItemMachine[${index}].registraName`);
+
+                    if (!data.address?.addressNumber) push(`assetItemMachine[${index}].address.addressNumber`);
+                    if (!data.address?.moo) push(`assetItemMachine[${index}].address.moo`);
+                    if (!data.address?.provinceId) push(`assetItemMachine[${index}].address.provinceId`);
+                    if (!data.address?.districtId) push(`assetItemMachine[${index}].address.districtId`);
+                    if (!data.address?.subDistrictId) push(`assetItemMachine[${index}].address.subDistrictId`);
+                    if (!data.address?.postalCode) push(`assetItemMachine[${index}].address.postalCode`);
+
+                    if (!data.countryOfManufacture) push(`assetItemMachine[${index}].countryOfManufacture`);
+                    if (!data.machinePurchaseYear) push(`assetItemMachine[${index}].machinePurchaseYear`);
+                    if (!data.assetCategory) push(`assetItemMachine[${index}].assetCategory`);
+                    if (!data.machineStartDate) push(`assetItemMachine[${index}].machineStartDate`);
+                    if (!data.machinePurchaseAmount) push(`assetItemMachine[${index}].machinePurchaseAmount`);
+                    if (!data.machineStatus) push(`assetItemMachine[${index}].machineStatus`);
+
+                    if (data.isRegisteredNumber === true && !data.referenceMachineDocumentNumber) {
+                        push(`assetItemMachine[${index}].referenceMachineDocumentNumber`);
+                    }
+                    if (data.isRegisteredNumber === false && !data.machineType) {
+                        push(`assetItemMachine[${index}].machineType`);
+                    }
+                });
+            }
+
+            if (approvalData.assetItem?.assetItemRentalRight) {
+                policyData.assetItemRentalRight?.forEach((data, index) => {
+                    if (!data) return push(`assetItemRentalRight[${index}]`);
+
+                    if (!data.guaranteeBahtAmount) push(`assetItemRentalRight[${index}].guaranteeBahtAmount`);
+                    if (!data.rentalAssetTypeId) push(`assetItemRentalRight[${index}].rentalAssetTypeId`);
+
+                    if (data.rentalAssetTypeId === 6 && !data.rentalAssetTypeOtherDetail) {
+                        push(`assetItemRentalRight[${index}].rentalAssetTypeOtherDetail`);
+                    }
+
+                    if (!data.contractNumber) push(`assetItemRentalRight[${index}].contractNumber`);
+                    if (!data.contractDate) push(`assetItemRentalRight[${index}].contractDate`);
+                    if (!data.rentalUnitQuantity) push(`assetItemRentalRight[${index}].rentalUnitQuantity`);
+                    if (!data.contractPeriod) push(`assetItemRentalRight[${index}].contractPeriod`);
+                    if (!data.assetBahtAmount) push(`assetItemRentalRight[${index}].assetBahtAmount`);
+
+                    if (!data.address?.addressNumber) push(`assetItemRentalRight[${index}].address.addressNumber`);
+                    if (!data.address?.provinceId) push(`assetItemRentalRight[${index}].address.provinceId`);
+                    if (!data.address?.districtId) push(`assetItemRentalRight[${index}].address.districtId`);
+                    if (!data.address?.subDistrictId) push(`assetItemRentalRight[${index}].address.subDistrictId`);
+                });
+            }
+        }
+
+        // =========================
+        // Section: Required files
+        // =========================
+        if (forceMode !== "draft" && (errorTemplateName?.length ?? 0) > 0) {
+            push("Required Files is missing");
+        }
+
+        return errorInput;
+    };
+
+
     const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject" | "send approve" | "reject approve" | "save approve") => {
         if (saveMode === "reject") {
             setRejectReason(undefined)
@@ -466,541 +709,71 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 else if (saveMode === "save" || saveMode === "send approve") {
                     const forceMode = "save"
                     setSubmited(true)
-                    const errorInput: string[] = []
 
-                    //do validate
+                    if (status === 3) {
+                        const errors = validateBeforeSave("draft");
 
-                    if (currentEditTarget.includes(2)) {
-
-                        if (currentEditTarget.includes(6)) {
-
-                            guarantorDataChange.forEach((data, index) => {
-                                if (!data) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}]`)
-                                    return
-                                }
-                                if (!data?.individualInfo?.prefixThId
-                                ) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}].individualInfo.prefixThId`)
-                                    return
-                                }
-                            })
-                        }
-
-                        if (currentEditTarget.includes(7)) {
-
-                            guarantorDataChange.forEach((data, index) => {
-                                if (!data) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}]`)
-                                    return
-                                }
-                                if (!data?.individualInfo?.firstNameTh
-                                ) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}].individualInfo.firstNameTh`)
-                                    return
-                                }
-                            })
-
-                        }
-                        if (currentEditTarget.includes(8)) {
-                            guarantorDataChange.forEach((data, index) => {
-                                if (!data) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}]`)
-                                    return
-                                }
-                                if (!data?.individualInfo?.lastNameTh
-                                ) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}].individualInfo.lastNameTh`)
-                                    return
-                                }
-                            })
-                        }
-                        if (currentEditTarget.includes(12)) {
-                            guarantorDataChange.forEach((data, index) => {
-                                if (!data) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}]`)
-                                    return
-                                }
-                                if (!data?.juristicInfo?.juristicNameTh
-                                ) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}].juristicInfo.juristicNameTh`)
-                                    return
-                                }
-                            })
-                        }
-
-                        if (currentEditTarget.includes(3)) {
-
-                            guarantorDataChange.forEach((data, index) => {
-                                if (!data) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}]`)
-                                    return
-                                }
-                                if (!data?.address?.addressNumber
-                                ) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}].address.addressNumber`)
-                                    return
-                                }
-                                if (!data?.address?.provinceId
-                                ) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}].address.provinceId`)
-                                    return
-                                }
-                                if (!data?.address?.districtId
-                                ) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}].address.districtId`)
-                                    return
-                                }
-                                if (!data?.address?.subDistrictId
-                                ) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}].address.subDistrictId`)
-                                    return
-                                }
-                                if (!data?.address?.postalCode
-                                ) {
-                                    errorInput.push(`collacteralOwnerInfos[${index}].address.postalCode`)
-                                    return
-                                }
-                            })
-                        }
-                    }
-
-                    if (currentEditTarget.includes(4)) {
-
-                        const Is = debtorData.personType?.personTypeId === 2
-
-                        if (currentEditTarget.includes(9)) {
-                            if (!debtorDataChange.individualInfo?.prefixThId) {
-                                errorInput.push(
-                                    `debtorInfo.individualInfo.prefixThId`
-                                )
-                            }
-                        }
-
-                        if (currentEditTarget.includes(10)) {
-                            if (!debtorDataChange.individualInfo?.firstNameTh) {
-                                errorInput.push(
-                                    `debtorInfo.individualInfo.firstNameTh`
-                                )
-                            }
-                        }
-                        if (currentEditTarget.includes(11)) {
-                            if (!debtorDataChange.individualInfo?.lastNameTh) {
-                                errorInput.push(
-                                    `debtorInfo.individualInfo.lastNameTh`
-                                )
-                            }
-                        }
-                        if (Is) {
-                            if (currentEditTarget.includes(13)) {
-                                if (!debtorDataChange.juristicInfo?.juristicNameTh) {
-                                    errorInput.push(
-                                        `debtorInfo.juristicInfo.juristicNameTh`
-                                    )
-                                }
-                            }
-                        }
-
-                    }
-
-                    if (currentEditTarget.includes(5)) {
-
-                        console.log("debtorDataChange?.address?.addressNumber", debtorDataChange?.address?.addressNumber)
-
-                        if (!debtorDataChange?.address?.addressNumber
-                        ) {
-                            errorInput.push(`debtorInfo.address.addressNumber`)
-
-                        }
-                        if (!debtorDataChange?.address?.provinceId
-                        ) {
-                            errorInput.push(`debtorInfo.address.provinceId`)
-
-                        }
-                        if (!debtorDataChange?.address?.districtId
-                        ) {
-                            errorInput.push(`debtorInfo.address.districtId`)
-
-                        }
-                        if (!debtorDataChange?.address?.subDistrictId
-                        ) {
-                            errorInput.push(`debtorInfo.address.subDistrictId`)
-
-                        }
-                        if (!debtorDataChange?.address?.postalCode
-                        ) {
-                            errorInput.push(`debtorInfo.address.postalCode`)
-
-                        }
-                    }
-
-                    if (currentEditTarget.includes(1)) {
-                        if (approvalData.assetItem?.assetItemClaimRight) {
-                            policyData.assetItemClaimRight?.forEach((data, index) => {
-                                if (!data) {
-                                    errorInput.push(`assetItemClaimRight[${index}]`)
-                                    return
-                                }
-                                if (!data.guaranteeBahtAmount) {
-                                    errorInput.push(
-                                        `assetItemClaimRight[${index}].guaranteeBahtAmount`
-                                    )
-                                }
-
-                                if (!data.contractDate) {
-                                    errorInput.push(
-                                        `assetItemClaimRight[${index}].contractDate`
-                                    )
-                                }
-
-                                if (!data.claimRightAssetQuantity) {
-                                    errorInput.push(
-                                        `assetItemClaimRight[${index}].claimRightAssetQuantity`
-                                    )
-                                }
-
-                                if (!data.assetBahtAmount) {
-                                    errorInput.push(
-                                        `assetItemClaimRight[${index}].assetBahtAmount`
-                                    )
-                                }
-
-                                if (!data.contractTypeId) {
-                                    errorInput.push(
-                                        `assetItemClaimRight[${index}].contractTypeId`
-                                    )
-                                }
-                            })
-                        }
-
-
-
-                        if (approvalData.assetItem?.assetItemTree) {
-                            policyData.assetItemTree?.forEach((data, index) => {
-                                if (!data) {
-                                    errorInput.push(`assetItemTree[${index}]`)
-                                    return
-                                }
-                                if (!data.guaranteeBahtAmount) {
-                                    errorInput.push(
-                                        `assetItemTree[${index}].contractTypeId`
-                                    )
-                                }
-
-                                if (!data.raiQuantity) {
-                                    errorInput.push(
-                                        `assetItemTree[${index}].raiQuantity`
-                                    )
-                                }
-
-                                if (!data.squareWaQuantity) {
-                                    errorInput.push(
-                                        `assetItemTree[${index}].squareWaQuantity`
-                                    )
-                                }
-
-                                if (!data.assetBahtAmount) {
-                                    errorInput.push(
-                                        `assetItemTree[${index}].assetBahtAmount`
-                                    )
-                                }
-
-                                if (!data.nganQuantity) {
-                                    errorInput.push(
-                                        `assetItemTree[${index}].nganQuantity`
-                                    )
-                                }
-
-                                if (!data.provinceId) {
-                                    errorInput.push(
-                                        `assetItemTree[${index}].provinceId`
-                                    )
-                                }
-
-                                if (!data.districtId) {
-                                    errorInput.push(
-                                        `assetItemTree[${index}].districtId`
-                                    )
-                                }
-
-                                if (!data.subDistrictId) {
-                                    errorInput.push(
-                                        `assetItemTree[${index}].subDistrictId`
-                                    )
-                                }
-
-                                const treeTypes = data.treeTypes ?? [];
-
-                                if (treeTypes.length < 1) {
-                                    errorInput.push(`assetItemTree[${index}].treeTypes`)
-                                    return
-                                }
-
-
-                                treeTypes.forEach((t, tIndex) => {
-                                    if (!t?.treeTypeId) {
-                                        errorInput.push(`assetItemTree[${index}].treeTypes[${tIndex}].treeTypeId`)
-                                    }
-                                    if (t?.treeQuantity === null || t?.treeQuantity === undefined || Number(t.treeQuantity) <= 0) {
-                                        errorInput.push(`assetItemTree[${index}].treeTypes[${tIndex}].treeQuantity`)
-                                    }
-                                })
-                            })
-                        }
-
-                        if (approvalData.assetItem?.assetItemDepositAccount) {
-                            policyData.assetItemDepositAccount?.forEach((data, index) => {
-                                if (!data) {
-                                    errorInput.push(`assetItemDepositAccount[${index}]`)
-                                    return
-                                }
-                                if (!data.guaranteeBahtAmount) {
-                                    errorInput.push(
-                                        `assetItemDepositAccount[${index}].guaranteeBahtAmount`
-                                    )
-                                }
-
-                                if (!data.assetBahtAmount) {
-                                    errorInput.push(
-                                        `assetItemDepositAccount[${index}].assetBahtAmount`
-                                    )
-                                }
-                            })
-                        }
-
-
-                        if (approvalData.assetItem?.assetItemInventoryGoods) {
-                            policyData.assetItemInventoryGoods?.forEach((data, index) => {
-                                if (!data) {
-                                    errorInput.push(`assetItemInventoryGoods[${index}]`)
-                                    return
-                                }
-                                if (!data.guaranteeBahtAmount) {
-                                    errorInput.push(
-                                        `assetItemInventoryGoods[${index}].guaranteeBahtAmount`
-                                    )
-                                }
-                                if (!data.assetBahtAmount) {
-                                    errorInput.push(
-                                        `assetItemInventoryGoods[${index}].assetBahtAmount`
-                                    )
-                                }
-                                if (!data.inventoryGoodsQuantity) {
-                                    errorInput.push(
-                                        `assetItemInventoryGoods[${index}].inventoryGoodsQuantity`
-                                    )
-                                }
-                                if (!data.address?.addressNumber) {
-                                    errorInput.push(
-                                        `assetItemInventoryGoods[${index}].address?.addressNumber`
-                                    )
-                                }
-                                if (!data.address?.provinceId) {
-                                    errorInput.push(
-                                        `assetItemInventoryGoods[${index}].address?.provinceId`
-                                    )
-                                }
-                                if (!data.address?.districtId) {
-                                    errorInput.push(
-                                        `assetItemInventoryGoods[${index}].address?.districtId`
-                                    )
-                                }
-                                if (!data.address?.subDistrictId) {
-                                    errorInput.push(
-                                        `assetItemInventoryGoods[${index}].address?.subDistrictId`
-                                    )
-                                }
-                            })
-                        }
-
-                        if (approvalData.assetItem?.assetItemMachine) {
-                            policyData.assetItemMachine?.forEach((data, index) => {
-                                if (!data) {
-                                    errorInput.push(`assetItemMachine[${index}]`);
-                                    return;
-                                }
-
-                                // --- base required fields ---
-                                if (!data.machineryList) errorInput.push(`assetItemMachine[${index}].machineryList`);
-                                if (!data.machineryType) errorInput.push(`assetItemMachine[${index}].machineryType`);
-                                if (!data.machineName) errorInput.push(`assetItemMachine[${index}].machineName`);
-                                if (!data.machineBrand) errorInput.push(`assetItemMachine[${index}].machineBrand`);
-                                if (!data.machineModel) errorInput.push(`assetItemMachine[${index}].machineModel`);
-                                if (!data.machineSerialNumber) errorInput.push(`assetItemMachine[${index}].machineSerialNumber`);
-                                if (!data.yearOfManufacture) errorInput.push(`assetItemMachine[${index}].yearOfManufacture`);
-                                if (!data.machineQuantity) errorInput.push(`assetItemMachine[${index}].machineQuantity`);
-                                if (!data.assetBahtAmount) errorInput.push(`assetItemMachine[${index}].assetBahtAmount`);
-                                if (!data.guaranteeBahtAmount) errorInput.push(`assetItemMachine[${index}].guaranteeBahtAmount`);
-                                if (!data.registraName) errorInput.push(`assetItemMachine[${index}].registraName`);
-
-                                if (!data.address?.addressNumber)
-                                    errorInput.push(`assetItemMachine[${index}].address.addressNumber`);
-                                if (!data.address?.moo)
-                                    errorInput.push(`assetItemMachine[${index}].address.moo`);
-                                if (!data.address?.provinceId)
-                                    errorInput.push(`assetItemMachine[${index}].address.provinceId`);
-                                if (!data.address?.districtId)
-                                    errorInput.push(`assetItemMachine[${index}].address.districtId`);
-                                if (!data.address?.subDistrictId)
-                                    errorInput.push(`assetItemMachine[${index}].address.subDistrictId`);
-                                if (!data.address?.postalCode)
-                                    errorInput.push(`assetItemMachine[${index}].address.postalCode`);
-
-                                if (!data.countryOfManufacture)
-                                    errorInput.push(`assetItemMachine[${index}].countryOfManufacture`);
-                                if (!data.machinePurchaseYear)
-                                    errorInput.push(`assetItemMachine[${index}].machinePurchaseYear`);
-                                if (!data.assetCategory)
-                                    errorInput.push(`assetItemMachine[${index}].assetCategory`);
-                                if (!data.machineStartDate)
-                                    errorInput.push(`assetItemMachine[${index}].machineStartDate`);
-                                if (!data.machinePurchaseAmount)
-                                    errorInput.push(`assetItemMachine[${index}].machinePurchaseAmount`);
-                                if (!data.machineStatus)
-                                    errorInput.push(`assetItemMachine[${index}].machineStatus`);
-
-                                // --- conditional required fields ---
-                                if (data.isRegisteredNumber === true && !data.referenceMachineDocumentNumber) {
-                                    errorInput.push(`assetItemMachine[${index}].referenceMachineDocumentNumber`);
-                                }
-
-                                if (data.isRegisteredNumber === false && !data.machineType) {
-                                    errorInput.push(`assetItemMachine[${index}].machineType`);
-                                }
-                            });
-                        }
-
-                        if (approvalData.assetItem?.assetItemRentalRight) {
-                            policyData.assetItemRentalRight?.forEach((data, index) => {
-                                if (!data) {
-                                    errorInput.push(`assetItemRentalRight[${index}]`)
-                                    return
-                                }
-
-                                if (!data.guaranteeBahtAmount) {
-                                    errorInput.push(
-                                        `assetItemRentalRight[${index}].guaranteeBahtAmount`
-                                    )
-                                }
-
-                                if (!data.rentalAssetTypeId) {
-                                    errorInput.push(
-                                        `assetItemRentalRight[${index}].rentalAssetTypeId`
-                                    )
-                                }
-
-                                if (data.rentalAssetTypeId === 6) {
-                                    if (!data.rentalAssetTypeOtherDetail) {
-                                        errorInput.push(
-                                            `assetItemRentalRight[${index}].rentalAssetTypeOtherDetail`
-                                        )
-                                    }
-                                }
-
-                                if (!data.contractNumber) {
-                                    errorInput.push(
-                                        `assetItemRentalRight[${index}].contractNumber`
-                                    )
-                                }
-
-                                if (!data.contractDate) {
-                                    errorInput.push(
-                                        `assetItemRentalRight[${index}].contractDate`
-                                    )
-                                }
-
-                                if (!data.rentalUnitQuantity) {
-                                    errorInput.push(
-                                        `assetItemRentalRight[${index}].rentalUnitQuantity`
-                                    )
-                                }
-
-                                if (!data.contractPeriod) {
-                                    errorInput.push(
-                                        `assetItemRentalRight[${index}].contractPeriod`
-                                    )
-                                }
-
-                                if (!data.assetBahtAmount) {
-                                    errorInput.push(
-                                        `assetItemRentalRight[${index}].assetBahtAmount`
-                                    )
-                                }
-
-                                if (!data.address?.addressNumber) {
-                                    errorInput.push(
-                                        `assetItemRentalRight[${index}].address.addressNumber`
-                                    )
-                                }
-
-                                if (!data.address?.provinceId) {
-                                    errorInput.push(
-                                        `assetItemRentalRight[${index}].address.provinceId`
-                                    )
-                                }
-
-                                if (!data.address?.districtId) {
-                                    errorInput.push(
-                                        `assetItemRentalRight[${index}].address.districtId`
-                                    )
-                                }
-
-                                if (!data.address?.subDistrictId) {
-                                    errorInput.push(
-                                        `assetItemRentalRight[${index}].address.subDistrictId`
-                                    )
-                                }
-                            })
-                        }
-                    }
-
-                    //if have error return
-
-                    if (errorTemplateName.length > 0) {
-                        errorInput.push(
-                            `Required Files is missing`
-                        )
-                    }
-
-                    if (errorInput.length > 0) {
-                        console.error("error", errorInput)
-                        hideLoading("จดแก้ไข");
-                        return
-                    }
-
-                    // console.log("payload.debtorInfo.prefixThId =", payload.debtorInfo?.individualInfo?.prefixThId);
-                    // console.log("payload.debtorInfo.prefixThId =", payload.debtorInfo?.individualInfo?.firstNameTh);
-                    // console.log("payload.collacteralOwnerInfos[0].prefixThId =", payload.collacteralOwnerInfos?.[0]?.individualInfo?.prefixThId);
-
-
-                    //call api
-                    RequestFormService.putRegistrationModeChange(forceMode, payload)
-                        .then(() => {
-                            popupRef.current?.closePopup();
-                            if (forceMode === "save") success({ title: "บันทึกข้อมูลสำเร็จ" });
+                        if (errors.length > 0) {
+                            console.error("error", errors);
                             hideLoading("จดแก้ไข");
-                            if ((status ?? 0) < 3) {
+                            return;
+                        }
+
+                        RequestFormService.putRegistrationModeChange("draft", payload)
+                            .then(() => {
+                                popupRef.current?.closePopup();
+                                success({ title: "บันทึกข้อมูลสำเร็จ" });
+                                hideLoading("จดแก้ไข");
                                 setTimeout(() => {
                                     window.location.reload();
                                 }, 500)
-                            } else {
-                                navigate((forceMode == "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0)) && !INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) && !INPUT_CONTROL.ENABLED_RM2_CHECKER.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
-                            }
-                        })
-                        .catch((err) => {
-                            popupRef.current?.closePopup();
-
-                            const errorMessage =
-                                err?.response?.data?.message ??
-                                err?.message ??
-                                "เกิดข้อผิดพลาดจากระบบ";
-
-                            error({
-                                message: errorMessage,
+                            })
+                            .catch((err) => {
+                                popupRef.current?.closePopup();
+                                error({ title: err.error });
+                                hideLoading("จดแก้ไข");
                             });
 
-                            hideLoading();
-                        });
+                    } else {
+                        const errors = validateBeforeSave(forceMode);
+
+                        if (errors.length > 0) {
+                            console.error("error", errors);
+                            hideLoading("จดแก้ไข");
+                            return;
+                        }
+
+                        //call api
+                        RequestFormService.putRegistrationModeChange(forceMode, payload)
+                            .then(() => {
+                                popupRef.current?.closePopup();
+                                if (forceMode === "save") success({ title: "บันทึกข้อมูลสำเร็จ" });
+                                hideLoading("จดแก้ไข");
+                                if ((status ?? 0) < 3) {
+                                    setTimeout(() => {
+                                        window.location.reload();
+                                    }, 500)
+                                } else {
+                                    navigate((forceMode == "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0)) && !INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) && !INPUT_CONTROL.ENABLED_RM2_CHECKER.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
+                                }
+                            })
+                            .catch((err) => {
+                                popupRef.current?.closePopup();
+
+                                const errorMessage =
+                                    err?.response?.data?.message ??
+                                    err?.message ??
+                                    "เกิดข้อผิดพลาดจากระบบ";
+
+                                error({
+                                    message: errorMessage,
+                                });
+
+                                hideLoading();
+                            });
+                    }
+
+
 
 
                 }
@@ -1608,7 +1381,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <Insuranceform onChange={setInsuranceDataChange} value={insuranceDataChange} id={assetId}
                             cbsLoanProductTypeId={cbsLoanProductTypeId}
                             cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit || false}
-                            status={status} />
+                            status={status} submited={submited} />
                     </Panel>
 
                     {/*ไฟล์ที่แนบแล้ว*/}

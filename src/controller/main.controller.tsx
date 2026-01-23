@@ -7,12 +7,12 @@ import RequestFormController from "./requestform.controller";
 import SuperCheckerAssignController from "./supercheckerassign.controller";
 import ReportController from "./report.controller";
 import LoanOfficerController from "./loanofficer";
-import ScrollToTop from "../component/ui/scrolltotop";
+import Scroll from "../component/ui/scroll";
 
 function MainController() {
     return (
         <AuthProvider>
-            <ScrollToTop />
+            <Scroll />
             <Routes>
                 {AuthController}
                 {MasterController}

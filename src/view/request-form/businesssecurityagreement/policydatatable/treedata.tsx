@@ -180,7 +180,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
       }
 
       current[keys[keys.length - 1]] = value;
-      console.log("s",updated)
+      console.log("s", updated)
       return updated;
     });
   };
@@ -789,9 +789,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 showPagging={false}
               />
             </div>
-
           </div>
-          {modeChange && (
+        </div>
+
+        {modeChange && (
+          <div className="grid gap-4 px-6 mt-4">
             <div className="w-[calc(100%-8px)] ">
               <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
                 <textarea value={selectedTree?.changeDetail}
@@ -801,11 +803,10 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 </textarea>
               </BaseForm>
             </div>
-          )}
+          </div>
+        )}
 
 
-
-        </div>
         {/* <div className="gap-4 px-6">
           <DataTable
             header="ข้อมูลผู้ให้หลักประกัน"

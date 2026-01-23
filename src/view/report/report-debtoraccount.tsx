@@ -62,6 +62,21 @@ const ReportDebtorAccount: React.FC = () => {
     const [accessItem, setAccessItem] = useState<number[]>([]);
     const [defaultBranchId, setDefaultBranchId] = useState<number>();
 
+    const getDefaultRange = (): DateRangeValue => {
+        const now = dayjs();
+        const threeMonthsAgo = now.subtract(3, "month");
+        return [threeMonthsAgo, now];
+    };
+
+    const buildFilterFromRange = (range: DateRangeValue): Pick<Ifilter, "startDate" | "endDate"> => {
+        const [start, end] = range;
+        return {
+            startDate: start ? DateService.dateThai(start.toISOString()) : undefined,
+            endDate: end ? DateService.dateThai(end.toISOString()) : undefined,
+        };
+    };
+
+
     useEffect(() => {
         showLoading()
         ReportService.GetDebtorDropdown().then((res) => {
@@ -84,24 +99,59 @@ const ReportDebtorAccount: React.FC = () => {
         })
     }, []);
 
+    // useEffect(() => {
+    //     const now = dayjs();
+    //     const threeMonthsAgo = now.subtract(3, "month");
+
+    //     setSearch(prev => ({
+    //         ...prev,
+    //         date: [threeMonthsAgo, now],
+    //     }));
+
+    //     const filter: Ifilter = {
+    //         ...(currentSearch ?? {}),
+    //         startDate: DateService.dateThai(threeMonthsAgo.toISOString()),
+    //         endDate: DateService.dateThai(now.toISOString()),
+    //     };
+    //     setCurrentSearch(filter);
+
+    //     const p = {
+    //         ...pagging,
+    //         filter,
+    //     };
+
+    //     setPagging(prev => ({ ...prev, filter }));
+
+    //     handleGetData(p);
+
+    // }, []);
+
     useEffect(() => {
-        const now = dayjs();
-        const threeMonthsAgo = now.subtract(3, "month");
+        const range = getDefaultRange();
+        const dateFilter = buildFilterFromRange(range);
 
-        const p = {
-            ...pagging,
-            filter: {
-                ...(pagging.filter ?? {}),
-                startDate: DateService.dateThai(threeMonthsAgo.toISOString()),
-                endDate: DateService.dateThai(now.toISOString()),
-            },
+        // ให้ช่องค้นหาโชว์ default
+        setSearch(prev => ({
+            ...prev,
+            date: range,
+        }));
+
+        // เก็บ filter ปัจจุบันไว้ใช้ตอน paginate
+        const filter: Ifilter = {
+            ...(currentSearch ?? {}),
+            ...dateFilter,
         };
+        setCurrentSearch(filter);
 
-        console.log("pp", p)
+        const p: IPaggingSearch = { ...pagging, page: 1, filter };
+        setPagging(prev => ({ ...prev, page: 1, filter }));
 
         handleGetData(p);
+
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+
 
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();
@@ -116,39 +166,101 @@ const ReportDebtorAccount: React.FC = () => {
         })
     };
 
-    const handleSearch = (pagging: IPaggingSearch, search?: ISearch) => {
-        const filter: Ifilter = {
-            startDate: undefined,
-            endDate: undefined,
-            baacBranchId: search?.baacBranchId,
-            baacProvinceOfficeId: search?.baacProvinceOfficeId,
-            baacRegionId: search?.baacRegionId,
-            assetTypeId: search?.assetTypeId
-        }
-        if (search?.date[0]) {
-            filter.startDate = DateService.dateThai(search?.date[0].toISOString())
-        }
-        if (search?.date[1]) {
-            filter.endDate = DateService.dateThai(search?.date[1].toISOString())
+    // const handleSearch = (pagging: IPaggingSearch, search?: ISearch) => {
+    //     const filter: Ifilter = {
+    //         startDate: undefined,
+    //         endDate: undefined,
+    //         baacBranchId: search?.baacBranchId,
+    //         baacProvinceOfficeId: search?.baacProvinceOfficeId,
+    //         baacRegionId: search?.baacRegionId,
+    //         assetTypeId: search?.assetTypeId
+    //     }
+    //     if (search?.date[0]) {
+    //         filter.startDate = DateService.dateThai(search?.date[0].toISOString())
+    //     }
+    //     if (search?.date[1]) {
+    //         filter.endDate = DateService.dateThai(search?.date[1].toISOString())
+    //     }
+
+    //     setPagging(pagging);
+    //     if (search) setCurrentSearch(filter);
+    //     handleGetData({ ...pagging, filter: search ? filter : currentSearch });
+    // };
+
+    const handleSearch = (p: IPaggingSearch, s?: ISearch) => {
+        const base: Ifilter = {
+            baacBranchId: s?.baacBranchId,
+            baacProvinceOfficeId: s?.baacProvinceOfficeId,
+            baacRegionId: s?.baacRegionId,
+            assetTypeId: s?.assetTypeId,
+        };
+
+        const range = s?.date ?? [null, null];
+        const isEmptyDate = !range?.[0] && !range?.[1];
+
+        const finalRange = isEmptyDate ? getDefaultRange() : range;
+
+        // ถ้าไม่ได้เลือกวัน ให้โชว์ default ในช่องด้วย
+        if (isEmptyDate) {
+            setSearch(prev => ({ ...prev, date: finalRange }));
         }
 
-        setPagging(pagging);
-        if (search) setCurrentSearch(filter);
-        handleGetData({ ...pagging, filter: search ? filter : currentSearch });
+        const dateFilter = buildFilterFromRange(finalRange);
+
+        const filter: Ifilter = {
+            ...base,
+            ...dateFilter,
+        };
+
+        const nextPaging: IPaggingSearch = { ...p, filter };
+
+        setPagging(nextPaging);
+        setCurrentSearch(filter);
+        handleGetData(nextPaging);
     };
 
+
+    // const handleSearchClear = () => {
+    //     setSearch({
+    //         date: [null, null],
+    //         baacBranchId: undefined,
+    //         baacProvinceOfficeId: undefined,
+    //         baacRegionId: undefined,
+    //         assetTypeId: undefined
+    //     });
+    //     const p = { ...pagging, page: 1 };
+    //     setPagging(p);
+    //     handleGetData(p);
+    // }
+
     const handleSearchClear = () => {
+        const range = getDefaultRange();
+        const dateFilter = buildFilterFromRange(range);
+
         setSearch({
-            date: [null, null],
+            date: range, // ✅ กลับ default และโชว์ในช่อง
             baacBranchId: undefined,
             baacProvinceOfficeId: undefined,
             baacRegionId: undefined,
-            assetTypeId: undefined
+            assetTypeId: undefined,
         });
-        const p = { ...pagging, page: 1 };
+
+        const filter: Ifilter = { ...dateFilter };
+        setCurrentSearch(filter);
+
+        const p: IPaggingSearch = {
+            ...pagging,
+            page: 1,
+            sortBy: undefined,
+            order: undefined,
+            filter,
+        };
+
         setPagging(p);
         handleGetData(p);
-    }
+    };
+
+
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {
         setSearch((prev) => ({ ...prev, [key]: value }));

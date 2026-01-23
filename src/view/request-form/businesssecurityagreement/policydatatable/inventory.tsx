@@ -350,7 +350,6 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
       <PopupDialog ref={popupRef} header="สินค้าคงคลัง">
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
-
             <BaseForm label="Collateral Number">
               <InputText
                 placeholder="Collateral Number"
@@ -743,19 +742,23 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 showPagging={false}
               />
             </div>
-            {modeChange && (
-              <div className="w-[calc(100%-8px)] ">
-                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                  <textarea value={selectedInventory?.changeDetail}
-                    onChange={(e) => handleChange("changeDetail", e.target.value)}
-                    className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                    placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                  </textarea>
-                </BaseForm>
-              </div>
-            )}
+
           </div>
         </div>
+
+        {modeChange && (
+          <div className="grid gap-4 px-6 mt-4">
+            <div className="w-[calc(100%-8px)] ">
+              <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
+                <textarea value={selectedInventory?.changeDetail}
+                  onChange={(e) => handleChange("changeDetail", e.target.value)}
+                  className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                  placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
+                </textarea>
+              </BaseForm>
+            </div>
+          </div>
+        )}
 
         {/* ปุ่มด้านล่าง */}
         <div className="flex mt-6 space-x-4 mx-8 mb-4">

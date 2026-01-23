@@ -48,22 +48,66 @@ const ReportStatistic: React.FC = () => {
     const { success, error } = useToast();
     const { openConfirmDialog } = useDialog();
 
-    useEffect(() => {
+    const getDefaultRange = (): DateRangeValue => {
         const now = dayjs();
         const threeMonthsAgo = now.subtract(3, "month");
+        return [threeMonthsAgo, now];
+    };
 
-        const p = {
-            ...pagging,
-            filter: {
-                ...(pagging.filter ?? {}),
-                startDate: DateService.dateThai(threeMonthsAgo.toISOString()),
-                endDate: DateService.dateThai(now.toISOString()),
-            },
+    const buildDateFilterFromRange = (range: DateRangeValue): Ifilter => {
+        const [start, end] = range;
+        return {
+            startDate: start ? DateService.dateThai(start.toISOString()) : undefined,
+            endDate: end ? DateService.dateThai(end.toISOString()) : undefined,
         };
+    };
+
+
+    // useEffect(() => {
+    //     const now = dayjs();
+    //     const threeMonthsAgo = now.subtract(3, "month");
+
+    //     setSearch(prev => ({
+    //         ...prev,
+    //         date: [threeMonthsAgo, now],
+    //     }));
+
+    //     const filter: Ifilter = {
+    //         ...(currentSearch ?? {}),
+    //         startDate: DateService.dateThai(threeMonthsAgo.toISOString()),
+    //         endDate: DateService.dateThai(now.toISOString()),
+    //     };
+    //     setCurrentSearch(filter);
+
+    //     const p = {
+    //         ...pagging,
+    //         filter,
+    //     };
+
+    //     setPagging(prev => ({ ...prev, filter }));
+
+    //     handleGetData(p);
+
+    // }, []);
+
+    useEffect(() => {
+        const range = getDefaultRange();
+        const filter = buildDateFilterFromRange(range);
+
+        // ✅ ให้โชว์ default ในช่องค้นหา
+        setSearch({ date: range });
+
+        // ✅ เก็บ filter ล่าสุดไว้
+        setCurrentSearch(filter);
+
+        const p: IPaggingSearch = { ...pagging, page: 1, filter };
+        setPagging(p);
 
         handleGetData(p);
+
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -84,28 +128,69 @@ const ReportStatistic: React.FC = () => {
 
     };
 
-    const handleSearch = (pagging: IPaggingSearch, search?: ISearch) => {
-        const filter: Ifilter = {
-            startDate: undefined,
-            endDate: undefined,
+    // const handleSearch = (pagging: IPaggingSearch, search?: ISearch) => {
+    //     const filter: Ifilter = {
+    //         startDate: undefined,
+    //         endDate: undefined,
+    //     }
+    //     if (search?.date[0]) {
+    //         filter.startDate = DateService.dateThai(search?.date[0].toISOString())
+    //     }
+    //     if (search?.date[1]) {
+    //         filter.endDate = DateService.dateThai(search?.date[1].toISOString())
+    //     }
+    //     setPagging(pagging);
+    //     if (search) setCurrentSearch(filter);
+    //     handleGetData({ ...pagging, filter: search ? filter : currentSearch });
+    // };
+
+    const handleSearch = (p: IPaggingSearch, s?: ISearch) => {
+        const range = s?.date ?? [null, null];
+        const isEmptyDate = !range?.[0] && !range?.[1];
+
+        const finalRange = isEmptyDate ? getDefaultRange() : range;
+
+        // ✅ ถ้าไม่เลือกวัน ให้โชว์ default ในช่องด้วย
+        if (isEmptyDate) {
+            setSearch({ date: finalRange });
         }
-        if (search?.date[0]) {
-            filter.startDate = DateService.dateThai(search?.date[0].toISOString())
-        }
-        if (search?.date[1]) {
-            filter.endDate = DateService.dateThai(search?.date[1].toISOString())
-        }
-        setPagging(pagging);
-        if (search) setCurrentSearch(filter);
-        handleGetData({ ...pagging, filter: search ? filter : currentSearch });
+
+        const filter = buildDateFilterFromRange(finalRange);
+
+        const nextPaging: IPaggingSearch = { ...p, filter };
+
+        setPagging(nextPaging);
+        setCurrentSearch(filter);
+        handleGetData(nextPaging);
     };
 
+
+    // const handleSearchClear = () => {
+    //     setSearch({ date: [null, null] });
+    //     const p = { ...pagging, page: 1 };
+    //     setPagging(p);
+    //     handleGetData(p);
+    // }
+
     const handleSearchClear = () => {
-        setSearch({ date: [null, null] });
-        const p = { ...pagging, page: 1 };
+        const range = getDefaultRange();
+        const filter = buildDateFilterFromRange(range);
+
+        setSearch({ date: range });      // ✅ โชว์ default
+        setCurrentSearch(filter);
+
+        const p: IPaggingSearch = {
+            ...pagging,
+            page: 1,
+            sortBy: undefined,
+            order: undefined,
+            filter,
+        };
+
         setPagging(p);
         handleGetData(p);
-    }
+    };
+
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {
         console.log(value)
@@ -196,7 +281,7 @@ const ReportStatistic: React.FC = () => {
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">วันที่และเวลาที่ใช้งาน</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">รายละเอียดการใช้งาน</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">เนื้อหา</th>
-                                    
+
                                 </tr>
                             </thead>
                         }

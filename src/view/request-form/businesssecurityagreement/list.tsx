@@ -1322,7 +1322,7 @@ const InsuranceregistrationPage: React.FC = () => {
     }
 
 
-    if (forceMode !== "draft" && errorTemplateName.length > 0) {
+    if (forceMode !== "draft"  && errorTemplateName.length > 0) {
       errorInput.push("Required Files is missing");
     }
 
@@ -1448,47 +1448,82 @@ const InsuranceregistrationPage: React.FC = () => {
 
           setSubmited(true)
 
-          const errors = validateBeforeSave(forceMode);
-          if (errors.length > 0) {
-            console.error(errors);
-            hideLoading();
-            return;
-          }
 
-          // console.log("2", payload)
-          // hideLoading();
-          // return
-          //---
-          RequestFormService.putRegistrationMode(forceMode, payload)
-            .then(() => {
-              popupRef.current?.closePopup();
-              success({ title: "บันทึกข้อมูลสำเร็จ" });
+
+          if (status === 3) {
+
+            const errors = validateBeforeSave("draft");
+            if (errors.length > 0) {
+              console.error(errors);
               hideLoading();
-              if ((status ?? 0) < 3) {
+              return;
+            }
+
+            RequestFormService.putRegistrationMode("draft", payload)
+              .then(() => {
+                popupRef.current?.closePopup();
+                success({ title: "บันทึกข้อมูลสำเร็จ" });
+                hideLoading();
                 setTimeout(() => {
                   window.location.reload();
                 }, 500)
-              } else {
-                navigate((forceMode == "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0)) && !INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) && !INPUT_CONTROL.ENABLED_RM2_CHECKER.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
-              }
-              // setTimeout(() => {
-              //   window.location.reload();
-              // }, 500)
-            })
-            .catch((err) => {
-              popupRef.current?.closePopup();
+              })
+              .catch((err) => {
+                popupRef.current?.closePopup();
 
-              const errorMessage =
-                err?.response?.data?.message ??
-                err?.message ??
-                "เกิดข้อผิดพลาดจากระบบ";
+                const errorMessage =
+                  err?.response?.data?.message ??
+                  err?.message ??
+                  "เกิดข้อผิดพลาดจากระบบ";
 
-              error({
-                message: errorMessage,
+                error({
+                  message: errorMessage,
+                });
+
+                hideLoading();
               });
+          } else {
 
+            const errors = validateBeforeSave(forceMode);
+            if (errors.length > 0) {
+              console.error(errors);
               hideLoading();
-            });
+              return;
+            }
+
+            RequestFormService.putRegistrationMode(forceMode, payload)
+              .then(() => {
+                popupRef.current?.closePopup();
+                success({ title: "บันทึกข้อมูลสำเร็จ" });
+                hideLoading();
+                if ((status ?? 0) < 3) {
+                  setTimeout(() => {
+                    window.location.reload();
+                  }, 500)
+                } else {
+                  navigate((forceMode == "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0)) && !INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) && !INPUT_CONTROL.ENABLED_RM2_CHECKER.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
+                }
+                // setTimeout(() => {
+                //   window.location.reload();
+                // }, 500)
+              })
+              .catch((err) => {
+                popupRef.current?.closePopup();
+
+                const errorMessage =
+                  err?.response?.data?.message ??
+                  err?.message ??
+                  "เกิดข้อผิดพลาดจากระบบ";
+
+                error({
+                  message: errorMessage,
+                });
+
+                hideLoading();
+              });
+          }
+
+
 
 
         }

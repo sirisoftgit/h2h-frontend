@@ -365,50 +365,96 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                 else if (saveMode === "save" || saveMode === "send approve") {
                     const forceMode = "save"
                     setSubmited(true)
-                    const errorInput: string[] = []
 
-                    /*if (!approvalDataChange.cancelRegistrationReason) {
-                        errorInput.push(
-                            `Required Cancel Registration Reason`
-                        )
-                    }*/
+                    if (status === 3) {
+                        const errorInput: string[] = []
 
-                    if (errorTemplateName.length > 0) {
-                        errorInput.push(
-                            `Required Files is missing`
-                        )
-                    }
+                        if (!insuranceDataChange.assignedRm2) {
+                            errorInput.push("assignedRm2")
+                        }
 
-                    if (errorInput.length > 0) {
-                        console.error(errorInput)
-                        hideLoading();
-                        return
-                    }
+                        if (!insuranceDataChange.witness1) {
+                            errorInput.push("witness1")
+                        }
 
-                    RequestFormService.putRegistrationModeCancel(forceMode, payload)
-                        .then(() => {
-                            if (forceMode === "save") success({ title: "บันทึกข้อมูลสำเร็จ" });
+                        /*if (!approvalDataChange.cancelRegistrationReason) {
+                            errorInput.push(
+                                `Required Cancel Registration Reason`
+                            )
+                        }*/
+                        if (errorInput.length > 0) {
+                            console.error(errorInput)
                             hideLoading();
-                            if ((status ?? 0) < 3) {
+                            return
+                        }
+
+                        RequestFormService.putRegistrationModeCancel("draft", payload)
+                            .then(() => {
+                                success({ title: "บันทึกข้อมูลสำเร็จ" });
+                                hideLoading();
                                 setTimeout(() => {
                                     window.location.reload();
                                 }, 500)
-                            } else {
-                                navigate((forceMode == "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0)) && !INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) && !INPUT_CONTROL.ENABLED_RM2_CHECKER.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
-                            }
-                        })
-                        .catch((err) => {
-                            const errorMessage =
-                                err?.response?.data?.message ??
-                                err?.message ??
-                                "เกิดข้อผิดพลาดจากระบบ";
-
-                            error({
-                                message: errorMessage,
+                            })
+                            .catch((err) => {
+                                error({ title: err.error });
+                                hideLoading();
                             });
+                    } else {
+                        const errorInput: string[] = []
 
+                        if (!insuranceDataChange.assignedRm2) {
+                            errorInput.push("assignedRm2")
+                        }
+
+                        if (!insuranceDataChange.witness1) {
+                            errorInput.push("witness1")
+                        }
+
+                        /*if (!approvalDataChange.cancelRegistrationReason) {
+                            errorInput.push(
+                                `Required Cancel Registration Reason`
+                            )
+                        }*/
+
+                        if (errorTemplateName.length > 0) {
+                            errorInput.push(
+                                `Required Files is missing`
+                            )
+                        }
+
+                        if (errorInput.length > 0) {
+                            console.error(errorInput)
                             hideLoading();
-                        });
+                            return
+                        }
+
+                        RequestFormService.putRegistrationModeCancel(forceMode, payload)
+                            .then(() => {
+                                if (forceMode === "save") success({ title: "บันทึกข้อมูลสำเร็จ" });
+                                hideLoading();
+                                if ((status ?? 0) < 3) {
+                                    setTimeout(() => {
+                                        window.location.reload();
+                                    }, 500)
+                                } else {
+                                    navigate((forceMode == "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0)) && !INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) && !INPUT_CONTROL.ENABLED_RM2_CHECKER.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
+                                }
+                            })
+                            .catch((err) => {
+                                const errorMessage =
+                                    err?.response?.data?.message ??
+                                    err?.message ??
+                                    "เกิดข้อผิดพลาดจากระบบ";
+
+                                error({
+                                    message: errorMessage,
+                                });
+
+                                hideLoading();
+                            });
+                    }
+
                 }
             },
             onClose: () => { },
@@ -720,7 +766,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         <Insuranceform onChange={setInsuranceDataChange} value={insuranceDataChange} id={assetId}
                             cbsLoanProductTypeId={cbsLoanProductTypeId}
                             cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit || false}
-                            status={status} />
+                            status={status} submited={submited} />
                     </Panel>
                     {/*ไฟล์ที่แนบแล้ว*/}
                     {((status ?? 0) >= 3) && templateChange.map((templateGroup, index) => {
