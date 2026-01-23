@@ -318,7 +318,6 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
                 </BaseForm>
               </div>
             )}
-
           </div>
         </div>
         {/* ปุ่มด้านล่าง */}
