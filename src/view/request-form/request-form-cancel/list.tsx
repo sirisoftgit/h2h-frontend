@@ -369,6 +369,14 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     if (status === 3) {
                         const errorInput: string[] = []
 
+                        if (!insuranceDataChange.assignedRm2) {
+                            errorInput.push("assignedRm2")
+                        }
+
+                        if (!insuranceDataChange.witness1) {
+                            errorInput.push("witness1")
+                        }
+
                         /*if (!approvalDataChange.cancelRegistrationReason) {
                             errorInput.push(
                                 `Required Cancel Registration Reason`
@@ -394,6 +402,14 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                             });
                     } else {
                         const errorInput: string[] = []
+
+                        if (!insuranceDataChange.assignedRm2) {
+                            errorInput.push("assignedRm2")
+                        }
+
+                        if (!insuranceDataChange.witness1) {
+                            errorInput.push("witness1")
+                        }
 
                         /*if (!approvalDataChange.cancelRegistrationReason) {
                             errorInput.push(
@@ -750,7 +766,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         <Insuranceform onChange={setInsuranceDataChange} value={insuranceDataChange} id={assetId}
                             cbsLoanProductTypeId={cbsLoanProductTypeId}
                             cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit || false}
-                            status={status} />
+                            status={status} submited={submited} />
                     </Panel>
                     {/*ไฟล์ที่แนบแล้ว*/}
                     {((status ?? 0) >= 3) && templateChange.map((templateGroup, index) => {

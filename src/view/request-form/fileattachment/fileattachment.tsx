@@ -306,7 +306,9 @@ const FileAttachment: React.FC = () => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading()
 
-          if (mode = "draft") {
+          console.log("mode" , mode)
+
+          if (mode === "draft") {
             navigate("/" + urlByRole + "/insuranceregistration" + (documentType !== "new" ? "-" + documentType : "") + "/" + id)
           } else {
             navigate(

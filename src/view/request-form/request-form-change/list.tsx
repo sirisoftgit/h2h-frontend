@@ -400,6 +400,16 @@ const InsuranceregistrationChangePage: React.FC = () => {
             }
         }
 
+
+
+        if (!insuranceDataChange.assignedRm2) {
+            errorInput.push("assignedRm2")
+        }
+
+        if (!insuranceDataChange.witness1) {
+            errorInput.push("witness1")
+        }
+
         // =========================
         // Section: Debtor (4) + Debtor Address (5)
         // =========================
@@ -1371,7 +1381,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <Insuranceform onChange={setInsuranceDataChange} value={insuranceDataChange} id={assetId}
                             cbsLoanProductTypeId={cbsLoanProductTypeId}
                             cbsLoanProductSubTypeId={cbsLoanProductSubTypeId} isEdit={isEdit || false}
-                            status={status} />
+                            status={status} submited={submited} />
                     </Panel>
 
                     {/*ไฟล์ที่แนบแล้ว*/}
