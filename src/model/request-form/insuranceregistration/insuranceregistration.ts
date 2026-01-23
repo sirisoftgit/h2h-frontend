@@ -30,6 +30,7 @@ export interface IRegistrationGetEditResponse {
   dbdRejectReason?: string
   dbdRegistrationDate?: string
   rejectReason?: string
+  fileName?:string
 }
 
 export interface IRegistrationGetCancelResponse extends IRegistrationGetEditResponse {
