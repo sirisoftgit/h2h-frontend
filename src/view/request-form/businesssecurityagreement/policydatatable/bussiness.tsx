@@ -13,7 +13,7 @@ import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import CurrencyTextService from "../../../../service/currencytext.service";
 import DatePicker from "../../../../component/ui/datepicker.component";
 import { Button } from "../../../../component/ui/button.component";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import InputTextArea from "../../../../component/ui/inputtextarea.component";
 import { COLORS } from "../../../../const/color.const";
 import { IAssetItemBussiness } from "../../../../model/request-form/insuranceregistration/assetitem.model";
@@ -762,7 +762,7 @@ export const Bussiness: React.FC<IBussinessProps> = ({
                                 onClear={() => {
                                     handleChange(["letterOfConsent", "documentDate"], undefined);
                                 }}
-
+                                maxDate={dayjs()}
                                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                             />
                         </BaseForm>

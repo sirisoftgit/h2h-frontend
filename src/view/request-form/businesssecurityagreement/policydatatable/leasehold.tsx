@@ -16,7 +16,7 @@ import InputText from "../../../../component/ui/inputtext.component";
 import Dropdown from "../../../../component/ui/dropdown.component";
 import MasterService from "../../../../service/master.service";
 import DatePicker from "../../../../component/ui/datepicker.component";
-import { Dayjs } from "dayjs";
+import dayjs , { Dayjs } from "dayjs";
 import AddressService from "../../../../service/address.service";
 import { ConsentForm } from "../dataform/consentform";
 import InputTextArea from "../../../../component/ui/inputtextarea.component";
@@ -828,7 +828,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 onClear={() => {
                   handleChange(["letterOfConsent", "documentDate"], undefined);
                 }}
-
+                maxDate={dayjs()}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
