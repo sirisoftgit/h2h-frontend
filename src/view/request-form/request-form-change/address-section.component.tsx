@@ -84,7 +84,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
     const handleGetData = () => {
         if (id && id.length > 0) {
             id.forEach((itemId) => {
-                RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
+                RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
                     .then((res) => {
                         setProvinceDropDown(res.provinces);
                         setDistrictTypeDropDown(res.districts);
@@ -101,7 +101,47 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
         handleGetData();
     }, [value]);
 
-    console.log("value.address?.addressNumber" , value.address?.addressNumber)
+    useEffect(() => {
+        const provinceId = value?.address?.provinceId;
+
+        if (!provinceId) {
+            setDistrictTypeDropDown([]);
+            setSubDistrictDropDown([]);
+            return;
+        }
+
+        RequestFormService.getRegistrationCreate(
+            undefined,
+            provinceId,
+            undefined
+        )
+            .then((res) => {
+                setDistrictTypeDropDown(res.districts);
+            })
+            .catch((err) => {
+                error({ title: err.error });
+            });
+    }, [value?.address?.provinceId]);
+
+    useEffect(() => {
+        const districtId = value?.address?.districtId;
+
+        if (!districtId) {
+            setSubDistrictDropDown([]);
+            return;
+        }
+
+        RequestFormService.getRegistrationCreate(undefined, undefined, districtId)
+            .then((res) => {
+                setSubDistrictDropDown(res.subDistricts);
+            })
+            .catch((err) => {
+                error({ title: err.error });
+            });
+    }, [value?.address?.districtId]);
+
+
+    console.log("value.address?.addressNumber", value.address?.addressNumber)
 
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
@@ -131,7 +171,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.building ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "building"], e)}
-                    disabled={!isEdit}                
+                    disabled={!isEdit}
                 />
             </BaseForm>
             <BaseForm label="เลขที่ห้อง">

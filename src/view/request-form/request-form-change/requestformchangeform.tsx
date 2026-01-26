@@ -1,15 +1,51 @@
+import { useEffect, useState } from "react";
 import BaseForm from "../../../component/ui/baseform.component";
 import InputText from "../../../component/ui/inputtext.component";
 import { IRequestFormChangeDetail } from "../../../model/request-form/change/requestformchange.model";
-import { ILoanContract } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { ICbsLoanProductType, ILoanContract } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import DateService from "../../../service/date.service";
+import { ICbsProductType } from "../../../model/master/masterdata.model";
+import RequestFormService from "../../../service/requestform.service";
 
 interface Props {
     value?: Partial<ILoanContract>;
     onChange?: (data: any) => void;
+    assetId?: number[]
 }
 
-export const RequestFormChangeForm: React.FC<Props> = ({ value , onChange }) => {
+export const RequestFormChangeForm: React.FC<Props> = ({ value, onChange, assetId }) => {
+
+    const [cbsLoanProductTypeDropDown, setCbsLoanProductTypeDropDown] = useState<
+        ICbsLoanProductType[]
+    >([]);
+
+    // console.log("assetId",assetId)
+    const handleGetData = () => {
+        if (assetId && assetId.length > 0) {
+            assetId.forEach((itemId) => {
+                RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
+                    .then((res) => {
+                        setCbsLoanProductTypeDropDown(res.cbsLoanProductType);
+                        
+                    })
+                    .catch(() => { });
+            })
+        }
+    };
+
+    useEffect(() => {
+        handleGetData();
+    }, [value]);
+
+    const selectedLoanProductType = cbsLoanProductTypeDropDown.find(
+        (x) => x.cbsLoanProductTypeId === value?.cbsLoanProductTypeId
+    );
+
+    // console.log("test", selectedLoanProductType?.productTypeName)
+
+
+
+
     return (
         <>
             <h5 className="text-[16px] font-bold">ข้อมูลสัญญาเงินกู้ และสัญญาหลักประกันทางธุรกิจ</h5>
@@ -18,7 +54,7 @@ export const RequestFormChangeForm: React.FC<Props> = ({ value , onChange }) => 
                     <div className="w-full">
                         <InputText
                             placeholder="ประเภทผลิตภัณฑ์"
-                            value={value?.cbsLoanProductTypeId?.toString() ?? undefined}
+                            value={selectedLoanProductType?.productTypeName ?? ""}
                             disabled={true}
                         />
                     </div>

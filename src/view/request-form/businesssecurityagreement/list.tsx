@@ -462,6 +462,12 @@ const InsuranceregistrationPage: React.FC = () => {
             `assetItemClaimRight[${index}].contractTypeId`
           )
         }
+
+        if (data.contractTypeId === 2) {
+          if (!data.nonSpecificDebtorDetail) {
+            errorInput.push(`assetItemClaimRight[${index}].nonSpecificDebtorDetail`);
+          }
+        }
       })
     }
 

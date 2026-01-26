@@ -66,6 +66,8 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
         handleGetData();
     }, [value]);
 
+    
+
     const Is = value.personType?.personTypeId === 2
 
     const Isju = value.juristicInfo?.juristicTypeId === 10

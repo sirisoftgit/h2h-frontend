@@ -13,7 +13,7 @@ import Dropdown from "../../../../component/ui/dropdown.component";
 import InputText from "../../../../component/ui/inputtext.component";
 import DatePicker from "../../../../component/ui/datepicker.component";
 import { ClaimRightsRadio } from "../dataform/allclaimrightsform/claimrightradio";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import { ConsentForm } from "../dataform/consentform";
 import InputTextArea from "../../../../component/ui/inputtextarea.component";
 import CurrencyTextService from "../../../../service/currencytext.service";
@@ -168,9 +168,16 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   const handleSave = () => {
     setSubmited(true)
 
-    if (!selectedClaimRight?.guaranteeBahtAmount || !selectedClaimRight?.contractDate
-      || !selectedClaimRight?.claimRightAssetQuantity || !selectedClaimRight?.assetBahtAmount
-      || !selectedClaimRight?.contractTypeId
+    if (
+      !selectedClaimRight?.guaranteeBahtAmount ||
+      !selectedClaimRight?.contractDate ||
+      !selectedClaimRight?.claimRightAssetQuantity ||
+      !selectedClaimRight?.assetBahtAmount ||
+      !selectedClaimRight?.contractTypeId ||
+      (
+        selectedClaimRight?.contractTypeId === 2 &&
+        !selectedClaimRight?.nonSpecificDebtorDetail
+      )
     ) {
       return
     }
@@ -313,11 +320,13 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
 
             {iscontractType && (
-              <BaseForm label="หมายเหตุชนิด/ประเภทเรียกร้อง แบบไม่เจาะจง" >
+              <BaseForm label="หมายเหตุชนิด/ประเภทเรียกร้อง แบบไม่เจาะจง" required={true}>
                 <InputText
                   value={selectedClaimRight?.nonSpecificDebtorDetail}
                   onChange={(val) => handleChange("nonSpecificDebtorDetail", val)}
                   placeholder="หมายเหตุชนิด/ประเภทเรียกร้อง แบบไม่เจาะจง"
+                  required
+                  submited={submited || submitedlist}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
@@ -776,6 +785,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   onClear={() => {
                     handleChange(["letterOfConsent", "documentDate"], undefined);
                   }}
+                  maxDate={dayjs()}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
 
                 />
