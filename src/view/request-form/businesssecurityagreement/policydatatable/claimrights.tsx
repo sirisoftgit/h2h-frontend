@@ -320,11 +320,13 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
 
             {iscontractType && (
-              <BaseForm label="หมายเหตุชนิด/ประเภทเรียกร้อง แบบไม่เจาะจง" >
+              <BaseForm label="หมายเหตุชนิด/ประเภทเรียกร้อง แบบไม่เจาะจง" required={true}>
                 <InputText
                   value={selectedClaimRight?.nonSpecificDebtorDetail}
                   onChange={(val) => handleChange("nonSpecificDebtorDetail", val)}
                   placeholder="หมายเหตุชนิด/ประเภทเรียกร้อง แบบไม่เจาะจง"
+                  required
+                  submited={submited || submitedlist}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>

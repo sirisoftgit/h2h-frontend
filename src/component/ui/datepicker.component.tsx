@@ -15,9 +15,11 @@ import {
 import type { DatePickerProps } from "antd";
 import buddhistEra from "dayjs/plugin/buddhistEra";
 import { COLORS } from "../../const/color.const";
+import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 
 dayjs.extend(buddhistEra);
 dayjs.locale("th");
+dayjs.extend(isSameOrAfter);
 
 interface ICalendarOptionsProps {
   pickerType?: "time" | "date" | "month" | "year";
@@ -88,6 +90,8 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
     if (!colorGroup) return colorKey;
     return colorGroup[shade] || colorGroup;
   };
+
+  
 
   const placeholderText =
     placeholder ??
@@ -216,7 +220,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
                 if (minDateValue && current.isBefore(minDateValue, unit)) return true;
 
                 // ✅ กันวันที่มากกว่า maxDate
-                if (maxDateValue && current.isAfter(maxDateValue, unit)) return true;
+                if (maxDateValue && current.isSameOrAfter(maxDateValue, unit)) return true;
 
                 return false;
 
