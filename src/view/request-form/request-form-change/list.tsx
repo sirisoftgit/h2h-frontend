@@ -312,7 +312,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
     }, [mode, id]);
 
-    
+
 
     const handleConfirmDelete = (section: number) => {
         openConfirmDialog({
@@ -505,6 +505,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 policyData.assetItemMachine?.forEach((data, index) => {
                     if (!data) return push(`assetItemMachine[${index}]`);
 
+                    // --- base required fields ---
                     if (!data.machineryList) push(`assetItemMachine[${index}].machineryList`);
                     if (!data.machineryType) push(`assetItemMachine[${index}].machineryType`);
                     if (!data.machineName) push(`assetItemMachine[${index}].machineName`);
@@ -515,7 +516,6 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     if (!data.machineQuantity) push(`assetItemMachine[${index}].machineQuantity`);
                     if (!data.assetBahtAmount) push(`assetItemMachine[${index}].assetBahtAmount`);
                     if (!data.guaranteeBahtAmount) push(`assetItemMachine[${index}].guaranteeBahtAmount`);
-                    if (!data.registraName) push(`assetItemMachine[${index}].registraName`);
 
                     if (!data.address?.addressNumber) push(`assetItemMachine[${index}].address.addressNumber`);
                     if (!data.address?.moo) push(`assetItemMachine[${index}].address.moo`);
@@ -531,14 +531,28 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     if (!data.machinePurchaseAmount) push(`assetItemMachine[${index}].machinePurchaseAmount`);
                     if (!data.machineStatus) push(`assetItemMachine[${index}].machineStatus`);
 
-                    if (data.isRegisteredNumber === true && !data.referenceMachineDocumentNumber) {
-                        push(`assetItemMachine[${index}].referenceMachineDocumentNumber`);
+                    // --- conditional required fields ---
+                    if (data.isRegisteredNumber === true) {
+                        if (!data.machineRegisterationDocumentNumber)
+                            push(`assetItemMachine[${index}].machineRegisterationDocumentNumber`);
+
+                        if (!data.registraName)
+                            push(`assetItemMachine[${index}].registraName`);
+
+                        if (!data.machineRegisterationDocumentDate)
+                            push(`assetItemMachine[${index}].machineRegisterationDocumentDate`);
                     }
-                    if (data.isRegisteredNumber === false && !data.machineType) {
-                        push(`assetItemMachine[${index}].machineType`);
+
+                    if (data.isRegisteredNumber === false) {
+                        if (!data.machineType)
+                            push(`assetItemMachine[${index}].machineType`);
+
+                        if (!data.referenceMachineDocumentDate)
+                            push(`assetItemMachine[${index}].referenceMachineDocumentDate`);
                     }
                 });
             }
+
 
             if (approvalData.assetItem?.assetItemRentalRight) {
                 policyData.assetItemRentalRight?.forEach((data, index) => {
@@ -789,7 +803,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
     }
     const handelViewFile = () => {
         showLoading("จดยกเลิก")
-        api.downloadFile("/api/registeration/pdf/" + id + "&type=download", 'รายงาน')
+        // api.downloadFile("/api/registeration/pdf/" + id + "&type=download", 'รายงาน')
+        api.downloadFile("/api/registeration/pdf/" + id  ,'รายงาน')
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
@@ -1189,7 +1204,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     </Panel>
 
                     <Panel header="แก้ไขสัญญาหลักประกันทางธุรกิจ" defaultOpen={true}>
-                        <RequestFormChangeForm onChange={setloan} value={loan} />
+                        <RequestFormChangeForm onChange={setloan} value={loan} assetId={assetId} />
                     </Panel>
 
                     <div className="bg-white border rounded-[12px] overflow-hidden">

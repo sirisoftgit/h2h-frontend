@@ -398,7 +398,7 @@ const RequestFormList: React.FC = () => {
                             key: "cifNumber",
                             class: "cifNumber"
                         }, {
-                            header: "ชื่อ นามสกุล",
+                            header: "ชื่อ นามสกุล/ชื่อนิติบุคคล",
                             key: "debtorfullName",
                             class: "whitespace-nowrap"
                         }, {

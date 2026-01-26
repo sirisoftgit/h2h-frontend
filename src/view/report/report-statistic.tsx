@@ -208,9 +208,10 @@ const ReportStatistic: React.FC = () => {
         if (search?.date[1]) {
             filter.endDate = DateService.dateThai(search?.date[1].toISOString())
         }
-
+        showLoading()
         api.downloadFileExcelPost("/api/report/employee/getexcel", 'loanproduct.xlsx', { ...pagging, filter: filter })
             .then(res => {
+
                 const link = document.createElement("a");
                 link.href = res;
                 link.download = `รายงานสถิติจำนวนผู้ใช้งาน_${dayjs().format("YYYYMMDDHHmmss")}.xlsx`;
@@ -219,8 +220,12 @@ const ReportStatistic: React.FC = () => {
                 document.body.removeChild(link);
 
                 URL.revokeObjectURL(res);
+                hideLoading()
             })
-            .catch(err => { error({ title: err.error }) })
+            .catch((err) => {
+                error({ title: err.error });
+                hideLoading();
+            });
     }
 
     return <div>

@@ -800,9 +800,9 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                     forceErrorMessage={
                       selectedMachine?.isRegisteredNumber === true &&
-                        selectedMachine?.referenceMachineDocumentNumber &&
-                        selectedMachine.referenceMachineDocumentNumber.length > 0 &&
-                        selectedMachine.referenceMachineDocumentNumber.length !== 6
+                        selectedMachine?.machineRegisterationDocumentNumber &&
+                        selectedMachine.machineRegisterationDocumentNumber.length > 0 &&
+                        selectedMachine.machineRegisterationDocumentNumber.length !== 6
                         ? "กรุณากรอกเลขที่ให้ครบ 6 ตัว"
                         : undefined
                     }
@@ -1204,7 +1204,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
 
                 <BaseForm label="หมวดหมู่ทรัพย์" required={true}>
                   <InputText
-                    placeholder="ชนิด/ประเภทเครื่องจักร"
+                    placeholder="หมวดหมู่ทรัพย์"
                     value={
                       selectedMachine?.assetCategory ??
                       undefined
@@ -2712,7 +2712,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
 
                 <BaseForm label="หมวดหมู่ทรัพย์" required={true}>
                   <InputText
-                    placeholder="ชนิด/ประเภทเครื่องจักร"
+                    placeholder="หมวดหมู่ทรัพย์"
                     value={
                       selectedMachine?.assetCategory ??
                       undefined
@@ -2877,16 +2877,19 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                 </div>
               </>
             )}
+
           </div>
           {modeChange && (
-            <div className="w-[calc(100%-8px)] ">
-              <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                <textarea value={selectedMachine?.changeDetail}
-                  onChange={(e) => handleChange("changeDetail", e.target.value)}
-                  className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                  placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                </textarea>
-              </BaseForm>
+            <div className="grid gap-4 px-6 mt-4">
+              <div className="w-[calc(100%-8px)] ">
+                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
+                  <textarea value={selectedMachine?.changeDetail}
+                    onChange={(e) => handleChange("changeDetail", e.target.value)}
+                    className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
+                    placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
+                  </textarea>
+                </BaseForm>
+              </div>
             </div>
           )}
         </div>

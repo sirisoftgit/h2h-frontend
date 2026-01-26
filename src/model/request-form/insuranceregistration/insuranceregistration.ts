@@ -210,6 +210,7 @@ export interface IRegistrationCreate {
   propertyDocumentTypeOption: []
   propertyBuildingTypeOption: []
   depositAccountTypes:[]
+  cbsLoanProductType:[]
 }
 
 export interface IEmployeeProps {
@@ -258,4 +259,12 @@ export interface ILoanContract  {
   loanAccountCloseDate?: string
   dbdCollateralContractNumber?: string
   dbdRegistrationDate?: string
+} 
+
+export interface ICbsLoanProductType  {
+  // cbsLoanProductSubTypeMaster?: number
+  cbsLoanProductTypeCode?: string
+  cbsLoanProductTypeId?: number
+  cbsLoanProductTypeName?: string
+  productTypeName?: string
 } 

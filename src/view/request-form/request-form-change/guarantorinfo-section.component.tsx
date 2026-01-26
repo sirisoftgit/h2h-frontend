@@ -172,12 +172,12 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
 
         popupRef.current?.closePopup();
     };
-    
+
     const handleGetData = () => {
         if (id && id.length > 0) {
             id.forEach((itemId) => {
                 showLoading();
-                RequestFormService.getRegistrationCreate(itemId, undefined, undefined,'provinces')
+                RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
                     .then((res) => {
                         setProvinceDropDown(res.provinces);
                         setDistrictTypeDropDown(res.districts);
@@ -198,6 +198,46 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
     useEffect(() => {
         handleGetData();
     }, [value]);
+
+    useEffect(() => {
+        const provinceId = formData?.address?.provinceId;
+
+        if (!provinceId) {
+            setDistrictTypeDropDown([]);
+            setSubDistrictDropDown([]);
+            return;
+        }
+
+        RequestFormService.getRegistrationCreate(
+            undefined,
+            provinceId,
+            undefined
+        )
+            .then((res) => {
+                setDistrictTypeDropDown(res.districts);
+            })
+            .catch((err) => {
+                error({ title: err.error });
+            });
+    }, [formData?.address?.provinceId]);
+
+    useEffect(() => {
+        const districtId = formData?.address?.districtId;
+
+        if (!districtId) {
+            setSubDistrictDropDown([]);
+            return;
+        }
+
+        RequestFormService.getRegistrationCreate(undefined, undefined, districtId)
+            .then((res) => {
+                setSubDistrictDropDown(res.subDistricts);
+            })
+            .catch((err) => {
+                error({ title: err.error });
+            });
+    }, [formData?.address?.districtId]);
+
 
     const Is = formData.personType?.personTypeId === 2
 
@@ -223,7 +263,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                         },
                         {
                             header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                                return data.personType?.personTypeId === 2 ?  data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
+                                return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
                             },
                         },
                         {
