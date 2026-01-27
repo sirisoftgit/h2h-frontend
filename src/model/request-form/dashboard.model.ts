@@ -46,6 +46,8 @@ export interface IRequestFormList{
   baacRegionId: unknown
   baacProvinceOfficeId: unknown
   baacBranchId: number
+  debtorjuristicName:string
+  personTypeTH:string
   wan: string
   channel: string
   cifNumber:string

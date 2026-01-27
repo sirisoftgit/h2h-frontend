@@ -37,7 +37,7 @@ const InputTextArea: React.FC<IInputTextProps> = ({
   required = false,
   maxLength = 1000000,
   bgColor = "white",
-  textColor = "BLACK.700",
+  textColor = "BLACK.800",
   borderColor = "BLACK.300",
   focusColor = "GREEN.500",
   errorColor = "RED.600",
@@ -106,6 +106,9 @@ const InputTextArea: React.FC<IInputTextProps> = ({
         autoSize={autoSize}
         style={{
           // backgroundColor: getColorValue(bgColor),
+          backgroundColor: disabled
+            ? getColorValue("BLACK.100")
+            : getColorValue(bgColor),
           color: getColorValue(textColor),
           border: `1px solid ${currentBorderColor}`,
           boxShadow: "none",
@@ -113,6 +116,7 @@ const InputTextArea: React.FC<IInputTextProps> = ({
           borderRadius: "6px",
           transition: "all 0.2s ease",
           cursor: disabled ? "not-allowed" : "text",
+          fontFamily: "IBM Plex Sans Thai, sans-serif",
         }}
       />
       {/* {((required && isDirty && !(value)) || (required && !(value) && submited)) && (

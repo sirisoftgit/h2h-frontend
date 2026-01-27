@@ -406,7 +406,13 @@ const RequestFormListForMakerChecker: React.FC = () => {
                         }, {
                             header: "ชื่อ นามสกุล/ชื่อนิติบุคคล",
                             key: "debtorfullName",
-                            class: "whitespace-nowrap"
+                            class: "whitespace-nowrap",
+                            render: (row: any) => {
+                                if (row.personTypeTH === "นิติบุคคล") {
+                                    return row.debtorjuristicName;
+                                }
+                                return row.debtorfullName;
+                            }
                         }, {
                             header: "สถานะ",
                             key: "statusId",
