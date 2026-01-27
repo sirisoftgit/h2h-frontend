@@ -279,6 +279,8 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
   //     guaranteeBahtAmount: item.guaranteeBahtAmount ?? "-",
   //   })) ?? [];
 
+  const Is = selectedInventory?.inventoryGoodsTypeId === 189
+
   return (
     <>
       <div className="w-full mt-4 px-[25px] ">
@@ -398,7 +400,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 value={selectedInventory?.inventoryGoodsTypeOtherDetail ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange("inventoryGoodsTypeOtherDetail", e)}
-                disabled
+                disabled={(!Is) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 

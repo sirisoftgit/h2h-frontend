@@ -199,6 +199,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
   const IsDuo = id?.includes(4)
 
+  const IsOther = selectedClaimRight?.claimSpecificDebtorId === 9
+
   return (
     <>
       <div className="w-full mt-4 px-[25px] ">
@@ -300,7 +302,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 value={selectedClaimRight?.claimSpecificDebtorOtherValue ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange("claimSpecificDebtorOtherValue", e)}
-                disabled
+                disabled ={ (!IsOther) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) }
               />
             </BaseForm>
 
