@@ -1681,6 +1681,7 @@ const InsuranceregistrationPage: React.FC = () => {
         hideLoading();
       });
   }
+
   const handelViewFile = () => {
     showLoading("จดยกเลิก")
     api.downloadFile("/api/registeration/pdf/" + id, 'รายงาน')
@@ -1761,12 +1762,7 @@ const InsuranceregistrationPage: React.FC = () => {
     status === 10 ||
     status === 13 ||
     oldStatus === 18;
-  // console.log("status", status)
 
-  // // console.log("status", status);
-  // console.log("RM2", INPUT_CONTROL.ENABLED_RM2.includes(status ?? 0));
-  // console.log("isMaker", INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0));
-  // console.log("isMakerChecker", INPUT_CONTROL.ENABLED_RM2_MAKER_CHECKER.includes(status ?? 0));
 
 
   const Deposit = approvalData.assetItem?.assetTypeId?.includes(1) === true;
