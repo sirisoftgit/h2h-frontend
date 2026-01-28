@@ -15,57 +15,57 @@ const RequestFormService = {
   async searchAssetByLoanContractNo(
     loanContractNo: string
   ): Promise<IRequestFormSearchResult[]> {
-    return api.get(`/api/registeration/search-loan-contract/${loanContractNo}`);
+    return api.get(`/api/registration/search-loan-contract/${loanContractNo}`);
   },
 
   async registration(payload: IRequestFormSearchResult[]): Promise<{ requestFormId: string | null }> {
-    return api.post(`/api/registeration/new`, payload);
+    return api.post(`/api/registration/new`, payload);
   },
 
   async registrationChange(
     id: number,
   ): Promise<{ requestFormId: string | null }> {
-    return api.post(`/api/registeration/change/${id}`);
+    return api.post(`/api/registration/change/${id}`);
   },
 
   async registrationCancel(
     id: number,
   ): Promise<{ requestFormId: string | null }> {
-    return api.post(`/api/registeration/cancel/${id}`);
+    return api.post(`/api/registration/cancel/${id}`);
   },
 
   //search for change or cancel
   async searchAssetByNo(
     requestFormNumber: string
   ): Promise<IResPagging<IDataForCreate>> {
-    return api.get(`/api/registeration/search/${requestFormNumber}`);
+    return api.get(`/api/registration/search/${requestFormNumber}`);
   },
 
   //dashboard
   async dashboardOption(): Promise<IRequestFormDashboard> {
-    return api.get(`/api/registeration/filter-option`);
+    return api.get(`/api/registration/filter-option`);
   },
 
   async dashboardSearch(paging: IPaggingSearch): Promise<IResPagging<IRequestFormList>> {
-    return api.post(`/api/registeration/getsome`, { ...paging });
+    return api.post(`/api/registration/getsome`, { ...paging });
   },
 
   //dashboard
   async dashboardMCOption(): Promise<IRequestFormDashboard> {
-    return api.get(`/api/registeration/filter-option-checker`);
+    return api.get(`/api/registration/filter-option-checker`);
   },
 
   async dashboardMCSearch(paging: IPaggingSearch): Promise<IResPagging<IRequestFormList>> {
-    return api.post(`/api/registeration/getsomechecker`, { ...paging });
+    return api.post(`/api/registration/getsomechecker`, { ...paging });
   },
 
   // async getRegistrationCreate(id: number): Promise<IRegistrationCreate> {
-  //   return api.get(`/api/registeration/create/${id}`,)
+  //   return api.get(`/api/registration/create/${id}`,)
   // },
   // async getRegistrationCreate(
   //   id: number,
   // ): Promise<IRegistrationCreate> {
-  //   return api.get(`/api/registeration/create?assetTypeId=${id}`);
+  //   return api.get(`/api/registration/create?assetTypeId=${id}`);
   // },
 
   async getRegistrationCreate(
@@ -74,39 +74,39 @@ const RequestFormService = {
     districtId?: number, mode?: string): Promise<IRegistrationCreate> {
       
     if (id != null) {
-      return api.get(`/api/registeration/create?assetTypeId=${id}${mode?`&mode=${mode}`:""}`);
+      return api.get(`/api/registration/create?assetTypeId=${id}${mode?`&mode=${mode}`:""}`);
     }
     if (provinceId != null) {
-      return api.get(`/api/registeration/create?provinceId=${provinceId}${mode?`&mode=${mode}`:""}`);
+      return api.get(`/api/registration/create?provinceId=${provinceId}${mode?`&mode=${mode}`:""}`);
     }
     if (districtId != null) {
-      return api.get(`/api/registeration/create?districtId=${districtId}${mode?`&mode=${mode}`:""}`);
+      return api.get(`/api/registration/create?districtId=${districtId}${mode?`&mode=${mode}`:""}`);
     }
 
-    return api.get(`/api/registeration/create?assetTypeId=${id}${mode?`&mode=${mode}`:""}`);
+    return api.get(`/api/registration/create?assetTypeId=${id}${mode?`&mode=${mode}`:""}`);
   },
 
   async getRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
-    return api.get(`/api/registeration/edit/${id}`,)
+    return api.get(`/api/registration/edit/${id}`,)
   },
   async getExternalRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
-    return api.get(`/api/registeration/get-external-request-form/${id}`,)
+    return api.get(`/api/registration/get-external-request-form/${id}`,)
   },
 
   async getRegistrationChangeById(id: number): Promise<IRegistrationGetEditChangeResponse> {
-    return api.get(`/api/registeration/change/edit/${id}`,)
+    return api.get(`/api/registration/change/edit/${id}`,)
   },
 
   async putRegistrationMode(mode: "save" | "draft" | "cancel" | "reject", payload: IRegistrationPayload): Promise<IRegistrationPayload> {
-    return api.put(`/api/registeration/new?mode=${mode}`, payload);
+    return api.put(`/api/registration/new?mode=${mode}`, payload);
   },
 
   async putRegistrationModeChange(mode: "save" | "draft" | "cancel"|"reject", payload: IRegistrationPayloadForChange): Promise<IRegistrationGetEditChangeResponse> {
-    return api.put(`/api/registeration/change?mode=${mode}`, payload)
+    return api.put(`/api/registration/change?mode=${mode}`, payload)
   },
 
   async putRegistrationModeCancel(mode: "save" | "draft" | "cancel"|"reject", payload: any): Promise<unknown> {
-    return api.put(`/api/registeration/cancel?mode=${mode}`, payload)
+    return api.put(`/api/registration/cancel?mode=${mode}`, payload)
   },
 
   //superchecker assign maker checker call dropdown
@@ -114,17 +114,17 @@ const RequestFormService = {
     maker: IEmployeeProps[],
     checker: IEmployeeProps[]
   }> {
-    return api.get(`/api/registeration/taskassignment/dropdown`);
+    return api.get(`/api/registration/taskassignment/dropdown`);
   },
 
   async assignTask(payload: IRequestFormList[]): Promise<unknown> {
-    return api.post(`/api/registeration/taskassignment`, payload);
+    return api.post(`/api/registration/taskassignment`, payload);
   },
 
   async externalRequestForm(
     id: number,
   ): Promise<any> {
-    return api.put(`/api/registeration/external-request-form/${id}`);
+    return api.put(`/api/registration/external-request-form/${id}`);
   },
 };
 export default RequestFormService;
