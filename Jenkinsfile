@@ -16,7 +16,7 @@ pipeline {
     }
 
     environment {
-        PIPELINE_VERSION = "1.3.23"
+        PIPELINE_VERSION = "1.3.24"
         TAG = ""
         IMAGE_REPO = "happyhours.inbaac.com:8843/dbd-host-to-host/dbd-host-to-host-frontend"
         SONAR_SCANNER_HOME = "/opt/sonar-scanner"
