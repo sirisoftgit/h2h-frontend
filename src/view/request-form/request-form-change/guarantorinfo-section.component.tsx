@@ -26,6 +26,7 @@ import DataTable from "../../../component/ui/datatable.component";
 import { Button } from "../../../component/ui/button.component";
 import { COLORS } from "../../../const/color.const";
 import DataTableEdit from "../../../component/ui/datatableedit.component";
+import { INPUT_CONTROL } from "../../../const/requestform.const";
 
 // export interface IFormData {
 //   cifNumber: string;
@@ -53,8 +54,9 @@ interface Props {
     control: number[]
     submitedlist?: boolean
     isEdit: boolean
+    status: number
 }
-const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id, control, isEdit, submitedlist }) => {
+const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id, control, isEdit, submitedlist , status }) => {
 
     const [submited, setSubmited] = useState<boolean>(false);
 
@@ -274,8 +276,8 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                     ]}
                     showNo
                     showAction
-                    showEdit={!(!isEdit)}
-                    showView={!isEdit}
+                    showEdit={!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
+                    showView={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                     showHeader={false}
                     editFunction={handleEdit}
                     viewFunction={handleEdit}

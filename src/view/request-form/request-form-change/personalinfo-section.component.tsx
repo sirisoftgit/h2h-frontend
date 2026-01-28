@@ -7,6 +7,7 @@ import RequestFormService from "../../../service/requestform.service";
 import BaseForm from "../../../component/ui/baseform.component";
 import InputText from "../../../component/ui/inputtext.component";
 import Dropdown from "../../../component/ui/dropdown.component";
+import { INPUT_CONTROL } from "../../../const/requestform.const";
 
 interface Props {
     value: Partial<IPersonInfo>;
@@ -16,10 +17,11 @@ interface Props {
     mode?: "edit" | "view" | undefined;
     submited?: boolean
     control: number[]
+    status: number
     isEdit: boolean
 }
 
-const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id, isEdit, submited, control }) => {
+const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id, isEdit, submited, control , status }) => {
     const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([]);
 
     const { success, error } = useToast();
@@ -86,7 +88,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                             }
                             labelKey="dbdPrefixNameTh"
                             valueKey="prefixId"
-                            disabled={(!isEdit) || (!control.includes(9))}
+                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
                             required
                             submited={submited}
                         />
@@ -108,7 +110,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                             onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
                             required
                             submited={submited}
-                            disabled={(!isEdit) || (!control.includes(10))}
+                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
                         />
                     </BaseForm>
                 )}
@@ -125,7 +127,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                             onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
                             required
                             submited={submited}
-                            disabled={(!isEdit) || (!control.includes(11))}
+                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
                         />
                     </BaseForm>
                 )}
@@ -138,7 +140,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                             onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
                             required
                             submited={submited}
-                            disabled={(!isEdit) || (!control.includes(13))}
+                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
                         />
                     </BaseForm>
                 )}
