@@ -8,13 +8,14 @@ interface IPanelProps {
     children: React.ReactNode;
     defaultOpen?: boolean;
     onDelete?: () => void;
+    showDelete?: boolean;
 }
 
 export const PanelVisibilityContext = createContext<boolean | undefined>(undefined);
 
 export const usePanelVisibility = () => useContext(PanelVisibilityContext);
 
-const ShareSection: React.FC<IPanelProps> = ({ header, children, defaultOpen = false, onDelete = () => { } }) => {
+const ShareSection: React.FC<IPanelProps> = ({ header, children, defaultOpen = false, onDelete = () => { }, showDelete = true, }) => {
     const [open, setOpen] = useState(defaultOpen);
 
     const toggleOpen = () => {
@@ -34,15 +35,17 @@ const ShareSection: React.FC<IPanelProps> = ({ header, children, defaultOpen = f
                     />
                     <h3 className="font-bold">{header}</h3>
                 </div>
-                <TooltipCustom title="ลบข้อมูล">
-                    <Button
-                        iconSrc="/icons/delete.svg"
-                        outline
-                        bgColor="RED.500"
-                        className="!w-[42px] !h-[32px]"
-                        onClick={onDelete}
-                    />
-                </TooltipCustom>
+                {showDelete && (
+                    <TooltipCustom title="ลบข้อมูล">
+                        <Button
+                            iconSrc="/icons/delete.svg"
+                            outline
+                            bgColor="RED.500"
+                            className="!w-[42px] !h-[32px]"
+                            onClick={onDelete}
+                        />
+                    </TooltipCustom>
+                )}
             </div>
 
             {/* Content */}
