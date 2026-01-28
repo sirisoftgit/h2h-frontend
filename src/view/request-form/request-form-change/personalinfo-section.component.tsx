@@ -88,7 +88,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                             }
                             labelKey="dbdPrefixNameTh"
                             valueKey="prefixId"
-                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                             required
                             submited={submited}
                         />
@@ -110,7 +110,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                             onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
                             required
                             submited={submited}
-                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                         />
                     </BaseForm>
                 )}
@@ -127,7 +127,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                             onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
                             required
                             submited={submited}
-                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                         />
                     </BaseForm>
                 )}
@@ -140,7 +140,7 @@ const PersonalInfoForm: React.FC<Props> = ({ onChange, mode, value, oldValue, id
                             onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
                             required
                             submited={submited}
-                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                            disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                         />
                     </BaseForm>
                 )}

@@ -1363,7 +1363,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             <div className="w-full flex items-center gap-2 mx-[20px] justify-between">
                                 <h3 className="font-bold">การแก้ไขรายการจดทะเบียนสัญญาหลักประกันทางธุรกิจ โดยขอแก้ไขรายการต่าง ดังนี้</h3>
 
-                                {(isEdit && !(INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))) && (
+                                {(isEdit && !(INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))) && (
                                     <div className="w-[131px] h-[34px]">
                                         <Button
                                             text="เพิ่มรายการแก้ไข"
@@ -1380,7 +1380,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         </div>
                         {/*all section*/}
                         <div className={`${currentEditTarget.includes(2) || (currentEditTarget.includes(3)) ? "" : "hidden"} w-full`}>
-                            <ShareSection header={"ข้อมูลผู้ให้หลักประกัน"} defaultOpen={true} showDelete={(isEdit && !(INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0)))}
+                            <ShareSection header={"ข้อมูลผู้ให้หลักประกัน"} defaultOpen={true} showDelete={(isEdit && !(INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0)))}
                                 onDelete={() => { handleConfirmDelete((currentEditTarget.includes(2) ? 2 : 3)) }}>
                                 {/*control by 3add 6pre 7fn 8ln 12jur */}
                                 <PersonalGuarantorInfoForm
@@ -1443,9 +1443,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                         <div className="w-full col-span-2">
                                             <DataTableEdit
                                                 addButtonText="เพิ่ม"
-                                                showAdd={((isEdit && !(INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0)))) && ((person?.juristicInfo?.juristicSignatory?.length ?? 0) < 3)}
-                                                showAction={(isEdit && !(INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0)))}
-                                                disabled={(!isEdit || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0)))}
+                                                showAdd={((isEdit && !(INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0)))) && ((person?.juristicInfo?.juristicSignatory?.length ?? 0) < 3)}
+                                                showAction={(isEdit && !(INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0)))}
+                                                disabled={(!isEdit || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0)))}
                                                 addFunction={() => {
                                                     const prev = person?.juristicInfo?.juristicSignatory ?? []
 
@@ -1456,7 +1456,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                         { juristicSignatoryID: 0, signatoryName: "", juristicInfoID: 0 },
                                                     ])
                                                 }}
-                                                showDelete={(isEdit && !(INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0)))}
+                                                showDelete={(isEdit && !(INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0)))}
                                                 deleteFunction={(_, index) => {
                                                     const prev = person?.juristicInfo?.juristicSignatory ?? []
                                                     const next = prev.slice()
@@ -1493,7 +1493,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         </div>
 
                         <div className={`${currentEditTarget.includes(4) ? "" : "hidden"} w-full`}>
-                            <ShareSection header={"ข้อมูลลูกหนี้"} defaultOpen={true} showDelete={(isEdit && !(INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0)))}
+                            <ShareSection header={"ข้อมูลลูกหนี้"} defaultOpen={true} showDelete={(isEdit && !(INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0)))}
                                 onDelete={() => { handleConfirmDelete(4) }}>
                                 <PersonalInfoForm
                                     value={debtorDataChange}
@@ -1527,7 +1527,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             </ShareSection>
                         </div>
                         <div className={`${currentEditTarget.includes(5) ? "" : "hidden"} w-full`}>
-                            <ShareSection header={"ข้อมูลที่อยู่ลูกหนี้"} defaultOpen={true} showDelete={(isEdit && !(INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0)))}
+                            <ShareSection header={"ข้อมูลที่อยู่ลูกหนี้"} defaultOpen={true} showDelete={(isEdit && !(INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0)))}
                                 onDelete={() => { handleConfirmDelete(5) }}>
                                 <PersonalAddressForm
                                     value={debtorDataChange}
@@ -1579,7 +1579,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             </ShareSection>
                         </div>
                         <div className={`${currentEditTarget.includes(1) ? "" : "hidden"} w-full`}>
-                            <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true} showDelete={(isEdit && !(INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0)))}
+                            <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true} showDelete={(isEdit && !(INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0)))}
                                 onDelete={() => { handleConfirmDelete(1) }}>
                                 <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} isEdit={isEdit || false} status={status} modeChange={true} />
                             </ShareSection>
