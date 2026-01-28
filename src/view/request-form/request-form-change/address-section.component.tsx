@@ -155,7 +155,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     onChange={(e) => handleChange(["address", "addressNumber"], e)}
                     required
                     submited={submited}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                 />
             </BaseForm>
             <BaseForm label="หมู่ที่">
@@ -164,7 +164,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.moo ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "moo"], e)}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                 />
             </BaseForm>
             <BaseForm label="อาคาร">
@@ -173,7 +173,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.building ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "building"], e)}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                 />
             </BaseForm>
             <BaseForm label="เลขที่ห้อง">
@@ -182,7 +182,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.roomNumber ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "roomNumber"], e)}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                 />
             </BaseForm>
             <BaseForm label="ชั้นที่">
@@ -191,7 +191,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.floor ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "floor"], e)}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                 />
             </BaseForm>
             <BaseForm label="หมู่บ้าน">
@@ -200,7 +200,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.village ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "village"], e)}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                 />
             </BaseForm>
             <BaseForm label="ตรอก/ซอย">
@@ -209,7 +209,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.alley ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "alley"], e)}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                 />
             </BaseForm>
             <BaseForm label="ถนน">
@@ -218,7 +218,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     value={value.address?.road ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["address", "road"], e)}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                 />
             </BaseForm>
             <BaseForm required={true} label="จังหวัด">
@@ -298,7 +298,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     }}
                     required
                     submited={submited}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                 />
             </BaseForm>
             <BaseForm required={true} label="อำเภอ/เขต">
@@ -351,7 +351,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     }}
                     required
                     submited={submited}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                 />
             </BaseForm>
             <BaseForm required={true} label="ตำบล/แขวง">
@@ -399,7 +399,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     }}
                     required
                     submited={submited}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                 />
             </BaseForm>
             <BaseForm required={true} label="รหัสไปรษณีย์">
@@ -412,7 +412,7 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                     }
                     required
                     submited={submited}
-                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0))}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0))}
                 />
             </BaseForm>
         </div>
