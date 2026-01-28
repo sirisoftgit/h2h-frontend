@@ -1579,7 +1579,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             </ShareSection>
                         </div>
                         <div className={`${currentEditTarget.includes(1) ? "" : "hidden"} w-full`}>
-                            <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true} showDelete={isEdit}
+                            <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true} showDelete={(isEdit && !(INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0)))}
                                 onDelete={() => { handleConfirmDelete(1) }}>
                                 <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} isEdit={isEdit || false} status={status} modeChange={true} />
                             </ShareSection>
