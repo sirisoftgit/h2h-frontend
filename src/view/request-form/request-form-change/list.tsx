@@ -38,6 +38,7 @@ import { IRegistrationPayloadForChange } from "../../../model/request-form/chang
 import DataTableEdit from "../../../component/ui/datatableedit.component";
 import NullContent from "../../../component/nullcontent.component";
 import { INPUT_CONTROL } from "../../../const/requestform.const";
+import { IDistrictMaster, IPrefixMaster, IProvinceMaster, ISubDistrictMaster } from "../../../model/master/masterdata.model";
 
 type Params = {
     id?: string;
@@ -104,6 +105,19 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const popupRejectDraftRef = useRef<IPopupRef>(null);
     const [rejectReason, setRejectReason] = useState<string>()
     const [rejectDraftReason, setRejectDraftReason] = useState<string>()
+    const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([
+    ]);
+    const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
+        []
+    );
+
+    const [districtDropDown, setDistrictTypeDropDown] = useState<
+        IDistrictMaster[]
+    >([]);
+
+    const [subDistrictDropDown, setSubDistrictDropDown] = useState<
+        ISubDistrictMaster[]
+    >([]);
 
     const location = useLocation();
     const [urlByRole, setUrlByRole] = useState("request-form")
@@ -311,6 +325,98 @@ const InsuranceregistrationChangePage: React.FC = () => {
             });
 
     }, [mode, id]);
+
+    const handleGetData = () => {
+        if (assetId && assetId.length > 0) {
+            assetId.forEach((itemId) => {
+                showLoading();
+                RequestFormService.getRegistrationCreate(itemId, undefined, undefined, 'provinces')
+                    .then((res) => {
+                        setProvinceDropDown(res.provinces);
+                        setDistrictTypeDropDown(res.districts);
+                        setSubDistrictDropDown(res.subDistricts);
+                        // setNationalityDropDown(res.countryClass);
+                        setPrefixTypeDropDown(res.prefixs)
+                        // setJuristicTypeDropDown(res.juristic)
+                        hideLoading();
+                    })
+                    .catch((err) => {
+                        error({ title: err.error });
+                        hideLoading();
+                    });
+            })
+        }
+    };
+
+    useEffect(() => {
+        handleGetData();
+    }, [assetId]);
+
+
+    useEffect(() => {
+        const oldProvinceId = debtorData?.address?.provinceId;
+        const newProvinceId = debtorDataChange?.address?.provinceId;
+
+        if (!oldProvinceId && !newProvinceId) return;
+
+        (async () => {
+            try {
+                const [oldRes, newRes] = await Promise.all([
+                    oldProvinceId
+                        ? RequestFormService.getRegistrationCreate(undefined, oldProvinceId, undefined)
+                        : Promise.resolve({ districts: [] as IDistrictMaster[] }),
+                    newProvinceId && newProvinceId !== oldProvinceId
+                        ? RequestFormService.getRegistrationCreate(undefined, newProvinceId, undefined)
+                        : Promise.resolve({ districts: [] as IDistrictMaster[] }),
+                ]);
+
+                const merged = mergeUniqueById(
+                    oldRes.districts ?? [],
+                    newRes.districts ?? [],
+                    (d) => d.districtId
+                );
+
+                setDistrictTypeDropDown(merged);
+            } catch (err: any) {
+                error({ title: err?.error ?? "โหลดอำเภอไม่สำเร็จ" });
+            }
+        })();
+    }, [debtorData?.address?.provinceId, debtorDataChange?.address?.provinceId]);
+
+
+
+    useEffect(() => {
+        const oldDistrictId = debtorData?.address?.districtId;
+        const newDistrictId = debtorDataChange?.address?.districtId;
+
+        if (!oldDistrictId && !newDistrictId) return;
+
+        (async () => {
+            try {
+                const [oldRes, newRes] = await Promise.all([
+                    oldDistrictId
+                        ? RequestFormService.getRegistrationCreate(undefined, undefined, oldDistrictId)
+                        : Promise.resolve({ subDistricts: [] as ISubDistrictMaster[] }),
+                    newDistrictId && newDistrictId !== oldDistrictId
+                        ? RequestFormService.getRegistrationCreate(undefined, undefined, newDistrictId)
+                        : Promise.resolve({ subDistricts: [] as ISubDistrictMaster[] }),
+                ]);
+
+                const merged = mergeUniqueById(
+                    oldRes.subDistricts ?? [],
+                    newRes.subDistricts ?? [],
+                    (s) => s.subDistrictId
+                );
+
+                setSubDistrictDropDown(merged);
+            } catch (err: any) {
+                error({ title: err?.error ?? "โหลดตำบลไม่สำเร็จ" });
+            }
+        })();
+    }, [debtorData?.address?.districtId, debtorDataChange?.address?.districtId]);
+
+
+
 
 
 
@@ -730,7 +836,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                         if (errors.length > 0) {
                             console.error("error", errors);
-                 
+
                             popupRef.current?.closePopup();
 
                             const errorMessage = "กรุณากรอกข้อมูลให้ครบถ้วน";
@@ -1098,7 +1204,6 @@ const InsuranceregistrationChangePage: React.FC = () => {
             });
     }
 
-    console.log("RM111", insuranceDataChange)
 
     const IsStatus =
         status === 5 ||
@@ -1106,6 +1211,37 @@ const InsuranceregistrationChangePage: React.FC = () => {
         status === 10 ||
         status === 13 ||
         oldStatus === 18;
+
+    const getPrefixName = (id?: number) => {
+        if (!id) return "-";
+        return (
+            prefixTypeDropDown.find(p => p.prefixId === id)?.dbdPrefixNameTh
+            ?? "-"
+        );
+    };
+
+    const getProvinceName = (id?: number) => {
+        if (!id) return "-";
+        return provinceDropDown.find(p => p.provinceId === id)?.dbdProvinceName ?? "-";
+    };
+
+    const getDistrictName = (id?: number) => {
+        if (!id) return "-";
+        return districtDropDown.find(d => d.districtId === id)?.dbdDistrictName ?? "-";
+    };
+
+    const getSubDistrictName = (id?: number) => {
+        if (!id) return "-";
+        return subDistrictDropDown.find(s => s.subDistrictId === id)?.dbdSubDistrictName ?? "-";
+    };
+
+
+    const mergeUniqueById = <T,>(a: T[], b: T[], getId: (x: T) => number) => {
+        const map = new Map<number, T>();
+        [...a, ...b].forEach((x) => map.set(getId(x), x));
+        return Array.from(map.values());
+    };
+
 
     return (
         <>
@@ -1226,22 +1362,25 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         <div className="flex items-center justify-between cursor-pointer select-none h-[94px]">
                             <div className="w-full flex items-center gap-2 mx-[20px] justify-between">
                                 <h3 className="font-bold">การแก้ไขรายการจดทะเบียนสัญญาหลักประกันทางธุรกิจ โดยขอแก้ไขรายการต่าง ดังนี้</h3>
-                                <div className="w-[131px] h-[34px]">
-                                    <Button
-                                        text="เพิ่มรายการแก้ไข"
-                                        textColor="#ffffff"
-                                        textSize={14}
-                                        onClick={() => {
-                                            setCurrentEditTargetDialog(currentEditTarget)
-                                            popupRef.current?.openPopup()
-                                        }}
-                                    />
-                                </div>
+
+                                {isEdit && (
+                                    <div className="w-[131px] h-[34px]">
+                                        <Button
+                                            text="เพิ่มรายการแก้ไข"
+                                            textColor="#ffffff"
+                                            textSize={14}
+                                            onClick={() => {
+                                                setCurrentEditTargetDialog(currentEditTarget)
+                                                popupRef.current?.openPopup()
+                                            }}
+                                        />
+                                    </div>
+                                )}
                             </div>
                         </div>
                         {/*all section*/}
                         <div className={`${currentEditTarget.includes(2) || (currentEditTarget.includes(3)) ? "" : "hidden"} w-full`}>
-                            <ShareSection header={"ข้อมูลผู้ให้หลักประกัน"} defaultOpen={true}
+                            <ShareSection header={"ข้อมูลผู้ให้หลักประกัน"} defaultOpen={true} showDelete={isEdit}
                                 onDelete={() => { handleConfirmDelete((currentEditTarget.includes(2) ? 2 : 3)) }}>
                                 {/*control by 3add 6pre 7fn 8ln 12jur */}
                                 <PersonalGuarantorInfoForm
@@ -1303,8 +1442,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                         <div className="w-full col-span-2">
                                             <DataTableEdit
                                                 addButtonText="เพิ่ม"
-                                                showAdd={(person?.juristicInfo?.juristicSignatory?.length ?? 0) < 3}
+                                                showAdd={(isEdit) && ((person?.juristicInfo?.juristicSignatory?.length ?? 0) < 3)}
                                                 showAction
+                                                disabled={!isEdit}
                                                 addFunction={() => {
                                                     const prev = person?.juristicInfo?.juristicSignatory ?? []
 
@@ -1315,7 +1455,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                         { juristicSignatoryID: 0, signatoryName: "", juristicInfoID: 0 },
                                                     ])
                                                 }}
-                                                showDelete
+                                                showDelete={isEdit}
                                                 deleteFunction={(_, index) => {
                                                     const prev = person?.juristicInfo?.juristicSignatory ?? []
                                                     const next = prev.slice()
@@ -1352,7 +1492,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         </div>
 
                         <div className={`${currentEditTarget.includes(4) ? "" : "hidden"} w-full`}>
-                            <ShareSection header={"ข้อมูลลูกหนี้"} defaultOpen={true}
+                            <ShareSection header={"ข้อมูลลูกหนี้"} defaultOpen={true} showDelete={isEdit}
                                 onDelete={() => { handleConfirmDelete(4) }}>
                                 <PersonalInfoForm
                                     value={debtorDataChange}
@@ -1366,7 +1506,18 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลลูกหนี้</div>
                                 <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
-                                    {(currentEditTarget.includes(9)) && (debtorData.individualInfo?.prefixThId !== debtorDataChange.individualInfo?.prefixThId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {debtorData.individualInfo?.prefixThId ?? "-"} เป็น {debtorDataChange.individualInfo?.prefixThId ?? "-"}</p> : <></>}
+                                    {
+                                        currentEditTarget.includes(9) &&
+                                        debtorData.individualInfo?.prefixThId !== debtorDataChange.individualInfo?.prefixThId && (
+                                            <p>
+                                                คำนำหน้าชื่อ แก้ไขจากเดิม{" "}
+                                                {getPrefixName(debtorData.individualInfo?.prefixThId)}{" "}
+                                                เป็น{" "}
+                                                {getPrefixName(debtorDataChange.individualInfo?.prefixThId)}
+                                            </p>
+                                        )
+                                    }
+
                                     {(currentEditTarget.includes(10)) && (debtorData.individualInfo?.firstNameTh !== debtorDataChange.individualInfo?.firstNameTh) ? <p>ชื่อ แก้ไขจากเดิม {debtorData.individualInfo?.firstNameTh ?? "-"} เป็น {debtorDataChange.individualInfo?.firstNameTh ?? "-"}</p> : <></>}
                                     {(currentEditTarget.includes(11)) && (debtorData.individualInfo?.lastNameTh !== debtorDataChange.individualInfo?.lastNameTh) ? <p>นามสกุล แก้ไขจากเดิม {debtorData.individualInfo?.lastNameTh ?? "-"} เป็น {debtorDataChange.individualInfo?.lastNameTh ?? "-"}</p> : <></>}
                                     {(currentEditTarget.includes(13)) && (debtorData.juristicInfo?.juristicNameTh !== debtorDataChange.juristicInfo?.juristicNameTh) ? <p>นามสกุล แก้ไขจากเดิม {debtorData.juristicInfo?.juristicNameTh ?? "-"} เป็น {debtorDataChange.juristicInfo?.juristicNameTh ?? "-"}</p> : <></>}
@@ -1374,7 +1525,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             </ShareSection>
                         </div>
                         <div className={`${currentEditTarget.includes(5) ? "" : "hidden"} w-full`}>
-                            <ShareSection header={"ข้อมูลที่อยู่ลูกหนี้"} defaultOpen={true}
+                            <ShareSection header={"ข้อมูลที่อยู่ลูกหนี้"} defaultOpen={true} showDelete={isEdit}
                                 onDelete={() => { handleConfirmDelete(5) }}>
                                 <PersonalAddressForm
                                     value={debtorDataChange}
@@ -1393,15 +1544,39 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     {debtorData.address?.village !== debtorDataChange.address?.village ? <p>หมู่บ้าน แก้ไขจากเดิม {debtorData.address?.village ?? "-"} เป็น {debtorDataChange.address?.village ?? "-"}</p> : <></>}
                                     {debtorData.address?.alley !== debtorDataChange.address?.alley ? <p>ตรอก/ซอย แก้ไขจากเดิม {debtorData.address?.alley ?? "-"} เป็น {debtorDataChange.address?.alley ?? "-"}</p> : <></>}
                                     {debtorData.address?.road !== debtorDataChange.address?.road ? <p>ถนน แก้ไขจากเดิม {debtorData.address?.road ?? "-"} เป็น {debtorDataChange.address?.road ?? "-"}</p> : <></>}
-                                    {debtorData.address?.provinceId !== debtorDataChange.address?.provinceId ? <p>จังหวัด แก้ไขจากเดิม {debtorData.address?.provinceId ?? "-"} เป็น {debtorDataChange.address?.provinceId ?? "-"}</p> : <></>}
-                                    {debtorData.address?.districtId !== debtorDataChange.address?.districtId ? <p>อำเภอ/เขต แก้ไขจากเดิม {debtorData.address?.districtId ?? "-"} เป็น {debtorDataChange.address?.districtId ?? "-"}</p> : <></>}
-                                    {debtorData.address?.subDistrictId !== debtorDataChange.address?.subDistrictId ? <p>ตำบล/แขวง แก้ไขจากเดิม {debtorData.address?.subDistrictId ?? "-"} เป็น {debtorDataChange.address?.subDistrictId ?? "-"}</p> : <></>}
+                                    {debtorData.address?.provinceId !== debtorDataChange.address?.provinceId && (
+                                        <p>
+                                            จังหวัด แก้ไขจากเดิม{" "}
+                                            {getProvinceName(debtorData.address?.provinceId)}{" "}
+                                            เป็น{" "}
+                                            {getProvinceName(debtorDataChange.address?.provinceId)}
+                                        </p>
+                                    )}
+
+                                    {debtorData.address?.districtId !== debtorDataChange.address?.districtId && (
+                                        <p>
+                                            อำเภอ/เขต แก้ไขจากเดิม{" "}
+                                            {getDistrictName(debtorData.address?.districtId)}{" "}
+                                            เป็น{" "}
+                                            {getDistrictName(debtorDataChange.address?.districtId)}
+                                        </p>
+                                    )}
+
+                                    {debtorData.address?.subDistrictId !== debtorDataChange.address?.subDistrictId && (
+                                        <p>
+                                            ตำบล/แขวง แก้ไขจากเดิม{" "}
+                                            {getSubDistrictName(debtorData.address?.subDistrictId)}{" "}
+                                            เป็น{" "}
+                                            {getSubDistrictName(debtorDataChange.address?.subDistrictId)}
+                                        </p>
+                                    )}
+
                                     {debtorData.address?.postalCode !== debtorDataChange.address?.postalCode ? <p>รหัสไปรษณีย์ แก้ไขจากเดิม {debtorData.address?.postalCode ?? "-"} เป็น {debtorDataChange.address?.postalCode ?? "-"}</p> : <></>}
                                 </div>
                             </ShareSection>
                         </div>
                         <div className={`${currentEditTarget.includes(1) ? "" : "hidden"} w-full`}>
-                            <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true}
+                            <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true} showDelete={isEdit}
                                 onDelete={() => { handleConfirmDelete(1) }}>
                                 <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} isEdit={isEdit || false} status={status} modeChange={true} />
                             </ShareSection>
