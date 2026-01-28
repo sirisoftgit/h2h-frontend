@@ -730,7 +730,15 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                         if (errors.length > 0) {
                             console.error("error", errors);
-                            hideLoading("จดแก้ไข");
+                 
+                            popupRef.current?.closePopup();
+
+                            const errorMessage = "กรุณากรอกข้อมูลให้ครบถ้วน";
+
+                            error({
+                                message: errorMessage,
+                            });
+                            hideLoading()
                             return;
                         }
 
@@ -754,6 +762,13 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                         if (errors.length > 0) {
                             console.error("error", errors);
+                            popupRef.current?.closePopup();
+
+                            const errorMessage = "กรุณากรอกข้อมูลให้ครบถ้วน";
+
+                            error({
+                                message: errorMessage,
+                            });
                             hideLoading("จดแก้ไข");
                             return;
                         }
@@ -804,7 +819,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const handelViewFile = () => {
         showLoading("จดยกเลิก")
         // api.downloadFile("/api/registeration/pdf/" + id + "&type=download", 'รายงาน')
-        api.downloadFile("/api/registeration/pdf/" + id  ,'รายงาน')
+        api.downloadFile("/api/registeration/pdf/" + id, 'รายงาน')
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;

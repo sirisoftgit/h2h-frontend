@@ -44,7 +44,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const [oldStatus, setOldStatus] = useState<number>(); //doc status id 
     const [status, setStatus] = useState<number>(); //doc status id
     const [isEdit, setIsEdit] = useState<boolean>(); //doc editable 
-
+    const popupRef = useRef<IPopupRef>(null);
     //old data set
     const [assetId, setAssetId] = useState<number[]>([]);
     const [cbsLoanProductSubTypeId, setCbsLoanProductSubTypeId] = useState<number>();
@@ -425,6 +425,13 @@ const InsuranceregistrationCancelPage: React.FC = () => {
 
                         if (errorInput.length > 0) {
                             console.error(errorInput)
+                            popupRef.current?.closePopup();
+
+                            const errorMessage = "กรุณากรอกข้อมูลให้ครบถ้วน";
+
+                            error({
+                                message: errorMessage,
+                            });
                             hideLoading();
                             return
                         }

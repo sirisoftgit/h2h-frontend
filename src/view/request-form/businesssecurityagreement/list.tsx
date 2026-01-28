@@ -1418,7 +1418,17 @@ const InsuranceregistrationPage: React.FC = () => {
             const errors = validateBeforeSave(forceMode);
             if (errors.length > 0) {
               console.error(errors);
+              // hideLoading();
+              popupRef.current?.closePopup();
+
+              const errorMessage = "กรุณากรอกข้อมูลให้ครบถ้วน";
+
+              error({
+                message: errorMessage,
+              });
+
               hideLoading();
+
               return;
             }
           }
@@ -1463,6 +1473,15 @@ const InsuranceregistrationPage: React.FC = () => {
             const errors = validateBeforeSave("draft");
             if (errors.length > 0) {
               console.error(errors);
+              // hideLoading();
+              popupRef.current?.closePopup();
+
+              const errorMessage = "กรุณากรอกข้อมูลให้ครบถ้วน";
+
+              error({
+                message: errorMessage,
+              });
+
               hideLoading();
               return;
             }
@@ -1495,6 +1514,15 @@ const InsuranceregistrationPage: React.FC = () => {
             const errors = validateBeforeSave(forceMode);
             if (errors.length > 0) {
               console.error(errors);
+              // hideLoading();
+              popupRef.current?.closePopup();
+
+              const errorMessage = "กรุณากรอกข้อมูลให้ครบถ้วน";
+
+              error({
+                message: errorMessage,
+              });
+
               hideLoading();
               return;
             }
