@@ -51,10 +51,13 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   const [editIndex, setEditIndex] = useState<number | null>(null);
   const handleEdit = (row: any, index: number) => {
 
+
+    const type = row?.rightDebtorPersonTypeId ?? 1;
+
     const nextRow = {
       ...row,
       contractTypeId: IsDuo ? 2 : row?.contractTypeId,
-      rightDebtorPersonTypeId: 1,
+      rightDebtorPersonTypeId: type,
     };
 
     setSelectedClaimRight(nextRow);

@@ -56,7 +56,7 @@ interface Props {
     isEdit: boolean
     status: number
 }
-const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id, control, isEdit, submitedlist , status }) => {
+const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id, control, isEdit, submitedlist, status }) => {
 
     const [submited, setSubmited] = useState<boolean>(false);
 
@@ -538,7 +538,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                     <div className="flex mt-6 space-x-4 mx-8 mb-4">
                         <div className="ml-auto flex space-x-4">
                             <Button
-                                text="ยกเลิก"
+                                text={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)) ? "ปิด" : "ยกเลิก"}
                                 bgColor={`${COLORS.BLACK[500]}`}
                                 textColor="white"
                                 className="p-[12px] text-[16px]"
@@ -546,11 +546,14 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                                     popupRef.current?.closePopup();
                                 }}
                             />
-                            <Button
-                                text="บันทึก"
-                                className="p-[12px] text-[16px]  min-w-[100px]"
-                                onClick={handleSave}
-                            />
+                            {!((!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))) && (
+                                <Button
+                                    text="บันทึก"
+                                    className="p-[12px] text-[16px]  min-w-[100px]"
+                                    onClick={handleSave}
+                                />
+                            )
+                            }
                         </div>
                     </div>
                 </div>
