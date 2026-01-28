@@ -1444,7 +1444,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                             <DataTableEdit
                                                 addButtonText="เพิ่ม"
                                                 showAdd={((isEdit && !(INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0)))) && ((person?.juristicInfo?.juristicSignatory?.length ?? 0) < 3)}
-                                                showAction
+                                                showAction={(isEdit && !(INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0)))}
                                                 disabled={(!isEdit || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status ?? 0)))}
                                                 addFunction={() => {
                                                     const prev = person?.juristicInfo?.juristicSignatory ?? []
