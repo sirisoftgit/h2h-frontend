@@ -240,6 +240,10 @@ const FileAttachment: React.FC = () => {
 
   }, [id]);
 
+  const MAX_FILENAME_LENGTH = 200;
+  const invalidFileNames: string[] = [];
+
+
   const handleSave = (mode: "draft" | "save") => {
     openConfirmDialog({
       title: mode === "save" ? "ยืนยันการบันทึกแนบไฟล์สัญญาหลักประกัน" : "ยืนยันการบันทึกร่างแนบไฟล์สัญญาหลักประกัน",
@@ -275,6 +279,12 @@ const FileAttachment: React.FC = () => {
           if (newFileList) {
             newFileList.forEach((fileInfo) => {
               if (fileInfo.file) {
+
+                if (fileInfo.file.name.length > MAX_FILENAME_LENGTH) {
+                  invalidFileNames.push(fileInfo.file.name)
+                  return
+                }
+
                 body.append(
                   `${templateNameEn}`,
                   fileInfo.file
@@ -301,12 +311,21 @@ const FileAttachment: React.FC = () => {
           body.append("CancelReason", selectCancelReason ? selectCancelReason.toString() : "");
         }
 
+        if (invalidFileNames.length > 0) {
+          error({
+            title: "ชื่อไฟล์ยาวเกินกำหนด",
+            message: `ชื่อไฟล์ต้องไม่เกิน ${MAX_FILENAME_LENGTH} ตัวอักษร\n\n` ,
+          })
+          return
+        }
+
+
         showLoading()
         RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body, documentType ?? "", mode === "save",).then(res => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading()
 
-          console.log("mode" , mode)
+          console.log("mode", mode)
 
           if (mode === "draft") {
             navigate("/" + urlByRole + "/insuranceregistration" + (documentType !== "new" ? "-" + documentType : "") + "/" + id)
