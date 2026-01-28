@@ -278,6 +278,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
                     showView={!isEdit}
                     showHeader={false}
                     editFunction={handleEdit}
+                    viewFunction={handleEdit}
                     showPagging={false}
                 />
 

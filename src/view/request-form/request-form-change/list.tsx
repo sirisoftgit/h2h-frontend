@@ -1442,8 +1442,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                         <div className="w-full col-span-2">
                                             <DataTableEdit
                                                 addButtonText="เพิ่ม"
-                                                showAdd={(person?.juristicInfo?.juristicSignatory?.length ?? 0) < 3}
+                                                showAdd={(isEdit) && ((person?.juristicInfo?.juristicSignatory?.length ?? 0) < 3)}
                                                 showAction
+                                                disabled={!isEdit}
                                                 addFunction={() => {
                                                     const prev = person?.juristicInfo?.juristicSignatory ?? []
 
@@ -1454,7 +1455,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                         { juristicSignatoryID: 0, signatoryName: "", juristicInfoID: 0 },
                                                     ])
                                                 }}
-                                                showDelete
+                                                showDelete={isEdit}
                                                 deleteFunction={(_, index) => {
                                                     const prev = person?.juristicInfo?.juristicSignatory ?? []
                                                     const next = prev.slice()
