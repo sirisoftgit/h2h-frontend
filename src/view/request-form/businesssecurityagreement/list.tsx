@@ -1408,9 +1408,12 @@ const InsuranceregistrationPage: React.FC = () => {
         };
 
         if (saveMode === "draft" || saveMode === "cancel" || saveMode === "save approve") {
-          let forceMode: "save" | "draft" | "cancel" | "reject" = saveMode === "save approve" ? "save" :
-            saveMode === "cancel" ? "cancel" :
-              saveMode === "draft" ? "draft" : "draft"
+          let forceMode: "save" | "draft" | "cancel" | "reject" = "draft";
+
+          if (saveMode === "save approve") forceMode = "save";
+          else if (saveMode === "cancel") forceMode = "cancel";
+          else if (saveMode === "draft") forceMode = "draft";
+
 
 
           if (forceMode === "draft" && status === 3) {

@@ -283,9 +283,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             modeChange={modeChange}
           />
         )}
-        {/* <ClaimRights value={value?.assetItemClaimRight} onChange={onChange} /> */}
-        {/* <Leasehold value={value?.assetItemRentalRight} onChange={onChange} /> */}
-        {/* <Inventory value={value?.assetItemInventoryGoods} onChange={onChange} /> */}
+
         {assetsHasData.includes("assetItemTree") && (
           <TreeData
             value={value?.assetItemTree}
@@ -297,7 +295,6 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             modeChange={modeChange}
           />
         )}
-
 
         {assetsHasData.includes("assetItemAircraft") && (
           <Aircraft

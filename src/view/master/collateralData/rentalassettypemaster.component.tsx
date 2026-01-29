@@ -212,7 +212,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
   return (
     <>
-      {false && <><div className="flex   ">
+      {/* {false && <><div className="flex   ">
         <div className="w-full">
           <BaseForm label="เอกสารประเภทสิทธิการเช่า">
             <InputText
@@ -250,7 +250,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
               />
             </div>
           </div>
-        </BaseForm></>}
+        </BaseForm></>} */}
 
       <PopupDialog
         header={

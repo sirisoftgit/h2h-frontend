@@ -222,7 +222,7 @@ export const DepositAccountType: React.FC = () => {
 
   return (
     <>
-      {
+      {/* {
         false && <div className="flex flex-col lg:flex-row gap-4 ml-[35px] ">
           <BaseForm label="ประเภทบัญชีเงินฝาก">
             <div className="w-[305px]">
@@ -240,7 +240,7 @@ export const DepositAccountType: React.FC = () => {
             </div>
           </BaseForm>
         </div>
-      }
+      } */}
 
       <PopupDialog
         header={mode === "add" ? "เพิ่มข้อมูลประเภทผลิตภัณฑ์ (CBS)" : "แก้ไขข้อมูลประเภทผลิตภัณฑ์ (CBS)"}
