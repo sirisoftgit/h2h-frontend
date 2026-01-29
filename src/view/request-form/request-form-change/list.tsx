@@ -135,6 +135,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
             current[path[path.length - 1]] = value;
             return newData;
+
         });
     };
 
@@ -763,6 +764,13 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     }
                     if (currentEditTarget.includes(3)) {
                         guarantor.address = guarantorDataChange[index].address
+                    }
+                    if (currentEditTarget.includes(3)) {
+                        guarantor.juristicInfo = {
+                            ...guarantor.juristicInfo,
+                            juristicSignatory:
+                                guarantorDataChange[index].juristicInfo?.juristicSignatory ?? []
+                        };
                     }
                     guarantor.collateralOwnerInfoId = guarantorDataChange[index].collateralOwnerInfoId
                     guarantor.individualInfo = { ...guarantor.individualInfo, individualId: guarantorDataChange[index].individualInfo?.individualId }

@@ -199,7 +199,7 @@ const PersonalGuarantorInfoForm: React.FC<Props> = ({ onChange, mode, value, id,
 
     useEffect(() => {
         handleGetData();
-    }, [value]);
+    }, [id]);
 
     useEffect(() => {
         const provinceId = formData?.address?.provinceId;
