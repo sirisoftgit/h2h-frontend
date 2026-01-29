@@ -3,11 +3,11 @@ import { api } from "./http.service";
 
 const RequestFormFileAttachmentService = {
   async getFileAttachmentTemplate(id: number | string): Promise<IFileAttachmentForRender> {
-    return api.get(`/api/registeration/new/upload/${id}`,)
+    return api.get(`/api/registration/new/upload/${id}`,)
   },
 
   async uploadFileAttachment(id: number | string, body: FormData, documentUrl: string, save?: boolean): Promise<unknown> {
-    return api.uploadFiles(`/api/registeration/${documentUrl}/upload/${id}${save ? "?mode=save" : ""}`, body)
+    return api.uploadFiles(`/api/registration/${documentUrl}/upload/${id}${save ? "?mode=save" : ""}`, body)
   },
 
 

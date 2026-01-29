@@ -1712,7 +1712,7 @@ const InsuranceregistrationPage: React.FC = () => {
 
   const handelViewFile = () => {
     showLoading("จดยกเลิก")
-    api.downloadFile("/api/registeration/pdf/" + id, 'รายงาน')
+    api.downloadFile("/api/registration/pdf/" + id, 'รายงาน')
       .then(res => {
         const link = document.createElement("a");
         link.href = res;
@@ -1754,7 +1754,7 @@ const InsuranceregistrationPage: React.FC = () => {
   const handelDownloadFile = () => {
 
     showLoading("จดยกเลิก");
-    api.downloadFile("/api/registeration/pdf/" + id + "?type=download", "รายงาน")
+    api.downloadFile("/api/registration/pdf/" + id + "?type=download", "รายงาน")
       .then((res) => {
         const link = document.createElement("a");
         link.href = res;

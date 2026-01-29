@@ -81,7 +81,7 @@ const LoanOfficer: React.FC = () => {
     }
 
     const handelDownloadFile = (data: ILoanOfficerRes) => {
-        api.downloadFile("/api/registeration/get-file-dbd/" + data.requestFormId, 'รายงาน')
+        api.downloadFile("/api/registration/get-file-dbd/" + data.requestFormId, 'รายงาน')
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
