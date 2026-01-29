@@ -111,7 +111,7 @@ export const HolidayMaster: React.FC = () => {
 
   return (
     <>
-      {false && <>
+      {/* {false && <>
         <div className="flex">
           <div className="w-full">
             <BaseForm label="วันที่">
@@ -155,7 +155,7 @@ export const HolidayMaster: React.FC = () => {
             </div>
           </div>
         </BaseForm>
-      </>}
+      </>} */}
 
       <DataTable
         header="รายการวันหยุดประจำปี"

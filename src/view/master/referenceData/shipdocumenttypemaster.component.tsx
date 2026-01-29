@@ -207,7 +207,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
   };
   return (
     <>
-      {false && <>
+      {/* {false && <>
       <div className="flex   ">
         <div className="w-full">
           <BaseForm label="เอกสารประเภทเรือ">
@@ -246,7 +246,7 @@ export const ShipDocumentTypeMaster: React.FC = () => {
           </div>
         </div>
       </BaseForm>
-      </>}
+      </>} */}
 
       <PopupDialog
         header={
