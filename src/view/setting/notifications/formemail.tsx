@@ -278,14 +278,18 @@ const EmailForm: React.FC = () => {
                                     key: "placeholderName",
                                     render: (data) => {
                                         return <div className="flex gap-[0.5rem]">
-                                            <div>
+                                            <button
+                                                type="button"
+                                                onClick={() => copy(data.placeholderName ?? "")}
+                                                className="mt-1.5 bg-transparent border-0 p-0"
+                                            >
                                                 <img
-                                                    src={"/icons/copytext-icon.svg"}
-                                                    alt="icon"
-                                                    className={`w-5 h-3.5 mt-3 cursor-pointer`}
-                                                    onClick={() => copy(data.placeholderName ?? "")}
+                                                    src="/icons/copytext-icon.svg"
+                                                    alt="copy"
+                                                    className="w-5 h-3.5"
                                                 />
-                                            </div>
+                                            </button>
+
                                             <div className="p-[0.5rem] border border-[#F0F0F0] bg-[#F0F0F0] rounded-[6px]">{data.placeholderName ?? ""}</div>
                                         </div>
                                     }

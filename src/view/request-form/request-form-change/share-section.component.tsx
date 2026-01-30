@@ -28,13 +28,17 @@ const ShareSection: React.FC<IPanelProps> = ({ header, children, defaultOpen = f
             <div
                 className="flex items-center justify-between select-none px-[20px]"
             >
-                <div className="w-full flex items-center gap-2 cursor-pointer" onClick={toggleOpen}>
+                <button
+                    type="button"
+                    className="w-full flex items-center gap-2"
+                    onClick={toggleOpen}
+                >
                     <DownOutlined
                         className={`transition-transform duration-300 ${open ? "rotate-0" : "-rotate-90"
                             } text-[13px] text-black `}
                     />
                     <h3 className="font-bold">{header}</h3>
-                </div>
+                </button>
                 {showDelete && (
                     <TooltipCustom title="ลบข้อมูล">
                         <Button
@@ -54,7 +58,7 @@ const ShareSection: React.FC<IPanelProps> = ({ header, children, defaultOpen = f
                     {children}
                 </PanelVisibilityContext.Provider>
             </div>
-        </div>
+        </div >
     );
 };
 

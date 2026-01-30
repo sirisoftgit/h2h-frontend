@@ -183,7 +183,6 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
                         data.subMenuCategorys?.map((c, cIdx) =>
                           cIdx === idx ? updatedChild : c
                         ) ?? [];
-
                       // เช็กว่าลูกทั้งหมดถูกเลือกไหม
                       const allChildrenChecked = newChildren.every(
                         (c) => c.isChecked

@@ -91,7 +91,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
     return colorGroup[shade] || colorGroup;
   };
 
-  
+
 
   const placeholderText =
     placeholder ??
@@ -228,8 +228,17 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
             />
           )}
 
-          <div className="absolute right-0 h-full w-10 flex items-center justify-center bg-[#009640] text-white rounded-r-lg"
-            onClick={() => setOpen((v) => !v)}>
+          <div
+            role="button"
+            tabIndex={0}
+            className="absolute right-0 h-full w-10 flex items-center justify-center bg-[#009640] text-white rounded-r-lg"
+            onClick={() => setOpen((v) => !v)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setOpen((v) => !v);
+              }
+            }}>
             {pickerType === "time" ? (
               <ClockCircleOutlined />
             ) : (
