@@ -114,7 +114,10 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
 
   return (
     <div>
-      <div className="bg-white border rounded-md border-gray-300">
+      <div
+        role="button"
+        tabIndex={props.disabled === true ? -1 : 0}
+        className="bg-white border rounded-md border-gray-300">
         {props.hideUploadArea !== true ? <><div
           onClick={openFileDialog}
           onDrop={(e) => {
@@ -209,7 +212,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                                   className="!w-[42px] !h-[32px]"
                                   onClick={() =>
                                     openConfirmDialog({
-                                      title: "ยันยันการลบไฟล์?",
+                                      title: "ยืนยันการลบไฟล์?",
                                       message: "ต้องการลบไฟล์ " + oldfile.name + " ใช่หรือไม่",
                                       onClose: () => { },
                                       onConfirm: () => {
@@ -260,7 +263,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                                   className="!w-[42px] !h-[32px]"
                                   onClick={() => {
                                     openConfirmDialog({
-                                      title: "ยันยันการลบไฟล์?",
+                                      title: "ยืนยันการลบไฟล์?",
                                       message: "ต้องการลบไฟล์ " + newfile.name + " ใช่หรือไม่",
                                       onClose: () => { },
                                       onConfirm: () => { setNewFiles([...newFiles.filter((_Item, newFIlesIndex) => (index !== newFIlesIndex))]) },
@@ -339,7 +342,7 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
                                 className="!w-[42px] !h-[32px]"
                                 onClick={() =>
                                   openConfirmDialog({
-                                    title: "ยันยันการลบไฟล์?",
+                                    title: "ยืนยันการลบไฟล์?",
                                     message: "ต้องการลบไฟล์ " + oldfile.name + " ใช่หรือไม่",
                                     onClose: () => { },
                                     onConfirm: () => {

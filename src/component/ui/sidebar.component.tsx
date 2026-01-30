@@ -277,14 +277,15 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                 <>
                   {submenu.children ? (
                     <>
-                      <div
-                        className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                        ${activeSubIndex === submenu.label
-                            ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent"
-                            : "text-gray-800 hover:bg-gray-200 hover:text-green-700 "
-                          } 
-                          ${level === 2 ? "font-medium" : level === 3 ? "font-normal" : ""}
-                          `}
+                      <button
+                        type="button"
+                        className={`mt-1 flex w-full rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] transition-all duration-200
+    ${activeSubIndex === submenu.label
+                            ? "bg-transparent"
+                            : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
+                          }
+    ${level === 2 ? "font-medium" : level === 3 ? "font-normal" : ""}
+  `}
                         onClick={() => handleSubClick(submenu.label)}
                       >
                         <p
@@ -299,13 +300,15 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                             className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeSubIndex === submenu.label
                               ? "rotate-180"
                               : ""
-                              } ${activeSubIndex === submenu.label
-                                ? /*"filter invert"*/ ""
-                                : ""
-                              }`}
+                              } ${activeSubIndex === submenu.label ? "filter invert" : ""}`
+
+                              // ${activeSubIndex === submenu.label ตัวเก่า
+                              //? /*"filter invert"*/ ""
+                              //: ""
+                            }
                           />
                         )}
-                      </div>
+                      </button>
                       <ul className="m-0 p-0">
                         {activeSubIndex === submenu.label &&
                           renderSubmenu(submenu.children, level + 1)}
@@ -341,12 +344,14 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                     <>
                       {submenu.children ? (
                         <>
-                          <div
-                            className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                        ${activeSubIndex === submenu.label
-                                ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent font-medium"
+                          <button
+                            type="button"
+                            className={`mt-1 flex w-full rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] transition-all duration-200
+    ${activeSubIndex === submenu.label
+                                ? "bg-transparent font-medium"
                                 : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                              }`}
+                              }
+  `}
                             onClick={() => handleSubClick(submenu.label)}
                           >
                             <p
@@ -363,13 +368,16 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                                 className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeSubIndex === submenu.label
                                   ? "rotate-180"
                                   : ""
-                                  } ${activeSubIndex === submenu.label
-                                    ? /*"filter invert"*/ ""
-                                    : ""
-                                  }`}
+                                  } ${activeSubIndex === submenu.label ? "filter invert" : ""}`
+
+                                  // ${activeSubIndex === submenu.label ตัวเก่า
+                                  //? /*"filter invert"*/ ""
+                                  //: ""
+
+                                }
                               />
                             )}
-                          </div>
+                          </button>
                           <ul className="m-0 p-0">
                             {activeSubIndex === submenu.label &&
                               renderSubmenu(submenu.children, level + 1)}
@@ -409,14 +417,15 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                     <>
                       {submenu.children ? (
                         <>
-                          <div
-                            className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                        ${activeSubIndex === submenu.label
-                                ? /*"bg-[#00b34e] text-[#FFFFFF]"*/ "bg-transparent font-medium"
+                          <button
+                            type="button"
+                            className={`mt-1 flex w-full rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] transition-all duration-200
+    ${activeSubIndex === submenu.label
+                                ? "bg-transparent font-medium"
                                 : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
                               }
-                              ${level === 2 ? "font-medium" : level === 3 ? "font-normal" : ""}
-                              `}
+    ${level === 2 ? "font-medium" : level === 3 ? "font-normal" : ""}
+  `}
                             onClick={() => handleSubClick(submenu.label)}
                           >
                             <p
@@ -433,13 +442,16 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                                 className={`w-[12px] h-[12px] ml-auto mr-[12px] transition-transform duration-200 translate-y-[-1px] ${activeSubIndex === submenu.label
                                   ? "rotate-180"
                                   : ""
-                                  } ${activeSubIndex === submenu.label
-                                    ? /*"filter invert"*/ ""
-                                    : ""
-                                  }`}
+                                  } ${activeSubIndex === submenu.label ? "filter invert" : ""}`
+
+                                  // ${activeSubIndex === submenu.label ตัวเก่า
+                                  //? /*"filter invert"*/ ""
+                                  //: ""
+
+                                }
                               />
                             )}
-                          </div>
+                          </button>
                           <ul className="m-0 p-0">
                             {activeSubIndex === submenu.label &&
                               renderSubmenu(submenu.children, level + 1)}
@@ -523,7 +535,15 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
             <div className="relative flex items-center">
               <div
                 ref={toggleRef}
+                role="button"
+                tabIndex={0}
                 onClick={() => setShowCard(!showCard)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault(); // กัน Space scroll
+                    setShowCard((v) => !v);
+                  }
+                }}
                 className="cursor-pointer flex items-center"
               >
                 <img
@@ -559,12 +579,14 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                   <>
                     {item.children ? (
                       <>
-                        <div
-                          className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                  ${activeIndex === index
+                        <button
+                          type="button"
+                          className={`mt-1 flex w-full rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] transition-all duration-200
+    ${activeIndex === index
                               ? "bg-[#009640] text-[#FFFFFF]"
                               : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                            }`}
+                            }
+  `}
                           onClick={() => handleClick(index)}
                         >
                           {item.icon ? (
@@ -591,7 +613,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                                 } ${activeIndex === index ? "filter invert" : ""}`}
                             />
                           )}
-                        </div>
+                        </button>
                         <ul className="m-0 p-0">
                           {item.children &&
                             activeIndex === index &&
@@ -634,12 +656,14 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                       <>
                         {item.children ? (
                           <>
-                            <div
-                              className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                  ${activeIndex === index
+                            <button
+                              type="button"
+                              className={`mt-1 flex w-full rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] transition-all duration-200
+    ${activeIndex === index
                                   ? "bg-[#009640] text-[#FFFFFF]"
                                   : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                                }`}
+                                }
+  `}
                               onClick={() => handleClick(index)}
                             >
                               {item.icon ? (
@@ -667,7 +691,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                                     }`}
                                 />
                               )}
-                            </div>
+                            </button>
                             <ul className="m-0 p-0">
                               {item.children &&
                                 activeIndex === index &&
@@ -712,12 +736,14 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                       <>
                         {item.children ? (
                           <>
-                            <div
-                              className={`mt-1 flex rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] cursor-pointer transition-all duration-200 
-                  ${activeIndex === index
+                            <button
+                              type="button"
+                              className={`mt-1 flex w-full rounded-[10px] overflow-hidden items-center gap-[8px] pl-4 pr-4 py-[10px] text-[14px] transition-all duration-200
+    ${activeIndex === index
                                   ? "bg-[#009640] text-[#FFFFFF]"
                                   : "text-gray-800 hover:bg-gray-200 hover:text-green-700"
-                                }`}
+                                }
+  `}
                               onClick={() => handleClick(index)}
                             >
                               {item.icon ? (
@@ -745,7 +771,7 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
                                     }`}
                                 />
                               )}
-                            </div>
+                            </button>
                             <ul className="m-0 p-0">
                               {item.children &&
                                 activeIndex === index &&

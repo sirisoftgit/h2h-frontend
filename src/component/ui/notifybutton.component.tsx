@@ -150,10 +150,20 @@ const NotifyButton: React.FC = () => {
 
     return (<div className="mr-1 w-[40px] h-[40px]">
         <div className="relative w-full h-full">
-            <div className="hover:bg-[#F5F5F5] rounded-full w-full h-full flex items-center justify-center cursor-pointer" onClick={() => {
-                setShowNotify(!showNotify)
-            }}
-                ref={toggleRef}>
+            <div
+                role="button"
+                tabIndex={0}
+                className="hover:bg-[#F5F5F5] rounded-full w-full h-full flex items-center justify-center cursor-pointer"
+                onClick={() => {
+                    setShowNotify(!showNotify)
+                }}
+                ref={toggleRef}
+                onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setShowNotify((v) => !v);
+                    }
+                }}>
                 <img
                     src="/iconsidebar/notify.svg"
                     alt="notify"
@@ -179,20 +189,37 @@ const NotifyButton: React.FC = () => {
                             <div ref={listRef} id="notify-list-area" className="hide-scrollbar max-h-[min(60vh,600px)] overflow-y-scroll ">
                                 <div className="grid grid-cols-1">
                                     {currentNotify.map((noti, index) => {
-                                        return <div key={index} className={`${!noti.isRead ? "bg-[#DBFFEB]" : "bg-[#FFFFFF]"} p-[1rem] flex gap-[0.5rem] cursor-pointer border-b border-[#E2E8F0]`}
+                                        return <button
+                                            key={index}
+                                            type="button"
+                                            className={`${!noti.isRead ? "bg-[#DBFFEB]" : "bg-[#FFFFFF]"} p-[1rem] flex gap-[0.5rem] w-full text-left border-b border-[#E2E8F0] hover:bg-[#F5F5F5]`}
                                             onClick={() => {
                                                 setShowNotify(false);
                                                 handleSetRead(noti);
-                                                UserNotificationService.markAsRead([noti.notificationId]).then(res => { }).catch(() => { });
-                                                console.log('currentUserData.employeeId', currentUserData.employeeId)
-                                                if (noti.transactionRequestForm.assignedMaker == currentUserData.employeeId || noti.transactionRequestForm.assignedChecker == currentUserData.employeeId) {
-                                                    console.log('maker-checker-task')
-                                                    navigate("/maker-checker-task/insuranceregistration" + (noti.transactionRequestForm.requestType === "change" ? "-change" : noti.transactionRequestForm.requestType === "cancel" ? "-cancel" : "") + "/" + noti.transactionRequestForm.requestFormId)
-                                                } else if (noti.transactionRequestForm.assignedRm1 == currentUserData.employeeId || noti.transactionRequestForm.assignedRm2 == currentUserData.employeeId) {
-                                                    console.log('request-form')
-                                                    navigate("/request-form/insuranceregistration" + (noti.transactionRequestForm.requestType === "change" ? "-change" : noti.transactionRequestForm.requestType === "cancel" ? "-cancel" : "") + "/" + noti.transactionRequestForm.requestFormId)
+                                                UserNotificationService.markAsRead([noti.notificationId]).catch(() => { });
+
+                                                const suffix =
+                                                    noti.transactionRequestForm.requestType === "change"
+                                                        ? "-change"
+                                                        : noti.transactionRequestForm.requestType === "cancel"
+                                                            ? "-cancel"
+                                                            : "";
+
+                                                const id = noti.transactionRequestForm.requestFormId;
+
+                                                if (
+                                                    noti.transactionRequestForm.assignedMaker === currentUserData.employeeId ||
+                                                    noti.transactionRequestForm.assignedChecker === currentUserData.employeeId
+                                                ) {
+                                                    navigate(`/maker-checker-task/insuranceregistration${suffix}/${id}`);
+                                                } else if (
+                                                    noti.transactionRequestForm.assignedRm1 === currentUserData.employeeId ||
+                                                    noti.transactionRequestForm.assignedRm2 === currentUserData.employeeId
+                                                ) {
+                                                    navigate(`/request-form/insuranceregistration${suffix}/${id}`);
                                                 }
-                                            }}>
+                                            }}
+                                        >
                                             <img
                                                 src={"/icons/" + noti.inAppNotification.iconPath + ".svg"}
                                                 alt={noti.inAppNotification.iconPath}
@@ -200,22 +227,14 @@ const NotifyButton: React.FC = () => {
                                             />
                                             <div className="flex-1 min-w-0 ">
                                                 <p className="font-bold text-[#FF383C] text-[14px]">{noti.inAppNotification.inAppNotificationName}</p>
-                                                <textarea
-                                                    ref={(el) => {
-                                                        if (el) {
-                                                            el.style.height = "auto";
-                                                            el.style.height = el.scrollHeight + "px";
-                                                        }
-                                                    }}
-                                                    className="text-[14px] w-full cursor-pointer focus:outline-none focus:ring-0 focus:ring-offset-0 hide-scrollbar overflow-hidden"
-                                                    readOnly
-                                                    value={noti.message}
-                                                    style={{ resize: "none", background: "transparent" }}
-                                                />
+                                                <div className="text-[14px] w-full whitespace-pre-wrap break-words">
+                                                    {noti.message}
+                                                </div>
+
                                                 <p className="font-bold text-[10.5px] text-right">{DateService.datetime(noti.notificationDate)}</p>
 
                                             </div>
-                                        </div>
+                                        </button>
                                     })}
                                 </div>
                             </div>

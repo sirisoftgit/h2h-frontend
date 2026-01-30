@@ -120,8 +120,8 @@ const InAppForm: React.FC = () => {
                     navigate("/setting/notifications/list");
                 },
                 onClose: () => { }
-                })
-        }else{
+            })
+        } else {
             navigate("/setting/notifications/list");
         }
     }
@@ -274,7 +274,7 @@ const InAppForm: React.FC = () => {
                                                 placeholder="เนื้อหา"
                                                 value={inAppForm.body}
                                                 onChange={(e) => handleChange("body", e)}
-                                                maxLength = {200}
+                                                maxLength={200}
                                                 required
                                                 submited={submited}
                                             />
@@ -298,14 +298,17 @@ const InAppForm: React.FC = () => {
                                     key: "replacementword",
                                     render: (data) => {
                                         return <div className="flex gap-[0.5rem]">
-                                            <div>
+                                            <button
+                                                type="button"
+                                                onClick={() => copy(data.placeholderName ?? "")}
+                                                className="mt-1.5 bg-transparent border-0 p-0"
+                                            >
                                                 <img
-                                                    src={"/icons/copytext-icon.svg"}
-                                                    alt="icon"
-                                                    className={`w-5 h-3.5 mt-3 cursor-pointer`}
-                                                    onClick={() => copy(data.placeholderName ?? "")}
+                                                    src="/icons/copytext-icon.svg"
+                                                    alt="copy"
+                                                    className="w-5 h-3.5"
                                                 />
-                                            </div>
+                                            </button>
                                             <div className="p-[0.5rem] border border-[#F0F0F0] bg-[#F0F0F0] rounded-[6px]">{data.placeholderName}</div>
                                         </div>
                                     }
@@ -317,13 +320,13 @@ const InAppForm: React.FC = () => {
 
                 <div className="flex justify-end gap-3 mt-8 px-4">
                     <div className="w-[90px] h-[40px]">
-                      <Button
+                        <Button
                             text="ย้อนกลับ"
                             bgColor={`${COLORS.BLACK[500]}`}
                             textColor="#ffffffff"
                             className="w-[140px] h-[34px]"
                             onClick={handleCancel}
-                            
+
                         />
                     </div>
                     <div className="w-[90px] h-[40px]">

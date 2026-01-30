@@ -612,6 +612,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 policyData.assetItemMachine?.forEach((data, index) => {
                     if (!data) return push(`assetItemMachine[${index}]`);
 
+                    console.log("s" , data)
+
                     // --- base required fields ---
                     if (!data.machineryList) push(`assetItemMachine[${index}].machineryList`);
                     if (!data.machineryType) push(`assetItemMachine[${index}].machineryType`);
@@ -1007,7 +1009,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
         if (currentEditTarget.includes(11)) {
             if (debtBuffer.individualInfo) debtBuffer.individualInfo.lastNameTh = debtorDataChange.individualInfo?.lastNameTh
         }
-        debtBuffer.individualInfo
+        // debtBuffer.individualInfo
 
         if (currentEditTarget.includes(13)) {
             if (debtBuffer.juristicInfo) debtBuffer.juristicInfo.juristicNameTh = debtorDataChange.juristicInfo?.juristicNameTh
@@ -1116,7 +1118,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
         if (currentEditTarget.includes(11)) {
             if (debtBuffer.individualInfo) debtBuffer.individualInfo.lastNameTh = debtorDataChange.individualInfo?.lastNameTh
         }
-        debtBuffer.individualInfo
+        // debtBuffer.individualInfo
 
         if (currentEditTarget.includes(13)) {
             if (debtBuffer.juristicInfo) debtBuffer.juristicInfo.juristicNameTh = debtorDataChange.juristicInfo?.juristicNameTh
