@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import BaseForm from "../../../component/ui/baseform.component";
 import InputText from "../../../component/ui/inputtext.component";
 import DatePicker from "../../../component/ui/datepicker.component";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import { ICreditProps } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
 import InputNumberFormat from "../../../component/ui/inputnumber.component";
@@ -152,6 +152,7 @@ export const Customercreditform: React.FC<Props> = ({
             required
             submited={submited}
             disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
+            maxDate={dayjs()}
           />
         </div>
       </BaseForm>

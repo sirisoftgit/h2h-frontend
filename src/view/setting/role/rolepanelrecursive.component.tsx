@@ -75,14 +75,15 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
     itemId?: number,
   ): IMenuCategoryView => {
     if (itemIndex !== undefined) {
-        if (checked && isToggle) {
-          node.toggle = itemId
-        }else{
-          node.toggle =undefined
-        }
+      if (checked && isToggle) {
+        node.toggle = itemId
+      } else {
+        node.toggle = undefined
+      }
       const newItems = node.menuItem.map((item, idx) =>
-        idx === itemIndex ? { 
-          ...item, isChecked: checked ?? false } : item
+        idx === itemIndex ? {
+          ...item, isChecked: checked ?? false
+        } : item
       );
 
       const allChildrenChecked =
@@ -122,9 +123,9 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
 
   if (toggleItem) {
     data.toggle = toggleItem.menuItemId
-    console.log('data.toggle',data.toggle)
-    console.log('toggleItem',toggleItem.menuItemName)
-    console.log('data.menuItem?',data.menuItem)
+    console.log('data.toggle', data.toggle)
+    console.log('toggleItem', toggleItem.menuItemName)
+    console.log('data.menuItem?', data.menuItem)
   }
   return (
     <div
@@ -134,16 +135,23 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
       {isCategory(data) && (
         <div>
           <div
+            role="button"
+            tabIndex={0}
             className={`flex items-center justify-between select-none px-4 py-3 relative cursor-pointer
             }`}
             style={{ color: colorText[level - 1], fontWeight: 500 }}
             onClick={toggleOpen}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault(); // กัน Space scroll
+                toggleOpen();
+              }
+            }}
           >
             <div className="flex items-center gap-2">
               <DownOutlined
-                className={`transition-transform font-bold ${
-                  data.checkOpen ? "rotate-0" : "-rotate-90"
-                } text-[13px]`}
+                className={`transition-transform font-bold ${data.checkOpen ? "rotate-0" : "-rotate-90"
+                  } text-[13px]`}
                 style={{ color: colorText[level - 1] }}
               />
               <span>{data.menuCategoryName}</span>
@@ -151,14 +159,16 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
             <div
               className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3"
               onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+              role="presentation"
             >
               {!data.isHide && (
-              <Checkbox
-                bgColor={COLORS.SPECIAL.OCEAN_BLUE}
-                checked={data.isChecked}
-                onChange={(checked) => handleParentCheck(checked)}
-                disabled={disabled}
-              />
+                <Checkbox
+                  bgColor={COLORS.SPECIAL.OCEAN_BLUE}
+                  checked={data.isChecked}
+                  onChange={(checked) => handleParentCheck(checked)}
+                  disabled={disabled}
+                />
               )}
             </div>
           </div>
@@ -209,37 +219,39 @@ const RolePanelRecursive: React.FC<IPanelProps> = ({
       {/* แสดง MenuItems */}
       {data.checkOpen &&
         data.menuItem?.map((item, idx) => {
-            //  if(item.isChecked && item.isToggle){
-            //     data.toggle = idx
-            //   }
-          return(
-          <div
-            key={`item-${item.menuItemId}-${idx}`}
-            className={`flex items-center justify-between select-none px-4 py-3 relative  "opacity-50 cursor-not-allowed" : "cursor-pointer"
-            }`}
-            style={{
-              color: colorText[level + 1],
-              backgroundColor: item.bgColor || "#fff",
-            }}
-          >
-            <span style={{ marginLeft: 8 }}>{item.menuItemName}</span>
+          //  if(item.isChecked && item.isToggle){
+          //     data.toggle = idx
+          //   }
+          return (
             <div
-              className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3"
-              onClick={(e) => e.stopPropagation()}
+              key={`item-${item.menuItemId}-${idx}`}
+              className={`flex items-center justify-between select-none px-4 py-3 relative  "opacity-50 cursor-not-allowed" : "cursor-pointer"
+            }`}
+              style={{
+                color: colorText[level + 1],
+                backgroundColor: item.bgColor || "#fff",
+              }}
             >
-              <Checkbox
-                bgColor={COLORS.SPECIAL.OCEAN_BLUE}
-                checked={item.isChecked}
-                disabled={disabled || (data.toggle != item.menuItemId && data.toggle != undefined)}
-                onChange={(checked) => {
-                  const updated = toggleCheckChild(data, -1, idx, checked,item.isToggle,item.menuItemId);
-                  onChange?.(updated);
-                }}
-              />
+              <span style={{ marginLeft: 8 }}>{item.menuItemName}</span>
+              <div
+                className="flex justify-center items-center absolute left-2/3 top-2/3 transform -translate-x-2/3 -translate-y-2/3"
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
+                role="presentation"
+              >
+                <Checkbox
+                  bgColor={COLORS.SPECIAL.OCEAN_BLUE}
+                  checked={item.isChecked}
+                  disabled={disabled || (data.toggle != item.menuItemId && data.toggle != undefined)}
+                  onChange={(checked) => {
+                    const updated = toggleCheckChild(data, -1, idx, checked, item.isToggle, item.menuItemId);
+                    onChange?.(updated);
+                  }}
+                />
+              </div>
             </div>
-          </div>
-        )
-})}
+          )
+        })}
     </div>
   );
 };
