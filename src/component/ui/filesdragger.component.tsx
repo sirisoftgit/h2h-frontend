@@ -115,34 +115,35 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
   return (
     <div>
       <div
-        role="button"
-        tabIndex={props.disabled === true ? -1 : 0}
         className="bg-white border rounded-md border-gray-300">
-        {props.hideUploadArea !== true ? <><div
-          onClick={openFileDialog}
-          onDrop={(e) => {
-            if (props.disabled === true) { return }
-            e.preventDefault();
-            setIsDragging(false);
-            const f = e.dataTransfer.files
-            if (f) handleFile(f);
-          }}
-          onDragOver={(e) => {
-            if (props.disabled === true) { return }
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          className={`flex flex-col justify-center items-center h-[200px] rounded-md cursor-pointer transition 
+        {props.hideUploadArea !== true ? <>
+          <div
+            role="button"
+            tabIndex={props.disabled === true ? -1 : 0}
+            onClick={openFileDialog}
+            onDrop={(e) => {
+              if (props.disabled === true) { return }
+              e.preventDefault();
+              setIsDragging(false);
+              const f = e.dataTransfer.files
+              if (f) handleFile(f);
+            }}
+            onDragOver={(e) => {
+              if (props.disabled === true) { return }
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            className={`flex flex-col justify-center items-center h-[200px] rounded-md cursor-pointer transition 
           ${(isDragging && (props.disabled !== true)) ? "bg-gray-100 border-blue-500 border" : "border border-transparent"} `}
-        >
-          <img src="/icons/upload.svg" />
+          >
+            <img src="/icons/upload.svg" />
 
-          <p className="text-gray-400 mt-6">Drag and drop files here.</p>
+            <p className="text-gray-400 mt-6">Drag and drop files here.</p>
 
-          {<p className="text-red-500 text-sm mt-2 mb-8">* แนบไฟล์ได้เฉพาะไฟล์สกุล PDF และมีขนาดไม่เกิน 20 MB</p>}
+            {<p className="text-red-500 text-sm mt-2 mb-8">* แนบไฟล์ได้เฉพาะไฟล์สกุล PDF และมีขนาดไม่เกิน 20 MB</p>}
 
-        </div>
+          </div>
           {
             ((newFiles.length > 0) || (oldFiles.length > 0)) && <div className="p-[1rem]">
               <div className="w-full bg-white border rounded-md border-gray-300 overflow-hidden">
