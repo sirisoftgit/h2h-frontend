@@ -82,19 +82,52 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
     setAssetsHasData(result);
   }, [value]);
 
-  const handleChange = <K extends keyof IFormData>(
-    key: K,
-    data: IFormData[K]
-  ) => {
-    // const copyArray = assetsHasData[key];
-    // copyArray[index] = data;
-    // setAssetsHasData({ ...assetsHasData, [key]: copyArray });
+  const handleChange = <K extends keyof IFormData>(key: K, data: IFormData[K]) => {
 
-    onChange?.({
+    const nextValue: Partial<IFormData> = {
       ...value,
       [key]: data,
+    };
+
+
+    const inventory =
+      key === "assetItemInventoryGoods"
+        ? ((data as IAssetItemInventoryGoods[]) ?? [])
+        : (nextValue.assetItemInventoryGoods ?? []);
+
+
+    let x = nextValue.assetItemClaimRight ?? [];
+
+    if (inventory.length > 0) {
+      const invSumasset = inventory.reduce(
+        (acc, cur) => acc + (Number(cur.assetBahtAmount) || 0),
+        0
+      );
+
+      const invSumguarantee = inventory.reduce(
+        (acc, cur) => acc + (Number(cur.guaranteeBahtAmount) || 0),
+        0
+      );
+
+      if (x.length > 0) {
+        x = x.map((item, idx) =>
+          idx === 0
+            ? { ...item, assetBahtAmount: invSumasset, guaranteeBahtAmount: invSumguarantee }
+            : item
+        );
+      }
+    }
+
+    // 4) ส่งออก
+    onChange?.({
+      ...nextValue,
+      assetItemClaimRight: x,
     });
   };
+
+
+
+
 
   const items = [
     "เงินฝาก",
