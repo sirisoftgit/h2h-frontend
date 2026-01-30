@@ -293,9 +293,18 @@ export default function DataTable<
                     style={{ maxWidth: col.width, width: col.width }}
                   >
                     <div
+                      role="button"
+                      tabIndex={col.sort ? 0 : -1}
                       className="flex items-center justify-start gap-[10px]"
                       onClick={() => {
                         if (col.sort) {
+                          handleSortChange(col.key);
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (!col.sort) return;
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault(); 
                           handleSortChange(col.key);
                         }
                       }}
