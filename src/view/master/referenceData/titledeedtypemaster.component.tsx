@@ -209,7 +209,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
 
   return (
     <>
-      {false && <>
+      {/* {false && <>
       <div className="flex   ">
         <div className="w-full">
           <BaseForm label="ประเภทเอกสารสิทธิที่ดิน">
@@ -249,7 +249,7 @@ export const TitleDeedTypeMaster: React.FC = () => {
           </div>
         </div>
       </BaseForm>
-      </>}
+      </>} */}
 
       <PopupDialog
         header={

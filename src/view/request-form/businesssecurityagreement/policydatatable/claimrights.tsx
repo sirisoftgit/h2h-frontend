@@ -419,7 +419,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 }
                 required
                 submited={submited || submitedlist}
-                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                disabled
               />
             </BaseForm>
 
@@ -439,7 +439,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 onChange={(e) =>
                   handleChange("guaranteeBahtAmount", Number(e) || 0)
                 }
-                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                disabled
               />
             </BaseForm>
 

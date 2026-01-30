@@ -135,6 +135,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
             current[path[path.length - 1]] = value;
             return newData;
+
         });
     };
 
@@ -733,7 +734,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 if (currentEditTarget.includes(11)) {
                     if (debtBuffer.individualInfo) debtBuffer.individualInfo.lastNameTh = debtorDataChange.individualInfo?.lastNameTh
                 }
-                debtBuffer.individualInfo
+                // debtBuffer.individualInfo
 
                 if (currentEditTarget.includes(13)) {
                     if (debtBuffer.juristicInfo) debtBuffer.juristicInfo.juristicNameTh = debtorDataChange.juristicInfo?.juristicNameTh
@@ -763,6 +764,13 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     }
                     if (currentEditTarget.includes(3)) {
                         guarantor.address = guarantorDataChange[index].address
+                    }
+                    if (currentEditTarget.includes(3)) {
+                        guarantor.juristicInfo = {
+                            ...guarantor.juristicInfo,
+                            juristicSignatory:
+                                guarantorDataChange[index].juristicInfo?.juristicSignatory ?? []
+                        };
                     }
                     guarantor.collateralOwnerInfoId = guarantorDataChange[index].collateralOwnerInfoId
                     guarantor.individualInfo = { ...guarantor.individualInfo, individualId: guarantorDataChange[index].individualInfo?.individualId }
@@ -805,9 +813,11 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 };
 
                 if (saveMode === "draft" || saveMode === "cancel" || saveMode === "save approve") {
-                    let forceMode: "save" | "draft" | "cancel" | "reject" = saveMode === "save approve" ? "save" :
-                        saveMode === "cancel" ? "cancel" :
-                            saveMode === "draft" ? "draft" : "draft"
+                    let forceMode: "save" | "draft" | "cancel" | "reject" = "draft";
+
+                    if (saveMode === "save approve") forceMode = "save";
+                    else if (saveMode === "cancel") forceMode = "cancel";
+                    else if (saveMode === "draft") forceMode = "draft";
 
                     RequestFormService.putRegistrationModeChange(forceMode, payload)
                         .then(() => {
