@@ -128,6 +128,13 @@ const FilesDragger = forwardRef((props: FilesDraggerProps, ref) => {
               const f = e.dataTransfer.files
               if (f) handleFile(f);
             }}
+            onKeyDown={(e) => {
+              if (props.disabled === true) return;
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault(); // กัน Space scroll
+                openFileDialog();
+              }
+            }}
             onDragOver={(e) => {
               if (props.disabled === true) { return }
               e.preventDefault();
