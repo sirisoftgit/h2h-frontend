@@ -20,7 +20,7 @@ interface Props {
     status: number
 }
 
-const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submited, isEdit , status }) => {
+const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submited, isEdit, status }) => {
     const { success, error } = useToast();
     const { showLoading, hideLoading } = useLoading();
 
@@ -308,12 +308,29 @@ const PersonalAddressForm: React.FC<Props> = ({ onChange, mode, value, id, submi
                         value?.address?.districtId ??
                         undefined
                     }
-                    onChange={(val) =>
-                        handleChange(
-                            ["address", "districtId"],
-                            val
-                        )
-                    }
+                    // onChange={(val) =>
+                    //     handleChange(
+                    //         ["address", "districtId"],
+                    //         val
+                    //     )
+                    // }
+                    onChange={(val, data) => {
+                        if (data) {
+                            handleChange(null, [
+                                { path: ["address", "districtId"], value: data.districtId },
+                                { path: ["address", "subDistrictId"], value: undefined },
+                                { path: ["address", "postalCode"], value: undefined },
+                            ]);
+                            setDistrictTypeDropDown([]);
+                        } else {
+                            handleChange(null, [
+                                { path: ["address", "districtId"], value: undefined },
+                                { path: ["address", "subDistrictId"], value: undefined },
+                                { path: ["address", "postalCode"], value: undefined },
+                            ]);
+                            setDistrictTypeDropDown([]);
+                        }
+                    }}
                     labelKey="dbdDistrictName"
                     valueKey="districtId"
                     placeholder="เลือกอำเภอ/เขต"

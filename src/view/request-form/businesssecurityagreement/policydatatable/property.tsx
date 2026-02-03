@@ -288,7 +288,6 @@ export const Property: React.FC<IPropertyProps> = ({
             || !selectedProperty?.address?.provinceId
             || !selectedProperty?.address?.districtId
             || !selectedProperty?.address?.subDistrictId
-            || !selectedProperty?.address?.postalCode
             || !selectedProperty?.registraName
             || !selectedProperty?.propertyDocumentTypeId
         ) {
@@ -332,7 +331,7 @@ export const Property: React.FC<IPropertyProps> = ({
             (docType === 5 || docType === 6) &&
             (
                 !selectedProperty.buildingNumber ||
-                !selectedProperty.parcelBookNumber ||
+                !selectedProperty.totalAreaSquareMetreQuantity ||
                 !selectedProperty.buildingName
             )) {
             return
@@ -480,7 +479,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                             (docType === 5 || docType === 6) &&
                                             (
                                                 (data.buildingNumber || 0) == 0 ||
-                                                (data.parcelBookNumber || 0) == 0 ||
+                                                (data.totalAreaSquareMetreQuantity || 0) == 0 ||
                                                 (data.buildingName || 0) == 0
                                             )
                                         ) ||

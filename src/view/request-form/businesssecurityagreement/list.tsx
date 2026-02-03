@@ -1116,11 +1116,11 @@ const InsuranceregistrationPage: React.FC = () => {
           )
         }
 
-        if (!data.address?.postalCode) {
-          errorInput.push(
-            `assetItemProperty[${index}].address.postalCode`
-          )
-        }
+        // if (!data.address?.postalCode) {
+        //   errorInput.push(
+        //     `assetItemProperty[${index}].address.postalCode`
+        //   )
+        // }
 
         if (!data.registraName) {
           errorInput.push(
@@ -1186,8 +1186,8 @@ const InsuranceregistrationPage: React.FC = () => {
           if (!data.buildingNumber) {
             errorInput.push(`assetItemProperty[${index}].buildingNumber`);
           }
-          if (!data.parcelBookNumber) {
-            errorInput.push(`assetItemProperty[${index}].parcelBookNumber`);
+          if (!data.totalAreaSquareMetreQuantity) {
+            errorInput.push(`assetItemProperty[${index}].totalAreaSquareMetreQuantity`);
           }
           if (!data.buildingName) {
             errorInput.push(`assetItemProperty[${index}].buildingName`);

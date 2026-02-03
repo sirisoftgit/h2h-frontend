@@ -146,6 +146,19 @@ const NotifyButton: React.FC = () => {
         UserNotificationService.markAsReadAll().then(res => { }).catch(() => { });
     }
 
+    const iconClassMap: Record<string, string> = {
+        "close-circle-fill": "text-[#FF383C]",
+        "user-unfollow-fill": "text-[#FF383C]",
+
+        "user-follow-fill": "text-[#34C759]",
+        "checkbox-circle-fill": "text-[#34C759]",
+
+        "draft-fill": "text-[#0088FF]",
+
+        "file-list-3-fill": "text-[#FFCC00]",
+    };
+
+
     console.log("current", currentNotify.length)
 
     return (<div className="mr-1 w-[40px] h-[40px]">
@@ -226,7 +239,12 @@ const NotifyButton: React.FC = () => {
                                                 className="w-[42px] h-[42px] translate-y-[0%]"
                                             />
                                             <div className="flex-1 min-w-0 ">
-                                                <p className="font-bold text-[#FF383C] text-[14px]">{noti.inAppNotification.inAppNotificationName}</p>
+                                                <p
+                                                    className={`font-bold text-[14px] ${iconClassMap[noti.inAppNotification.iconPath] ?? "text-black"
+                                                        }`}
+                                                >
+                                                    {noti.inAppNotification.inAppNotificationName}
+                                                </p>
                                                 <div className="text-[14px] w-full whitespace-pre-wrap break-words">
                                                     {noti.message}
                                                 </div>

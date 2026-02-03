@@ -119,6 +119,15 @@ const InsuranceregistrationChangePage: React.FC = () => {
         ISubDistrictMaster[]
     >([]);
 
+
+    const [districtOwerDropDown, setDistrictOwerDropDown] = useState<
+        IDistrictMaster[]
+    >([]);
+
+    const [subDistrictOwerDropDown, setSubDistrictOwerDropDown] = useState<
+        ISubDistrictMaster[]
+    >([]);
+
     const location = useLocation();
     const [urlByRole, setUrlByRole] = useState("request-form")
 
@@ -336,6 +345,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         setProvinceDropDown(res.provinces);
                         setDistrictTypeDropDown(res.districts);
                         setSubDistrictDropDown(res.subDistricts);
+
+                        setDistrictOwerDropDown(res.districts);
+                        setSubDistrictOwerDropDown(res.subDistricts);
                         // setNationalityDropDown(res.countryClass);
                         setPrefixTypeDropDown(res.prefixs)
                         // setJuristicTypeDropDown(res.juristic)
@@ -353,6 +365,10 @@ const InsuranceregistrationChangePage: React.FC = () => {
         handleGetData();
     }, [assetId]);
 
+    const lastKeyRef = useRef<string>("");
+    const lastSubKeyRef = useRef<string>("");
+    const lastGuarDistrictKeyRef = useRef<string>("");
+    const lastGuarSubDistrictKeyRef = useRef<string>("");
 
     useEffect(() => {
         const oldProvinceId = debtorData?.address?.provinceId;
@@ -360,12 +376,23 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
         if (!oldProvinceId && !newProvinceId) return;
 
+        // key เพื่อกันยิงซ้ำโดยไม่จำเป็น
+        const key = `${oldProvinceId ?? ""}-${newProvinceId ?? ""}-${districtDropDown.length}`;
+        if (lastKeyRef.current === key) return;
+        lastKeyRef.current = key;
+
+        const shouldFetch =
+            districtDropDown.length === 0 || (newProvinceId && newProvinceId !== oldProvinceId);
+
+        if (!shouldFetch) return;
+
         (async () => {
             try {
                 const [oldRes, newRes] = await Promise.all([
                     oldProvinceId
                         ? RequestFormService.getRegistrationCreate(undefined, oldProvinceId, undefined)
                         : Promise.resolve({ districts: [] as IDistrictMaster[] }),
+
                     newProvinceId && newProvinceId !== oldProvinceId
                         ? RequestFormService.getRegistrationCreate(undefined, newProvinceId, undefined)
                         : Promise.resolve({ districts: [] as IDistrictMaster[] }),
@@ -382,9 +409,11 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 error({ title: err?.error ?? "โหลดอำเภอไม่สำเร็จ" });
             }
         })();
-    }, [debtorData?.address?.provinceId, debtorDataChange?.address?.provinceId]);
-
-
+    }, [
+        debtorData?.address?.provinceId,
+        debtorDataChange?.address?.provinceId,
+        districtDropDown.length,
+    ]);
 
     useEffect(() => {
         const oldDistrictId = debtorData?.address?.districtId;
@@ -392,12 +421,23 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
         if (!oldDistrictId && !newDistrictId) return;
 
+        // กันยิงซ้ำ (โดยเฉพาะกรณี subDistrictDropDown.length เปลี่ยนแล้ว effect วิ่งอีกรอบ)
+        const key = `${oldDistrictId ?? ""}-${newDistrictId ?? ""}-${subDistrictDropDown.length}`;
+        if (lastSubKeyRef.current === key) return;
+        lastSubKeyRef.current = key;
+
+        const shouldFetch =
+            subDistrictDropDown.length === 0 || (newDistrictId && newDistrictId !== oldDistrictId);
+
+        if (!shouldFetch) return;
+
         (async () => {
             try {
                 const [oldRes, newRes] = await Promise.all([
                     oldDistrictId
                         ? RequestFormService.getRegistrationCreate(undefined, undefined, oldDistrictId)
                         : Promise.resolve({ subDistricts: [] as ISubDistrictMaster[] }),
+
                     newDistrictId && newDistrictId !== oldDistrictId
                         ? RequestFormService.getRegistrationCreate(undefined, undefined, newDistrictId)
                         : Promise.resolve({ subDistricts: [] as ISubDistrictMaster[] }),
@@ -414,11 +454,107 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 error({ title: err?.error ?? "โหลดตำบลไม่สำเร็จ" });
             }
         })();
-    }, [debtorData?.address?.districtId, debtorDataChange?.address?.districtId]);
+    }, [
+        debtorData?.address?.districtId,
+        debtorDataChange?.address?.districtId,
+        subDistrictDropDown.length,
+    ]);
 
 
 
+    useEffect(() => {
+        const oldList = guarantorData ?? [];
+        const newList = guarantorDataChange ?? [];
 
+        const provinceIds = Array.from(
+            new Set(
+                [...oldList, ...newList]
+                    .map((p) => p?.address?.provinceId)
+                    .filter((id): id is number => !!id)
+            )
+        );
+
+        if (provinceIds.length === 0) return;
+
+        const key = `${provinceIds.join(",")}-${districtOwerDropDown.length}`;
+        if (lastGuarDistrictKeyRef.current === key) return;
+        lastGuarDistrictKeyRef.current = key;
+
+        const shouldFetch = true;
+        // ถ้าคุณอยากให้ “เปลี่ยนจังหวัดแล้วโหลดใหม่เสมอ” ให้ใช้ shouldFetch = true;
+        if (!shouldFetch) return;
+
+        (async () => {
+            try {
+                const responses = await Promise.all(
+                    provinceIds.map((provinceId) =>
+                        RequestFormService.getRegistrationCreate(undefined, provinceId, undefined)
+                    )
+                );
+
+                const merged = responses.reduce<IDistrictMaster[]>((acc, res) => {
+                    return mergeUniqueById(acc, res.districts ?? [], (d) => d.districtId);
+                }, []);
+
+                setDistrictOwerDropDown(merged);
+            } catch (err: any) {
+                error({ title: err?.error ?? "โหลดอำเภอ (ผู้ค้ำ) ไม่สำเร็จ" });
+            }
+        })();
+    }, [
+        (guarantorData ?? []).map((x) => x.address?.provinceId ?? "").join(","),
+        (guarantorDataChange ?? []).map((x) => x.address?.provinceId ?? "").join(","),
+        districtOwerDropDown.length,
+    ]);
+
+
+    useEffect(() => {
+        const oldList = guarantorData ?? [];
+        const newList = guarantorDataChange ?? [];
+
+        const districtIds = Array.from(
+            new Set(
+                [...oldList, ...newList]
+                    .map((p) => p?.address?.districtId)
+                    .filter((id): id is number => !!id)
+            )
+        );
+
+        if (districtIds.length === 0) return;
+
+        const key = `${districtIds.join(",")}-${subDistrictOwerDropDown.length}`;
+        if (lastGuarSubDistrictKeyRef.current === key) return;
+        lastGuarSubDistrictKeyRef.current = key;
+
+        const shouldFetch = true;
+        // ถ้าอยากให้เปลี่ยนอำเภอแล้วโหลดใหม่เสมอ: const shouldFetch = true;
+        if (!shouldFetch) return;
+
+        (async () => {
+            try {
+                const responses = await Promise.all(
+                    districtIds.map((districtId) =>
+                        RequestFormService.getRegistrationCreate(undefined, undefined, districtId)
+                    )
+                );
+
+                const merged = responses.reduce<ISubDistrictMaster[]>((acc, res) => {
+                    return mergeUniqueById(acc, res.subDistricts ?? [], (s) => s.subDistrictId);
+                }, []);
+
+                setSubDistrictOwerDropDown(merged);
+            } catch (err: any) {
+                error({ title: err?.error ?? "โหลดตำบล (ผู้ค้ำ) ไม่สำเร็จ" });
+            }
+        })();
+    }, [
+        (guarantorData ?? []).map((x) => x.address?.districtId ?? "").join(","),
+        (guarantorDataChange ?? []).map((x) => x.address?.districtId ?? "").join(","),
+        subDistrictOwerDropDown.length,
+    ]);
+
+
+    console.log("subDistrictOwerDropDown", subDistrictOwerDropDown);
 
 
     const handleConfirmDelete = (section: number) => {
@@ -612,7 +748,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                 policyData.assetItemMachine?.forEach((data, index) => {
                     if (!data) return push(`assetItemMachine[${index}]`);
 
-                    console.log("s" , data)
+                    console.log("s", data)
 
                     // --- base required fields ---
                     if (!data.machineryList) push(`assetItemMachine[${index}].machineryList`);
@@ -1238,6 +1374,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
     };
 
     const getDistrictName = (id?: number) => {
+        console.log("districtDropDown =", districtDropDown.find(d => d.districtId === id)?.dbdDistrictName ?? "-");
         if (!id) return "-";
         return districtDropDown.find(d => d.districtId === id)?.dbdDistrictName ?? "-";
     };
@@ -1245,6 +1382,17 @@ const InsuranceregistrationChangePage: React.FC = () => {
     const getSubDistrictName = (id?: number) => {
         if (!id) return "-";
         return subDistrictDropDown.find(s => s.subDistrictId === id)?.dbdSubDistrictName ?? "-";
+    };
+
+    const getOwerDistrictName = (id?: number) => {
+        console.log("districtOwerDropDown =", districtOwerDropDown.find(d => d.districtId === id)?.dbdDistrictName ?? "-");
+        if (!id) return "-";
+        return districtOwerDropDown.find(d => d.districtId === id)?.dbdDistrictName ?? "-";
+    };
+
+    const getOwerSubDistrictName = (id?: number) => {
+        if (!id) return "-";
+        return subDistrictOwerDropDown.find(s => s.subDistrictId === id)?.dbdSubDistrictName ?? "-";
     };
 
 
@@ -1433,9 +1581,37 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                         {guarantorData[index].address?.village !== personInfo.address?.village ? <p>หมู่บ้าน แก้ไขจากเดิม {guarantorData[index].address?.village ?? "-"} เป็น {personInfo.address?.village ?? "-"}</p> : <></>}
                                                         {guarantorData[index].address?.alley !== personInfo.address?.alley ? <p>ตรอก/ซอย แก้ไขจากเดิม {guarantorData[index].address?.alley ?? "-"} เป็น {personInfo.address?.alley ?? "-"}</p> : <></>}
                                                         {guarantorData[index].address?.road !== personInfo.address?.road ? <p>ถนน แก้ไขจากเดิม {guarantorData[index].address?.road ?? "-"} เป็น {personInfo.address?.road ?? "-"}</p> : <></>}
-                                                        {guarantorData[index].address?.provinceId !== personInfo.address?.provinceId ? <p>จังหวัด แก้ไขจากเดิม {guarantorData[index].address?.provinceId ?? "-"} เป็น {personInfo.address?.provinceId ?? "-"}</p> : <></>}
-                                                        {guarantorData[index].address?.districtId !== personInfo.address?.districtId ? <p>อำเภอ/เขต แก้ไขจากเดิม {guarantorData[index].address?.districtId ?? "-"} เป็น {personInfo.address?.districtId ?? "-"}</p> : <></>}
-                                                        {guarantorData[index].address?.subDistrictId !== personInfo.address?.subDistrictId ? <p>ตำบล/แขวง แก้ไขจากเดิม {guarantorData[index].address?.subDistrictId ?? "-"} เป็น {personInfo.address?.subDistrictId ?? "-"}</p> : <></>}
+                                                        {/* {guarantorData[index].address?.provinceId !== personInfo.address?.provinceId ? <p>จังหวัด แก้ไขจากเดิม {guarantorData[index].address?.provinceId ?? "-"} เป็น {personInfo.address?.provinceId ?? "-"}</p> : <></>} */}
+                                                        {guarantorData[index].address?.provinceId !== personInfo.address?.provinceId && (
+                                                            <p>
+                                                                จังหวัด แก้ไขจากเดิม{" "}
+                                                                {getProvinceName(guarantorData[index].address?.provinceId)}{" "}
+                                                                เป็น{" "}
+                                                                {getProvinceName(personInfo.address?.provinceId)}
+                                                            </p>
+                                                        )}
+
+                                                        {guarantorData[index].address?.districtId !== personInfo.address?.districtId && (
+                                                            <p>
+                                                                อำเภอ/เขต แก้ไขจากเดิม{" "}
+                                                                {getOwerDistrictName(guarantorData[index].address?.districtId)}{" "}
+                                                                เป็น{" "}
+                                                                {getOwerDistrictName(personInfo.address?.districtId)}
+                                                            </p>
+                                                        )}
+
+
+                                                        {guarantorData[index].address?.subDistrictId !== personInfo.address?.subDistrictId && (
+                                                            <p>
+                                                                ตำบล/แขวง แก้ไขจากเดิม{" "}
+                                                                {getOwerSubDistrictName(guarantorData[index].address?.subDistrictId)}{" "}
+                                                                เป็น{" "}
+                                                                {getOwerSubDistrictName(personInfo.address?.subDistrictId)}
+                                                            </p>
+                                                        )}
+
+                                                        {/* {guarantorData[index].address?.districtId !== personInfo.address?.districtId ? <p>อำเภอ/เขต แก้ไขจากเดิม {guarantorData[index].address?.districtId ?? "-"} เป็น {personInfo.address?.districtId ?? "-"}</p> : <></>}
+                                                        {guarantorData[index].address?.subDistrictId !== personInfo.address?.subDistrictId ? <p>ตำบล/แขวง แก้ไขจากเดิม {guarantorData[index].address?.subDistrictId ?? "-"} เป็น {personInfo.address?.subDistrictId ?? "-"}</p> : <></>} */}
                                                         {guarantorData[index].address?.postalCode !== personInfo.address?.postalCode ? <p>รหัสไปรษณีย์ แก้ไขจากเดิม {guarantorData[index].address?.postalCode ?? "-"} เป็น {personInfo.address?.postalCode ?? "-"}</p> : <></>}
                                                     </>
                                                 }
