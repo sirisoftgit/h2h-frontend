@@ -245,7 +245,7 @@ const NotifyButton: React.FC = () => {
                                                 >
                                                     {noti.inAppNotification.inAppNotificationName}
                                                 </p>
-                                                <div className="text-[14px] w-full whitespace-pre-wrap break-words">
+                                                <div className="text-[14px] w-full whitespace-pre-wrap break-words text-[#343A40]">
                                                     {noti.message}
                                                 </div>
 
