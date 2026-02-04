@@ -21,7 +21,7 @@ interface IAuthContextType {
   logout: () => void;
 }
 
-let globalLogout: () => void = () => {};
+let globalLogout: () => void = () => { };
 
 export const setGlobalLogout = (fn: () => void) => {
   globalLogout = fn;
@@ -68,14 +68,45 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
     }
   };
 
-  const doIdleLogout = useCallback(() => {
-    // กัน toast เด้งซ้ำในบางเคส
-    clearIdleTimer();
+  const collectMenuAccess = (menuCategories: IMenuCategory[]) => {
+    const categoryIds: number[] = [];
+    const itemIds: number[] = [];
+
+    const walk = (cats: IMenuCategory[]) => {
+      for (const cat of cats) {
+        categoryIds.push(cat.menuCategoryId);
+
+        if (cat.menuItem) {
+          for (const item of cat.menuItem) {
+            itemIds.push(item.menuItemId);
+          }
+        }
+
+        if (cat.subMenuCategorys?.length) {
+          walk(cat.subMenuCategorys);
+        }
+      }
+    };
+
+    walk(menuCategories);
+
+    return { categoryIds, itemIds };
+  };
+
+
+  const clearAuthStorage = () => {
     localStorage.removeItem("isAuthenticated");
     localStorage.removeItem("userData");
     localStorage.removeItem("accessCategory");
     localStorage.removeItem("accessItem");
     localStorage.removeItem("authToken");
+  };
+
+
+  const doIdleLogout = useCallback(() => {
+    // กัน toast เด้งซ้ำในบางเคส
+    clearIdleTimer();
+    clearAuthStorage();
     setIsAuthenticated(false);
     success({ title: "หมดเวลาใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง", });
   }, [success]);
@@ -109,46 +140,27 @@ export const AuthProvider: React.FC<IAuthProviderProps> = ({ children }) => {
       localStorage.setItem("authToken", loginData.token);
     }
 
-    const menuCategoryIds: number[] = [];
-    const menuItemIds: number[] = [];
+    const { categoryIds, itemIds } = collectMenuAccess(loginData.MenuCategorys);
 
-    const filterMenu = (menucat: IMenuCategory[]) => {
-      menucat.forEach((cat) => {
-        if (cat.subMenuCategorys) filterMenu(cat.subMenuCategorys);
-        if (cat.menuItem) cat.menuItem.forEach((item) => menuItemIds.push(item.menuItemId));
-        menuCategoryIds.push(cat.menuCategoryId);
-      });
-    };
-    filterMenu(loginData.MenuCategorys);
+    localStorage.setItem("accessCategory", JSON.stringify(categoryIds));
+    localStorage.setItem("accessItem", JSON.stringify(itemIds));
+    setAccessibleCategory(categoryIds);
+    setAccessibleItem(itemIds);
 
-    localStorage.setItem("accessCategory", JSON.stringify(menuCategoryIds));
-    localStorage.setItem("accessItem", JSON.stringify(menuItemIds));
-    setAccessibleCategory(menuCategoryIds);
-    setAccessibleItem(menuItemIds);
-
-    // เริ่มนับ idle ทันทีหลัง login
     localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
     success({ title: "เข้าสู่ระบบสำเร็จ" });
   }, [success]);
 
   const logout = useCallback(() => {
     clearIdleTimer();
-    localStorage.removeItem("isAuthenticated");
-    localStorage.removeItem("userData");
-    localStorage.removeItem("accessCategory");
-    localStorage.removeItem("accessItem");
-    localStorage.removeItem("authToken");
+    clearAuthStorage();
     setIsAuthenticated(false);
     success({ title: "ออกจากระบบสำเร็จ" });
   }, [success]);
 
   const forceLogoutInner = useCallback(() => {
     clearIdleTimer();
-    localStorage.removeItem("isAuthenticated");
-    localStorage.removeItem("userData");
-    localStorage.removeItem("accessCategory");
-    localStorage.removeItem("accessItem");
-    localStorage.removeItem("authToken");
+    clearAuthStorage();
     setIsAuthenticated(false);
   }, []);
 

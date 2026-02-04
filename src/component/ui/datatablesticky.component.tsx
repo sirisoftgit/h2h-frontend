@@ -219,6 +219,67 @@ export default function DataTableSticky<
             maximumFractionDigits: 2
         }).format(num);
     };
+
+    const renderCell = (col: any, row: T, rowIndex: number) => {
+        if (col.render) return col.render(row, rowIndex);
+
+        const raw = row[col.key as keyof T];
+
+        // เช็คค่าว่างแบบไม่ทำให้ 0 กลายเป็น "-"
+        const isEmpty = raw === null || raw === undefined || raw === "";
+        if (isEmpty) {
+            return <TruncatedTextWithTooltip text="-" />;
+        }
+
+        if (col.type === "date") {
+            return (
+                <TruncatedTextWithTooltip
+                    truncate={col.truncate}
+                    text={DateService.date(String(raw))}
+                    width={col.width}
+                />
+            );
+        }
+
+        if (col.type === "datetime") {
+            return (
+                <TruncatedTextWithTooltip
+                    truncate={col.truncate}
+                    text={DateService.datetime(String(raw))}
+                    width={col.width}
+                />
+            );
+        }
+
+        if (col.type === "time") {
+            return (
+                <TruncatedTextWithTooltip
+                    truncate={col.truncate}
+                    text={DateService.time(String(raw))}
+                    width={col.width}
+                />
+            );
+        }
+
+        if (col.type === "currency") {
+            return (
+                <TruncatedTextWithTooltip
+                    truncate={col.truncate}
+                    text={formatCurrency(raw as any)}
+                    width={col.width}
+                />
+            );
+        }
+
+        return (
+            <TruncatedTextWithTooltip
+                truncate={col.truncate}
+                text={String(raw)}
+                width={col.width}
+            />
+        );
+    };
+
     return (
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
             <div ref={tableTopRef} className="w-full bg-white rounded-lg">
@@ -351,47 +412,54 @@ export default function DataTableSticky<
                                 >
 
                                     {columns.map((col, i) => (
+                                        // <td
+                                        //     key={i}
+                                        //     className={`py-3 text-gray-800 ${col.class || ""}`}
+                                        //     style={{ maxWidth: col.width }}
+                                        // >
+                                        //     {col.render ? (
+                                        //         col.render(row, index)
+                                        //     ) : col.type ? (
+                                        //         col.type === "date" ? (
+                                        //             <>
+                                        //                 {
+                                        //                     row[col.key as keyof T] ?
+                                        //                         <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.date(
+                                        //                             row[col.key as keyof T] as string
+                                        //                         )} width={col.width} />
+                                        //                         : <TruncatedTextWithTooltip text="-" />}
+                                        //             </>
+                                        //         ) : col.type === "datetime" ? (
+                                        //             <>
+                                        //                 {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.datetime(
+                                        //                     row[col.key as keyof T] as string
+                                        //                 )} width={col.width} /> : <TruncatedTextWithTooltip text="-" />}
+                                        //             </>
+                                        //         ) : col.type === "time" ? (
+                                        //             <>
+                                        //                 {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.time(
+                                        //                     row[col.key as keyof T] as string
+                                        //                 )} width={col.width} /> : <TruncatedTextWithTooltip text="-" />}
+                                        //             </>
+                                        //         ) : col.type === "currency" ? (
+                                        //             <TruncatedTextWithTooltip
+                                        //                 truncate={col.truncate}
+                                        //                 text={formatCurrency(row[col.key as keyof T] as any)}
+                                        //                 width={col.width}
+                                        //             />
+                                        //         ) : (
+                                        //             <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
+                                        //         )
+                                        //     ) : (
+                                        //         <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
+                                        //     )}
+                                        // </td>
                                         <td
                                             key={i}
                                             className={`py-3 text-gray-800 ${col.class || ""}`}
                                             style={{ maxWidth: col.width }}
                                         >
-                                            {col.render ? (
-                                                col.render(row, index)
-                                            ) : col.type ? (
-                                                col.type === "date" ? (
-                                                    <>
-                                                        {
-                                                            row[col.key as keyof T] ?
-                                                                <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.date(
-                                                                    row[col.key as keyof T] as string
-                                                                )} width={col.width} />
-                                                                : <TruncatedTextWithTooltip text="-" />}
-                                                    </>
-                                                ) : col.type === "datetime" ? (
-                                                    <>
-                                                        {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.datetime(
-                                                            row[col.key as keyof T] as string
-                                                        )} width={col.width} /> : <TruncatedTextWithTooltip text="-" />}
-                                                    </>
-                                                ) : col.type === "time" ? (
-                                                    <>
-                                                        {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.time(
-                                                            row[col.key as keyof T] as string
-                                                        )} width={col.width} /> : <TruncatedTextWithTooltip text="-" />}
-                                                    </>
-                                                ) : col.type === "currency" ? (
-                                                    <TruncatedTextWithTooltip
-                                                        truncate={col.truncate}
-                                                        text={formatCurrency(row[col.key as keyof T] as any)}
-                                                        width={col.width}
-                                                    />
-                                                ) : (
-                                                    <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
-                                                )
-                                            ) : (
-                                                <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
-                                            )}
+                                            {renderCell(col, row, index)}
                                         </td>
                                     ))}
 

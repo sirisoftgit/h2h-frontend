@@ -84,7 +84,7 @@ export interface IAssetItemDepositAccount {
   financialInstituteId?: number;
   depositAccountTypeId?: number;
   dbdAccountTypeMaster: IDbdAccountType
-
+  cbsCollateralNumber?: number
 
   assetBahtAmount?: number;
   assetCurrencyAmount?: number;
@@ -162,10 +162,11 @@ export interface IAssetItemMachine {
   assetCategory?: string
   changeDetail?: string
   collateralOwnerId?: number;
-  machineRegisterationDocumentNumber?:string
+  machineRegisterationDocumentNumber?: string
   machineRegisterationDocumentDate?: string
   addressId?: number;
   address?: IAddress
+  cbsCollateralNumber?: number
   dbdAssetNumber?: string;
   countryOfManufacture?: string;
   machinePurchaseYear?: string;
@@ -246,7 +247,7 @@ export interface IAssetItemRentalRight {
   contractNumber?: string;
   contractDate?: string;
   contractPeriod?: number;
-
+  cbsCollateralNumber?: number
   // rentalType?: IRentalTypeMaster;
   rentalAssetType?: IRentalAssetTypeMaster
   rentalTypeId?: number;
@@ -308,6 +309,7 @@ export interface IAssetItemTree {
   collateralOwnerId: number;
   dbdAssetNumber: string;
   districtId: number;
+  cbsCollateralNumber?: number
   guaranteeBahtAmount: number;
   guaranteeCurrencyAmount: number;
   guaranteeCurrencyCode: string;

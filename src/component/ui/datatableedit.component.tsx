@@ -56,6 +56,60 @@ export default function DataTableEdit<
     errorMessages = undefined,
     disableRowKey = undefined
 }: IDataTableEditProps<T>) {
+
+    const getDisabled = (col: any, row: T, rowIndex: number) => {
+        const colDisabled =
+            typeof col.disabled === "function" ? col.disabled(row, rowIndex) : col.disabled;
+
+        return (colDisabled ?? disabled) as boolean;
+    };
+
+    const getForceError = (rowIndex: number, key: string) => {
+        return errorMessages?.[rowIndex]?.[key];
+    };
+
+    const renderEditCell = (col: any, row: T, rowIndex: number) => {
+        const isText = !col.type || col.type === "text";
+        const isNumber = col.type === "number";
+        const isDisabled = getDisabled(col, row, rowIndex);
+
+        if (!isText) {
+            if (isNumber) {
+                return (
+                    <InputNumberFormat
+                        value={row[col.key as keyof T]}
+                        onChange={(val: number | null) => {
+                            onChange({ ...row, [col.key]: val }, rowIndex);
+                        }}
+                        required={col.required}
+                        submited={submited}
+                        disabled={isDisabled}
+                    />
+                );
+            }
+
+            // type อื่น ๆ ที่ไม่ใช่ text/number → ถ้ามี render ก็ใช้ render
+            return col.render ? col.render(row, rowIndex) : null;
+        }
+
+        // text (หรือไม่มี type) → InputText
+        return (
+            <InputText
+                placeholder={col.placeHolder}
+                value={row[col.key as keyof T]}
+                onChange={(val: string) => {
+                    onChange({ ...row, [col.key]: val }, rowIndex);
+                }}
+                required={col.required}
+                submited={submited}
+                disabled={isDisabled}
+                maxLength={col.maxLength}
+                forceErrorMessage={getForceError(rowIndex, col.key)}
+            />
+        );
+    };
+
+
     return (
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
             <div className="w-full bg-white rounded-lg">
@@ -114,69 +168,76 @@ export default function DataTableEdit<
                                     className="border-b bg-white hover:bg-gray-50 transition"
                                 >
                                     {columns.map((col, i) => (
+                                        // <td
+                                        //     key={i}
+                                        //     className={`py-3 px-4 text-gray-800 ${col.class || ""}`}
+                                        //     valign="top"
+                                        // >
+                                        //     {
+                                        //         col.type && (col.type !== "text") ?
+                                        //             (col.type === "number") ? <>
+                                        //                 <InputNumberFormat
+                                        //                     value={row[col.key as keyof T]}
+                                        //                     onChange={(val: number | null) => {
+                                        //                         const newRow = { ...row, [col.key]: val };
+                                        //                         onChange(newRow, index);
+                                        //                     }}
+                                        //                     required={col.required}
+                                        //                     submited={submited}
+                                        //                     disabled={
+                                        //                         typeof col.disabled === "function"
+                                        //                             ? col.disabled(row, index)
+                                        //                             : col.disabled ?? disabled
+                                        //                     } />
+                                        //             </> :
+                                        //                 (col.render !== undefined) ? <>{col.render?.(row, index)}</> :
+                                        //                     <></>
+                                        //             :
+                                        //             <>
+                                        //                 <InputText
+                                        //                     placeholder={col.placeHolder}
+                                        //                     value={row[col.key as keyof T]}
+                                        //                     onChange={(val: string) => {
+                                        //                         const newRow = { ...row, [col.key]: val };
+                                        //                         onChange(newRow, index);
+                                        //                     }}
+                                        //                     required={col.required}
+                                        //                     submited={submited}
+                                        //                     disabled={
+                                        //                         typeof col.disabled === "function"
+                                        //                             ? col.disabled(row, index)
+                                        //                             : col.disabled ?? disabled
+                                        //                     }
+                                        //                     maxLength={col.maxLength}
+                                        //                     forceErrorMessage={(errorMessages ? ((errorMessages[index]) ? (errorMessages[index])[col.key] ?? undefined : undefined) : undefined)}
+                                        //                 />
+                                        //             </>
+                                        //     }
+                                        // </td>
                                         <td
                                             key={i}
                                             className={`py-3 px-4 text-gray-800 ${col.class || ""}`}
                                             valign="top"
                                         >
-                                            {
-                                                col.type && (col.type !== "text") ?
-                                                    (col.type === "number") ? <>
-                                                        <InputNumberFormat
-                                                            value={row[col.key as keyof T]}
-                                                            onChange={(val: number | null) => {
-                                                                const newRow = { ...row, [col.key]: val };
-                                                                onChange(newRow, index);
-                                                            }}
-                                                            required={col.required}
-                                                            submited={submited}
-                                                            disabled={
-                                                                typeof col.disabled === "function"
-                                                                    ? col.disabled(row, index)
-                                                                    : col.disabled ?? disabled
-                                                            } />
-                                                    </> :
-                                                        (col.render !== undefined) ? <>{col.render?.(row, index)}</> :
-                                                            <></>
-                                                    :
-                                                    <>
-                                                        <InputText
-                                                            placeholder={col.placeHolder}
-                                                            value={row[col.key as keyof T]}
-                                                            onChange={(val: string) => {
-                                                                const newRow = { ...row, [col.key]: val };
-                                                                onChange(newRow, index);
-                                                            }}
-                                                            required={col.required}
-                                                            submited={submited}
-                                                            disabled={
-                                                                typeof col.disabled === "function"
-                                                                    ? col.disabled(row, index)
-                                                                    : col.disabled ?? disabled
-                                                            }
-                                                            maxLength={col.maxLength}
-                                                            forceErrorMessage={(errorMessages ? ((errorMessages[index]) ? (errorMessages[index])[col.key] ?? undefined : undefined) : undefined)}
-                                                        />
-                                                    </>
-                                            }
+                                            {renderEditCell(col, row, index)}
                                         </td>
                                     ))}
 
                                     {showAction && (
                                         <td className="py-3 px-4 flex gap-2 justify-center items-center">
-                                            {showDelete && (disableRowKey? !row[disableRowKey]: true) &&
+                                            {showDelete && (disableRowKey ? !row[disableRowKey] : true) &&
                                                 <TooltipCustom title="ลบข้อมูล">
                                                     <Button
                                                         iconSrc="/icons/delete.svg"
                                                         outline
                                                         bgColor={
-                                                            disableRowKey? row[disableRowKey] === true ? "BLACK.200":"RED.500" :"RED.500"
+                                                            disableRowKey ? row[disableRowKey] === true ? "BLACK.200" : "RED.500" : "RED.500"
                                                         }
                                                         className="!w-[42px] !h-[32px]"
                                                         onClick={() =>
                                                             deleteFunction(row, index)
                                                         }
-                                                        disabled ={disableRowKey? row[disableRowKey]: false}
+                                                        disabled={disableRowKey ? row[disableRowKey] : false}
                                                     />
                                                 </TooltipCustom>
                                             }

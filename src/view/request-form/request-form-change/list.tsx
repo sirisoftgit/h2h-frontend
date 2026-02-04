@@ -1403,6 +1403,66 @@ const InsuranceregistrationChangePage: React.FC = () => {
     };
 
 
+    const renderAssetItemChangeDetail = () => {
+        if (policyDataChange.assetItemDepositAccount?.length) {
+            return policyDataChange.assetItemDepositAccount.map((item, index) => (
+                <div className="mb-[1rem]" key={`deposit-${index}`}>
+                    <p className="font-bold">Collateral Number : {item.cbsCollateralNumber}</p>
+                    <p>{item.changeDetail}</p>
+                </div>
+            ));
+        }
+
+        if (policyDataChange.assetItemMachine?.length) {
+            return policyDataChange.assetItemMachine.map((item, index) => (
+                <div className="mb-[1rem]" key={`machine-${index}`}>
+                    <p className="font-bold">Collateral Number : {item.cbsCollateralNumber}</p>
+                    <p>{item.changeDetail}</p>
+                </div>
+            ));
+        }
+
+        if (policyDataChange.assetItemTree?.length) {
+            return policyDataChange.assetItemTree.map((item, index) => (
+                <div className="mb-[1rem]" key={`tree-${index}`}>
+                    <p className="font-bold">Collateral Number : {item.cbsCollateralNumber}</p>
+                    <p>{item.changeDetail}</p>
+                </div>
+            ));
+        }
+
+        if (policyDataChange.assetItemClaimRight?.length) {
+            return policyDataChange.assetItemClaimRight.map((item, index) => (
+                <div className="mb-[1rem]" key={`claim-${index}`}>
+                    <p className="font-bold">Collateral Number : {item.cbsCollateralNumber}</p>
+                    <p>{item.changeDetail}</p>
+                </div>
+            ));
+        }
+
+        if (policyDataChange.assetItemInventoryGoods?.length) {
+            return policyDataChange.assetItemInventoryGoods.map((item, index) => (
+                <div className="mb-[1rem]" key={`inventory-${index}`}>
+                    <p className="font-bold">Collateral Number : {item.cbsCollateralNumber}</p>
+                    <p>{item.changeDetail}</p>
+                </div>
+            ));
+        }
+
+        if (policyDataChange.assetItemRentalRight?.length) {
+            return policyDataChange.assetItemRentalRight.map((item, index) => (
+                <div className="mb-[1rem]" key={`rental-${index}`}>
+                    <p className="font-bold">Collateral Number : {item.cbsCollateralNumber}</p>
+                    <p>{item.changeDetail}</p>
+                </div>
+            ));
+        }
+
+        return <p className="text-[#868E96]"></p>;
+    };
+
+
+
     return (
         <>
             <Layout header="จดแก้ไขสัญญาหลักประกันทางธุรกิจ">
@@ -1770,6 +1830,11 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             <ShareSection header={"รายละเอียดหลักประกัน"} defaultOpen={true} showDelete={(isEdit && !(INPUT_CONTROL.DISABLED_RM1.includes(status ?? 0)))}
                                 onDelete={() => { handleConfirmDelete(1) }}>
                                 <Policydetailsform value={policyDataChange} onChange={setPolicyDataChange} id={assetId} isEdit={isEdit || false} status={status} modeChange={true} />
+                                <div className="mt-[12px]">รายละเอียดการแก้ไขข้อมูลรายละเอียดหลักประกัน</div>
+                                <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
+
+                                    {renderAssetItemChangeDetail()}
+                                </div>
                             </ShareSection>
                         </div>
                     </div>
