@@ -206,6 +206,58 @@ export default function DataTable<
     scrollToTableTop();
   };
 
+  const renderCell = (col: any, row: T, rowIndex: number) => {
+    if (col.render) return col.render(row, rowIndex);
+
+    const raw = row[col.key as keyof T];
+
+    // ว่าง/ไม่มีค่า ให้เป็น "-"
+    if (raw === null || raw === undefined || raw === "") {
+      return <TruncatedTextWithTooltip text="-" />;
+    }
+
+    // type แปลงวันที่/เวลา
+    if (col.type === "date") {
+      return (
+        <TruncatedTextWithTooltip
+          truncate={col.truncate}
+          text={DateService.date(String(raw))}
+          width={col.width}
+        />
+      );
+    }
+
+    if (col.type === "datetime") {
+      return (
+        <TruncatedTextWithTooltip
+          truncate={col.truncate}
+          text={DateService.datetime(String(raw))}
+          width={col.width}
+        />
+      );
+    }
+
+    if (col.type === "time") {
+      return (
+        <TruncatedTextWithTooltip
+          truncate={col.truncate}
+          text={DateService.time(String(raw))}
+          width={col.width}
+        />
+      );
+    }
+
+    // ค่าอื่น ๆ
+    return (
+      <TruncatedTextWithTooltip
+        truncate={col.truncate}
+        text={String(raw)}
+        width={col.width}
+      />
+    );
+  };
+
+
 
 
   const handleSortChange = (newSortKey: keyof T | string) => {
@@ -304,7 +356,7 @@ export default function DataTable<
                       onKeyDown={(e) => {
                         if (!col.sort) return;
                         if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault(); 
+                          e.preventDefault();
                           handleSortChange(col.key);
                         }
                       }}
@@ -386,7 +438,7 @@ export default function DataTable<
                         />
                       </td>
                     }
-                    {columns.map((col, i) => (
+                    {/* {columns.map((col, i) => (
                       <td
                         key={i}
                         className={`py-3 text-gray-800 ${col.class || ""}`}
@@ -427,7 +479,22 @@ export default function DataTable<
                           </>
                         )}
                       </td>
+                    ))} */}
+
+                    {columns.map((col, i) => (
+                      <td
+                        key={i}
+                        className={`py-3 text-gray-800 ${col.class || ""}`}
+                        style={{
+                          maxWidth: col.width,
+                          backgroundColor:
+                            renderChildIndex.includes(index) && rowColor ? rowColor : undefined,
+                        }}
+                      >
+                        {renderCell(col, row, index)}
+                      </td>
                     ))}
+
 
                     {showAction && (
                       <td className="py-3 flex gap-2 justify-center items-center" style={{ backgroundColor: renderChildIndex.includes(index) && rowColor ? rowColor : undefined }}>

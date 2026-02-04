@@ -49,53 +49,104 @@ const ReportTaskTracking: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    const buildDynamicTable = (
+        row: any[],
+        makers: any[],
+        checkers: any[]
+    ): ISuperCheckerReportListStatusWithDynamic[] => {
+        const table = row.map((r) => ({ ...r })) as ISuperCheckerReportListStatusWithDynamic[];
+
+        table.forEach((eachRow) => {
+            makers.forEach((m, i) => {
+                eachRow[`${i}`] = m[eachRow.listStatusKey];
+            });
+            checkers.forEach((c, i) => {
+                eachRow[`${i + makers.length}`] = c[eachRow.listStatusKey];
+            });
+        });
+
+        return table;
+    };
+
+
+    // const handleGetData = (pagging: IPaggingSearch) => {
+    //     showLoading();
+    //     SuperCheckerService.GetTaskTracking(pagging).then((res) => {
+    //         console.log(res)
+    //         const row = res.data.listStatus
+    //         const makers = res.data.maker
+    //         const checkers = res.data.checker
+
+    //         //ไม่มีข้อมูล
+    //         if (!makers || !checkers) {
+    //             setDataIsEmpty(true)
+    //             hideLoading()
+    //             return;
+    //         }
+    //         if (makers.length === 0 || checkers.length === 0) {
+    //             setDataIsEmpty(true)
+    //             hideLoading()
+    //             return;
+    //         }
+    //         else {
+    //             setDataIsEmpty(false)
+    //         }
+
+    //         const allMakerChecker: string[] = []
+    //         makers.forEach((item) => { allMakerChecker.push(item.fullName) })
+    //         checkers.forEach((item) => { allMakerChecker.push(item.fullName) })
+    //         SetListAllMakerChecker(allMakerChecker)
+    //         SetListAllMaker(makers.map(maker => (maker.fullName)))
+    //         SetListAllChecker(checkers.map(checker => (checker.fullName)))
+
+    //         const tableDataConverted: ISuperCheckerReportListStatusWithDynamic[] = row.map(item => ({ ...item }));
+    //         tableDataConverted.forEach(eachRow => {
+    //             makers.forEach((item, index) => {
+    //                 eachRow[`${index}`] = item[eachRow.listStatusKey]
+    //             })
+    //             checkers.forEach((item, index) => {
+    //                 eachRow[`${(index + makers.length)}`] = item[eachRow.listStatusKey]
+    //             })
+    //         })
+
+    //         setTableData(tableDataConverted)
+    //         hideLoading()
+    //     }).catch((err) => {
+    //         error({ title: err.error })
+    //         hideLoading()
+    //     })
+    // };
+
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();
-        SuperCheckerService.GetTaskTracking(pagging).then((res) => {
-            console.log(res)
-            const row = res.data.listStatus
-            const makers = res.data.maker
-            const checkers = res.data.checker
 
-            //ไม่มีข้อมูล
-            if (!makers || !checkers) {
-                setDataIsEmpty(true)
-                hideLoading()
-                return;
-            }
-            if (makers.length === 0 || checkers.length === 0) {
-                setDataIsEmpty(true)
-                hideLoading()
-                return;
-            }
-            else {
-                setDataIsEmpty(false)
-            }
+        SuperCheckerService.GetTaskTracking(pagging)
+            .then((res) => {
+                const row = res.data.listStatus ?? [];
+                const makers = res.data.maker ?? [];
+                const checkers = res.data.checker ?? [];
 
-            const allMakerChecker: string[] = []
-            makers.forEach((item) => { allMakerChecker.push(item.fullName) })
-            checkers.forEach((item) => { allMakerChecker.push(item.fullName) })
-            SetListAllMakerChecker(allMakerChecker)
-            SetListAllMaker(makers.map(maker => (maker.fullName)))
-            SetListAllChecker(checkers.map(checker => (checker.fullName)))
+                const isEmpty = !makers.length || !checkers.length;
+                setDataIsEmpty(isEmpty);
+                if (isEmpty) return;
 
-            const tableDataConverted: ISuperCheckerReportListStatusWithDynamic[] = row.map(item => ({ ...item }));
-            tableDataConverted.forEach(eachRow => {
-                makers.forEach((item, index) => {
-                    eachRow[`${index}`] = item[eachRow.listStatusKey]
-                })
-                checkers.forEach((item, index) => {
-                    eachRow[`${(index + makers.length)}`] = item[eachRow.listStatusKey]
-                })
+                // รายชื่อ maker / checker
+                SetListAllMakerChecker([...makers, ...checkers].map((p) => p.fullName));
+                SetListAllMaker(makers.map((m) => m.fullName));
+                SetListAllChecker(checkers.map((c) => c.fullName));
+
+                // ตาราง
+                const tableData = buildDynamicTable(row, makers, checkers);
+                setTableData(tableData);
             })
-
-            setTableData(tableDataConverted)
-            hideLoading()
-        }).catch((err) => {
-            error({ title: err.error })
-            hideLoading()
-        })
+            .catch((err) => {
+                error({ title: err?.error ?? "เกิดข้อผิดพลาด" });
+            })
+            .finally(() => {
+                hideLoading();
+            });
     };
+
 
     const handleSearch = (pagging: IPaggingSearch, search?: ISearch) => {
         const filter: Ifilter = {

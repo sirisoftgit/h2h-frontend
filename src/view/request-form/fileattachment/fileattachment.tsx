@@ -15,7 +15,7 @@ import { api } from "../../../service/http.service";
 import { useDialog } from "../../../component/ui/dialog.component";
 import { COLORS } from "../../../const/color.const";
 import RequestFormService from "../../../service/requestform.service";
-import { ICreditProps, IDbd, IinsuranceProps, IPersonInfo, IRegistrationGetEditResponse, IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
+import { ICreditProps, IDbd, IinsuranceProps, IPersonInfo, IPersonType, IRegistrationGetEditResponse, IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
 
 type Params = {
@@ -29,6 +29,7 @@ const FileAttachment: React.FC = () => {
 
   const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
   const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
+  const [personTypes, setPersonTypes] = useState<IPersonType[]>([])
   const [selectCancelReason, setSelectCancelReason] = useState<number | undefined>(1)
   const [documentType, setDocumentType] = useState<string>()
   const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
@@ -127,6 +128,7 @@ const FileAttachment: React.FC = () => {
         setCancelReason(res.cancelReasons)
         setStatus(res.statusId)
         setDocumentType(res.requestType)
+        setPersonTypes(res.personTypes)
         if (!enebleEdit.includes(res.statusId)) {
           setCurrentMode("view")
         }

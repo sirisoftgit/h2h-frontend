@@ -1,4 +1,5 @@
 import { IFileInfo } from "../file.model"
+import { IPersonInfo, IPersonType } from "./insuranceregistration/insuranceregistration"
 
 export interface IFileAttachmentTemplate {
     attachmentGroupName: string
@@ -32,4 +33,5 @@ export interface IFileAttachmentForRender {
     statusName: string
     statusId: number
     requestType: string
+    personTypes: IPersonType[]
 }
