@@ -350,18 +350,19 @@ export const Property: React.FC<IPropertyProps> = ({
             (
                 !selectedProperty.buildingRegisteredNumber ||
                 !selectedProperty.buildingName ||
-                !selectedProperty.propertyBuildingTypeId
+                !selectedProperty.propertyBuildingTypeId ||
+                ( selectedProperty.propertyBuildingTypeId === 8 && !selectedProperty.propertyBuildingTypeOtherDetail )
             )) {
             return
         }
 
-        if (
-            selectedProperty.propertyBuildingTypeId === 8 &&
-            (
-                !selectedProperty.propertyBuildingTypeOtherDetail
-            )) {
-            return
-        }
+        // if (
+        //     selectedProperty.propertyBuildingTypeId === 8 &&
+        //     (
+        //         !selectedProperty.propertyBuildingTypeOtherDetail
+        //     )) {
+        //     return
+        // }
 
         if (!selectedProperty || editIndex === null || !value) return;
         const newProperty = [...value];

@@ -270,6 +270,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     if ((res.statusId ?? 0) >= 3) {
                         showLoading("จดแก้ไข");
                         RequestFormFileAttachmentService.getFileAttachmentTemplate(res.requestFormId ?? "").then(res => {
+                            
+                            setCancelReason(res.cancelReasons)
                             const convertLink = [...res.attachmentGroups]
                             const errorTemplates: string[] = []
                             hideLoading("จดแก้ไข")

@@ -15,8 +15,8 @@ export interface IFileAttachmentTemplateItem {
     requiredIfOverdue: unknown
     attachmentItems: IFileInfo[]
 
-    errorRequired?:boolean
-    cancelType:number[]|null
+    errorRequired?: boolean
+    cancelType: number[] | null
 }
 
 export interface IFileAttachmentCancelReason {
@@ -26,12 +26,20 @@ export interface IFileAttachmentCancelReason {
     attachmentGroup: unknown
 }
 
+export interface IFileAttachmentPersonReason {
+    personReasonId: number
+    personReasonTh: string
+    personReasonEn: string
+    attachmentGroup: unknown
+}
+
 export interface IFileAttachmentForRender {
     attachmentGroups: IFileAttachmentTemplate[]
     cancelReasons: IFileAttachmentCancelReason[]
-    cancelReasonId?:number
+    cancelReasonId?: number
     statusName: string
     statusId: number
     requestType: string
-    personTypes: IPersonType[]
+    personTypes: IFileAttachmentPersonReason[]
+    personReasonId?: number
 }
