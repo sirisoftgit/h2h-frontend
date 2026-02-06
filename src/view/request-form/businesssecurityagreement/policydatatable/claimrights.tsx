@@ -200,7 +200,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
   const iscontractType = selectedClaimRight?.contractTypeId === 2;
 
-  const Is = selectedClaimRight?.rightDebtorIndividual?.identificationDocumentId === 2
+  const Is = selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId === 2
 
   const Isju = selectedClaimRight?.rightDebtorJuristic?.juristicTypeId === 10
 
@@ -541,7 +541,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   placeholder="หลักฐานแสดงตัวตน กรณีอื่น"
                   value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
                   maxLength={51}
-                  onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], e)}
+                  onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], e)}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || !Is}
                 />
               </BaseForm>

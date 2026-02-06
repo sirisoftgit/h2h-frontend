@@ -1370,6 +1370,14 @@ const InsuranceregistrationChangePage: React.FC = () => {
         );
     };
 
+    const getOwerPrefixName = (id?: number) => {
+        if (!id) return "-";
+        return (
+            prefixTypeDropDown.find(p => p.prefixId === id)?.dbdPrefixNameTh
+            ?? "-"
+        );
+    };
+
     const getProvinceName = (id?: number) => {
         if (!id) return "-";
         return provinceDropDown.find(p => p.provinceId === id)?.dbdProvinceName ?? "-";
@@ -1630,9 +1638,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                             guarantorData[index].individualInfo?.prefixThId !== personInfo.individualInfo?.prefixThId && (
                                                                 <p>
                                                                     คำนำหน้าชื่อ แก้ไขจากเดิม{" "}
-                                                                    {getPrefixName(guarantorData[index].individualInfo?.prefixThId)}{" "}
+                                                                    {getOwerPrefixName(guarantorData[index].individualInfo?.prefixThId)}{" "}
                                                                     เป็น{" "}
-                                                                    {getPrefixName(personInfo.individualInfo?.prefixThId)}
+                                                                    {getOwerPrefixName(personInfo.individualInfo?.prefixThId)}
                                                                 </p>
                                                             )
                                                         }
