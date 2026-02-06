@@ -180,6 +180,20 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
       <PopupDialog ref={popupRef} header="บัญชีเงินฝาก">
         <div className="w-full">
           <div className="flex gap-4 mx-8 flex-wrap">
+
+            <div className="w-[calc(50%-8px)]">
+              <BaseForm label="Collateral Number">
+                <InputText
+                  placeholder="Collateral Number"
+                  value={selectedDeposit?.cbsCollateralNumber?.toString() ?? undefined}
+                  disabled
+                />
+              </BaseForm>
+            </div>
+
+            <div className="w-[calc(50%-8px)]"></div>
+
+
             <div className="w-[calc(50%-8px)]">
               <BaseForm label="ประเภทของบัญชีเงินฝาก" required>
                 <Dropdown

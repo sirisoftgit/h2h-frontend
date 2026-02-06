@@ -272,21 +272,44 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
       <PopupDialog ref={popupRef} header="สิทธิเรียกร้อง">
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
-            <BaseForm label="Collateral Number (สินค้าคงคลัง)" >
-              <InputText
-                placeholder="Collateral Number (สินค้าคงคลัง)"
-                value={
-                  selectedClaimRight?.cbsCollateralNumber?.toString() ?? undefined
-                }
-                maxLength={51}
-                onChange={(e) =>
-                  handleChange("cbsCollateralNumber", Number(e) || 0)
-                }
-                disabled
-              />
-            </BaseForm>
+            {IsDuo && (<>
+              <BaseForm label="Collateral Number (สินค้าคงคลัง)" >
+                <InputText
+                  placeholder="Collateral Number (สินค้าคงคลัง)"
+                  value={
+                    selectedClaimRight?.cbsCollateralNumber?.toString() ?? undefined
+                  }
+                  maxLength={51}
+                  onChange={(e) =>
+                    handleChange("cbsCollateralNumber", Number(e) || 0)
+                  }
+                  disabled
+                />
+              </BaseForm>
 
-            <div></div>
+              <div></div>
+            </>
+            )}
+
+            {!IsDuo && (<>
+              <BaseForm label="Collateral Number" >
+                <InputText
+                  placeholder="Collateral Number"
+                  value={
+                    selectedClaimRight?.cbsCollateralNumber?.toString() ?? undefined
+                  }
+                  maxLength={51}
+                  onChange={(e) =>
+                    handleChange("cbsCollateralNumber", Number(e) || 0)
+                  }
+                  disabled
+                />
+              </BaseForm>
+
+              <div></div>
+            </>
+            )}
+
             <BaseForm label="ชนิด/ประเภทเอกสารสิทธิเรียกร้อง" required={true}>
               <Dropdown
                 data={claimSpecificDebtorDropDown}

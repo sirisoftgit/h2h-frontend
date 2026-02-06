@@ -402,6 +402,8 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
             <PopupDialog ref={popupRef} header="ทรัพย์สินทางปัญญา">
                 <div className="w-full">
                     <div className="grid grid-cols-2 gap-4 px-6">
+
+
                         <BaseForm label="ประเภทการมีทะเบียน" >
                             <div className="flex gap-12">
                                 <SingleRadio
@@ -424,6 +426,16 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                             </div>
                         </BaseForm>
                         <div></div>
+
+                        <BaseForm label="Collateral Number">
+                            <InputText
+                                placeholder="Collateral Number"
+                                value={selectedIntellectualProperty?.cbsCollateralNumber?.toString() ?? undefined}
+                                disabled
+                            />
+                        </BaseForm>
+
+                        <BaseForm></BaseForm>
 
                         <BaseForm label="ชนิด/ประเภทสทรัพย์สินทางปัญญา" required={true}>
                             <Dropdown

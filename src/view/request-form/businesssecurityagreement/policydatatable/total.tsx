@@ -147,6 +147,18 @@ export const Total: React.FC<ITotalProps> = ({
                     <div className="flex gap-4 mx-8 flex-wrap">
 
                         <div className="w-[calc(50%-8px)]">
+                            <BaseForm label="Collateral Number">
+                                <InputText
+                                    placeholder="Collateral Number"
+                                    value={selectedTotal?.cbsCollateralNumber?.toString() ?? undefined}
+                                    disabled
+                                />
+                            </BaseForm>
+                        </div>
+
+                        <div className="w-[calc(50%-8px)]"></div>
+
+                        <div className="w-[calc(50%-8px)]">
                             <BaseForm label="มูลค่าหลักประกัน (บาท)" required={true}>
                                 <InputNumberFormat
                                     placeholder="มูลค่าหลักประกัน"
@@ -235,7 +247,7 @@ export const Total: React.FC<ITotalProps> = ({
                         </div>
                         {modeChange && (
                             <div className="w-[calc(100%-8px)] ">
-                                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ"  required={true}>
+                                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" required={true}>
                                     <InputTextArea
                                         value={selectedTotal?.changeDetail}
                                         onChange={(e) => handleChange("changeDetail", e)}

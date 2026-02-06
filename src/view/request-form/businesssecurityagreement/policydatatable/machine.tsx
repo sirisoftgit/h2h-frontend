@@ -619,6 +619,17 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
 
             {isRegistered && (
               <>
+
+                <BaseForm label="Collateral Number">
+                  <InputText
+                    placeholder="Collateral Number"
+                    value={selectedMachine?.cbsCollateralNumber?.toString() ?? undefined}
+                    disabled
+                  />
+                </BaseForm>
+
+                <BaseForm></BaseForm>
+
                 {/* ================= ข้อมูลเครื่องจักร ================= */}
                 <BaseForm label="รายการเครื่องจักรและอุปกรณ์" required={true}>
                   <InputText
@@ -2187,6 +2198,16 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
             {!isRegistered && (
               <>
                 {/* ================= ข้อมูลเครื่องจักร ================= */}
+
+                <BaseForm label="Collateral Number">
+                  <InputText
+                    placeholder="Collateral Number"
+                    value={selectedMachine?.cbsCollateralNumber?.toString() ?? undefined}
+                    disabled
+                  />
+                </BaseForm>
+
+                <BaseForm></BaseForm>
                 <BaseForm label="รายการเครื่องจักรและอุปกรณ์" required={true}>
                   <InputText
                     placeholder="รายการเครื่องจักรและอุปกรณ์"

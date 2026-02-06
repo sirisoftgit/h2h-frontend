@@ -535,6 +535,16 @@ export const Property: React.FC<IPropertyProps> = ({
                     <div className="w-full">
                         <div className="grid grid-cols-2 gap-4 px-6">
 
+                            <BaseForm label="Collateral Number">
+                                <InputText
+                                    placeholder="Collateral Number"
+                                    value={selectedProperty?.cbsCollateralNumber?.toString() ?? undefined}
+                                    disabled
+                                />
+                            </BaseForm>
+
+                            <BaseForm></BaseForm>
+
                             <BaseForm label="ประเภทเอกสารสิทธิ" required={true}>
                                 <Dropdown
                                     data={propertyDocumentTypeDropDown}

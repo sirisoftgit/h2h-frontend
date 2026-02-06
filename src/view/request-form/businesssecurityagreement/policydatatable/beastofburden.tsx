@@ -391,6 +391,16 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                         </BaseForm>
                         <div></div>
 
+                        <BaseForm label="Collateral Number">
+                            <InputText
+                                placeholder="Collateral Number"
+                                value={selectedBeastOfBurden?.cbsCollateralNumber?.toString() ?? undefined}
+                                disabled
+                            />
+                        </BaseForm>
+
+                        <BaseForm></BaseForm>
+
                         {isRegistered && (
                             <BaseForm label="ชนิด/ประเภทสัตว์พาหนะ">
                                 <Dropdown

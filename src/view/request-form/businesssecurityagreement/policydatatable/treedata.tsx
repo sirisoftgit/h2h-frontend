@@ -295,6 +295,16 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
 
+            <BaseForm label="Collateral Number">
+              <InputText
+                placeholder="Collateral Number"
+                value={selectedTree?.cbsCollateralNumber?.toString() ?? undefined}
+                disabled
+              />
+            </BaseForm>
+
+            <BaseForm></BaseForm>
+
             <BaseForm label="ประเภทเอกสารสิทธิ" required={true}>
               <Dropdown
                 data={titleDeed}

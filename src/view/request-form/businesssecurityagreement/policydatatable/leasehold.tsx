@@ -348,6 +348,16 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
               />
             </BaseForm> */}
 
+            <BaseForm label="Collateral Number">
+              <InputText
+                placeholder="Collateral Number"
+                value={selectedLeasehold?.cbsCollateralNumber?.toString() ?? undefined}
+                disabled
+              />
+            </BaseForm>
+
+            <BaseForm></BaseForm>
+
             <BaseForm label="ชนิด/ประเภทสิทธิการเช่า" required={true}>
               <Dropdown
                 data={rentalTypeDropDown}

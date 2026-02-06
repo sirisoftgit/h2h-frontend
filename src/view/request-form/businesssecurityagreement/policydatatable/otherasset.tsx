@@ -146,6 +146,20 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
             <PopupDialog ref={popupRef} header="ทรัพย์สินอื่น">
                 <div className="w-full">
                     <div className="flex gap-4 mx-8 flex-wrap">
+
+                        <div className="w-[calc(50%-8px)]">
+                            <BaseForm label="Collateral Number">
+                                <InputText
+                                    placeholder="Collateral Number"
+                                    value={selectedOtherAsset?.cbsCollateralNumber?.toString() ?? undefined}
+                                    disabled
+                                />
+                            </BaseForm>
+                        </div>
+
+                        <div className="w-[calc(50%-8px)]"></div>
+
+
                         <div className="w-[calc(50%-8px)]">
                             <BaseForm label="ชนิด/ประเภททรัพย์สินอื่น" >
                                 <InputText

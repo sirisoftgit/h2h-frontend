@@ -424,8 +424,21 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                     </BaseForm>
                     <div></div>
 
+                    <BaseForm label="Collateral Number">
+                        <InputText
+                            placeholder="Collateral Number"
+                            value={selectedAircraft?.cbsCollateralNumber?.toString() ?? undefined}
+                            disabled
+                        />
+                    </BaseForm>
+
+                    <BaseForm></BaseForm>
+
                     {isRegistered && (
                         <>
+
+
+
                             <BaseForm label="ทะเบียนอากาศยาน"  >
                                 <InputText
                                     placeholder="หมายเลขทะเบียนเรือไทย"
@@ -607,6 +620,10 @@ export const Aircraft: React.FC<IAircraftProps> = ({
 
                     {!isRegistered && (
                         <>
+
+
+                            <BaseForm></BaseForm>
+
                             <BaseForm label="รุ่นของอากาศยาน"  >
                                 <InputText
                                     placeholder="รุ่นของอากาศยาน"

@@ -478,6 +478,16 @@ export const Ship: React.FC<IShipProps> = ({
                     </BaseForm>
                     <div></div>
 
+                    <BaseForm label="Collateral Number">
+                        <InputText
+                            placeholder="Collateral Number"
+                            value={selectedShip?.cbsCollateralNumber?.toString() ?? undefined}
+                            disabled
+                        />
+                    </BaseForm>
+
+                    <BaseForm></BaseForm>
+
                     {isRegistered && (
                         <>
                             <BaseForm label="หมายเลขทะเบียนเรือไทย" required={true} >
@@ -1876,7 +1886,7 @@ export const Ship: React.FC<IShipProps> = ({
 
             {modeChange && (
                 <div className="w-[calc(100%-8px)] ">
-                    <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ"  required={true}>
+                    <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" required={true}>
                         <InputTextArea
                             value={selectedShip?.changeDetail}
                             onChange={(e) => handleChange("changeDetail", e)}

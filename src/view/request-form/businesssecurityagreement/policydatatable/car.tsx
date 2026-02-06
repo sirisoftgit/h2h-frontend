@@ -456,6 +456,9 @@ export const Car: React.FC<ICarProps> = ({
             <PopupDialog ref={popupRef} header="รถยนต์">
                 <div className="w-full">
                     <div className="grid grid-cols-2 gap-4 px-6">
+
+
+
                         <BaseForm label="ประเภทสังหาริมทรัพย์" required>
                             <Dropdown
                                 data={ChettleTypeDropDown}
@@ -495,6 +498,16 @@ export const Car: React.FC<ICarProps> = ({
                             </div>
                         </BaseForm>
                         <div></div>
+
+                        <BaseForm label="Collateral Number">
+                            <InputText
+                                placeholder="Collateral Number"
+                                value={selectedCar?.cbsCollateralNumber?.toString() ?? undefined}
+                                disabled
+                            />
+                        </BaseForm>
+
+                        <BaseForm></BaseForm>
 
                         {isRegistered && (
                             <>
