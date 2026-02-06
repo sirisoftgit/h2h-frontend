@@ -435,46 +435,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
             <div></div>
 
-            <BaseForm label="มูลค่าทรัพย์สิน (บาท)" required={true}>
-              <InputNumberFormat
-                placeholder="มูลค่าทรัพย์สิน (บาท)"
-                value={
-                  selectedClaimRight?.assetBahtAmount
-                }
-                onChange={(e) =>
-                  handleChange("assetBahtAmount", Number(e) || 0)
-                }
-                required
-                submited={submited || submitedlist}
-                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || id?.includes(4)}
-              />
-            </BaseForm>
 
-            <BaseForm label="มูลค่าทรัพย์สิน (ตัวอักษร)" required={true}>
-              <InputText placeholder="มูลค่าทรัพย์สิน (ตัวอักษร)"
-                value={CurrencyTextService.numberToThaiText(selectedClaimRight?.assetBahtAmount ?? 0)}
-                disabled />
-            </BaseForm>
-
-            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required={true}>
-              <InputNumberFormat
-                placeholder="จำนวนเงินที่เป็นหลักประกัน (บาท)"
-                value={
-                  selectedClaimRight?.guaranteeBahtAmount ??
-                  undefined
-                }
-                onChange={(e) =>
-                  handleChange("guaranteeBahtAmount", Number(e) || 0)
-                }
-                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || id?.includes(4)}
-              />
-            </BaseForm>
-
-            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required={true}>
-              <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-                value={CurrencyTextService.numberToThaiText(selectedClaimRight?.guaranteeBahtAmount ?? 0)}
-                disabled />
-            </BaseForm>
 
             {/* <ClaimRightsRadio check={false} /> */}
 
@@ -737,7 +698,46 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               </BaseForm>
             </>}
 
+            <BaseForm label="มูลค่าทรัพย์สิน (บาท)" required={true}>
+              <InputNumberFormat
+                placeholder="มูลค่าทรัพย์สิน (บาท)"
+                value={
+                  selectedClaimRight?.assetBahtAmount
+                }
+                onChange={(e) =>
+                  handleChange("assetBahtAmount", Number(e) || 0)
+                }
+                required
+                submited={submited || submitedlist}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || id?.includes(4)}
+              />
+            </BaseForm>
 
+            <BaseForm label="มูลค่าทรัพย์สิน (ตัวอักษร)" required={true}>
+              <InputText placeholder="มูลค่าทรัพย์สิน (ตัวอักษร)"
+                value={CurrencyTextService.numberToThaiText(selectedClaimRight?.assetBahtAmount ?? 0)}
+                disabled />
+            </BaseForm>
+
+            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required={true}>
+              <InputNumberFormat
+                placeholder="จำนวนเงินที่เป็นหลักประกัน (บาท)"
+                value={
+                  selectedClaimRight?.guaranteeBahtAmount ??
+                  undefined
+                }
+                onChange={(e) =>
+                  handleChange("guaranteeBahtAmount", Number(e) || 0)
+                }
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || id?.includes(4)}
+              />
+            </BaseForm>
+
+            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required={true}>
+              <InputText placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
+                value={CurrencyTextService.numberToThaiText(selectedClaimRight?.guaranteeBahtAmount ?? 0)}
+                disabled />
+            </BaseForm>
 
           </div>
         </div>
