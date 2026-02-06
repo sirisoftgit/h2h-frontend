@@ -17,6 +17,7 @@ import dayjs, { Dayjs } from "dayjs";
 import SingleRadio from "../../../../component/ui/radiobutton.component";
 import Dropdown from "../../../../component/ui/dropdown.component";
 import RequestFormService from "../../../../service/requestform.service";
+import InputTextArea from "../../../../component/ui/inputtextarea.component";
 
 interface IPropertyProps {
     value?: IAssetItemProperty[];
@@ -350,18 +351,23 @@ export const Property: React.FC<IPropertyProps> = ({
             (
                 !selectedProperty.buildingRegisteredNumber ||
                 !selectedProperty.buildingName ||
-                !selectedProperty.propertyBuildingTypeId
+                !selectedProperty.propertyBuildingTypeId ||
+                (selectedProperty.propertyBuildingTypeId === 8 && !selectedProperty.propertyBuildingTypeOtherDetail)
             )) {
             return
         }
 
-        if (
-            selectedProperty.propertyBuildingTypeId === 8 &&
-            (
-                !selectedProperty.propertyBuildingTypeOtherDetail
-            )) {
-            return
+        if (modeChange && (!selectedProperty?.changeDetail || selectedProperty?.changeDetail.trim() === "")) {
+            return;
         }
+
+        // if (
+        //     selectedProperty.propertyBuildingTypeId === 8 &&
+        //     (
+        //         !selectedProperty.propertyBuildingTypeOtherDetail
+        //     )) {
+        //     return
+        // }
 
         if (!selectedProperty || editIndex === null || !value) return;
         const newProperty = [...value];
@@ -528,6 +534,16 @@ export const Property: React.FC<IPropertyProps> = ({
                 <PopupDialog ref={popupRef} header="อสังหาริมทรัพย์">
                     <div className="w-full">
                         <div className="grid grid-cols-2 gap-4 px-6">
+
+                            <BaseForm label="Collateral Number">
+                                <InputText
+                                    placeholder="Collateral Number"
+                                    value={selectedProperty?.cbsCollateralNumber?.toString() ?? undefined}
+                                    disabled
+                                />
+                            </BaseForm>
+
+                            <BaseForm></BaseForm>
 
                             <BaseForm label="ประเภทเอกสารสิทธิ" required={true}>
                                 <Dropdown
@@ -2578,12 +2594,14 @@ export const Property: React.FC<IPropertyProps> = ({
                             </>)}
                             {modeChange && (
                                 <div className="w-[calc(100%-8px)] ">
-                                    <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                                        <textarea value={selectedProperty?.changeDetail}
-                                            onChange={(e) => handleChange("changeDetail", e.target.value)}
-                                            className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                                            placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                                        </textarea>
+                                    <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" required={true} >
+                                        <InputTextArea
+                                            value={selectedProperty?.changeDetail}
+                                            onChange={(e) => handleChange("changeDetail", e)}
+                                            placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน"
+                                            required
+                                            submited={submited}
+                                        />
                                     </BaseForm>
                                 </div>
                             )}

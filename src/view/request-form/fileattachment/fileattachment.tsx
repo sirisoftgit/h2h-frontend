@@ -9,7 +9,7 @@ import { useToast } from "../../../component/ui/toastnotify.component";
 import { useLoading } from "../../../component/ui/loading.component";
 
 import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
-import { IFileAttachmentCancelReason, IFileAttachmentTemplate, IFileAttachmentTemplateItem } from "../../../model/request-form/fileattachment.model";
+import { IFileAttachmentCancelReason, IFileAttachmentPersonReason, IFileAttachmentTemplate, IFileAttachmentTemplateItem } from "../../../model/request-form/fileattachment.model";
 import SingleRadio from "../../../component/ui/radiobutton.component";
 import { api } from "../../../service/http.service";
 import { useDialog } from "../../../component/ui/dialog.component";
@@ -29,8 +29,9 @@ const FileAttachment: React.FC = () => {
 
   const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
   const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
-  const [personTypes, setPersonTypes] = useState<IPersonType[]>([])
+  const [personTypes, setPersonTypes] = useState<IFileAttachmentPersonReason[]>([])
   const [selectCancelReason, setSelectCancelReason] = useState<number | undefined>(1)
+  const [selectPersonReason, setSelectPersonReason] = useState<number | undefined>(1)
   const [documentType, setDocumentType] = useState<string>()
   const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
   const [status, setStatus] = useState<number>(); //doc status id 
@@ -125,6 +126,7 @@ const FileAttachment: React.FC = () => {
         }
         recursiveGroup(res.attachmentGroups, 0, 0, 0)
         setSelectCancelReason(res.cancelReasonId ?? 1)
+        setSelectPersonReason(res.personReasonId ?? 1)
         setCancelReason(res.cancelReasons)
         setStatus(res.statusId)
         setDocumentType(res.requestType)
@@ -227,7 +229,9 @@ const FileAttachment: React.FC = () => {
               }
               recursiveGroup(res.attachmentGroups, 0, 0, 0)
               setSelectCancelReason(res.cancelReasonId ?? 1)
+              setSelectPersonReason(res.personReasonId ?? 1)
               setCancelReason(res.cancelReasons)
+              setPersonTypes(res.personTypes)
               setStatus(res.statusId)
               setDocumentType(res.requestType)
             }).catch(err => {
@@ -308,7 +312,7 @@ const FileAttachment: React.FC = () => {
           success({ title: "บันทึกสำเร็จ" })
           hideLoading()
 
-          console.log("mode" , mode)
+          console.log("mode", mode)
 
           if (mode === "draft") {
             navigate("/" + urlByRole + "/insuranceregistration" + (documentType !== "new" ? "-" + documentType : "") + "/" + id)
@@ -418,6 +422,24 @@ const FileAttachment: React.FC = () => {
                                 selectedValue={selectCancelReason ?? undefined} value={reason.cancelReasonId} label={reason.cancelReasonTh}
                                 onChange={() => {
                                   setSelectCancelReason(reason.cancelReasonId);
+                                }}
+                                disabled={currentMode === "view"}
+                              ></SingleRadio>
+                            })
+                          }
+                        </div></BaseForm>
+                    }
+                    {
+                      (index === (template.length - 1)) && personTypes.length > 0 && <BaseForm key={index}
+                        label={"กรณีลูกค้ามีเหตุผิดปกติ"}
+                        required={true}
+                      ><div className="flex gap-[2rem] mt-[0.5rem]">
+                          {
+                            personTypes.map((reason, index) => {
+                              return <SingleRadio key={index}
+                                selectedValue={selectPersonReason ?? undefined} value={reason.personReasonId} label={reason.personReasonTh}
+                                onChange={() => {
+                                  setSelectPersonReason(reason.personReasonId);
                                 }}
                                 disabled={currentMode === "view"}
                               ></SingleRadio>

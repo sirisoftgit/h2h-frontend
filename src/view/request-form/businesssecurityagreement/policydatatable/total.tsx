@@ -13,6 +13,7 @@ import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import CurrencyTextService from "../../../../service/currencytext.service";
 import DatePicker from "../../../../component/ui/datepicker.component";
 import { Dayjs } from "dayjs";
+import InputTextArea from "../../../../component/ui/inputtextarea.component";
 
 interface ITotalProps {
     value?: IAssetItemTotal[];
@@ -90,6 +91,10 @@ export const Total: React.FC<ITotalProps> = ({
             return
         }
 
+        if (modeChange && (!selectedTotal?.changeDetail || selectedTotal?.changeDetail.trim() === "")) {
+            return;
+        }
+
         if (!selectedTotal || editIndex === null || !value) return;
         const newTotal = [...value];
         newTotal[editIndex] = selectedTotal;
@@ -140,6 +145,18 @@ export const Total: React.FC<ITotalProps> = ({
             <PopupDialog ref={popupRef} header="ทรัพย์สินรวม">
                 <div className="w-full">
                     <div className="flex gap-4 mx-8 flex-wrap">
+
+                        <div className="w-[calc(50%-8px)]">
+                            <BaseForm label="Collateral Number">
+                                <InputText
+                                    placeholder="Collateral Number"
+                                    value={selectedTotal?.cbsCollateralNumber?.toString() ?? undefined}
+                                    disabled
+                                />
+                            </BaseForm>
+                        </div>
+
+                        <div className="w-[calc(50%-8px)]"></div>
 
                         <div className="w-[calc(50%-8px)]">
                             <BaseForm label="มูลค่าหลักประกัน (บาท)" required={true}>
@@ -230,12 +247,14 @@ export const Total: React.FC<ITotalProps> = ({
                         </div>
                         {modeChange && (
                             <div className="w-[calc(100%-8px)] ">
-                                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                                    <textarea value={selectedTotal?.changeDetail}
-                                        onChange={(e) => handleChange("changeDetail", e.target.value)}
-                                        className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                                        placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                                    </textarea>
+                                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" required={true}>
+                                    <InputTextArea
+                                        value={selectedTotal?.changeDetail}
+                                        onChange={(e) => handleChange("changeDetail", e)}
+                                        placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน"
+                                        required
+                                        submited={submited}
+                                    />
                                 </BaseForm>
                             </div>
                         )}

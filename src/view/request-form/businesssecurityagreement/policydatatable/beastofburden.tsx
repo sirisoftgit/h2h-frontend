@@ -291,6 +291,10 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
             return
         }
 
+        if (modeChange && (!selectedBeastOfBurden?.changeDetail || selectedBeastOfBurden?.changeDetail.trim() === "")) {
+            return;
+        }
+
         if (!selectedBeastOfBurden || editIndex === null || !value) return;
         const newBeastOfBurden = [...value];
         newBeastOfBurden[editIndex] = selectedBeastOfBurden;
@@ -386,6 +390,16 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                             </div>
                         </BaseForm>
                         <div></div>
+
+                        <BaseForm label="Collateral Number">
+                            <InputText
+                                placeholder="Collateral Number"
+                                value={selectedBeastOfBurden?.cbsCollateralNumber?.toString() ?? undefined}
+                                disabled
+                            />
+                        </BaseForm>
+
+                        <BaseForm></BaseForm>
 
                         {isRegistered && (
                             <BaseForm label="ชนิด/ประเภทสัตว์พาหนะ">
@@ -1348,12 +1362,14 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
 
                 {modeChange && (
                     <div className="w-[calc(100%-8px)] ">
-                        <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                            <textarea value={selectedBeastOfBurden?.changeDetail || ""}
-                                onChange={(e) => handleChange("changeDetail", e.target.value)}
-                                className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                                placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                            </textarea>
+                        <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" required={true}>
+                            <InputTextArea
+                                value={selectedBeastOfBurden?.changeDetail}
+                                onChange={(e) => handleChange("changeDetail", e)}
+                                placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน"
+                                required
+                                submited={submited}
+                            />
                         </BaseForm>
                     </div>
                 )}

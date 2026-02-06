@@ -161,26 +161,29 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
 
     if (Is) {
       // นิติบุคคล
-      if (!formData?.juristicInfo?.phoneNumber) {
+      if (!formData?.juristicInfo?.phoneNumber || !formData?.juristicInfo?.juristicTypeId
+        || !formData?.juristicInfo?.juristicNameTh || !formData?.juristicInfo?.registrationNumber ||
+        (formData?.juristicInfo?.juristicSignatory?.length ?? 0) < 1
+      ) {
         return
       }
 
-      if (!formData?.juristicInfo?.juristicTypeId) {
-        return
-      }
+      // if (!formData?.juristicInfo?.juristicTypeId) {
+      //   return
+      // }
 
-      if (!formData?.juristicInfo?.juristicNameTh) {
-        return
-      }
+      // if (!formData?.juristicInfo?.juristicNameTh) {
+      //   return
+      // }
 
-      if (!formData?.juristicInfo?.registrationNumber) {
-        return
-      }
+      // if (!formData?.juristicInfo?.registrationNumber) {
+      //   return
+      // }
 
-      // ต้องมีผู้มีอำนาจลงนามอย่างน้อย 1 คน
-      if ((formData?.juristicInfo?.juristicSignatory?.length ?? 0) < 1) {
-        return
-      }
+      // // ต้องมีผู้มีอำนาจลงนามอย่างน้อย 1 คน
+      // if ((formData?.juristicInfo?.juristicSignatory?.length ?? 0) < 1) {
+      //   return
+      // }
     } else {
       // บุคคลธรรมดา
       if (!formData?.individualInfo?.phoneNumber) {

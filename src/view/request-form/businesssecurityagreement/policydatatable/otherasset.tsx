@@ -13,6 +13,7 @@ import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import CurrencyTextService from "../../../../service/currencytext.service";
 import DatePicker from "../../../../component/ui/datepicker.component";
 import { Dayjs } from "dayjs";
+import InputTextArea from "../../../../component/ui/inputtextarea.component";
 
 interface IOtherAssetProps {
     value?: IAssetItemOtherAsset[];
@@ -90,6 +91,10 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
             return
         }
 
+        if (modeChange && (!selectedOtherAsset?.changeDetail || selectedOtherAsset?.changeDetail.trim() === "")) {
+            return;
+        }
+
         if (!selectedOtherAsset || editIndex === null || !value) return;
         const newOtherAsset = [...value];
         newOtherAsset[editIndex] = selectedOtherAsset;
@@ -141,6 +146,20 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
             <PopupDialog ref={popupRef} header="ทรัพย์สินอื่น">
                 <div className="w-full">
                     <div className="flex gap-4 mx-8 flex-wrap">
+
+                        <div className="w-[calc(50%-8px)]">
+                            <BaseForm label="Collateral Number">
+                                <InputText
+                                    placeholder="Collateral Number"
+                                    value={selectedOtherAsset?.cbsCollateralNumber?.toString() ?? undefined}
+                                    disabled
+                                />
+                            </BaseForm>
+                        </div>
+
+                        <div className="w-[calc(50%-8px)]"></div>
+
+
                         <div className="w-[calc(50%-8px)]">
                             <BaseForm label="ชนิด/ประเภททรัพย์สินอื่น" >
                                 <InputText
@@ -289,12 +308,14 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
                         </div>
                         {modeChange && (
                             <div className="w-[calc(100%-8px)] ">
-                                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                                    <textarea value={selectedOtherAsset?.changeDetail}
-                                        onChange={(e) => handleChange("changeDetail", e.target.value)}
-                                        className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                                        placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                                    </textarea>
+                                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" required={true}>
+                                    <InputTextArea
+                                        value={selectedOtherAsset?.changeDetail}
+                                        onChange={(e) => handleChange("changeDetail", e)}
+                                        placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน"
+                                        required
+                                        submited={submited}
+                                    />
                                 </BaseForm>
                             </div>
                         )}

@@ -355,6 +355,7 @@ export interface IAssetItemTreeType {
 export interface IAssetItemBussiness {
   changeDetail?: string
   juristicTypeId?: number;
+  cbsCollateralNumber?: number
   juristicTypeOtherDetail?: string;
   registeredCountryId?: number;
   registrationNumber?: string;
@@ -373,6 +374,7 @@ export interface IAssetItemCar {
   carRegisteredDate?: string;
   registraName?: string;
   engineNumber?: string;
+  cbsCollateralNumber?: number
   // chettleTypeId?: number
   referenceCarDocumentDate?: string;
   carTypeId?: number;
@@ -412,6 +414,7 @@ export interface IAssetItemShip {
   shipType?: string;
   imoNumber?: string;
   hullNumber?: string;
+  cbsCollateralNumber?: number
   shipSize?: string;
   shipTonGross?: string;
   shipTonnage?: string;
@@ -441,6 +444,7 @@ export interface IAssetItemProperty {
   propertyNumber?: string;
   utmMap?: string;
   utmLandNumber?: string;
+  cbsCollateralNumber?: number
   surveyNumber?: string;
   raiQuantity?: number;
   constructionListItem?: string;
@@ -478,6 +482,7 @@ export interface IAssetItemAircraft {
   referenceAircraftDocumentNumber?: string;
   referenceAircraftDocumentDate?: string;
   aircraftBrand?: string;
+  cbsCollateralNumber?: number
   isRegisteredNumber?: boolean;
   registrationMark?: string;
   registraName?: string;
@@ -511,6 +516,7 @@ export interface IAssetItemBeastOfBurden {
   unit?: string;
   receiveDate?: string;
   changeDetail?: string
+  cbsCollateralNumber?: number
   assetBahtAmount?: number;
   guaranteeBahtAmount?: number;
   referenceBeastOfBurdenDocumentOtherDetail?: string;
@@ -525,6 +531,7 @@ export interface IAssetItemIntellectualProperty {
   changeDetail?: string
   intellectualPropertyTypeId?: number;
   intellectualPropertyTypeOtherDetail?: string;
+  cbsCollateralNumber?: number
   intellectualPropertyRequestNumber?: string;
   intellectualPropertyRegisteredNumber?: string;
   intellectualPropertyRegisteredDate?: string;
@@ -547,6 +554,7 @@ export interface IAssetItemOtherAsset {
   otherAssetDescription?: string;
   assetQuantity?: number;
   unit?: string;
+  cbsCollateralNumber?: number
   receiveDate?: string;
   assetBahtAmount?: number;
   guaranteeBahtAmount?: number;
@@ -556,6 +564,7 @@ export interface IAssetItemOtherAsset {
 export interface IAssetItemTotal {
   changeDetail?: string
   assetBahtAmount?: number;
+  cbsCollateralNumber?: number
   guaranteeBahtAmount?: number;
   collacteralOwnerInfos?: IPersonInfo[];
 }

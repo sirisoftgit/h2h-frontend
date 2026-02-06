@@ -270,6 +270,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     if ((res.statusId ?? 0) >= 3) {
                         showLoading("จดแก้ไข");
                         RequestFormFileAttachmentService.getFileAttachmentTemplate(res.requestFormId ?? "").then(res => {
+
+                            setCancelReason(res.cancelReasons)
                             const convertLink = [...res.attachmentGroups]
                             const errorTemplates: string[] = []
                             hideLoading("จดแก้ไข")
@@ -1624,7 +1626,17 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                 {
                                                     /*info*/
                                                     <>
-                                                        {(guarantorData[index].individualInfo?.prefixThId !== personInfo.individualInfo?.prefixThId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {guarantorData[index].individualInfo?.prefixThId ?? "-"} เป็น {personInfo.individualInfo?.prefixThId ?? "-"}</p> : <></>}
+                                                        {
+                                                            guarantorData[index].individualInfo?.prefixThId !== personInfo.individualInfo?.prefixThId && (
+                                                                <p>
+                                                                    คำนำหน้าชื่อ แก้ไขจากเดิม{" "}
+                                                                    {getPrefixName(guarantorData[index].individualInfo?.prefixThId)}{" "}
+                                                                    เป็น{" "}
+                                                                    {getPrefixName(personInfo.individualInfo?.prefixThId)}
+                                                                </p>
+                                                            )
+                                                        }
+                                                        {/* {(guarantorData[index].individualInfo?.prefixThId !== personInfo.individualInfo?.prefixThId) ? <p>คำนำหน้าชื่อ แก้ไขจากเดิม {guarantorData[index].individualInfo?.prefixThId ?? "-"} เป็น {personInfo.individualInfo?.prefixThId ?? "-"}</p> : <></>} */}
                                                         {(guarantorData[index].individualInfo?.firstNameTh !== personInfo.individualInfo?.firstNameTh) ? <p>ชื่อ แก้ไขจากเดิม {guarantorData[index].individualInfo?.firstNameTh ?? "-"} เป็น {personInfo.individualInfo?.firstNameTh ?? "-"}</p> : <></>}
                                                         {(guarantorData[index].individualInfo?.lastNameTh !== personInfo.individualInfo?.lastNameTh) ? <p>นามสกุล แก้ไขจากเดิม {guarantorData[index].individualInfo?.lastNameTh ?? "-"} เป็น {personInfo.individualInfo?.lastNameTh ?? "-"}</p> : <></>}
                                                         {(guarantorData[index].juristicInfo?.juristicNameTh !== personInfo.juristicInfo?.juristicNameTh) ? <p>นามสกุล แก้ไขจากเดิม {guarantorData[index].juristicInfo?.juristicNameTh ?? "-"} เป็น {personInfo.juristicInfo?.juristicNameTh ?? "-"}</p> : <></>}

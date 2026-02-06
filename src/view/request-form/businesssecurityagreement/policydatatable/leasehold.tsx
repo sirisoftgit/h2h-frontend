@@ -16,7 +16,7 @@ import InputText from "../../../../component/ui/inputtext.component";
 import Dropdown from "../../../../component/ui/dropdown.component";
 import MasterService from "../../../../service/master.service";
 import DatePicker from "../../../../component/ui/datepicker.component";
-import dayjs , { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import AddressService from "../../../../service/address.service";
 import { ConsentForm } from "../dataform/consentform";
 import InputTextArea from "../../../../component/ui/inputtextarea.component";
@@ -219,6 +219,11 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
       || !selectedLeasehold?.address?.subDistrictId || !selectedLeasehold?.rentalBankName) {
       return
     }
+
+    if (modeChange && (!selectedLeasehold?.changeDetail || selectedLeasehold?.changeDetail.trim() === "")) {
+      return;
+    }
+
     if (!selectedLeasehold || editIndex === null || !value) return;
     const newLeasehold = [...value];
     newLeasehold[editIndex] = selectedLeasehold;
@@ -342,6 +347,16 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm> */}
+
+            <BaseForm label="Collateral Number">
+              <InputText
+                placeholder="Collateral Number"
+                value={selectedLeasehold?.cbsCollateralNumber?.toString() ?? undefined}
+                disabled
+              />
+            </BaseForm>
+
+            <BaseForm></BaseForm>
 
             <BaseForm label="ชนิด/ประเภทสิทธิการเช่า" required={true}>
               <Dropdown
@@ -888,12 +903,14 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
         {modeChange && (
           <div className="grid gap-4 px-6 mt-4">
             <div className="w-[calc(100%-8px)] mt-4">
-              <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                <textarea value={selectedLeasehold?.changeDetail}
-                  onChange={(e) => handleChange("changeDetail", e.target.value)}
-                  className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                  placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                </textarea>
+              <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" required={true}>
+                <InputTextArea
+                  value={selectedLeasehold?.changeDetail}
+                  onChange={(e) => handleChange("changeDetail", e)}
+                  placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน"
+                  required
+                  submited={submited}
+                />
               </BaseForm>
             </div>
           </div>
