@@ -13,6 +13,7 @@ import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import CurrencyTextService from "../../../../service/currencytext.service";
 import DatePicker from "../../../../component/ui/datepicker.component";
 import { Dayjs } from "dayjs";
+import InputTextArea from "../../../../component/ui/inputtextarea.component";
 
 interface ITotalProps {
     value?: IAssetItemTotal[];
@@ -88,6 +89,10 @@ export const Total: React.FC<ITotalProps> = ({
         if (!selectedTotal?.guaranteeBahtAmount || !selectedTotal?.assetBahtAmount
         ) {
             return
+        }
+
+        if (modeChange && (!selectedTotal?.changeDetail || selectedTotal?.changeDetail.trim() === "")) {
+            return;
         }
 
         if (!selectedTotal || editIndex === null || !value) return;
@@ -230,12 +235,14 @@ export const Total: React.FC<ITotalProps> = ({
                         </div>
                         {modeChange && (
                             <div className="w-[calc(100%-8px)] ">
-                                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                                    <textarea value={selectedTotal?.changeDetail}
-                                        onChange={(e) => handleChange("changeDetail", e.target.value)}
-                                        className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                                        placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                                    </textarea>
+                                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ"  required={true}>
+                                    <InputTextArea
+                                        value={selectedTotal?.changeDetail}
+                                        onChange={(e) => handleChange("changeDetail", e)}
+                                        placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน"
+                                        required
+                                        submited={submited}
+                                    />
                                 </BaseForm>
                             </div>
                         )}

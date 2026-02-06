@@ -33,6 +33,7 @@ import CurrencyTextService from "../../../../service/currencytext.service";
 import IdentificationDocumentTypeService from "../../../../service/identificationdocument.service";
 import { Dayjs } from "dayjs";
 import { INPUT_CONTROL } from "../../../../const/requestform.const";
+import InputTextArea from "../../../../component/ui/inputtextarea.component";
 interface IMachineProps {
   value?: IAssetItemMachine[];
   onChange?: (data: IAssetItemMachine[]) => void;
@@ -452,6 +453,10 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
         || !selectedMachine?.referenceMachineDocumentDate
       )) {
       return
+    }
+
+    if (modeChange && (!selectedMachine?.changeDetail || selectedMachine?.changeDetail.trim() === "")) {
+      return;
     }
 
     if (!selectedMachine || editIndex === null || !value) return;
@@ -2882,12 +2887,14 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
           {modeChange && (
             <div className="grid gap-4 px-6 mt-4">
               <div className="w-[calc(100%-8px)] ">
-                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                  <textarea value={selectedMachine?.changeDetail}
-                    onChange={(e) => handleChange("changeDetail", e.target.value)}
-                    className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                    placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                  </textarea>
+                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" required={true}>
+                  <InputTextArea
+                    value={selectedMachine?.changeDetail}
+                    onChange={(e) => handleChange("changeDetail", e)}
+                    placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน"
+                    required
+                    submited={submited}
+                  />
                 </BaseForm>
               </div>
             </div>

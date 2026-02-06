@@ -16,6 +16,7 @@ import { IDepositAccountType } from "../../../../model/master/masterdata.model";
 import RequestFormService from "../../../../service/requestform.service";
 import { useLoading } from "../../../../component/ui/loading.component";
 import { useToast } from "../../../../component/ui/toastnotify.component";
+import InputTextArea from "../../../../component/ui/inputtextarea.component";
 
 
 interface IDepositProps {
@@ -89,6 +90,11 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
     ) {
       return
     }
+
+    if (modeChange && (!selectedDeposit?.changeDetail || selectedDeposit?.changeDetail.trim() === "")) {
+      return;
+    }
+
     if (!selectedDeposit || editIndex === null || !value) return;
 
     const newDeposits = [...value];
@@ -123,7 +129,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
               {
                 header: "ประเภทของบัญชีเงินฝาก",
                 key: "dbdAccountTypeName",
-                render: (row) =>  depositAccountOptions.filter((item) => { return item.depositAccountTypeId == row.depositAccountTypeId })[0]?.dbdAccountTypeName ?? "-"
+                render: (row) => depositAccountOptions.filter((item) => { return item.depositAccountTypeId == row.depositAccountTypeId })[0]?.dbdAccountTypeName ?? "-"
               },
               { header: "เลขที่บัญชีเงินฝาก", key: "accountNumber" },
               { header: "ชื่อบัญชีเงินฝาก", key: "accountName" },
@@ -309,12 +315,14 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
             </div>
             {modeChange && (
               <div className="w-[calc(100%-8px)] ">
-                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                  <textarea value={selectedDeposit?.changeDetail}
-                    onChange={(e) => handleChange("changeDetail", e.target.value)}
-                    className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                    placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                  </textarea>
+                <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" required={true}>
+                  <InputTextArea
+                    value={selectedDeposit?.changeDetail}
+                    onChange={(e) => handleChange("changeDetail", e)}
+                    placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน"
+                    required
+                    submited={submited}
+                  />
                 </BaseForm>
               </div>
             )}

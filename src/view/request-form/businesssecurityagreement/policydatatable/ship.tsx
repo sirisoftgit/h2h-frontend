@@ -326,6 +326,10 @@ export const Ship: React.FC<IShipProps> = ({
             return
         }
 
+        if (modeChange && (!selectedShip?.changeDetail || selectedShip?.changeDetail.trim() === "")) {
+            return;
+        }
+
         if (!selectedShip || editIndex === null || !value) return;
         const newShip = [...value];
         newShip[editIndex] = selectedShip;
@@ -1872,12 +1876,14 @@ export const Ship: React.FC<IShipProps> = ({
 
             {modeChange && (
                 <div className="w-[calc(100%-8px)] ">
-                    <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                        <textarea value={selectedShip?.changeDetail || ""}
-                            onChange={(e) => handleChange("changeDetail", e.target.value)}
-                            className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                            placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                        </textarea>
+                    <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ"  required={true}>
+                        <InputTextArea
+                            value={selectedShip?.changeDetail}
+                            onChange={(e) => handleChange("changeDetail", e)}
+                            placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน"
+                            required
+                            submited={submited}
+                        />
                     </BaseForm>
                 </div>
             )}

@@ -76,8 +76,11 @@ const InputTextArea: React.FC<IInputTextProps> = ({
     // }
   };
 
+  const safeValue = (value ?? "");
+  const isEmpty = safeValue.trim() === "";
+
   const showRequiredError =
-    required && (submited || isDirty) && value.trim() === "";
+    required && (submited || isDirty) && isEmpty;
 
   const displayError =
     forceErrorMessage ||

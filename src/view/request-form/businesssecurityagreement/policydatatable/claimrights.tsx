@@ -185,6 +185,10 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
       return
     }
 
+    if (modeChange && (!selectedClaimRight?.changeDetail || selectedClaimRight?.changeDetail.trim() === "")) {
+      return;
+    }
+
     if (!selectedClaimRight || editIndex === null || !value) return;
 
     const newClaimRight = [...value];
@@ -305,7 +309,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 value={selectedClaimRight?.claimSpecificDebtorOtherValue ?? undefined}
                 maxLength={51}
                 onChange={(e) => handleChange("claimSpecificDebtorOtherValue", e)}
-                disabled ={ (!IsOther) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) }
+                disabled={(!IsOther) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
 
@@ -419,7 +423,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 }
                 required
                 submited={submited || submitedlist}
-                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || id?.includes(4) }
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || id?.includes(4)}
               />
             </BaseForm>
 
@@ -847,12 +851,14 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
         {modeChange && (
           <div className="grid gap-4 px-6 mt-4">
             <div className="w-[calc(100%-8px)] ">
-              <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                <textarea value={selectedClaimRight?.changeDetail}
-                  onChange={(e) => handleChange("changeDetail", e.target.value)}
-                  className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                  placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                </textarea>
+              <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" required={true}>
+                <InputTextArea
+                  value={selectedClaimRight?.changeDetail}
+                  onChange={(e) => handleChange("changeDetail", e)}
+                  placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน"
+                  required
+                  submited={submited}
+                />
               </BaseForm>
             </div>
           </div>

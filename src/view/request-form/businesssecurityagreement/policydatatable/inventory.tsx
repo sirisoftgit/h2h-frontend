@@ -23,6 +23,7 @@ import InventoryService from "../../../../service/inventory.service";
 import InputNumberFormat from "../../../../component/ui/inputnumber.component";
 import CurrencyTextService from "../../../../service/currencytext.service";
 import { INPUT_CONTROL } from "../../../../const/requestform.const";
+import InputTextArea from "../../../../component/ui/inputtextarea.component";
 
 // const mockData = [
 //   {
@@ -182,6 +183,10 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
       || !selectedInventory?.address?.provinceId || !selectedInventory?.address?.districtId
       || !selectedInventory?.address?.subDistrictId) {
       return
+    }
+
+    if (modeChange && (!selectedInventory?.changeDetail || selectedInventory?.changeDetail.trim() === "")) {
+      return;
     }
     if (!selectedInventory || editIndex === null || !value) return;
     const newInventory = [...value];
@@ -751,12 +756,14 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
         {modeChange && (
           <div className="grid gap-4 px-6 mt-4">
             <div className="w-[calc(100%-8px)] ">
-              <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                <textarea value={selectedInventory?.changeDetail}
-                  onChange={(e) => handleChange("changeDetail", e.target.value)}
-                  className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                  placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                </textarea>
+              <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" required={true}>
+                <InputTextArea
+                  value={selectedInventory?.changeDetail}
+                  onChange={(e) => handleChange("changeDetail", e)}
+                  placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน"
+                  required
+                  submited={submited}
+                />
               </BaseForm>
             </div>
           </div>

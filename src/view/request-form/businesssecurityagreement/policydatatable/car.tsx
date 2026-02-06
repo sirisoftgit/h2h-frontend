@@ -336,6 +336,10 @@ export const Car: React.FC<ICarProps> = ({
             return
         }
 
+        if (modeChange && (!selectedCar?.changeDetail || selectedCar?.changeDetail.trim() === "")) {
+            return;
+        }
+
 
 
         if (!selectedCar || editIndex === null || !value) return;
@@ -1888,12 +1892,14 @@ export const Car: React.FC<ICarProps> = ({
 
                 {modeChange && (
                     <div className="w-[calc(100%-8px)] ">
-                        <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" >
-                            <textarea value={selectedCar?.changeDetail || ""}
-                                onChange={(e) => handleChange("changeDetail", e.target.value)}
-                                className="w-full p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#ffffff] text-[14px] text-[#495057] focus:border-[#16a34a] outline-none"
-                                placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน">
-                            </textarea>
+                        <BaseForm label="รายละเอียดรายการแก้ไขสัญญาหลักประกันทางธุรกิจ" required={true}>
+                            <InputTextArea
+                                value={selectedCar?.changeDetail}
+                                onChange={(e) => handleChange("changeDetail", e)}
+                                placeholder="รายละเอียดรายการแก้ไขรายละเอียดหลักประกัน"
+                                required
+                                submited={submited}
+                            />
                         </BaseForm>
                     </div>
                 )}
