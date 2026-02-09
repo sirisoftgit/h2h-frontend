@@ -400,6 +400,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 onClear={() => {
                   handleChange("contractDate", undefined);
                 }}
+                maxDate={dayjs()}
                 required
                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}

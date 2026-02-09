@@ -181,7 +181,12 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
     if (!selectedInventory?.guaranteeBahtAmount || !selectedInventory?.assetBahtAmount
       || !selectedInventory?.inventoryGoodsQuantity || !selectedInventory?.address?.addressNumber
       || !selectedInventory?.address?.provinceId || !selectedInventory?.address?.districtId
-      || !selectedInventory?.address?.subDistrictId) {
+      || !selectedInventory?.address?.subDistrictId ||
+      (
+        selectedInventory?.inventoryGoodsTypeId === 189 &&
+        !selectedInventory?.inventoryGoodsTypeOtherDetail
+      )
+    ) {
       return
     }
 
@@ -381,8 +386,6 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
 
 
 
-
-
             <BaseForm label="ชนิด/ประเภท" required={true}>
               <Dropdown
                 data={inventoryGoodsTypeDropDown}
@@ -399,11 +402,13 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
 
 
 
-            <BaseForm label="ชนิดประเภทอื่นๆ" >
+            <BaseForm label="ชนิดประเภทอื่นๆ" required={true} >
               <InputText
                 placeholder="ชนิดประเภทอื่นๆ"
                 value={selectedInventory?.inventoryGoodsTypeOtherDetail ?? undefined}
                 maxLength={51}
+                required
+                submited={submited || submitedlist}
                 onChange={(e) => handleChange("inventoryGoodsTypeOtherDetail", e)}
                 disabled={(!Is) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
