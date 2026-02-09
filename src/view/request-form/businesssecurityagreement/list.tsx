@@ -34,7 +34,7 @@ import { useDialog } from "../../../component/ui/dialog.component";
 import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
 import { api } from "../../../service/http.service";
 import RequestFormFileAttachmentService from "../../../service/requestform-fileattachment.service";
-import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
+import { IFileAttachmentCancelReason, IFileAttachmentPersonReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
 import SingleRadio from "../../../component/ui/radiobutton.component";
 import BaseForm from "../../../component/ui/baseform.component";
 import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
@@ -97,7 +97,9 @@ const InsuranceregistrationPage: React.FC = () => {
   //for files section
   const [template, setTemplate] = useState<IFileAttachmentTemplate[]>([])
   const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
+  const [personTypes, setPersonTypes] = useState<IFileAttachmentPersonReason[]>([])
   const [selectCancelReason, setSelectCancelReason] = useState<number | undefined>(1)
+  const [selectPersonReason, setSelectPersonReason] = useState<number | undefined>(1)
   const [documentType, setDocumentType] = useState<string>()
   const [filename, setfilename] = useState<string>()
   const uploadRefs = useRef<Record<string, IUploadSessionRef | null>>({});
@@ -310,7 +312,9 @@ const InsuranceregistrationPage: React.FC = () => {
         }
 
         setSelectCancelReason(res.cancelReasonId ?? 1);
+        setSelectPersonReason(res.personReasonId ?? 1)
         setCancelReason(res.cancelReasons);
+        setPersonTypes(res.personTypes || []);
         setStatus(res.statusId);
         setDocumentType(res.requestType);
       })
@@ -2825,22 +2829,21 @@ const InsuranceregistrationPage: React.FC = () => {
                         }
                       </div></BaseForm>
                   }
-                  {/* {
-                    (index === (template.length - 1)) && cancelReason.length > 0 && <BaseForm key={index}
-                      label={"กรณีลูกค้ามีเหตุผิดปกติ"}
-                      required={true}
-                    ><div className="flex gap-[2rem] mt-[0.5rem]">
-                        {
-                          cancelReason.map((reason, index) => {
-                            return <SingleRadio key={index}
-                              selectedValue={selectCancelReason ?? undefined} value={reason.cancelReasonId} label={reason.cancelReasonTh}
-                              disabled={true}
-                              onChange={() => { }}
-                            ></SingleRadio>
-                          })
-                        }
-                      </div></BaseForm>
-                  } */}
+                  {
+                    (index === 0) && personTypes.length > 0 && <div className="flex gap-[2rem] mt-[0.5rem]">
+                      {
+                        personTypes.map((reason, index) => {
+                          return <SingleRadio key={index}
+                            selectedValue={selectPersonReason ?? undefined} value={reason.personTypeId} label={reason.personTypeTh}
+                            onChange={() => {
+                              setSelectPersonReason(reason.personTypeId);
+                            }}
+                            disabled={true}
+                          ></SingleRadio>
+                        })
+                      }
+                    </div>
+                  }
                   {templateGroup.templates.map((template, index) => {
                     return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? "hidden" : ""}`}><BaseForm
                       label={template.templateNameTh}
