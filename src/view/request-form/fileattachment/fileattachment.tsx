@@ -430,49 +430,58 @@ const FileAttachment: React.FC = () => {
                         </div></BaseForm>
                     }
                     {
-                      (index === (template.length - 1)) && personTypes.length > 0 && <BaseForm key={index}
-                        label={"กรณีลูกค้ามีเหตุผิดปกติ"}
-                        required={true}
-                      ><div className="flex gap-[2rem] mt-[0.5rem]">
-                          {
-                            personTypes.map((reason, index) => {
-                              return <SingleRadio key={index}
-                                selectedValue={selectPersonReason ?? undefined} value={reason.personReasonId} label={reason.personReasonTh}
-                                onChange={() => {
-                                  setSelectPersonReason(reason.personReasonId);
-                                }}
-                                disabled={currentMode === "view"}
-                              ></SingleRadio>
-                            })
-                          }
-                        </div></BaseForm>
+                      (index === 0) && personTypes.length > 0 && <div className="flex gap-[2rem] mt-[0.5rem]">
+                        {
+                          personTypes.map((reason, index) => {
+                            return <SingleRadio key={index}
+                              selectedValue={selectPersonReason ?? undefined} value={reason.personTypeId} label={reason.personTypeTh}
+                              onChange={() => {
+                                setSelectPersonReason(reason.personTypeId);
+                              }}
+                              disabled={currentMode === "view"}
+                            ></SingleRadio>
+                          })
+                        }
+                      </div>
                     }
-                    {templateGroup.templates.map((template, index) => {
-                      return <div key={index} className={`${((template.cancelType?.length !== 0) && !template.cancelType?.includes(selectCancelReason ?? 0)) ? "hidden" : ""}`}><BaseForm
-                        label={template.templateNameTh}
-                        required={template.isRequired}
-                      >
-                        <UploadSession ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
-                          initialFiles={template.attachmentItems} disabled={currentMode === "view"}
-                          required={template.isRequired} ignore={((template.cancelType?.length !== 0) && !template.cancelType?.includes(selectCancelReason ?? 0)) ? true : false}
-                          onNewfile={() => {
-                            const targetIndex = errorTemplateName.findIndex((name) => name === template.templateNameEn)
-                            if (targetIndex !== -1) {
-                              setErrorTemplateName(prev =>
-                                prev.filter(name => name !== template.templateNameEn)
-                              );
-                            }
-                          }} />
-                        {((template.isRequired && (errorTemplateName.includes(template.templateNameEn) ? true : false) && submited)) && (
-                          <div
-                            className="mt-[5px] text-[14px] font-normal"
-                            style={{ color: "#dc2626" }}
-                          >
-                            กรุณาแนบไฟล์
-                          </div>
-                        )}
-                      </BaseForm></div>
+                    {templateGroup.templates.map((template, tIndex) => {
+                      const cancelHidden =
+                        (template.cancelType?.length ?? 0) !== 0 &&
+                        !template.cancelType?.includes(selectCancelReason ?? 0)
+
+                      const personHidden =
+                        (template.personType?.length ?? 0) !== 0 &&
+                        !template.personType?.includes(selectPersonReason ?? 0)
+
+                      const hidden = cancelHidden || personHidden
+
+                      return (
+                        <div key={tIndex} className={hidden ? "hidden" : ""}>
+                          <BaseForm label={template.templateNameTh} required={template.isRequired}>
+                            <UploadSession
+                              ref={(el) => { uploadRefs.current[template.templateNameEn] = el; }}
+                              initialFiles={template.attachmentItems}
+                              disabled={currentMode === "view"}
+                              required={template.isRequired}
+                              ignore={hidden} // ถ้าซ่อนอยู่ ให้ไม่บังคับ required
+                              onNewfile={() => {
+                                const targetIndex = errorTemplateName.findIndex((name) => name === template.templateNameEn)
+                                if (targetIndex !== -1) {
+                                  setErrorTemplateName(prev => prev.filter(name => name !== template.templateNameEn))
+                                }
+                              }}
+                            />
+
+                            {template.isRequired && errorTemplateName.includes(template.templateNameEn) && submited && !hidden && (
+                              <div className="mt-[5px] text-[14px] font-normal" style={{ color: "#dc2626" }}>
+                                กรุณาแนบไฟล์
+                              </div>
+                            )}
+                          </BaseForm>
+                        </div>
+                      )
                     })}
+
                   </Panel>
                 </div>
               </div>

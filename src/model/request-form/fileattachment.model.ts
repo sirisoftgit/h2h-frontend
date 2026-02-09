@@ -17,6 +17,7 @@ export interface IFileAttachmentTemplateItem {
 
     errorRequired?: boolean
     cancelType: number[] | null
+    personType: number[] | null
 }
 
 export interface IFileAttachmentCancelReason {
@@ -27,8 +28,8 @@ export interface IFileAttachmentCancelReason {
 }
 
 export interface IFileAttachmentPersonReason {
-    personReasonId: number
-    personReasonTh: string
+    personTypeId: number
+    personTypeTh: string
     personReasonEn: string
     attachmentGroup: unknown
 }
