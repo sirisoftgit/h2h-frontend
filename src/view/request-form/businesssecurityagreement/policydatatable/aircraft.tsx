@@ -621,9 +621,6 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                     {!isRegistered && (
                         <>
 
-
-                            <BaseForm></BaseForm>
-
                             <BaseForm label="รุ่นของอากาศยาน"  >
                                 <InputText
                                     placeholder="รุ่นของอากาศยาน"
