@@ -400,6 +400,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 onChange={(e) => handleChange("rentalAssetTypeOtherDetail", e)}
                 disabled={(!isDepositOther) || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
                 required={(isDepositOther)}
+                submited={submited || submitedlist}
               />
             </BaseForm>
 

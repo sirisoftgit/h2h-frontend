@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ICreditProps, IDbd, IinsuranceProps, IPersonInfo, IRegistrationGetCancelResponse, IRegistrationGetEditResponse } from "../../../model/request-form/insuranceregistration/insuranceregistration";
-import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
+import { IFileAttachmentCancelReason, IFileAttachmentPersonReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
 import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
 import { useLoading } from "../../../component/ui/loading.component";
 import { useToast } from "../../../component/ui/toastnotify.component";
@@ -71,7 +71,9 @@ const InsuranceregistrationCancelPage: React.FC = () => {
     const [submited, setSubmited] = useState<boolean>(false);
 
     const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
+    const [personTypes, setPersonTypes] = useState<IFileAttachmentPersonReason[]>([])
     const [selectCancelReason, setSelectCancelReason] = useState<number | undefined>(1)
+    const [selectPersonReason, setSelectPersonReason] = useState<number | undefined>(1)
     const [templateChange, setTemplateChange] = useState<IFileAttachmentTemplate[]>([])
     const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
     const uploadRefsChange = useRef<Record<string, IUploadSessionRef | null>>({});
@@ -209,7 +211,9 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                         RequestFormFileAttachmentService.getFileAttachmentTemplate(res.requestFormId ?? "").then(res => {
 
                             setCancelReason(res.cancelReasons)
+                            setPersonTypes(res.personTypes || [])
                             setSelectCancelReason(res.cancelReasonId)
+                            setSelectPersonReason(res.personReasonId ?? 1)
                             const convertLink = [...res.attachmentGroups]
                             const errorTemplates: string[] = []
                             hideLoading("จดยกเลิก")
@@ -886,6 +890,21 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                                     required={template.isRequired} ignore={(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? true : false} />
                                             </BaseForm></div>
                                         })}
+                                        {
+                                            (index === 0) && personTypes.length > 0 && <div className="flex gap-[2rem] mt-[0.5rem]">
+                                                {
+                                                    personTypes.map((reason, index) => {
+                                                        return <SingleRadio key={index}
+                                                            selectedValue={selectPersonReason ?? undefined} value={reason.personTypeId} label={reason.personTypeTh}
+                                                            onChange={() => {
+                                                                setSelectPersonReason(reason.personTypeId);
+                                                            }}
+                                                            disabled={true}
+                                                        ></SingleRadio>
+                                                    })
+                                                }
+                                            </div>
+                                        }
                                     </Panel>
                                 </div>
                             </div>

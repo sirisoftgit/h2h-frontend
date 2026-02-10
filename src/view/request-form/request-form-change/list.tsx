@@ -14,7 +14,7 @@ import { Insuranceform } from "../businesssecurityagreement/insuranceform";
 import { ICreditProps, IDbd, IinsuranceProps, ILoanContract, IPersonInfo, IRegistrationGetEditResponse, IRegistrationPayload } from "../../../model/request-form/insuranceregistration/insuranceregistration";
 import { RequestFormChangeForm } from "./requestformchangeform";
 import { IAssetItem } from "../../../model/request-form/insuranceregistration/assetitem.model";
-import { IFileAttachmentCancelReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
+import { IFileAttachmentCancelReason, IFileAttachmentPersonReason, IFileAttachmentTemplate } from "../../../model/request-form/fileattachment.model";
 import { IUploadSessionRef, UploadSession } from "../../../component/ui/uploadsession.component";
 import { Approvalrequestform } from "../businesssecurityagreement/approvalrequestform";
 import PersonalGuarantorForm from "../businesssecurityagreement/personalhguarantorform";
@@ -89,7 +89,9 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
     const [templateChange, setTemplateChange] = useState<IFileAttachmentTemplate[]>([])
     const [cancelReason, setCancelReason] = useState<IFileAttachmentCancelReason[]>([])
+    const [personTypes, setPersonTypes] = useState<IFileAttachmentPersonReason[]>([])
     const [selectCancelReason, setSelectCancelReason] = useState<number | undefined>(1)
+    const [selectPersonReason, setSelectPersonReason] = useState<number | undefined>(1)
     const [errorTemplateName, setErrorTemplateName] = useState<string[]>([])
     const uploadRefsChange = useRef<Record<string, IUploadSessionRef | null>>({});
 
@@ -261,7 +263,6 @@ const InsuranceregistrationChangePage: React.FC = () => {
                     assignedRM2: res.assignedRM2,
                 });
                 setPolicyDataChange(res.assetItem || {});
-
                 setAssetId(res.assetItem?.assetTypeId || [])
                 hideLoading("จดแก้ไข");
 
@@ -272,6 +273,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                         RequestFormFileAttachmentService.getFileAttachmentTemplate(res.requestFormId ?? "").then(res => {
 
                             setCancelReason(res.cancelReasons)
+                            setPersonTypes(res.personTypes || [])
                             const convertLink = [...res.attachmentGroups]
                             const errorTemplates: string[] = []
                             hideLoading("จดแก้ไข")
@@ -323,6 +325,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     }
                                 }
                             }
+                            setSelectPersonReason(res.personReasonId ?? 1)
                             recursiveGroupChange(res.attachmentGroups, 0, 0, 0)
                         }).catch(err => {
                             error({ title: err.error })
@@ -1886,6 +1889,21 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                     })
                                                 }
                                             </div></BaseForm>
+                                    }
+                                    {
+                                        (index === 0) && personTypes.length > 0 && <div className="flex gap-[2rem] mt-[0.5rem]">
+                                            {
+                                                personTypes.map((reason, index) => {
+                                                    return <SingleRadio key={index}
+                                                        selectedValue={selectPersonReason ?? undefined} value={reason.personTypeId} label={reason.personTypeTh}
+                                                        onChange={() => {
+                                                            setSelectPersonReason(reason.personTypeId);
+                                                        }}
+                                                        disabled={true}
+                                                    ></SingleRadio>
+                                                })
+                                            }
+                                        </div>
                                     }
                                     {templateGroup.templates.map((template, index) => {
                                         return <div key={index} className={`${(template.cancelType && template.cancelType.includes(selectCancelReason ?? 0)) ? "hidden" : ""}`}><BaseForm
