@@ -182,7 +182,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
     if (!selectedInventory?.guaranteeBahtAmount || !selectedInventory?.assetBahtAmount
       || !selectedInventory?.inventoryGoodsQuantity || !selectedInventory?.address?.addressNumber
       || !selectedInventory?.address?.provinceId || !selectedInventory?.address?.districtId
-      || !selectedInventory?.address?.subDistrictId || !selectedInventory?.dbdinventoryGoodsTypeId
+      || !selectedInventory?.address?.subDistrictId || !selectedInventory?.dbdInventoryGoodsTypeId
     ) {
       return
     }
@@ -195,7 +195,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
 
     const inventoryToSave = {
     ...selectedInventory,
-    ...(selectedInventory.dbdinventoryGoodsTypeId === 189
+    ...(selectedInventory.dbdInventoryGoodsTypeId === 189
       ? { inventoryGoodsTypeOtherDetail: selectedInventory.cbsinventoryGoodsType ?? "" }
       : {}),
   };
@@ -259,10 +259,10 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
             columns={[
               { header: "รายละเอียดชนิด/ประเภท", key: "inventoryGoodsTypeDetail" },
               {
-                header: "ชนิด/ประเภท", key: "dbdinventoryGoodsTypeId"
+                header: "ชนิด/ประเภท", key: "dbdInventoryGoodsTypeId"
                 , render: (row: IAssetItemInventoryGoods) => {
                   const type = inventoryGoodsTypeDropDown.find(
-                    (type) => type.inventoryGoodsTypeId === row.dbdinventoryGoodsTypeId
+                    (type) => type.inventoryGoodsTypeId === row.dbdInventoryGoodsTypeId
                   );
                   return type ? type.dbdInventoryGoodsTypeName : "-";
                 }
@@ -297,7 +297,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                   if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
                     || (data.inventoryGoodsQuantity || 0) == 0 || (data.address?.addressNumber || 0) == 0
                     || (data.address?.provinceId || 0) == 0 || (data.address?.districtId || 0) == 0
-                    || (data.address?.subDistrictId || 0) == 0 || (data.dbdinventoryGoodsTypeId || 0) == 0) {
+                    || (data.address?.subDistrictId || 0) == 0 || (data.dbdInventoryGoodsTypeId || 0) == 0) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
                   } else {
                     return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
@@ -355,8 +355,8 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
             <BaseForm label="ชนิด/ประเภท(DBD)" required={true}>
               <Dropdown
                 data={inventoryGoodsTypeDropDown}
-                value={selectedInventory?.dbdinventoryGoodsTypeId ?? undefined}
-                onChange={(val) => handleChange("dbdinventoryGoodsTypeId", val)}
+                value={selectedInventory?.dbdInventoryGoodsTypeId ?? undefined}
+                onChange={(val) => handleChange("dbdInventoryGoodsTypeId", val)}
                 labelKey="dbdInventoryGoodsTypeName"
                 valueKey="inventoryGoodsTypeId"
                 placeholder="ชนิด/ประเภท(DBD)"
