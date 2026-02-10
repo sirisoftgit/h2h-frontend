@@ -1663,6 +1663,7 @@ const InsuranceregistrationPage: React.FC = () => {
         { key: `${base}.guaranteeBahtAmount`, ok: !!d.guaranteeBahtAmount },
         { key: `${base}.assetBahtAmount`, ok: !!d.assetBahtAmount },
         { key: `${base}.inventoryGoodsQuantity`, ok: !!d.inventoryGoodsQuantity },
+        { key: `${base}.dbdinventoryGoodsTypeId`, ok: !!d.dbdinventoryGoodsTypeId },
       ]);
 
       // ของเดิมใช้ address?.xxx (ผมคง key ตามเดิม)

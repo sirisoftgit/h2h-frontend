@@ -172,6 +172,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
       }
 
       current[keys[keys.length - 1]] = value;
+      
       return updated;
     });
   };
@@ -181,7 +182,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
     if (!selectedInventory?.guaranteeBahtAmount || !selectedInventory?.assetBahtAmount
       || !selectedInventory?.inventoryGoodsQuantity || !selectedInventory?.address?.addressNumber
       || !selectedInventory?.address?.provinceId || !selectedInventory?.address?.districtId
-      || !selectedInventory?.address?.subDistrictId 
+      || !selectedInventory?.address?.subDistrictId || !selectedInventory?.dbdinventoryGoodsTypeId
     ) {
       return
     }
@@ -190,8 +191,17 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
       return;
     }
     if (!selectedInventory || editIndex === null || !value) return;
+
+
+    const inventoryToSave = {
+    ...selectedInventory,
+    ...(selectedInventory.dbdinventoryGoodsTypeId === 189
+      ? { inventoryGoodsTypeOtherDetail: selectedInventory.cbsinventoryGoodsType ?? "" }
+      : {}),
+  };
+
     const newInventory = [...value];
-    newInventory[editIndex] = selectedInventory;
+    newInventory[editIndex] = inventoryToSave ;
 
     onChange?.(newInventory);
 
@@ -238,11 +248,6 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
 
 
 
-  const inventoryGoodsTypeLabel =
-    inventoryGoodsTypeDropDown.find(
-      item => item.inventoryGoodsTypeId === selectedInventory?.inventoryGoodsTypeId
-    )?.dbdInventoryGoodsTypeName ?? "-"
-
 
   return (
     <>
@@ -254,10 +259,10 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
             columns={[
               { header: "รายละเอียดชนิด/ประเภท", key: "inventoryGoodsTypeDetail" },
               {
-                header: "ชนิด/ประเภท", key: "inventoryGoodsTypeId"
+                header: "ชนิด/ประเภท", key: "dbdinventoryGoodsTypeId"
                 , render: (row: IAssetItemInventoryGoods) => {
                   const type = inventoryGoodsTypeDropDown.find(
-                    (type) => type.inventoryGoodsTypeId === row.inventoryGoodsTypeId
+                    (type) => type.inventoryGoodsTypeId === row.dbdinventoryGoodsTypeId
                   );
                   return type ? type.dbdInventoryGoodsTypeName : "-";
                 }
@@ -292,7 +297,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                   if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
                     || (data.inventoryGoodsQuantity || 0) == 0 || (data.address?.addressNumber || 0) == 0
                     || (data.address?.provinceId || 0) == 0 || (data.address?.districtId || 0) == 0
-                    || (data.address?.subDistrictId || 0) == 0) {
+                    || (data.address?.subDistrictId || 0) == 0 || (data.dbdinventoryGoodsTypeId || 0) == 0) {
                     return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>
                   } else {
                     return <span className="text-[#00A371]">ข้อมูลครบถ้วน</span>
@@ -337,14 +342,11 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
               />
             </BaseForm> */}
 
-            <BaseForm label="ชนิด/ประเภท(CBS)" required={true}>
+            <BaseForm label="ชนิด/ประเภท(CBS)" required>
               <InputText
                 placeholder="ชนิด/ประเภท(CBS)"
-                value={inventoryGoodsTypeLabel ?? undefined}
-                required
-                submited={submited || submitedlist}
+                value={selectedInventory?.cbsinventoryGoodsType ?? undefined}
                 disabled
-
               />
             </BaseForm>
 
@@ -353,8 +355,8 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
             <BaseForm label="ชนิด/ประเภท(DBD)" required={true}>
               <Dropdown
                 data={inventoryGoodsTypeDropDown}
-                value={selectedInventory?.inventoryGoodsTypeId ?? undefined}
-                onChange={(val) => handleChange("inventoryGoodsTypeId", val)}
+                value={selectedInventory?.dbdinventoryGoodsTypeId ?? undefined}
+                onChange={(val) => handleChange("dbdinventoryGoodsTypeId", val)}
                 labelKey="dbdInventoryGoodsTypeName"
                 valueKey="inventoryGoodsTypeId"
                 placeholder="ชนิด/ประเภท(DBD)"
