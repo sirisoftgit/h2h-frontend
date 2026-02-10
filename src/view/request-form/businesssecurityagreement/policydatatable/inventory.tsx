@@ -181,11 +181,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
     if (!selectedInventory?.guaranteeBahtAmount || !selectedInventory?.assetBahtAmount
       || !selectedInventory?.inventoryGoodsQuantity || !selectedInventory?.address?.addressNumber
       || !selectedInventory?.address?.provinceId || !selectedInventory?.address?.districtId
-      || !selectedInventory?.address?.subDistrictId ||
-      (
-        selectedInventory?.inventoryGoodsTypeId === 189 &&
-        !selectedInventory?.inventoryGoodsTypeOtherDetail
-      )
+      || !selectedInventory?.address?.subDistrictId 
     ) {
       return
     }
@@ -242,54 +238,11 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
 
 
 
-  // const columns = [
-  //   { header: "รายละเอียดชนิด/ประเภท", key: "inventoryGoodsTypeDetail" },
-  //   {
-  //     header: "ชนิด/ประเภท", key: "inventoryGoodsTypeId"
-  //     , render: (row: IAssetItemInventoryGoods) => {
-  //       const type = inventoryGoodsTypeDropDown.find(
-  //         (type) => type.inventoryGoodsTypeId === row.inventoryGoodsTypeId
-  //       );
-  //       return type ? type.dbdInventoryGoodsTypeName : "-";
-  //     }
-  //   },
-  //   { header: "ชั้น/เกรด", key: "inventoryGoodsQuality" },
-  //   { header: "จำนวน/ปริมาณ", key: "inventoryGoodsQuantity" },
-  //   {
-  //     header: "หน่วยนับ", key: "inventoryGoodsUnitId"
-  //     , render: (row: IAssetItemInventoryGoods) => {
-  //       const unit = inventoryGoodsUnitDropDown.find(
-  //         (unit) => unit.inventoryGoodsUnitId === row.inventoryGoodsUnitId
-  //       );
-  //       return unit ? unit.dbdInventoryGoodsUnitName : "-";
-  //     }
-  //   },
-  //   { header: "มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)", key: "assetBahtAmount" },
-  //   { header: "จำนวนเงินที่ใช้เป็นหลักประกัน (บาท)", key: "guaranteeBahtAmount" },
-  //   {
-  //     header: "สถานะการกรอกข้อมูล",
-  //     key: "status",
-  //     render: () => <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>,
-  //   },
-  // ];
+  const inventoryGoodsTypeLabel =
+    inventoryGoodsTypeDropDown.find(
+      item => item.inventoryGoodsTypeId === selectedInventory?.inventoryGoodsTypeId
+    )?.dbdInventoryGoodsTypeName ?? "-"
 
-
-
-
-
-
-  // const tableData =
-  //   value?.map((item) => ({
-  //     //ขาด รายละเอียดชนิดประเภท
-  //     inventoryGoodsTypeId: item.inventoryGoodsTypeId ?? "-",
-  //     inventoryGoodsQuality: item.inventoryGoodsQuality ?? "-",
-  //     inventoryGoodsQuantity: item.inventoryGoodsQuantity ?? "-",
-  //     inventoryGoodsUnitId: item.inventoryGoodsUnitId ?? "-",
-  //     assetBahtAmount: item.assetBahtAmount ?? "-",
-  //     guaranteeBahtAmount: item.guaranteeBahtAmount ?? "-",
-  //   })) ?? [];
-
-  const Is = selectedInventory?.inventoryGoodsTypeId === 189
 
   return (
     <>
@@ -372,7 +325,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
               />
             </BaseForm>
 
-            <BaseForm label="รายละเอียดชนิด/ประเภท" required={true}>
+            {/* <BaseForm label="รายละเอียดชนิด/ประเภท" required={true}>
               <InputText
                 placeholder="รายละเอียดชนิด/ประเภท"
                 value={selectedInventory?.inventoryGoodsTypeDetail ?? undefined}
@@ -382,18 +335,29 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
+            </BaseForm> */}
+
+            <BaseForm label="ชนิด/ประเภท(CBS)" required={true}>
+              <InputText
+                placeholder="ชนิด/ประเภท(CBS)"
+                value={inventoryGoodsTypeLabel ?? undefined}
+                required
+                submited={submited || submitedlist}
+                disabled
+
+              />
             </BaseForm>
 
 
 
-            <BaseForm label="ชนิด/ประเภท" required={true}>
+            <BaseForm label="ชนิด/ประเภท(DBD)" required={true}>
               <Dropdown
                 data={inventoryGoodsTypeDropDown}
                 value={selectedInventory?.inventoryGoodsTypeId ?? undefined}
                 onChange={(val) => handleChange("inventoryGoodsTypeId", val)}
                 labelKey="dbdInventoryGoodsTypeName"
                 valueKey="inventoryGoodsTypeId"
-                placeholder="ชนิด/ประเภท"
+                placeholder="ชนิด/ประเภท(DBD)"
                 required
                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -402,7 +366,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
 
 
 
-            <BaseForm label="ชนิดประเภทอื่นๆ" required={true} >
+            {/* <BaseForm label="ชนิดประเภทอื่นๆ" required={true} >
               <InputText
                 placeholder="ชนิดประเภทอื่นๆ"
                 value={selectedInventory?.inventoryGoodsTypeOtherDetail ?? undefined}
@@ -412,7 +376,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 onChange={(e) => handleChange("inventoryGoodsTypeOtherDetail", e)}
                 disabled={(!Is) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
-            </BaseForm>
+            </BaseForm> */}
 
 
 
@@ -456,74 +420,6 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
-
-            <div></div>
-
-            <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)" required={true}>
-              <InputNumberFormat
-                placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)"
-                value={selectedInventory?.assetBahtAmount ?? undefined}
-                onChange={(e) => handleChange("assetBahtAmount", e)}
-                required
-                submited={submited || submitedlist}
-                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-              />
-            </BaseForm>
-
-
-            <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลัง (ตัวอักษร)" required>
-              <InputText
-                placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (ตัวอักษร)"
-                value={CurrencyTextService.numberToThaiText(selectedInventory?.assetBahtAmount ?? 0)}
-                maxLength={51}
-                onChange={(e) => handleChange("assetBahtAmount", Number(e) || 0)}
-                disabled
-
-              />
-            </BaseForm>
-
-
-
-            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required={true}>
-              <InputNumberFormat
-                placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
-                value={selectedInventory?.guaranteeBahtAmount ?? undefined}
-                onChange={(e) => handleChange("guaranteeBahtAmount", Number(e) || 0)}
-                required
-                submited={submited || submitedlist}
-                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-              />
-            </BaseForm>
-
-
-            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required>
-              <InputText
-                placeholder="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)"
-                value={CurrencyTextService.numberToThaiText(selectedInventory?.guaranteeBahtAmount ?? 0)}
-                maxLength={51}
-                onChange={(e) => handleChange("guaranteeBahtAmount", Number(e) || 0)}
-                disabled
-              />
-            </BaseForm>
-
-
-
-
-
-            {/* 
-
-            <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลังรวมทั้งหมด" required={true}>
-              <InputText
-                placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลังรวมทั้งหมด"
-                value={selectedInventory?.assetBahtAmount?.toString() ?? ""}
-                maxLength={51}
-                onChange={(e) => handleChange("assetBahtAmount", Number(e) || 0)}
-              />
-            </BaseForm> */}
-
-
-
-
 
             <BaseForm label="เลขที่" required={true}>
               <InputText
@@ -722,6 +618,76 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
+
+            {/* <div></div> */}
+
+            <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)" required={true}>
+              <InputNumberFormat
+                placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (บาท)"
+                value={selectedInventory?.assetBahtAmount ?? undefined}
+                onChange={(e) => handleChange("assetBahtAmount", e)}
+                required
+                submited={submited || submitedlist}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+              />
+            </BaseForm>
+
+
+            <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลัง (ตัวอักษร)" required>
+              <InputText
+                placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลัง (ตัวอักษร)"
+                value={CurrencyTextService.numberToThaiText(selectedInventory?.assetBahtAmount ?? 0)}
+                maxLength={51}
+                onChange={(e) => handleChange("assetBahtAmount", Number(e) || 0)}
+                disabled
+
+              />
+            </BaseForm>
+
+
+
+            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (บาท)" required={true}>
+              <InputNumberFormat
+                placeholder="จำนวนเงินที่ใช้เป็นหลักประกัน"
+                value={selectedInventory?.guaranteeBahtAmount ?? undefined}
+                onChange={(e) => handleChange("guaranteeBahtAmount", Number(e) || 0)}
+                required
+                submited={submited || submitedlist}
+                disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+              />
+            </BaseForm>
+
+
+            <BaseForm label="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)" required>
+              <InputText
+                placeholder="จำนวนเงินที่เป็นหลักประกัน (ตัวอักษร)"
+                value={CurrencyTextService.numberToThaiText(selectedInventory?.guaranteeBahtAmount ?? 0)}
+                maxLength={51}
+                onChange={(e) => handleChange("guaranteeBahtAmount", Number(e) || 0)}
+                disabled
+              />
+            </BaseForm>
+
+
+
+
+
+            {/* 
+
+            <BaseForm label="มูลค่าวัตถุดิบ/สินค้าคงคลังรวมทั้งหมด" required={true}>
+              <InputText
+                placeholder="มูลค่าวัตถุดิบ/สินค้าคงคลังรวมทั้งหมด"
+                value={selectedInventory?.assetBahtAmount?.toString() ?? ""}
+                maxLength={51}
+                onChange={(e) => handleChange("assetBahtAmount", Number(e) || 0)}
+              />
+            </BaseForm> */}
+
+
+
+
+
+
             <div className="col-span-2">
               <DataTable
                 header="ข้อมูลผู้ให้หลักประกัน"
