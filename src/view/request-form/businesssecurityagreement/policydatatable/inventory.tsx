@@ -196,7 +196,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
     const inventoryToSave = {
     ...selectedInventory,
     ...(selectedInventory.dbdInventoryGoodsTypeId === 189
-      ? { inventoryGoodsTypeOtherDetail: selectedInventory.cbsinventoryGoodsType ?? "" }
+      ? { inventoryGoodsTypeOtherDetail: selectedInventory.cbsInventoryGoodsType ?? "" }
       : {}),
   };
 
@@ -345,7 +345,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
             <BaseForm label="ชนิด/ประเภท(CBS)" required>
               <InputText
                 placeholder="ชนิด/ประเภท(CBS)"
-                value={selectedInventory?.cbsinventoryGoodsType ?? undefined}
+                value={selectedInventory?.cbsInventoryGoodsType ?? undefined}
                 disabled
               />
             </BaseForm>

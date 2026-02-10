@@ -119,7 +119,7 @@ export interface IAssetItemInventoryGoods {
 
   address?: IAddress;
 
-  cbsinventoryGoodsType?: string;
+  cbsInventoryGoodsType?: string;
   dbdInventoryGoodsTypeId?: number;
   inventoryGoodsTypeOtherDetail?: string;
   inventoryGoodsUnitId?: number;
