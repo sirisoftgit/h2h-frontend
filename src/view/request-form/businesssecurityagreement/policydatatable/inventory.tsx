@@ -257,7 +257,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
             header="หลักทรัพย์ประเภทสินค้าคงคลัง"
             data={value ?? []}
             columns={[
-              { header: "รายละเอียดชนิด/ประเภท", key: "inventoryGoodsTypeDetail" },
+              { header: "รายละเอียดชนิด/ประเภท", key: "cbsInventoryGoodsType" },
               {
                 header: "ชนิด/ประเภท", key: "dbdInventoryGoodsTypeId"
                 , render: (row: IAssetItemInventoryGoods) => {
