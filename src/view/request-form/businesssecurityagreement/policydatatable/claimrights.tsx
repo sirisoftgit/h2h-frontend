@@ -440,264 +440,268 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
             {/* <ClaimRightsRadio check={false} /> */}
 
-            <BaseForm label="ประเภทลูกหนี้แห่งสิทธิ/ลูกหนี้การค้า">
-              <div className="flex">
-                <SingleRadio
-                  label="บุคคลธรรมดา"
-                  value="บุคคลธรรมดา"
-                  selectedValue={selectedType}
-                  onChange={(e) => {
-                    setSelectedType(e.target.value)
-                    setSelectedClaimRight((prev) =>
-                      prev ? { ...prev, rightDebtorPersonTypeId: 1 } : prev
-                    );
-                  }}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
+            {!iscontractType && (<>
 
-                <SingleRadio
-                  label="นิติบุคคล"
-                  value="นิติบุคคล"
-                  selectedValue={selectedType}
-                  onChange={(e) => {
-                    setSelectedType(e.target.value)
-                    setSelectedClaimRight((prev) =>
-                      prev ? { ...prev, rightDebtorPersonTypeId: 2 } : prev
-                    );
-                  }}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </div>
-            </BaseForm>
+              <BaseForm label="ประเภทลูกหนี้แห่งสิทธิ/ลูกหนี้การค้า">
+                <div className="flex">
+                  <SingleRadio
+                    label="บุคคลธรรมดา"
+                    value="บุคคลธรรมดา"
+                    selectedValue={selectedType}
+                    onChange={(e) => {
+                      setSelectedType(e.target.value)
+                      setSelectedClaimRight((prev) =>
+                        prev ? { ...prev, rightDebtorPersonTypeId: 1 } : prev
+                      );
+                    }}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
 
-            {selectedType === "บุคคลธรรมดา" && <>
-              <div></div>
-              <BaseForm label="สัญชาติ">
-                <Dropdown
-                  data={nationalityDropDown}
-                  value={selectedClaimRight?.rightDebtorIndividual?.nationalityId ?? undefined}
-                  onChange={(val) => handleChange(["rightDebtorIndividual", "nationalityId"], val)}
-                  labelKey="nationalityTh"
-                  valueKey="countryId"
-                  placeholder="เลือกสัญชาติ"
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
+                  <SingleRadio
+                    label="นิติบุคคล"
+                    value="นิติบุคคล"
+                    selectedValue={selectedType}
+                    onChange={(e) => {
+                      setSelectedType(e.target.value)
+                      setSelectedClaimRight((prev) =>
+                        prev ? { ...prev, rightDebtorPersonTypeId: 2 } : prev
+                      );
+                    }}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </div>
               </BaseForm>
 
-              <div></div>
+              {selectedType === "บุคคลธรรมดา" && <>
+                <div></div>
+                <BaseForm label="สัญชาติ">
+                  <Dropdown
+                    data={nationalityDropDown}
+                    value={selectedClaimRight?.rightDebtorIndividual?.nationalityId ?? undefined}
+                    onChange={(val) => handleChange(["rightDebtorIndividual", "nationalityId"], val)}
+                    labelKey="nationalityTh"
+                    valueKey="countryId"
+                    placeholder="เลือกสัญชาติ"
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <BaseForm label="หลักฐานแสดงตัวตน">
-                <Dropdown
-                  data={IdentificationDocumentTypeMasterDropDown}
-                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId ?? undefined}
-                  onChange={(val) => handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeId"], val)}
-                  labelKey="identificationDocumentTypeTh"
-                  valueKey="identificationDocumentTypeId"
-                  placeholder="หลักฐานแสดงตัวตน"
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <div></div>
 
-              <BaseForm label="หลักฐานแสดงตัวตน กรณีอื่น">
-                <InputText
-                  placeholder="หลักฐานแสดงตัวตน กรณีอื่น"
-                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], e)}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || !Is}
-                />
-              </BaseForm>
+                <BaseForm label="หลักฐานแสดงตัวตน">
+                  <Dropdown
+                    data={IdentificationDocumentTypeMasterDropDown}
+                    value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId ?? undefined}
+                    onChange={(val) => handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeId"], val)}
+                    labelKey="identificationDocumentTypeTh"
+                    valueKey="identificationDocumentTypeId"
+                    placeholder="หลักฐานแสดงตัวตน"
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <BaseForm label="เลขที่หลักฐานแสดงตัวตน">
-                <InputText
-                  placeholder="เลขที่หลักฐานแสดงตัวตน"
-                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.value ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "value"], e)}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <BaseForm label="หลักฐานแสดงตัวตน กรณีอื่น">
+                  <InputText
+                    placeholder="หลักฐานแสดงตัวตน กรณีอื่น"
+                    value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], e)}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || !Is}
+                  />
+                </BaseForm>
 
-              <BaseForm label="วันที่หมดอายุหลักฐานแสดงตัวตน">
-                <DatePicker
-                  pickerType="date"
-                  value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.expiredDate ?? ""}
-                  onChange={(val: Dayjs | null) =>
-                    handleChange(["rightDebtorIndividual", "identificationDocument", "expiredDate"], val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
-                  }
-                  onClear={() => {
-                    handleChange(["rightDebtorIndividual", "identificationDocument", "expiredDate"], undefined);
-                  }}
-                  placeholder="วันที่หมดอายุหลักฐานแสดงตัวตน"
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <BaseForm label="เลขที่หลักฐานแสดงตัวตน">
+                  <InputText
+                    placeholder="เลขที่หลักฐานแสดงตัวตน"
+                    value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.value ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "value"], e)}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <BaseForm label="คำนำหน้าชื่อ">
-                <Dropdown
-                  data={prefixDropDown}
-                  value={selectedClaimRight?.rightDebtorIndividual?.prefixThId ?? undefined}
-                  onChange={(val) => handleChange(["rightDebtorIndividual", "prefixThId"], val)}
-                  labelKey="dbdPrefixNameTh"
-                  valueKey="prefixId"
-                  placeholder="คำนำหน้าชื่อ"
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <BaseForm label="วันที่หมดอายุหลักฐานแสดงตัวตน">
+                  <DatePicker
+                    pickerType="date"
+                    value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.expiredDate ?? ""}
+                    onChange={(val: Dayjs | null) =>
+                      handleChange(["rightDebtorIndividual", "identificationDocument", "expiredDate"], val?.format("YYYY-MM-DDTHH:mm:ssZ") ?? "")
+                    }
+                    onClear={() => {
+                      handleChange(["rightDebtorIndividual", "identificationDocument", "expiredDate"], undefined);
+                    }}
+                    placeholder="วันที่หมดอายุหลักฐานแสดงตัวตน"
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <div></div>
+                <BaseForm label="คำนำหน้าชื่อ">
+                  <Dropdown
+                    data={prefixDropDown}
+                    value={selectedClaimRight?.rightDebtorIndividual?.prefixThId ?? undefined}
+                    onChange={(val) => handleChange(["rightDebtorIndividual", "prefixThId"], val)}
+                    labelKey="dbdPrefixNameTh"
+                    valueKey="prefixId"
+                    placeholder="คำนำหน้าชื่อ"
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <BaseForm label="ชื่อ">
-                <InputText
-                  placeholder="ชื่อ"
-                  value={selectedClaimRight?.rightDebtorIndividual?.firstNameTh ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange(["rightDebtorIndividual", "firstNameTh"], e)}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <div></div>
 
-              <BaseForm label="นามสกุล">
-                <InputText
-                  placeholder="นามสกุล"
-                  value={selectedClaimRight?.rightDebtorIndividual?.lastNameTh ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange(["rightDebtorIndividual", "lastNameTh"], e)}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <BaseForm label="ชื่อ">
+                  <InputText
+                    placeholder="ชื่อ"
+                    value={selectedClaimRight?.rightDebtorIndividual?.firstNameTh ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange(["rightDebtorIndividual", "firstNameTh"], e)}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <BaseForm label="คำนำหน้าชื่อ (ภาษาอังกฤษ)">
-                <Dropdown
-                  data={prefixDropDown}
-                  value={selectedClaimRight?.rightDebtorIndividual?.prefixEnId ?? undefined}
-                  onChange={(val) => handleChange(["rightDebtorIndividual", "prefixEnId"], val)}
-                  labelKey="dbdPrefixNameEn"
-                  valueKey="prefixId"
-                  placeholder="คำนำหน้าชื่อ (ภาษาอังกฤษ)"
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <BaseForm label="นามสกุล">
+                  <InputText
+                    placeholder="นามสกุล"
+                    value={selectedClaimRight?.rightDebtorIndividual?.lastNameTh ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange(["rightDebtorIndividual", "lastNameTh"], e)}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <div></div>
+                <BaseForm label="คำนำหน้าชื่อ (ภาษาอังกฤษ)">
+                  <Dropdown
+                    data={prefixDropDown}
+                    value={selectedClaimRight?.rightDebtorIndividual?.prefixEnId ?? undefined}
+                    onChange={(val) => handleChange(["rightDebtorIndividual", "prefixEnId"], val)}
+                    labelKey="dbdPrefixNameEn"
+                    valueKey="prefixId"
+                    placeholder="คำนำหน้าชื่อ (ภาษาอังกฤษ)"
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <BaseForm label="ชื่อ (ภาษาอังกฤษ)">
-                <InputText
-                  placeholder="ชื่อ (ภาษาอังกฤษ)"
-                  value={selectedClaimRight?.rightDebtorIndividual?.firstNameEn ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange(["rightDebtorIndividual", "firstNameEn"], e)}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <div></div>
 
-              <BaseForm label="นามสกุล (ภาษาอังกฤษ)">
-                <InputText
-                  placeholder="นามสกุล (ภาษาอังกฤษ)"
-                  value={selectedClaimRight?.rightDebtorIndividual?.lastNameEn ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange(["rightDebtorIndividual", "lastNameEn"], e)}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <BaseForm label="ชื่อ (ภาษาอังกฤษ)">
+                  <InputText
+                    placeholder="ชื่อ (ภาษาอังกฤษ)"
+                    value={selectedClaimRight?.rightDebtorIndividual?.firstNameEn ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange(["rightDebtorIndividual", "firstNameEn"], e)}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <BaseForm label="ประเภทบัญชีเงินฝาก">
-                <InputText
-                  placeholder="ประเภทบัญชีเงินฝาก"
-                  value={selectedClaimRight?.claimAccountType ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange("claimAccountType", e)}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <BaseForm label="นามสกุล (ภาษาอังกฤษ)">
+                  <InputText
+                    placeholder="นามสกุล (ภาษาอังกฤษ)"
+                    value={selectedClaimRight?.rightDebtorIndividual?.lastNameEn ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange(["rightDebtorIndividual", "lastNameEn"], e)}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <BaseForm label="เลขที่บัญชีเงินฝาก">
-                <InputText
-                  placeholder="เลขที่บัญชีเงินฝาก"
-                  value={selectedClaimRight?.claimAccountNumber ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange("claimAccountNumber", e)}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
-            </>}
+                <BaseForm label="ประเภทบัญชีเงินฝาก">
+                  <InputText
+                    placeholder="ประเภทบัญชีเงินฝาก"
+                    value={selectedClaimRight?.claimAccountType ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange("claimAccountType", e)}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-            {selectedType === "นิติบุคคล" && <>
-              <div></div>
-              <BaseForm label="ประเภทนิติบุคคล">
-                <Dropdown
-                  data={juristicDropDown}
-                  value={selectedClaimRight?.rightDebtorJuristic?.juristicTypeId ?? undefined}
-                  onChange={(val) => handleChange(["rightDebtorJuristic", "juristicTypeId"], val)}
-                  labelKey="dbdJuristicTypeName"
-                  valueKey="juristicTypeId"
-                  placeholder="ประเภทนิติบุคคล"
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <BaseForm label="เลขที่บัญชีเงินฝาก">
+                  <InputText
+                    placeholder="เลขที่บัญชีเงินฝาก"
+                    value={selectedClaimRight?.claimAccountNumber ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange("claimAccountNumber", e)}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
+              </>}
 
-              <BaseForm label="ประเภทนิติบุคคล กรณีอื่นๆ">
-                <InputText
-                  placeholder="ประเภทนิติบุคคล กรณีอื่นๆ"
-                  value={selectedClaimRight?.rightDebtorJuristic?.juristicTypeOtherValue ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange(["rightDebtorJuristic", "juristicTypeOtherValue"], e)}
-                  disabled={!Isju}
-                />
-              </BaseForm>
+              {selectedType === "นิติบุคคล" && <>
+                <div></div>
+                <BaseForm label="ประเภทนิติบุคคล">
+                  <Dropdown
+                    data={juristicDropDown}
+                    value={selectedClaimRight?.rightDebtorJuristic?.juristicTypeId ?? undefined}
+                    onChange={(val) => handleChange(["rightDebtorJuristic", "juristicTypeId"], val)}
+                    labelKey="dbdJuristicTypeName"
+                    valueKey="juristicTypeId"
+                    placeholder="ประเภทนิติบุคคล"
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <BaseForm label="เลขทะเบียนนิติบุคคล">
-                <InputText
-                  placeholder="เลขทะเบียนนิติบุคคล"
-                  value={selectedClaimRight?.rightDebtorJuristic?.registrationNumber ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange(["rightDebtorJuristic", "registrationNumber"], e)}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <BaseForm label="ประเภทนิติบุคคล กรณีอื่นๆ">
+                  <InputText
+                    placeholder="ประเภทนิติบุคคล กรณีอื่นๆ"
+                    value={selectedClaimRight?.rightDebtorJuristic?.juristicTypeOtherValue ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange(["rightDebtorJuristic", "juristicTypeOtherValue"], e)}
+                    disabled={!Isju}
+                  />
+                </BaseForm>
 
-              <BaseForm label="ชื่อนิติบุคคล">
-                <InputText
-                  placeholder="ชื่อนิติบุคคล"
-                  value={selectedClaimRight?.rightDebtorJuristic?.juristicNameTh ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange(["rightDebtorJuristic", "juristicNameTh"], e)}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <BaseForm label="เลขทะเบียนนิติบุคคล">
+                  <InputText
+                    placeholder="เลขทะเบียนนิติบุคคล"
+                    value={selectedClaimRight?.rightDebtorJuristic?.registrationNumber ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange(["rightDebtorJuristic", "registrationNumber"], e)}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <BaseForm label="ชื่อนิติบุคคล (ภาษาอังกฤษ)">
-                <InputText
-                  placeholder="ชื่อนิติบุคคล (ภาษาอังกฤษ)"
-                  value={selectedClaimRight?.rightDebtorJuristic?.juristicNameEn ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange(["rightDebtorJuristic", "juristicNameEn"], e)}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <BaseForm label="ชื่อนิติบุคคล">
+                  <InputText
+                    placeholder="ชื่อนิติบุคคล"
+                    value={selectedClaimRight?.rightDebtorJuristic?.juristicNameTh ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange(["rightDebtorJuristic", "juristicNameTh"], e)}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <div></div>
+                <BaseForm label="ชื่อนิติบุคคล (ภาษาอังกฤษ)">
+                  <InputText
+                    placeholder="ชื่อนิติบุคคล (ภาษาอังกฤษ)"
+                    value={selectedClaimRight?.rightDebtorJuristic?.juristicNameEn ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange(["rightDebtorJuristic", "juristicNameEn"], e)}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
 
-              <BaseForm label="ประเภทบัญชีเงินฝาก">
-                <InputText
-                  placeholder="ประเภทบัญชีเงินฝาก"
-                  value={selectedClaimRight?.claimAccountType ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange("claimAccountType", e)}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
+                <div></div>
 
-              <BaseForm label="เลขที่บัญชีเงินฝาก">
-                <InputText
-                  placeholder="เลขที่บัญชีเงินฝาก"
-                  value={selectedClaimRight?.claimAccountNumber ?? undefined}
-                  maxLength={51}
-                  onChange={(e) => handleChange("claimAccountNumber", e)}
-                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                />
-              </BaseForm>
-            </>}
+                <BaseForm label="ประเภทบัญชีเงินฝาก">
+                  <InputText
+                    placeholder="ประเภทบัญชีเงินฝาก"
+                    value={selectedClaimRight?.claimAccountType ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange("claimAccountType", e)}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
+
+                <BaseForm label="เลขที่บัญชีเงินฝาก">
+                  <InputText
+                    placeholder="เลขที่บัญชีเงินฝาก"
+                    value={selectedClaimRight?.claimAccountNumber ?? undefined}
+                    maxLength={51}
+                    onChange={(e) => handleChange("claimAccountNumber", e)}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
+                  />
+                </BaseForm>
+              </>}
+
+            </>)}
 
             <BaseForm label="มูลค่าทรัพย์สิน (บาท)" required={true}>
               <InputNumberFormat
@@ -740,6 +744,41 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                 disabled />
             </BaseForm>
 
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4 px-6">
+          <div className="col-span-2">
+            <DataTable
+              header="ข้อมูลผู้ให้หลักประกัน"
+              data={selectedClaimRight?.collacteralOwnerInfos ?? []}
+              columns={[
+                {
+                  header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
+                    return data.personType?.personTypeTh
+                  },
+                },
+                {
+                  header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
+                    return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
+                  },
+                },
+                {
+                  header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
+                    return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
+                  },
+                },
+                {
+                  header: "CIF", key: "", render: (data) => {
+                    return data.cifNumber
+                  },
+                },
+              ]}
+              showNo
+              showAction={false}
+              showEdit={false}
+              showPagging={false}
+            />
           </div>
         </div>
 
@@ -838,40 +877,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             </div>
           </>)}
 
-        <div className="grid grid-cols-2 gap-4 px-6">
-          <div className="col-span-2">
-            <DataTable
-              header="ข้อมูลผู้ให้หลักประกัน"
-              data={selectedClaimRight?.collacteralOwnerInfos ?? []}
-              columns={[
-                {
-                  header: "ประเภทผู้ให้หลักประกัน", key: "", render: (data) => {
-                    return data.personType?.personTypeTh
-                  },
-                },
-                {
-                  header: "ชื่อผู้ให้หลักประกัน", key: "", render: (data) => {
-                    return data.personType?.personTypeId === 2 ? data.juristicInfo?.juristicNameTh : data.individualInfo?.firstNameTh + ' ' + data.individualInfo?.lastNameTh
-                  },
-                },
-                {
-                  header: "หมายเลขบัตรประจำตัวประชาชน/เลขขทะเบียนนิติบุคคล", key: "", render: (data) => {
-                    return data.personType?.personTypeId === 2 ? data.juristicInfo?.registrationNumber : data.individualInfo?.identificationDocumentValue
-                  },
-                },
-                {
-                  header: "CIF", key: "", render: (data) => {
-                    return data.cifNumber
-                  },
-                },
-              ]}
-              showNo
-              showAction={false}
-              showEdit={false}
-              showPagging={false}
-            />
-          </div>
-        </div>
+
         {modeChange && (
           <div className="grid gap-4 px-6 mt-4">
             <div className="w-[calc(100%-8px)] ">
