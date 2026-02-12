@@ -36,7 +36,7 @@ const RequestFormExternalCreateNew: React.FC = () => {
                 RequestFormService.externalRequestForm(Number(id)).then((res) => {
                     hideLoading()
                     const requestType = res?.response?.data?.requestType;
-                    navigate("/request-form/insuranceregistration" + (requestType === "change" ? "-change" : res.requestType === "cancel" ? "-cancel" : "") + "/" + Number(id))
+                    navigate("/request-form/insuranceregistration" + (requestType === "change" ? "-change" : requestType === "cancel" ? "-cancel" : "") + "/" + Number(id))
                 }).catch(err => {
                     error({ title: err.error })
                     hideLoading()
