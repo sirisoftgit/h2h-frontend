@@ -1047,7 +1047,7 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                                                 selectedBeastOfBurden?.otherCreditorJuristic?.registeredCountryId ??
                                                 undefined
                                             }
-                                            labelKey="nationalityTh"
+                                            labelKey="countryTh"
                                             valueKey="countryId"
                                             onChange={(val) => handleChange(["otherCreditorJuristic", "registeredCountryId"], val)}
                                             disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
