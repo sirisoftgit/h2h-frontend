@@ -185,6 +185,47 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
       return
     }
 
+    if (selectedClaimRight?.contractTypeId === 2) {
+
+      if (
+        selectedClaimRight?.rightDebtorPersonTypeId === 1 &&
+        (
+          !selectedClaimRight?.rightDebtorIndividual?.nationalityId ||
+          !selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId ||
+          (
+            selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId === 2 &&
+            !selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue
+          ) ||
+          !selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.value ||
+          (
+            selectedClaimRight?.rightDebtorIndividual?.nationalityId === 220 &&
+            !selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.expiredDate
+          ) ||
+          !selectedClaimRight?.rightDebtorIndividual?.prefixThId ||
+          !selectedClaimRight?.rightDebtorIndividual?.prefixEnId
+        )
+      ) {
+        return;
+      }
+
+      else if (
+        selectedClaimRight?.rightDebtorPersonTypeId === 2 &&
+        (
+          !selectedClaimRight?.rightDebtorJuristic?.juristicTypeId ||
+          (
+            selectedClaimRight?.rightDebtorJuristic?.juristicTypeId === 10 &&
+            !selectedClaimRight?.rightDebtorJuristic?.juristicTypeOtherValue
+          ) ||
+          !selectedClaimRight?.rightDebtorJuristic?.registrationNumber
+        )
+      ) {
+        return;
+      }
+
+    }
+
+
+
     if (modeChange && (!selectedClaimRight?.changeDetail || selectedClaimRight?.changeDetail.trim() === "")) {
       return;
     }
@@ -207,6 +248,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
   const IsDuo = id?.includes(4)
 
   const IsOther = selectedClaimRight?.claimSpecificDebtorId === 9
+
+
 
   return (
     <>
@@ -474,7 +517,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
               {selectedType === "บุคคลธรรมดา" && <>
                 <div></div>
-                <BaseForm label="สัญชาติ">
+                <BaseForm label="สัญชาติ" required={true}>
                   <Dropdown
                     data={nationalityDropDown}
                     value={selectedClaimRight?.rightDebtorIndividual?.nationalityId ?? undefined}
@@ -482,13 +525,15 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                     labelKey="nationalityTh"
                     valueKey="countryId"
                     placeholder="เลือกสัญชาติ"
+                    required
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
                 <div></div>
 
-                <BaseForm label="หลักฐานแสดงตัวตน">
+                <BaseForm label="หลักฐานแสดงตัวตน" required={true}>
                   <Dropdown
                     data={IdentificationDocumentTypeMasterDropDown}
                     value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId ?? undefined}
@@ -496,31 +541,39 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                     labelKey="identificationDocumentTypeTh"
                     valueKey="identificationDocumentTypeId"
                     placeholder="หลักฐานแสดงตัวตน"
+                    required
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
-                <BaseForm label="หลักฐานแสดงตัวตน กรณีอื่น">
+
+                <BaseForm label="หลักฐานแสดงตัวตน กรณีอื่น" required={true}>
                   <InputText
                     placeholder="หลักฐานแสดงตัวตน กรณีอื่น"
                     value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
                     maxLength={51}
+                    required
+                    submited={submited || submitedlist}
                     onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], e)}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || !Is}
                   />
                 </BaseForm>
 
-                <BaseForm label="เลขที่หลักฐานแสดงตัวตน">
+
+                <BaseForm label="เลขที่หลักฐานแสดงตัวตน" required={true}>
                   <InputText
                     placeholder="เลขที่หลักฐานแสดงตัวตน"
                     value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.value ?? undefined}
                     maxLength={51}
+                    required
+                    submited={submited || submitedlist}
                     onChange={(e) => handleChange(["rightDebtorIndividual", "identificationDocument", "value"], e)}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
-                <BaseForm label="วันที่หมดอายุหลักฐานแสดงตัวตน">
+                <BaseForm label="วันที่หมดอายุหลักฐานแสดงตัวตน" required={true}>
                   <DatePicker
                     pickerType="date"
                     value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.expiredDate ?? ""}
@@ -530,12 +583,14 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                     onClear={() => {
                       handleChange(["rightDebtorIndividual", "identificationDocument", "expiredDate"], undefined);
                     }}
+                    required
+                    submited={submited || submitedlist}
                     placeholder="วันที่หมดอายุหลักฐานแสดงตัวตน"
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
-                <BaseForm label="คำนำหน้าชื่อ">
+                <BaseForm label="คำนำหน้าชื่อ" required={true}>
                   <Dropdown
                     data={prefixDropDown}
                     value={selectedClaimRight?.rightDebtorIndividual?.prefixThId ?? undefined}
@@ -543,6 +598,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                     labelKey="dbdPrefixNameTh"
                     valueKey="prefixId"
                     placeholder="คำนำหน้าชื่อ"
+                    required
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -569,7 +626,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   />
                 </BaseForm>
 
-                <BaseForm label="คำนำหน้าชื่อ (ภาษาอังกฤษ)">
+                <BaseForm label="คำนำหน้าชื่อ (ภาษาอังกฤษ)" required={true}>
                   <Dropdown
                     data={prefixDropDown}
                     value={selectedClaimRight?.rightDebtorIndividual?.prefixEnId ?? undefined}
@@ -577,6 +634,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                     labelKey="dbdPrefixNameEn"
                     valueKey="prefixId"
                     placeholder="คำนำหน้าชื่อ (ภาษาอังกฤษ)"
+                    required
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
@@ -626,7 +685,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
               {selectedType === "นิติบุคคล" && <>
                 <div></div>
-                <BaseForm label="ประเภทนิติบุคคล">
+                <BaseForm label="ประเภทนิติบุคคล" required={true}>
                   <Dropdown
                     data={juristicDropDown}
                     value={selectedClaimRight?.rightDebtorJuristic?.juristicTypeId ?? undefined}
@@ -634,26 +693,32 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                     labelKey="dbdJuristicTypeName"
                     valueKey="juristicTypeId"
                     placeholder="ประเภทนิติบุคคล"
+                    required
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
-                <BaseForm label="ประเภทนิติบุคคล กรณีอื่นๆ">
+                <BaseForm label="ประเภทนิติบุคคล กรณีอื่นๆ" required={true}>
                   <InputText
                     placeholder="ประเภทนิติบุคคล กรณีอื่นๆ"
                     value={selectedClaimRight?.rightDebtorJuristic?.juristicTypeOtherValue ?? undefined}
                     maxLength={51}
+                    required
+                    submited={submited || submitedlist}
                     onChange={(e) => handleChange(["rightDebtorJuristic", "juristicTypeOtherValue"], e)}
-                    disabled={!Isju}
+                    disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)) || !Isju}
                   />
                 </BaseForm>
 
-                <BaseForm label="เลขทะเบียนนิติบุคคล">
+                <BaseForm label="เลขทะเบียนนิติบุคคล" required={true}>
                   <InputText
                     placeholder="เลขทะเบียนนิติบุคคล"
                     value={selectedClaimRight?.rightDebtorJuristic?.registrationNumber ?? undefined}
                     maxLength={51}
                     onChange={(e) => handleChange(["rightDebtorJuristic", "registrationNumber"], e)}
+                    required
+                    submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
