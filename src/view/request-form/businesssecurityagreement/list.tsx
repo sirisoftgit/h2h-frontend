@@ -1593,16 +1593,90 @@ const InsuranceregistrationPage: React.FC = () => {
       const base = `assetItemClaimRight[${i}]`;
       if (!d) return void errors.push(base);
 
+      const individual = d.rightDebtorIndividual;
+      const juristic = d.rightDebtorJuristic;
+      const idDoc = individual?.identificationDocument;
+
       addRules(errors, [
         { key: `${base}.guaranteeBahtAmount`, ok: !!d.guaranteeBahtAmount },
         { key: `${base}.contractDate`, ok: !!d.contractDate },
         { key: `${base}.claimRightAssetQuantity`, ok: !!d.claimRightAssetQuantity },
         { key: `${base}.assetBahtAmount`, ok: !!d.assetBahtAmount },
         { key: `${base}.contractTypeId`, ok: !!d.contractTypeId },
+
+        // กรณี contractTypeId === 2
         { when: d.contractTypeId === 2, key: `${base}.nonSpecificDebtorDetail`, ok: !!d.nonSpecificDebtorDetail },
+
+        // =========================
+        // บุคคลธรรมดา
+        // =========================
+        {
+          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          key: `${base}.rightDebtorIndividual.nationalityId`,
+          ok: !!individual?.nationalityId,
+        },
+        {
+          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          key: `${base}.rightDebtorIndividual.identificationDocument.identificationDocumentTypeId`,
+          ok: !!idDoc?.identificationDocumentTypeId,
+        },
+        {
+          when:
+            d.contractTypeId === 2 &&
+            d.rightDebtorPersonTypeId === 1 &&
+            idDoc?.identificationDocumentTypeId === 2,
+          key: `${base}.rightDebtorIndividual.identificationDocument.identificationDocumentTypeOtherValue`,
+          ok: !!idDoc?.identificationDocumentTypeOtherValue,
+        },
+        {
+          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          key: `${base}.rightDebtorIndividual.identificationDocument.value`,
+          ok: !!idDoc?.value,
+        },
+        {
+          when:
+            d.contractTypeId === 2 &&
+            d.rightDebtorPersonTypeId === 1 &&
+            individual?.nationalityId === 220,
+          key: `${base}.rightDebtorIndividual.identificationDocument.expiredDate`,
+          ok: !!idDoc?.expiredDate,
+        },
+        {
+          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          key: `${base}.rightDebtorIndividual.prefixThId`,
+          ok: !!individual?.prefixThId,
+        },
+        {
+          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          key: `${base}.rightDebtorIndividual.prefixEnId`,
+          ok: !!individual?.prefixEnId,
+        },
+
+        // =========================
+        // นิติบุคคล
+        // =========================
+        {
+          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 2,
+          key: `${base}.rightDebtorJuristic.juristicTypeId`,
+          ok: !!juristic?.juristicTypeId,
+        },
+        {
+          when:
+            d.contractTypeId === 2 &&
+            d.rightDebtorPersonTypeId === 2 &&
+            juristic?.juristicTypeId === 10,
+          key: `${base}.rightDebtorJuristic.juristicTypeOtherValue`,
+          ok: !!juristic?.juristicTypeOtherValue,
+        },
+        {
+          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 2,
+          key: `${base}.rightDebtorJuristic.registrationNumber`,
+          ok: !!juristic?.registrationNumber,
+        },
       ]);
     });
   };
+
 
   const validateAssetTree = (errors: string[], list: any[] | undefined) => {
     (list ?? []).forEach((d, i) => {

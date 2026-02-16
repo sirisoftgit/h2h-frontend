@@ -114,11 +114,15 @@ const RequestFormService = {
     maker: IEmployeeProps[],
     checker: IEmployeeProps[]
   }> {
-    return api.get(`/api/registration/taskassignment/dropdown`);
+    return api.get(`/api/task-assignment/dropdown`);
   },
 
   async assignTask(payload: IRequestFormList[]): Promise<unknown> {
-    return api.post(`/api/registration/taskassignment`, payload);
+    return api.post(`/api/task-assignment`, payload);
+  },
+
+  async dashboardSuperCheckerSearch(paging: IPaggingSearch): Promise<IResPagging<IRequestFormList>> {
+    return api.post(`/api/task-assignment/getsome`, { ...paging });
   },
 
   async externalRequestForm(
