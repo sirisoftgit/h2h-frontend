@@ -1598,94 +1598,138 @@ const InsuranceregistrationPage: React.FC = () => {
       const idDoc = individual?.identificationDocument;
 
       addRules(errors, [
+        // =====================
+        // พื้นฐาน
+        // =====================
         { key: `${base}.guaranteeBahtAmount`, ok: !!d.guaranteeBahtAmount },
         { key: `${base}.contractDate`, ok: !!d.contractDate },
         { key: `${base}.claimRightAssetQuantity`, ok: !!d.claimRightAssetQuantity },
         { key: `${base}.assetBahtAmount`, ok: !!d.assetBahtAmount },
         { key: `${base}.contractTypeId`, ok: !!d.contractTypeId },
 
-        // กรณี contractTypeId === 2
-        { when: d.contractTypeId === 2, key: `${base}.nonSpecificDebtorDetail`, ok: !!d.nonSpecificDebtorDetail },
-
-        // =========================
-        // บุคคลธรรมดา
-        // =========================
+        // =====================
+        // contractTypeId === 2
+        // =====================
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          when: d.contractTypeId !== 2,
+          key: `${base}.nonSpecificDebtorDetail`,
+          ok: !!d.nonSpecificDebtorDetail,
+        },
+
+        // =====================
+        // บุคคลธรรมดา
+        // =====================
+        {
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
           key: `${base}.rightDebtorIndividual.nationalityId`,
           ok: !!individual?.nationalityId,
         },
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
+          key: `${base}.rightDebtorIndividual.firstNameTh`,
+          ok: !!individual?.firstNameTh,
+        },
+        {
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
           key: `${base}.rightDebtorIndividual.lastNameTh`,
           ok: !!individual?.lastNameTh,
         },
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
+          key: `${base}.rightDebtorIndividual.firstNameEn`,
+          ok: !!individual?.firstNameEn,
+        },
+        {
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
           key: `${base}.rightDebtorIndividual.lastNameEn`,
           ok: !!individual?.lastNameEn,
         },
+
+        // nationality !== 220
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          when:
+            d.contractTypeId !== 2 &&
+            d.rightDebtorPersonTypeId === 1 &&
+            individual?.nationalityId !== 220,
           key: `${base}.rightDebtorIndividual.identificationDocument.identificationDocumentTypeId`,
           ok: !!idDoc?.identificationDocumentTypeId,
         },
         {
           when:
-            d.contractTypeId === 2 &&
+            d.contractTypeId !== 2 &&
             d.rightDebtorPersonTypeId === 1 &&
-            idDoc?.identificationDocumentTypeId === 2,
-          key: `${base}.rightDebtorIndividual.identificationDocument.identificationDocumentTypeOtherValue`,
-          ok: !!idDoc?.identificationDocumentTypeOtherValue,
-        },
-        {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+            individual?.nationalityId !== 220,
           key: `${base}.rightDebtorIndividual.identificationDocument.value`,
           ok: !!idDoc?.value,
         },
         {
           when:
-            d.contractTypeId === 2 &&
+            d.contractTypeId !== 2 &&
             d.rightDebtorPersonTypeId === 1 &&
-            individual?.nationalityId === 220,
+            individual?.nationalityId !== 220,
           key: `${base}.rightDebtorIndividual.identificationDocument.expiredDate`,
           ok: !!idDoc?.expiredDate,
         },
+
+        // identificationDocumentTypeId === 2
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          when:
+            d.contractTypeId !== 2 &&
+            d.rightDebtorPersonTypeId === 1 &&
+            idDoc?.identificationDocumentTypeId === 2,
+          key: `${base}.rightDebtorIndividual.identificationDocument.identificationDocumentTypeOtherValue`,
+          ok: !!idDoc?.identificationDocumentTypeOtherValue,
+        },
+
+        {
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
           key: `${base}.rightDebtorIndividual.prefixThId`,
           ok: !!individual?.prefixThId,
         },
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
           key: `${base}.rightDebtorIndividual.prefixEnId`,
           ok: !!individual?.prefixEnId,
         },
 
-        // =========================
+        // =====================
         // นิติบุคคล
-        // =========================
+        // =====================
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 2,
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 2,
           key: `${base}.rightDebtorJuristic.juristicTypeId`,
           ok: !!juristic?.juristicTypeId,
         },
         {
           when:
-            d.contractTypeId === 2 &&
+            d.contractTypeId !== 2 &&
             d.rightDebtorPersonTypeId === 2 &&
             juristic?.juristicTypeId === 10,
           key: `${base}.rightDebtorJuristic.juristicTypeOtherValue`,
           ok: !!juristic?.juristicTypeOtherValue,
         },
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 2,
+          when:
+            d.contractTypeId !== 2 &&
+            d.rightDebtorPersonTypeId === 2 &&
+            juristic?.juristicTypeId !== 10,
           key: `${base}.rightDebtorJuristic.registrationNumber`,
           ok: !!juristic?.registrationNumber,
+        },
+        {
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 2,
+          key: `${base}.rightDebtorJuristic.juristicNameTh`,
+          ok: !!juristic?.juristicNameTh,
+        },
+        {
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 2,
+          key: `${base}.rightDebtorJuristic.juristicNameEn`,
+          ok: !!juristic?.juristicNameEn,
         },
       ]);
     });
   };
+
 
 
   const validateAssetTree = (errors: string[], list: any[] | undefined) => {
@@ -1747,7 +1791,7 @@ const InsuranceregistrationPage: React.FC = () => {
         { key: `${base}.guaranteeBahtAmount`, ok: !!d.guaranteeBahtAmount },
         { key: `${base}.assetBahtAmount`, ok: !!d.assetBahtAmount },
         { key: `${base}.inventoryGoodsQuantity`, ok: !!d.inventoryGoodsQuantity },
-        { key: `${base}.dbdinventoryGoodsTypeId`, ok: !!d.dbdinventoryGoodsTypeId },
+        { key: `${base}.dbdInventoryGoodsTypeId`, ok: !!d.dbdInventoryGoodsTypeId },
       ]);
 
       // ของเดิมใช้ address?.xxx (ผมคง key ตามเดิม)
