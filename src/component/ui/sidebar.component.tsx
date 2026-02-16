@@ -199,7 +199,11 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
               setActiveSubIndex(submenu.label);
             }
           } else if (submenu.href) {
-            if (currentPath.includes(submenu.href)) {
+            if (
+              currentPath.includes(submenu.href) ||
+              (submenu.href === "/super-checker-assign" &&
+                currentPath.includes("/super-checker-group"))
+            ) {
               setActivePath(submenu.href);
               setActiveSubIndex(submenu.label);
               foundActiveRoute = true;
