@@ -18,6 +18,7 @@ import PopupDialog, { IPopupRef } from "../../component/ui/popupdialog.component
 import { COLORS } from "../../const/color.const";
 import { IEmployeeProps } from "../../model/request-form/insuranceregistration/insuranceregistration";
 import { SUPER_CHECKER_ASSIGN_DROPDOWN } from "../../const/requestform.const";
+import { useNavigate } from "react-router-dom";
 
 interface ISearch {
     maker?: string
@@ -160,6 +161,8 @@ const SuperCheckerAssignTask: React.FC = () => {
         })
     }
 
+    const navigate = useNavigate();
+
     const handleChangeAssign = (data: IRequestFormList) => {
         setSubmited(false)
         setTableDataClone([data])
@@ -175,7 +178,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                             <Button
                                 text="จัดการกลุ่มทีมงาน"
                                 outline
-                                onClick={handleSearchClear}
+                                onClick={() => navigate("/super-checker-group")}
                                 iconSize={13}
                             />
                         </div>

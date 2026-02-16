@@ -60,7 +60,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
     const [accessItem, setAccessItem] = useState<number[]>([]);
     const [defaultBranchId, setDefaultBranchId] = useState<number>();
 
-   
+
 
     useEffect(() => {
         showLoading()
@@ -172,7 +172,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
             baacRegionId: search?.baacRegionId,
             assetTypeId: search?.assetTypeId
         }
-       
+
 
         api.downloadFileExcelPost("/api/report/debtor/getexcel", 'รายงานบัญชีเงินกู้/หนังสือค้ำประกันใกล้ครบกำหนดชำระ.xlsx', { ...pagging, filter: filter })
             .then(res => {
@@ -191,10 +191,10 @@ const ReportUnregisteredLoanContract: React.FC = () => {
     return <div>
         <Layout header="รายงานสัญญาเงินกู้ที่ยังไม่ดำเนินการจดทะเบียนสัญญาหลักประกันทางธุรกิจ">
             <div className="space-y-8">
-                <PanelSearch>
-                    <div className="grid grid-cols-1 md:grid-cols-2 text-[#404040] gap-x-[20px] gap-y-[8px]">
-                        {
-                            additionalSearch && <>
+                {
+                    additionalSearch && <>
+                        <PanelSearch>
+                            <div className="grid grid-cols-1 md:grid-cols-2 text-[#404040] gap-x-[20px] gap-y-[8px]">
                                 <div className="w-full">
                                     <BaseForm className="text-[14px]" label="ฝสข.">
                                         <Dropdown data={regionDropdown}
@@ -283,47 +283,47 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                             valueKey={"baacBranchId"} />
                                     </BaseForm>
                                 </div>
-                            </>
-                        }
-                    </div>
-                    <BaseForm>
-                        <div className="flex justify-end gap-4">
-                            <div className="w-[140px] h-[40px]">
-                                <Button
-                                    text="ล้างการค้นหา"
-                                    outline
-                                    iconSrc={"/icons/cross.svg"}
-                                    onClick={handleSearchClear}
-                                    iconSize={13}
-                                />
                             </div>
+                            <BaseForm>
+                                <div className="flex justify-end gap-4">
+                                    <div className="w-[140px] h-[40px]">
+                                        <Button
+                                            text="ล้างการค้นหา"
+                                            outline
+                                            iconSrc={"/icons/cross.svg"}
+                                            onClick={handleSearchClear}
+                                            iconSize={13}
+                                        />
+                                    </div>
 
-                            <div className="w-[120px] h-[40px]">
-                                <Button
-                                    text="ค้นหา"
-                                    onClick={() => {
-                                        const p = pagging;
-                                        p.page = 1;
-                                        p.sortBy = undefined;
-                                        p.order = undefined;
-                                        handleSearch(pagging, { ...search, baacBranchId: defaultBranchId ? defaultBranchId : search.baacBranchId });
-                                    }}
-                                />
-                            </div>
-                        </div>
-                    </BaseForm>
-                </PanelSearch>
+                                    <div className="w-[120px] h-[40px]">
+                                        <Button
+                                            text="ค้นหา"
+                                            onClick={() => {
+                                                const p = pagging;
+                                                p.page = 1;
+                                                p.sortBy = undefined;
+                                                p.order = undefined;
+                                                handleSearch(pagging, { ...search, baacBranchId: defaultBranchId ? defaultBranchId : search.baacBranchId });
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            </BaseForm>
+                        </PanelSearch>
+                    </>
+                }
                 <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
                     <DataTableSticky<any>
                         header="รายงานสัญญาเงินกู้ที่ยังไม่ดำเนินการจดทะเบียนสัญญาหลักประกันทางธุรกิจ"
                         data={tableData}
                         customTHead={<thead className="text-[#ffffff]">
                             <tr>
-                                <th className="whitespace-nowrap bg-[#009640] rounded-l-[10px] px-[0.7rem]">ลำดับที่</th>
-                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">ฝสข.</th>
-                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">สนจ.</th>
-                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">สาขา</th>
-                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem]">จำนวนสัญญาเงินกู้ (หน่วย:รายการ)</th>
+                                <th className="whitespace-nowrap bg-[#009640] rounded-l-[10px] px-[0.7rem] py-[1rem]">ลำดับที่</th>
+                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ฝสข.</th>
+                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สนจ.</th>
+                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สาขา</th>
+                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">จำนวนสัญญาเงินกู้ (หน่วย:รายการ)</th>
                             </tr>
                         </thead>}
                         columns={[{
