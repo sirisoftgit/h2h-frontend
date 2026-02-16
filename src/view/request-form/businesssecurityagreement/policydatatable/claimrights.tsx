@@ -191,6 +191,8 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
         selectedClaimRight?.rightDebtorPersonTypeId === 1 &&
         (
           !selectedClaimRight?.rightDebtorIndividual?.nationalityId ||
+          !selectedClaimRight?.rightDebtorIndividual?.lastNameTh ||
+          !selectedClaimRight?.rightDebtorIndividual?.lastNameEn ||
           !selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId ||
           (
             selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId === 2 &&
@@ -616,11 +618,13 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   />
                 </BaseForm>
 
-                <BaseForm label="นามสกุล">
+                <BaseForm label="นามสกุล" required={true}>
                   <InputText
                     placeholder="นามสกุล"
                     value={selectedClaimRight?.rightDebtorIndividual?.lastNameTh ?? undefined}
                     maxLength={51}
+                    required
+                    submited={submited || submitedlist}
                     onChange={(e) => handleChange(["rightDebtorIndividual", "lastNameTh"], e)}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
@@ -652,11 +656,13 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   />
                 </BaseForm>
 
-                <BaseForm label="นามสกุล (ภาษาอังกฤษ)">
+                <BaseForm label="นามสกุล (ภาษาอังกฤษ)" required={true}>
                   <InputText
                     placeholder="นามสกุล (ภาษาอังกฤษ)"
                     value={selectedClaimRight?.rightDebtorIndividual?.lastNameEn ?? undefined}
                     maxLength={51}
+                    required
+                    submited={submited || submitedlist}
                     onChange={(e) => handleChange(["rightDebtorIndividual", "lastNameEn"], e)}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />

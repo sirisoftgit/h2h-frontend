@@ -1617,6 +1617,16 @@ const InsuranceregistrationPage: React.FC = () => {
         },
         {
           when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          key: `${base}.rightDebtorIndividual.lastNameTh`,
+          ok: !!individual?.lastNameTh,
+        },
+        {
+          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          key: `${base}.rightDebtorIndividual.lastNameEn`,
+          ok: !!individual?.lastNameEn,
+        },
+        {
+          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
           key: `${base}.rightDebtorIndividual.identificationDocument.identificationDocumentTypeId`,
           ok: !!idDoc?.identificationDocumentTypeId,
         },
