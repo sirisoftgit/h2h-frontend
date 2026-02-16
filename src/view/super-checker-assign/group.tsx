@@ -69,7 +69,7 @@ const GroupAssignTask: React.FC = () => {
                         render={() => {
                             return <>
                                 <div className="flex gap-3">
-                                    <div className="w-[140px] h-[40px]">
+                                    <div className="w-[150px] h-[40px]">
                                         <Button
                                             text="เพิ่มเปอร์เซ็นต์กลุ่ม"
                                             outline
