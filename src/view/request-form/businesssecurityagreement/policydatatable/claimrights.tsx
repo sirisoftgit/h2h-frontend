@@ -53,14 +53,18 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
 
     const type = row?.rightDebtorPersonTypeId ?? 1;
+    const Thh = row?.rightDebtorIndividual?.nationalityId ?? 220;
 
     const nextRow = {
       ...row,
       contractTypeId: IsDuo ? 2 : row?.contractTypeId,
       rightDebtorPersonTypeId: type,
+      rightDebtorIndividual: {
+        ...row?.rightDebtorIndividual,
+        nationalityId: Thh
+      }
     };
-
-    console.log("🚀 ~ file: claimrights.tsx:64 ~ handleEdit ~ nextRow:", nextRow)
+    
 
     setSelectedClaimRight(nextRow);
     setEditIndex(index);
