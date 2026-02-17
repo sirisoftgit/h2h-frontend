@@ -6,7 +6,7 @@ import PanelCustomHeader from "../../component/ui/panelcustomheader.component"
 import { COLORS } from "../../const/color.const"
 import { REQUEST_FORM_STATUS_HTML } from "../../const/requestform-status.html-const"
 import PopupDialog, { IPopupRef } from "../../component/ui/popupdialog.component"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useLoading } from "../../component/ui/loading.component"
 import { useToast } from "../../component/ui/toastnotify.component"
 import { IEmployeeProps } from "../../model/request-form/insuranceregistration/insuranceregistration"
@@ -14,6 +14,8 @@ import BaseForm from "../../component/ui/baseform.component"
 import InputText from "../../component/ui/inputtext.component"
 import DataTableEdit from "../../component/ui/datatableedit.component"
 import Dropdown from "../../component/ui/dropdown.component"
+import RequestFormService from "../../service/requestform.service"
+import { IRequestFormList } from "../../model/request-form/dashboard.model"
 
 interface IFormData {
     teamName?: string
@@ -28,9 +30,12 @@ interface IErrorMessage {
 }
 
 
+
+
 const GroupAssignTask: React.FC = () => {
 
     const popupRef = useRef<IPopupRef>(null);
+    const popupRef2 = useRef<IPopupRef>(null);
     const navigate = useNavigate();
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
@@ -41,7 +46,31 @@ const GroupAssignTask: React.FC = () => {
     const [makerDropdown, setMakerDropdown] = useState<IEmployeeProps[]>([])
     const [checkerDropdown, setCheckerDropdown] = useState<IEmployeeProps[]>([])
 
+    const [makerData, setMakerData] = useState([
+        { assignedMaker: "", assignedChecker: "" }
+    ]);
+
+    const [checkerData, setCheckerData] = useState([
+        { assignedMaker: "", assignedChecker: "" }
+    ]);
+
+
+
     const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
+
+    useEffect(() => {
+        showLoading()
+        //call Dropdown
+        RequestFormService.getMakerCheckerDropdown().then(res => {
+            setMakerDropdown(res.maker)
+            setCheckerDropdown(res.checker)
+            hideLoading()
+        }).catch((err) => {
+            error({ title: err.error })
+            hideLoading();
+        })
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const handleChange = (key: keyof IFormData, value: any) => {
         setFormData((prev) => ({ ...prev, [key]: value }));
@@ -50,16 +79,40 @@ const GroupAssignTask: React.FC = () => {
         }
     };
 
-    const handleAdd = () => {
+    const handleAddTeam = () => {
         setErrorMessage({})
         setSubmited(false)
         setFormData({
             teamName: undefined
         })
-        setMakerDropdown([])
-        setCheckerDropdown([])
         popupRef.current?.openPopup();
     }
+
+    const Marker = () => {
+        setMakerData(prev => [
+            ...prev,
+            {
+                assignedMaker: "",
+                assignedChecker: ""
+            }
+        ])
+    }
+
+    const Checker = () => {
+        setCheckerData(prev => [
+            ...prev,
+            {
+                assignedMaker: "",
+                assignedChecker: ""
+            }
+        ])
+    }
+
+    const handleSave = () => {
+
+    }
+
+
 
     return (
         <div>
@@ -81,7 +134,7 @@ const GroupAssignTask: React.FC = () => {
                                         <Button
                                             text="เพิ่มกลุ่ม"
                                             outline
-                                            onClick={handleAdd}
+                                            onClick={handleAddTeam}
                                         />
                                     </div>
                                 </div>
@@ -113,7 +166,7 @@ const GroupAssignTask: React.FC = () => {
 
                 </div>
                 <PopupDialog
-                    header={"เพิ่มกลุ่มทีมงาน"}
+                    header={"กลุ่มทีมงาน"}
                     ref={popupRef}
                     onClose={() => { }}
                 >
@@ -133,31 +186,39 @@ const GroupAssignTask: React.FC = () => {
                             </div>
                             <div className="w-full">
                                 <DataTableEdit
-                                    header="รายการประเภทผลิตภัณฑ์"
-                                    addButtonText="เพิ่มรายชื่อ"
-                                    showAdd
+                                    header="ชื่อผู้รับผิดชอบ Maker"
+                                    showAdd={false}
+                                    customButton={
+                                        <div className="w-[100px] h-[40px]">
+                                            <Button
+                                                text="เพิ่มรายชื่อ"
+                                                outline
+                                                onClick={() => {
+                                                    Marker()
+                                                }}
+                                            />
+                                        </div>
+                                    }
                                     showAction
-                                    // addFunction={() => {
-                                    //     setFormDataArray([...formDataArray, {
-                                    //         cbsProductTypeId: 0,
-                                    //         cbsProductTypeCode: "",
-                                    //         cbsProductTypeName: "",
-                                    //         cbsAccountTypeId: 0,
-                                    //     }])
-                                    // }}
                                     showDelete
-                                    // deleteFunction={}
-                                    // onChange={(newRow, index) => {
-                                    //     setFormDataArray(prev => {
-                                    //         const Buffer = [...prev]
-                                    //         Buffer[index] = newRow
-                                    //         return Buffer
-                                    //     })
-                                    // }}
-                                    data={[]}
+                                    deleteFunction={(row, index) => {
+                                        setMakerData(prev => {
+                                            const buffer = [...prev]
+                                            buffer.splice(index, 1)
+                                            return buffer
+                                        })
+                                    }}
+                                    onChange={(newRow, index) => {
+                                        setMakerData((prev) => {
+                                            const buffer = [...prev];   // copy array เดิมก่อน
+                                            buffer[index] = newRow;     // แก้เฉพาะตำแหน่งที่เปลี่ยน
+                                            return buffer;              // ส่งค่ากลับ
+                                        });
+                                    }}
+                                    data={makerData}
                                     columns={[{
-                                        header: "ชื่อผู้รับผิดชอบ Maker",
-                                        key: "treeTypeId",
+                                        header: "ชื่อผู้รับผิดชอบ",
+                                        key: "assignedMakerEmployee",
                                         required: true,
                                         class: "font-medium whitespace-nowrap min-w-[200px]",
                                         placeHolder: "ชื่อผู้รับผิดชอบ",
@@ -165,15 +226,97 @@ const GroupAssignTask: React.FC = () => {
                                         type: "custom",
                                         render: (data, index) => {
                                             return <div className="px-2"><Dropdown data={makerDropdown}
-                                                value={""}
-                                                onChange={(e) => {}}
+                                                value={data.assignedMaker}
+                                                onChange={(value) => {
+                                                    setMakerData(prev => {
+                                                        const buffer = [...prev]
+                                                        buffer[index].assignedMaker = value as string
+                                                        return buffer
+                                                    })
+                                                }}
                                                 labelKey={"employeeName"}
                                                 valueKey={"employeeId"}
                                             /></div>
                                         }
                                     }]}
                                     submited={submited}
-                                // errorMessages={errorMessage.cbsProductTypeMaster ?? []}
+                                />
+                            </div>
+                            <div className="w-full">
+                                <DataTableEdit
+                                    header="ชื่อผู้รับผิดชอบ Checker"
+                                    addButtonText="เพิ่มรายชื่อ"
+                                    showAdd = {false}
+                                    customButton={
+                                        <div className="w-[100px] h-[40px]">
+                                            <Button
+                                                text="เพิ่มรายชื่อ"
+                                                outline
+                                                onClick={() => {
+                                                    Checker()
+                                                }}
+                                            />
+                                        </div>
+                                    }
+                                    showAction
+                                    showDelete
+                                    deleteFunction={(row, index) => {
+                                        setCheckerData(prev => {
+                                            const buffer = [...prev]
+                                            buffer.splice(index, 1)
+                                            return buffer
+                                        })
+                                    }}
+                                    onChange={(newRow, index) => {
+                                        setCheckerData((prev) => {
+                                            const buffer = [...prev];   // copy array เดิมก่อน
+                                            buffer[index] = newRow;     // แก้เฉพาะตำแหน่งที่เปลี่ยน
+                                            return buffer;              // ส่งค่ากลับ
+                                        });
+                                    }}
+                                    data={checkerData}
+                                    columns={[{
+                                        header: "ชื่อผู้รับผิดชอบ",
+                                        key: "assignedCheckerEmployee",
+                                        required: true,
+                                        class: "font-medium whitespace-nowrap min-w-[200px]",
+                                        placeHolder: "ชื่อผู้รับผิดชอบ",
+                                        maxLength: 51,
+                                        type: "custom",
+                                        render: (data, index) => {
+                                            return <div className="px-2"><Dropdown data={checkerDropdown}
+                                                value={data.assignedChecker}
+                                                onChange={(value) => {
+                                                    setCheckerData(prev => {
+                                                        const buffer = [...prev]
+                                                        buffer[index].assignedChecker = value as string
+                                                        return buffer
+                                                    })
+                                                }}
+                                                labelKey={"employeeName"}
+                                                valueKey={"employeeId"}
+                                            /></div>
+                                        }
+                                    }]}
+                                    submited={submited}
+                                />
+                            </div>
+                        </div>
+                        <div className="flex mt-6 space-x-4 mx-8 mb-4">
+                            <div className="ml-auto flex space-x-4">
+                                <Button
+                                    text="ยกเลิก"
+                                    bgColor={`${COLORS.BLACK[500]}`}
+                                    textColor="white"
+                                    className="p-[12px] text-[16px]"
+                                    onClick={() => {
+                                        popupRef.current?.closePopup();
+                                    }}
+                                />
+                                <Button
+                                    text="บันทึก"
+                                    className="p-[12px] text-[16px]  min-w-[100px]"
+                                    onClick={() => handleSave()}
                                 />
                             </div>
                         </div>
