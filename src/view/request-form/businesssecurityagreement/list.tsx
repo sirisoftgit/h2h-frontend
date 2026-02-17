@@ -1611,7 +1611,7 @@ const InsuranceregistrationPage: React.FC = () => {
         // contractTypeId === 2
         // =====================
         {
-          when: d.contractTypeId !== 2,
+          when: d.contractTypeId === 2,
           key: `${base}.nonSpecificDebtorDetail`,
           ok: !!d.nonSpecificDebtorDetail,
         },

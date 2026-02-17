@@ -257,9 +257,9 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
             header="หลักทรัพย์ประเภทสินค้าคงคลัง"
             data={value ?? []}
             columns={[
-              { header: "ชนิด/ประเภท(CBS)", key: "cbsInventoryGoodsType" },
+              { header: "ชนิด/ประเภท (CBS)", key: "cbsInventoryGoodsType" },
               {
-                header: "ชนิด/ประเภท(DBD)", key: "dbdInventoryGoodsTypeId"
+                header: "ชนิด/ประเภท (DBD)", key: "dbdInventoryGoodsTypeId"
                 , render: (row: IAssetItemInventoryGoods) => {
                   const type = inventoryGoodsTypeDropDown.find(
                     (type) => type.inventoryGoodsTypeId === row.dbdInventoryGoodsTypeId
@@ -342,9 +342,9 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
               />
             </BaseForm> */}
 
-            <BaseForm label="ชนิด/ประเภท(CBS)" required>
+            <BaseForm label="ชนิด/ประเภท (CBS)" required>
               <InputText
-                placeholder="ชนิด/ประเภท(CBS)"
+                placeholder="ชนิด/ประเภท (CBS)"
                 value={selectedInventory?.cbsInventoryGoodsType ?? undefined}
                 disabled
               />
@@ -352,14 +352,14 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
 
 
 
-            <BaseForm label="ชนิด/ประเภท(DBD)" required={true}>
+            <BaseForm label="ชนิด/ประเภท (DBD)" required={true}>
               <Dropdown
                 data={inventoryGoodsTypeDropDown}
                 value={selectedInventory?.dbdInventoryGoodsTypeId ?? undefined}
                 onChange={(val) => handleChange("dbdInventoryGoodsTypeId", val)}
                 labelKey="dbdInventoryGoodsTypeName"
                 valueKey="inventoryGoodsTypeId"
-                placeholder="ชนิด/ประเภท(DBD)"
+                placeholder="ชนิด/ประเภท (DBD)"
                 required
                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
