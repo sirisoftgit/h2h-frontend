@@ -21,6 +21,11 @@ interface IFormData {
     teamName?: string
 }
 
+interface IFormDataPercentage {
+    teamId?: number
+    percentage?: number
+}
+
 interface IErrorMessage {
     teamName?: string
     // cbsProductTypeMaster?: {
@@ -43,6 +48,15 @@ const GroupAssignTask: React.FC = () => {
     const [formData, setFormData] = useState<IFormData>({
         teamName: undefined
     });
+
+    const [formDataPercentage, setFormDataPercentage] = useState<IFormDataPercentage[]>([
+        {
+            teamId: undefined,
+            percentage: undefined
+        }
+    ]);
+
+
     const [makerDropdown, setMakerDropdown] = useState<IEmployeeProps[]>([])
     const [checkerDropdown, setCheckerDropdown] = useState<IEmployeeProps[]>([])
 
@@ -88,6 +102,19 @@ const GroupAssignTask: React.FC = () => {
         popupRef.current?.openPopup();
     }
 
+    const handleAddPercentage = () => {
+        setErrorMessage({})
+        setSubmited(false)
+        setFormDataPercentage(prev => [
+            ...prev,
+            {
+                teamId: undefined,
+                percentage: undefined
+            }
+        ])
+        popupRef2.current?.openPopup();
+    }
+
     const Marker = () => {
         setMakerData(prev => [
             ...prev,
@@ -126,7 +153,7 @@ const GroupAssignTask: React.FC = () => {
                                         <Button
                                             text="เพิ่มเปอร์เซ็นต์กลุ่ม"
                                             outline
-                                            onClick={() => { }}
+                                            onClick={handleAddPercentage}
                                         />
                                     </div>
 
@@ -151,7 +178,7 @@ const GroupAssignTask: React.FC = () => {
                                 columns={[{
                                     header: "ชื่อกลุ่มทีมงาน",
                                     key: "requestFormNumber",
-                                    class: "whitespace-nowrap"
+                                    class: "whitespace-nowrap "
                                 }, {
                                     header: "เปอร์เซ็นต์การรับงาน (%)",
                                     key: "loanContractNumber",
@@ -246,7 +273,7 @@ const GroupAssignTask: React.FC = () => {
                                 <DataTableEdit
                                     header="ชื่อผู้รับผิดชอบ Checker"
                                     addButtonText="เพิ่มรายชื่อ"
-                                    showAdd = {false}
+                                    showAdd={false}
                                     customButton={
                                         <div className="w-[100px] h-[40px]">
                                             <Button
@@ -298,6 +325,94 @@ const GroupAssignTask: React.FC = () => {
                                             /></div>
                                         }
                                     }]}
+                                    submited={submited}
+                                />
+                            </div>
+                        </div>
+                        <div className="flex mt-6 space-x-4 mx-8 mb-4">
+                            <div className="ml-auto flex space-x-4">
+                                <Button
+                                    text="ยกเลิก"
+                                    bgColor={`${COLORS.BLACK[500]}`}
+                                    textColor="white"
+                                    className="p-[12px] text-[16px]"
+                                    onClick={() => {
+                                        popupRef.current?.closePopup();
+                                    }}
+                                />
+                                <Button
+                                    text="บันทึก"
+                                    className="p-[12px] text-[16px]  min-w-[100px]"
+                                    onClick={() => handleSave()}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                </PopupDialog>
+
+                <PopupDialog
+                    header={"เปอร์เซ็นต์กลุ่ม"}
+                    ref={popupRef2}
+                    onClose={() => { }}
+                >
+                    <div className="w-full px-4 pb-4">
+                        <div>
+                            <div className="flex justify-end gap-3">
+                                <div >
+                                    <h2 className="text-[14px] font-medium text-gray-800 text-left mt-2.5">
+                                        Percentage Remaining :{" "}
+                                        {formDataPercentage?.length > 0 && formDataPercentage[0]?.percentage !== undefined
+                                            ? `${100 - Number(formDataPercentage[0].percentage)}`
+                                            : "100"}
+                                    </h2>
+                                </div>
+                                <div className="w-[100px] h-[40px]">
+                                    <Button
+                                        text="เพิ่มกลุ่ม"
+                                        outline
+                                        onClick={() => { }}
+                                    />
+                                </div>
+
+                            </div>
+                            <div className="w-full">
+                                <DataTableEdit
+                                    hideActionHeader
+                                    hideBorder
+                                    showAdd={false}
+                                    showAction
+                                    showDelete
+                                    deleteFunction={() => { }}
+                                    onChange={() => { }}
+                                    data={formDataPercentage}
+                                    columns={[{
+                                        header: "ชื่อกลุ่มทีมงาน",
+                                        key: "teamId",
+                                        required: true,
+                                        class: "font-medium whitespace-nowrap min-w-[200px]",
+                                        placeHolder: "ชื่อกลุ่มทีมงาน",
+                                        maxLength: 51,
+                                        type: "custom",
+                                        render: (data, index) => {
+                                            return <div className="px-2"><Dropdown data={[]}
+                                                value={""}
+                                                onChange={(value) => {
+
+                                                }}
+                                                labelKey={"employeeName"}
+                                                valueKey={"employeeId"}
+                                            /></div>
+                                        }
+                                    }, {
+                                        header: "เปอร์เซ็นต์การรับงาน (%)",
+                                        key: "percentage",
+                                        required: true,
+                                        class: "font-medium whitespace-nowrap min-w-[200px]",
+                                        placeHolder: "เปอร์เซ็นต์การรับงาน (%)",
+                                        maxLength: 51,
+                                    }
+                                    ]}
                                     submited={submited}
                                 />
                             </div>
