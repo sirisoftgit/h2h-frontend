@@ -105,13 +105,13 @@ const GroupAssignTask: React.FC = () => {
     const handleAddPercentage = () => {
         setErrorMessage({})
         setSubmited(false)
-        setFormDataPercentage(prev => [
-            ...prev,
-            {
-                teamId: undefined,
-                percentage: undefined
-            }
-        ])
+        // setFormDataPercentage(prev => [
+        //     ...prev,
+        //     {
+        //         teamId: undefined,
+        //         percentage: undefined
+        //     }
+        // ])
         popupRef2.current?.openPopup();
     }
 
