@@ -414,8 +414,9 @@ const GroupAssignTask: React.FC = () => {
                                     {/* เปอร์เซ็นต์ */}
                                     <div className="flex-1">
                                         <BaseForm label="เปอร์เซ็นต์การรับงาน (%)" required>
-                                            <InputNumberFormat
-                                                value={item.percentage}
+                                            <InputText
+                                                placeholder="เปอร์เซ็นต์การรับงาน (%)"
+                                                value={item.percentage?.toString() || ""}
                                                 onChange={(val) => {
                                                     const numberVal = Number(val);
 
