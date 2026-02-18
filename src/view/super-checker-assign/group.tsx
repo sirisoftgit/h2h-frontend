@@ -16,6 +16,9 @@ import DataTableEdit from "../../component/ui/datatableedit.component"
 import Dropdown from "../../component/ui/dropdown.component"
 import RequestFormService from "../../service/requestform.service"
 import { IRequestFormList } from "../../model/request-form/dashboard.model"
+import TooltipCustom from "../../component/ui/tooltipcustom.component"
+import { InputNumber } from "antd"
+import InputNumberFormat from "../../component/ui/inputnumber.component"
 
 interface IFormData {
     teamName?: string
@@ -138,6 +141,13 @@ const GroupAssignTask: React.FC = () => {
     const handleSave = () => {
 
     }
+
+    const totalPercentage = formDataPercentage.reduce(
+        (sum, item) => sum + Number(item.percentage ?? 0),
+        0
+    );
+
+    const remaining = Math.max(0, 100 - totalPercentage);
 
 
 
@@ -361,61 +371,85 @@ const GroupAssignTask: React.FC = () => {
                             <div className="flex justify-end gap-3">
                                 <div >
                                     <h2 className="text-[14px] font-medium text-gray-800 text-left mt-2.5">
-                                        Percentage Remaining :{" "}
-                                        {formDataPercentage?.length > 0 && formDataPercentage[0]?.percentage !== undefined
-                                            ? `${100 - Number(formDataPercentage[0].percentage)}`
-                                            : "100"}
+                                        Percentage Remaining :{remaining}
+
                                     </h2>
                                 </div>
                                 <div className="w-[100px] h-[40px]">
                                     <Button
                                         text="เพิ่มกลุ่ม"
                                         outline
-                                        onClick={() => { }}
+                                        onClick={() => {
+                                            setFormDataPercentage(prev => [
+                                                ...prev,
+                                                { teamId: undefined, percentage: undefined }
+                                            ]);
+                                        }}
                                     />
                                 </div>
 
                             </div>
-                            <div className="w-full">
-                                <DataTableEdit
-                                    hideActionHeader
-                                    hideBorder
-                                    showAdd={false}
-                                    showAction
-                                    showDelete
-                                    deleteFunction={() => { }}
-                                    onChange={() => { }}
-                                    data={formDataPercentage}
-                                    columns={[{
-                                        header: "ชื่อกลุ่มทีมงาน",
-                                        key: "teamId",
-                                        required: true,
-                                        class: "font-medium whitespace-nowrap min-w-[200px]",
-                                        placeHolder: "ชื่อกลุ่มทีมงาน",
-                                        maxLength: 51,
-                                        type: "custom",
-                                        render: (data, index) => {
-                                            return <div className="px-2"><Dropdown data={[]}
-                                                value={""}
-                                                onChange={(value) => {
+                            {formDataPercentage.map((item, index) => (
+                                <div key={index} className="flex gap-4 mx-8 items-end mb-4">
 
+                                    {/* ชื่อกลุ่ม */}
+                                    <div className="flex-1">
+                                        <BaseForm label="ชื่อกลุ่มทีมงาน" required>
+                                            <Dropdown
+                                                data={[]}
+                                                value={item.teamId}
+                                                labelKey="teamName"
+                                                valueKey="teamId"
+                                                onChange={(val) => {
+                                                    setFormDataPercentage(prev => {
+                                                        const copy = [...prev];
+                                                        // copy[index].teamId = val;
+                                                        return copy;
+                                                    });
                                                 }}
-                                                labelKey={"employeeName"}
-                                                valueKey={"employeeId"}
-                                            /></div>
-                                        }
-                                    }, {
-                                        header: "เปอร์เซ็นต์การรับงาน (%)",
-                                        key: "percentage",
-                                        required: true,
-                                        class: "font-medium whitespace-nowrap min-w-[200px]",
-                                        placeHolder: "เปอร์เซ็นต์การรับงาน (%)",
-                                        maxLength: 51,
-                                    }
-                                    ]}
-                                    submited={submited}
-                                />
-                            </div>
+                                            />
+                                        </BaseForm>
+                                    </div>
+
+                                    {/* เปอร์เซ็นต์ */}
+                                    <div className="flex-1">
+                                        <BaseForm label="เปอร์เซ็นต์การรับงาน (%)" required>
+                                            <InputNumberFormat
+                                                value={item.percentage}
+                                                onChange={(val) => {
+                                                    const numberVal = Number(val);
+
+                                                    setFormDataPercentage(prev => {
+                                                        const copy = [...prev];
+                                                        copy[index].percentage = numberVal;
+                                                        
+                                                        return copy;
+                                                    });
+                                                }}
+                                            />
+                                        </BaseForm>
+                                    </div>
+
+                                    {/* ปุ่มลบ */}
+                                    <div className="w-[42px] flex flex-col justify-end pb-[14px]">
+                                        <TooltipCustom title="ลบข้อมูล">
+                                            <Button
+                                                iconSrc="/icons/delete.svg"
+                                                outline
+                                                bgColor="RED.500"
+                                                className="!w-[42px] !h-[32px]"
+                                                onClick={() => {
+                                                    setFormDataPercentage(prev =>
+                                                        prev.filter((_, i) => i !== index)
+                                                    );
+                                                }}
+                                            />
+                                        </TooltipCustom>
+                                    </div>
+
+                                </div>
+                            ))}
+
                         </div>
                         <div className="flex mt-6 space-x-4 mx-8 mb-4">
                             <div className="ml-auto flex space-x-4">
