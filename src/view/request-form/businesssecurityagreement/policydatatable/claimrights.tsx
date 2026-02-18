@@ -218,9 +218,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             !selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.expiredDate
           ) ||
           !selectedClaimRight?.rightDebtorIndividual?.prefixThId ||
-          !selectedClaimRight?.rightDebtorIndividual?.prefixEnId ||
-          !selectedClaimRight?.claimAccountType ||
-          !selectedClaimRight?.claimAccountNumber
+          !selectedClaimRight?.rightDebtorIndividual?.prefixEnId
         )
       ) {
         return;
@@ -239,9 +237,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             !selectedClaimRight?.rightDebtorJuristic?.registrationNumber
           ) ||
           !selectedClaimRight?.rightDebtorJuristic?.juristicNameTh ||
-          !selectedClaimRight?.rightDebtorJuristic?.juristicNameEn ||
-          !selectedClaimRight?.claimAccountType ||
-          !selectedClaimRight?.claimAccountNumber
+          !selectedClaimRight?.rightDebtorJuristic?.juristicNameEn 
         )
       ) {
         return;
@@ -697,25 +693,21 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   />
                 </BaseForm>
 
-                <BaseForm label="ประเภทบัญชีเงินฝาก" required={true}>
+                <BaseForm label="ประเภทบัญชีเงินฝาก" >
                   <InputText
                     placeholder="ประเภทบัญชีเงินฝาก"
                     value={selectedClaimRight?.claimAccountType ?? undefined}
                     maxLength={51}
-                    required
-                    submited={submited || submitedlist}
                     onChange={(e) => handleChange("claimAccountType", e)}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
-                <BaseForm label="เลขที่บัญชีเงินฝาก" required={true}>
+                <BaseForm label="เลขที่บัญชีเงินฝาก" >
                   <InputText
                     placeholder="เลขที่บัญชีเงินฝาก"
                     value={selectedClaimRight?.claimAccountNumber ?? undefined}
                     maxLength={51}
-                    required
-                    submited={submited || submitedlist}
                     onChange={(e) => handleChange("claimAccountNumber", e)}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
@@ -788,25 +780,21 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
                 <div></div>
 
-                <BaseForm label="ประเภทบัญชีเงินฝาก" required={true}>
+                <BaseForm label="ประเภทบัญชีเงินฝาก" >
                   <InputText
                     placeholder="ประเภทบัญชีเงินฝาก"
                     value={selectedClaimRight?.claimAccountType ?? undefined}
                     maxLength={51}
-                    required
-                    submited={submited || submitedlist}
                     onChange={(e) => handleChange("claimAccountType", e)}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />
                 </BaseForm>
 
-                <BaseForm label="เลขที่บัญชีเงินฝาก" required={true}>
+                <BaseForm label="เลขที่บัญชีเงินฝาก" >
                   <InputText
                     placeholder="เลขที่บัญชีเงินฝาก"
                     value={selectedClaimRight?.claimAccountNumber ?? undefined}
                     maxLength={51}
-                    required
-                    submited={submited || submitedlist}
                     onChange={(e) => handleChange("claimAccountNumber", e)}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                   />

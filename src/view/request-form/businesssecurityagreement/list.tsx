@@ -1691,16 +1691,7 @@ const InsuranceregistrationPage: React.FC = () => {
           key: `${base}.rightDebtorIndividual.prefixEnId`,
           ok: !!individual?.prefixEnId,
         },
-        {
-          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
-          key: `${base}.rightDebtorIndividual.claimAccountType`,
-          ok: !!individual?.claimAccountType,
-        },
-        {
-          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
-          key: `${base}.rightDebtorIndividual.claimAccountNumber`,
-          ok: !!individual?.claimAccountNumber,
-        },
+        
 
         // =====================
         // นิติบุคคล
@@ -1736,16 +1727,7 @@ const InsuranceregistrationPage: React.FC = () => {
           key: `${base}.rightDebtorJuristic.juristicNameEn`,
           ok: !!juristic?.juristicNameEn,
         },
-        {
-          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 2,
-          key: `${base}.rightDebtorJuristic.claimAccountType`,
-          ok: !!juristic?.claimAccountType,
-        },
-        {
-          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 2,
-          key: `${base}.rightDebtorJuristic.claimAccountNumber`,
-          ok: !!juristic?.claimAccountNumber,
-        },
+        
       ]);
     });
   };
