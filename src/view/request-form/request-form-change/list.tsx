@@ -1660,7 +1660,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                             const oldAddress = guarantorData[index].address ?? {};
                                             const newAddress = personInfo.address ?? {};
 
-                                            const isAddressChanged =
+                                            const isAddressOwerChanged =
                                                 oldAddress &&
                                                 newAddress &&
                                                 JSON.stringify(pickAddressFields(oldAddress)) !== JSON.stringify(pickAddressFields(newAddress));
@@ -1692,7 +1692,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                 }
                                                 {
                                                     /*address */
-                                                    isAddressChanged && (
+                                                    isAddressOwerChanged && (
                                                         <>
                                                             <p>เลขที่ แก้ไขจากเดิม {oldAddress.addressNumber ?? "-"} เป็น {newAddress.addressNumber ?? "-"}</p>
                                                             <p>หมู่ที่ แก้ไขจากเดิม {oldAddress.moo ?? "-"} เป็น {newAddress.moo ?? "-"}</p>
