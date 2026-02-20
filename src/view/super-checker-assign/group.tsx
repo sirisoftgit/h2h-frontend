@@ -460,7 +460,7 @@ const GroupAssignTask: React.FC = () => {
                                     textColor="white"
                                     className="p-[12px] text-[16px]"
                                     onClick={() => {
-                                        popupRef.current?.closePopup();
+                                        popupRef2.current?.closePopup();
                                     }}
                                 />
                                 <Button
