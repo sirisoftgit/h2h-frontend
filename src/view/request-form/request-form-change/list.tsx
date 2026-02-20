@@ -1430,6 +1430,13 @@ const InsuranceregistrationChangePage: React.FC = () => {
         postalCode: addr?.postalCode ?? ""
     });
 
+    const oldAddress = debtorData.address ?? {};
+    const newAddress = debtorDataChange.address ?? {};
+
+    const isAddressChanged =
+        oldAddress &&
+        newAddress &&
+        JSON.stringify(pickAddressFields(oldAddress)) !== JSON.stringify(pickAddressFields(newAddress));
 
 
 
@@ -1491,13 +1498,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
         return <p className="text-[#868E96]"></p>;
     };
 
-    const oldAddress = debtorData.address ?? {};
-    const newAddress = debtorDataChange.address ?? {};
 
-    const isAddressChanged =
-        oldAddress &&
-        newAddress &&
-        JSON.stringify(pickAddressFields(oldAddress)) !== JSON.stringify(pickAddressFields(newAddress));
 
 
 
