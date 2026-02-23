@@ -134,7 +134,7 @@ const SuperCheckerAssignTask: React.FC = () => {
             openConfirmDialog({
                 title: "ยืนยันการมอบหมายงาน",
                 message: "ยืนยันการมอบหมายงานใช่หรือไม่ ?",
-                onClose: () => { },
+                onClose: () => {setSubmited(false) },
                 onConfirm: () => {
                     showLoading()
                     RequestFormService.assignTask(assignList).then(res => {
