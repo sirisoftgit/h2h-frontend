@@ -1415,6 +1415,30 @@ const InsuranceregistrationChangePage: React.FC = () => {
         return Array.from(map.values());
     };
 
+    const pickAddressFields = (addr: any) => ({
+        addressNumber: addr?.addressNumber ?? "",
+        moo: addr?.moo ?? "",
+        building: addr?.building ?? "",
+        roomNumber: addr?.roomNumber ?? "",
+        floor: addr?.floor ?? "",
+        village: addr?.village ?? "",
+        alley: addr?.alley ?? "",
+        road: addr?.road ?? "",
+        provinceId: addr?.provinceId ?? "",
+        districtId: addr?.districtId ?? "",
+        subDistrictId: addr?.subDistrictId ?? "",
+        postalCode: addr?.postalCode ?? ""
+    });
+
+    const oldAddress = debtorData.address ?? {};
+    const newAddress = debtorDataChange.address ?? {};
+
+    const isAddressChanged =
+        oldAddress &&
+        newAddress &&
+        JSON.stringify(pickAddressFields(oldAddress)) !== JSON.stringify(pickAddressFields(newAddress));
+
+
 
     const renderAssetItemChangeDetail = () => {
         if (policyDataChange.assetItemDepositAccount?.length) {
@@ -1473,6 +1497,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
         return <p className="text-[#868E96]"></p>;
     };
+
+
 
 
 
@@ -1630,6 +1656,17 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                 <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
                                     {
                                         guarantorDataChange.map((personInfo, index) => {
+
+                                            const oldAddress = guarantorData[index].address ?? {};
+                                            const newAddress = personInfo.address ?? {};
+
+                                            const isAddressOwerChanged =
+                                                oldAddress &&
+                                                newAddress &&
+                                                JSON.stringify(pickAddressFields(oldAddress)) !== JSON.stringify(pickAddressFields(newAddress));
+
+
+
                                             return <div className="mb-[1rem]" key={index}>
                                                 <p className="font-bold">CIF : {personInfo.cifNumber}</p>
 
@@ -1655,48 +1692,32 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                                 }
                                                 {
                                                     /*address */
-                                                    <>
-                                                        {guarantorData[index].address?.addressNumber !== personInfo.address?.addressNumber ? <p>เลขที่ แก้ไขจากเดิม {guarantorData[index].address?.addressNumber ?? "-"} เป็น {personInfo.address?.addressNumber ?? "-"}</p> : <></>}
-                                                        {guarantorData[index].address?.moo !== personInfo.address?.moo ? <p>หมู่ที่ แก้ไขจากเดิม {guarantorData[index].address?.moo ?? "-"} เป็น {personInfo.address?.moo ?? "-"}</p> : <></>}
-                                                        {guarantorData[index].address?.building !== personInfo.address?.building ? <p>อาคาร แก้ไขจากเดิม {guarantorData[index].address?.building ?? "-"} เป็น {personInfo.address?.building ?? "-"}</p> : <></>}
-                                                        {guarantorData[index].address?.roomNumber !== personInfo.address?.roomNumber ? <p>เลขที่ห้อง แก้ไขจากเดิม {guarantorData[index].address?.roomNumber ?? "-"} เป็น {personInfo.address?.roomNumber ?? "-"}</p> : <></>}
-                                                        {guarantorData[index].address?.floor !== personInfo.address?.floor ? <p>ชั้นที่ แก้ไขจากเดิม {guarantorData[index].address?.floor ?? "-"} เป็น {personInfo.address?.floor ?? "-"}</p> : <></>}
-                                                        {guarantorData[index].address?.village !== personInfo.address?.village ? <p>หมู่บ้าน แก้ไขจากเดิม {guarantorData[index].address?.village ?? "-"} เป็น {personInfo.address?.village ?? "-"}</p> : <></>}
-                                                        {guarantorData[index].address?.alley !== personInfo.address?.alley ? <p>ตรอก/ซอย แก้ไขจากเดิม {guarantorData[index].address?.alley ?? "-"} เป็น {personInfo.address?.alley ?? "-"}</p> : <></>}
-                                                        {guarantorData[index].address?.road !== personInfo.address?.road ? <p>ถนน แก้ไขจากเดิม {guarantorData[index].address?.road ?? "-"} เป็น {personInfo.address?.road ?? "-"}</p> : <></>}
-                                                        {/* {guarantorData[index].address?.provinceId !== personInfo.address?.provinceId ? <p>จังหวัด แก้ไขจากเดิม {guarantorData[index].address?.provinceId ?? "-"} เป็น {personInfo.address?.provinceId ?? "-"}</p> : <></>} */}
-                                                        {guarantorData[index].address?.provinceId !== personInfo.address?.provinceId && (
+                                                    isAddressOwerChanged && (
+                                                        <>
+                                                            <p>เลขที่ แก้ไขจากเดิม {oldAddress.addressNumber ?? "-"} เป็น {newAddress.addressNumber ?? "-"}</p>
+                                                            <p>หมู่ที่ แก้ไขจากเดิม {oldAddress.moo ?? "-"} เป็น {newAddress.moo ?? "-"}</p>
+                                                            <p>อาคาร แก้ไขจากเดิม {oldAddress.building ?? "-"} เป็น {newAddress.building ?? "-"}</p>
+                                                            <p>เลขที่ห้อง แก้ไขจากเดิม {oldAddress.roomNumber ?? "-"} เป็น {newAddress.roomNumber ?? "-"}</p>
+                                                            <p>ชั้นที่ แก้ไขจากเดิม {oldAddress.floor ?? "-"} เป็น {newAddress.floor ?? "-"}</p>
+                                                            <p>หมู่บ้าน แก้ไขจากเดิม {oldAddress.village ?? "-"} เป็น {newAddress.village ?? "-"}</p>
+                                                            <p>ตรอก/ซอย แก้ไขจากเดิม {oldAddress.alley ?? "-"} เป็น {newAddress.alley ?? "-"}</p>
+                                                            <p>ถนน แก้ไขจากเดิม {oldAddress.road ?? "-"} เป็น {newAddress.road ?? "-"}</p>
+
                                                             <p>
-                                                                จังหวัด แก้ไขจากเดิม{" "}
-                                                                {getProvinceName(guarantorData[index].address?.provinceId)}{" "}
-                                                                เป็น{" "}
-                                                                {getProvinceName(personInfo.address?.provinceId)}
+                                                                จังหวัด แก้ไขจากเดิม {getProvinceName(oldAddress.provinceId)} เป็น {getProvinceName(newAddress.provinceId)}
                                                             </p>
-                                                        )}
 
-                                                        {guarantorData[index].address?.districtId !== personInfo.address?.districtId && (
                                                             <p>
-                                                                อำเภอ/เขต แก้ไขจากเดิม{" "}
-                                                                {getOwerDistrictName(guarantorData[index].address?.districtId)}{" "}
-                                                                เป็น{" "}
-                                                                {getOwerDistrictName(personInfo.address?.districtId)}
+                                                                อำเภอ/เขต แก้ไขจากเดิม {getOwerDistrictName(oldAddress.districtId)} เป็น {getOwerDistrictName(newAddress.districtId)}
                                                             </p>
-                                                        )}
 
-
-                                                        {guarantorData[index].address?.subDistrictId !== personInfo.address?.subDistrictId && (
                                                             <p>
-                                                                ตำบล/แขวง แก้ไขจากเดิม{" "}
-                                                                {getOwerSubDistrictName(guarantorData[index].address?.subDistrictId)}{" "}
-                                                                เป็น{" "}
-                                                                {getOwerSubDistrictName(personInfo.address?.subDistrictId)}
+                                                                ตำบล/แขวง แก้ไขจากเดิม {getOwerSubDistrictName(oldAddress.subDistrictId)} เป็น {getOwerSubDistrictName(newAddress.subDistrictId)}
                                                             </p>
-                                                        )}
 
-                                                        {/* {guarantorData[index].address?.districtId !== personInfo.address?.districtId ? <p>อำเภอ/เขต แก้ไขจากเดิม {guarantorData[index].address?.districtId ?? "-"} เป็น {personInfo.address?.districtId ?? "-"}</p> : <></>}
-                                                        {guarantorData[index].address?.subDistrictId !== personInfo.address?.subDistrictId ? <p>ตำบล/แขวง แก้ไขจากเดิม {guarantorData[index].address?.subDistrictId ?? "-"} เป็น {personInfo.address?.subDistrictId ?? "-"}</p> : <></>} */}
-                                                        {guarantorData[index].address?.postalCode !== personInfo.address?.postalCode ? <p>รหัสไปรษณีย์ แก้ไขจากเดิม {guarantorData[index].address?.postalCode ?? "-"} เป็น {personInfo.address?.postalCode ?? "-"}</p> : <></>}
-                                                    </>
+                                                            <p>รหัสไปรษณีย์ แก้ไขจากเดิม {oldAddress.postalCode ?? "-"} เป็น {newAddress.postalCode ?? "-"}</p>
+                                                        </>
+                                                    )
                                                 }
                                             </div>
                                         })
@@ -1810,42 +1831,72 @@ const InsuranceregistrationChangePage: React.FC = () => {
                                     status={status ?? 0} />
                                 <div className="mt-[12px]">รายละเอียดรายการแก้ไขข้อมูลที่อยู่ลูกหนี้</div>
                                 <div className="p-[14px] rounded-[8px] border border-[#CED4DA] bg-[#F0F0F0] text-[14px] text-[#495057]">
-                                    {debtorData.address?.addressNumber !== debtorDataChange.address?.addressNumber ? <p>เลขที่ แก้ไขจากเดิม {debtorData.address?.addressNumber ?? "-"} เป็น {debtorDataChange.address?.addressNumber ?? "-"}</p> : <></>}
-                                    {debtorData.address?.moo !== debtorDataChange.address?.moo ? <p>หมู่ที่ แก้ไขจากเดิม {debtorData.address?.moo ?? "-"} เป็น {debtorDataChange.address?.moo ?? "-"}</p> : <></>}
-                                    {debtorData.address?.building !== debtorDataChange.address?.building ? <p>อาคาร แก้ไขจากเดิม {debtorData.address?.building ?? "-"} เป็น {debtorDataChange.address?.building ?? "-"}</p> : <></>}
-                                    {debtorData.address?.roomNumber !== debtorDataChange.address?.roomNumber ? <p>เลขที่ห้อง แก้ไขจากเดิม {debtorData.address?.roomNumber ?? "-"} เป็น {debtorDataChange.address?.roomNumber ?? "-"}</p> : <></>}
-                                    {debtorData.address?.floor !== debtorDataChange.address?.floor ? <p>ชั้นที่ แก้ไขจากเดิม {debtorData.address?.floor ?? "-"} เป็น {debtorDataChange.address?.floor ?? "-"}</p> : <></>}
-                                    {debtorData.address?.village !== debtorDataChange.address?.village ? <p>หมู่บ้าน แก้ไขจากเดิม {debtorData.address?.village ?? "-"} เป็น {debtorDataChange.address?.village ?? "-"}</p> : <></>}
-                                    {debtorData.address?.alley !== debtorDataChange.address?.alley ? <p>ตรอก/ซอย แก้ไขจากเดิม {debtorData.address?.alley ?? "-"} เป็น {debtorDataChange.address?.alley ?? "-"}</p> : <></>}
-                                    {debtorData.address?.road !== debtorDataChange.address?.road ? <p>ถนน แก้ไขจากเดิม {debtorData.address?.road ?? "-"} เป็น {debtorDataChange.address?.road ?? "-"}</p> : <></>}
-                                    {debtorData.address?.provinceId !== debtorDataChange.address?.provinceId && (
-                                        <p>
-                                            จังหวัด แก้ไขจากเดิม{" "}
-                                            {getProvinceName(debtorData.address?.provinceId)}{" "}
-                                            เป็น{" "}
-                                            {getProvinceName(debtorDataChange.address?.provinceId)}
-                                        </p>
-                                    )}
+                                    {isAddressChanged && (
+                                        <>
+                                            <p>
+                                                เลขที่ แก้ไขจากเดิม {debtorData.address?.addressNumber ?? "-"} เป็น{" "}
+                                                {debtorDataChange.address?.addressNumber ?? "-"}
+                                            </p>
 
-                                    {debtorData.address?.districtId !== debtorDataChange.address?.districtId && (
-                                        <p>
-                                            อำเภอ/เขต แก้ไขจากเดิม{" "}
-                                            {getDistrictName(debtorData.address?.districtId)}{" "}
-                                            เป็น{" "}
-                                            {getDistrictName(debtorDataChange.address?.districtId)}
-                                        </p>
-                                    )}
+                                            <p>
+                                                หมู่ที่ แก้ไขจากเดิม {debtorData.address?.moo ?? "-"} เป็น{" "}
+                                                {debtorDataChange.address?.moo ?? "-"}
+                                            </p>
 
-                                    {debtorData.address?.subDistrictId !== debtorDataChange.address?.subDistrictId && (
-                                        <p>
-                                            ตำบล/แขวง แก้ไขจากเดิม{" "}
-                                            {getSubDistrictName(debtorData.address?.subDistrictId)}{" "}
-                                            เป็น{" "}
-                                            {getSubDistrictName(debtorDataChange.address?.subDistrictId)}
-                                        </p>
-                                    )}
+                                            <p>
+                                                อาคาร แก้ไขจากเดิม {debtorData.address?.building ?? "-"} เป็น{" "}
+                                                {debtorDataChange.address?.building ?? "-"}
+                                            </p>
 
-                                    {debtorData.address?.postalCode !== debtorDataChange.address?.postalCode ? <p>รหัสไปรษณีย์ แก้ไขจากเดิม {debtorData.address?.postalCode ?? "-"} เป็น {debtorDataChange.address?.postalCode ?? "-"}</p> : <></>}
+                                            <p>
+                                                เลขที่ห้อง แก้ไขจากเดิม {debtorData.address?.roomNumber ?? "-"} เป็น{" "}
+                                                {debtorDataChange.address?.roomNumber ?? "-"}
+                                            </p>
+
+                                            <p>
+                                                ชั้นที่ แก้ไขจากเดิม {debtorData.address?.floor ?? "-"} เป็น{" "}
+                                                {debtorDataChange.address?.floor ?? "-"}
+                                            </p>
+
+                                            <p>
+                                                หมู่บ้าน แก้ไขจากเดิม {debtorData.address?.village ?? "-"} เป็น{" "}
+                                                {debtorDataChange.address?.village ?? "-"}
+                                            </p>
+
+                                            <p>
+                                                ตรอก/ซอย แก้ไขจากเดิม {debtorData.address?.alley ?? "-"} เป็น{" "}
+                                                {debtorDataChange.address?.alley ?? "-"}
+                                            </p>
+
+                                            <p>
+                                                ถนน แก้ไขจากเดิม {debtorData.address?.road ?? "-"} เป็น{" "}
+                                                {debtorDataChange.address?.road ?? "-"}
+                                            </p>
+
+                                            <p>
+                                                จังหวัด แก้ไขจากเดิม{" "}
+                                                {getProvinceName(debtorData.address?.provinceId)} เป็น{" "}
+                                                {getProvinceName(debtorDataChange.address?.provinceId)}
+                                            </p>
+
+                                            <p>
+                                                อำเภอ/เขต แก้ไขจากเดิม{" "}
+                                                {getDistrictName(debtorData.address?.districtId)} เป็น{" "}
+                                                {getDistrictName(debtorDataChange.address?.districtId)}
+                                            </p>
+
+                                            <p>
+                                                ตำบล/แขวง แก้ไขจากเดิม{" "}
+                                                {getSubDistrictName(debtorData.address?.subDistrictId)} เป็น{" "}
+                                                {getSubDistrictName(debtorDataChange.address?.subDistrictId)}
+                                            </p>
+
+                                            <p>
+                                                รหัสไปรษณีย์ แก้ไขจากเดิม {debtorData.address?.postalCode ?? "-"} เป็น{" "}
+                                                {debtorDataChange.address?.postalCode ?? "-"}
+                                            </p>
+                                        </>
+                                    )}
                                 </div>
                             </ShareSection>
                         </div>

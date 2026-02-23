@@ -87,12 +87,14 @@ const SuperCheckerAssignTask: React.FC = () => {
 
     const handleSearch = (pagging: IPaggingWithCardStatus, search?: ISearch) => {
         setPagging(pagging);
+        console.log(search)
         if (search) setCurrentSearch(search);
         handleGetData({ ...pagging, filter: search ? search : currentSearch });
     };
 
     const handleSearchClear = () => {
         setSearch({});
+        setCurrentSearch({});
         const p = { ...pagging, page: 1 };
                   setPagging(p);
                   handleGetData(p);

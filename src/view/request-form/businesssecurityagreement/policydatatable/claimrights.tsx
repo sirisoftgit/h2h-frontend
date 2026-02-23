@@ -64,7 +64,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
         nationalityId: Thh
       }
     };
-    
+
 
     setSelectedClaimRight(nextRow);
     setEditIndex(index);
@@ -237,7 +237,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             !selectedClaimRight?.rightDebtorJuristic?.registrationNumber
           ) ||
           !selectedClaimRight?.rightDebtorJuristic?.juristicNameTh ||
-          !selectedClaimRight?.rightDebtorJuristic?.juristicNameEn
+          !selectedClaimRight?.rightDebtorJuristic?.juristicNameEn 
         )
       ) {
         return;
@@ -693,7 +693,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   />
                 </BaseForm>
 
-                <BaseForm label="ประเภทบัญชีเงินฝาก">
+                <BaseForm label="ประเภทบัญชีเงินฝาก" >
                   <InputText
                     placeholder="ประเภทบัญชีเงินฝาก"
                     value={selectedClaimRight?.claimAccountType ?? undefined}
@@ -703,7 +703,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   />
                 </BaseForm>
 
-                <BaseForm label="เลขที่บัญชีเงินฝาก">
+                <BaseForm label="เลขที่บัญชีเงินฝาก" >
                   <InputText
                     placeholder="เลขที่บัญชีเงินฝาก"
                     value={selectedClaimRight?.claimAccountNumber ?? undefined}
@@ -780,7 +780,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
 
                 <div></div>
 
-                <BaseForm label="ประเภทบัญชีเงินฝาก">
+                <BaseForm label="ประเภทบัญชีเงินฝาก" >
                   <InputText
                     placeholder="ประเภทบัญชีเงินฝาก"
                     value={selectedClaimRight?.claimAccountType ?? undefined}
@@ -790,7 +790,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   />
                 </BaseForm>
 
-                <BaseForm label="เลขที่บัญชีเงินฝาก">
+                <BaseForm label="เลขที่บัญชีเงินฝาก" >
                   <InputText
                     placeholder="เลขที่บัญชีเงินฝาก"
                     value={selectedClaimRight?.claimAccountNumber ?? undefined}

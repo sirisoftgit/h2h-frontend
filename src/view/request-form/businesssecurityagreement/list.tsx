@@ -1691,6 +1691,7 @@ const InsuranceregistrationPage: React.FC = () => {
           key: `${base}.rightDebtorIndividual.prefixEnId`,
           ok: !!individual?.prefixEnId,
         },
+        
 
         // =====================
         // นิติบุคคล
@@ -1726,6 +1727,7 @@ const InsuranceregistrationPage: React.FC = () => {
           key: `${base}.rightDebtorJuristic.juristicNameEn`,
           ok: !!juristic?.juristicNameEn,
         },
+        
       ]);
     });
   };
