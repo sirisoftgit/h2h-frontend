@@ -259,6 +259,11 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
     }, [selectedIntellectualProperty?.intellectualPropertyTypeId === 6]);
 
 
+    useEffect(() => {
+        if (identification) {
+            handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "");
+        }
+    }, [selectedIntellectualProperty?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId !== 2]);
 
 
     const handleChange = (path: string | string[], value: any) => {
@@ -760,7 +765,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                             value={selectedIntellectualProperty?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
                                             maxLength={51}
                                             onChange={(val) =>
-                                                handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], val)
+                                                handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], val)
                                             }
                                             disabled={((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) || identification}
                                         />
