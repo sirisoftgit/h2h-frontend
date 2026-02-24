@@ -251,6 +251,18 @@ export const Property: React.FC<IPropertyProps> = ({
         selectedProperty?.otherCreditorAddress?.postalCode,
     ]);
 
+    useEffect(() => {
+        if (!building) {
+            handleChange("propertyBuildingTypeOtherDetail", "");
+        }
+    }, [selectedProperty?.propertyBuildingTypeId === 8]);
+
+    useEffect(() => {
+        if (identification) {
+            handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "");
+        }
+    }, [selectedProperty?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId === 2]);
+
     const [editIndex, setEditIndex] = useState<number | null>(null);
 
     const handleChange = (path: string | string[], value: any) => {
@@ -389,7 +401,7 @@ export const Property: React.FC<IPropertyProps> = ({
 
     const building = selectedProperty?.propertyBuildingTypeId === 8
 
-    console.log("s", selectedProperty)
+
 
 
     return (
@@ -1259,7 +1271,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                     <InputText
                                         placeholder="ประเภทสิ่งก่อสร้างอื่นๆ"
                                         value={selectedProperty?.propertyBuildingTypeOtherDetail ?? undefined}
-                                        required
+                                        required={building}
                                         submited={submited || submitedlist}
                                         disabled={(!building) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange("propertyBuildingTypeOtherDetail", val)} />

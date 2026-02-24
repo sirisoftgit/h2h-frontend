@@ -258,7 +258,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
       });
   }, [selectedMachine?.address?.districtId]);
 
-
+  useEffect(() => {
+    if (identification) {
+      handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "");
+    }
+  }, [selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId === 2]);
 
 
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
@@ -1484,7 +1488,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                         value={selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
                         maxLength={51}
                         onChange={(val) =>
-                          handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], val)
+                          handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], val)
                         }
                         disabled={((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) || identification}
                       />

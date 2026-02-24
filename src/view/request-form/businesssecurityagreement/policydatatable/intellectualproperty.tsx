@@ -252,6 +252,12 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
         selectedIntellectualProperty?.otherCreditorAddress?.postalCode,
     ]);
 
+    useEffect(() => {
+        if (!Ip) {
+            handleChange("intellectualPropertyTypeOtherDetail", "");
+        }
+    }, [selectedIntellectualProperty?.intellectualPropertyTypeId === 6]);
+
 
 
 
@@ -456,7 +462,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                 placeholder="ชนิด/ประเภทสทรัพย์สินทางปัญญาอื่นๆ"
                                 value={selectedIntellectualProperty?.intellectualPropertyTypeOtherDetail ?? ""
                                 }
-                                required
+                                required={Ip}
                                 submited={submited || submitedlist}
                                 disabled={(!Ip) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 onChange={(val) => handleChange("intellectualPropertyTypeOtherDetail", val)} />

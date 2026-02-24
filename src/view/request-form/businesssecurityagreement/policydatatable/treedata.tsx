@@ -114,6 +114,12 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
       });
   }, [selectedTree?.districtId]);
 
+  useEffect(() => {
+    if (!isTitleDeedOther) {
+      handleChange("titleDeedTypeOtherDetail", "");
+    }
+  }, [selectedTree?.titleDeedTypeId === 7]);
+
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
     []
   );

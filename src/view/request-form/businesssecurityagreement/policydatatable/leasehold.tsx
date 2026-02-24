@@ -177,6 +177,12 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
       });
   }, [selectedLeasehold?.address?.districtId]);
 
+  useEffect(() => {
+    if (!isDepositOther) {
+      handleChange("rentalAssetTypeOtherDetail", "");
+    }
+  }, [selectedLeasehold?.rentalAssetTypeId === 6]);
+
 
   const handleChange = (path: string | string[], value: any) => {
 
@@ -256,7 +262,6 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
 
   const isDepositOther = selectedLeasehold?.rentalAssetTypeId === 6;
 
-  const isrentalContractNumberType = selectedLeasehold?.rentalContractNumberType === "ที่ดินราชพัชดุ";
 
   return (
     <>

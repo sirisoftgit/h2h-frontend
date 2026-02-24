@@ -119,6 +119,24 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
     }
   }, [id?.includes(4)]);
 
+  useEffect(() => {
+    if (!IsOther) {
+      handleChange("claimSpecificDebtorOtherValue", "");
+    }
+  }, [selectedClaimRight?.claimSpecificDebtorId === 9]);
+
+  useEffect(() => {
+    if (!Isju) {
+      handleChange(["rightDebtorJuristic", "juristicTypeOtherValue"], "");
+    }
+  }, [selectedClaimRight?.rightDebtorJuristic?.juristicTypeId === 10]);
+
+  useEffect(() => {
+    if (!Is) {
+      handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "");
+    }
+  }, [selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId === 2]);
+
 
   const handleChange = (path: string | string[], value: any) => {
 
@@ -237,7 +255,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             !selectedClaimRight?.rightDebtorJuristic?.registrationNumber
           ) ||
           !selectedClaimRight?.rightDebtorJuristic?.juristicNameTh ||
-          !selectedClaimRight?.rightDebtorJuristic?.juristicNameEn 
+          !selectedClaimRight?.rightDebtorJuristic?.juristicNameEn
         )
       ) {
         return;
