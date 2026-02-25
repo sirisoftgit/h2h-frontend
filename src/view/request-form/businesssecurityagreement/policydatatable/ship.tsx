@@ -255,7 +255,17 @@ export const Ship: React.FC<IShipProps> = ({
         selectedShip?.otherCreditorAddress?.postalCode,
     ]);
 
+    useEffect(() => {
+        if (!rs) {
+            handleChange("referenceShipDocumentOtherDetail", "");
+        }
+    }, [selectedShip?.referenceShipDocumentTypeId === 6]);
 
+    useEffect(() => {
+        if (identification) {
+            handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "");
+        }
+    }, [selectedShip?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId === 2]);
 
 
     const handleChange = (path: string | string[], value: any) => {
@@ -579,7 +589,7 @@ export const Ship: React.FC<IShipProps> = ({
                                     placeholder="ประเภทเอกสารอ้างอิงอื่นๆ"
                                     value={selectedShip.referenceShipDocumentOtherDetail ?? ""
                                     }
-                                    required
+                                    required={rs}
                                     submited={submited || submitedlist}
                                     disabled={(!rs) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                     onChange={(val) => handleChange("referenceShipDocumentOtherDetail", val)} />

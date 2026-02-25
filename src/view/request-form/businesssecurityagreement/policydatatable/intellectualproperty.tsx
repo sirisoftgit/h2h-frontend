@@ -252,7 +252,18 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
         selectedIntellectualProperty?.otherCreditorAddress?.postalCode,
     ]);
 
+    useEffect(() => {
+        if (!Ip) {
+            handleChange("intellectualPropertyTypeOtherDetail", "");
+        }
+    }, [selectedIntellectualProperty?.intellectualPropertyTypeId === 6]);
 
+
+    useEffect(() => {
+        if (identification) {
+            handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "");
+        }
+    }, [selectedIntellectualProperty?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId !== 2]);
 
 
     const handleChange = (path: string | string[], value: any) => {
@@ -456,7 +467,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                 placeholder="ชนิด/ประเภทสทรัพย์สินทางปัญญาอื่นๆ"
                                 value={selectedIntellectualProperty?.intellectualPropertyTypeOtherDetail ?? ""
                                 }
-                                required
+                                required={Ip}
                                 submited={submited || submitedlist}
                                 disabled={(!Ip) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 onChange={(val) => handleChange("intellectualPropertyTypeOtherDetail", val)} />
@@ -754,7 +765,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                             value={selectedIntellectualProperty?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
                                             maxLength={51}
                                             onChange={(val) =>
-                                                handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], val)
+                                                handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], val)
                                             }
                                             disabled={((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) || identification}
                                         />

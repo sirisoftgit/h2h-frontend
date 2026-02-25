@@ -252,7 +252,18 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
         selectedBeastOfBurden?.otherCreditorAddress?.postalCode,
     ]);
 
+    useEffect(() => {
+        if (identification) {
+            handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "");
+        }
+    }, [selectedBeastOfBurden?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId === 2]);
 
+
+    useEffect(() => {
+        if (!Is) {
+            handleChange(["otherCreditorJuristic", "juristicTypeOtherValue"], "");
+        }
+    }, [selectedBeastOfBurden?.otherCreditorJuristic?.juristicTypeId === 10]);
 
 
     const handleChange = (path: string | string[], value: any) => {
@@ -648,7 +659,7 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                                             value={selectedBeastOfBurden?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
                                             maxLength={51}
                                             onChange={(val) =>
-                                                handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], val)
+                                                handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], val)
                                             }
                                             disabled={((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) || identification}
                                         />

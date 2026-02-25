@@ -208,17 +208,6 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
     popupRef.current?.closePopup();
   };
 
-  // const [depositTypeDropDown, setDepositTypeDropDown] = useState<IMockType[]>([
-  //   { value: "001", label: "บัญชีออมทรัพย์" },
-  //   { value: "002", label: "บัญชีเงินฝากประจำ" },
-  //   { value: "003", label: "อื่นๆ" },
-  // ]);
-
-  // const [jointNameDropDown, setJointNameDropDown] = useState<IMockType[]>([
-  //   { value: "001", label: "ชิ้น" },
-  //   { value: "002", label: "อัน" },
-  //   { value: "003", label: "ชุด" },
-  // ]);
 
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
     []
