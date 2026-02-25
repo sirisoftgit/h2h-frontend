@@ -119,23 +119,23 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
     }
   }, [id?.includes(4)]);
 
-  useEffect(() => {
-    if (!IsOther) {
-      handleChange("claimSpecificDebtorOtherValue", "");
-    }
-  }, [selectedClaimRight?.claimSpecificDebtorId === 9]);
+  // useEffect(() => {
+  //   if (!IsOther) {
+  //     handleChange("claimSpecificDebtorOtherValue", "");
+  //   }
+  // }, [selectedClaimRight?.claimSpecificDebtorId === 9]);
 
-  useEffect(() => {
-    if (!Isju) {
-      handleChange(["rightDebtorJuristic", "juristicTypeOtherValue"], "");
-    }
-  }, [selectedClaimRight?.rightDebtorJuristic?.juristicTypeId === 10]);
+  // useEffect(() => {
+  //   if (!Isju) {
+  //     handleChange(["rightDebtorJuristic", "juristicTypeOtherValue"], "");
+  //   }
+  // }, [selectedClaimRight?.rightDebtorJuristic?.juristicTypeId === 10]);
 
-  useEffect(() => {
-    if (!Is) {
-      handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "");
-    }
-  }, [selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId === 2]);
+  // useEffect(() => {
+  //   if (!Is) {
+  //     handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "");
+  //   }
+  // }, [selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId === 2]);
 
 
   const handleChange = (path: string | string[], value: any) => {
@@ -204,6 +204,10 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
       (
         selectedClaimRight?.contractTypeId === 2 &&
         !selectedClaimRight?.nonSpecificDebtorDetail
+      ) ||
+      (
+        selectedClaimRight?.claimSpecificDebtorId === 9 &&
+        !selectedClaimRight?.claimSpecificDebtorOtherValue
       )
     ) {
       return
@@ -398,7 +402,20 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
               <Dropdown
                 data={claimSpecificDebtorDropDown}
                 value={selectedClaimRight?.claimSpecificDebtorId ?? undefined}
-                onChange={(val) => handleChange("claimSpecificDebtorId", val)}
+                // onChange={(val) =>
+                //    handleChange("claimSpecificDebtorId", val)
+                //   }
+                onChange={(val, data) => {
+                  const claimSpecific = selectedClaimRight?.claimSpecificDebtorId;
+
+                  const NewClaimSpecific = data ? data.claimSpecificDebtorId : undefined;
+
+                  handleChange("claimSpecificDebtorId", NewClaimSpecific)
+
+                  if (NewClaimSpecific !== claimSpecific) {
+                    handleChange("claimSpecificDebtorOtherValue", undefined);
+                  }
+                }}
                 labelKey="dbdClaimSpecificDebtorName"
                 valueKey="claimSpecificDebtorId"
                 placeholder="ชนิด/ประเภทสิทธิเรียกร้อง"
@@ -409,12 +426,14 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
             </BaseForm>
 
             <BaseForm
-              label="ระบุชนิด/ประเภทเอกสาร สิทธิเรียกร้อง กรณีอื่นๆ"
+              label="ระบุชนิด/ประเภทเอกสาร สิทธิเรียกร้อง กรณีอื่นๆ" required={IsOther}
             >
               <InputText
                 placeholder="ระบุชนิด/ประเภทเอกสาร สิทธิเรียกร้อง กรณีอื่นๆ"
                 value={selectedClaimRight?.claimSpecificDebtorOtherValue ?? undefined}
                 maxLength={51}
+                required={IsOther}
+                submited={submited || submitedlist}
                 onChange={(e) => handleChange("claimSpecificDebtorOtherValue", e)}
                 disabled={(!IsOther) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
@@ -578,7 +597,18 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   <Dropdown
                     data={IdentificationDocumentTypeMasterDropDown}
                     value={selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId ?? undefined}
-                    onChange={(val) => handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeId"], val)}
+                    onChange={(val, data) => {
+                      const identificationDocumentTypeId = selectedClaimRight?.rightDebtorIndividual?.identificationDocument?.identificationDocumentTypeId;
+
+                      const newIdentificationDocumentTypeId = data ? data.identificationDocumentTypeId : undefined;
+
+
+                      handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeId"], newIdentificationDocumentTypeId)
+
+                      if (identificationDocumentTypeId !== newIdentificationDocumentTypeId) {
+                        handleChange(["rightDebtorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "")
+                      }
+                    }}
                     labelKey="identificationDocumentTypeTh"
                     valueKey="identificationDocumentTypeId"
                     placeholder="หลักฐานแสดงตัวตน"
@@ -738,7 +768,18 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
                   <Dropdown
                     data={juristicDropDown}
                     value={selectedClaimRight?.rightDebtorJuristic?.juristicTypeId ?? undefined}
-                    onChange={(val) => handleChange(["rightDebtorJuristic", "juristicTypeId"], val)}
+                    onChange={(val, data) => {
+                      const juristicTypeId = selectedClaimRight?.rightDebtorJuristic?.juristicTypeId;
+
+                      const newJuristicTypeId = data ? data.juristicTypeId : undefined;
+
+                      handleChange(["rightDebtorJuristic", "juristicTypeId"], newJuristicTypeId)
+
+                      if (juristicTypeId !== newJuristicTypeId) {
+
+                        handleChange(["rightDebtorJuristic", "juristicTypeOtherValue"], "")
+                      }
+                    }}
                     labelKey="dbdJuristicTypeName"
                     valueKey="juristicTypeId"
                     placeholder="ประเภทนิติบุคคล"

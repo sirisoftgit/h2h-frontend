@@ -114,11 +114,11 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
       });
   }, [selectedTree?.districtId]);
 
-  useEffect(() => {
-    if (!isTitleDeedOther) {
-      handleChange("titleDeedTypeOtherDetail", "");
-    }
-  }, [selectedTree?.titleDeedTypeId === 7]);
+  // useEffect(() => {
+  //   if (!isTitleDeedOther) {
+  //     handleChange("titleDeedTypeOtherDetail", "");
+  //   }
+  // }, [selectedTree?.titleDeedTypeId === 7]);
 
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
     []
@@ -197,7 +197,12 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
     if (!selectedTree?.guaranteeBahtAmount || !selectedTree?.raiQuantity
       || !selectedTree?.squareWaQuantity || !selectedTree?.assetBahtAmount
       || !selectedTree?.nganQuantity || !selectedTree?.provinceId
-      || !selectedTree?.districtId || !selectedTree?.subDistrictId
+      || !selectedTree?.districtId || !selectedTree?.subDistrictId ||
+      !selectedTree?.titleDeedTypeId ||
+      (
+       selectedTree?.titleDeedTypeId === 7 &&
+       !selectedTree?.titleDeedTypeOtherDetail
+      )
     ) {
       return
     }
@@ -315,9 +320,17 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
               <Dropdown
                 data={titleDeed}
                 value={selectedTree?.titleDeedTypeId ?? undefined}
-                onChange={(val) =>
-                  handleChange("titleDeedTypeId", val)
-                }
+                onChange={(val, data) => {
+                  const titleDeedType = selectedTree?.titleDeedTypeId;
+
+                  const newtitleDeedType = data ? data.titleDeedTypeId : undefined;
+
+                  handleChange("titleDeedTypeId", newtitleDeedType)
+
+                  if (titleDeedType !== newtitleDeedType) {
+                    handleChange("titleDeedTypeOtherDetail", "")
+                  }
+                }}
                 labelKey="dbdTitleDeedTypeName"
                 valueKey="titleDeedTypeId"
                 required
@@ -328,13 +341,15 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
 
 
 
-            <BaseForm label="ประเภทเอกสารสิทธิอื่นๆ">
+            <BaseForm label="ประเภทเอกสารสิทธิอื่นๆ" required={isTitleDeedOther}>
               <InputText
                 placeholder="ประเภทเอกสารสิทธิอื่นๆ"
                 value={selectedTree?.titleDeedTypeOtherDetail ?? ""}
                 onChange={(val) =>
                   handleChange("titleDeedTypeOtherDetail", val)
                 }
+                required={isTitleDeedOther}
+                submited={submited || submitedlist}
                 disabled={!isTitleDeedOther || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
               />
             </BaseForm>
