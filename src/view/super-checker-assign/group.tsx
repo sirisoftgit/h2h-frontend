@@ -159,9 +159,9 @@ const GroupAssignTask: React.FC = () => {
                         render={() => {
                             return <>
                                 <div className="flex gap-3">
-                                    <div className="w-[150px] h-[40px]">
+                                    <div className="w-[90px] h-[40px]">
                                         <Button
-                                            text="เพิ่มเปอร์เซ็นต์กลุ่ม"
+                                            text="จัดการ %"
                                             outline
                                             onClick={handleAddPercentage}
                                         />
@@ -371,11 +371,11 @@ const GroupAssignTask: React.FC = () => {
                             <div className="flex justify-end gap-3">
                                 <div >
                                     <h2 className="text-[14px] font-medium text-gray-800 text-left mt-2.5">
-                                        Percentage Remaining :{remaining}
+                                        เปอร์เซ็นต์คงเหลือ : {remaining}
 
                                     </h2>
                                 </div>
-                                <div className="w-[100px] h-[40px]">
+                                <div className="w-[80px] h-[40px]">
                                     <Button
                                         text="เพิ่มกลุ่ม"
                                         outline
