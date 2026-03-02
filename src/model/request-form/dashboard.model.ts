@@ -1,3 +1,4 @@
+import { IEmployee } from "../employee.model";
 import { IAssetTypeMaster, IBaacBranchMaster } from "../master/masterdata.model";
 import { IEmployeeProps } from "./insuranceregistration/insuranceregistration";
 
@@ -110,6 +111,24 @@ export interface IRequestFormList {
 export interface IMakerCheckerDropdown {
     selectedCheckerCode: string[],
     selectedMakerCode: string[],
-    superchcekerOrgId: string
+    superchcekerOrgId: string,
+    maker: IEmployeeProps[],
+    checker: IEmployeeProps[]
+}
 
+export interface ITeam {
+    assigneeGroupName: string,
+    maker: IEmployee[],
+    checker: IEmployee[]
+}
+
+export interface IListTeam {
+    assigneeGroupName: string,
+    percenrage?: number,
+    teamMember: IMemberTeam
+}
+
+export interface IMemberTeam {
+    maker: IEmployee[],
+    checker: IEmployee[]
 }

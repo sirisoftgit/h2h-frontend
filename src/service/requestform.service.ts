@@ -1,5 +1,5 @@
 import { IPaggingSearch, IResPagging } from "../model/common.model";
-import { IMakerCheckerDropdown, IRequestFormDashboard, IRequestFormList } from "../model/request-form/dashboard.model";
+import { IListTeam, IMakerCheckerDropdown, IRequestFormDashboard, IRequestFormList, ITeam } from "../model/request-form/dashboard.model";
 import { IEmployeeProps, IRegistrationCreate } from "../model/request-form/insuranceregistration/insuranceregistration";
 import {
   IAssetItemForCreate,
@@ -117,11 +117,18 @@ const RequestFormService = {
     return api.get(`/api/task-assignment/dropdown`);
   },
 
-  async getTeamMakerCheckerDropdown(payload: IMakerCheckerDropdown): Promise<{
-    maker: IEmployeeProps[],
-    checker: IEmployeeProps[]
-  }> {
+  async getSomeTeam(pagging: IPaggingSearch): Promise<IListTeam[]> {
+    return api.post(`/api/task-assignment/getsome`, pagging);
+  },
+
+  async getTeamMakerCheckerDropdown(payload: IMakerCheckerDropdown): Promise<
+    IMakerCheckerDropdown
+  > {
     return api.post(`/api/task-assignment/team/get-dropdown`, payload);
+  },
+
+  async postTeam(payload: ITeam): Promise<ITeam> {
+    return api.post(`/api/task-assignment/team`, payload);
   },
 
   async assignTask(payload: IRequestFormList[]): Promise<unknown> {

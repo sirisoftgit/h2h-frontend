@@ -15,13 +15,15 @@ import InputText from "../../component/ui/inputtext.component"
 import DataTableEdit from "../../component/ui/datatableedit.component"
 import Dropdown from "../../component/ui/dropdown.component"
 import RequestFormService from "../../service/requestform.service"
-import { IMakerCheckerDropdown, IRequestFormList } from "../../model/request-form/dashboard.model"
+import { IListTeam, IMakerCheckerDropdown, IRequestFormList, ITeam } from "../../model/request-form/dashboard.model"
 import TooltipCustom from "../../component/ui/tooltipcustom.component"
 import { InputNumber } from "antd"
 import InputNumberFormat from "../../component/ui/inputnumber.component"
+import { IEmployee } from "../../model/employee.model"
+import { IPaggingSearch } from "../../model/common.model"
 
 interface IFormData {
-    teamName?: string
+    assigneeGroupName?: string
 }
 
 interface IFormDataPercentage {
@@ -30,7 +32,7 @@ interface IFormDataPercentage {
 }
 
 interface IErrorMessage {
-    teamName?: string
+    assigneeGroupName?: string
     // cbsProductTypeMaster?: {
     //     cbsProductTypeCode?: string
     //     cbsProductTypeName?: string
@@ -49,8 +51,10 @@ const GroupAssignTask: React.FC = () => {
     const { success, error } = useToast();
     const [submited, setSubmited] = useState<boolean>(false)
     const [formData, setFormData] = useState<IFormData>({
-        teamName: undefined
+        assigneeGroupName: undefined
     });
+
+    const [listteam, setListTeam] = useState<IListTeam[]>([]);
 
     const [formDataPercentage, setFormDataPercentage] = useState<IFormDataPercentage[]>([
         {
@@ -62,26 +66,65 @@ const GroupAssignTask: React.FC = () => {
 
     const [makerDropdown, setMakerDropdown] = useState<IEmployeeProps[]>([])
     const [checkerDropdown, setCheckerDropdown] = useState<IEmployeeProps[]>([])
+
     const [makerCheckerDropdown] =
         useState<IMakerCheckerDropdown>({
             selectedCheckerCode: [],
             selectedMakerCode: [],
-            superchcekerOrgId: "ORG001"
+            superchcekerOrgId: "",
+            maker: [],
+            checker: []
         });
 
-        
+    interface IMakerRow {
+        assignedMaker?: number
+    }
 
-    const [makerData, setMakerData] = useState([
-        { assignedMaker: "" }
+    const [makerData, setMakerData] = useState<IMakerRow[]>([
+        { assignedMaker: undefined }
     ]);
 
-    const [checkerData, setCheckerData] = useState([
-        { assignedChecker: "" }
+    interface ICheckerRow {
+        assignedChecker?: number
+    }
+
+    const [checkerData, setCheckerData] = useState<ICheckerRow[]>([
+        { assignedChecker: undefined }
     ]);
+
+    const [pagging, setPagging] = useState<IPaggingSearch>({
+        page: 1,
+        size: 20,
+    });
+
+    // const [makerData, setMakerData] = useState([
+    //     { assignedMaker: "" }
+    // ]);
+
+    // const [checkerData, setCheckerData] = useState([
+    //     { assignedChecker: undefined }
+    // ]);
 
 
 
     const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
+
+    const handleGetData = (pagging: IPaggingSearch) => {
+        showLoading();
+        RequestFormService.getSomeTeam(pagging)
+            .then((res) => {
+                setListTeam(res);
+                hideLoading();
+            })
+            .catch((err) => {
+                hideLoading();
+                error({ title: err.error });
+            })
+    };
+
+    useEffect(() => {
+        handleGetData(pagging);
+    }, [])
 
     useEffect(() => {
         showLoading()
@@ -108,21 +151,16 @@ const GroupAssignTask: React.FC = () => {
         setErrorMessage({})
         setSubmited(false)
         setFormData({
-            teamName: undefined
+            assigneeGroupName: undefined
         })
+        setMakerData([{ assignedMaker: undefined }])
+        setCheckerData([{ assignedChecker: undefined }])
         popupRef.current?.openPopup();
     }
 
     const handleAddPercentage = () => {
         setErrorMessage({})
         setSubmited(false)
-        // setFormDataPercentage(prev => [
-        //     ...prev,
-        //     {
-        //         teamId: undefined,
-        //         percentage: undefined
-        //     }
-        // ])
         popupRef2.current?.openPopup();
     }
 
@@ -130,7 +168,7 @@ const GroupAssignTask: React.FC = () => {
         setMakerData(prev => [
             ...prev,
             {
-                assignedMaker: "",
+                assignedMaker: undefined,
             }
         ])
     }
@@ -139,14 +177,66 @@ const GroupAssignTask: React.FC = () => {
         setCheckerData(prev => [
             ...prev,
             {
-                assignedChecker: ""
+                assignedChecker: undefined
             }
         ])
     }
 
+    const selectedMakers: IEmployee[] = makerData
+        .map(row =>
+            makerDropdown.find(
+                e => e.employeeId === Number(row.assignedMaker)
+            )
+        )
+        .filter(Boolean) as IEmployee[];
+
+    const selectedCheckers: IEmployee[] = checkerData
+        .map(row =>
+            checkerDropdown.find(
+                e => e.employeeId === Number(row.assignedChecker)
+            )
+        )
+        .filter(Boolean) as IEmployee[];
+
+    const handleReset = () => {
+        const p = { ...pagging, page: 1 };
+        setPagging(p);
+        handleGetData(p);
+    };
+
+
+
     const handleSave = () => {
 
+        setSubmited(true)
+
+        if (!formData.assigneeGroupName || selectedMakers.length === 0 || selectedCheckers.length === 0) {
+            return
+        }
+
+        showLoading();
+
+        const payload: ITeam = {
+            assigneeGroupName: formData.assigneeGroupName ?? "",
+            maker: selectedMakers,
+            checker: selectedCheckers
+        }
+
+        RequestFormService.postTeam(payload)
+            .then(() => {
+                success({ title: "บันทึกสำเร็จ" })
+                hideLoading();
+                popupRef.current?.closePopup();
+                handleReset();
+            })
+            .catch(err => {
+                error({ title: err.error })
+                setErrorMessage({ ...err.message })
+                hideLoading()
+            })
+            .finally(() => { });
     }
+
 
     const totalPercentage = formDataPercentage.reduce(
         (sum, item) => sum + Number(item.percentage ?? 0),
@@ -185,56 +275,56 @@ const GroupAssignTask: React.FC = () => {
                             </>
                         }}>
                         <div className="w-full">
-                            <DataTable<[]>
+                            <DataTable<IListTeam>
                                 showHeader={false}
-                                data={[]}
+                                data={listteam}
                                 showAction
                                 showEdit
                                 showDelete
                                 columns={[{
                                     header: "ชื่อกลุ่มทีมงาน",
-                                    key: "requestFormNumber",
+                                    key: "assigneeGroupName",
                                     class: "whitespace-nowrap "
                                 }, {
                                     header: "เปอร์เซ็นต์การรับงาน (%)",
-                                    key: "loanContractNumber",
+                                    key: "percenrage",
                                     class: "whitespace-nowrap"
                                 }]}
                                 showPagging={false}
-                                customRenderChildren={(team) => {
-                                    const makers = team.map((item: any) => item.makerName);
-                                    const checkers = team.map((item: any) => item.checkerName);
+                            // customRenderChildren={(team) => {
+                            //     const makers = team.map((item: any) => item.makerName);
+                            //     const checkers = team.map((item: any) => item.checkerName);
 
-                                    return (
-                                        <div className="w-full text-sm sm:text-base">
+                            //     return (
+                            //         <div className="w-full text-sm sm:text-base">
 
-                                            {/* Maker Section */}
-                                            <div className="bg-gray-200 font-semibold py-3 px-4">
-                                                ชื่อผู้รับผิดชอบ Maker
-                                            </div>
-                                            <div className="bg-gray-100">
-                                                {makers.map((name: string, index: number) => (
-                                                    <div key={index} className="py-3 px-4 border-b border-gray-200">
-                                                        {name}
-                                                    </div>
-                                                ))}
-                                            </div>
+                            //             {/* Maker Section */}
+                            //             <div className="bg-gray-200 font-semibold py-3 px-4">
+                            //                 ชื่อผู้รับผิดชอบ Maker
+                            //             </div>
+                            //             <div className="bg-gray-100">
+                            //                 {makers.map((name: string, index: number) => (
+                            //                     <div key={index} className="py-3 px-4 border-b border-gray-200">
+                            //                         {name}
+                            //                     </div>
+                            //                 ))}
+                            //             </div>
 
-                                            {/* Checker Section */}
-                                            <div className="bg-gray-200 font-semibold py-3 px-4 mt-4">
-                                                ชื่อผู้รับผิดชอบ Checker
-                                            </div>
-                                            <div className="bg-gray-100">
-                                                {checkers.map((name: string, index: number) => (
-                                                    <div key={index} className="py-3 px-4 border-b border-gray-200">
-                                                        {name}
-                                                    </div>
-                                                ))}
-                                            </div>
+                            //             {/* Checker Section */}
+                            //             <div className="bg-gray-200 font-semibold py-3 px-4 mt-4">
+                            //                 ชื่อผู้รับผิดชอบ Checker
+                            //             </div>
+                            //             <div className="bg-gray-100">
+                            //                 {checkers.map((name: string, index: number) => (
+                            //                     <div key={index} className="py-3 px-4 border-b border-gray-200">
+                            //                         {name}
+                            //                     </div>
+                            //                 ))}
+                            //             </div>
 
-                                        </div>
-                                    );
-                                }}
+                            //         </div>
+                            //     );
+                            // }}
                             />
                         </div>
                     </PanelCustomHeader>
@@ -252,11 +342,11 @@ const GroupAssignTask: React.FC = () => {
                                 <BaseForm label="ชื่อกลุ่มทีมงาน" required={true}>
                                     <InputText
                                         placeholder="ชื่อกลุ่มทีมงาน"
-                                        value={formData.teamName}
-                                        onChange={(e) => handleChange("teamName", e)}
+                                        value={formData.assigneeGroupName}
+                                        onChange={(e) => handleChange("assigneeGroupName", e)}
                                         required
                                         submited={submited}
-                                        forceErrorMessage={errorMessage.teamName}
+                                        forceErrorMessage={errorMessage.assigneeGroupName}
                                     />
                                 </BaseForm>
                             </div>
@@ -295,27 +385,42 @@ const GroupAssignTask: React.FC = () => {
                                     data={makerData}
                                     columns={[{
                                         header: "ชื่อผู้รับผิดชอบ",
-                                        key: "assignedMakerEmployee",
+                                        key: "assignedMaker",
                                         required: true,
                                         class: "font-semibold whitespace-nowrap min-w-[200px]",
                                         placeHolder: "ชื่อผู้รับผิดชอบ",
                                         maxLength: 51,
                                         type: "custom",
                                         render: (data, index) => {
-                                            return <div className="px-2 font-medium">
-                                                <Dropdown data={makerDropdown}
-                                                value={data.assignedMaker}
-                                                placeholder="ชื่อผู้รับผิดชอบ"
-                                                onChange={(value) => {
-                                                    setMakerData(prev => {
-                                                        const buffer = [...prev]
-                                                        buffer[index].assignedMaker = value as string
-                                                        return buffer
-                                                    })
-                                                }}
-                                                labelKey={"employeeName"}
-                                                valueKey={"employeeId"}
-                                            /></div>
+
+                                            const selectedMakers = makerData
+                                                .map(item => item.assignedMaker)
+                                                .filter(Boolean)
+
+                                            // 2️⃣ กรอง dropdown
+                                            const filteredDropdown = makerDropdown.filter(item =>
+                                                !selectedMakers.includes(item.employeeId) ||
+                                                item.employeeId === data.assignedMaker
+                                            )
+
+                                            return (
+                                                <div className="px-2 font-medium">
+                                                    <Dropdown
+                                                        data={filteredDropdown}
+                                                        value={data.assignedMaker}
+                                                        placeholder="ชื่อผู้รับผิดชอบ"
+                                                        onChange={(value) => {
+                                                            setMakerData(prev => {
+                                                                const buffer = [...prev]
+                                                                buffer[index].assignedMaker = value as number
+                                                                return buffer
+                                                            })
+                                                        }}
+                                                        labelKey={"employeeName"}
+                                                        valueKey={"employeeId"}
+                                                    />
+                                                </div>
+                                            )
                                         }
                                     }]}
                                     submited={submited}
@@ -349,35 +454,51 @@ const GroupAssignTask: React.FC = () => {
                                     }}
                                     onChange={(newRow, index) => {
                                         setCheckerData((prev) => {
-                                            const buffer = [...prev];   // copy array เดิมก่อน
-                                            buffer[index] = newRow;     // แก้เฉพาะตำแหน่งที่เปลี่ยน
-                                            return buffer;              // ส่งค่ากลับ
+                                            const buffer = [...prev];
+                                            buffer[index] = newRow;
+                                            return buffer;
                                         });
                                     }}
                                     data={checkerData}
                                     columns={[{
                                         header: "ชื่อผู้รับผิดชอบ",
-                                        key: "assignedCheckerEmployee",
+                                        key: "assignedChecker",
                                         required: true,
                                         class: "font-semibold whitespace-nowrap min-w-[200px]",
                                         placeHolder: "ชื่อผู้รับผิดชอบ",
                                         maxLength: 51,
                                         type: "custom",
                                         render: (data, index) => {
-                                            return <div className="px-2 font-medium">
-                                                <Dropdown data={checkerDropdown}
-                                                value={data.assignedChecker}
-                                                placeholder="ชื่อผู้รับผิดชอบ"
-                                                onChange={(value) => {
-                                                    setCheckerData(prev => {
-                                                        const buffer = [...prev]
-                                                        buffer[index].assignedChecker = value as string
-                                                        return buffer
-                                                    })
-                                                }}
-                                                labelKey={"employeeName"}
-                                                valueKey={"employeeId"}
-                                            /></div>
+
+                                            // 1️⃣ เอาค่า assignedChecker ของทุกแถว
+                                            const selectedCheckers = checkerData
+                                                .map(item => item.assignedChecker)
+                                                .filter(Boolean)
+
+                                            // 2️⃣ กรอง dropdown
+                                            const filteredDropdown = checkerDropdown.filter(item =>
+                                                !selectedCheckers.includes(item.employeeId) ||
+                                                item.employeeId === data.assignedChecker // อนุญาตให้แถวตัวเองยังเห็นค่าเดิม
+                                            )
+
+                                            return (
+                                                <div className="px-2 font-medium">
+                                                    <Dropdown
+                                                        data={filteredDropdown}
+                                                        value={data.assignedChecker}
+                                                        placeholder="ชื่อผู้รับผิดชอบ"
+                                                        onChange={(value) => {
+                                                            setCheckerData(prev => {
+                                                                const buffer = [...prev]
+                                                                buffer[index].assignedChecker = value as number
+                                                                return buffer
+                                                            })
+                                                        }}
+                                                        labelKey={"employeeName"}
+                                                        valueKey={"employeeId"}
+                                                    />
+                                                </div>
+                                            )
                                         }
                                     }]}
                                     submited={submited}
