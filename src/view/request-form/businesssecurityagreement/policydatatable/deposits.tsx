@@ -101,7 +101,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
     newDeposits[editIndex] = selectedDeposit;
 
     onChange?.(newDeposits);
-
+    setSubmited(false)
     popupRef.current?.closePopup();
   };
 

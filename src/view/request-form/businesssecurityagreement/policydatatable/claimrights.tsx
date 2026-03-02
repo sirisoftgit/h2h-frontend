@@ -278,7 +278,7 @@ export const ClaimRights: React.FC<IClaimRightsProps> = ({
     const newClaimRight = [...value];
     newClaimRight[editIndex] = selectedClaimRight;
     onChange?.(newClaimRight);
-
+    setSubmited(false)
     popupRef.current?.closePopup();
   };
 

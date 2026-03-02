@@ -386,7 +386,7 @@ export const Property: React.FC<IPropertyProps> = ({
         newProperty[editIndex] = selectedProperty;
 
         onChange?.(newProperty);
-
+        setSubmited(false)
         popupRef.current?.closePopup();
     };
 

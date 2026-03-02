@@ -200,8 +200,8 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
       || !selectedTree?.districtId || !selectedTree?.subDistrictId ||
       !selectedTree?.titleDeedTypeId ||
       (
-       selectedTree?.titleDeedTypeId === 7 &&
-       !selectedTree?.titleDeedTypeOtherDetail
+        selectedTree?.titleDeedTypeId === 7 &&
+        !selectedTree?.titleDeedTypeOtherDetail
       )
     ) {
       return
@@ -228,7 +228,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
     newTrees[editIndex] = selectedTree;
 
     onChange?.(newTrees);
-
+    setSubmited(false)
     popupRef.current?.closePopup();
   };
 

@@ -481,7 +481,18 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                   data={juristicTypeDropDown}
                   placeholder="ประเภทนิติบุคคล"
                   value={formData.juristicInfo?.juristicTypeId}
-                  onChange={(e) => handleChange(["juristicInfo", "juristicTypeId"], e)}
+                  onChange={(e, data) => {
+                    const juristicType = formData.juristicInfo?.juristicTypeId;
+
+                    const nextJuristicType = data ? data.juristicTypeId : undefined;
+                    
+                    handleChange(["juristicInfo", "juristicTypeId"], nextJuristicType)
+
+                    if (juristicType !== nextJuristicType) {
+                      handleChange(["juristicInfo", "juristicTypeOtherValue"], undefined);
+                    }
+                  }
+                  }
                   labelKey="juristicName"
                   valueKey="juristicTypeId"
                   required
@@ -509,7 +520,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                   value={formData.juristicInfo?.juristicTypeOtherValue ?? undefined}
                   maxLength={51}
                   onChange={(e) => handleChange(["juristicInfo", "juristicTypeOtherValue"], e)}
-                  disabled={ (!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)) || (!Isju)}
+                  disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status)) || (!Isju)}
                 />
               </BaseForm>
             )}

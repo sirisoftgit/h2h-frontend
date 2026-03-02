@@ -324,7 +324,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
         newBeastOfBurden[editIndex] = selectedIntellectualProperty;
 
         onChange?.(newBeastOfBurden);
-
+        setSubmited(false)
         popupRef.current?.closePopup();
     };
 

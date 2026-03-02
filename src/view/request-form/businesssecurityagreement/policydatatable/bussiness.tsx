@@ -154,7 +154,7 @@ export const Bussiness: React.FC<IBussinessProps> = ({
         }
     }, [selectedBussiness?.juristicTypeId === 10]);
 
-    
+
 
 
 
@@ -209,7 +209,7 @@ export const Bussiness: React.FC<IBussinessProps> = ({
         newBussiness[editIndex] = selectedBussiness;
 
         onChange?.(newBussiness);
-
+        setSubmited(false)
         popupRef.current?.closePopup();
     };
 
