@@ -38,6 +38,7 @@ interface IDataTableEditProps<T> {
 
     hideBorder?: boolean;
     hideActionHeader?: boolean;
+    headerClassName?: string;
 }
 
 export default function DataTableEdit<
@@ -59,7 +60,8 @@ export default function DataTableEdit<
     errorMessages = undefined,
     disableRowKey = undefined,
     hideBorder = false,
-    hideActionHeader = false
+    hideActionHeader = false,
+    headerClassName = "font-medium",
 }: IDataTableEditProps<T>) {
 
     const getDisabled = (col: any, row: T, rowIndex: number) => {
@@ -119,7 +121,7 @@ export default function DataTableEdit<
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
             <div className="w-full bg-white rounded-lg">
                 <div className="flex flex-row justify-between items-center gap-3 bg-white p-4 rounded-t-lg  ">
-                    <h2 className="text-[16px] font-medium text-gray-800 text-left ">
+                    <h2 className={`text-[16px]  text-gray-800 text-left ${headerClassName}`}>
                         {header}
                     </h2>
 

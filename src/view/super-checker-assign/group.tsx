@@ -195,7 +195,40 @@ const GroupAssignTask: React.FC = () => {
                                     class: "whitespace-nowrap"
                                 }]}
                                 showPagging={false}
+                                customRenderChildren={(team) => {
+                                    const makers = team.map((item: any) => item.makerName);
+                                    const checkers = team.map((item: any) => item.checkerName);
 
+                                    return (
+                                        <div className="w-full text-sm sm:text-base">
+
+                                            {/* Maker Section */}
+                                            <div className="bg-gray-200 font-semibold py-3 px-4">
+                                                ชื่อผู้รับผิดชอบ Maker
+                                            </div>
+                                            <div className="bg-gray-100">
+                                                {makers.map((name: string, index: number) => (
+                                                    <div key={index} className="py-3 px-4 border-b border-gray-200">
+                                                        {name}
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            {/* Checker Section */}
+                                            <div className="bg-gray-200 font-semibold py-3 px-4 mt-4">
+                                                ชื่อผู้รับผิดชอบ Checker
+                                            </div>
+                                            <div className="bg-gray-100">
+                                                {checkers.map((name: string, index: number) => (
+                                                    <div key={index} className="py-3 px-4 border-b border-gray-200">
+                                                        {name}
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                        </div>
+                                    );
+                                }}
                             />
                         </div>
                     </PanelCustomHeader>
@@ -224,6 +257,7 @@ const GroupAssignTask: React.FC = () => {
                             <div className="w-full">
                                 <DataTableEdit
                                     header="ชื่อผู้รับผิดชอบ Maker"
+                                    headerClassName="font-semibold"
                                     showAdd={false}
                                     customButton={
                                         <div className="w-[100px] h-[40px]">
@@ -247,9 +281,9 @@ const GroupAssignTask: React.FC = () => {
                                     }}
                                     onChange={(newRow, index) => {
                                         setMakerData((prev) => {
-                                            const buffer = [...prev];   // copy array เดิมก่อน
-                                            buffer[index] = newRow;     // แก้เฉพาะตำแหน่งที่เปลี่ยน
-                                            return buffer;              // ส่งค่ากลับ
+                                            const buffer = [...prev];   
+                                            buffer[index] = newRow;     
+                                            return buffer;              
                                         });
                                     }}
                                     data={makerData}
@@ -257,13 +291,14 @@ const GroupAssignTask: React.FC = () => {
                                         header: "ชื่อผู้รับผิดชอบ",
                                         key: "assignedMakerEmployee",
                                         required: true,
-                                        class: "font-medium whitespace-nowrap min-w-[200px]",
+                                        class: "font-semibold whitespace-nowrap min-w-[200px]",
                                         placeHolder: "ชื่อผู้รับผิดชอบ",
                                         maxLength: 51,
                                         type: "custom",
                                         render: (data, index) => {
-                                            return <div className="px-2"><Dropdown data={makerDropdown}
+                                            return <div className="px-2 font-medium"><Dropdown data={makerDropdown}
                                                 value={data.assignedMaker}
+                                                placeholder="ชื่อผู้รับผิดชอบ"
                                                 onChange={(value) => {
                                                     setMakerData(prev => {
                                                         const buffer = [...prev]
@@ -279,9 +314,10 @@ const GroupAssignTask: React.FC = () => {
                                     submited={submited}
                                 />
                             </div>
-                            <div className="w-full">
+                            <div className="w-full font-semibold">
                                 <DataTableEdit
                                     header="ชื่อผู้รับผิดชอบ Checker"
+                                    headerClassName="font-semibold"
                                     addButtonText="เพิ่มรายชื่อ"
                                     showAdd={false}
                                     customButton={
@@ -316,13 +352,14 @@ const GroupAssignTask: React.FC = () => {
                                         header: "ชื่อผู้รับผิดชอบ",
                                         key: "assignedCheckerEmployee",
                                         required: true,
-                                        class: "font-medium whitespace-nowrap min-w-[200px]",
+                                        class: "font-semibold whitespace-nowrap min-w-[200px]",
                                         placeHolder: "ชื่อผู้รับผิดชอบ",
                                         maxLength: 51,
                                         type: "custom",
                                         render: (data, index) => {
-                                            return <div className="px-2"><Dropdown data={checkerDropdown}
+                                            return <div className="px-2 font-medium"><Dropdown data={checkerDropdown}
                                                 value={data.assignedChecker}
+                                                placeholder="ชื่อผู้รับผิดชอบ"
                                                 onChange={(value) => {
                                                     setCheckerData(prev => {
                                                         const buffer = [...prev]
@@ -339,7 +376,7 @@ const GroupAssignTask: React.FC = () => {
                                 />
                             </div>
                         </div>
-                        <div className="flex mt-6 space-x-4 mx-8 mb-4">
+                        <div className="flex mt-6 space-x-4 mx-2 mb-4">
                             <div className="ml-auto flex space-x-4">
                                 <Button
                                     text="ยกเลิก"
@@ -368,7 +405,7 @@ const GroupAssignTask: React.FC = () => {
                 >
                     <div className="w-full px-4 pb-4">
                         <div>
-                            <div className="flex justify-end gap-3">
+                            <div className="flex justify-end gap-3 mr-2">
                                 <div >
                                     <h2 className="text-[14px] font-medium text-gray-800 text-left mt-2.5">
                                         เปอร์เซ็นต์คงเหลือ : {remaining}
@@ -392,7 +429,6 @@ const GroupAssignTask: React.FC = () => {
                             {formDataPercentage.map((item, index) => (
                                 <div key={index} className="flex gap-4 mx-8 items-end mb-4">
 
-                                    {/* ชื่อกลุ่ม */}
                                     <div className="flex-1">
                                         <BaseForm label="ชื่อกลุ่มทีมงาน" required>
                                             <Dropdown
@@ -411,7 +447,6 @@ const GroupAssignTask: React.FC = () => {
                                         </BaseForm>
                                     </div>
 
-                                    {/* เปอร์เซ็นต์ */}
                                     <div className="flex-1">
                                         <BaseForm label="เปอร์เซ็นต์การรับงาน (%)" required>
                                             <InputText
@@ -423,7 +458,7 @@ const GroupAssignTask: React.FC = () => {
                                                     setFormDataPercentage(prev => {
                                                         const copy = [...prev];
                                                         copy[index].percentage = numberVal;
-                                                        
+
                                                         return copy;
                                                     });
                                                 }}
@@ -431,8 +466,7 @@ const GroupAssignTask: React.FC = () => {
                                         </BaseForm>
                                     </div>
 
-                                    {/* ปุ่มลบ */}
-                                    <div className="w-[42px] flex flex-col justify-end pb-[14px]">
+                                    <div className="w-[42px] flex flex-col justify-end pb-[14px] ">
                                         <TooltipCustom title="ลบข้อมูล">
                                             <Button
                                                 iconSrc="/icons/delete.svg"
@@ -452,7 +486,7 @@ const GroupAssignTask: React.FC = () => {
                             ))}
 
                         </div>
-                        <div className="flex mt-6 space-x-4 mx-8 mb-4">
+                        <div className="flex mt-6 space-x-4 mx-2 mb-4">
                             <div className="ml-auto flex space-x-4">
                                 <Button
                                     text="ยกเลิก"
