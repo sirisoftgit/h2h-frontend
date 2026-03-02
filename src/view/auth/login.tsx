@@ -10,12 +10,14 @@ import { useLoading } from "../../component/ui/loading.component";
 import { IUser } from "../../model/user.model";
 import { useDialog } from "../../component/ui/dialog.component";
 
+export const LOGIN_PAGE = import.meta.env.VITE_LOGIN_PAGE || "";
+
 export default function LoginPage() {
   const { login } = useAuth();
   const { error } = useToast();
   const { showLoading, hideLoading } = useLoading();
   const [submited, setSubmited] = useState<boolean>(false);
-  const { openErrorDialog } = useDialog();
+  const { openErrorDialog, openConfirmDialog } = useDialog();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -35,6 +37,8 @@ export default function LoginPage() {
   };
   const location = useLocation(); // เอา path ปัจจุบัน
   const redirectUrl = btoa(location.pathname); // encode base64
+
+  const base64LoginPage = btoa(LOGIN_PAGE); // encode base64
 
   const handleLogin = () => {
     setSubmited(true)
@@ -79,7 +83,18 @@ export default function LoginPage() {
               title: "เข้าสู่ระบบผิดพลาด",
               message: "ไม่มีสิทธิ์เข้าใช้งาน"
           })
-      } else {
+      } else if (err.response_data.change_password_url !== "") {
+          openConfirmDialog({
+            title: "เข้าสู่ระบบผิดพลาด",
+            message: "ไม่สามารถเข้าสู่ระบบได้ เนื่องจากรหัสผ่านหมดอายุ กรุณากดปุ่ม ‘ยืนยัน’ เพื่อดำเนินการเปลี่ยนรหัสผ่าน",
+            onClose: () => {},
+            onConfirm: () => {
+              var endpoint: string = err.response_data.change_password_url + `&redirecturl=` + base64LoginPage
+              window.location.href = endpoint
+            }
+          })
+      }
+      else {
           // error({ title: err.error })
           setFieldError({
             username: "รหัสพนักงานไม่ถูกต้อง กรุณาตรวจสอบ",
