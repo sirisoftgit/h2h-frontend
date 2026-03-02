@@ -15,7 +15,7 @@ import InputText from "../../component/ui/inputtext.component"
 import DataTableEdit from "../../component/ui/datatableedit.component"
 import Dropdown from "../../component/ui/dropdown.component"
 import RequestFormService from "../../service/requestform.service"
-import { IRequestFormList } from "../../model/request-form/dashboard.model"
+import { IMakerCheckerDropdown, IRequestFormList } from "../../model/request-form/dashboard.model"
 import TooltipCustom from "../../component/ui/tooltipcustom.component"
 import { InputNumber } from "antd"
 import InputNumberFormat from "../../component/ui/inputnumber.component"
@@ -62,13 +62,21 @@ const GroupAssignTask: React.FC = () => {
 
     const [makerDropdown, setMakerDropdown] = useState<IEmployeeProps[]>([])
     const [checkerDropdown, setCheckerDropdown] = useState<IEmployeeProps[]>([])
+    const [makerCheckerDropdown] =
+        useState<IMakerCheckerDropdown>({
+            selectedCheckerCode: [],
+            selectedMakerCode: [],
+            superchcekerOrgId: "ORG001"
+        });
+
+        
 
     const [makerData, setMakerData] = useState([
-        { assignedMaker: "", assignedChecker: "" }
+        { assignedMaker: "" }
     ]);
 
     const [checkerData, setCheckerData] = useState([
-        { assignedMaker: "", assignedChecker: "" }
+        { assignedChecker: "" }
     ]);
 
 
@@ -78,7 +86,7 @@ const GroupAssignTask: React.FC = () => {
     useEffect(() => {
         showLoading()
         //call Dropdown
-        RequestFormService.getMakerCheckerDropdown().then(res => {
+        RequestFormService.getTeamMakerCheckerDropdown(makerCheckerDropdown).then(res => {
             setMakerDropdown(res.maker)
             setCheckerDropdown(res.checker)
             hideLoading()
@@ -123,7 +131,6 @@ const GroupAssignTask: React.FC = () => {
             ...prev,
             {
                 assignedMaker: "",
-                assignedChecker: ""
             }
         ])
     }
@@ -132,7 +139,6 @@ const GroupAssignTask: React.FC = () => {
         setCheckerData(prev => [
             ...prev,
             {
-                assignedMaker: "",
                 assignedChecker: ""
             }
         ])
@@ -281,9 +287,9 @@ const GroupAssignTask: React.FC = () => {
                                     }}
                                     onChange={(newRow, index) => {
                                         setMakerData((prev) => {
-                                            const buffer = [...prev];   
-                                            buffer[index] = newRow;     
-                                            return buffer;              
+                                            const buffer = [...prev];
+                                            buffer[index] = newRow;
+                                            return buffer;
                                         });
                                     }}
                                     data={makerData}
@@ -296,7 +302,8 @@ const GroupAssignTask: React.FC = () => {
                                         maxLength: 51,
                                         type: "custom",
                                         render: (data, index) => {
-                                            return <div className="px-2 font-medium"><Dropdown data={makerDropdown}
+                                            return <div className="px-2 font-medium">
+                                                <Dropdown data={makerDropdown}
                                                 value={data.assignedMaker}
                                                 placeholder="ชื่อผู้รับผิดชอบ"
                                                 onChange={(value) => {
@@ -357,7 +364,8 @@ const GroupAssignTask: React.FC = () => {
                                         maxLength: 51,
                                         type: "custom",
                                         render: (data, index) => {
-                                            return <div className="px-2 font-medium"><Dropdown data={checkerDropdown}
+                                            return <div className="px-2 font-medium">
+                                                <Dropdown data={checkerDropdown}
                                                 value={data.assignedChecker}
                                                 placeholder="ชื่อผู้รับผิดชอบ"
                                                 onChange={(value) => {
