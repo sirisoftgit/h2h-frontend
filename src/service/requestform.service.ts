@@ -1,5 +1,5 @@
 import { IPaggingSearch, IResPagging } from "../model/common.model";
-import { IListTeam, IMakerCheckerDropdown, IRequestFormDashboard, IRequestFormList, ITeam } from "../model/request-form/dashboard.model";
+import { IAssigneeGroup, IListTeam, IMakerCheckerDropdown, IRequestFormDashboard, IRequestFormList, ITeam } from "../model/request-form/dashboard.model";
 import { IEmployeeProps, IRegistrationCreate } from "../model/request-form/insuranceregistration/insuranceregistration";
 import {
   IAssetItemForCreate,
@@ -131,12 +131,24 @@ const RequestFormService = {
     return api.post(`/api/task-assignment/team`, payload);
   },
 
+  async putTeam(payload: ITeam): Promise<ITeam> {
+    return api.put(`/api/task-assignment/team`, payload);
+  },
+
+  async Workload(payload: IListTeam[]): Promise<IListTeam[]> {
+    return api.post(`/api/task-assignment/workload`, payload);
+  },
+
   async DeleteTeam(id: number | string): Promise<unknown> {
     return api.delete("/api/task-assignment/team/" + id);
   },
 
-  async GetEditTeam(id: number | string): Promise<IListTeam> {
+  async GetEditTeam(id: number | string): Promise<IAssigneeGroup> {
     return api.get("/api/task-assignment/getedit/" + id);
+  },
+
+  async GetTeamWithWorkload(): Promise<IListTeam[]> {
+    return api.get("/api/task-assignment/getworkloadallocation");
   },
 
   async assignTask(payload: IRequestFormList[]): Promise<unknown> {

@@ -25,7 +25,7 @@ import { useDialog } from "../../component/ui/dialog.component"
 
 interface IFormData {
     assigneeGroupId?: number
-    percentage?: number
+    weightedPercentage?: number
     assigneeGroupName?: string
 }
 
@@ -35,7 +35,7 @@ interface IFormData {
 
 interface IErrorMessage {
     assigneeGroupId?: number
-    percentage?: number
+    weightedPercentage ?: number
     assigneeGroupName?: string
     // cbsProductTypeMaster?: {
     //     cbsProductTypeCode?: string
@@ -64,7 +64,7 @@ const GroupAssignTask: React.FC = () => {
     const [formDataPercentage, setFormDataPercentage] = useState<IFormData[]>([
         {
             assigneeGroupId: undefined,
-            percentage: undefined
+            weightedPercentage : undefined
         }
     ]);
 
@@ -104,15 +104,6 @@ const GroupAssignTask: React.FC = () => {
         size: 20,
     });
 
-    // const [makerData, setMakerData] = useState([
-    //     { assignedMaker: "" }
-    // ]);
-
-    // const [checkerData, setCheckerData] = useState([
-    //     { assignedChecker: undefined }
-    // ]);
-
-
 
     const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
 
@@ -133,7 +124,31 @@ const GroupAssignTask: React.FC = () => {
         handleGetData(pagging);
     }, [])
 
+    const handleGetDataTeamPercentage = () => {
+        showLoading();
+        RequestFormService.GetTeamWithWorkload()
+            .then((res) => {
+                setFormDataPercentage(
+                    res.length > 0
+                        ? res.map((item: any) => ({
+                            assigneeGroupId: item.assigneeGroupId,
+                            weightedPercentage: item.weightedPercentage
+                        }))
+                        : [{
+                            assigneeGroupId: undefined,
+                            weightedPercentage: undefined
+                        }]
+                )
+                hideLoading();
+            })
+            .catch((err) => {
+                hideLoading();
+                error({ title: err.error });
+            })
+    };
+
     const handleGetDropdown = () => {
+        showLoading()
         RequestFormService.getTeamMakerCheckerDropdown(makerCheckerDropdown).then(res => {
             setMakerDropdown(res.maker)
             setCheckerDropdown(res.checker)
@@ -143,12 +158,6 @@ const GroupAssignTask: React.FC = () => {
             hideLoading();
         })
     }
-
-    useEffect(() => {
-        showLoading()
-        handleGetDropdown()
-    }, []);
-
     const handleChange = (key: keyof IFormData, value: any) => {
         setFormData((prev) => ({ ...prev, [key]: value }));
         if (errorMessage[key]) {
@@ -159,6 +168,7 @@ const GroupAssignTask: React.FC = () => {
     const handleAddTeam = () => {
         setMode("add")
         setErrorMessage({})
+        handleGetDropdown()
         setSubmited(false)
         setFormData({
             assigneeGroupName: undefined
@@ -170,6 +180,7 @@ const GroupAssignTask: React.FC = () => {
 
     const handleAddPercentage = () => {
         setErrorMessage({})
+        handleGetDataTeamPercentage()
         setSubmited(false)
         popupRef2.current?.openPopup();
     }
@@ -212,7 +223,7 @@ const GroupAssignTask: React.FC = () => {
         const p = { ...pagging, page: 1 };
         setPagging(p);
         handleGetData(p);
-        handleGetDropdown()
+        // handleGetDropdown()
     };
 
     const mergeEmployees = (
@@ -227,67 +238,18 @@ const GroupAssignTask: React.FC = () => {
         return [...dropdown, ...missing]
     }
 
-
-    // const handleEdit = (data: IListTeam) => {
-    //     setMode("edit")
-    //     setSubmited(false)
-    //     showLoading();
-    //     RequestFormService.GetEditTeam(data.assigneeGroupId)
-    //         .then((res) => {
-    //             success({ title: "โหลดข้อมูลสำเร็จ" })
-    //             handleReset();
-    //             hideLoading()
-    //         })
-    //         .catch((err) => {
-    //             error({ title: err.error })
-    //             hideLoading();
-    //         })
-    //     // setFormData({
-    //     //     assigneeGroupName: data.assigneeGroupName,
-    //     // })
-
-    //     // const mappedMaker =
-    //     //     data.teamMember
-    //     //         ?.flatMap(item => item.maker)
-    //     //         .map(emp => ({
-    //     //             assignedMaker: emp.employeeId
-    //     //         })) || []
-
-    //     // const mappedChecker =
-    //     //     data.teamMember
-    //     //         ?.flatMap(item => item.checker )
-    //     //         .map(emp => ({
-    //     //             assignedChecker: emp.employeeId
-    //     //         })) || []
-
-    //     // setMakerData(mappedMaker)
-    //     // setCheckerData(mappedChecker)
-
-    //     setErrorMessage({})
-    //     popupRef.current?.openPopup();
-    // }
-
     const handleEdit = (data: IListTeam) => {
         setMode("edit")
         setSubmited(false)
-        showLoading();
+        showLoading()
 
         RequestFormService.GetEditTeam(data.assigneeGroupId)
             .then((res) => {
 
-                console.log("🚀 ~ file: group.tsx:263 ~ .then ~ res:", res)
-                const teamMembers = res.teamMember ?? []
+                const team = res.assigneeGroup
+                const makersFromEdit = team.teamMember?.maker ?? []
+                const checkersFromEdit = team.teamMember?.checker ?? []
 
-                // 🔹 ดึง maker / checker object จาก API
-                const makersFromEdit = teamMembers
-                    .map((x: any) => x.maker)
-                    .filter(Boolean)
-
-                const checkersFromEdit = teamMembers
-                    .map((x: any) => x.checker)
-                    .filter(Boolean)
-
-                // 🔹 merge เข้า dropdown
                 setMakerDropdown(prev =>
                     mergeEmployees(prev, makersFromEdit)
                 )
@@ -296,27 +258,29 @@ const GroupAssignTask: React.FC = () => {
                     mergeEmployees(prev, checkersFromEdit)
                 )
 
-                // 🔹 set form
                 setFormData({
                     assigneeGroupId: data.assigneeGroupId,
-                    assigneeGroupName: res.assigneeGroupName
+                    assigneeGroupName: team.teamName
                 })
 
-                // 🔹 set table rows
                 setMakerData(
-                    makersFromEdit.map((emp: any) => ({
-                        assignedMaker: emp.employeeId
-                    }))
+                    makersFromEdit.length > 0
+                        ? makersFromEdit.map(emp => ({
+                            assignedMaker: emp.employeeId
+                        }))
+                        : [{ assignedMaker: undefined }]
                 )
 
                 setCheckerData(
-                    checkersFromEdit.map((emp: any) => ({
-                        assignedChecker: emp.employeeId
-                    }))
+                    checkersFromEdit.length > 0
+                        ? checkersFromEdit.map(emp => ({
+                            assignedChecker: emp.employeeId
+                        }))
+                        : [{ assignedChecker: undefined }]
                 )
 
-                success({ title: "โหลดข้อมูลสำเร็จ" })
                 popupRef.current?.openPopup()
+                success({ title: "ดึงข้อมูลสำเร็จ" })
             })
             .catch((err) => {
                 error({ title: err.error })
@@ -348,40 +312,87 @@ const GroupAssignTask: React.FC = () => {
         })
     };
 
-    const handleSave = () => {
+    const handleSave = (separate: string) => {
 
         setSubmited(true)
 
-        if (!formData.assigneeGroupName || selectedMakers.length === 0 || selectedCheckers.length === 0) {
-            return
+        if (separate === "team") {
+            if (!formData.assigneeGroupName || selectedMakers.length === 0 || selectedCheckers.length === 0) {
+                return
+            }
+
+            showLoading();
+
+            const payload: ITeam = {
+                assigneeGroupId: formData.assigneeGroupId ?? 0,
+                assigneeGroupName: formData.assigneeGroupName ?? "",
+                maker: selectedMakers,
+                checker: selectedCheckers
+            }
+
+            if (mode === "add") {
+                RequestFormService.postTeam(payload)
+                    .then(() => {
+                        success({ title: "บันทึกสำเร็จ" })
+                        hideLoading();
+                        popupRef.current?.closePopup();
+                        handleReset()
+                    })
+                    .catch(err => {
+                        error({ title: err.error })
+                        setErrorMessage({ ...err.message })
+                        hideLoading()
+                    })
+                    .finally(() => { });
+            } else {
+                payload.assigneeGroupName = formData.assigneeGroupName ?? ""
+                payload.maker = selectedMakers
+                payload.checker = selectedCheckers
+
+                RequestFormService.putTeam(payload)
+                    .then(() => {
+                        success({ title: "บันทึกสำเร็จ" })
+                        hideLoading();
+                        popupRef.current?.closePopup();
+                        handleReset()
+                    })
+                    .catch(err => {
+                        error({ title: err.error })
+                        setErrorMessage({ ...err.message })
+                        hideLoading()
+                    })
+                    .finally(() => { });
+            }
+        } else {
+            const payload: IListTeam[] = formDataPercentage.map(item => ({
+                assigneeGroupId: item.assigneeGroupId ?? 0,
+                assigneeGroupName:
+                    listteam.find(t => t.assigneeGroupId === item.assigneeGroupId)
+                        ?.assigneeGroupName ?? "",
+                WeightedPercentage: item.weightedPercentage ,
+                teamMember: []
+            }))
+
+            RequestFormService.Workload(payload)
+                .then(() => {
+                    success({ title: "บันทึกสำเร็จ" })
+                    hideLoading();
+                    popupRef2.current?.closePopup();
+                    handleReset()
+                })
+                .catch(err => {
+                    error({ title: err.error })
+                    setErrorMessage({ ...err.message })
+                    hideLoading()
+                })
+                .finally(() => { });
         }
 
-        showLoading();
-
-        const payload: ITeam = {
-            assigneeGroupName: formData.assigneeGroupName ?? "",
-            maker: selectedMakers,
-            checker: selectedCheckers
-        }
-
-        RequestFormService.postTeam(payload)
-            .then(() => {
-                success({ title: "บันทึกสำเร็จ" })
-                hideLoading();
-                popupRef.current?.closePopup();
-                handleReset()
-            })
-            .catch(err => {
-                error({ title: err.error })
-                setErrorMessage({ ...err.message })
-                hideLoading()
-            })
-            .finally(() => { });
     }
 
 
     const totalPercentage = formDataPercentage.reduce(
-        (sum, item) => sum + Number(item.percentage ?? 0),
+        (sum, item) => sum + Number(item.weightedPercentage  ?? 0),
         0
     );
 
@@ -431,9 +442,9 @@ const GroupAssignTask: React.FC = () => {
                                     class: "whitespace-nowrap",
                                 }, {
                                     header: "เปอร์เซ็นต์การรับงาน (%)",
-                                    key: "percentage",
+                                    key: "weightedPercentage",
                                     class: "whitespace-nowrap",
-                                    render: (row: IListTeam) => row.percentage ?? ""
+                                    render: (row: IListTeam) => row.weightedPercentage  ?? ""
                                 }]}
                                 showPagging={false}
                                 rowColor={"#E5E8EB"}
@@ -671,7 +682,7 @@ const GroupAssignTask: React.FC = () => {
                                 <Button
                                     text="บันทึก"
                                     className="p-[12px] text-[16px]  min-w-[100px]"
-                                    onClick={() => handleSave()}
+                                    onClick={() => handleSave("team")}
                                 />
                             </div>
                         </div>
@@ -700,70 +711,81 @@ const GroupAssignTask: React.FC = () => {
                                         onClick={() => {
                                             setFormDataPercentage(prev => [
                                                 ...prev,
-                                                { teamId: undefined, percentage: undefined }
+                                                { assigneeGroupId: undefined, weightedPercentage: undefined }
                                             ]);
                                         }}
                                     />
                                 </div>
 
                             </div>
-                            {formDataPercentage.map((item, index) => (
-                                <div key={index} className="flex gap-4 mx-8 items-end mb-4">
-                                    <div className="flex-1">
-                                        <BaseForm label="ชื่อกลุ่มทีมงาน" required>
-                                            <Dropdown
-                                                data={listteam}
-                                                value={item.assigneeGroupId}
-                                                labelKey="assigneeGroupName"
-                                                valueKey="assigneeGroupId"
-                                                onChange={(val) => {
-                                                    setFormDataPercentage(prev => {
-                                                        const copy = [...prev];
-                                                        // copy[index].assigneeGroupId ??  = val;
-                                                        return copy;
-                                                    });
-                                                }}
-                                            />
-                                        </BaseForm>
+                            {formDataPercentage.map((item, index) => {
+                                const selectedGroupIds = formDataPercentage
+                                    .map(row => row.assigneeGroupId)
+                                    .filter(Boolean)
+
+                                // 2️⃣ กรอง dropdown
+                                const filteredDropdown = listteam.filter(team =>
+                                    !selectedGroupIds.includes(team.assigneeGroupId) ||
+                                    team.assigneeGroupId === item.assigneeGroupId
+                                )
+                                return (
+                                    < div key={index} className="flex gap-4 mx-8 items-end mb-4" >
+                                        <div className="flex-1">
+                                            <BaseForm label="ชื่อกลุ่มทีมงาน" required>
+                                                <Dropdown
+                                                    data={filteredDropdown}
+                                                    value={item.assigneeGroupId}
+                                                    labelKey="assigneeGroupName"
+                                                    valueKey="assigneeGroupId"
+                                                    onChange={(val) => {
+                                                        setFormDataPercentage(prev => {
+                                                            const copy = [...prev];
+                                                            copy[index].assigneeGroupId = Number(val);
+                                                            return copy;
+                                                        });
+                                                    }}
+                                                />
+                                            </BaseForm>
+                                        </div>
+
+                                        <div className="flex-1">
+                                            <BaseForm label="เปอร์เซ็นต์การรับงาน (%)" required>
+                                                <InputText
+                                                    placeholder="เปอร์เซ็นต์การรับงาน (%)"
+                                                    value={item.weightedPercentage ?.toString() || ""}
+                                                    onChange={(val) => {
+                                                        const numberVal = Number(val);
+
+                                                        setFormDataPercentage(prev => {
+                                                            const copy = [...prev];
+                                                            copy[index].weightedPercentage  = numberVal;
+
+                                                            return copy;
+                                                        });
+                                                    }}
+                                                />
+                                            </BaseForm>
+                                        </div>
+
+                                        <div className="w-[42px] flex flex-col justify-end pb-[14px] ">
+                                            <TooltipCustom title="ลบข้อมูล">
+                                                <Button
+                                                    iconSrc="/icons/delete.svg"
+                                                    outline
+                                                    bgColor="RED.500"
+                                                    className="!w-[42px] !h-[32px]"
+                                                    onClick={() => {
+                                                        setFormDataPercentage(prev =>
+                                                            prev.filter((_, i) => i !== index)
+                                                        );
+                                                    }}
+                                                />
+                                            </TooltipCustom>
+                                        </div>
+
                                     </div>
-
-                                    <div className="flex-1">
-                                        <BaseForm label="เปอร์เซ็นต์การรับงาน (%)" required>
-                                            <InputText
-                                                placeholder="เปอร์เซ็นต์การรับงาน (%)"
-                                                value={item.percentage?.toString() || ""}
-                                                onChange={(val) => {
-                                                    const numberVal = Number(val);
-
-                                                    setFormDataPercentage(prev => {
-                                                        const copy = [...prev];
-                                                        copy[index].percentage = numberVal;
-
-                                                        return copy;
-                                                    });
-                                                }}
-                                            />
-                                        </BaseForm>
-                                    </div>
-
-                                    <div className="w-[42px] flex flex-col justify-end pb-[14px] ">
-                                        <TooltipCustom title="ลบข้อมูล">
-                                            <Button
-                                                iconSrc="/icons/delete.svg"
-                                                outline
-                                                bgColor="RED.500"
-                                                className="!w-[42px] !h-[32px]"
-                                                onClick={() => {
-                                                    setFormDataPercentage(prev =>
-                                                        prev.filter((_, i) => i !== index)
-                                                    );
-                                                }}
-                                            />
-                                        </TooltipCustom>
-                                    </div>
-
-                                </div>
-                            ))}
+                                )
+                            })}
 
                         </div>
                         <div className="flex mt-6 space-x-4 mx-2 mb-4">
@@ -780,7 +802,7 @@ const GroupAssignTask: React.FC = () => {
                                 <Button
                                     text="บันทึก"
                                     className="p-[12px] text-[16px]  min-w-[100px]"
-                                    onClick={() => handleSave()}
+                                    onClick={() => handleSave("weightedPercentage")}
                                 />
                             </div>
                         </div>
@@ -799,7 +821,7 @@ const GroupAssignTask: React.FC = () => {
                     </div>
                 </div>
             </Layout>
-        </div>
+        </div >
     )
 }
 

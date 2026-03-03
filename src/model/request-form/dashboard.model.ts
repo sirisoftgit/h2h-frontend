@@ -117,6 +117,7 @@ export interface IMakerCheckerDropdown {
 }
 
 export interface ITeam {
+    assigneeGroupId: number,
     assigneeGroupName: string,
     maker: IEmployee[],
     checker: IEmployee[]
@@ -125,7 +126,7 @@ export interface ITeam {
 export interface IListTeam {
     assigneeGroupId: number,
     assigneeGroupName: string,
-    percentage?: number,
+    weightedPercentage?: number,
     teamMember: IMemberTeam[]
 }
 
@@ -133,5 +134,20 @@ export interface IMemberTeam {
     employeeId: number,
     maker: IEmployee,
     checker: IEmployee
+}
+
+export interface IAssigneeGroup {
+    assigneeGroup: IAssigneeGroupTeam
+}
+
+export interface IAssigneeGroupTeam {
+    teamName: string
+    assigneeGroupId: number,
+    teamMember: ITeamMember
+}
+
+export interface ITeamMember {
+    maker: IEmployee[],
+    checker: IEmployee[]
 }
 
