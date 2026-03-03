@@ -35,7 +35,7 @@ interface IFormData {
 
 interface IErrorMessage {
     assigneeGroupId?: number
-    weightedPercentage ?: number
+    weightedPercentage?: number
     assigneeGroupName?: string
     // cbsProductTypeMaster?: {
     //     cbsProductTypeCode?: string
@@ -64,7 +64,7 @@ const GroupAssignTask: React.FC = () => {
     const [formDataPercentage, setFormDataPercentage] = useState<IFormData[]>([
         {
             assigneeGroupId: undefined,
-            weightedPercentage : undefined
+            weightedPercentage: undefined
         }
     ]);
 
@@ -158,6 +158,11 @@ const GroupAssignTask: React.FC = () => {
             hideLoading();
         })
     }
+    // useEffect(() => {
+    //     handleGetDropdown();
+    // }, [])
+
+
     const handleChange = (key: keyof IFormData, value: any) => {
         setFormData((prev) => ({ ...prev, [key]: value }));
         if (errorMessage[key]) {
@@ -242,7 +247,7 @@ const GroupAssignTask: React.FC = () => {
         setMode("edit")
         setSubmited(false)
         showLoading()
-
+        handleGetDropdown()
         RequestFormService.GetEditTeam(data.assigneeGroupId)
             .then((res) => {
 
@@ -290,6 +295,8 @@ const GroupAssignTask: React.FC = () => {
             })
     }
 
+    //ล้างค่า Edid
+
     const handleDelete = (data: IListTeam) => {
         openConfirmDialog({
             title: "ยืนยันการลบข้อมูล",
@@ -301,10 +308,10 @@ const GroupAssignTask: React.FC = () => {
                         success({ title: "ลบข้อมูลสำเร็จ" })
                         handleReset();
                         hideLoading()
-
                     })
                     .catch((err) => {
                         error({ title: err.error })
+                        setErrorMessage({ ...err.message })
                         hideLoading();
                     })
             },
@@ -369,7 +376,7 @@ const GroupAssignTask: React.FC = () => {
                 assigneeGroupName:
                     listteam.find(t => t.assigneeGroupId === item.assigneeGroupId)
                         ?.assigneeGroupName ?? "",
-                WeightedPercentage: item.weightedPercentage ,
+                WeightedPercentage: item.weightedPercentage,
                 teamMember: []
             }))
 
@@ -392,7 +399,7 @@ const GroupAssignTask: React.FC = () => {
 
 
     const totalPercentage = formDataPercentage.reduce(
-        (sum, item) => sum + Number(item.weightedPercentage  ?? 0),
+        (sum, item) => sum + Number(item.weightedPercentage ?? 0),
         0
     );
 
@@ -444,7 +451,7 @@ const GroupAssignTask: React.FC = () => {
                                     header: "เปอร์เซ็นต์การรับงาน (%)",
                                     key: "weightedPercentage",
                                     class: "whitespace-nowrap",
-                                    render: (row: IListTeam) => row.weightedPercentage  ?? ""
+                                    render: (row: IListTeam) => row.weightedPercentage ?? ""
                                 }]}
                                 showPagging={false}
                                 rowColor={"#E5E8EB"}
@@ -676,6 +683,7 @@ const GroupAssignTask: React.FC = () => {
                                     textColor="white"
                                     className="p-[12px] text-[16px]"
                                     onClick={() => {
+
                                         popupRef.current?.closePopup();
                                     }}
                                 />
@@ -752,13 +760,13 @@ const GroupAssignTask: React.FC = () => {
                                             <BaseForm label="เปอร์เซ็นต์การรับงาน (%)" required>
                                                 <InputText
                                                     placeholder="เปอร์เซ็นต์การรับงาน (%)"
-                                                    value={item.weightedPercentage ?.toString() || ""}
+                                                    value={item.weightedPercentage?.toString() || ""}
                                                     onChange={(val) => {
                                                         const numberVal = Number(val);
 
                                                         setFormDataPercentage(prev => {
                                                             const copy = [...prev];
-                                                            copy[index].weightedPercentage  = numberVal;
+                                                            copy[index].weightedPercentage = numberVal;
 
                                                             return copy;
                                                         });
