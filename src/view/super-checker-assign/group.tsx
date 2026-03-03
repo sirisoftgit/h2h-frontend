@@ -468,25 +468,23 @@ const GroupAssignTask: React.FC = () => {
                                     return (
                                         <div className="w-full text-sm sm:text-base">
 
-                                            {/* Maker Section */}
-                                            <div className="bg-gray-200 font-semibold py-3 px-4">
+                                            <div className="bg-[#EEF0F2] font-semibold py-3 px-20">
                                                 ชื่อผู้รับผิดชอบ Maker
                                             </div>
-                                            <div className="bg-gray-100">
+                                            <div className="bg-[#F6F7F8]">
                                                 {makers.map((name: string, index: number) => (
-                                                    <div key={index} className="py-3 px-4 border-b border-gray-200">
+                                                    <div key={index} className="py-3 px-20 border-b border-[#EEF0F2]">
                                                         {name}
                                                     </div>
                                                 ))}
                                             </div>
 
-                                            {/* Checker Section */}
-                                            <div className="bg-gray-200 font-semibold py-3 px-4 mt-4">
+                                            <div className="bg-[#EEF0F2] font-semibold py-3 px-20 ">
                                                 ชื่อผู้รับผิดชอบ Checker
                                             </div>
-                                            <div className="bg-gray-100">
+                                            <div className="bg-[#F6F7F8]">
                                                 {checkers.map((name: string, index: number) => (
-                                                    <div key={index} className="py-3 px-4 border-b border-gray-200">
+                                                    <div key={index} className="py-3 px-20 border-b border-[#EEF0F2]">
                                                         {name}
                                                     </div>
                                                 ))}
