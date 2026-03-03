@@ -123,12 +123,15 @@ export interface ITeam {
 }
 
 export interface IListTeam {
+    assigneeGroupId: number,
     assigneeGroupName: string,
-    percenrage?: number,
-    teamMember: IMemberTeam
+    percentage?: number,
+    teamMember: IMemberTeam[]
 }
 
 export interface IMemberTeam {
-    maker: IEmployee[],
-    checker: IEmployee[]
+    employeeId: number,
+    maker: IEmployee,
+    checker: IEmployee
 }
+

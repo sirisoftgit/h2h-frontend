@@ -1,6 +1,7 @@
 import { IRoleData } from "./role.model";
 
 export interface IEmployee {
+  employeeId: number;
   employeeCode: string;
   employeeRoleId: number;
   isDelete: boolean;

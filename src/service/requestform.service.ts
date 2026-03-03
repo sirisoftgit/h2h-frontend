@@ -131,6 +131,14 @@ const RequestFormService = {
     return api.post(`/api/task-assignment/team`, payload);
   },
 
+  async DeleteTeam(id: number | string): Promise<unknown> {
+    return api.delete("/api/task-assignment/team/" + id);
+  },
+
+  async GetEditTeam(id: number | string): Promise<IListTeam> {
+    return api.get("/api/task-assignment/getedit/" + id);
+  },
+
   async assignTask(payload: IRequestFormList[]): Promise<unknown> {
     return api.post(`/api/task-assignment`, payload);
   },
