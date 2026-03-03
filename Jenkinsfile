@@ -20,7 +20,7 @@ pipeline {
         TAG = ""
         IMAGE_REPO = "happyhours.inbaac.com:8843/dbd-host-to-host/dbd-host-to-host-frontend"
         SONAR_SCANNER_HOME = "/opt/sonar-scanner"
-        SONAR_PROJECT_KEY = "h2h-frontend-sonarqube"
+        SONAR_PROJECT_KEY = "ldd-frontend-sonarqube"
         SONAR_HOST_URL = "http://172.26.195.8:9000/"
     }
 
@@ -95,7 +95,7 @@ pipeline {
                     TAG = env.BRANCH_NAME == 'dev' ? "build-${env.BUILD_NUMBER}-dev-${ts}" : "build-${env.BUILD_NUMBER}-uat-${ts}"
                     sh """
                         echo "Building Docker image with tag: ${TAG}"
-                        docker build -t h2h-frontend-application:${TAG} .
+                        docker build -t ldd-frontend-application:${TAG} .
                     """
                 }
             }
@@ -129,7 +129,7 @@ pipeline {
                     echo "Tagging and pushing Docker image to Harbor…"
                     def harborRegistry = "loma.app.baac.or.th"
                     def harborProject  = "h2h"
-                    def imageName      = "h2h-frontend-application"
+                    def imageName      = "ldd-frontend-application"
                     def fullImagePath  = "${harborRegistry}/${harborProject}/${imageName}:${TAG}"
 
                     withCredentials([usernamePassword(credentialsId: 'Harbor_For_H2H',
@@ -170,11 +170,11 @@ pipeline {
                             oc project h2h
 
                             # Add or overwrite emptyDir volume สำหรับ nginx cache
-                            oc set volume deployment/h2h-frontend-application \
+                            oc set volume deployment/ldd-frontend-application \
                                 --add --name=nginx-cache --type=emptyDir --mount-path=/var/cache/nginx --overwrite
 
                             # Patch Deployment: เพิ่ม fsGroup และเปลี่ยน port nginx โดยไม่แตะ image
-                            oc patch deployment h2h-frontend-application --type=json -p='[
+                            oc patch deployment ldd-frontend-application --type=json -p='[
                             {
                                 "op": "replace",
                                 "path": "/spec/template/spec/containers/0/ports",
@@ -183,9 +183,9 @@ pipeline {
                             ]'
 
                             # Update image และ rollout
-                            oc set image deployment/h2h-frontend-application container=loma.app.baac.or.th/h2h/h2h-frontend-application:${TAG}
-                            oc rollout restart deployment/h2h-frontend-application
-                            oc rollout status deployment/h2h-frontend-application
+                            oc set image deployment/ldd-frontend-application container=loma.app.baac.or.th/h2h/ldd-frontend-application:${TAG}
+                            oc rollout restart deployment/ldd-frontend-application
+                            oc rollout status deployment/ldd-frontend-application
                         """
                     }
                 }
@@ -209,11 +209,11 @@ pipeline {
                             oc project h2h
 
                             # Add or overwrite emptyDir volume สำหรับ nginx cache
-                            oc set volume deployment/h2h-frontend-application \
+                            oc set volume deployment/ldd-frontend-application \
                                 --add --name=nginx-cache --type=emptyDir --mount-path=/var/cache/nginx --overwrite
 
                             # Patch Deployment: เพิ่ม fsGroup และเปลี่ยน port nginx โดยไม่แตะ image
-                            oc patch deployment h2h-frontend-application --type=json -p='[
+                            oc patch deployment ldd-frontend-application --type=json -p='[
                             {
                                 "op": "replace",
                                 "path": "/spec/template/spec/containers/0/ports",
@@ -222,9 +222,9 @@ pipeline {
                             ]'
 
                             # Update image และ rollout
-                            oc set image deployment/h2h-frontend-application container=loma.app.baac.or.th/h2h/h2h-frontend-application:${TAG}
-                            oc rollout restart deployment/h2h-frontend-application
-                            oc rollout status deployment/h2h-frontend-application
+                            oc set image deployment/ldd-frontend-application container=loma.app.baac.or.th/h2h/ldd-frontend-application:${TAG}
+                            oc rollout restart deployment/ldd-frontend-application
+                            oc rollout status deployment/ldd-frontend-application
                         """
                     }
                 }
