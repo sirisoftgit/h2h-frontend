@@ -20,7 +20,7 @@ pipeline {
         TAG = ""
         IMAGE_REPO = "happyhours.inbaac.com:8843/dbd-host-to-host/dbd-host-to-host-frontend"
         SONAR_SCANNER_HOME = "/opt/sonar-scanner"
-        SONAR_PROJECT_KEY = "ldd-frontend-sonarqube"
+        SONAR_PROJECT_KEY = "h2h-frontend-sonarqube"
         SONAR_HOST_URL = "http://172.26.195.8:9000/"
     }
 
@@ -111,7 +111,7 @@ pipeline {
                 script {
                     sh """
                         echo "Scanning Docker image with Trivy..."
-                        trivy image --cache-dir ./trivy-db --skip-db-update --skip-java-db-update --offline-scan --format json -o trivy-report.json h2h-frontend-application:${TAG}
+                        trivy image --cache-dir ./trivy-db --skip-db-update --skip-java-db-update --offline-scan --format json -o trivy-report.json ldd-frontend-application:${TAG}
                     """
                 }
                 archiveArtifacts artifacts: 'trivy-report.json', fingerprint: true
