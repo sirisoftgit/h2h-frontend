@@ -327,7 +327,22 @@ const GroupAssignTask: React.FC = () => {
 
         setSubmited(true)
 
+
         if (separate === "team") {
+
+            const isMakerInvalid =
+                makerData.length === 0 ||
+                makerData.some(r => !r.assignedMaker)
+
+            const isCheckerInvalid =
+                checkerData.length === 0 ||
+                checkerData.some(r => !r.assignedChecker)
+
+
+            if (isMakerInvalid || isCheckerInvalid) {
+                return
+            }
+
             if (!formData.assigneeGroupName || selectedMakers.length === 0 || selectedCheckers.length === 0) {
                 return
             }
@@ -360,8 +375,8 @@ const GroupAssignTask: React.FC = () => {
                 const payload: ITeamUpdate = {
                     assigneeGroupId: formData.assigneeGroupId ?? 0,
                     assigneeGroupName: formData.assigneeGroupName ?? "",
-               
-                    maker: selectedMakers.map((m , index) => ({
+
+                    maker: selectedMakers.map((m, index) => ({
                         memberId: makerData[index].memberId ?? 0,
                         employee: m
                     })),
@@ -386,6 +401,11 @@ const GroupAssignTask: React.FC = () => {
                     .finally(() => { });
             }
         } else {
+
+            if (formDataPercentage.some(item => !item.assigneeGroupId || !item.weightedPercentage)) {
+                return
+            }
+        
             const payload: IListTeam[] = formDataPercentage.map(item => ({
                 assigneeGroupId: item.assigneeGroupId ?? 0,
                 assigneeGroupName:
@@ -599,6 +619,8 @@ const GroupAssignTask: React.FC = () => {
                                                                 return buffer
                                                             })
                                                         }}
+                                                        required
+                                                        submited={submited}
                                                         labelKey={"employeeName"}
                                                         valueKey={"employeeId"}
                                                     />
@@ -677,6 +699,8 @@ const GroupAssignTask: React.FC = () => {
                                                                 return buffer
                                                             })
                                                         }}
+                                                        required
+                                                        submited={submited}
                                                         labelKey={"employeeName"}
                                                         valueKey={"employeeId"}
                                                     />
@@ -758,6 +782,8 @@ const GroupAssignTask: React.FC = () => {
                                                     value={item.assigneeGroupId}
                                                     labelKey="assigneeGroupName"
                                                     valueKey="assigneeGroupId"
+                                                    required
+                                                    submited={submited}
                                                     onChange={(val) => {
                                                         setFormDataPercentage(prev => {
                                                             const copy = [...prev];
@@ -784,6 +810,8 @@ const GroupAssignTask: React.FC = () => {
                                                             return copy;
                                                         });
                                                     }}
+                                                    required
+                                                    submited={submited}
                                                 />
                                             </BaseForm>
                                         </div>
