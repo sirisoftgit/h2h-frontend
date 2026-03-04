@@ -100,7 +100,7 @@ export const Total: React.FC<ITotalProps> = ({
         newTotal[editIndex] = selectedTotal;
 
         onChange?.(newTotal);
-
+        setSubmited(false)
         popupRef.current?.closePopup();
     };
     return (

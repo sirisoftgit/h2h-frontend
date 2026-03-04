@@ -262,6 +262,23 @@ export const Car: React.FC<ICarProps> = ({
         selectedCar?.otherCreditorAddress?.postalCode,
     ]);
 
+    useEffect(() => {
+        if (identification) {
+            handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "");
+        }
+    }, [selectedCar?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId === 2]);
+
+    useEffect(() => {
+        if (!Cd) {
+            handleChange("referenceCarDocumentOtherDetail", "");
+        }
+    }, [selectedCar?.referenceCarDocumentTypeId === 5]);
+
+    useEffect(() => {
+        if (!Is) {
+            handleChange(["otherCreditorJuristic", "juristicTypeOtherValue"], "");
+        }
+    }, [selectedCar?.otherCreditorJuristic?.juristicTypeId === 10]);
 
 
 
@@ -347,7 +364,7 @@ export const Car: React.FC<ICarProps> = ({
         newCar[editIndex] = selectedCar;
 
         onChange?.(newCar);
-
+        setSubmited(false)
         popupRef.current?.closePopup();
     };
 
@@ -601,11 +618,11 @@ export const Car: React.FC<ICarProps> = ({
                                     />
                                 </BaseForm>
 
-                                <BaseForm label="ประเภทเอกสารอ้างอิงอื่นๆ" required={true} >
+                                <BaseForm label="ประเภทเอกสารอ้างอิงอื่นๆ" required={Cd} >
                                     <InputText
                                         placeholder="ประเภทเอกสารอ้างอิงอื่นๆ"
                                         value={selectedCar?.referenceCarDocumentOtherDetail || ""}
-                                        required
+                                        required={Cd}
                                         submited={submited || submitedlist}
                                         disabled={(!Cd) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange("referenceCarDocumentOtherDetail", val)} />
@@ -1190,7 +1207,7 @@ export const Car: React.FC<ICarProps> = ({
                                             value={selectedCar?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
                                             maxLength={51}
                                             onChange={(val) =>
-                                                handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], val)
+                                                handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], val)
                                             }
                                             disabled={((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) || identification}
                                         />

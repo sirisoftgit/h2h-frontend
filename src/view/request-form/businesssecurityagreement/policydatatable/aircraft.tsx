@@ -319,7 +319,7 @@ export const Aircraft: React.FC<IAircraftProps> = ({
         newAircraft[editIndex] = selectedAircraft;
 
         onChange?.(newAircraft);
-
+        setSubmited(false)
         popupRef.current?.closePopup();
     };
 

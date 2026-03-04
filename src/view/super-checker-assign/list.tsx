@@ -93,10 +93,11 @@ const SuperCheckerAssignTask: React.FC = () => {
     };
 
     const handleSearchClear = () => {
-        setSearch({});
-        const p = { ...pagging, page: 1 };
-        setPagging(p);
-        handleGetData(p);
+        setSearch({statusId:6});
+        // setCurrentSearch({});
+        const p = { ...pagging, page: 1 , filter: {statusId:6}};
+                  setPagging(p);
+                  handleGetData(p);
     }
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {
@@ -133,7 +134,7 @@ const SuperCheckerAssignTask: React.FC = () => {
             openConfirmDialog({
                 title: "ยืนยันการมอบหมายงาน",
                 message: "ยืนยันการมอบหมายงานใช่หรือไม่ ?",
-                onClose: () => { },
+                onClose: () => {setSubmited(false) },
                 onConfirm: () => {
                     showLoading()
                     RequestFormService.assignTask(assignList).then(res => {

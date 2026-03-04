@@ -252,7 +252,18 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
         selectedIntellectualProperty?.otherCreditorAddress?.postalCode,
     ]);
 
+    useEffect(() => {
+        if (!Ip) {
+            handleChange("intellectualPropertyTypeOtherDetail", "");
+        }
+    }, [selectedIntellectualProperty?.intellectualPropertyTypeId === 6]);
 
+
+    useEffect(() => {
+        if (identification) {
+            handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "");
+        }
+    }, [selectedIntellectualProperty?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId !== 2]);
 
 
     const handleChange = (path: string | string[], value: any) => {
@@ -287,12 +298,17 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
         setSubmited(true)
 
         if (!selectedIntellectualProperty?.guaranteeBahtAmount || !selectedIntellectualProperty?.assetBahtAmount
-            || !selectedIntellectualProperty?.intellectualPropertyTypeId || !selectedIntellectualProperty?.intellectualPropertyRequestNumber
-            || !selectedIntellectualProperty?.intellectualPropertyRegisteredNumber
+            || !selectedIntellectualProperty?.intellectualPropertyTypeId
             || !selectedIntellectualProperty?.registeredCountryId
             || !selectedIntellectualProperty?.registraName
         ) {
             return
+        }
+
+        if (selectedIntellectualProperty?.isRegisteredNumber === true) {
+            if (!selectedIntellectualProperty?.intellectualPropertyRequestNumber || !selectedIntellectualProperty?.intellectualPropertyRegisteredNumber) {
+                return;
+            }
         }
 
         if (
@@ -313,7 +329,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
         newBeastOfBurden[editIndex] = selectedIntellectualProperty;
 
         onChange?.(newBeastOfBurden);
-
+        setSubmited(false)
         popupRef.current?.closePopup();
     };
 
@@ -370,14 +386,19 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                 key: "status",
                                 render: (data) => {
                                     if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
-                                        || (data.intellectualPropertyTypeId || 0) == 0 || (data.intellectualPropertyRequestNumber || 0) == 0
-                                        || (data.intellectualPropertyRegisteredNumber || 0) == 0
+                                        || (data.intellectualPropertyTypeId || 0) == 0 
                                         || (data.registeredCountryId || 0) == 0
                                         || (data.registraName || 0) == 0 ||
                                         (
                                             data.intellectualPropertyTypeId === 6 &&
                                             (
                                                 (data.intellectualPropertyTypeOtherDetail || 0) == 0
+                                            )
+                                        ) ||
+                                        (
+                                            data.isRegisteredNumber === true &&
+                                            (
+                                                (data.intellectualPropertyRequestNumber || 0) == 0 || (data.intellectualPropertyRegisteredNumber || 0) == 0
                                             )
                                         )
                                     ) {
@@ -456,7 +477,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                 placeholder="ชนิด/ประเภทสทรัพย์สินทางปัญญาอื่นๆ"
                                 value={selectedIntellectualProperty?.intellectualPropertyTypeOtherDetail ?? ""
                                 }
-                                required
+                                required={Ip}
                                 submited={submited || submitedlist}
                                 disabled={(!Ip) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                 onChange={(val) => handleChange("intellectualPropertyTypeOtherDetail", val)} />
@@ -754,7 +775,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                             value={selectedIntellectualProperty?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
                                             maxLength={51}
                                             onChange={(val) =>
-                                                handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], val)
+                                                handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], val)
                                             }
                                             disabled={((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) || identification}
                                         />

@@ -100,7 +100,7 @@ export const OtherAsset: React.FC<IOtherAssetProps> = ({
         newOtherAsset[editIndex] = selectedOtherAsset;
 
         onChange?.(newOtherAsset);
-
+        setSubmited(false)
         popupRef.current?.closePopup();
     };
     return (

@@ -251,6 +251,18 @@ export const Property: React.FC<IPropertyProps> = ({
         selectedProperty?.otherCreditorAddress?.postalCode,
     ]);
 
+    useEffect(() => {
+        if (!building) {
+            handleChange("propertyBuildingTypeOtherDetail", "");
+        }
+    }, [selectedProperty?.propertyBuildingTypeId === 8]);
+
+    useEffect(() => {
+        if (identification) {
+            handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "");
+        }
+    }, [selectedProperty?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId === 2]);
+
     const [editIndex, setEditIndex] = useState<number | null>(null);
 
     const handleChange = (path: string | string[], value: any) => {
@@ -349,7 +361,6 @@ export const Property: React.FC<IPropertyProps> = ({
         if (
             docType === 8 &&
             (
-                !selectedProperty.buildingRegisteredNumber ||
                 !selectedProperty.buildingName ||
                 !selectedProperty.propertyBuildingTypeId ||
                 (selectedProperty.propertyBuildingTypeId === 8 && !selectedProperty.propertyBuildingTypeOtherDetail)
@@ -374,7 +385,7 @@ export const Property: React.FC<IPropertyProps> = ({
         newProperty[editIndex] = selectedProperty;
 
         onChange?.(newProperty);
-
+        setSubmited(false)
         popupRef.current?.closePopup();
     };
 
@@ -389,7 +400,7 @@ export const Property: React.FC<IPropertyProps> = ({
 
     const building = selectedProperty?.propertyBuildingTypeId === 8
 
-    console.log("s", selectedProperty)
+
 
 
     return (
@@ -502,7 +513,6 @@ export const Property: React.FC<IPropertyProps> = ({
                                         (
                                             docType === 8 &&
                                             (
-                                                (data.buildingRegisteredNumber || 0) == 0 ||
                                                 (data.buildingName || 0) == 0 ||
                                                 (data.propertyBuildingTypeId || 0) == 0
                                             )
@@ -1259,7 +1269,7 @@ export const Property: React.FC<IPropertyProps> = ({
                                     <InputText
                                         placeholder="ประเภทสิ่งก่อสร้างอื่นๆ"
                                         value={selectedProperty?.propertyBuildingTypeOtherDetail ?? undefined}
-                                        required
+                                        required={building}
                                         submited={submited || submitedlist}
                                         disabled={(!building) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                                         onChange={(val) => handleChange("propertyBuildingTypeOtherDetail", val)} />

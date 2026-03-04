@@ -1598,84 +1598,140 @@ const InsuranceregistrationPage: React.FC = () => {
       const idDoc = individual?.identificationDocument;
 
       addRules(errors, [
+        // =====================
+        // พื้นฐาน
+        // =====================
         { key: `${base}.guaranteeBahtAmount`, ok: !!d.guaranteeBahtAmount },
         { key: `${base}.contractDate`, ok: !!d.contractDate },
         { key: `${base}.claimRightAssetQuantity`, ok: !!d.claimRightAssetQuantity },
         { key: `${base}.assetBahtAmount`, ok: !!d.assetBahtAmount },
         { key: `${base}.contractTypeId`, ok: !!d.contractTypeId },
 
-        // กรณี contractTypeId === 2
-        { when: d.contractTypeId === 2, key: `${base}.nonSpecificDebtorDetail`, ok: !!d.nonSpecificDebtorDetail },
-
-        // =========================
-        // บุคคลธรรมดา
-        // =========================
+        // =====================
+        // contractTypeId === 2
+        // =====================
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          when: d.contractTypeId === 2,
+          key: `${base}.nonSpecificDebtorDetail`,
+          ok: !!d.nonSpecificDebtorDetail,
+        },
+
+        // =====================
+        // บุคคลธรรมดา
+        // =====================
+        {
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
           key: `${base}.rightDebtorIndividual.nationalityId`,
           ok: !!individual?.nationalityId,
         },
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
+          key: `${base}.rightDebtorIndividual.firstNameTh`,
+          ok: !!individual?.firstNameTh,
+        },
+        {
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
+          key: `${base}.rightDebtorIndividual.lastNameTh`,
+          ok: !!individual?.lastNameTh,
+        },
+        {
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
+          key: `${base}.rightDebtorIndividual.firstNameEn`,
+          ok: !!individual?.firstNameEn,
+        },
+        {
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
+          key: `${base}.rightDebtorIndividual.lastNameEn`,
+          ok: !!individual?.lastNameEn,
+        },
+
+        // nationality !== 220
+        {
+          when:
+            d.contractTypeId !== 2 &&
+            d.rightDebtorPersonTypeId === 1 &&
+            individual?.nationalityId !== 220,
           key: `${base}.rightDebtorIndividual.identificationDocument.identificationDocumentTypeId`,
           ok: !!idDoc?.identificationDocumentTypeId,
         },
         {
           when:
-            d.contractTypeId === 2 &&
+            d.contractTypeId !== 2 &&
             d.rightDebtorPersonTypeId === 1 &&
-            idDoc?.identificationDocumentTypeId === 2,
-          key: `${base}.rightDebtorIndividual.identificationDocument.identificationDocumentTypeOtherValue`,
-          ok: !!idDoc?.identificationDocumentTypeOtherValue,
-        },
-        {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+            individual?.nationalityId !== 220,
           key: `${base}.rightDebtorIndividual.identificationDocument.value`,
           ok: !!idDoc?.value,
         },
         {
           when:
-            d.contractTypeId === 2 &&
+            d.contractTypeId !== 2 &&
             d.rightDebtorPersonTypeId === 1 &&
-            individual?.nationalityId === 220,
+            individual?.nationalityId !== 220,
           key: `${base}.rightDebtorIndividual.identificationDocument.expiredDate`,
           ok: !!idDoc?.expiredDate,
         },
+
+        // identificationDocumentTypeId === 2
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          when:
+            d.contractTypeId !== 2 &&
+            d.rightDebtorPersonTypeId === 1 &&
+            idDoc?.identificationDocumentTypeId === 2,
+          key: `${base}.rightDebtorIndividual.identificationDocument.identificationDocumentTypeOtherValue`,
+          ok: !!idDoc?.identificationDocumentTypeOtherValue,
+        },
+
+        {
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
           key: `${base}.rightDebtorIndividual.prefixThId`,
           ok: !!individual?.prefixThId,
         },
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 1,
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 1,
           key: `${base}.rightDebtorIndividual.prefixEnId`,
           ok: !!individual?.prefixEnId,
         },
 
-        // =========================
+
+        // =====================
         // นิติบุคคล
-        // =========================
+        // =====================
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 2,
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 2,
           key: `${base}.rightDebtorJuristic.juristicTypeId`,
           ok: !!juristic?.juristicTypeId,
         },
         {
           when:
-            d.contractTypeId === 2 &&
+            d.contractTypeId !== 2 &&
             d.rightDebtorPersonTypeId === 2 &&
             juristic?.juristicTypeId === 10,
           key: `${base}.rightDebtorJuristic.juristicTypeOtherValue`,
           ok: !!juristic?.juristicTypeOtherValue,
         },
         {
-          when: d.contractTypeId === 2 && d.rightDebtorPersonTypeId === 2,
+          when:
+            d.contractTypeId !== 2 &&
+            d.rightDebtorPersonTypeId === 2 &&
+            juristic?.juristicTypeId !== 10,
           key: `${base}.rightDebtorJuristic.registrationNumber`,
           ok: !!juristic?.registrationNumber,
         },
+        {
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 2,
+          key: `${base}.rightDebtorJuristic.juristicNameTh`,
+          ok: !!juristic?.juristicNameTh,
+        },
+        {
+          when: d.contractTypeId !== 2 && d.rightDebtorPersonTypeId === 2,
+          key: `${base}.rightDebtorJuristic.juristicNameEn`,
+          ok: !!juristic?.juristicNameEn,
+        },
+
       ]);
     });
   };
+
 
 
   const validateAssetTree = (errors: string[], list: any[] | undefined) => {
@@ -1737,7 +1793,7 @@ const InsuranceregistrationPage: React.FC = () => {
         { key: `${base}.guaranteeBahtAmount`, ok: !!d.guaranteeBahtAmount },
         { key: `${base}.assetBahtAmount`, ok: !!d.assetBahtAmount },
         { key: `${base}.inventoryGoodsQuantity`, ok: !!d.inventoryGoodsQuantity },
-        { key: `${base}.dbdinventoryGoodsTypeId`, ok: !!d.dbdinventoryGoodsTypeId },
+        { key: `${base}.dbdInventoryGoodsTypeId`, ok: !!d.dbdInventoryGoodsTypeId },
       ]);
 
       // ของเดิมใช้ address?.xxx (ผมคง key ตามเดิม)
@@ -1909,8 +1965,8 @@ const InsuranceregistrationPage: React.FC = () => {
         { key: `${base}.guaranteeBahtAmount`, ok: !!d.guaranteeBahtAmount },
         { key: `${base}.assetBahtAmount`, ok: !!d.assetBahtAmount },
         { key: `${base}.intellectualPropertyTypeId`, ok: !!d.intellectualPropertyTypeId },
-        { key: `${base}.intellectualPropertyRequestNumber`, ok: !!d.intellectualPropertyRequestNumber },
-        { key: `${base}.intellectualPropertyRegisteredNumber`, ok: !!d.intellectualPropertyRegisteredNumber },
+        // { key: `${base}.intellectualPropertyRequestNumber`, ok: !!d.intellectualPropertyRequestNumber },
+        // { key: `${base}.intellectualPropertyRegisteredNumber`, ok: !!d.intellectualPropertyRegisteredNumber },
         { key: `${base}.registeredCountryId`, ok: !!d.registeredCountryId },
         { key: `${base}.registraName`, ok: !!d.registraName },
         {
@@ -1918,6 +1974,17 @@ const InsuranceregistrationPage: React.FC = () => {
           key: `${base}.intellectualPropertyTypeOtherDetail`,
           ok: !!d.intellectualPropertyTypeOtherDetail,
         },
+        {
+          when: d.isRegisteredNumber === true,
+          key: `${base}.intellectualPropertyRequestNumber`,
+          ok: !!d.intellectualPropertyRequestNumber,
+        },
+        {
+          when: d.isRegisteredNumber === true,
+          key: `${base}.intellectualPropertyRegisteredNumber`,
+          ok: !!d.intellectualPropertyRegisteredNumber,
+        }
+
       ]);
     });
   };
@@ -1980,7 +2047,6 @@ const InsuranceregistrationPage: React.FC = () => {
 
         { when: docType === 7, key: `${base}.propertyBuildingTypeId`, ok: !!d.propertyBuildingTypeId },
 
-        { when: docType === 8, key: `${base}.buildingRegisteredNumber`, ok: !!d.buildingRegisteredNumber },
         { when: docType === 8, key: `${base}.buildingName`, ok: !!d.buildingName },
         { when: docType === 8, key: `${base}.propertyBuildingTypeId`, ok: !!d.propertyBuildingTypeId },
 
@@ -2113,236 +2179,6 @@ const InsuranceregistrationPage: React.FC = () => {
 
 
   const { openConfirmDialog } = useDialog();
-  // const handleSave = (saveMode: "save" | "draft" | "cancel" | "reject" | "send approve" | "reject approve" | "save approve") => {
-  //   if (saveMode === "reject") {
-  //     popupRejectRef.current?.openPopup()
-  //     return
-  //   }
-  //   if (saveMode === "reject approve") {
-  //     setRejectDraftReason(undefined)
-  //     popupRejectDraftRef.current?.openPopup()
-  //     return
-  //   }
-  //   openConfirmDialog({
-  //     title: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกัน" :
-  //       saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกัน" :
-  //         saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน" :
-  //           saveMode === "send approve" ? INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ยืนยันส่งคำขอการตรวจสอบสัญญาหลักประกัน" : "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกัน" :
-  //             saveMode === "save approve" ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจ" : "",
-  //     message: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกันใช่หรือไม่ ?" :
-  //       saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
-  //         saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
-  //           saveMode === "send approve" ? INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ยืนยันส่งคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" : "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" :
-  //             saveMode === "save approve" ? (
-  //               true/*pls logic is not legacy*/ ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?" : '<p>ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธรุกิจใช่หรือไม่ ?</p><p>หมายเหตุ : ร่างสัญญาที่ยกเลิกจะกลับไปอยู่สถานะ "รายการรอสร้างสัญญาหลักประกันทางธรุกิจ"</p>'
-  //             ) : "",
-
-  //     onConfirm: () => {
-  //       if (!saveMode) { console.error("Save Mode is missing"); return; }
-  //       showLoading();
-  //       const payload: IRegistrationPayload = {
-  //         request: {
-  //           requestForm: {
-  //             requestFormId:
-  //               (approvalData as IRegistrationGetEditResponse)?.requestFormId ??
-  //               0,
-  //             branchId:
-  //               (approvalData as IRegistrationGetEditResponse)?.branchId ?? 0,
-  //             createDate: approvalData?.dateOfIssue ?? "",
-  //             loanContractDate:
-  //               (creditData as ICreditProps)
-  //                 ?.loanContractDate ?? "",
-  //             loanContractNumber:
-  //               (approvalData as IRegistrationGetEditResponse)
-  //                 ?.loanContractNumber ?? "",
-  //             loanContractDocumentName:
-  //               (creditData as ICreditProps)
-  //                 ?.loanContractDocumentName ?? "",
-  //             guaranteeOfficer:
-  //               (creditData as ICreditProps)
-  //                 ?.guaranteeOfficer ?? "",
-  //             assetItem: policyData,
-  //             createAt:
-  //               (approvalData as IRegistrationGetEditResponse)
-  //                 ?.createAt ?? "",
-  //             dateOfIssue:
-  //               (approvalData as IRegistrationGetEditResponse)
-  //                 ?.dateOfIssue ?? "",
-  //             debtorInfo: debtorData,
-  //             collacteralOwnerInfos: guarantorData || [],
-  //             assignedRm2:
-  //               (insuranceData as IinsuranceProps)
-  //                 ?.assignedRm2,
-  //             witness1:
-  //               (insuranceData as IinsuranceProps)
-  //                 ?.witness1,
-  //           },
-  //         },
-  //       };
-
-  //       if (saveMode === "draft" || saveMode === "cancel" || saveMode === "save approve") {
-  //         let forceMode: "save" | "draft" | "cancel" | "reject" = "draft";
-
-  //         if (saveMode === "save approve") forceMode = "save";
-  //         else if (saveMode === "cancel") forceMode = "cancel";
-  //         else if (saveMode === "draft") forceMode = "draft";
-
-
-
-  //         if (forceMode === "draft" && status === 3) {
-  //           setSubmited(true)
-  //           const errors = validateBeforeSave(forceMode);
-  //           if (errors.length > 0) {
-  //             console.error(errors);
-  //             // hideLoading();
-  //             popupRef.current?.closePopup();
-
-  //             const errorMessage = "กรุณากรอกข้อมูลให้ครบถ้วน";
-
-  //             error({
-  //               message: errorMessage,
-  //             });
-
-  //             hideLoading();
-
-  //             return;
-  //           }
-  //         }
-
-
-  //         RequestFormService.putRegistrationMode(forceMode, payload)
-  //           .then(() => {
-  //             popupRef.current?.closePopup();
-  //             if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
-  //             else {
-  //               success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
-  //             }
-  //             hideLoading();
-  //             setTimeout(() => {
-  //               window.location.reload();
-  //             }, 500)
-  //           })
-  //           .catch((err) => {
-  //             popupRef.current?.closePopup();
-
-  //             const errorMessage =
-  //               err?.response?.data?.message ??
-  //               err?.message ??
-  //               "เกิดข้อผิดพลาดจากระบบ";
-
-  //             error({
-  //               message: errorMessage,
-  //             });
-
-  //             hideLoading();
-  //           });
-  //       } else if (saveMode === "save" || saveMode === "send approve") {
-  //         const forceMode = "save"
-  //         //---
-
-  //         setSubmited(true)
-
-
-
-  //         if (status === 3) {
-
-  //           const errors = validateBeforeSave("draft");
-  //           if (errors.length > 0) {
-  //             console.error(errors);
-  //             // hideLoading();
-  //             popupRef.current?.closePopup();
-
-  //             const errorMessage = "กรุณากรอกข้อมูลให้ครบถ้วน";
-
-  //             error({
-  //               message: errorMessage,
-  //             });
-
-  //             hideLoading();
-  //             return;
-  //           }
-
-  //           RequestFormService.putRegistrationMode("draft", payload)
-  //             .then(() => {
-  //               popupRef.current?.closePopup();
-  //               success({ title: "บันทึกข้อมูลสำเร็จ" });
-  //               hideLoading();
-  //               setTimeout(() => {
-  //                 window.location.reload();
-  //               }, 500)
-  //             })
-  //             .catch((err) => {
-  //               popupRef.current?.closePopup();
-
-  //               const errorMessage =
-  //                 err?.response?.data?.message ??
-  //                 err?.message ??
-  //                 "เกิดข้อผิดพลาดจากระบบ";
-
-  //               error({
-  //                 message: errorMessage,
-  //               });
-
-  //               hideLoading();
-  //             });
-  //         } else {
-
-  //           const errors = validateBeforeSave(forceMode);
-  //           if (errors.length > 0) {
-  //             console.error(errors);
-  //             // hideLoading();
-  //             popupRef.current?.closePopup();
-
-  //             const errorMessage = "กรุณากรอกข้อมูลให้ครบถ้วน";
-
-  //             error({
-  //               message: errorMessage,
-  //             });
-
-  //             hideLoading();
-  //             return;
-  //           }
-
-  //           RequestFormService.putRegistrationMode(forceMode, payload)
-  //             .then(() => {
-  //               popupRef.current?.closePopup();
-  //               success({ title: "บันทึกข้อมูลสำเร็จ" });
-  //               hideLoading();
-  //               if ((status ?? 0) < 3) {
-  //                 setTimeout(() => {
-  //                   window.location.reload();
-  //                 }, 500)
-  //               } else {
-  //                 navigate((forceMode == "save" || INPUT_CONTROL.ENABLED_RM2_APPROVE.includes(status ?? 0)) && !INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) && !INPUT_CONTROL.ENABLED_RM2_CHECKER.includes(status ?? 0) ? '/request-form' : '/maker-checker-task');
-  //               }
-  //               // setTimeout(() => {
-  //               //   window.location.reload();
-  //               // }, 500)
-  //             })
-  //             .catch((err) => {
-  //               popupRef.current?.closePopup();
-
-  //               const errorMessage =
-  //                 err?.response?.data?.message ??
-  //                 err?.message ??
-  //                 "เกิดข้อผิดพลาดจากระบบ";
-
-  //               error({
-  //                 message: errorMessage,
-  //               });
-
-  //               hideLoading();
-  //             });
-  //         }
-
-
-
-
-  //       }
-  //     },
-  //     onClose: () => { },
-  //   });
-  // };
 
   type SaveMode =
     | "save"

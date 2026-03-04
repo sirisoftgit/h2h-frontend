@@ -172,7 +172,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
       }
 
       current[keys[keys.length - 1]] = value;
-      
+
       return updated;
     });
   };
@@ -194,31 +194,20 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
 
 
     const inventoryToSave = {
-    ...selectedInventory,
-    ...(selectedInventory.dbdInventoryGoodsTypeId === 189
-      ? { inventoryGoodsTypeOtherDetail: selectedInventory.cbsInventoryGoodsType ?? "" }
-      : {}),
-  };
+      ...selectedInventory,
+      ...(selectedInventory.dbdInventoryGoodsTypeId === 189
+        ? { inventoryGoodsTypeOtherDetail: selectedInventory.cbsInventoryGoodsType ?? "" }
+        : {}),
+    };
 
     const newInventory = [...value];
-    newInventory[editIndex] = inventoryToSave ;
+    newInventory[editIndex] = inventoryToSave;
 
     onChange?.(newInventory);
-
+    setSubmited(false)
     popupRef.current?.closePopup();
   };
 
-  // const [depositTypeDropDown, setDepositTypeDropDown] = useState<IMockType[]>([
-  //   { value: "001", label: "บัญชีออมทรัพย์" },
-  //   { value: "002", label: "บัญชีเงินฝากประจำ" },
-  //   { value: "003", label: "อื่นๆ" },
-  // ]);
-
-  // const [jointNameDropDown, setJointNameDropDown] = useState<IMockType[]>([
-  //   { value: "001", label: "ชิ้น" },
-  //   { value: "002", label: "อัน" },
-  //   { value: "003", label: "ชุด" },
-  // ]);
 
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
     []
@@ -257,9 +246,9 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
             header="หลักทรัพย์ประเภทสินค้าคงคลัง"
             data={value ?? []}
             columns={[
-              { header: "ชนิด/ประเภท(CBS)", key: "cbsInventoryGoodsType" },
+              { header: "ชนิด/ประเภท (CBS)", key: "cbsInventoryGoodsType" },
               {
-                header: "ชนิด/ประเภท(DBD)", key: "dbdInventoryGoodsTypeId"
+                header: "ชนิด/ประเภท (DBD)", key: "dbdInventoryGoodsTypeId"
                 , render: (row: IAssetItemInventoryGoods) => {
                   const type = inventoryGoodsTypeDropDown.find(
                     (type) => type.inventoryGoodsTypeId === row.dbdInventoryGoodsTypeId
@@ -342,9 +331,9 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
               />
             </BaseForm> */}
 
-            <BaseForm label="ชนิด/ประเภท(CBS)" required>
+            <BaseForm label="ชนิด/ประเภท (CBS)" required>
               <InputText
-                placeholder="ชนิด/ประเภท(CBS)"
+                placeholder="ชนิด/ประเภท (CBS)"
                 value={selectedInventory?.cbsInventoryGoodsType ?? undefined}
                 disabled
               />
@@ -352,14 +341,14 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
 
 
 
-            <BaseForm label="ชนิด/ประเภท(DBD)" required={true}>
+            <BaseForm label="ชนิด/ประเภท (DBD)" required={true}>
               <Dropdown
                 data={inventoryGoodsTypeDropDown}
                 value={selectedInventory?.dbdInventoryGoodsTypeId ?? undefined}
                 onChange={(val) => handleChange("dbdInventoryGoodsTypeId", val)}
                 labelKey="dbdInventoryGoodsTypeName"
                 valueKey="inventoryGoodsTypeId"
-                placeholder="ชนิด/ประเภท(DBD)"
+                placeholder="ชนิด/ประเภท (DBD)"
                 required
                 submited={submited || submitedlist}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}

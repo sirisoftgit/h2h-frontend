@@ -148,6 +148,12 @@ export const Bussiness: React.FC<IBussinessProps> = ({
         setShowForm(!!selectedBussiness?.letterOfConsent);
     }, [selectedBussiness?.letterOfConsent]);
 
+    useEffect(() => {
+        if (!Is) {
+            handleChange(["juristicTypeOtherDetail"], "");
+        }
+    }, [selectedBussiness?.juristicTypeId === 10]);
+
 
 
 
@@ -203,7 +209,7 @@ export const Bussiness: React.FC<IBussinessProps> = ({
         newBussiness[editIndex] = selectedBussiness;
 
         onChange?.(newBussiness);
-
+        setSubmited(false)
         popupRef.current?.closePopup();
     };
 
@@ -316,7 +322,7 @@ export const Bussiness: React.FC<IBussinessProps> = ({
                             <InputText
                                 placeholder="ระบุประเภทนิติบุคคลอื่นๆ"
                                 value={selectedBussiness?.juristicTypeOtherDetail || ""}
-                                onChange={(val) => handleChange("juristicTypeOtherValue", val)}
+                                onChange={(val) => handleChange("juristicTypeOtherDetail", val)}
                                 disabled={((!Is) || (!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
                             />
                         </BaseForm>

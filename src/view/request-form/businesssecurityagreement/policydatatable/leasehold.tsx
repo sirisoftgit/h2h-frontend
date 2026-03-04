@@ -177,6 +177,12 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
       });
   }, [selectedLeasehold?.address?.districtId]);
 
+  // useEffect(() => {
+  //   if (!isDepositOther) {
+  //     handleChange("rentalAssetTypeOtherDetail", "");
+  //   }
+  // }, [selectedLeasehold?.rentalAssetTypeId === 6]);
+
 
   const handleChange = (path: string | string[], value: any) => {
 
@@ -228,7 +234,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
     const newLeasehold = [...value];
     newLeasehold[editIndex] = selectedLeasehold;
     onChange?.(newLeasehold);
-
+    setSubmited(false)
     popupRef.current?.closePopup();
   };
 
@@ -256,7 +262,6 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
 
   const isDepositOther = selectedLeasehold?.rentalAssetTypeId === 6;
 
-  const isrentalContractNumberType = selectedLeasehold?.rentalContractNumberType === "ที่ดินราชพัชดุ";
 
   return (
     <>
@@ -380,7 +385,17 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
               <Dropdown
                 data={rentalAssetTypeDropDown}
                 value={selectedLeasehold?.rentalAssetTypeId ?? undefined}
-                onChange={(e) => handleChange(["rentalAssetTypeId"], e)}
+                onChange={(e, data) => {
+                  const rentalAsset = selectedLeasehold?.rentalAssetTypeId;
+
+                  const newrentalAsset = data ? data.rentalAssetTypeId : undefined;
+
+                  handleChange(["rentalAssetTypeId"], newrentalAsset)
+
+                  if (rentalAsset !== newrentalAsset) {
+                    handleChange("rentalAssetTypeOtherDetail", "")
+                  }
+                }}
                 labelKey="dbdRentalAssetTypeName"
                 valueKey="rentalAssetTypeId"
                 placeholder="ชนิด/ประเภททรัพย์การเช่า"

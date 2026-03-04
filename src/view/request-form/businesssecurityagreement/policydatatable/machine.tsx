@@ -258,7 +258,11 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
       });
   }, [selectedMachine?.address?.districtId]);
 
-
+  // useEffect(() => {
+  //   if (identification) {
+  //     handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "");
+  //   }
+  // }, [selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId === 2]);
 
 
   const [provinceDropDown, setProvinceDropDown] = useState<IProvinceMaster[]>(
@@ -465,7 +469,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
     newMachines[editIndex] = selectedMachine;
 
     onChange?.(newMachines);
-
+    setSubmited(false)
     popupRef.current?.closePopup();
   };
 
@@ -1468,9 +1472,17 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                       <Dropdown
                         data={identificationDropDown}
                         value={selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId ?? undefined}
-                        onChange={(val) =>
-                          handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeId"], val)
-                        }
+                        onChange={(val, data) => {
+                          const identificationDocumentTypeId = selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeId;
+
+                          const newIdentificationDocumentTypeId = data ? data.identificationDocumentTypeId : undefined;
+
+                          handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeId"], newIdentificationDocumentTypeId)
+
+                          if (identificationDocumentTypeId !== newIdentificationDocumentTypeId) {
+                            handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], "")
+                          }
+                        }}
                         labelKey="identificationDocumentTypeTh"
                         valueKey="identificationDocumentTypeId"
                         disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
@@ -1484,7 +1496,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                         value={selectedMachine?.otherCreditorIndividual?.identificationDocument?.identificationDocumentTypeOtherValue ?? undefined}
                         maxLength={51}
                         onChange={(val) =>
-                          handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOthervalue"], val)
+                          handleChange(["otherCreditorIndividual", "identificationDocument", "identificationDocumentTypeOtherValue"], val)
                         }
                         disabled={((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))) || identification}
                       />
