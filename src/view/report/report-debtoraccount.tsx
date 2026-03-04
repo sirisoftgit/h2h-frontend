@@ -99,32 +99,6 @@ const ReportDebtorAccount: React.FC = () => {
         })
     }, []);
 
-    // useEffect(() => {
-    //     const now = dayjs();
-    //     const threeMonthsAgo = now.subtract(3, "month");
-
-    //     setSearch(prev => ({
-    //         ...prev,
-    //         date: [threeMonthsAgo, now],
-    //     }));
-
-    //     const filter: Ifilter = {
-    //         ...(currentSearch ?? {}),
-    //         startDate: DateService.dateThai(threeMonthsAgo.toISOString()),
-    //         endDate: DateService.dateThai(now.toISOString()),
-    //     };
-    //     setCurrentSearch(filter);
-
-    //     const p = {
-    //         ...pagging,
-    //         filter,
-    //     };
-
-    //     setPagging(prev => ({ ...prev, filter }));
-
-    //     handleGetData(p);
-
-    // }, []);
 
     useEffect(() => {
         const range = getDefaultRange();
@@ -166,27 +140,6 @@ const ReportDebtorAccount: React.FC = () => {
         })
     };
 
-    // const handleSearch = (pagging: IPaggingSearch, search?: ISearch) => {
-    //     const filter: Ifilter = {
-    //         startDate: undefined,
-    //         endDate: undefined,
-    //         baacBranchId: search?.baacBranchId,
-    //         baacProvinceOfficeId: search?.baacProvinceOfficeId,
-    //         baacRegionId: search?.baacRegionId,
-    //         assetTypeId: search?.assetTypeId
-    //     }
-    //     if (search?.date[0]) {
-    //         filter.startDate = DateService.dateThai(search?.date[0].toISOString())
-    //     }
-    //     if (search?.date[1]) {
-    //         filter.endDate = DateService.dateThai(search?.date[1].toISOString())
-    //     }
-
-    //     setPagging(pagging);
-    //     if (search) setCurrentSearch(filter);
-    //     handleGetData({ ...pagging, filter: search ? filter : currentSearch });
-    // };
-
     const handleSearch = (p: IPaggingSearch, s?: ISearch) => {
         const base: Ifilter = {
             baacBranchId: s?.baacBranchId,
@@ -220,18 +173,6 @@ const ReportDebtorAccount: React.FC = () => {
     };
 
 
-    // const handleSearchClear = () => {
-    //     setSearch({
-    //         date: [null, null],
-    //         baacBranchId: undefined,
-    //         baacProvinceOfficeId: undefined,
-    //         baacRegionId: undefined,
-    //         assetTypeId: undefined
-    //     });
-    //     const p = { ...pagging, page: 1 };
-    //     setPagging(p);
-    //     handleGetData(p);
-    // }
 
     const handleSearchClear = () => {
         const range = getDefaultRange();

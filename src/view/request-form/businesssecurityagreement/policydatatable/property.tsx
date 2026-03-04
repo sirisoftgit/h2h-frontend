@@ -361,7 +361,6 @@ export const Property: React.FC<IPropertyProps> = ({
         if (
             docType === 8 &&
             (
-                !selectedProperty.buildingRegisteredNumber ||
                 !selectedProperty.buildingName ||
                 !selectedProperty.propertyBuildingTypeId ||
                 (selectedProperty.propertyBuildingTypeId === 8 && !selectedProperty.propertyBuildingTypeOtherDetail)
@@ -514,7 +513,6 @@ export const Property: React.FC<IPropertyProps> = ({
                                         (
                                             docType === 8 &&
                                             (
-                                                (data.buildingRegisteredNumber || 0) == 0 ||
                                                 (data.buildingName || 0) == 0 ||
                                                 (data.propertyBuildingTypeId || 0) == 0
                                             )

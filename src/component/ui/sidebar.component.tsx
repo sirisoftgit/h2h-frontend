@@ -58,6 +58,10 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
         label: "รายงานสถานะคำขอ",
         accessCategoryId: [21],
         href: "/report/report-requeststatus",
+      }, {
+        label: "รายงานสัญญาเงินกู้ที่ยังไม่ดำเนินการจดทะเบียนสัญญาหลักประกันทางธุรกิจ",
+        accessCategoryId: [22],
+        href: "/report/report-unregistered-loan-contract",
       }]
     },
     {
@@ -195,7 +199,11 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
               setActiveSubIndex(submenu.label);
             }
           } else if (submenu.href) {
-            if (currentPath.includes(submenu.href)) {
+            if (
+              currentPath.includes(submenu.href) ||
+              (submenu.href === "/super-checker-assign" &&
+                currentPath.includes("/super-checker-group"))
+            ) {
               setActivePath(submenu.href);
               setActiveSubIndex(submenu.label);
               foundActiveRoute = true;

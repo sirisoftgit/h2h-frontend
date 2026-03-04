@@ -298,12 +298,17 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
         setSubmited(true)
 
         if (!selectedIntellectualProperty?.guaranteeBahtAmount || !selectedIntellectualProperty?.assetBahtAmount
-            || !selectedIntellectualProperty?.intellectualPropertyTypeId || !selectedIntellectualProperty?.intellectualPropertyRequestNumber
-            || !selectedIntellectualProperty?.intellectualPropertyRegisteredNumber
+            || !selectedIntellectualProperty?.intellectualPropertyTypeId
             || !selectedIntellectualProperty?.registeredCountryId
             || !selectedIntellectualProperty?.registraName
         ) {
             return
+        }
+
+        if (selectedIntellectualProperty?.isRegisteredNumber === true) {
+            if (!selectedIntellectualProperty?.intellectualPropertyRequestNumber || !selectedIntellectualProperty?.intellectualPropertyRegisteredNumber) {
+                return;
+            }
         }
 
         if (
@@ -381,14 +386,19 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                                 key: "status",
                                 render: (data) => {
                                     if ((data.guaranteeBahtAmount || 0) == 0 || (data.assetBahtAmount || 0) == 0
-                                        || (data.intellectualPropertyTypeId || 0) == 0 || (data.intellectualPropertyRequestNumber || 0) == 0
-                                        || (data.intellectualPropertyRegisteredNumber || 0) == 0
+                                        || (data.intellectualPropertyTypeId || 0) == 0 
                                         || (data.registeredCountryId || 0) == 0
                                         || (data.registraName || 0) == 0 ||
                                         (
                                             data.intellectualPropertyTypeId === 6 &&
                                             (
                                                 (data.intellectualPropertyTypeOtherDetail || 0) == 0
+                                            )
+                                        ) ||
+                                        (
+                                            data.isRegisteredNumber === true &&
+                                            (
+                                                (data.intellectualPropertyRequestNumber || 0) == 0 || (data.intellectualPropertyRegisteredNumber || 0) == 0
                                             )
                                         )
                                     ) {
