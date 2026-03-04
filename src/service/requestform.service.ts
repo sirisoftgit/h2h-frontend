@@ -1,5 +1,5 @@
 import { IPaggingSearch, IResPagging } from "../model/common.model";
-import { IAssigneeGroup, IListTeam, IMakerCheckerDropdown, IRequestFormDashboard, IRequestFormList, ITeam } from "../model/request-form/dashboard.model";
+import { IAssigneeGroup, IListTeam, IMakerCheckerDropdown, IRequestFormDashboard, IRequestFormList, ITeam, ITeamUpdate } from "../model/request-form/dashboard.model";
 import { IEmployeeProps, IRegistrationCreate } from "../model/request-form/insuranceregistration/insuranceregistration";
 import {
   IAssetItemForCreate,
@@ -131,7 +131,7 @@ const RequestFormService = {
     return api.post(`/api/task-assignment/team`, payload);
   },
 
-  async putTeam(payload: ITeam): Promise<ITeam> {
+  async putTeam(payload: ITeamUpdate): Promise<ITeamUpdate> {
     return api.put(`/api/task-assignment/team`, payload);
   },
 

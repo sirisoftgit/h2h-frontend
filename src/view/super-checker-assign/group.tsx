@@ -15,7 +15,7 @@ import InputText from "../../component/ui/inputtext.component"
 import DataTableEdit from "../../component/ui/datatableedit.component"
 import Dropdown from "../../component/ui/dropdown.component"
 import RequestFormService from "../../service/requestform.service"
-import { IListTeam, IMakerCheckerDropdown, IRequestFormList, ITeam } from "../../model/request-form/dashboard.model"
+import { IListTeam, IMakerCheckerDropdown, IRequestFormList, ITeam, ITeamUpdate } from "../../model/request-form/dashboard.model"
 import TooltipCustom from "../../component/ui/tooltipcustom.component"
 import { InputNumber } from "antd"
 import InputNumberFormat from "../../component/ui/inputnumber.component"
@@ -84,6 +84,7 @@ const GroupAssignTask: React.FC = () => {
         });
 
     interface IMakerRow {
+        memberId?: number,
         assignedMaker?: number
     }
 
@@ -92,6 +93,7 @@ const GroupAssignTask: React.FC = () => {
     ]);
 
     interface ICheckerRow {
+        memberId?: number,
         assignedChecker?: number
     }
 
@@ -252,15 +254,16 @@ const GroupAssignTask: React.FC = () => {
             .then((res) => {
 
                 const team = res.assigneeGroup
-                const makersFromEdit = team.teamMember?.maker ?? []
-                const checkersFromEdit = team.teamMember?.checker ?? []
+
+                const makersFromEdit = team.teamMember?.makerMember ?? []
+                const checkersFromEdit = team.teamMember?.checkerMember ?? []
 
                 setMakerDropdown(prev =>
-                    mergeEmployees(prev, makersFromEdit)
+                    mergeEmployees(prev, makersFromEdit.map(m => m.employee))
                 )
 
                 setCheckerDropdown(prev =>
-                    mergeEmployees(prev, checkersFromEdit)
+                    mergeEmployees(prev, checkersFromEdit.map(c => c.employee))
                 )
 
                 setFormData({
@@ -271,7 +274,8 @@ const GroupAssignTask: React.FC = () => {
                 setMakerData(
                     makersFromEdit.length > 0
                         ? makersFromEdit.map(emp => ({
-                            assignedMaker: emp.employeeId
+                            memberId: emp.memberId,
+                            assignedMaker: emp.employee.employeeId
                         }))
                         : [{ assignedMaker: undefined }]
                 )
@@ -279,7 +283,8 @@ const GroupAssignTask: React.FC = () => {
                 setCheckerData(
                     checkersFromEdit.length > 0
                         ? checkersFromEdit.map(emp => ({
-                            assignedChecker: emp.employeeId
+                            memberId: emp.memberId,
+                            assignedChecker: emp.employee.employeeId
                         }))
                         : [{ assignedChecker: undefined }]
                 )
@@ -351,9 +356,20 @@ const GroupAssignTask: React.FC = () => {
                     })
                     .finally(() => { });
             } else {
-                payload.assigneeGroupName = formData.assigneeGroupName ?? ""
-                payload.maker = selectedMakers
-                payload.checker = selectedCheckers
+
+                const payload: ITeamUpdate = {
+                    assigneeGroupId: formData.assigneeGroupId ?? 0,
+                    assigneeGroupName: formData.assigneeGroupName ?? "",
+               
+                    maker: selectedMakers.map((m , index) => ({
+                        memberId: makerData[index].memberId ?? 0,
+                        employee: m
+                    })),
+                    checker: selectedCheckers.map((c, index) => ({
+                        memberId: checkerData[index].memberId ?? 0,
+                        employee: c
+                    }))
+                }
 
                 RequestFormService.putTeam(payload)
                     .then(() => {

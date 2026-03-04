@@ -140,6 +140,13 @@ export interface IAssigneeGroup {
     assigneeGroup: IAssigneeGroupTeam
 }
 
+export interface ITeamUpdate {
+    assigneeGroupId: number,
+    assigneeGroupName: string,
+    maker: IMakerMaker[],
+    checker: ICheckerMaker[]
+}
+
 export interface IAssigneeGroupTeam {
     teamName: string
     assigneeGroupId: number,
@@ -147,7 +154,17 @@ export interface IAssigneeGroupTeam {
 }
 
 export interface ITeamMember {
-    maker: IEmployee[],
-    checker: IEmployee[]
+    makerMember: IMakerMaker[],
+    checkerMember: ICheckerMaker[]
+}
+
+export interface ICheckerMaker {
+    memberId: number,
+    employee: IEmployee
+}
+
+export interface IMakerMaker {
+    memberId: number,
+    employee: IEmployee
 }
 
