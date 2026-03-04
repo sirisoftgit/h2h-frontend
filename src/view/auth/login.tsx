@@ -86,7 +86,7 @@ export default function LoginPage() {
       } else if (err?.response_data?.change_password_url !== undefined && err.response_data.change_password_url !== "") {
           openConfirmDialog({
             title: "เข้าสู่ระบบผิดพลาด",
-            message: "ไม่สามารถเข้าสู่ระบบได้ เนื่องจากรหัสผ่านหมดอายุ กรุณากดปุ่ม ‘ยืนยัน’ เพื่อดำเนินการเปลี่ยนรหัสผ่าน",
+            message: "ไม่สามารถเข้าสู่ระบบได้ เนื่องจากรหัสผ่านหมดอายุ กรุณากดปุ่ม ‘ยืนยัน’ <br> เพื่อดำเนินการเปลี่ยนรหัสผ่าน <br> หมายเหตุ : กรุณาเปลี่ยนรหัสผ่านภายใน 15 นาที",
             onClose: () => {},
             onConfirm: () => {
               var endpoint: string = err.response_data.change_password_url + `&redirecturl=` + base64LoginPage
