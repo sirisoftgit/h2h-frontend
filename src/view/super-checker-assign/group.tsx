@@ -15,7 +15,7 @@ import InputText from "../../component/ui/inputtext.component"
 import DataTableEdit from "../../component/ui/datatableedit.component"
 import Dropdown from "../../component/ui/dropdown.component"
 import RequestFormService from "../../service/requestform.service"
-import { IListTeam, IMakerCheckerDropdown, IRequestFormList, ITeam, ITeamUpdate } from "../../model/request-form/dashboard.model"
+import { IListTeam, IMakerCheckerDropdown, IRequestFormList, ITeam, ITeamUpdate, IUpdateTeam } from "../../model/request-form/dashboard.model"
 import TooltipCustom from "../../component/ui/tooltipcustom.component"
 import { InputNumber } from "antd"
 import InputNumberFormat from "../../component/ui/inputnumber.component"
@@ -72,7 +72,8 @@ const GroupAssignTask: React.FC = () => {
     const [makerDropdown, setMakerDropdown] = useState<IEmployeeProps[]>([])
     const [checkerDropdown, setCheckerDropdown] = useState<IEmployeeProps[]>([])
 
-    const [mode, setMode] = useState<"add" | "edit">("add");
+    const [mode, setMode] = useState<"add" | "edit" | "view">("add");
+
 
     const [makerCheckerDropdown] =
         useState<IMakerCheckerDropdown>({
@@ -245,8 +246,8 @@ const GroupAssignTask: React.FC = () => {
         return [...dropdown, ...missing]
     }
 
-    const handleEdit = (data: IListTeam) => {
-        setMode("edit")
+    const handleEdit = (data: IListTeam, mode: "edit" | "view") => {
+        setMode(mode)
         setSubmited(false)
         showLoading()
         handleGetDropdown()
@@ -405,8 +406,8 @@ const GroupAssignTask: React.FC = () => {
             if (formDataPercentage.some(item => !item.assigneeGroupId || !item.weightedPercentage)) {
                 return
             }
-        
-            const payload: IListTeam[] = formDataPercentage.map(item => ({
+
+            const payload: IUpdateTeam[] = formDataPercentage.map(item => ({
                 assigneeGroupId: item.assigneeGroupId ?? 0,
                 assigneeGroupName:
                     listteam.find(t => t.assigneeGroupId === item.assigneeGroupId)
@@ -439,6 +440,8 @@ const GroupAssignTask: React.FC = () => {
     );
 
     const remaining = Math.max(0, 100 - totalPercentage);
+
+    const view = mode === "view"
 
 
 
@@ -473,11 +476,11 @@ const GroupAssignTask: React.FC = () => {
                             <DataTable<IListTeam>
                                 showHeader={false}
                                 data={listteam}
-                                showAction
+                                showAction={false}
                                 showEdit
-                                editFunction={handleEdit}
+                                // editFunction={handleEdit}
                                 showDelete
-                                deleteFunction={handleDelete}
+                                // deleteFunction={handleDelete}
                                 columns={[{
                                     header: "ชื่อกลุ่มทีมงาน",
                                     key: "assigneeGroupName",
@@ -487,6 +490,59 @@ const GroupAssignTask: React.FC = () => {
                                     key: "weightedPercentage",
                                     class: "whitespace-nowrap",
                                     render: (row: IListTeam) => row.weightedPercentage ?? ""
+                                },
+                                {
+                                    header: "จัดการ",
+                                    key: "x",
+                                    class: "whitespace-nowrap sticky right-0 bg-[#ffffff]",
+                                    render: (data) => {
+                                        return <div className="flex justify-right ">
+                                            {data.permissionToEdit && <>
+                                                <Button
+                                                    iconSrc="/icons/edit.svg"
+                                                    outline
+                                                    bgColor="GREEN.500"
+                                                    className="!w-[42px] !h-[32px]"
+                                                    onClick={() => handleEdit(data, "edit")}
+                                                />
+                                                <div className="w-[6px]" />
+
+                                                <Button
+                                                    iconSrc="/icons/delete.svg"
+                                                    outline
+                                                    bgColor="RED.500"
+                                                    className="!w-[42px] !h-[32px]"
+                                                    onClick={() =>
+                                                        handleDelete(data)
+                                                    }
+                                                />
+
+                                            </>}
+                                            {!data.permissionToEdit && <>
+                                                <Button
+                                                    iconSrc="/icons/view.svg"
+                                                    outline
+                                                    bgColor="BLUE.500"
+                                                    className="!w-[42px] !h-[32px]"
+                                                    onClick={() => handleEdit(data, "view")}
+                                                />
+
+                                                <div className="w-[6px]" />
+
+                                                <Button
+                                                    iconSrc="/icons/delete.svg"
+                                                    outline
+                                                    bgColor="RED.500"
+                                                    className="!w-[42px] !h-[32px]"
+                                                    onClick={() =>
+                                                        handleDelete(data)
+                                                    }
+                                                />
+
+                                            </>}
+
+                                        </div>
+                                    }
                                 }]}
                                 showPagging={false}
                                 rowColor={"#E5E8EB"}
@@ -549,6 +605,7 @@ const GroupAssignTask: React.FC = () => {
                                         onChange={(e) => handleChange("assigneeGroupName", e)}
                                         required
                                         submited={submited}
+                                        disabled={view}
                                         forceErrorMessage={errorMessage.assigneeGroupName}
                                     />
                                 </BaseForm>
@@ -569,7 +626,8 @@ const GroupAssignTask: React.FC = () => {
                                             />
                                         </div>
                                     }
-                                    showAction
+                                    showCustomButton={!view}
+                                    showAction={!view}
                                     showDelete
                                     deleteFunction={(row, index) => {
                                         setMakerData(prev => {
@@ -619,6 +677,7 @@ const GroupAssignTask: React.FC = () => {
                                                                 return buffer
                                                             })
                                                         }}
+                                                        disabled={view}
                                                         required
                                                         submited={submited}
                                                         labelKey={"employeeName"}
@@ -645,10 +704,12 @@ const GroupAssignTask: React.FC = () => {
                                                 onClick={() => {
                                                     Checker()
                                                 }}
+
                                             />
                                         </div>
                                     }
-                                    showAction
+                                    showCustomButton={!view}
+                                    showAction={!view}
                                     showDelete
                                     deleteFunction={(row, index) => {
                                         setCheckerData(prev => {
@@ -699,6 +760,7 @@ const GroupAssignTask: React.FC = () => {
                                                                 return buffer
                                                             })
                                                         }}
+                                                        disabled={view}
                                                         required
                                                         submited={submited}
                                                         labelKey={"employeeName"}
@@ -714,21 +776,28 @@ const GroupAssignTask: React.FC = () => {
                         </div>
                         <div className="flex mt-6 space-x-4 mx-2 mb-4">
                             <div className="ml-auto flex space-x-4">
-                                <Button
-                                    text="ยกเลิก"
-                                    bgColor={`${COLORS.BLACK[500]}`}
-                                    textColor="white"
-                                    className="p-[12px] text-[16px]"
-                                    onClick={() => {
+                                <BaseForm>
+                                    <Button
+                                        text="ยกเลิก"
+                                        bgColor={`${COLORS.BLACK[500]}`}
+                                        textColor="white"
+                                        className="p-[12px] text-[16px]"
+                                        onClick={() => {
 
-                                        popupRef.current?.closePopup();
-                                    }}
-                                />
-                                <Button
-                                    text="บันทึก"
-                                    className="p-[12px] text-[16px]  min-w-[100px]"
-                                    onClick={() => handleSave("team")}
-                                />
+                                            popupRef.current?.closePopup();
+                                        }}
+                                    />
+                                </BaseForm>
+                                {!view && (
+                                    <BaseForm>
+                                        <Button
+                                            text="บันทึก"
+                                            className="p-[12px] text-[16px]  min-w-[100px]"
+                                            onClick={() => handleSave("team")}
+                                        />
+                                    </BaseForm>
+                                )}
+
                             </div>
                         </div>
                     </div>

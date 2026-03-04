@@ -126,6 +126,14 @@ export interface ITeam {
 export interface IListTeam {
     assigneeGroupId: number,
     assigneeGroupName: string,
+    permissionToEdit: boolean,
+    weightedPercentage?: number,
+    teamMember: IMemberTeam[]
+}
+
+export interface IUpdateTeam {
+    assigneeGroupId: number,
+    assigneeGroupName: string,
     weightedPercentage?: number,
     teamMember: IMemberTeam[]
 }

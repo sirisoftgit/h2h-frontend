@@ -24,6 +24,7 @@ interface IDataTableEditProps<T> {
     header?: string;
     addButtonText?: string;
     customButton?: React.ReactNode;
+    showCustomButton?: boolean;
 
     showAdd?: boolean;
     addFunction?: () => void;
@@ -51,6 +52,7 @@ export default function DataTableEdit<
     header = "",
     addButtonText = "เพิ่ม",
     customButton = <></>,
+    showCustomButton = true,
     showAdd = false,
     addFunction = () => { },
     showDelete = false,
@@ -140,7 +142,7 @@ export default function DataTableEdit<
                             </div>
                         )}
 
-                        {customButton}
+                        {showCustomButton && customButton}
                     </div>
                 </div>
 
