@@ -35,6 +35,10 @@ interface IDataTableEditProps<T> {
 
     errorMessages?: any[],
     disableRowKey?: keyof T
+
+    hideBorder?: boolean;
+    hideActionHeader?: boolean;
+    headerClassName?: string;
 }
 
 export default function DataTableEdit<
@@ -54,7 +58,10 @@ export default function DataTableEdit<
     submited = false,
     disabled = false,
     errorMessages = undefined,
-    disableRowKey = undefined
+    disableRowKey = undefined,
+    hideBorder = false,
+    hideActionHeader = false,
+    headerClassName = "font-medium",
 }: IDataTableEditProps<T>) {
 
     const getDisabled = (col: any, row: T, rowIndex: number) => {
@@ -114,7 +121,7 @@ export default function DataTableEdit<
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
             <div className="w-full bg-white rounded-lg">
                 <div className="flex flex-row justify-between items-center gap-3 bg-white p-4 rounded-t-lg  ">
-                    <h2 className="text-[16px] font-medium text-gray-800 text-left ">
+                    <h2 className={`text-[16px]  text-gray-800 text-left ${headerClassName}`}>
                         {header}
                     </h2>
 
@@ -140,7 +147,11 @@ export default function DataTableEdit<
                 <div className="overflow-x-auto">
                     <table className="w-full table-auto border-collapse rounded-lg overflow-hidden text-sm sm:text-base">
                         <thead>
-                            <tr className="bg-white text-gray-700 border-b border-t">
+                            <tr
+                                className={`bg-white text-gray-700 ${hideBorder ? "" : "border-b border-t"
+                                    }`}
+                            >
+
                                 {columns.map((col, i) => (
                                     <th
                                         key={i}
@@ -156,7 +167,9 @@ export default function DataTableEdit<
                                     </th>
                                 ))}
                                 {showAction && (
-                                    <th className="text-center py-3 px-4">จัดการ</th>
+                                    <th className="text-center py-3 px-4">
+                                        {!hideActionHeader && "จัดการ"}
+                                    </th>
                                 )}
                             </tr>
                         </thead>
@@ -165,7 +178,8 @@ export default function DataTableEdit<
                             {data.map((row, index) => (
                                 <tr
                                     key={index}
-                                    className="border-b bg-white hover:bg-gray-50 transition"
+                                    className={`bg-white hover:bg-gray-50 transition ${hideBorder ? "" : "border-b"
+                                        }`}
                                 >
                                     {columns.map((col, i) => (
                                         // <td

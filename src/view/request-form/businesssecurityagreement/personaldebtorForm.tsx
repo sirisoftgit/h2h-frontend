@@ -261,7 +261,18 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
             data={juristicTypeDropDown}
             placeholder="ประเภทนิติบุคคล"
             value={value.juristicInfo?.juristicTypeId}
-            onChange={(e) => handleChange(["juristicInfo", "juristicTypeId"], e)}
+            onChange={(e, data) => {
+              const juristicType = value.juristicInfo?.juristicTypeId;
+
+              const nextJuristicType = data ? data.juristicTypeId : undefined;
+
+              handleChange(["juristicInfo", "juristicTypeId"], nextJuristicType)
+
+              if (juristicType !== nextJuristicType) {
+                handleChange(["juristicInfo", "juristicTypeOtherValue"], undefined);
+              }
+            }
+            }
             labelKey="juristicName"
             valueKey="juristicTypeId"
             required

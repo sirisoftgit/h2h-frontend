@@ -345,7 +345,7 @@ export const Ship: React.FC<IShipProps> = ({
         newShip[editIndex] = selectedShip;
 
         onChange?.(newShip);
-
+        setSubmited(false)
         popupRef.current?.closePopup();
     };
 

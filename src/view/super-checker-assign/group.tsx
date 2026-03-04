@@ -1,0 +1,849 @@
+import { useNavigate } from "react-router-dom"
+import { Button } from "../../component/ui/button.component"
+import DataTable from "../../component/ui/datatable.component"
+import Layout from "../../component/ui/layout.component"
+import PanelCustomHeader from "../../component/ui/panelcustomheader.component"
+import { COLORS } from "../../const/color.const"
+import { REQUEST_FORM_STATUS_HTML } from "../../const/requestform-status.html-const"
+import PopupDialog, { IPopupRef } from "../../component/ui/popupdialog.component"
+import { useEffect, useRef, useState } from "react"
+import { useLoading } from "../../component/ui/loading.component"
+import { useToast } from "../../component/ui/toastnotify.component"
+import { IEmployeeProps } from "../../model/request-form/insuranceregistration/insuranceregistration"
+import BaseForm from "../../component/ui/baseform.component"
+import InputText from "../../component/ui/inputtext.component"
+import DataTableEdit from "../../component/ui/datatableedit.component"
+import Dropdown from "../../component/ui/dropdown.component"
+import RequestFormService from "../../service/requestform.service"
+import { IListTeam, IMakerCheckerDropdown, IRequestFormList, ITeam, ITeamUpdate } from "../../model/request-form/dashboard.model"
+import TooltipCustom from "../../component/ui/tooltipcustom.component"
+import { InputNumber } from "antd"
+import InputNumberFormat from "../../component/ui/inputnumber.component"
+import { IEmployee } from "../../model/employee.model"
+import { IPaggingSearch } from "../../model/common.model"
+import { useDialog } from "../../component/ui/dialog.component"
+
+interface IFormData {
+    assigneeGroupId?: number
+    weightedPercentage?: number
+    assigneeGroupName?: string
+}
+
+// interface IFormDataPercentage {
+
+// }
+
+interface IErrorMessage {
+    assigneeGroupId?: number
+    weightedPercentage?: number
+    assigneeGroupName?: string
+    // cbsProductTypeMaster?: {
+    //     cbsProductTypeCode?: string
+    //     cbsProductTypeName?: string
+    // }[]
+}
+
+
+
+
+const GroupAssignTask: React.FC = () => {
+
+    const popupRef = useRef<IPopupRef>(null);
+    const popupRef2 = useRef<IPopupRef>(null);
+    const navigate = useNavigate();
+    const { showLoading, hideLoading } = useLoading();
+    const { success, error } = useToast();
+    const [submited, setSubmited] = useState<boolean>(false)
+    const [formData, setFormData] = useState<IFormData>({
+        assigneeGroupName: undefined
+    });
+    const { openConfirmDialog } = useDialog();
+
+    const [listteam, setListTeam] = useState<IListTeam[]>([]);
+
+    const [formDataPercentage, setFormDataPercentage] = useState<IFormData[]>([
+        {
+            assigneeGroupId: undefined,
+            weightedPercentage: undefined
+        }
+    ]);
+
+
+    const [makerDropdown, setMakerDropdown] = useState<IEmployeeProps[]>([])
+    const [checkerDropdown, setCheckerDropdown] = useState<IEmployeeProps[]>([])
+
+    const [mode, setMode] = useState<"add" | "edit">("add");
+
+    const [makerCheckerDropdown] =
+        useState<IMakerCheckerDropdown>({
+            selectedCheckerCode: [],
+            selectedMakerCode: [],
+            superchcekerOrgId: "",
+            maker: [],
+            checker: []
+        });
+
+    interface IMakerRow {
+        memberId?: number,
+        assignedMaker?: number
+    }
+
+    const [makerData, setMakerData] = useState<IMakerRow[]>([
+        { assignedMaker: undefined }
+    ]);
+
+    interface ICheckerRow {
+        memberId?: number,
+        assignedChecker?: number
+    }
+
+    const [checkerData, setCheckerData] = useState<ICheckerRow[]>([
+        { assignedChecker: undefined }
+    ]);
+
+    const [pagging, setPagging] = useState<IPaggingSearch>({
+        page: 1,
+        size: 20,
+    });
+
+
+    const [errorMessage, setErrorMessage] = useState<IErrorMessage>({})
+
+    const handleGetData = (pagging: IPaggingSearch) => {
+        showLoading();
+        RequestFormService.getSomeTeam(pagging)
+            .then((res) => {
+                setListTeam(res);
+                hideLoading();
+            })
+            .catch((err) => {
+                hideLoading();
+                error({ title: err.error });
+            })
+    };
+
+    useEffect(() => {
+        handleGetData(pagging);
+    }, [])
+
+    const handleGetDataTeamPercentage = () => {
+        showLoading();
+        RequestFormService.GetTeamWithWorkload()
+            .then((res) => {
+                setFormDataPercentage(
+                    res.length > 0
+                        ? res.map((item: any) => ({
+                            assigneeGroupId: item.assigneeGroupId,
+                            weightedPercentage: item.weightedPercentage
+                        }))
+                        : [{
+                            assigneeGroupId: undefined,
+                            weightedPercentage: undefined
+                        }]
+                )
+                hideLoading();
+            })
+            .catch((err) => {
+                hideLoading();
+                error({ title: err.error });
+            })
+    };
+
+    const handleGetDropdown = () => {
+        showLoading()
+        RequestFormService.getTeamMakerCheckerDropdown(makerCheckerDropdown).then(res => {
+            setMakerDropdown(res.maker)
+            setCheckerDropdown(res.checker)
+            hideLoading()
+        }).catch((err) => {
+            error({ title: err.error })
+            hideLoading();
+        })
+    }
+    // useEffect(() => {
+    //     handleGetDropdown();
+    // }, [])
+
+
+    const handleChange = (key: keyof IFormData, value: any) => {
+        setFormData((prev) => ({ ...prev, [key]: value }));
+        if (errorMessage[key]) {
+            setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
+        }
+    };
+
+    const handleAddTeam = () => {
+        setMode("add")
+        setErrorMessage({})
+        handleGetDropdown()
+        setSubmited(false)
+        setFormData({
+            assigneeGroupName: undefined
+        })
+        setMakerData([{ assignedMaker: undefined }])
+        setCheckerData([{ assignedChecker: undefined }])
+        popupRef.current?.openPopup();
+    }
+
+    const handleAddPercentage = () => {
+        setErrorMessage({})
+        handleGetDataTeamPercentage()
+        setSubmited(false)
+        popupRef2.current?.openPopup();
+    }
+
+    const Marker = () => {
+        setMakerData(prev => [
+            ...prev,
+            {
+                assignedMaker: undefined,
+            }
+        ])
+    }
+
+    const Checker = () => {
+        setCheckerData(prev => [
+            ...prev,
+            {
+                assignedChecker: undefined
+            }
+        ])
+    }
+
+    const selectedMakers: IEmployee[] = makerData
+        .map(row =>
+            makerDropdown.find(
+                e => e.employeeId === row.assignedMaker
+            )
+        )
+        .filter(Boolean) as IEmployee[];
+
+    const selectedCheckers: IEmployee[] = checkerData
+        .map(row =>
+            checkerDropdown.find(
+                e => e.employeeId === row.assignedChecker
+            )
+        )
+        .filter(Boolean) as IEmployee[];
+
+    const handleReset = () => {
+        const p = { ...pagging, page: 1 };
+        setPagging(p);
+        handleGetData(p);
+        // handleGetDropdown()
+    };
+
+    const mergeEmployees = (
+        dropdown: IEmployeeProps[],
+        employees: IEmployeeProps[]
+    ): IEmployeeProps[] => {
+
+        const missing = employees.filter(emp =>
+            !dropdown.some(d => d.employeeId === emp.employeeId)
+        )
+
+        return [...dropdown, ...missing]
+    }
+
+    const handleEdit = (data: IListTeam) => {
+        setMode("edit")
+        setSubmited(false)
+        showLoading()
+        handleGetDropdown()
+        RequestFormService.GetEditTeam(data.assigneeGroupId)
+            .then((res) => {
+
+                const team = res.assigneeGroup
+
+                const makersFromEdit = team.teamMember?.makerMember ?? []
+                const checkersFromEdit = team.teamMember?.checkerMember ?? []
+
+                setMakerDropdown(prev =>
+                    mergeEmployees(prev, makersFromEdit.map(m => m.employee))
+                )
+
+                setCheckerDropdown(prev =>
+                    mergeEmployees(prev, checkersFromEdit.map(c => c.employee))
+                )
+
+                setFormData({
+                    assigneeGroupId: data.assigneeGroupId,
+                    assigneeGroupName: team.teamName
+                })
+
+                setMakerData(
+                    makersFromEdit.length > 0
+                        ? makersFromEdit.map(emp => ({
+                            memberId: emp.memberId,
+                            assignedMaker: emp.employee.employeeId
+                        }))
+                        : [{ assignedMaker: undefined }]
+                )
+
+                setCheckerData(
+                    checkersFromEdit.length > 0
+                        ? checkersFromEdit.map(emp => ({
+                            memberId: emp.memberId,
+                            assignedChecker: emp.employee.employeeId
+                        }))
+                        : [{ assignedChecker: undefined }]
+                )
+
+                popupRef.current?.openPopup()
+            })
+            .catch((err) => {
+                error({ title: err.error })
+            })
+            .finally(() => {
+                hideLoading()
+            })
+    }
+
+    //ล้างค่า Edid
+
+    const handleDelete = (data: IListTeam) => {
+        openConfirmDialog({
+            title: "ยืนยันการลบข้อมูล",
+            message: "ยืนยันการลบข้อมูลใช่หรือไม่ ?",
+            onConfirm: () => {
+                showLoading();
+                RequestFormService.DeleteTeam(data.assigneeGroupId)
+                    .then(() => {
+                        success({ title: "ลบข้อมูลสำเร็จ" })
+                        handleReset();
+                        hideLoading()
+                    })
+                    .catch((err) => {
+                        error({ title: err.error })
+                        setErrorMessage({ ...err.message })
+                        hideLoading();
+                    })
+            },
+            onClose: () => { }
+        })
+    };
+
+    const handleSave = (separate: string) => {
+
+        setSubmited(true)
+
+        if (separate === "team") {
+            if (!formData.assigneeGroupName || selectedMakers.length === 0 || selectedCheckers.length === 0) {
+                return
+            }
+
+            showLoading();
+
+            const payload: ITeam = {
+                assigneeGroupId: formData.assigneeGroupId ?? 0,
+                assigneeGroupName: formData.assigneeGroupName ?? "",
+                maker: selectedMakers,
+                checker: selectedCheckers
+            }
+
+            if (mode === "add") {
+                RequestFormService.postTeam(payload)
+                    .then(() => {
+                        success({ title: "บันทึกสำเร็จ" })
+                        hideLoading();
+                        popupRef.current?.closePopup();
+                        handleReset()
+                    })
+                    .catch(err => {
+                        error({ title: err.error })
+                        setErrorMessage({ ...err.message })
+                        hideLoading()
+                    })
+                    .finally(() => { });
+            } else {
+
+                const payload: ITeamUpdate = {
+                    assigneeGroupId: formData.assigneeGroupId ?? 0,
+                    assigneeGroupName: formData.assigneeGroupName ?? "",
+               
+                    maker: selectedMakers.map((m , index) => ({
+                        memberId: makerData[index].memberId ?? 0,
+                        employee: m
+                    })),
+                    checker: selectedCheckers.map((c, index) => ({
+                        memberId: checkerData[index].memberId ?? 0,
+                        employee: c
+                    }))
+                }
+
+                RequestFormService.putTeam(payload)
+                    .then(() => {
+                        success({ title: "บันทึกสำเร็จ" })
+                        hideLoading();
+                        popupRef.current?.closePopup();
+                        handleReset()
+                    })
+                    .catch(err => {
+                        error({ title: err.error })
+                        setErrorMessage({ ...err.message })
+                        hideLoading()
+                    })
+                    .finally(() => { });
+            }
+        } else {
+            const payload: IListTeam[] = formDataPercentage.map(item => ({
+                assigneeGroupId: item.assigneeGroupId ?? 0,
+                assigneeGroupName:
+                    listteam.find(t => t.assigneeGroupId === item.assigneeGroupId)
+                        ?.assigneeGroupName ?? "",
+                WeightedPercentage: item.weightedPercentage,
+                teamMember: []
+            }))
+
+            RequestFormService.Workload(payload)
+                .then(() => {
+                    success({ title: "บันทึกสำเร็จ" })
+                    hideLoading();
+                    popupRef2.current?.closePopup();
+                    handleReset()
+                })
+                .catch(err => {
+                    error({ title: err.error })
+                    setErrorMessage({ ...err.message })
+                    hideLoading()
+                })
+                .finally(() => { });
+        }
+
+    }
+
+
+    const totalPercentage = formDataPercentage.reduce(
+        (sum, item) => sum + Number(item.weightedPercentage ?? 0),
+        0
+    );
+
+    const remaining = Math.max(0, 100 - totalPercentage);
+
+
+
+    return (
+        <div>
+            <Layout header="กลุ่มทีมงาน">
+                <div className="space-y-8">
+                    <PanelCustomHeader header="กลุ่มทีมงาน" defaultOpen={true}
+                        render={() => {
+                            return <>
+                                <div className="flex gap-3">
+                                    <div className="w-[90px] h-[40px]">
+                                        <Button
+                                            text="จัดการ %"
+                                            outline
+                                            onClick={handleAddPercentage}
+                                        />
+                                    </div>
+
+                                    <div className="w-[80px] h-[40px]">
+                                        <Button
+                                            text="เพิ่มกลุ่ม"
+                                            outline
+                                            onClick={handleAddTeam}
+                                        />
+                                    </div>
+                                </div>
+
+                            </>
+                        }}>
+                        <div className="w-full">
+                            <DataTable<IListTeam>
+                                showHeader={false}
+                                data={listteam}
+                                showAction
+                                showEdit
+                                editFunction={handleEdit}
+                                showDelete
+                                deleteFunction={handleDelete}
+                                columns={[{
+                                    header: "ชื่อกลุ่มทีมงาน",
+                                    key: "assigneeGroupName",
+                                    class: "whitespace-nowrap",
+                                }, {
+                                    header: "เปอร์เซ็นต์การรับงาน (%)",
+                                    key: "weightedPercentage",
+                                    class: "whitespace-nowrap",
+                                    render: (row: IListTeam) => row.weightedPercentage ?? ""
+                                }]}
+                                showPagging={false}
+                                rowColor={"#E5E8EB"}
+                                renderChildren={true}
+                                customRenderChildren={(team) => {
+                                    const makers = team.teamMember
+                                        ?.map((item: any) => item.maker)
+                                        .filter((name: string) => name);
+
+                                    const checkers = team.teamMember
+                                        ?.map((item: any) => item.checker)
+                                        .filter((name: string) => name);
+
+                                    return (
+                                        <div className="w-full text-sm sm:text-base">
+
+                                            <div className="bg-[#EEF0F2] font-semibold py-3 px-20">
+                                                ชื่อผู้รับผิดชอบ Maker
+                                            </div>
+                                            <div className="bg-[#F6F7F8]">
+                                                {makers.map((name: string, index: number) => (
+                                                    <div key={index} className="py-3 px-20 border-b border-[#EEF0F2]">
+                                                        {name}
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            <div className="bg-[#EEF0F2] font-semibold py-3 px-20 ">
+                                                ชื่อผู้รับผิดชอบ Checker
+                                            </div>
+                                            <div className="bg-[#F6F7F8]">
+                                                {checkers.map((name: string, index: number) => (
+                                                    <div key={index} className="py-3 px-20 border-b border-[#EEF0F2]">
+                                                        {name}
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                        </div>
+                                    );
+                                }}
+                            />
+                        </div>
+                    </PanelCustomHeader>
+
+
+                </div>
+                <PopupDialog
+                    header={"กลุ่มทีมงาน"}
+                    ref={popupRef}
+                    onClose={() => { }}
+                >
+                    <div className="w-full px-4 pb-4">
+                        <div>
+                            <div className="max-w-[1000px]">
+                                <BaseForm label="ชื่อกลุ่มทีมงาน" required={true}>
+                                    <InputText
+                                        placeholder="ชื่อกลุ่มทีมงาน"
+                                        value={formData.assigneeGroupName}
+                                        onChange={(e) => handleChange("assigneeGroupName", e)}
+                                        required
+                                        submited={submited}
+                                        forceErrorMessage={errorMessage.assigneeGroupName}
+                                    />
+                                </BaseForm>
+                            </div>
+                            <div className="w-full">
+                                <DataTableEdit
+                                    header="ชื่อผู้รับผิดชอบ Maker"
+                                    headerClassName="font-semibold"
+                                    showAdd={false}
+                                    customButton={
+                                        <div className="w-[100px] h-[40px]">
+                                            <Button
+                                                text="เพิ่มรายชื่อ"
+                                                outline
+                                                onClick={() => {
+                                                    Marker()
+                                                }}
+                                            />
+                                        </div>
+                                    }
+                                    showAction
+                                    showDelete
+                                    deleteFunction={(row, index) => {
+                                        setMakerData(prev => {
+                                            const buffer = [...prev]
+                                            buffer.splice(index, 1)
+                                            return buffer
+                                        })
+                                    }}
+                                    onChange={(newRow, index) => {
+                                        setMakerData((prev) => {
+                                            const buffer = [...prev];
+                                            buffer[index] = newRow;
+                                            return buffer;
+                                        });
+                                    }}
+                                    data={makerData}
+                                    columns={[{
+                                        header: "ชื่อผู้รับผิดชอบ",
+                                        key: "assignedMaker",
+                                        required: true,
+                                        class: "font-semibold whitespace-nowrap min-w-[200px]",
+                                        placeHolder: "ชื่อผู้รับผิดชอบ",
+                                        maxLength: 51,
+                                        type: "custom",
+                                        render: (data, index) => {
+
+                                            const selectedMakers = makerData
+                                                .map(item => item.assignedMaker)
+                                                .filter(Boolean)
+
+                                            // 2️⃣ กรอง dropdown
+                                            const filteredDropdown = makerDropdown.filter(item =>
+                                                !selectedMakers.includes(item.employeeId) ||
+                                                item.employeeId === data.assignedMaker
+                                            )
+
+                                            return (
+                                                <div className="px-2 font-medium">
+                                                    <Dropdown
+                                                        data={filteredDropdown}
+                                                        value={data.assignedMaker}
+                                                        placeholder="ชื่อผู้รับผิดชอบ"
+                                                        onChange={(value) => {
+                                                            setMakerData(prev => {
+                                                                const buffer = [...prev]
+                                                                buffer[index].assignedMaker = value as number
+                                                                return buffer
+                                                            })
+                                                        }}
+                                                        labelKey={"employeeName"}
+                                                        valueKey={"employeeId"}
+                                                    />
+                                                </div>
+                                            )
+                                        }
+                                    }]}
+                                    submited={submited}
+                                />
+                            </div>
+                            <div className="w-full font-semibold">
+                                <DataTableEdit
+                                    header="ชื่อผู้รับผิดชอบ Checker"
+                                    headerClassName="font-semibold"
+                                    addButtonText="เพิ่มรายชื่อ"
+                                    showAdd={false}
+                                    customButton={
+                                        <div className="w-[100px] h-[40px]">
+                                            <Button
+                                                text="เพิ่มรายชื่อ"
+                                                outline
+                                                onClick={() => {
+                                                    Checker()
+                                                }}
+                                            />
+                                        </div>
+                                    }
+                                    showAction
+                                    showDelete
+                                    deleteFunction={(row, index) => {
+                                        setCheckerData(prev => {
+                                            const buffer = [...prev]
+                                            buffer.splice(index, 1)
+                                            return buffer
+                                        })
+                                    }}
+                                    onChange={(newRow, index) => {
+                                        setCheckerData((prev) => {
+                                            const buffer = [...prev];
+                                            buffer[index] = newRow;
+                                            return buffer;
+                                        });
+                                    }}
+                                    data={checkerData}
+                                    columns={[{
+                                        header: "ชื่อผู้รับผิดชอบ",
+                                        key: "assignedChecker",
+                                        required: true,
+                                        class: "font-semibold whitespace-nowrap min-w-[200px]",
+                                        placeHolder: "ชื่อผู้รับผิดชอบ",
+                                        maxLength: 51,
+                                        type: "custom",
+                                        render: (data, index) => {
+
+                                            // 1️⃣ เอาค่า assignedChecker ของทุกแถว
+                                            const selectedCheckers = checkerData
+                                                .map(item => item.assignedChecker)
+                                                .filter(Boolean)
+
+                                            // 2️⃣ กรอง dropdown
+                                            const filteredDropdown = checkerDropdown.filter(item =>
+                                                !selectedCheckers.includes(item.employeeId) ||
+                                                item.employeeId === data.assignedChecker // อนุญาตให้แถวตัวเองยังเห็นค่าเดิม
+                                            )
+
+                                            return (
+                                                <div className="px-2 font-medium">
+                                                    <Dropdown
+                                                        data={filteredDropdown}
+                                                        value={data.assignedChecker}
+                                                        placeholder="ชื่อผู้รับผิดชอบ"
+                                                        onChange={(value) => {
+                                                            setCheckerData(prev => {
+                                                                const buffer = [...prev]
+                                                                buffer[index].assignedChecker = value as number
+                                                                return buffer
+                                                            })
+                                                        }}
+                                                        labelKey={"employeeName"}
+                                                        valueKey={"employeeId"}
+                                                    />
+                                                </div>
+                                            )
+                                        }
+                                    }]}
+                                    submited={submited}
+                                />
+                            </div>
+                        </div>
+                        <div className="flex mt-6 space-x-4 mx-2 mb-4">
+                            <div className="ml-auto flex space-x-4">
+                                <Button
+                                    text="ยกเลิก"
+                                    bgColor={`${COLORS.BLACK[500]}`}
+                                    textColor="white"
+                                    className="p-[12px] text-[16px]"
+                                    onClick={() => {
+
+                                        popupRef.current?.closePopup();
+                                    }}
+                                />
+                                <Button
+                                    text="บันทึก"
+                                    className="p-[12px] text-[16px]  min-w-[100px]"
+                                    onClick={() => handleSave("team")}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                </PopupDialog>
+
+                <PopupDialog
+                    header={"เปอร์เซ็นต์กลุ่ม"}
+                    ref={popupRef2}
+                    onClose={() => { }}
+                >
+                    <div className="w-full px-4 pb-4">
+                        <div>
+                            <div className="flex justify-end gap-3 mr-2">
+                                <div >
+                                    <h2 className="text-[14px] font-medium text-gray-800 text-left mt-2.5">
+                                        เปอร์เซ็นต์คงเหลือ : {remaining}
+
+                                    </h2>
+                                </div>
+                                <div className="w-[80px] h-[40px]">
+                                    <Button
+                                        text="เพิ่มกลุ่ม"
+                                        outline
+                                        onClick={() => {
+                                            setFormDataPercentage(prev => [
+                                                ...prev,
+                                                { assigneeGroupId: undefined, weightedPercentage: undefined }
+                                            ]);
+                                        }}
+                                    />
+                                </div>
+
+                            </div>
+                            {formDataPercentage.map((item, index) => {
+                                const selectedGroupIds = formDataPercentage
+                                    .map(row => row.assigneeGroupId)
+                                    .filter(Boolean)
+
+                                // 2️⃣ กรอง dropdown
+                                const filteredDropdown = listteam.filter(team =>
+                                    !selectedGroupIds.includes(team.assigneeGroupId) ||
+                                    team.assigneeGroupId === item.assigneeGroupId
+                                )
+                                return (
+                                    < div key={index} className="flex gap-4 mx-8 items-end mb-4" >
+                                        <div className="flex-1">
+                                            <BaseForm label="ชื่อกลุ่มทีมงาน" required>
+                                                <Dropdown
+                                                    data={filteredDropdown}
+                                                    value={item.assigneeGroupId}
+                                                    labelKey="assigneeGroupName"
+                                                    valueKey="assigneeGroupId"
+                                                    onChange={(val) => {
+                                                        setFormDataPercentage(prev => {
+                                                            const copy = [...prev];
+                                                            copy[index].assigneeGroupId = Number(val);
+                                                            return copy;
+                                                        });
+                                                    }}
+                                                />
+                                            </BaseForm>
+                                        </div>
+
+                                        <div className="flex-1">
+                                            <BaseForm label="เปอร์เซ็นต์การรับงาน (%)" required>
+                                                <InputText
+                                                    placeholder="เปอร์เซ็นต์การรับงาน (%)"
+                                                    value={item.weightedPercentage?.toString() || ""}
+                                                    onChange={(val) => {
+                                                        const numberVal = Number(val);
+
+                                                        setFormDataPercentage(prev => {
+                                                            const copy = [...prev];
+                                                            copy[index].weightedPercentage = numberVal;
+
+                                                            return copy;
+                                                        });
+                                                    }}
+                                                />
+                                            </BaseForm>
+                                        </div>
+
+                                        <div className="w-[42px] flex flex-col justify-end pb-[14px] ">
+                                            <TooltipCustom title="ลบข้อมูล">
+                                                <Button
+                                                    iconSrc="/icons/delete.svg"
+                                                    outline
+                                                    bgColor="RED.500"
+                                                    className="!w-[42px] !h-[32px]"
+                                                    onClick={() => {
+                                                        setFormDataPercentage(prev =>
+                                                            prev.filter((_, i) => i !== index)
+                                                        );
+                                                    }}
+                                                />
+                                            </TooltipCustom>
+                                        </div>
+
+                                    </div>
+                                )
+                            })}
+
+                        </div>
+                        <div className="flex mt-6 space-x-4 mx-2 mb-4">
+                            <div className="ml-auto flex space-x-4">
+                                <Button
+                                    text="ยกเลิก"
+                                    bgColor={`${COLORS.BLACK[500]}`}
+                                    textColor="white"
+                                    className="p-[12px] text-[16px]"
+                                    onClick={() => {
+                                        popupRef2.current?.closePopup();
+                                    }}
+                                />
+                                <Button
+                                    text="บันทึก"
+                                    className="p-[12px] text-[16px]  min-w-[100px]"
+                                    onClick={() => handleSave("weightedPercentage")}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                </PopupDialog>
+                <div className="flex mt-6 space-x-4 mb-4">
+                    <div className="ml-auto flex space-x-4">
+                        <Button
+                            text="ย้อนกลับ"
+                            bgColor={`${COLORS.BLACK[500]}`}
+                            textColor="white"
+                            className="p-[12px] text-[16px]"
+                            onClick={() => navigate("/super-checker-assign")}
+                        />
+                    </div>
+                </div>
+            </Layout>
+        </div >
+    )
+}
+
+export default GroupAssignTask

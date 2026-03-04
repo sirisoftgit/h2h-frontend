@@ -469,7 +469,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
     newMachines[editIndex] = selectedMachine;
 
     onChange?.(newMachines);
-
+    setSubmited(false)
     popupRef.current?.closePopup();
   };
 

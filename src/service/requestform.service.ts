@@ -1,5 +1,5 @@
 import { IPaggingSearch, IResPagging } from "../model/common.model";
-import { IRequestFormDashboard, IRequestFormList } from "../model/request-form/dashboard.model";
+import { IAssigneeGroup, IListTeam, IMakerCheckerDropdown, IRequestFormDashboard, IRequestFormList, ITeam, ITeamUpdate } from "../model/request-form/dashboard.model";
 import { IEmployeeProps, IRegistrationCreate } from "../model/request-form/insuranceregistration/insuranceregistration";
 import {
   IAssetItemForCreate,
@@ -72,18 +72,18 @@ const RequestFormService = {
     id?: number,
     provinceId?: number,
     districtId?: number, mode?: string): Promise<IRegistrationCreate> {
-      
+
     if (id != null) {
-      return api.get(`/api/registration/create?assetTypeId=${id}${mode?`&mode=${mode}`:""}`);
+      return api.get(`/api/registration/create?assetTypeId=${id}${mode ? `&mode=${mode}` : ""}`);
     }
     if (provinceId != null) {
-      return api.get(`/api/registration/create?provinceId=${provinceId}${mode?`&mode=${mode}`:""}`);
+      return api.get(`/api/registration/create?provinceId=${provinceId}${mode ? `&mode=${mode}` : ""}`);
     }
     if (districtId != null) {
-      return api.get(`/api/registration/create?districtId=${districtId}${mode?`&mode=${mode}`:""}`);
+      return api.get(`/api/registration/create?districtId=${districtId}${mode ? `&mode=${mode}` : ""}`);
     }
 
-    return api.get(`/api/registration/create?assetTypeId=${id}${mode?`&mode=${mode}`:""}`);
+    return api.get(`/api/registration/create?assetTypeId=${id}${mode ? `&mode=${mode}` : ""}`);
   },
 
   async getRegistrationById(id: number): Promise<IRegistrationGetEditResponse> {
@@ -101,11 +101,11 @@ const RequestFormService = {
     return api.put(`/api/registration/new?mode=${mode}`, payload);
   },
 
-  async putRegistrationModeChange(mode: "save" | "draft" | "cancel"|"reject", payload: IRegistrationPayloadForChange): Promise<IRegistrationGetEditChangeResponse> {
+  async putRegistrationModeChange(mode: "save" | "draft" | "cancel" | "reject", payload: IRegistrationPayloadForChange): Promise<IRegistrationGetEditChangeResponse> {
     return api.put(`/api/registration/change?mode=${mode}`, payload)
   },
 
-  async putRegistrationModeCancel(mode: "save" | "draft" | "cancel"|"reject", payload: any): Promise<unknown> {
+  async putRegistrationModeCancel(mode: "save" | "draft" | "cancel" | "reject", payload: any): Promise<unknown> {
     return api.put(`/api/registration/cancel?mode=${mode}`, payload)
   },
 
@@ -115,6 +115,40 @@ const RequestFormService = {
     checker: IEmployeeProps[]
   }> {
     return api.get(`/api/task-assignment/dropdown`);
+  },
+
+  async getSomeTeam(pagging: IPaggingSearch): Promise<IListTeam[]> {
+    return api.post(`/api/task-assignment/getsome`, pagging);
+  },
+
+  async getTeamMakerCheckerDropdown(payload: IMakerCheckerDropdown): Promise<
+    IMakerCheckerDropdown
+  > {
+    return api.post(`/api/task-assignment/team/get-dropdown`, payload);
+  },
+
+  async postTeam(payload: ITeam): Promise<ITeam> {
+    return api.post(`/api/task-assignment/team`, payload);
+  },
+
+  async putTeam(payload: ITeamUpdate): Promise<ITeamUpdate> {
+    return api.put(`/api/task-assignment/team`, payload);
+  },
+
+  async Workload(payload: IListTeam[]): Promise<IListTeam[]> {
+    return api.post(`/api/task-assignment/workload`, payload);
+  },
+
+  async DeleteTeam(id: number | string): Promise<unknown> {
+    return api.delete("/api/task-assignment/team/" + id);
+  },
+
+  async GetEditTeam(id: number | string): Promise<IAssigneeGroup> {
+    return api.get("/api/task-assignment/getedit/" + id);
+  },
+
+  async GetTeamWithWorkload(): Promise<IListTeam[]> {
+    return api.get("/api/task-assignment/getworkloadallocation");
   },
 
   async assignTask(payload: IRequestFormList[]): Promise<unknown> {

@@ -18,6 +18,7 @@ import PopupDialog, { IPopupRef } from "../../component/ui/popupdialog.component
 import { COLORS } from "../../const/color.const";
 import { IEmployeeProps } from "../../model/request-form/insuranceregistration/insuranceregistration";
 import { SUPER_CHECKER_ASSIGN_DROPDOWN } from "../../const/requestform.const";
+import { useNavigate } from "react-router-dom";
 
 interface ISearch {
     maker?: string
@@ -32,7 +33,7 @@ interface IPaggingWithCardStatus extends IPaggingSearch {
 const SuperCheckerAssignTask: React.FC = () => {
 
     const [search, setSearch] = useState<ISearch>({
-        statusId:6
+        statusId: 6
     })
     const [currentSearch, setCurrentSearch] = useState<ISearch>({});
 
@@ -137,7 +138,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                 onConfirm: () => {
                     showLoading()
                     RequestFormService.assignTask(assignList).then(res => {
-                        success({title:"บันทึกข้อมูลสำเร็จ"})
+                        success({ title: "บันทึกข้อมูลสำเร็จ" })
                         hideLoading()
                         const p = pagging;
                         p.page = 1;
@@ -161,7 +162,9 @@ const SuperCheckerAssignTask: React.FC = () => {
         })
     }
 
-    const handleChangeAssign = (data:IRequestFormList) =>{
+    const navigate = useNavigate();
+
+    const handleChangeAssign = (data: IRequestFormList) => {
         setSubmited(false)
         setTableDataClone([data])
         popupAssignTaskRef.current?.openPopup()
@@ -170,6 +173,18 @@ const SuperCheckerAssignTask: React.FC = () => {
     return (
         <div>
             <Layout header="มอบหมายงาน">
+                <BaseForm>
+                    <div className="w-full flex justify-end mb-4  ">
+                        <div className="w-[140px] h-[40px] bg-white">
+                            <Button
+                                text="จัดการกลุ่มทีมงาน"
+                                outline
+                                onClick={() => navigate("/super-checker-group")}
+                                iconSize={13}
+                            />
+                        </div>
+                    </div>
+                </BaseForm>
                 <div className="space-y-8">
                     <PanelSearch>
                         <div className="grid grid-cols-1 md:grid-cols-2 text-[#404040] gap-x-[20px] gap-y-[8px]">
@@ -298,7 +313,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                                                     text="ดึงงาน"
                                                     textColor="#EF6C00"
                                                     bgColor="#FFE0B2"
-                                                    onClick={()=>{
+                                                    onClick={() => {
                                                         handleChangeAssign(data)
                                                     }}
                                                 />

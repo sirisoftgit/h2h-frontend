@@ -172,7 +172,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
       }
 
       current[keys[keys.length - 1]] = value;
-      
+
       return updated;
     });
   };
@@ -194,17 +194,17 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
 
 
     const inventoryToSave = {
-    ...selectedInventory,
-    ...(selectedInventory.dbdInventoryGoodsTypeId === 189
-      ? { inventoryGoodsTypeOtherDetail: selectedInventory.cbsInventoryGoodsType ?? "" }
-      : {}),
-  };
+      ...selectedInventory,
+      ...(selectedInventory.dbdInventoryGoodsTypeId === 189
+        ? { inventoryGoodsTypeOtherDetail: selectedInventory.cbsInventoryGoodsType ?? "" }
+        : {}),
+    };
 
     const newInventory = [...value];
-    newInventory[editIndex] = inventoryToSave ;
+    newInventory[editIndex] = inventoryToSave;
 
     onChange?.(newInventory);
-
+    setSubmited(false)
     popupRef.current?.closePopup();
   };
 

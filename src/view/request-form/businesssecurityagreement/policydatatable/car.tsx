@@ -364,7 +364,7 @@ export const Car: React.FC<ICarProps> = ({
         newCar[editIndex] = selectedCar;
 
         onChange?.(newCar);
-
+        setSubmited(false)
         popupRef.current?.closePopup();
     };
 

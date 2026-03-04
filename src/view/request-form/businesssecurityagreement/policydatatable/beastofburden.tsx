@@ -311,7 +311,7 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
         newBeastOfBurden[editIndex] = selectedBeastOfBurden;
 
         onChange?.(newBeastOfBurden);
-
+        setSubmited(false)
         popupRef.current?.closePopup();
     };
 
