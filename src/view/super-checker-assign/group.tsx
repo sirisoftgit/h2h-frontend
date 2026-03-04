@@ -285,7 +285,6 @@ const GroupAssignTask: React.FC = () => {
                 )
 
                 popupRef.current?.openPopup()
-                success({ title: "ดึงข้อมูลสำเร็จ" })
             })
             .catch((err) => {
                 error({ title: err.error })
