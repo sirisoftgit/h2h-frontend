@@ -42,24 +42,20 @@ const InputNumberFormat = memo(
     const formatter: InputNumberProps<number>["formatter"] = (val) => {
       if (val === undefined || val === null) return "";
 
-      // AntD may pass string-like values while typing, so treat as string
       const raw = String(val).replace(/,/g, "");
 
-      // Keep what user typed while focusing (including trailing ".")
       if (isFocused) {
         const [intPart = "", fracPart] = raw.split(".");
         const intComma = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
         return fracPart !== undefined ? `${intComma}.${fracPart}` : intComma;
       }
 
-      // When not focused: show fixed decimals
       const n = Number(raw);
       if (Number.isNaN(n)) return "";
 
       const [start, end] = n.toFixed(maxDecimal).split(".");
       const v = start.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
       const base = maxDecimal > 0 ? `${v}.${end}` : v;
-      // return maxDecimal > 0 ? `${v}.${end}` : v;
 
       return suffix ? `${base}${suffix}` : base; //
 
@@ -72,7 +68,7 @@ const InputNumberFormat = memo(
         .replace(suffix, "") // ✅ ตัด suffix ออก
         .replace(/%/g, "")   // กันพิมพ์ % เอง
         .trim();
-      if (raw === "") return NaN; // must return number
+      if (raw === "") return NaN;
       const n = Number(raw);
       return Number.isNaN(n) ? NaN : n;
     };
@@ -96,6 +92,8 @@ const InputNumberFormat = memo(
         onChange(null);
       }
     }
+
+
 
     const isEmpty = value === null || value === undefined || value === 0;
 
@@ -131,6 +129,22 @@ const InputNumberFormat = memo(
             disabled={disabled}
             controls={false}
             className={`border rounded py-5 flex items-center bg-white text-black`}
+            onKeyDown={(e) => {
+              const allowed = [
+                "Backspace",
+                "Delete",
+                "ArrowLeft",
+                "ArrowRight",
+                "Tab",
+              ];
+
+              if (
+                !allowed.includes(e.key) &&
+                !/[0-9.]/.test(e.key)
+              ) {
+                e.preventDefault();
+              }
+            }}
             style={{
               backgroundColor: disabled
                 ? getColorValue("BLACK.100")

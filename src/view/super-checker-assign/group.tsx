@@ -48,8 +48,8 @@ interface IErrorMessage {
 
 const GroupAssignTask: React.FC = () => {
 
-    const popupRef = useRef<IPopupRef>(null);
-    const popupRef2 = useRef<IPopupRef>(null);
+    const popupRefTeam = useRef<IPopupRef>(null);
+    const popupRefPercentage = useRef<IPopupRef>(null);
     const navigate = useNavigate();
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
@@ -183,14 +183,14 @@ const GroupAssignTask: React.FC = () => {
         })
         setMakerData([{ assignedMaker: undefined }])
         setCheckerData([{ assignedChecker: undefined }])
-        popupRef.current?.openPopup();
+        popupRefTeam.current?.openPopup();
     }
 
     const handleAddPercentage = () => {
         setErrorMessage({})
         handleGetDataTeamPercentage()
         setSubmited(false)
-        popupRef2.current?.openPopup();
+        popupRefPercentage.current?.openPopup();
     }
 
     const Marker = () => {
@@ -269,7 +269,8 @@ const GroupAssignTask: React.FC = () => {
 
                 setFormData({
                     assigneeGroupId: data.assigneeGroupId,
-                    assigneeGroupName: team.teamName
+                    assigneeGroupName: team.teamName,
+                    weightedPercentage: team.weightedPercentage
                 })
 
                 setMakerData(
@@ -290,7 +291,7 @@ const GroupAssignTask: React.FC = () => {
                         : [{ assignedChecker: undefined }]
                 )
 
-                popupRef.current?.openPopup()
+                popupRefTeam.current?.openPopup()
             })
             .catch((err) => {
                 error({ title: err.error })
@@ -324,10 +325,21 @@ const GroupAssignTask: React.FC = () => {
         })
     };
 
+    const handleCancel = (popupRef: React.RefObject<any>) => {
+        openConfirmDialog({
+            title: "ยืนยันการยกเลิก",
+            message: "ยืนยันการยกเลิกใช่หรือไม่ ? <br>หมายเหตุ : หากยกเลิกจะไม่บันทึกข้อมูลที่กรอก",
+            onConfirm: () => {
+                popupRef.current?.forceClosePopup();
+            },
+            onClose: () => { }
+        })
+    };
+
+
     const handleSave = (separate: string) => {
 
         setSubmited(true)
-
 
         if (separate === "team") {
 
@@ -362,7 +374,7 @@ const GroupAssignTask: React.FC = () => {
                     .then(() => {
                         success({ title: "บันทึกสำเร็จ" })
                         hideLoading();
-                        popupRef.current?.closePopup();
+                        popupRefTeam.current?.closePopup();
                         handleReset()
                     })
                     .catch(err => {
@@ -376,6 +388,7 @@ const GroupAssignTask: React.FC = () => {
                 const payload: ITeamUpdate = {
                     assigneeGroupId: formData.assigneeGroupId ?? 0,
                     assigneeGroupName: formData.assigneeGroupName ?? "",
+                    weightedPercentage: formData.weightedPercentage,
 
                     maker: selectedMakers.map((m, index) => ({
                         memberId: makerData[index].memberId ?? 0,
@@ -391,7 +404,7 @@ const GroupAssignTask: React.FC = () => {
                     .then(() => {
                         success({ title: "บันทึกสำเร็จ" })
                         hideLoading();
-                        popupRef.current?.closePopup();
+                        popupRefTeam.current?.closePopup();
                         handleReset()
                     })
                     .catch(err => {
@@ -404,6 +417,10 @@ const GroupAssignTask: React.FC = () => {
         } else {
 
             if (formDataPercentage.some(item => !item.assigneeGroupId || !item.weightedPercentage)) {
+                return
+            }
+
+            if (totalPercentage > 100) {
                 return
             }
 
@@ -420,7 +437,7 @@ const GroupAssignTask: React.FC = () => {
                 .then(() => {
                     success({ title: "บันทึกสำเร็จ" })
                     hideLoading();
-                    popupRef2.current?.closePopup();
+                    popupRefPercentage.current?.closePopup();
                     handleReset()
                 })
                 .catch(err => {
@@ -488,7 +505,7 @@ const GroupAssignTask: React.FC = () => {
                                 }, {
                                     header: "เปอร์เซ็นต์การรับงาน (%)",
                                     key: "weightedPercentage",
-                                    class: "whitespace-nowrap",
+                                    class: "whitespace-nowrap ",
                                     render: (row: IListTeam) => row.weightedPercentage ?? ""
                                 },
                                 {
@@ -496,52 +513,37 @@ const GroupAssignTask: React.FC = () => {
                                     key: "x",
                                     class: "whitespace-nowrap sticky right-0 bg-[#ffffff]",
                                     render: (data) => {
-                                        return <div className="flex justify-right ">
-                                            {data.permissionToEdit && <>
-                                                <Button
-                                                    iconSrc="/icons/edit.svg"
-                                                    outline
-                                                    bgColor="GREEN.500"
-                                                    className="!w-[42px] !h-[32px]"
-                                                    onClick={() => handleEdit(data, "edit")}
-                                                />
-                                                <div className="w-[6px]" />
+                                        return (
+                                            <div className="flex justify-start items-center gap-[6px]">
+                                                {data.permissionToEdit ? (
+                                                    <>
+                                                        <Button
+                                                            iconSrc="/icons/edit.svg"
+                                                            outline
+                                                            bgColor="GREEN.500"
+                                                            className="!w-[42px] !h-[32px]"
+                                                            onClick={() => handleEdit(data, "edit")}
+                                                        />
 
-                                                <Button
-                                                    iconSrc="/icons/delete.svg"
-                                                    outline
-                                                    bgColor="RED.500"
-                                                    className="!w-[42px] !h-[32px]"
-                                                    onClick={() =>
-                                                        handleDelete(data)
-                                                    }
-                                                />
-
-                                            </>}
-                                            {!data.permissionToEdit && <>
-                                                <Button
-                                                    iconSrc="/icons/view.svg"
-                                                    outline
-                                                    bgColor="BLUE.500"
-                                                    className="!w-[42px] !h-[32px]"
-                                                    onClick={() => handleEdit(data, "view")}
-                                                />
-
-                                                <div className="w-[6px]" />
-
-                                                <Button
-                                                    iconSrc="/icons/delete.svg"
-                                                    outline
-                                                    bgColor="RED.500"
-                                                    className="!w-[42px] !h-[32px]"
-                                                    onClick={() =>
-                                                        handleDelete(data)
-                                                    }
-                                                />
-
-                                            </>}
-
-                                        </div>
+                                                        <Button
+                                                            iconSrc="/icons/delete.svg"
+                                                            outline
+                                                            bgColor="RED.500"
+                                                            className="!w-[42px] !h-[32px]"
+                                                            onClick={() => handleDelete(data)}
+                                                        />
+                                                    </>
+                                                ) : (
+                                                    <Button
+                                                        iconSrc="/icons/view.svg"
+                                                        outline
+                                                        bgColor="BLUE.500"
+                                                        className="!w-[42px] !h-[32px]"
+                                                        onClick={() => handleEdit(data, "view")}
+                                                    />
+                                                )}
+                                            </div>
+                                        );
                                     }
                                 }]}
                                 showPagging={false}
@@ -592,8 +594,8 @@ const GroupAssignTask: React.FC = () => {
                 </div>
                 <PopupDialog
                     header={"กลุ่มทีมงาน"}
-                    ref={popupRef}
-                    onClose={() => { }}
+                    ref={popupRefTeam}
+                    confirmClose={() => handleCancel(popupRefTeam)}
                 >
                     <div className="w-full px-4 pb-4">
                         <div>
@@ -783,8 +785,7 @@ const GroupAssignTask: React.FC = () => {
                                         textColor="white"
                                         className="p-[12px] text-[16px]"
                                         onClick={() => {
-
-                                            popupRef.current?.closePopup();
+                                            handleCancel(popupRefTeam)
                                         }}
                                     />
                                 </BaseForm>
@@ -806,8 +807,8 @@ const GroupAssignTask: React.FC = () => {
 
                 <PopupDialog
                     header={"เปอร์เซ็นต์กลุ่ม"}
-                    ref={popupRef2}
-                    onClose={() => { }}
+                    ref={popupRefPercentage}
+                    confirmClose={() => handleCancel(popupRefPercentage)}
                 >
                     <div className="w-full px-4 pb-4">
                         <div>
@@ -843,7 +844,7 @@ const GroupAssignTask: React.FC = () => {
                                     team.assigneeGroupId === item.assigneeGroupId
                                 )
                                 return (
-                                    < div key={index} className="flex gap-4 mx-8 items-end mb-4" >
+                                    < div key={index} className="flex gap-4 mx-8 items-start  mb-4" >
                                         <div className="flex-1">
                                             <BaseForm label="ชื่อกลุ่มทีมงาน" required>
                                                 <Dropdown
@@ -866,9 +867,10 @@ const GroupAssignTask: React.FC = () => {
 
                                         <div className="flex-1">
                                             <BaseForm label="เปอร์เซ็นต์การรับงาน (%)" required>
-                                                <InputText
+                                                <InputNumberFormat
                                                     placeholder="เปอร์เซ็นต์การรับงาน (%)"
-                                                    value={item.weightedPercentage?.toString() || ""}
+                                                    value={item.weightedPercentage || 0}
+                                                    maxDecimal={0}
                                                     onChange={(val) => {
                                                         const numberVal = Number(val);
 
@@ -879,13 +881,14 @@ const GroupAssignTask: React.FC = () => {
                                                             return copy;
                                                         });
                                                     }}
+                                                    forceErrorMessage={submited && totalPercentage !== 100 ? "กรุณากรอกข้อมูลเปอร์เซ็นต์การรับงาน (%) รวมให้เป็น 100%" : undefined}
                                                     required
                                                     submited={submited}
                                                 />
                                             </BaseForm>
                                         </div>
 
-                                        <div className="w-[42px] flex flex-col justify-end pb-[14px] ">
+                                        <div className="w-[42px] flex items-center pt-[35px] ">
                                             <TooltipCustom title="ลบข้อมูล">
                                                 <Button
                                                     iconSrc="/icons/delete.svg"
@@ -914,7 +917,7 @@ const GroupAssignTask: React.FC = () => {
                                     textColor="white"
                                     className="p-[12px] text-[16px]"
                                     onClick={() => {
-                                        popupRef2.current?.closePopup();
+                                        handleCancel(popupRefPercentage)
                                     }}
                                 />
                                 <Button
