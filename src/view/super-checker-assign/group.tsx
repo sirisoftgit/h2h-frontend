@@ -54,6 +54,7 @@ const GroupAssignTask: React.FC = () => {
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
     const [submited, setSubmited] = useState<boolean>(false)
+    const [submitedValidate, setSubmitedValidate] = useState<boolean>(false)
     const [formData, setFormData] = useState<IFormData>({
         assigneeGroupName: undefined
     });
@@ -190,6 +191,7 @@ const GroupAssignTask: React.FC = () => {
         setErrorMessage({})
         handleGetDataTeamPercentage()
         setSubmited(false)
+        setSubmitedValidate(false)
         popupRefPercentage.current?.openPopup();
     }
 
@@ -416,11 +418,16 @@ const GroupAssignTask: React.FC = () => {
             }
         } else {
 
+
             if (formDataPercentage.some(item => !item.assigneeGroupId || !item.weightedPercentage)) {
                 return
             }
 
-            if (totalPercentage > 100) {
+            setSubmitedValidate(true)
+
+            console.log("formDataPercentage", totalPercentage)
+
+            if (totalPercentage !== 100) {
                 return
             }
 
@@ -606,7 +613,7 @@ const GroupAssignTask: React.FC = () => {
                                         value={formData.assigneeGroupName}
                                         onChange={(e) => handleChange("assigneeGroupName", e)}
                                         required
-                                        maxLength = {50}
+                                        maxLength={50}
                                         submited={submited}
                                         disabled={view}
                                         forceErrorMessage={errorMessage.assigneeGroupName}
@@ -881,11 +888,11 @@ const GroupAssignTask: React.FC = () => {
                                                             return copy;
                                                         });
                                                     }}
-                                                    alphaNumeric={true}
-                                                    maxLength = {3}
-                                                    forceErrorMessage={submited && totalPercentage !== 100 ? "กรุณากรอกข้อมูลเปอร์เซ็นต์การรับงาน (%) รวมให้เป็น 100%" : undefined}
+                                                    num={true}
+                                                    maxLength={3}
+                                                    forceErrorMessage={submitedValidate && totalPercentage !== 100 ? "กรุณากรอกข้อมูลเปอร์เซ็นต์การรับงาน (%) รวมให้เป็น 100%" : undefined}
                                                     required
-                                                    submited={submited}
+                                                    submited={submited || submitedValidate}
                                                 />
                                             </BaseForm>
                                         </div>
