@@ -374,7 +374,7 @@ const GroupAssignTask: React.FC = () => {
                     .then(() => {
                         success({ title: "บันทึกสำเร็จ" })
                         hideLoading();
-                        popupRefTeam.current?.closePopup();
+                        popupRefTeam.current?.forceClosePopup();
                         handleReset()
                     })
                     .catch(err => {
@@ -404,7 +404,7 @@ const GroupAssignTask: React.FC = () => {
                     .then(() => {
                         success({ title: "บันทึกสำเร็จ" })
                         hideLoading();
-                        popupRefTeam.current?.closePopup();
+                        popupRefTeam.current?.forceClosePopup();
                         handleReset()
                     })
                     .catch(err => {
@@ -437,7 +437,7 @@ const GroupAssignTask: React.FC = () => {
                 .then(() => {
                     success({ title: "บันทึกสำเร็จ" })
                     hideLoading();
-                    popupRefPercentage.current?.closePopup();
+                    popupRefPercentage.current?.forceClosePopup();
                     handleReset()
                 })
                 .catch(err => {
@@ -606,6 +606,7 @@ const GroupAssignTask: React.FC = () => {
                                         value={formData.assigneeGroupName}
                                         onChange={(e) => handleChange("assigneeGroupName", e)}
                                         required
+                                        maxLength = {50}
                                         submited={submited}
                                         disabled={view}
                                         forceErrorMessage={errorMessage.assigneeGroupName}
@@ -866,11 +867,10 @@ const GroupAssignTask: React.FC = () => {
                                         </div>
 
                                         <div className="flex-1">
-                                            <BaseForm label="เปอร์เซ็นต์การรับงาน (%)" required>
-                                                <InputNumberFormat
+                                            <BaseForm label="เปอร์เซ็นต์การรับงาน (%)" required={true}>
+                                                <InputText
                                                     placeholder="เปอร์เซ็นต์การรับงาน (%)"
-                                                    value={item.weightedPercentage || 0}
-                                                    maxDecimal={0}
+                                                    value={item.weightedPercentage?.toString() || ""}
                                                     onChange={(val) => {
                                                         const numberVal = Number(val);
 
@@ -881,6 +881,8 @@ const GroupAssignTask: React.FC = () => {
                                                             return copy;
                                                         });
                                                     }}
+                                                    alphaNumeric={true}
+                                                    maxLength = {3}
                                                     forceErrorMessage={submited && totalPercentage !== 100 ? "กรุณากรอกข้อมูลเปอร์เซ็นต์การรับงาน (%) รวมให้เป็น 100%" : undefined}
                                                     required
                                                     submited={submited}
