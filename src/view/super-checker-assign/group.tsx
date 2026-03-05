@@ -488,7 +488,7 @@ const GroupAssignTask: React.FC = () => {
                                 }, {
                                     header: "เปอร์เซ็นต์การรับงาน (%)",
                                     key: "weightedPercentage",
-                                    class: "whitespace-nowrap",
+                                    class: "whitespace-nowrap ",
                                     render: (row: IListTeam) => row.weightedPercentage ?? ""
                                 },
                                 {
@@ -496,52 +496,37 @@ const GroupAssignTask: React.FC = () => {
                                     key: "x",
                                     class: "whitespace-nowrap sticky right-0 bg-[#ffffff]",
                                     render: (data) => {
-                                        return <div className="flex justify-right ">
-                                            {data.permissionToEdit && <>
-                                                <Button
-                                                    iconSrc="/icons/edit.svg"
-                                                    outline
-                                                    bgColor="GREEN.500"
-                                                    className="!w-[42px] !h-[32px]"
-                                                    onClick={() => handleEdit(data, "edit")}
-                                                />
-                                                <div className="w-[6px]" />
+                                        return (
+                                            <div className="flex justify-start items-center gap-[6px]">
+                                                {data.permissionToEdit ? (
+                                                    <>
+                                                        <Button
+                                                            iconSrc="/icons/edit.svg"
+                                                            outline
+                                                            bgColor="GREEN.500"
+                                                            className="!w-[42px] !h-[32px]"
+                                                            onClick={() => handleEdit(data, "edit")}
+                                                        />
 
-                                                <Button
-                                                    iconSrc="/icons/delete.svg"
-                                                    outline
-                                                    bgColor="RED.500"
-                                                    className="!w-[42px] !h-[32px]"
-                                                    onClick={() =>
-                                                        handleDelete(data)
-                                                    }
-                                                />
-
-                                            </>}
-                                            {!data.permissionToEdit && <>
-                                                <Button
-                                                    iconSrc="/icons/view.svg"
-                                                    outline
-                                                    bgColor="BLUE.500"
-                                                    className="!w-[42px] !h-[32px]"
-                                                    onClick={() => handleEdit(data, "view")}
-                                                />
-
-                                                <div className="w-[6px]" />
-
-                                                <Button
-                                                    iconSrc="/icons/delete.svg"
-                                                    outline
-                                                    bgColor="RED.500"
-                                                    className="!w-[42px] !h-[32px]"
-                                                    onClick={() =>
-                                                        handleDelete(data)
-                                                    }
-                                                />
-
-                                            </>}
-
-                                        </div>
+                                                        <Button
+                                                            iconSrc="/icons/delete.svg"
+                                                            outline
+                                                            bgColor="RED.500"
+                                                            className="!w-[42px] !h-[32px]"
+                                                            onClick={() => handleDelete(data)}
+                                                        />
+                                                    </>
+                                                ) : (
+                                                    <Button
+                                                        iconSrc="/icons/view.svg"
+                                                        outline
+                                                        bgColor="BLUE.500"
+                                                        className="!w-[42px] !h-[32px]"
+                                                        onClick={() => handleEdit(data, "view")}
+                                                    />
+                                                )}
+                                            </div>
+                                        );
                                     }
                                 }]}
                                 showPagging={false}
