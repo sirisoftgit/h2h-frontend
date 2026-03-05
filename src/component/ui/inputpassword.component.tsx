@@ -30,7 +30,7 @@ const InputPassword: React.FC<IInputPassProps> = ({
   value,
   onChange,
   invalid = false,
-  errorColor = "RED.600",
+  errorColor = "#FF3D32",
   forceErrorMessage,
   required = false,
   submited = false,

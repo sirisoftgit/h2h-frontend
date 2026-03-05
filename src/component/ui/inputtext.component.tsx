@@ -42,7 +42,7 @@ const InputText = memo(({
   textColor = "BLACK.800",
   borderColor = "BLACK.300",
   focusColor = "GREEN.500",
-  errorColor = "RED.600",
+  errorColor = "#FF3D32",
   disabled,
   submited = false,
   forceErrorMessage = undefined,
