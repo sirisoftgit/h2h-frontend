@@ -2,7 +2,7 @@ import { useState, ReactNode, forwardRef, useImperativeHandle, useRef } from "re
 import { COLORS } from "../../const/color.const";
 
 interface IPopupProps {
-  header?: string;
+  header?: ReactNode;
   children?: ReactNode;
   onClose?: () => void;
   confirmClose?:()=>void;

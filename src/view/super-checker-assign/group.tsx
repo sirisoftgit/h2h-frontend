@@ -600,7 +600,13 @@ const GroupAssignTask: React.FC = () => {
 
                 </div>
                 <PopupDialog
-                    header={"กลุ่มทีมงาน"}
+                    header={
+                        mode === "view"
+                            ? "กลุ่มทีมงาน"
+                            : mode === "edit"
+                                ? "แก้ไขกลุ่มทีมงาน"
+                                : "เพิ่มกลุ่มทีมงาน"
+                    }
                     ref={popupRefTeam}
                     confirmClose={() => handleCancel(popupRefTeam)}
                 >
