@@ -19,6 +19,7 @@ interface IInputTextProps {
   submited?: boolean;
   forceErrorMessage?: string;
   alphaNumeric?: boolean;
+  num?: boolean;
 }
 
 const getColorValue = (colorKey?: string): string | undefined => {
@@ -46,6 +47,7 @@ const InputText = memo(({
   submited = false,
   forceErrorMessage = undefined,
   alphaNumeric = false,
+  num = false,
 }: IInputTextProps) => {
   const [isFocused, setIsFocused] = React.useState(false);
   //const [errorMsg, setErrorMsg] = React.useState("");
@@ -57,6 +59,10 @@ const InputText = memo(({
 
     if (alphaNumeric) {
       val = val.replace(/[^a-zA-Z0-9]/g, "");
+    }
+
+    if (num) {
+      val = val.replace(/[^0-9]/g, "");
     }
 
     /*if (val.length >= maxLength) {
