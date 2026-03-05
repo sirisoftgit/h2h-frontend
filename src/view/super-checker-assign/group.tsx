@@ -269,7 +269,8 @@ const GroupAssignTask: React.FC = () => {
 
                 setFormData({
                     assigneeGroupId: data.assigneeGroupId,
-                    assigneeGroupName: team.teamName
+                    assigneeGroupName: team.teamName,
+                    weightedPercentage: team.weightedPercentage
                 })
 
                 setMakerData(
@@ -328,7 +329,6 @@ const GroupAssignTask: React.FC = () => {
 
         setSubmited(true)
 
-
         if (separate === "team") {
 
             const isMakerInvalid =
@@ -376,6 +376,7 @@ const GroupAssignTask: React.FC = () => {
                 const payload: ITeamUpdate = {
                     assigneeGroupId: formData.assigneeGroupId ?? 0,
                     assigneeGroupName: formData.assigneeGroupName ?? "",
+                    weightedPercentage: formData.weightedPercentage,
 
                     maker: selectedMakers.map((m, index) => ({
                         memberId: makerData[index].memberId ?? 0,
@@ -386,6 +387,7 @@ const GroupAssignTask: React.FC = () => {
                         employee: c
                     }))
                 }
+                console.log("🚀 ~ file: group.tsx:439 ~ handleSave ~ payload:", payload)
 
                 RequestFormService.putTeam(payload)
                     .then(() => {
@@ -828,7 +830,7 @@ const GroupAssignTask: React.FC = () => {
                                     team.assigneeGroupId === item.assigneeGroupId
                                 )
                                 return (
-                                    < div key={index} className="flex gap-4 mx-8 items-end mb-4" >
+                                    < div key={index} className="flex gap-4 mx-8 items-start  mb-4" >
                                         <div className="flex-1">
                                             <BaseForm label="ชื่อกลุ่มทีมงาน" required>
                                                 <Dropdown
@@ -851,9 +853,10 @@ const GroupAssignTask: React.FC = () => {
 
                                         <div className="flex-1">
                                             <BaseForm label="เปอร์เซ็นต์การรับงาน (%)" required>
-                                                <InputText
+                                                <InputNumberFormat
                                                     placeholder="เปอร์เซ็นต์การรับงาน (%)"
-                                                    value={item.weightedPercentage?.toString() || ""}
+                                                    value={item.weightedPercentage || 0}
+                                                    maxDecimal={0}
                                                     onChange={(val) => {
                                                         const numberVal = Number(val);
 
@@ -870,7 +873,7 @@ const GroupAssignTask: React.FC = () => {
                                             </BaseForm>
                                         </div>
 
-                                        <div className="w-[42px] flex flex-col justify-end pb-[14px] ">
+                                        <div className="w-[42px] flex items-center pt-[35px] ">
                                             <TooltipCustom title="ลบข้อมูล">
                                                 <Button
                                                     iconSrc="/icons/delete.svg"
