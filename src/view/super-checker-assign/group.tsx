@@ -58,7 +58,7 @@ const GroupAssignTask: React.FC = () => {
     const [formData, setFormData] = useState<IFormData>({
         assigneeGroupName: undefined
     });
-    const { openConfirmDialog } = useDialog();
+    const { openConfirmDialog, openWarningDialog } = useDialog();
 
     const [listteam, setListTeam] = useState<IListTeam[]>([]);
 
@@ -317,9 +317,11 @@ const GroupAssignTask: React.FC = () => {
                         handleReset();
                         hideLoading()
                     })
-                    .catch((err) => {
-                        error({ title: err.error })
-                        setErrorMessage({ ...err.message })
+                    .catch(() => {
+                        openWarningDialog({
+                            title: "ไม่สามารถลบข้อมูลได้",
+                            message: "ไม่สามารถลบข้อมูลนี้ได้ เนื่องจากข้อมูลดังกล่าวถูกใช้งานใน Round Robin อยู่"
+                        })
                         hideLoading();
                     })
             },
@@ -374,7 +376,7 @@ const GroupAssignTask: React.FC = () => {
             if (mode === "add") {
                 RequestFormService.postTeam(payload)
                     .then(() => {
-                        success({ title: "บันทึกสำเร็จ" })
+                        success({ title: "บันทึกข้อมูลสำเร็จ" })
                         hideLoading();
                         popupRefTeam.current?.forceClosePopup();
                         handleReset()
@@ -404,7 +406,7 @@ const GroupAssignTask: React.FC = () => {
 
                 RequestFormService.putTeam(payload)
                     .then(() => {
-                        success({ title: "บันทึกสำเร็จ" })
+                        success({ title: "บันทึกข้อมูลสำเร็จ" })
                         hideLoading();
                         popupRefTeam.current?.forceClosePopup();
                         handleReset()
@@ -418,14 +420,15 @@ const GroupAssignTask: React.FC = () => {
             }
         } else {
 
+            
 
-            if (formDataPercentage.some(item => !item.assigneeGroupId || !item.weightedPercentage)) {
+
+            if (formDataPercentage.some(item => !item.assigneeGroupId)) {
                 return
             }
 
-            setSubmitedValidate(true)
 
-            console.log("formDataPercentage", totalPercentage)
+            setSubmitedValidate(true)
 
             if (totalPercentage !== 100) {
                 return
@@ -442,7 +445,7 @@ const GroupAssignTask: React.FC = () => {
 
             RequestFormService.Workload(payload)
                 .then(() => {
-                    success({ title: "บันทึกสำเร็จ" })
+                    success({ title: "บันทึกข้อมูลสำเร็จ" })
                     hideLoading();
                     popupRefPercentage.current?.forceClosePopup();
                     handleReset()
@@ -502,9 +505,7 @@ const GroupAssignTask: React.FC = () => {
                                 data={listteam}
                                 showAction={false}
                                 showEdit
-                                // editFunction={handleEdit}
                                 showDelete
-                                // deleteFunction={handleDelete}
                                 columns={[{
                                     header: "ชื่อกลุ่มทีมงาน",
                                     key: "assigneeGroupName",
@@ -573,7 +574,8 @@ const GroupAssignTask: React.FC = () => {
                                             </div>
                                             <div className="bg-[#F6F7F8]">
                                                 {makers.map((name: string, index: number) => (
-                                                    <div key={index} className="py-3 px-20 border-b border-[#EEF0F2]">
+                                                    // <div key={index} className="py-3 px-20 border-b border-[#EEF0F2]">
+                                                    <div key={index} className="py-3 px-20 ">
                                                         {name}
                                                     </div>
                                                 ))}
@@ -584,7 +586,8 @@ const GroupAssignTask: React.FC = () => {
                                             </div>
                                             <div className="bg-[#F6F7F8]">
                                                 {checkers.map((name: string, index: number) => (
-                                                    <div key={index} className="py-3 px-20 border-b border-[#EEF0F2]">
+                                                    // <div key={index} className="py-3 px-20 border-b border-[#EEF0F2]">
+                                                    <div key={index} className="py-3 px-20">
                                                         {name}
                                                     </div>
                                                 ))}
@@ -612,7 +615,7 @@ const GroupAssignTask: React.FC = () => {
                 >
                     <div className="w-full px-4 pb-4">
                         <div>
-                            <div className="max-w-[1000px]">
+                            <div className="max-w-[1000px] pl-4 pr-2.5">
                                 <BaseForm label="ชื่อกลุ่มทีมงาน" required={true}>
                                     <InputText
                                         placeholder="ชื่อกลุ่มทีมงาน"
@@ -681,7 +684,7 @@ const GroupAssignTask: React.FC = () => {
                                             )
 
                                             return (
-                                                <div className="px-2 font-medium">
+                                                <div className=" font-medium">
                                                     <Dropdown
                                                         data={filteredDropdown}
                                                         value={data.assignedMaker}
@@ -764,7 +767,7 @@ const GroupAssignTask: React.FC = () => {
                                             )
 
                                             return (
-                                                <div className="px-2 font-medium">
+                                                <div className="font-medium">
                                                     <Dropdown
                                                         data={filteredDropdown}
                                                         value={data.assignedChecker}
@@ -820,7 +823,7 @@ const GroupAssignTask: React.FC = () => {
                 </PopupDialog>
 
                 <PopupDialog
-                    header={"เปอร์เซ็นต์กลุ่ม"}
+                    header={"จัดการเปอร์เซ็นต์"}
                     ref={popupRefPercentage}
                     confirmClose={() => handleCancel(popupRefPercentage)}
                 >
@@ -858,7 +861,7 @@ const GroupAssignTask: React.FC = () => {
                                     team.assigneeGroupId === item.assigneeGroupId
                                 )
                                 return (
-                                    < div key={index} className="flex gap-4 mx-8 items-start  mb-4" >
+                                    < div key={index} className="flex gap-4 ml-3 mr-4 items-start  mb-4" >
                                         <div className="flex-1">
                                             <BaseForm label="ชื่อกลุ่มทีมงาน" required>
                                                 <Dropdown
@@ -914,6 +917,8 @@ const GroupAssignTask: React.FC = () => {
                                                         setFormDataPercentage(prev =>
                                                             prev.filter((_, i) => i !== index)
                                                         );
+                                                        setSubmitedValidate(false)
+                                                        setSubmited(false)
                                                     }}
                                                 />
                                             </TooltipCustom>

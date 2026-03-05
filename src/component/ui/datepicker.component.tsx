@@ -67,7 +67,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
   value,
   onClear = () => { },
   required = false,
-  errorColor = "RED.600",
+  errorColor = "#FF3D32",
   submited = false,
   forceErrorMessage = undefined,
   disabled = false,

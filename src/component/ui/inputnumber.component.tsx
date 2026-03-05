@@ -31,7 +31,7 @@ const InputNumberFormat = memo(
     required = false,
     maxDecimal = 2,
     disabled,
-    errorColor = "RED.600",
+    errorColor = "#FF3D32",
     submited = false,
     forceErrorMessage = undefined,
     suffix = "",

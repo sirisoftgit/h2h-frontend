@@ -43,7 +43,7 @@ function DropdownMultiple<
   onClear = () => { },
   required = false,
   submited = false,
-  errorColor = "RED.600",
+  errorColor = "#FF3D32",
   borderColor = "BLACK.300",
   focusColor = "GREEN.500",
   render = undefined,
