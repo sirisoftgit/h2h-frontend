@@ -214,7 +214,14 @@ const ReportTaskTracking: React.FC = () => {
             key: "",
             class: "",
             render: (data) => {
-                if (data.listStatusId === 0) return <p className="text-center">รวมทุกสถานะ</p>
+                if (data.listStatusId === 0) 
+                    return <p className="text-center">รวมทุกสถานะ</p>
+                else if (data.listStatusId === 11)
+                    return <div className="px-[0.7rem]">
+                        <div className="bg-[#E6FAE5] border-[#8CE988] text-[#23861F] flex item-center justify-center text-center truncate p-[0.2rem] text-[13px] rounded-[8px] border w-full">
+                            {data.listStatusName}
+                        </div>
+                    </div>
                 return <div className="px-[0.7rem]">{REQUEST_FORM_STATUS_HTML_FULL[data.listStatusId]}</div>
             }
         })
