@@ -176,7 +176,7 @@ const ReportTaskTracking: React.FC = () => {
     const customTHead = (<>
         <thead className="text-[#ffffff]">
             <tr>
-                <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px] w-[175px] max-w-[180px]">
+                <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px] w-[300px] max-w-[300px]">
                     สถานะงาน
                 </th>
                 <th colSpan={ListAllMaker.length} className="py-[1rem] bg-[#009640] border border-[#ffffff]">
@@ -215,7 +215,7 @@ const ReportTaskTracking: React.FC = () => {
             class: "",
             render: (data) => {
                 if (data.listStatusId === 0) 
-                    return <p className="text-center">รวมทุกสถานะ</p>
+                    return <p className="text-center">รวมจำนวนงานที่ได้รับมอบหมายรายคน</p>
                 else if (data.listStatusId === 11)
                     return <div className="px-[0.7rem]">
                         <div className="bg-[#E6FAE5] border-[#8CE988] text-[#23861F] flex item-center justify-center text-center truncate p-[0.2rem] text-[13px] rounded-[8px] border w-full">
