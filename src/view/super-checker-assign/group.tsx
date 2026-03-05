@@ -17,7 +17,7 @@ import Dropdown from "../../component/ui/dropdown.component"
 import RequestFormService from "../../service/requestform.service"
 import { IListTeam, IMakerCheckerDropdown, IRequestFormList, ITeam, ITeamUpdate, IUpdateTeam } from "../../model/request-form/dashboard.model"
 import TooltipCustom from "../../component/ui/tooltipcustom.component"
-import { InputNumber } from "antd"
+import { InputNumber, Tree } from "antd"
 import InputNumberFormat from "../../component/ui/inputnumber.component"
 import { IEmployee } from "../../model/employee.model"
 import { IPaggingSearch } from "../../model/common.model"
@@ -54,7 +54,10 @@ const GroupAssignTask: React.FC = () => {
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
     const [submited, setSubmited] = useState<boolean>(false)
+    const [submitedMaker, setSubmitedMaker] = useState<boolean>(false)
+    const [submitedChecker, setSubmitedChecker] = useState<boolean>(false)
     const [submitedValidate, setSubmitedValidate] = useState<boolean>(false)
+    const [openDialog, setOpenDialog] = useState<boolean>(false)
     const [formData, setFormData] = useState<IFormData>({
         assigneeGroupName: undefined
     });
@@ -168,6 +171,7 @@ const GroupAssignTask: React.FC = () => {
 
 
     const handleChange = (key: keyof IFormData, value: any) => {
+        setOpenDialog(true)
         setFormData((prev) => ({ ...prev, [key]: value }));
         if (errorMessage[key]) {
             setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
@@ -179,6 +183,8 @@ const GroupAssignTask: React.FC = () => {
         setErrorMessage({})
         handleGetDropdown()
         setSubmited(false)
+        setSubmitedMaker(false)
+        setSubmitedChecker(false)
         setFormData({
             assigneeGroupName: undefined
         })
@@ -192,25 +198,47 @@ const GroupAssignTask: React.FC = () => {
         handleGetDataTeamPercentage()
         setSubmited(false)
         setSubmitedValidate(false)
+
         popupRefPercentage.current?.openPopup();
     }
 
     const Marker = () => {
+
+        setSubmitedMaker(true)
+
+        const hasEmptyMaker = makerData.some(item => !item.assignedMaker);
+
+        if (hasEmptyMaker) {
+            return;
+        }
+
         setMakerData(prev => [
             ...prev,
             {
                 assignedMaker: undefined,
             }
         ])
+
+        setSubmitedMaker(false)
     }
 
     const Checker = () => {
+
+        setSubmitedChecker(true)
+
+        const hasEmptyChecker = checkerData.some(item => !item.assignedChecker);
+
+        if (hasEmptyChecker) {
+            return;
+        }
+
         setCheckerData(prev => [
             ...prev,
             {
                 assignedChecker: undefined
             }
         ])
+        setSubmitedChecker(false)
     }
 
     const selectedMakers: IEmployee[] = makerData
@@ -251,6 +279,8 @@ const GroupAssignTask: React.FC = () => {
     const handleEdit = (data: IListTeam, mode: "edit" | "view") => {
         setMode(mode)
         setSubmited(false)
+        setSubmitedMaker(false)
+        setSubmitedChecker(false)
         showLoading()
         handleGetDropdown()
         RequestFormService.GetEditTeam(data.assigneeGroupId)
@@ -330,14 +360,20 @@ const GroupAssignTask: React.FC = () => {
     };
 
     const handleCancel = (popupRef: React.RefObject<any>) => {
-        openConfirmDialog({
-            title: "ยืนยันการยกเลิก",
-            message: "ยืนยันการยกเลิกใช่หรือไม่ ? <br>หมายเหตุ : หากยกเลิกจะไม่บันทึกข้อมูลที่กรอก",
-            onConfirm: () => {
-                popupRef.current?.forceClosePopup();
-            },
-            onClose: () => { }
-        })
+        if (!openDialog) {
+            setOpenDialog(false)
+            popupRef.current?.forceClosePopup();
+        } else {
+            openConfirmDialog({
+                title: "ยืนยันการยกเลิก",
+                message: "ยืนยันการยกเลิกใช่หรือไม่ ? <br>หมายเหตุ : หากยกเลิกจะไม่บันทึกข้อมูลที่กรอก",
+                onConfirm: () => {
+                    setOpenDialog(false)
+                    popupRef.current?.forceClosePopup();
+                },
+                onClose: () => { }
+            })
+        }
     };
 
 
@@ -420,7 +456,7 @@ const GroupAssignTask: React.FC = () => {
             }
         } else {
 
-            
+
 
 
             if (formDataPercentage.some(item => !item.assigneeGroupId)) {
@@ -466,7 +502,7 @@ const GroupAssignTask: React.FC = () => {
         0
     );
 
-    const remaining = Math.max(0, 100 - totalPercentage);
+    const remaining = Math.max(100 - totalPercentage);
 
     const view = mode === "view"
 
@@ -690,6 +726,7 @@ const GroupAssignTask: React.FC = () => {
                                                         value={data.assignedMaker}
                                                         placeholder="ชื่อผู้รับผิดชอบ"
                                                         onChange={(value) => {
+                                                            setOpenDialog(true)
                                                             setMakerData(prev => {
                                                                 const buffer = [...prev]
                                                                 buffer[index].assignedMaker = value as number
@@ -698,7 +735,7 @@ const GroupAssignTask: React.FC = () => {
                                                         }}
                                                         disabled={view}
                                                         required
-                                                        submited={submited}
+                                                        submited={submited || submitedMaker}
                                                         labelKey={"employeeName"}
                                                         valueKey={"employeeId"}
                                                     />
@@ -773,6 +810,7 @@ const GroupAssignTask: React.FC = () => {
                                                         value={data.assignedChecker}
                                                         placeholder="ชื่อผู้รับผิดชอบ"
                                                         onChange={(value) => {
+                                                            setOpenDialog(true)
                                                             setCheckerData(prev => {
                                                                 const buffer = [...prev]
                                                                 buffer[index].assignedChecker = value as number
@@ -781,7 +819,7 @@ const GroupAssignTask: React.FC = () => {
                                                         }}
                                                         disabled={view}
                                                         required
-                                                        submited={submited}
+                                                        submited={submited || submitedChecker}
                                                         labelKey={"employeeName"}
                                                         valueKey={"employeeId"}
                                                     />
@@ -795,18 +833,31 @@ const GroupAssignTask: React.FC = () => {
                         </div>
                         <div className="flex mt-6 space-x-4 mx-2 mb-4">
                             <div className="ml-auto flex space-x-4">
-                                <BaseForm>
-                                    <Button
-                                        text="ยกเลิก"
-                                        bgColor={`${COLORS.BLACK[500]}`}
-                                        textColor="white"
-                                        className="p-[12px] text-[16px]"
-                                        onClick={() => {
-                                            handleCancel(popupRefTeam)
-                                        }}
-                                    />
-                                </BaseForm>
-                                {!view && (
+                                {view && (
+                                    <BaseForm>
+                                        <Button
+                                            text="ปิด"
+                                            bgColor={`${COLORS.BLACK[500]}`}
+                                            textColor="white"
+                                            className="p-[12px] text-[16px]"
+                                            onClick={() => {
+                                                handleCancel(popupRefTeam)
+                                            }}
+                                        />
+                                    </BaseForm>
+                                )}
+                                {!view && (<>
+                                    <BaseForm>
+                                        <Button
+                                            text="ยกเลิก"
+                                            bgColor={`${COLORS.BLACK[500]}`}
+                                            textColor="white"
+                                            className="p-[12px] text-[16px]"
+                                            onClick={() => {
+                                                handleCancel(popupRefTeam)
+                                            }}
+                                        />
+                                    </BaseForm>
                                     <BaseForm>
                                         <Button
                                             text="บันทึก"
@@ -814,6 +865,7 @@ const GroupAssignTask: React.FC = () => {
                                             onClick={() => handleSave("team")}
                                         />
                                     </BaseForm>
+                                </>
                                 )}
 
                             </div>
@@ -841,10 +893,22 @@ const GroupAssignTask: React.FC = () => {
                                         text="เพิ่มกลุ่ม"
                                         outline
                                         onClick={() => {
+
+                                            setSubmited(true)
+
+                                            const hasEmptyTeam = formDataPercentage.some(
+                                                row => !row.assigneeGroupId || row.weightedPercentage === undefined
+                                            );
+
+                                            if (hasEmptyTeam) {
+                                                return;
+                                            }
                                             setFormDataPercentage(prev => [
                                                 ...prev,
                                                 { assigneeGroupId: undefined, weightedPercentage: undefined }
                                             ]);
+
+                                            setSubmited(false)
                                         }}
                                     />
                                 </div>
@@ -855,7 +919,6 @@ const GroupAssignTask: React.FC = () => {
                                     .map(row => row.assigneeGroupId)
                                     .filter(Boolean)
 
-                                // 2️⃣ กรอง dropdown
                                 const filteredDropdown = listteam.filter(team =>
                                     !selectedGroupIds.includes(team.assigneeGroupId) ||
                                     team.assigneeGroupId === item.assigneeGroupId
@@ -872,6 +935,7 @@ const GroupAssignTask: React.FC = () => {
                                                     required
                                                     submited={submited}
                                                     onChange={(val) => {
+                                                        setOpenDialog(true)
                                                         setFormDataPercentage(prev => {
                                                             const copy = [...prev];
                                                             copy[index].assigneeGroupId = Number(val);
@@ -888,6 +952,7 @@ const GroupAssignTask: React.FC = () => {
                                                     placeholder="เปอร์เซ็นต์การรับงาน (%)"
                                                     value={item.weightedPercentage?.toString() || ""}
                                                     onChange={(val) => {
+                                                        setOpenDialog(true)
                                                         const numberVal = Number(val);
 
                                                         setFormDataPercentage(prev => {
