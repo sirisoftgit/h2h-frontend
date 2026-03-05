@@ -48,8 +48,8 @@ interface IErrorMessage {
 
 const GroupAssignTask: React.FC = () => {
 
-    const popupRef = useRef<IPopupRef>(null);
-    const popupRef2 = useRef<IPopupRef>(null);
+    const popupRefTeam = useRef<IPopupRef>(null);
+    const popupRefPercentage = useRef<IPopupRef>(null);
     const navigate = useNavigate();
     const { showLoading, hideLoading } = useLoading();
     const { success, error } = useToast();
@@ -183,14 +183,14 @@ const GroupAssignTask: React.FC = () => {
         })
         setMakerData([{ assignedMaker: undefined }])
         setCheckerData([{ assignedChecker: undefined }])
-        popupRef.current?.openPopup();
+        popupRefTeam.current?.openPopup();
     }
 
     const handleAddPercentage = () => {
         setErrorMessage({})
         handleGetDataTeamPercentage()
         setSubmited(false)
-        popupRef2.current?.openPopup();
+        popupRefPercentage.current?.openPopup();
     }
 
     const Marker = () => {
@@ -291,7 +291,7 @@ const GroupAssignTask: React.FC = () => {
                         : [{ assignedChecker: undefined }]
                 )
 
-                popupRef.current?.openPopup()
+                popupRefTeam.current?.openPopup()
             })
             .catch((err) => {
                 error({ title: err.error })
@@ -324,6 +324,18 @@ const GroupAssignTask: React.FC = () => {
             onClose: () => { }
         })
     };
+
+    const handleCancel = (popupRef: React.RefObject<any>) => {
+        openConfirmDialog({
+            title: "ยืนยันการยกเลิก",
+            message: "ยืนยันการยกเลิกใช่หรือไม่ ? <br>หมายเหตุ : หากยกเลิกจะไม่บันทึกข้อมูลที่กรอก",
+            onConfirm: () => {
+                popupRef.current?.forceClosePopup();
+            },
+            onClose: () => { }
+        })
+    };
+
 
     const handleSave = (separate: string) => {
 
@@ -362,7 +374,7 @@ const GroupAssignTask: React.FC = () => {
                     .then(() => {
                         success({ title: "บันทึกสำเร็จ" })
                         hideLoading();
-                        popupRef.current?.closePopup();
+                        popupRefTeam.current?.closePopup();
                         handleReset()
                     })
                     .catch(err => {
@@ -387,13 +399,12 @@ const GroupAssignTask: React.FC = () => {
                         employee: c
                     }))
                 }
-                console.log("🚀 ~ file: group.tsx:439 ~ handleSave ~ payload:", payload)
 
                 RequestFormService.putTeam(payload)
                     .then(() => {
                         success({ title: "บันทึกสำเร็จ" })
                         hideLoading();
-                        popupRef.current?.closePopup();
+                        popupRefTeam.current?.closePopup();
                         handleReset()
                     })
                     .catch(err => {
@@ -406,6 +417,10 @@ const GroupAssignTask: React.FC = () => {
         } else {
 
             if (formDataPercentage.some(item => !item.assigneeGroupId || !item.weightedPercentage)) {
+                return
+            }
+
+            if (totalPercentage > 100) {
                 return
             }
 
@@ -422,7 +437,7 @@ const GroupAssignTask: React.FC = () => {
                 .then(() => {
                     success({ title: "บันทึกสำเร็จ" })
                     hideLoading();
-                    popupRef2.current?.closePopup();
+                    popupRefPercentage.current?.closePopup();
                     handleReset()
                 })
                 .catch(err => {
@@ -579,8 +594,8 @@ const GroupAssignTask: React.FC = () => {
                 </div>
                 <PopupDialog
                     header={"กลุ่มทีมงาน"}
-                    ref={popupRef}
-                    onClose={() => { }}
+                    ref={popupRefTeam}
+                    confirmClose={() => handleCancel(popupRefTeam)}
                 >
                     <div className="w-full px-4 pb-4">
                         <div>
@@ -770,8 +785,7 @@ const GroupAssignTask: React.FC = () => {
                                         textColor="white"
                                         className="p-[12px] text-[16px]"
                                         onClick={() => {
-
-                                            popupRef.current?.closePopup();
+                                            handleCancel(popupRefTeam)
                                         }}
                                     />
                                 </BaseForm>
@@ -793,8 +807,8 @@ const GroupAssignTask: React.FC = () => {
 
                 <PopupDialog
                     header={"เปอร์เซ็นต์กลุ่ม"}
-                    ref={popupRef2}
-                    onClose={() => { }}
+                    ref={popupRefPercentage}
+                    confirmClose={() => handleCancel(popupRefPercentage)}
                 >
                     <div className="w-full px-4 pb-4">
                         <div>
@@ -867,6 +881,7 @@ const GroupAssignTask: React.FC = () => {
                                                             return copy;
                                                         });
                                                     }}
+                                                    forceErrorMessage={submited && totalPercentage !== 100 ? "กรุณากรอกข้อมูลเปอร์เซ็นต์การรับงาน (%) รวมให้เป็น 100%" : undefined}
                                                     required
                                                     submited={submited}
                                                 />
@@ -902,7 +917,7 @@ const GroupAssignTask: React.FC = () => {
                                     textColor="white"
                                     className="p-[12px] text-[16px]"
                                     onClick={() => {
-                                        popupRef2.current?.closePopup();
+                                        handleCancel(popupRefPercentage)
                                     }}
                                 />
                                 <Button
