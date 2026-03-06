@@ -548,17 +548,18 @@ const GroupAssignTask: React.FC = () => {
                                     class: "whitespace-nowrap",
                                 }, {
                                     header: "เปอร์เซ็นต์การรับงาน (%)",
-                                    key: "weightedPercentage",
-                                    class: "whitespace-nowrap ",
+                                    key: "weightedPercentage ",
+                                    class: "whitespace-nowrap",
                                     render: (row: IListTeam) => row.weightedPercentage ?? ""
                                 },
                                 {
                                     header: "จัดการ",
                                     key: "x",
-                                    class: "whitespace-nowrap sticky right-0 bg-[#ffffff]",
+                                    class: "whitespace-nowrap sticky right-0 bg-[#ffffff] ",
+                                    headerClass: "justify-center",
                                     render: (data) => {
                                         return (
-                                            <div className="flex justify-start items-center gap-[6px]">
+                                            <div className="flex justify-center gap-[6px]">
                                                 {data.permissionToEdit ? (
                                                     <>
                                                         <Button
@@ -604,26 +605,25 @@ const GroupAssignTask: React.FC = () => {
 
                                     return (
                                         <div className="w-full text-sm sm:text-base">
-
-                                            <div className="bg-[#EEF0F2] font-semibold py-3 px-20">
+                                            <div className="bg-[#EEF0F2] font-semibold py-3 px-[5.5%]">
                                                 ชื่อผู้รับผิดชอบ Maker
                                             </div>
                                             <div className="bg-[#F6F7F8]">
                                                 {makers.map((name: string, index: number) => (
                                                     // <div key={index} className="py-3 px-20 border-b border-[#EEF0F2]">
-                                                    <div key={index} className="py-3 px-20 ">
+                                                    <div key={index} className="py-3 px-[5.5%]">
                                                         {name}
                                                     </div>
                                                 ))}
                                             </div>
 
-                                            <div className="bg-[#EEF0F2] font-semibold py-3 px-20 ">
+                                            <div className="bg-[#EEF0F2] font-semibold py-3 px-[5.5%] ">
                                                 ชื่อผู้รับผิดชอบ Checker
                                             </div>
                                             <div className="bg-[#F6F7F8]">
                                                 {checkers.map((name: string, index: number) => (
                                                     // <div key={index} className="py-3 px-20 border-b border-[#EEF0F2]">
-                                                    <div key={index} className="py-3 px-20">
+                                                    <div key={index} className="py-3 px-[5.5%]">
                                                         {name}
                                                     </div>
                                                 ))}
