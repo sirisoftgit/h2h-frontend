@@ -12,6 +12,7 @@ interface IColumn<T> {
   header: string;
   key: keyof T | string;
   class?: string;
+  headerClass?: string;
   render?: (row: T, index: number) => React.ReactNode;
   type?: "date" | "datetime" | "time" | "text" | "number";
   sort?: boolean;
@@ -83,6 +84,7 @@ interface IDataTableProps<T> {
   customRenderChildren?: (row: T, index: number) => React.ReactNode;
 
   scrollOffset?: number | ((rowCount?: number) => number);
+
 }
 
 export default function DataTable<
@@ -138,7 +140,7 @@ export default function DataTable<
 
   rowColor = undefined,
   renderChildren = false,
-  customRenderChildren = () => { return <></> }
+  customRenderChildren = () => { return <></> },
 
 }: IDataTableProps<T>) {
 
@@ -347,7 +349,7 @@ export default function DataTable<
                     <div
                       role="button"
                       tabIndex={col.sort ? 0 : -1}
-                      className="flex items-center justify-start gap-[10px]"
+                      className={`flex items-center justify-start gap-[10px] ${col.headerClass || ""}`}
                       onClick={() => {
                         if (col.sort) {
                           handleSortChange(col.key);
