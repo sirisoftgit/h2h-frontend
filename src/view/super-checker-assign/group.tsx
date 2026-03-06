@@ -555,7 +555,7 @@ const GroupAssignTask: React.FC = () => {
                                 {
                                     header: "จัดการ",
                                     key: "x",
-                                    class: "whitespace-nowrap sticky right-0 bg-[#ffffff] ",
+                                    class: "whitespace-nowrap sticky right-0 pr-5 bg-[#ffffff] ",
                                     headerClass: "justify-center",
                                     render: (data) => {
                                         return (
