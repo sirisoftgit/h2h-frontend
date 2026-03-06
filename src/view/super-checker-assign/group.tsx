@@ -685,6 +685,7 @@ const GroupAssignTask: React.FC = () => {
                                     showAction={!view}
                                     showDelete
                                     deleteFunction={(row, index) => {
+                                        setOpenDialog(true)
                                         setMakerData(prev => {
                                             const buffer = [...prev]
                                             buffer.splice(index, 1)
@@ -768,6 +769,7 @@ const GroupAssignTask: React.FC = () => {
                                     showAction={!view}
                                     showDelete
                                     deleteFunction={(row, index) => {
+                                        setOpenDialog(true)
                                         setCheckerData(prev => {
                                             const buffer = [...prev]
                                             buffer.splice(index, 1)
@@ -979,6 +981,7 @@ const GroupAssignTask: React.FC = () => {
                                                     bgColor="RED.500"
                                                     className="!w-[42px] !h-[32px]"
                                                     onClick={() => {
+                                                        setOpenDialog(true)
                                                         setFormDataPercentage(prev =>
                                                             prev.filter((_, i) => i !== index)
                                                         );
