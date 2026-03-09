@@ -897,6 +897,7 @@ const GroupAssignTask: React.FC = () => {
                                         onClick={() => {
 
                                             setSubmited(true)
+                                            setOpenDialog(true)
 
                                             const hasEmptyTeam = formDataPercentage.some(
                                                 row => !row.assigneeGroupId || row.weightedPercentage === undefined
