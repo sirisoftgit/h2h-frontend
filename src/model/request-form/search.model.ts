@@ -2,6 +2,7 @@ export interface IRequestFormSearchResult {
     cid: string
     assetType: string,
     assetTypeId: number,
+    isDisable: boolean
     assetItems: IAssetItemForCreate[]
 }
 
