@@ -35,6 +35,7 @@ const PopupDialog = forwardRef<IPopupRef, IPopupProps>(
     };
 
     const handleForceClose = () => {
+      document.body.style.overflow = "";
       setOpen(false);
     };
 
