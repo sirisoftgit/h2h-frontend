@@ -55,6 +55,7 @@ const GroupAssignTask: React.FC = () => {
     const { success, error } = useToast();
     const [submited, setSubmited] = useState<boolean>(false)
     const [submitedMaker, setSubmitedMaker] = useState<boolean>(false)
+    const [expand, setExpand] = useState<boolean>(false)
     const [submitedChecker, setSubmitedChecker] = useState<boolean>(false)
     const [submitedValidate, setSubmitedValidate] = useState<boolean>(false)
     const [openDialog, setOpenDialog] = useState<boolean>(false)
@@ -418,7 +419,7 @@ const GroupAssignTask: React.FC = () => {
                         handleReset()
                     })
                     .catch(err => {
-                        error({ title: err.error })
+                        // error({ title: err.error })
                         setErrorMessage({ ...err.message })
                         hideLoading()
                     })
@@ -505,7 +506,6 @@ const GroupAssignTask: React.FC = () => {
     const remaining = Math.max(100 - totalPercentage);
 
     const view = mode === "view"
-
 
 
     return (

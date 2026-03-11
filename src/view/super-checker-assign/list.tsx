@@ -33,7 +33,6 @@ interface IPaggingWithCardStatus extends IPaggingSearch {
 const SuperCheckerAssignTask: React.FC = () => {
 
     const [search, setSearch] = useState<ISearch>({
-        statusId: 6
     })
     const [currentSearch, setCurrentSearch] = useState<ISearch>({});
 
