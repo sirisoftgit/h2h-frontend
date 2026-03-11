@@ -55,7 +55,7 @@ const GroupAssignTask: React.FC = () => {
     const { success, error } = useToast();
     const [submited, setSubmited] = useState<boolean>(false)
     const [submitedMaker, setSubmitedMaker] = useState<boolean>(false)
-    const [expand, setExpand] = useState<boolean>(false)
+    const [expandRowIndex, setExpandRowIndex] = useState<number>()
     const [submitedChecker, setSubmitedChecker] = useState<boolean>(false)
     const [submitedValidate, setSubmitedValidate] = useState<boolean>(false)
     const [openDialog, setOpenDialog] = useState<boolean>(false)
@@ -129,6 +129,7 @@ const GroupAssignTask: React.FC = () => {
     };
 
     useEffect(() => {
+        setExpandRowIndex(undefined)
         handleGetData(pagging);
     }, [])
 
@@ -413,6 +414,9 @@ const GroupAssignTask: React.FC = () => {
             if (mode === "add") {
                 RequestFormService.postTeam(payload)
                     .then(() => {
+                        const newIndex = listteam.length
+
+                        setExpandRowIndex(newIndex)
                         success({ title: "บันทึกข้อมูลสำเร็จ" })
                         hideLoading();
                         popupRefTeam.current?.forceClosePopup();
@@ -443,6 +447,11 @@ const GroupAssignTask: React.FC = () => {
 
                 RequestFormService.putTeam(payload)
                     .then(() => {
+                        const index = listteam.findIndex(
+                            (item) => item.assigneeGroupId === payload.assigneeGroupId
+                        )
+
+                        setExpandRowIndex(index)
                         success({ title: "บันทึกข้อมูลสำเร็จ" })
                         hideLoading();
                         popupRefTeam.current?.forceClosePopup();
@@ -594,6 +603,7 @@ const GroupAssignTask: React.FC = () => {
                                 showPagging={false}
                                 rowColor={"#E5E8EB"}
                                 renderChildren={true}
+                                expandRowIndex={expandRowIndex}
                                 customRenderChildren={(team) => {
                                     const makers = team.teamMember
                                         ?.map((item: any) => item.maker)

@@ -33,7 +33,10 @@ interface IPaggingWithCardStatus extends IPaggingSearch {
 const SuperCheckerAssignTask: React.FC = () => {
 
     const [search, setSearch] = useState<ISearch>({
+        statusId: undefined
     })
+    const DEFAULT_STATUS = [6, 7, 8, 9, 10]
+
     const [currentSearch, setCurrentSearch] = useState<ISearch>({});
 
     const { showLoading, hideLoading } = useLoading();
@@ -86,17 +89,40 @@ const SuperCheckerAssignTask: React.FC = () => {
     };
 
     const handleSearch = (pagging: IPaggingWithCardStatus, search?: ISearch) => {
+        const filter = search ? search : currentSearch;
+
+        const finalFilter = {
+            ...filter,
+            statusId: filter?.statusId
+                ? [filter.statusId]
+                : DEFAULT_STATUS
+        };
+
         setPagging(pagging);
+
         if (search) setCurrentSearch(search);
-        handleGetData({ ...pagging, filter: search ? search : currentSearch });
+
+        handleGetData({
+            ...pagging,
+            filter: finalFilter
+        });
     };
 
     const handleSearchClear = () => {
-        setSearch({statusId:6});
-        // setCurrentSearch({});
-        const p = { ...pagging, page: 1 , filter: {statusId:6}};
-                  setPagging(p);
-                  handleGetData(p);
+        const newSearch: ISearch = {
+            maker: undefined,
+            checker: undefined,
+            statusId: undefined
+        };
+
+        setSearch(newSearch);
+        setCurrentSearch(newSearch);
+
+        const p = { ...pagging, page: 1 };
+
+        setPagging(p);
+
+        handleSearch(p, newSearch);
     }
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {
@@ -133,7 +159,7 @@ const SuperCheckerAssignTask: React.FC = () => {
             openConfirmDialog({
                 title: "ยืนยันการมอบหมายงาน",
                 message: "ยืนยันการมอบหมายงานใช่หรือไม่ ?",
-                onClose: () => {setSubmited(false) },
+                onClose: () => { setSubmited(false) },
                 onConfirm: () => {
                     showLoading()
                     RequestFormService.assignTask(assignList).then(res => {
@@ -242,11 +268,14 @@ const SuperCheckerAssignTask: React.FC = () => {
                                     <Button
                                         text="ค้นหา"
                                         onClick={() => {
-                                            const p = pagging;
-                                            p.page = 1;
-                                            p.sortBy = undefined;
-                                            p.order = undefined;
-                                            handleSearch(pagging, { ...search });
+                                            const p = {
+                                                ...pagging,
+                                                page: 1,
+                                                sortBy: undefined,
+                                                order: undefined
+                                            };
+
+                                            handleSearch(p, { ...search });
                                         }}
                                     />
                                 </div>
@@ -293,6 +322,11 @@ const SuperCheckerAssignTask: React.FC = () => {
                                     render: (data) => {
                                         return <>{REQUEST_FORM_STATUS_HTML[data.statusId]}</>
                                     }
+                                }, {
+                                    header: "กลุ่มทีมงาน",
+                                    key: "",
+                                    sort: true,
+                                    class: "whitespace-nowrap",
                                 }, {
                                     header: "ผู้รับผิดชอบ (Maker)",
                                     key: "maker",

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../ui/button.component";
 import TooltipCustom from "./tooltipcustom.component";
@@ -68,6 +68,7 @@ interface IDataTableProps<T> {
 
   header?: string;
   addButtonText?: string;
+  expandRowIndex?: number;
 
   onSort?: (sortKey: keyof T | string, sortMode: "asc" | "desc" | null) => void;
   onPageChange?: (newPage: number) => void;
@@ -142,7 +143,10 @@ export default function DataTable<
   renderChildren = false,
   customRenderChildren = () => { return <></> },
 
+  expandRowIndex = undefined
+
 }: IDataTableProps<T>) {
+
 
   const indexOfLastItem = page * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
@@ -151,6 +155,12 @@ export default function DataTable<
   const [sortMode, setSortMode] = useState<"asc" | "desc" | null>(null);
 
   const tableTopRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (expandRowIndex !== undefined) {
+      setRenderChildIndex([expandRowIndex])
+    }
+  }, [expandRowIndex])
 
   const createURL = (rowIndex: number, urlOption?: IRedirectOption<T>) => {
     if (!urlOption) return "#";
