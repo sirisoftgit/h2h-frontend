@@ -317,7 +317,6 @@ const SuperCheckerAssignTask: React.FC = () => {
                                 }, {
                                     header: "สถานะ",
                                     key: "statusId",
-                                    sort: true,
                                     class: "whitespace-nowrap",
                                     render: (data) => {
                                         return <>{REQUEST_FORM_STATUS_HTML[data.statusId]}</>
@@ -325,7 +324,6 @@ const SuperCheckerAssignTask: React.FC = () => {
                                 }, {
                                     header: "กลุ่มทีมงาน",
                                     key: "",
-                                    sort: true,
                                     class: "whitespace-nowrap",
                                 }, {
                                     header: "ผู้รับผิดชอบ (Maker)",
