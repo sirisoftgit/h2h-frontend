@@ -458,7 +458,7 @@ const GroupAssignTask: React.FC = () => {
                         handleReset()
                     })
                     .catch(err => {
-                        error({ title: err.error })
+                        // error({ title: err.error })
                         setErrorMessage({ ...err.message })
                         hideLoading()
                     })
