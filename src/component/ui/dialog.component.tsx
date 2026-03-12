@@ -2,6 +2,7 @@ import { createContext, ReactNode, useCallback, useContext, useMemo, useState } 
 import { COLORS } from "../../const/color.const";
 import { Button } from "./button.component";
 
+
 type DialogType = "confirm" | "success" | "warning" | "error";
 
 interface IBaseDialogConfig {

@@ -58,6 +58,8 @@ const SuperCheckerAssignTask: React.FC = () => {
     const [makerDropdown, setMakerDropdown] = useState<IEmployeeProps[]>([])
     const [checkerDropdown, setCheckerDropdown] = useState<IEmployeeProps[]>([])
 
+    const [openDialog, setOpenDialog] = useState<boolean>(false)
+
     const [submited, setSubmited] = useState<boolean>(false);
 
     useEffect(() => {
@@ -179,19 +181,27 @@ const SuperCheckerAssignTask: React.FC = () => {
     }
 
     const handleClosePopup = () => {
-        openConfirmDialog({
-            title: "ยืนยันการย้อนกลับ",
-            message: "<p>ยืนยันการย้อนกลับใช่หรือไม่ ?</p><p>หมายเหตุ : หากย้อนกลับจะไม่บันทึกข้อมูลที่กรอก</p>",
-            onClose: () => { },
-            onConfirm: () => { popupAssignTaskRef.current?.forceClosePopup() }
-        })
+        if (!openDialog) {
+            setOpenDialog(false)
+            popupAssignTaskRef.current?.forceClosePopup();
+        } else {
+            openConfirmDialog({
+                title: "ยืนยันการย้อนกลับ",
+                message: "<p>ยืนยันการย้อนกลับใช่หรือไม่ ?</p><p>หมายเหตุ : หากย้อนกลับจะไม่บันทึกข้อมูลที่กรอก</p>",
+                onClose: () => { },
+                onConfirm: () => { 
+                    setOpenDialog(false)
+                    popupAssignTaskRef.current?.forceClosePopup() 
+                }
+            })
+        }
     }
 
     const navigate = useNavigate();
 
     const handleChangeAssign = (data: IRequestFormList) => {
         setSubmited(false)
-        setTableDataClone([data])
+        setTableDataClone([structuredClone(data)])
         popupAssignTaskRef.current?.openPopup()
     }
 
@@ -384,7 +394,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                 </div>
                 <PopupDialog ref={popupAssignTaskRef} header="มอบหมายงาน" width="w-[80vw]"
                     confirmClose={handleClosePopup}>
-                    <div className="w-full px-[0.7rem] pb-[0.7rem]">
+                    <div className="w-full px-[0.7rem] pb-[0.7rem] ">
                         <DataTable<IRequestFormList>
                             header={"ผลการมอบหมายงาน"}
                             showPagging={false}
@@ -410,9 +420,10 @@ const SuperCheckerAssignTask: React.FC = () => {
                                 key: "assignedMakerEmployee",
                                 class: "whitespace-nowrap",
                                 render: (data, index) => {
-                                    return <div className="px-2"><Dropdown data={makerDropdown}
+                                    return <div className="px-2 "><Dropdown data={makerDropdown}
                                         value={data.assignedMaker}
                                         onChange={(value, selected) => {
+                                            setOpenDialog(true)
                                             const dataBuffer = [...tableDataClone,]
                                             dataBuffer[index].assignedMaker = value as any
                                             setTableDataClone([...dataBuffer])
@@ -431,6 +442,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                                     return <div className="px-2"><Dropdown data={checkerDropdown}
                                         value={data.assignedChecker}
                                         onChange={(value, selected) => {
+                                            setOpenDialog(true)
                                             const dataBuffer = [...tableDataClone,]
                                             dataBuffer[index].assignedChecker = value as any
                                             setTableDataClone([...dataBuffer])

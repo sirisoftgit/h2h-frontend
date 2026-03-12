@@ -61,6 +61,12 @@ function Dropdown<T extends Record<string, any>>({
       ? getColorValue(focusColor)
       : getColorValue(borderColor);
 
+  const showError =
+    (required && isDirty && !value) ||
+    (required && !value && submited);
+
+  const message = forceErrorMessage || (showError ? "กรุณากรอกข้อมูล" : "");
+
   return (
     <div>
       <ConfigProvider
@@ -113,14 +119,21 @@ function Dropdown<T extends Record<string, any>>({
         </Select>
       </ConfigProvider>
 
-      {((required && isDirty && !(value)) || (required && !(value) && submited)) && (
+      {/* {((required && isDirty && !(value)) || (required && !(value) && submited)) && (
         <div
           className="mt-[5px] text-[10px] font-normal"
           style={{ color: getColorValue(errorColor) }}
         >
           กรุณากรอกข้อมูล
         </div>
-      )}
+      )} */}
+
+      <div
+        className="mt-[5px] text-[10px] font-normal min-h-[14px]"
+        style={{ color: getColorValue(errorColor) }}
+      >
+        {message}
+      </div>
       {
         forceErrorMessage && <div
           className="mt-[5px] text-[10px] font-normal"
