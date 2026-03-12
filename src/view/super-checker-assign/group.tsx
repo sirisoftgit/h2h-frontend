@@ -75,6 +75,8 @@ const GroupAssignTask: React.FC = () => {
         }
     ]);
 
+    const [expandTrigger, setExpandTrigger] = useState(0)
+
 
     const [makerDropdown, setMakerDropdown] = useState<IEmployeeProps[]>([])
     const [checkerDropdown, setCheckerDropdown] = useState<IEmployeeProps[]>([])
@@ -420,7 +422,9 @@ const GroupAssignTask: React.FC = () => {
                         const newIndex = listteam.length
 
                         setExpandRowIndex(newIndex)
-                        
+
+                        setExpandTrigger(prev => prev + 1)
+
                         success({ title: "บันทึกข้อมูลสำเร็จ" })
                         hideLoading();
                         popupRefTeam.current?.forceClosePopup();
@@ -455,8 +459,8 @@ const GroupAssignTask: React.FC = () => {
                         const index = listteam.findIndex(
                             (item) => item.assigneeGroupId === payload.assigneeGroupId
                         )
-
                         setExpandRowIndex(index)
+                        setExpandTrigger(prev => prev + 1)
                         success({ title: "บันทึกข้อมูลสำเร็จ" })
                         hideLoading();
                         popupRefTeam.current?.forceClosePopup();
@@ -520,7 +524,6 @@ const GroupAssignTask: React.FC = () => {
     const remaining = Math.max(100 - totalPercentage);
 
     const view = mode === "view"
-
 
     return (
         <div>
@@ -608,6 +611,7 @@ const GroupAssignTask: React.FC = () => {
                                 showPagging={false}
                                 rowColor={"#E5E8EB"}
                                 renderChildren={true}
+                                expandRowTrigger={expandTrigger}
                                 expandRowIndex={expandRowIndex}
                                 customRenderChildren={(team) => {
                                     const makers = team.teamMember

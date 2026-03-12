@@ -86,6 +86,8 @@ interface IDataTableProps<T> {
 
   scrollOffset?: number | ((rowCount?: number) => number);
 
+  expandRowTrigger?: number;
+
 }
 
 export default function DataTable<
@@ -143,7 +145,9 @@ export default function DataTable<
   renderChildren = false,
   customRenderChildren = () => { return <></> },
 
-  expandRowIndex = undefined
+  expandRowIndex = undefined,
+
+  expandRowTrigger = 0
 
 }: IDataTableProps<T>) {
 
@@ -156,11 +160,16 @@ export default function DataTable<
 
   const tableTopRef = useRef<HTMLDivElement>(null);
 
+
   useEffect(() => {
     if (expandRowIndex !== undefined) {
-      setRenderChildIndex([expandRowIndex])
+      setRenderChildIndex(prev => {
+        if (prev.includes(expandRowIndex)) return prev
+        return [...prev, expandRowIndex]
+      })
     }
-  }, [expandRowIndex])
+  }, [expandRowIndex, expandRowTrigger])
+
 
   const createURL = (rowIndex: number, urlOption?: IRedirectOption<T>) => {
     if (!urlOption) return "#";
@@ -441,6 +450,7 @@ export default function DataTable<
                           className={`cursor-pointer transition-transform duration-300 ${renderChildIndex.includes(index) ? "rotate-0" : "-rotate-90"} text-[13px] text-black `}
                           onClick={() => {
                             if (renderChildIndex.indexOf(index) == -1) {
+                              console.log("index", index)
                               setRenderChildIndex([...renderChildIndex, index]);
                             }
                             else {
