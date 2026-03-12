@@ -27,6 +27,7 @@ interface IFormData {
     assigneeGroupId?: number
     weightedPercentage?: number
     assigneeGroupName?: string
+    sequenceNumber?: number
 }
 
 // interface IFormDataPercentage {
@@ -37,6 +38,7 @@ interface IErrorMessage {
     assigneeGroupId?: number
     weightedPercentage?: number
     assigneeGroupName?: string
+    sequenceNumber?: number
     // cbsProductTypeMaster?: {
     //     cbsProductTypeCode?: string
     //     cbsProductTypeName?: string
@@ -304,7 +306,8 @@ const GroupAssignTask: React.FC = () => {
                 setFormData({
                     assigneeGroupId: data.assigneeGroupId,
                     assigneeGroupName: team.teamName,
-                    weightedPercentage: team.weightedPercentage
+                    weightedPercentage: team.weightedPercentage,
+                    sequenceNumber: team.sequenceNumber
                 })
 
                 setMakerData(
@@ -434,6 +437,7 @@ const GroupAssignTask: React.FC = () => {
                     assigneeGroupId: formData.assigneeGroupId ?? 0,
                     assigneeGroupName: formData.assigneeGroupName ?? "",
                     weightedPercentage: formData.weightedPercentage,
+                    sequenceNumber: formData.sequenceNumber,
 
                     maker: selectedMakers.map((m, index) => ({
                         memberId: makerData[index].memberId ?? 0,

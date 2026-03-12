@@ -152,6 +152,7 @@ export interface ITeamUpdate {
     assigneeGroupId: number,
     assigneeGroupName: string,
     weightedPercentage?: number,
+    sequenceNumber?: number,
     maker: IMakerMaker[],
     checker: ICheckerMaker[]
 }
@@ -160,6 +161,7 @@ export interface IAssigneeGroupTeam {
     teamName: string
     assigneeGroupId: number,
     weightedPercentage?: number,
+    sequenceNumber?: number
     teamMember: ITeamMember
 }
 
