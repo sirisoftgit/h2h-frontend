@@ -51,6 +51,7 @@ export interface IRequestFormList {
     debtorjuristicName: string
     personTypeTH: string
     wan: string
+    teamName: string
     channel: string
     cifNumber: string
     loanContractNumber: string

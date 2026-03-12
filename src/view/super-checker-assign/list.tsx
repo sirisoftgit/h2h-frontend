@@ -323,7 +323,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                                     }
                                 }, {
                                     header: "กลุ่มทีมงาน",
-                                    key: "",
+                                    key: "teamName",
                                     class: "whitespace-nowrap",
                                 }, {
                                     header: "ผู้รับผิดชอบ (Maker)",
