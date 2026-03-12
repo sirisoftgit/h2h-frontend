@@ -420,6 +420,7 @@ const GroupAssignTask: React.FC = () => {
                         const newIndex = listteam.length
 
                         setExpandRowIndex(newIndex)
+                        
                         success({ title: "บันทึกข้อมูลสำเร็จ" })
                         hideLoading();
                         popupRefTeam.current?.forceClosePopup();

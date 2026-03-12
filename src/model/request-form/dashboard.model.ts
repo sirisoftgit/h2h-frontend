@@ -43,6 +43,10 @@ export interface IRequestFormList {
     requestFormId: number,
     requestFormNumber: string
     requestType: string
+    branchName: string
+    assetTypeName:string
+    checker:string
+    maker:string
     referenceRequestFormId: unknown
     financialInstituteId: unknown
     baacRegionId: unknown

@@ -19,6 +19,7 @@ import { COLORS } from "../../const/color.const";
 import { IEmployeeProps } from "../../model/request-form/insuranceregistration/insuranceregistration";
 import { SUPER_CHECKER_ASSIGN_DROPDOWN } from "../../const/requestform.const";
 import { useNavigate } from "react-router-dom";
+import TruncatedTextWithTooltip from "../../component/ui/truncate.component";
 
 interface ISearch {
     maker?: string
@@ -133,7 +134,9 @@ const SuperCheckerAssignTask: React.FC = () => {
 
     const handleAssignTask = () => {
         setSubmited(false)
-        setTableDataClone(structuredClone(tableData))
+        const status6Data = tableData.filter(item => item.statusId === 6)
+
+        setTableDataClone(structuredClone(status6Data))
         popupAssignTaskRef.current?.openPopup()
     }
 
@@ -189,9 +192,9 @@ const SuperCheckerAssignTask: React.FC = () => {
                 title: "ยืนยันการย้อนกลับ",
                 message: "<p>ยืนยันการย้อนกลับใช่หรือไม่ ?</p><p>หมายเหตุ : หากย้อนกลับจะไม่บันทึกข้อมูลที่กรอก</p>",
                 onClose: () => { },
-                onConfirm: () => { 
+                onConfirm: () => {
                     setOpenDialog(false)
-                    popupAssignTaskRef.current?.forceClosePopup() 
+                    popupAssignTaskRef.current?.forceClosePopup()
                 }
             })
         }
@@ -224,18 +227,18 @@ const SuperCheckerAssignTask: React.FC = () => {
                     <PanelSearch>
                         <div className="grid grid-cols-1 md:grid-cols-2 text-[#404040] gap-x-[20px] gap-y-[8px]">
                             <div className="w-full">
-                                <BaseForm className="text-[14px]" label="ผู้รับผิดชอบ (Maker)">
+                                <BaseForm className="text-[14px]" label="ผู้รับผิดชอบ Maker">
                                     <InputText
-                                        placeholder="ผู้รับผิดชอบ (Maker)"
+                                        placeholder="ผู้รับผิดชอบ Maker"
                                         value={search.maker ?? undefined}
                                         onChange={(e) => handleSearchChange("maker", e)}
                                     />
                                 </BaseForm>
                             </div>
                             <div className="w-full">
-                                <BaseForm className="text-[14px]" label="ผู้รับผิดชอบ (Checker)">
+                                <BaseForm className="text-[14px]" label="ผู้รับผิดชอบ Checker">
                                     <InputText
-                                        placeholder="ผู้รับผิดชอบ (Checker)"
+                                        placeholder="ผู้รับผิดชอบ Checker"
                                         value={search.checker ?? undefined}
                                         onChange={(e) => handleSearchChange("checker", e)}
                                     />
@@ -319,11 +322,21 @@ const SuperCheckerAssignTask: React.FC = () => {
                                 }, {
                                     header: "สาขา",
                                     key: "branchName",
-                                    class: "whitespace-nowrap"
+                                    class: "whitespace-nowrap",
+                                    render: (data) => {
+                                        return (
+                                            <TruncatedTextWithTooltip text={data.branchName} width={"14rem"} truncate={true} />
+                                        )
+                                    },
                                 }, {
                                     header: "ประเภทหลักประกัน",
                                     key: "assetTypeName",
-                                    class: "whitespace-nowrap"
+                                    class: "whitespace-nowrap",
+                                    render: (data) => {
+                                        return (
+                                            <TruncatedTextWithTooltip text={data.assetTypeName} width={"14rem"} truncate={true} />
+                                        )
+                                    },
                                 }, {
                                     header: "สถานะ",
                                     key: "statusId",
@@ -335,21 +348,36 @@ const SuperCheckerAssignTask: React.FC = () => {
                                     header: "กลุ่มทีมงาน",
                                     key: "teamName",
                                     class: "whitespace-nowrap",
+                                    render: (data) => {
+                                        return (
+                                            <TruncatedTextWithTooltip text={data.teamName} width={"14rem"} truncate={true} />
+                                        )
+                                    },
                                 }, {
-                                    header: "ผู้รับผิดชอบ (Maker)",
+                                    header: "ผู้รับผิดชอบ Maker",
                                     key: "maker",
-                                    class: "whitespace-nowrap"
+                                    class: "whitespace-nowrap",
+                                    render: (data) => {
+                                        return (
+                                            <TruncatedTextWithTooltip text={data.maker} width={"14rem"} truncate={true} />
+                                        )
+                                    },
                                 }, {
-                                    header: "ผู้รับผิดชอบ (Checker)",
+                                    header: "ผู้รับผิดชอบ Checker",
                                     key: "checker",
-                                    class: "whitespace-nowrap"
+                                    class: "whitespace-nowrap",
+                                    render: (data) => {
+                                        return (
+                                            <TruncatedTextWithTooltip text={data.checker} width={"14rem"} truncate={true} />
+                                        )
+                                    },
                                 }, {
                                     header: "ดึงงาน",
                                     key: "x",
                                     class: "whitespace-nowrap sticky right-0 bg-[#ffffff]",
                                     render: (data) => {
                                         return <div className="flex">
-                                            {currentSearch.statusId !== 6 && <div className="w-[72px] h-[40px]">
+                                            {data.statusId !== 6 && <div className="w-[72px] h-[40px]">
                                                 <Button
                                                     text="ดึงงาน"
                                                     textColor="#EF6C00"
@@ -416,7 +444,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                                 key: "assetTypeName",
                                 class: "whitespace-nowrap"
                             }, {
-                                header: "ผู้รับผิดชอบ (Maker)",
+                                header: "ผู้รับผิดชอบ Maker",
                                 key: "assignedMakerEmployee",
                                 class: "whitespace-nowrap",
                                 render: (data, index) => {
@@ -435,7 +463,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                                     /></div>
                                 }
                             }, {
-                                header: "ผู้รับผิดชอบ (Checker)",
+                                header: "ผู้รับผิดชอบ Checker",
                                 key: "assignedCheckerEmployee",
                                 class: "whitespace-nowrap",
                                 render: (data, index) => {
