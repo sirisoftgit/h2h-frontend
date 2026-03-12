@@ -323,20 +323,22 @@ const SuperCheckerAssignTask: React.FC = () => {
                                     header: "สาขา",
                                     key: "branchName",
                                     class: "whitespace-nowrap",
-                                    render: (data) => {
-                                        return (
-                                            <TruncatedTextWithTooltip text={data.branchName} width={"14rem"} truncate={true} />
-                                        )
-                                    },
+                                    render: (data) =>
+                                        data.branchName ? (
+                                            <TruncatedTextWithTooltip text={data.branchName} width="14rem" truncate />
+                                        ) : (
+                                            "-"
+                                        ),
                                 }, {
                                     header: "ประเภทหลักประกัน",
                                     key: "assetTypeName",
                                     class: "whitespace-nowrap",
-                                    render: (data) => {
-                                        return (
-                                            <TruncatedTextWithTooltip text={data.assetTypeName} width={"14rem"} truncate={true} />
-                                        )
-                                    },
+                                    render: (data) =>
+                                        data.assetTypeName ? (
+                                            <TruncatedTextWithTooltip text={data.assetTypeName} width="14rem" truncate />
+                                        ) : (
+                                            <span className="pl-2">-</span>
+                                        ),
                                 }, {
                                     header: "สถานะ",
                                     key: "statusId",
@@ -348,29 +350,32 @@ const SuperCheckerAssignTask: React.FC = () => {
                                     header: "กลุ่มทีมงาน",
                                     key: "teamName",
                                     class: "whitespace-nowrap",
-                                    render: (data) => {
-                                        return (
-                                            <TruncatedTextWithTooltip text={data.teamName} width={"14rem"} truncate={true} />
-                                        )
-                                    },
+                                    render: (data) =>
+                                        data.teamName ? (
+                                            <TruncatedTextWithTooltip text={data.teamName} width="14rem" truncate />
+                                        ) : (
+                                            <span className="pl-2">-</span>
+                                        ),
                                 }, {
                                     header: "ผู้รับผิดชอบ Maker",
                                     key: "maker",
                                     class: "whitespace-nowrap",
-                                    render: (data) => {
-                                        return (
-                                            <TruncatedTextWithTooltip text={data.maker} width={"14rem"} truncate={true} />
-                                        )
-                                    },
+                                    render: (data) =>
+                                        data.maker ? (
+                                            <TruncatedTextWithTooltip text={data.maker} width="14rem" truncate />
+                                        ) : (
+                                            <span className="pl-2">-</span>
+                                        ),
                                 }, {
                                     header: "ผู้รับผิดชอบ Checker",
                                     key: "checker",
                                     class: "whitespace-nowrap",
-                                    render: (data) => {
-                                        return (
-                                            <TruncatedTextWithTooltip text={data.checker} width={"14rem"} truncate={true} />
-                                        )
-                                    },
+                                    render: (data) =>
+                                        data.checker ? (
+                                            <TruncatedTextWithTooltip text={data.checker} width="14rem" truncate />
+                                        ) : (
+                                            <span className="pl-2">-</span>
+                                        ),
                                 }, {
                                     header: "ดึงงาน",
                                     key: "x",
