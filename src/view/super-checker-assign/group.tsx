@@ -479,7 +479,7 @@ const GroupAssignTask: React.FC = () => {
 
 
 
-            if (formDataPercentage.some(item => !item.assigneeGroupId)) {
+            if (formDataPercentage.some(item => !item.assigneeGroupId) || formDataPercentage.some(item => !item.weightedPercentage)) {
                 return
             }
 
@@ -977,6 +977,11 @@ const GroupAssignTask: React.FC = () => {
                                                     onChange={(val) => {
                                                         setOpenDialog(true)
                                                         const numberVal = Number(val);
+
+                                                        if (numberVal > 100)
+                                                        {
+                                                            return
+                                                        }
 
                                                         setFormDataPercentage(prev => {
                                                             const copy = [...prev];
