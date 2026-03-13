@@ -479,7 +479,7 @@ const GroupAssignTask: React.FC = () => {
 
 
 
-            if (formDataPercentage.some(item => !item.assigneeGroupId) || formDataPercentage.some(item => !item.weightedPercentage)) {
+            if (formDataPercentage.some(item => !item.assigneeGroupId) || formDataPercentage.some(item => item.weightedPercentage === undefined)) {
                 return
             }
 
@@ -487,6 +487,7 @@ const GroupAssignTask: React.FC = () => {
             setSubmitedValidate(true)
 
             if (totalPercentage !== 100) {
+                console.log("submitedValidate",submitedValidate)
                 return
             }
 
