@@ -17,6 +17,7 @@ import ReportService from "../../service/report.service"
 import { IReportAssetTypeDropdown, ReportDebtorResult } from "../../model/report/debtor.model"
 import { api } from "../../service/http.service";
 import { data } from "react-router-dom"
+import { IReportBranchRes, IReportRegionRes } from "../../model/report/mis.model"
 
 interface ISearch {
     date: DateRangeValue
@@ -44,7 +45,9 @@ const ReportUnregisteredLoanContract: React.FC = () => {
     const [totalPage, setTotalPage] = useState<number>(0);
     const [totalItem, setTotalItem] = useState<number>(0);
 
-    const [tableData, setTableData] = useState<ReportDebtorResult[]>([])
+    const [branchData, setBranchData] = useState<IReportBranchRes[]>([])
+
+    const [regionData, setRegionData] = useState<IReportRegionRes[]>([])
 
     const [additionalSearch, setAdditionalSearch] = useState<boolean>(false);
 
@@ -103,8 +106,18 @@ const ReportUnregisteredLoanContract: React.FC = () => {
 
     const handleGetData = (pagging: IPaggingSearch) => {
         showLoading();
-        ReportService.GetDebtor(pagging).then(res => {
-            setTableData(res.data ?? [])
+        ReportService.GetRegion(pagging).then(res => {
+            setRegionData(res.data ?? [])
+            setTotalPage(res.total_pages);
+            setTotalItem(res.total);
+            hideLoading();
+        }).catch(err => {
+            error({ title: err.error })
+            hideLoading();
+        })
+
+        ReportService.GetBranch(pagging).then(res => {
+            setBranchData(res.data ?? [])
             setTotalPage(res.total_pages);
             setTotalItem(res.total);
             hideLoading();
@@ -113,6 +126,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
             hideLoading();
         })
     };
+
 
     const handleSearch = (p: IPaggingSearch, s?: ISearch) => {
         const base: Ifilter = {
@@ -165,7 +179,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
         setSearch((prev) => ({ ...prev, [key]: value }));
     };
 
-    const handleDownload = (pagging: IPaggingSearch, search?: ISearch) => {
+    const handleDownloadRegion = (pagging: IPaggingSearch, search?: ISearch) => {
         const filter: Ifilter = {
             baacBranchId: search?.baacBranchId,
             baacProvinceOfficeId: search?.baacProvinceOfficeId,
@@ -174,11 +188,34 @@ const ReportUnregisteredLoanContract: React.FC = () => {
         }
 
 
-        api.downloadFileExcelPost("/api/report/debtor/getexcel", 'รายงานบัญชีเงินกู้/หนังสือค้ำประกันใกล้ครบกำหนดชำระ.xlsx', { ...pagging, filter: filter })
+        api.downloadFileExcelPost("/api/report/miscount/getexcel", 'รายงานบัญชีเงินกู้ที่ยังไม่ดำเนินการ (ฝสข./สนจ.).xlsx', { ...pagging, filter: filter })
             .then(res => {
                 const link = document.createElement("a");
                 link.href = res;
-                link.download = `รายงานบัญชีเงินกู้/หนังสือค้ำประกันใกล้ครบกำหนดชำระ_${dayjs().format("YYYYMMDDHHmmss")}.xlsx`;
+                link.download = `รายงานบัญชีเงินกู้ที่ยังไม่ดำเนินการ (ฝสข./สนจ.)_${dayjs().format("YYYYMMDDHHmmss")}.xlsx`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                URL.revokeObjectURL(res);
+            })
+            .catch(err => { error({ title: err.error }) })
+    }
+
+    const handleDownloadBranch = (pagging: IPaggingSearch, search?: ISearch) => {
+        const filter: Ifilter = {
+            baacBranchId: search?.baacBranchId,
+            baacProvinceOfficeId: search?.baacProvinceOfficeId,
+            baacRegionId: search?.baacRegionId,
+            assetTypeId: search?.assetTypeId
+        }
+
+
+        api.downloadFileExcelPost("/api/report/misdetail/getexcel", 'รายงานบัญชีเงินกู้ที่ยังไม่ดำเนินการ (สาขา).xlsx', { ...pagging, filter: filter })
+            .then(res => {
+                const link = document.createElement("a");
+                link.href = res;
+                link.download = `รายงานบัญชีเงินกู้ที่ยังไม่ดำเนินการ (สาขา)_${dayjs().format("YYYYMMDDHHmmss")}.xlsx`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
@@ -189,7 +226,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
     }
 
     return <div>
-        <Layout header="รายงานสัญญาเงินกู้ที่ยังไม่ดำเนินการจดทะเบียนสัญญาหลักประกันทางธุรกิจ">
+        <Layout header="รายการบัญชีเงินกู้ที่ยังไม่ดำเนินการ">
             <div className="space-y-8">
                 {
                     additionalSearch && <>
@@ -313,91 +350,224 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                         </PanelSearch>
                     </>
                 }
-                <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
-                    <DataTableSticky<any>
-                        header="รายงานสัญญาเงินกู้ที่ยังไม่ดำเนินการจดทะเบียนสัญญาหลักประกันทางธุรกิจ"
-                        data={tableData}
-                        customTHead={<thead className="text-[#ffffff]">
-                            <tr>
-                                <th className="whitespace-nowrap bg-[#009640] rounded-l-[10px] px-[0.7rem] py-[1rem]">ลำดับที่</th>
-                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ฝสข.</th>
-                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สนจ.</th>
-                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สาขา</th>
-                                <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">จำนวนสัญญาเงินกู้ (หน่วย:รายการ)</th>
-                            </tr>
-                        </thead>}
-                        columns={[{
-                            header: "",
-                            key: "x",
-                            render: (data, index) => {
-                                return <p className="text-center">
-                                    {(pagging.size * (pagging.page - 1)) + (index + 1)}
-                                </p>
-                            }
-                        },
-                        {
-                            header: "",
-                            key: "regionName",
-                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
-                            render: (data) =>
-                                data?.regionName && data.regionName !== ""
-                                    ? data.regionName
-                                    : "-"
-                        }, {
-                            header: "",
-                            key: "provinceName",
-                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
-                            render: (data) =>
-                                data?.provinceName && data.provinceName !== ""
-                                    ? data.provinceName
-                                    : "-"
-                        }, {
-                            header: "",
-                            key: "branchName",
-                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
-                            render: (data) =>
-                                data?.branchName && data.branchName !== ""
-                                    ? data.branchName
-                                    : "-"
-                        }, {
-                            header: "",
-                            key: "fullName",
-                            class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
-                            render: (data) =>
-                                data?.fullName && data.fullName !== ""
-                                    ? data.fullName
-                                    : "-"
-                        }]}
-                        customButton={
-                            <div className="flex gap-[10px]">
-                                <div className="w-[100px] h-[40px]">
-                                    <Button
-                                        text="ดาวน์โหลด"
-                                        outline
-                                        onClick={() => { handleDownload(pagging, { ...search, baacBranchId: defaultBranchId ? defaultBranchId : search.baacBranchId }) }}
-                                    />
+                {
+                    additionalSearch &&
+                    <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
+
+
+                        <DataTableSticky<any>
+                            header="รายงานบัญชีเงินกู้ที่ยังไม่ดำเนินการ (ฝสข./สนจ.)"
+                            data={regionData}
+                            customTHead={<thead className="text-[#ffffff]">
+                                <tr>
+                                    <th className="whitespace-nowrap bg-[#009640] rounded-l-[10px] px-[0.7rem] py-[1rem]">ลำดับที่</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ฝสข.</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สนจ.</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สาขา</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">จำนวนสัญญาเงินกู้ (หน่วย:รายการ)</th>
+                                </tr>
+                            </thead>}
+                            columns={[{
+                                header: "",
+                                key: "x",
+                                render: (data, index) => {
+                                    return <p className="text-center">
+                                        {(pagging.size * (pagging.page - 1)) + (index + 1)}
+                                    </p>
+                                }
+                            },
+                            {
+                                header: "",
+                                key: "regionShortName",
+                                class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                                render: (data) =>
+                                    data?.regionShortName && data.regionShortName !== ""
+                                        ? data.regionShortName
+                                        : "-"
+                            }, {
+                                header: "",
+                                key: "provinceName",
+                                class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                                render: (data) =>
+                                    data?.provinceName && data.provinceName !== ""
+                                        ? data.provinceName
+                                        : "-"
+                            }, {
+                                header: "",
+                                key: "branchName",
+                                class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                                render: (data) =>
+                                    data?.branchName && data.branchName !== ""
+                                        ? data.branchName
+                                        : "-"
+                            }, {
+                                header: "",
+                                key: "loanContractCount",
+                                class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                                render: (data) =>
+                                    data?.loanContractCount && data.loanContractCount !== ""
+                                        ? data.loanContractCount
+                                        : "-"
+                            }]}
+                            customButton={
+                                <div className="flex gap-[10px]">
+                                    <div className="w-[100px] h-[40px]">
+                                        <Button
+                                            text="ดาวน์โหลด"
+                                            outline
+                                            onClick={() => { handleDownloadRegion(pagging, { ...search, baacBranchId: defaultBranchId ? defaultBranchId : search.baacBranchId }) }}
+                                        />
+                                    </div>
                                 </div>
-                            </div>
-                        }
-                        onPageChange={(newPage) => {
-                            const p = pagging;
-                            p.page = newPage;
-                            setPagging({ ...pagging, page: newPage });
-                            handleSearch(p);
-                        }}
-                        onSizeChange={(newSize) => {
-                            const p = pagging;
-                            p.page = 1;
-                            p.size = newSize;
-                            setPagging({ ...pagging, page: 1, size: newSize });
-                            handleGetData(p);
-                        }}
-                        totalItem={totalItem}
-                        totalPage={totalPage}
-                        page={pagging.page}
-                        itemsPerPage={pagging.size}
-                    />
-                </div>
+                            }
+                            onPageChange={(newPage) => {
+                                const p = pagging;
+                                p.page = newPage;
+                                setPagging({ ...pagging, page: newPage });
+                                handleSearch(p);
+                            }}
+                            onSizeChange={(newSize) => {
+                                const p = pagging;
+                                p.page = 1;
+                                p.size = newSize;
+                                setPagging({ ...pagging, page: 1, size: newSize });
+                                handleGetData(p);
+                            }}
+                            totalItem={totalItem}
+                            totalPage={totalPage}
+                            page={pagging.page}
+                            itemsPerPage={pagging.size}
+                        />
+
+                    </div>
+                }
+                {
+                    (additionalSearch || !additionalSearch) &&
+                    <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
+
+                        <DataTableSticky<any>
+                            header="รายงานบัญชีเงินกู้ที่ยังไม่ดำเนินการ (สาขา)"
+                            data={branchData}
+                            customTHead={<thead className="text-[#ffffff]">
+                                <tr>
+                                    <th className="whitespace-nowrap bg-[#009640] rounded-l-[10px] px-[0.7rem] py-[1rem]">ลำดับที่</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ฝสข.</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สนจ.</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สาขา</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">CIF</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ชื่อ-นามสกุล</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">เลขที่บัญชีเงินกู้</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">วงเงินกู้</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">วันที่ครบกำหนดชำระ</th>
+                                </tr>
+                            </thead>}
+                            columns={[{
+                                header: "",
+                                key: "x",
+                                render: (data, index) => {
+                                    return <p className="text-center">
+                                        {(pagging.size * (pagging.page - 1)) + (index + 1)}
+                                    </p>
+                                }
+                            },
+                            {
+                                header: "",
+                                key: "regionShortName",
+                                class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                                render: (data) =>
+                                    data?.regionShortName && data.regionShortName !== ""
+                                        ? data.regionShortName
+                                        : "-"
+                            }, {
+                                header: "",
+                                key: "provinceName",
+                                class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                                render: (data) =>
+                                    data?.provinceName && data.provinceName !== ""
+                                        ? data.provinceName
+                                        : "-"
+                            }, {
+                                header: "",
+                                key: "branchName",
+                                class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                                render: (data) =>
+                                    data?.branchName && data.branchName !== ""
+                                        ? data.branchName
+                                        : "-"
+                            }, {
+                                header: "",
+                                key: "cifNumber",
+                                class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                                render: (data) =>
+                                    data?.cifNumber && data.cifNumber !== ""
+                                        ? data.cifNumber
+                                        : "-"
+                            }, {
+                                header: "",
+                                key: "customerFullName",
+                                class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                                render: (data) =>
+                                    data?.customerFullName && data.customerFullName !== ""
+                                        ? data.customerFullName
+                                        : "-"
+                            }, {
+                                header: "",
+                                key: "loanContractNumber",
+                                class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                                render: (data) =>
+                                    data?.loanContractNumber && data.loanContractNumber !== ""
+                                        ? data.loanContractNumber
+                                        : "-"
+                            }, {
+                                header: "",
+                                key: "loanAmount",
+                                class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                                render: (data) =>
+                                    data?.loanAmount && data.loanAmount !== ""
+                                        ? data.loanAmount
+                                        : "-"
+                            }, {
+                                header: "",
+                                key: "maturityDate",
+                                type: "datetime",
+                                class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                                render: (data) =>
+                                    data?.maturityDate
+                                        ? DateService.date(data.maturityDate)
+                                        : "-"
+                            }]}
+                            customButton={
+                                <div className="flex gap-[10px]">
+                                    <div className="w-[100px] h-[40px]">
+                                        <Button
+                                            text="ดาวน์โหลด"
+                                            outline
+                                            onClick={() => { handleDownloadBranch(pagging, { ...search, baacBranchId: defaultBranchId ? defaultBranchId : search.baacBranchId }) }}
+                                        />
+                                    </div>
+                                </div>
+                            }
+                            onPageChange={(newPage) => {
+                                const p = pagging;
+                                p.page = newPage;
+                                setPagging({ ...pagging, page: newPage });
+                                handleSearch(p);
+                            }}
+                            onSizeChange={(newSize) => {
+                                const p = pagging;
+                                p.page = 1;
+                                p.size = newSize;
+                                setPagging({ ...pagging, page: 1, size: newSize });
+                                handleGetData(p);
+                            }}
+                            totalItem={totalItem}
+                            totalPage={totalPage}
+                            page={pagging.page}
+                            itemsPerPage={pagging.size}
+                        />
+
+                    </div>
+                }
             </div>
         </Layout>
     </div>

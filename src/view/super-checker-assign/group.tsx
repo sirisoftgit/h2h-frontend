@@ -133,6 +133,7 @@ const GroupAssignTask: React.FC = () => {
     };
 
     useEffect(() => {
+        setExpandTrigger(0)
         setExpandRowIndex(undefined)
         handleGetData(pagging);
     }, [])

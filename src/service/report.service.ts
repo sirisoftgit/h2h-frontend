@@ -4,6 +4,7 @@ import { IReportDebtorDropdownRes, ReportDebtorResult } from "../model/report/de
 import { api } from "./http.service";
 
 import { ReportRequestStatusResult } from "../model/report/requeststatus.model";
+import { IReportBranchRes, IReportRegionRes } from "../model/report/mis.model";
 
 const ReportService = {
     async GetStatistic(pagging: IPaggingSearch): Promise<IResPagging<any>> {
@@ -37,6 +38,15 @@ const ReportService = {
         return api.get("/api/report/debtor/getdropdown");
     },
 
+    //mis
+    async GetRegion(pagging: IPaggingSearch): Promise<IResPagging<IReportRegionRes>> {
+        return api.post("/api/report/miscount/getsome", { ...pagging });
+    },
+
+    async GetBranch(pagging: IPaggingSearch): Promise<IResPagging<IReportBranchRes>> {
+        return api.post("/api/report/misdetail/getsome", { ...pagging });
+    },
+
     //dropdown
 
     async GetBaacRegionDropdown(): Promise<any> {
@@ -48,6 +58,8 @@ const ReportService = {
     async GetBaacBranchDropdown(provinceId: number | string | undefined): Promise<any> {
         return api.get("/api/report/baacbranch/getdropdown" + (provinceId ? "?provinceId=" + provinceId : ""));
     },
+
+
 
 }
 
