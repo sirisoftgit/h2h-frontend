@@ -49,7 +49,9 @@ const ReportUnregisteredLoanContract: React.FC = () => {
 
     const [regionData, setRegionData] = useState<IReportRegionRes[]>([])
 
-    const [additionalSearch, setAdditionalSearch] = useState<boolean>(false);
+    const [additionalSearchRegion, setAdditionalSearchRegion] = useState<boolean>(false);
+
+    const [additionalSearchBranch, setAdditionalSearchBranch] = useState<boolean>(false);
 
     const [assetDropdown, setAssetDropdown] = useState<IReportAssetTypeDropdown[]>([]);
     const [regionDropdown, setRegionDropdown] = useState<IBaacRegionMaster[]>([]);
@@ -74,12 +76,17 @@ const ReportUnregisteredLoanContract: React.FC = () => {
             setAssetDropdown(res.assetType)
             setAccessItem(accessibleItemArray);
             console.log('accessibleItemArray', accessibleItemArray)
-            if (accessibleItemArray.includes(48)) {
-                setAdditionalSearch(true)
+            if (accessibleItemArray.includes(55)) {
+                setAdditionalSearchBranch(true)
             }
             else {
                 setDefaultBranchId(res.branchId)
             }
+
+            if (accessibleItemArray.includes(54)) {
+                setAdditionalSearchRegion(true)
+            }
+
             hideLoading()
         }).catch((err) => {
             error({ title: err.error })
@@ -229,7 +236,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
         <Layout header="รายการบัญชีเงินกู้ที่ยังไม่ดำเนินการ">
             <div className="space-y-8">
                 {
-                    additionalSearch && <>
+                    additionalSearchBranch && <>
                         <PanelSearch>
                             <div className="grid grid-cols-1 md:grid-cols-2 text-[#404040] gap-x-[20px] gap-y-[8px]">
                                 <div className="w-full">
@@ -351,7 +358,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                     </>
                 }
                 {
-                    additionalSearch &&
+                    (additionalSearchBranch || additionalSearchRegion) &&
                     <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
 
 
@@ -442,7 +449,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                     </div>
                 }
                 {
-                    (additionalSearch || !additionalSearch) &&
+                    (additionalSearchBranch || !additionalSearchRegion) &&
                     <div className="mt-[20px] min-h-[10px] bg-white border rounded-[12px] p-[20px] overflow-auto">
 
                         <DataTableSticky<any>
