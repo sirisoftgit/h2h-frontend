@@ -379,7 +379,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                                 }, {
                                     header: "ดึงงาน",
                                     key: "x",
-                                    class: "whitespace-nowrap sticky right-0 bg-[#ffffff]",
+                                    class: "whitespace-nowrap sticky right-0 bg-[#ffffff] p-4",
                                     render: (data) => {
                                         return <div className="flex justify-center">
                                             {data.statusId !== 6 && <div className="w-[72px] h-[40px]">
