@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../ui/button.component";
 import TooltipCustom from "./tooltipcustom.component";
@@ -68,6 +68,7 @@ interface IDataTableProps<T> {
 
   header?: string;
   addButtonText?: string;
+  expandRowIndex?: number;
 
   onSort?: (sortKey: keyof T | string, sortMode: "asc" | "desc" | null) => void;
   onPageChange?: (newPage: number) => void;
@@ -84,6 +85,8 @@ interface IDataTableProps<T> {
   customRenderChildren?: (row: T, index: number) => React.ReactNode;
 
   scrollOffset?: number | ((rowCount?: number) => number);
+
+  expandRowTrigger?: number;
 
 }
 
@@ -142,7 +145,12 @@ export default function DataTable<
   renderChildren = false,
   customRenderChildren = () => { return <></> },
 
+  expandRowIndex = undefined,
+
+  expandRowTrigger = 0
+
 }: IDataTableProps<T>) {
+
 
   const indexOfLastItem = page * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
@@ -151,6 +159,17 @@ export default function DataTable<
   const [sortMode, setSortMode] = useState<"asc" | "desc" | null>(null);
 
   const tableTopRef = useRef<HTMLDivElement>(null);
+
+
+  useEffect(() => {
+    if (expandRowIndex !== undefined) {
+      setRenderChildIndex(prev => {
+        if (prev.includes(expandRowIndex)) return prev
+        return [...prev, expandRowIndex]
+      })
+    }
+  }, [expandRowIndex, expandRowTrigger])
+
 
   const createURL = (rowIndex: number, urlOption?: IRedirectOption<T>) => {
     if (!urlOption) return "#";
@@ -431,6 +450,7 @@ export default function DataTable<
                           className={`cursor-pointer transition-transform duration-300 ${renderChildIndex.includes(index) ? "rotate-0" : "-rotate-90"} text-[13px] text-black `}
                           onClick={() => {
                             if (renderChildIndex.indexOf(index) == -1) {
+                              console.log("index", index)
                               setRenderChildIndex([...renderChildIndex, index]);
                             }
                             else {

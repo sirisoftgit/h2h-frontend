@@ -59,8 +59,8 @@ const Sidebar: React.FC<ISidebarProps> = ({ open, setOpen }) => {
         accessCategoryId: [21],
         href: "/report/report-requeststatus",
       }, {
-        label: "รายงานสัญญาเงินกู้ที่ยังไม่ดำเนินการจดทะเบียนสัญญาหลักประกันทางธุรกิจ",
-        accessCategoryId: [22],
+        label: "รายงานบัญชีเงินกู้ที่ยังไม่<br>ดำเนินการ",
+        accessCategoryId: [23],
         href: "/report/report-unregistered-loan-contract",
       }]
     },

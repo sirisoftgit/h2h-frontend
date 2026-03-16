@@ -27,6 +27,7 @@ interface IFormData {
     assigneeGroupId?: number
     weightedPercentage?: number
     assigneeGroupName?: string
+    sequenceNumber?: number
 }
 
 // interface IFormDataPercentage {
@@ -37,6 +38,7 @@ interface IErrorMessage {
     assigneeGroupId?: number
     weightedPercentage?: number
     assigneeGroupName?: string
+    sequenceNumber?: number
     // cbsProductTypeMaster?: {
     //     cbsProductTypeCode?: string
     //     cbsProductTypeName?: string
@@ -55,6 +57,7 @@ const GroupAssignTask: React.FC = () => {
     const { success, error } = useToast();
     const [submited, setSubmited] = useState<boolean>(false)
     const [submitedMaker, setSubmitedMaker] = useState<boolean>(false)
+    const [expandRowIndex, setExpandRowIndex] = useState<number>()
     const [submitedChecker, setSubmitedChecker] = useState<boolean>(false)
     const [submitedValidate, setSubmitedValidate] = useState<boolean>(false)
     const [openDialog, setOpenDialog] = useState<boolean>(false)
@@ -71,6 +74,8 @@ const GroupAssignTask: React.FC = () => {
             weightedPercentage: undefined
         }
     ]);
+
+    const [expandTrigger, setExpandTrigger] = useState(0)
 
 
     const [makerDropdown, setMakerDropdown] = useState<IEmployeeProps[]>([])
@@ -128,6 +133,8 @@ const GroupAssignTask: React.FC = () => {
     };
 
     useEffect(() => {
+        setExpandTrigger(0)
+        setExpandRowIndex(undefined)
         handleGetData(pagging);
     }, [])
 
@@ -302,7 +309,8 @@ const GroupAssignTask: React.FC = () => {
                 setFormData({
                     assigneeGroupId: data.assigneeGroupId,
                     assigneeGroupName: team.teamName,
-                    weightedPercentage: team.weightedPercentage
+                    weightedPercentage: team.weightedPercentage,
+                    sequenceNumber: team.sequenceNumber
                 })
 
                 setMakerData(
@@ -412,13 +420,19 @@ const GroupAssignTask: React.FC = () => {
             if (mode === "add") {
                 RequestFormService.postTeam(payload)
                     .then(() => {
+                        const newIndex = listteam.length
+
+                        setExpandRowIndex(newIndex)
+
+                        setExpandTrigger(prev => prev + 1)
+
                         success({ title: "บันทึกข้อมูลสำเร็จ" })
                         hideLoading();
                         popupRefTeam.current?.forceClosePopup();
                         handleReset()
                     })
                     .catch(err => {
-                        error({ title: err.error })
+                        // error({ title: err.error })
                         setErrorMessage({ ...err.message })
                         hideLoading()
                     })
@@ -429,6 +443,7 @@ const GroupAssignTask: React.FC = () => {
                     assigneeGroupId: formData.assigneeGroupId ?? 0,
                     assigneeGroupName: formData.assigneeGroupName ?? "",
                     weightedPercentage: formData.weightedPercentage,
+                    sequenceNumber: formData.sequenceNumber,
 
                     maker: selectedMakers.map((m, index) => ({
                         memberId: makerData[index].memberId ?? 0,
@@ -442,13 +457,18 @@ const GroupAssignTask: React.FC = () => {
 
                 RequestFormService.putTeam(payload)
                     .then(() => {
+                        const index = listteam.findIndex(
+                            (item) => item.assigneeGroupId === payload.assigneeGroupId
+                        )
+                        setExpandRowIndex(index)
+                        setExpandTrigger(prev => prev + 1)
                         success({ title: "บันทึกข้อมูลสำเร็จ" })
                         hideLoading();
                         popupRefTeam.current?.forceClosePopup();
                         handleReset()
                     })
                     .catch(err => {
-                        error({ title: err.error })
+                        // error({ title: err.error })
                         setErrorMessage({ ...err.message })
                         hideLoading()
                     })
@@ -459,7 +479,7 @@ const GroupAssignTask: React.FC = () => {
 
 
 
-            if (formDataPercentage.some(item => !item.assigneeGroupId)) {
+            if (formDataPercentage.some(item => !item.assigneeGroupId) || formDataPercentage.some(item => item.weightedPercentage === undefined)) {
                 return
             }
 
@@ -467,6 +487,7 @@ const GroupAssignTask: React.FC = () => {
             setSubmitedValidate(true)
 
             if (totalPercentage !== 100) {
+                console.log("submitedValidate",submitedValidate)
                 return
             }
 
@@ -505,8 +526,6 @@ const GroupAssignTask: React.FC = () => {
     const remaining = Math.max(100 - totalPercentage);
 
     const view = mode === "view"
-
-
 
     return (
         <div>
@@ -594,6 +613,8 @@ const GroupAssignTask: React.FC = () => {
                                 showPagging={false}
                                 rowColor={"#E5E8EB"}
                                 renderChildren={true}
+                                expandRowTrigger={expandTrigger}
+                                expandRowIndex={expandRowIndex}
                                 customRenderChildren={(team) => {
                                     const makers = team.teamMember
                                         ?.map((item: any) => item.maker)
@@ -897,6 +918,7 @@ const GroupAssignTask: React.FC = () => {
                                         onClick={() => {
 
                                             setSubmited(true)
+                                            setOpenDialog(true)
 
                                             const hasEmptyTeam = formDataPercentage.some(
                                                 row => !row.assigneeGroupId || row.weightedPercentage === undefined
@@ -956,6 +978,11 @@ const GroupAssignTask: React.FC = () => {
                                                     onChange={(val) => {
                                                         setOpenDialog(true)
                                                         const numberVal = Number(val);
+
+                                                        if (numberVal > 100)
+                                                        {
+                                                            return
+                                                        }
 
                                                         setFormDataPercentage(prev => {
                                                             const copy = [...prev];

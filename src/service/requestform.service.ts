@@ -56,7 +56,7 @@ const RequestFormService = {
   },
 
   async dashboardMCSearch(paging: IPaggingSearch): Promise<IResPagging<IRequestFormList>> {
-    return api.post(`/api/registration/getsomechecker`, { ...paging });
+    return api.post(`/api/task-assignment/getsome`, { ...paging });
   },
 
   // async getRegistrationCreate(id: number): Promise<IRegistrationCreate> {
@@ -118,7 +118,7 @@ const RequestFormService = {
   },
 
   async getSomeTeam(pagging: IPaggingSearch): Promise<IListTeam[]> {
-    return api.post(`/api/task-assignment/getsome`, pagging);
+    return api.post(`/api/task-assignment/team/getsome`, pagging);
   },
 
   async getTeamMakerCheckerDropdown(payload: IMakerCheckerDropdown): Promise<

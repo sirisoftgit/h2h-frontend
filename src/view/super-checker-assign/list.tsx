@@ -19,6 +19,7 @@ import { COLORS } from "../../const/color.const";
 import { IEmployeeProps } from "../../model/request-form/insuranceregistration/insuranceregistration";
 import { SUPER_CHECKER_ASSIGN_DROPDOWN } from "../../const/requestform.const";
 import { useNavigate } from "react-router-dom";
+import TruncatedTextWithTooltip from "../../component/ui/truncate.component";
 
 interface ISearch {
     maker?: string
@@ -33,8 +34,10 @@ interface IPaggingWithCardStatus extends IPaggingSearch {
 const SuperCheckerAssignTask: React.FC = () => {
 
     const [search, setSearch] = useState<ISearch>({
-        statusId: 6
+        statusId: undefined
     })
+    const DEFAULT_STATUS = [6, 7, 8, 9, 10]
+
     const [currentSearch, setCurrentSearch] = useState<ISearch>({});
 
     const { showLoading, hideLoading } = useLoading();
@@ -55,6 +58,8 @@ const SuperCheckerAssignTask: React.FC = () => {
 
     const [makerDropdown, setMakerDropdown] = useState<IEmployeeProps[]>([])
     const [checkerDropdown, setCheckerDropdown] = useState<IEmployeeProps[]>([])
+
+    const [openDialog, setOpenDialog] = useState<boolean>(false)
 
     const [submited, setSubmited] = useState<boolean>(false);
 
@@ -87,17 +92,40 @@ const SuperCheckerAssignTask: React.FC = () => {
     };
 
     const handleSearch = (pagging: IPaggingWithCardStatus, search?: ISearch) => {
+        const filter = search ? search : currentSearch;
+
+        const finalFilter = {
+            ...filter,
+            statusId: filter?.statusId
+                ? [filter.statusId]
+                : DEFAULT_STATUS
+        };
+
         setPagging(pagging);
+
         if (search) setCurrentSearch(search);
-        handleGetData({ ...pagging, filter: search ? search : currentSearch });
+
+        handleGetData({
+            ...pagging,
+            filter: finalFilter
+        });
     };
 
     const handleSearchClear = () => {
-        setSearch({statusId:6});
-        // setCurrentSearch({});
-        const p = { ...pagging, page: 1 , filter: {statusId:6}};
-                  setPagging(p);
-                  handleGetData(p);
+        const newSearch: ISearch = {
+            maker: undefined,
+            checker: undefined,
+            statusId: undefined
+        };
+
+        setSearch(newSearch);
+        setCurrentSearch(newSearch);
+
+        const p = { ...pagging, page: 1 };
+
+        setPagging(p);
+
+        handleSearch(p, newSearch);
     }
 
     const handleSearchChange = (key: keyof ISearch, value: any) => {
@@ -106,7 +134,9 @@ const SuperCheckerAssignTask: React.FC = () => {
 
     const handleAssignTask = () => {
         setSubmited(false)
-        setTableDataClone(structuredClone(tableData))
+        const status6Data = tableData.filter(item => item.statusId === 6)
+
+        setTableDataClone(structuredClone(status6Data))
         popupAssignTaskRef.current?.openPopup()
     }
 
@@ -134,7 +164,7 @@ const SuperCheckerAssignTask: React.FC = () => {
             openConfirmDialog({
                 title: "ยืนยันการมอบหมายงาน",
                 message: "ยืนยันการมอบหมายงานใช่หรือไม่ ?",
-                onClose: () => {setSubmited(false) },
+                onClose: () => { setSubmited(false) },
                 onConfirm: () => {
                     showLoading()
                     RequestFormService.assignTask(assignList).then(res => {
@@ -154,19 +184,27 @@ const SuperCheckerAssignTask: React.FC = () => {
     }
 
     const handleClosePopup = () => {
-        openConfirmDialog({
-            title: "ยืนยันการย้อนกลับ",
-            message: "<p>ยืนยันการย้อนกลับใช่หรือไม่ ?</p><p>หมายเหตุ : หากย้อนกลับจะไม่บันทึกข้อมูลที่กรอก</p>",
-            onClose: () => { },
-            onConfirm: () => { popupAssignTaskRef.current?.forceClosePopup() }
-        })
+        if (!openDialog) {
+            setOpenDialog(false)
+            popupAssignTaskRef.current?.forceClosePopup();
+        } else {
+            openConfirmDialog({
+                title: "ยืนยันการย้อนกลับ",
+                message: "<p>ยืนยันการย้อนกลับใช่หรือไม่ ?</p><p>หมายเหตุ : หากย้อนกลับจะไม่บันทึกข้อมูลที่กรอก</p>",
+                onClose: () => { },
+                onConfirm: () => {
+                    setOpenDialog(false)
+                    popupAssignTaskRef.current?.forceClosePopup()
+                }
+            })
+        }
     }
 
     const navigate = useNavigate();
 
     const handleChangeAssign = (data: IRequestFormList) => {
         setSubmited(false)
-        setTableDataClone([data])
+        setTableDataClone([structuredClone(data)])
         popupAssignTaskRef.current?.openPopup()
     }
 
@@ -189,18 +227,18 @@ const SuperCheckerAssignTask: React.FC = () => {
                     <PanelSearch>
                         <div className="grid grid-cols-1 md:grid-cols-2 text-[#404040] gap-x-[20px] gap-y-[8px]">
                             <div className="w-full">
-                                <BaseForm className="text-[14px]" label="ผู้รับผิดชอบ (Maker)">
+                                <BaseForm className="text-[14px]" label="ผู้รับผิดชอบ Maker">
                                     <InputText
-                                        placeholder="ผู้รับผิดชอบ (Maker)"
+                                        placeholder="ผู้รับผิดชอบ Maker"
                                         value={search.maker ?? undefined}
                                         onChange={(e) => handleSearchChange("maker", e)}
                                     />
                                 </BaseForm>
                             </div>
                             <div className="w-full">
-                                <BaseForm className="text-[14px]" label="ผู้รับผิดชอบ (Checker)">
+                                <BaseForm className="text-[14px]" label="ผู้รับผิดชอบ Checker">
                                     <InputText
-                                        placeholder="ผู้รับผิดชอบ (Checker)"
+                                        placeholder="ผู้รับผิดชอบ Checker"
                                         value={search.checker ?? undefined}
                                         onChange={(e) => handleSearchChange("checker", e)}
                                     />
@@ -243,11 +281,14 @@ const SuperCheckerAssignTask: React.FC = () => {
                                     <Button
                                         text="ค้นหา"
                                         onClick={() => {
-                                            const p = pagging;
-                                            p.page = 1;
-                                            p.sortBy = undefined;
-                                            p.order = undefined;
-                                            handleSearch(pagging, { ...search });
+                                            const p = {
+                                                ...pagging,
+                                                page: 1,
+                                                sortBy: undefined,
+                                                order: undefined
+                                            };
+
+                                            handleSearch(p, { ...search });
                                         }}
                                     />
                                 </div>
@@ -281,34 +322,67 @@ const SuperCheckerAssignTask: React.FC = () => {
                                 }, {
                                     header: "สาขา",
                                     key: "branchName",
-                                    class: "whitespace-nowrap"
+                                    class: "whitespace-nowrap",
+                                    render: (data) =>
+                                        data.branchName ? (
+                                            <TruncatedTextWithTooltip text={data.branchName} width="14rem" truncate />
+                                        ) : (
+                                            "-"
+                                        ),
                                 }, {
                                     header: "ประเภทหลักประกัน",
                                     key: "assetTypeName",
-                                    class: "whitespace-nowrap"
+                                    class: "whitespace-nowrap",
+                                    render: (data) =>
+                                        data.assetTypeName ? (
+                                            <TruncatedTextWithTooltip text={data.assetTypeName} width="14rem" truncate />
+                                        ) : (
+                                            <span className="pl-2">-</span>
+                                        ),
                                 }, {
                                     header: "สถานะ",
                                     key: "statusId",
-                                    sort: true,
                                     class: "whitespace-nowrap",
                                     render: (data) => {
                                         return <>{REQUEST_FORM_STATUS_HTML[data.statusId]}</>
                                     }
                                 }, {
-                                    header: "ผู้รับผิดชอบ (Maker)",
-                                    key: "maker",
-                                    class: "whitespace-nowrap"
+                                    header: "กลุ่มทีมงาน",
+                                    key: "teamName",
+                                    class: "whitespace-nowrap",
+                                    render: (data) =>
+                                        data.teamName ? (
+                                            <TruncatedTextWithTooltip text={data.teamName} width="14rem" truncate />
+                                        ) : (
+                                            <span className="pl-2">-</span>
+                                        ),
                                 }, {
-                                    header: "ผู้รับผิดชอบ (Checker)",
+                                    header: "ผู้รับผิดชอบ Maker",
+                                    key: "maker",
+                                    class: "whitespace-nowrap",
+                                    render: (data) =>
+                                        data.maker ? (
+                                            <TruncatedTextWithTooltip text={data.maker} width="14rem" truncate />
+                                        ) : (
+                                            <span className="pl-2">-</span>
+                                        ),
+                                }, {
+                                    header: "ผู้รับผิดชอบ Checker",
                                     key: "checker",
-                                    class: "whitespace-nowrap"
+                                    class: "whitespace-nowrap",
+                                    render: (data) =>
+                                        data.checker ? (
+                                            <TruncatedTextWithTooltip text={data.checker} width="14rem" truncate />
+                                        ) : (
+                                            <span className="pl-2">-</span>
+                                        ),
                                 }, {
                                     header: "ดึงงาน",
                                     key: "x",
-                                    class: "whitespace-nowrap sticky right-0 bg-[#ffffff]",
+                                    class: "whitespace-nowrap sticky right-0 bg-[#ffffff] p-4",
                                     render: (data) => {
-                                        return <div className="flex">
-                                            {currentSearch.statusId !== 6 && <div className="w-[72px] h-[40px]">
+                                        return <div className="flex justify-center">
+                                            {data.statusId !== 6 && <div className="w-[72px] h-[40px]">
                                                 <Button
                                                     text="ดึงงาน"
                                                     textColor="#EF6C00"
@@ -353,7 +427,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                 </div>
                 <PopupDialog ref={popupAssignTaskRef} header="มอบหมายงาน" width="w-[80vw]"
                     confirmClose={handleClosePopup}>
-                    <div className="w-full px-[0.7rem] pb-[0.7rem]">
+                    <div className="w-full px-[0.7rem] pb-[0.7rem] ">
                         <DataTable<IRequestFormList>
                             header={"ผลการมอบหมายงาน"}
                             showPagging={false}
@@ -375,13 +449,14 @@ const SuperCheckerAssignTask: React.FC = () => {
                                 key: "assetTypeName",
                                 class: "whitespace-nowrap"
                             }, {
-                                header: "ผู้รับผิดชอบ (Maker)",
+                                header: "ผู้รับผิดชอบ Maker",
                                 key: "assignedMakerEmployee",
                                 class: "whitespace-nowrap",
                                 render: (data, index) => {
-                                    return <div className="px-2"><Dropdown data={makerDropdown}
+                                    return <div className="px-2 "><Dropdown data={makerDropdown}
                                         value={data.assignedMaker}
                                         onChange={(value, selected) => {
+                                            setOpenDialog(true)
                                             const dataBuffer = [...tableDataClone,]
                                             dataBuffer[index].assignedMaker = value as any
                                             setTableDataClone([...dataBuffer])
@@ -393,13 +468,14 @@ const SuperCheckerAssignTask: React.FC = () => {
                                     /></div>
                                 }
                             }, {
-                                header: "ผู้รับผิดชอบ (Checker)",
+                                header: "ผู้รับผิดชอบ Checker",
                                 key: "assignedCheckerEmployee",
                                 class: "whitespace-nowrap",
                                 render: (data, index) => {
                                     return <div className="px-2"><Dropdown data={checkerDropdown}
                                         value={data.assignedChecker}
                                         onChange={(value, selected) => {
+                                            setOpenDialog(true)
                                             const dataBuffer = [...tableDataClone,]
                                             dataBuffer[index].assignedChecker = value as any
                                             setTableDataClone([...dataBuffer])

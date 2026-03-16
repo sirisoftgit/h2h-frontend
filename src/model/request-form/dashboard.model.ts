@@ -43,6 +43,10 @@ export interface IRequestFormList {
     requestFormId: number,
     requestFormNumber: string
     requestType: string
+    branchName: string
+    assetTypeName:string
+    checker:string
+    maker:string
     referenceRequestFormId: unknown
     financialInstituteId: unknown
     baacRegionId: unknown
@@ -51,6 +55,7 @@ export interface IRequestFormList {
     debtorjuristicName: string
     personTypeTH: string
     wan: string
+    teamName: string
     channel: string
     cifNumber: string
     loanContractNumber: string
@@ -152,6 +157,7 @@ export interface ITeamUpdate {
     assigneeGroupId: number,
     assigneeGroupName: string,
     weightedPercentage?: number,
+    sequenceNumber?: number,
     maker: IMakerMaker[],
     checker: ICheckerMaker[]
 }
@@ -160,6 +166,7 @@ export interface IAssigneeGroupTeam {
     teamName: string
     assigneeGroupId: number,
     weightedPercentage?: number,
+    sequenceNumber?: number
     teamMember: ITeamMember
 }
 

@@ -128,6 +128,7 @@ const RequestFormSearchCreateNew: React.FC = () => {
                                             setSelectAssetType(assetType.assetType)
                                             setSelectAssets([])
                                         }}
+                                        disabled={assetType.isDisable}
                                     ></SingleRadio>
                                 </div>
                                 <div className="w-full overflow-aut">
