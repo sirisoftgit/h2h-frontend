@@ -463,7 +463,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สาขา</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">CIF</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ชื่อ-นามสกุล</th>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">เลขที่บัญชีเงินกู้</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">เลขที่บัญชี</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">วงเงินกู้</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">วันที่ครบกำหนดชำระ</th>
                                 </tr>
@@ -503,35 +503,35 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                         : "-"
                             }, {
                                 header: "",
-                                key: "cifNumber",
+                                key: "cif",
                                 class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
                                 render: (data) =>
-                                    data?.cifNumber && data.cifNumber !== ""
-                                        ? data.cifNumber
+                                    data?.cif && data.cif !== ""
+                                        ? data.cif
                                         : "-"
                             }, {
                                 header: "",
-                                key: "customerFullName",
+                                key: "customerName",
                                 class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
                                 render: (data) =>
-                                    data?.customerFullName && data.customerFullName !== ""
-                                        ? data.customerFullName
+                                    data?.customerName && data.customerName !== ""
+                                        ? data.customerName
                                         : "-"
                             }, {
                                 header: "",
-                                key: "loanContractNumber",
+                                key: "cid",
                                 class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
                                 render: (data) =>
-                                    data?.loanContractNumber && data.loanContractNumber !== ""
-                                        ? data.loanContractNumber
+                                    data?.cid && data.cid !== ""
+                                        ? data.cid
                                         : "-"
                             }, {
                                 header: "",
-                                key: "loanAmount",
+                                key: "creditLimit",
                                 class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
                                 render: (data) =>
-                                    data?.loanAmount && data.loanAmount !== ""
-                                        ? data.loanAmount
+                                    data?.creditLimit && data.creditLimit !== ""
+                                        ? data.creditLimit
                                         : "-"
                             }, {
                                 header: "",
