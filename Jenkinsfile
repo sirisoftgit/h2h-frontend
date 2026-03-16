@@ -28,7 +28,7 @@ pipeline {
         stage('Install Dependencies') {
         when {
             expression {
-                return env.GIT_BRANCH == 'origin/micro-dev' || env.GIT_BRANCH == 'origin/micro-uat'
+                return env.GIT_BRANCH == 'origin/micro-service-dev' || env.GIT_BRANCH == 'origin/micro-service-uat'
             }
         }
             steps {
@@ -60,7 +60,7 @@ pipeline {
         stage('Build') {
             when {
                 expression {
-                    return env.GIT_BRANCH == 'origin/micro-dev' || env.GIT_BRANCH == 'origin/micro-uat'
+                    return env.GIT_BRANCH == 'origin/micro-service-dev' || env.GIT_BRANCH == 'origin/micro-service-uat'
                 }
             }
             steps {
@@ -71,7 +71,7 @@ pipeline {
         stage('Load Docker Images') {
             when {
                 expression {
-                    return env.GIT_BRANCH == 'origin/micro-dev' || env.GIT_BRANCH == 'origin/micro-uat'
+                    return env.GIT_BRANCH == 'origin/micro-service-dev' || env.GIT_BRANCH == 'origin/micro-service-uat'
                 }
             }
             steps {
@@ -86,7 +86,7 @@ pipeline {
         stage('Build Docker Image') {
             when {
                 expression {
-                    return env.GIT_BRANCH == 'origin/micro-dev' || env.GIT_BRANCH == 'origin/micro-uat'
+                    return env.GIT_BRANCH == 'origin/micro-service-dev' || env.GIT_BRANCH == 'origin/micro-service-uat'
                 }
             }
             steps {
@@ -104,7 +104,7 @@ pipeline {
         stage('Trivy Image Scan') {
             when {
                 expression {
-                    return env.GIT_BRANCH == 'origin/micro-dev' || env.GIT_BRANCH == 'origin/micro-uat'
+                    return env.GIT_BRANCH == 'origin/micro-service-dev' || env.GIT_BRANCH == 'origin/micro-service-uat'
                 }
             }
             steps {
@@ -121,7 +121,7 @@ pipeline {
         stage('Pushing Image'){
             when {
                 expression {
-                    return env.GIT_BRANCH == 'origin/micro-dev' || env.GIT_BRANCH == 'origin/micro-uat'
+                    return env.GIT_BRANCH == 'origin/micro-service-dev' || env.GIT_BRANCH == 'origin/micro-service-uat'
                 }
             }
             steps {
@@ -156,7 +156,7 @@ pipeline {
         stage('Deploy to OpenShift for DEV') {
             when {
                 expression {
-                    return env.GIT_BRANCH == 'origin/micro-dev'
+                    return env.GIT_BRANCH == 'origin/micro-service-dev'
                 }
             }
             steps {
@@ -195,7 +195,7 @@ pipeline {
         stage('Deploy to OpenShift for UAT') {
             when {
                 expression {
-                    return env.GIT_BRANCH == 'origin/micro-uat'
+                    return env.GIT_BRANCH == 'origin/micro-service-uat'
                 }
             }
             steps {
