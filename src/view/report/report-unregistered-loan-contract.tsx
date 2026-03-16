@@ -530,9 +530,12 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                 key: "creditLimit",
                                 class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
                                 render: (data) =>
-                                    data?.creditLimit && data.creditLimit !== ""
-                                        ? data.creditLimit
-                                        : "-"
+                                    data.creditLimit != null
+                                        ? Number(data.creditLimit).toLocaleString("th-TH", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2,
+                                        })
+                                        : "-",
                             }, {
                                 header: "",
                                 key: "maturityDate",
