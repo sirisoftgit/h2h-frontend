@@ -36,6 +36,9 @@ export default function LoginPage() {
     );
   };
   const location = useLocation(); // เอา path ปัจจุบัน
+
+  console.log("location.pathname", location.pathname)
+
   const redirectUrl = btoa(location.pathname); // encode base64
 
   const base64LoginPage = btoa(LOGIN_PAGE); // encode base64
@@ -52,7 +55,7 @@ export default function LoginPage() {
       .then((res) => {
         setFieldError({});
         const userData: IUser = {
-          employeeId:res.employeeId,
+          employeeId: res.employeeId,
           employeecode: username,
           role: res.role,
           fullName: res.fullName,
@@ -73,34 +76,34 @@ export default function LoginPage() {
       })
       .catch((err) => {
 
-      if (err.response_message === "account locked") {
-                        openErrorDialog({
-                            title: "เข้าสู่ระบบผิดพลาด",
-                            message: "ล็อกบัญชีชั่วคราวเป็นระยะเวลา " + err.unlock_in_secs +" นาที"
-                        })
-      } else if (err.error === "missing accessable") {
+        if (err.response_message === "account locked") {
           openErrorDialog({
-              title: "เข้าสู่ระบบผิดพลาด",
-              message: "ไม่มีสิทธิ์เข้าใช้งาน"
+            title: "เข้าสู่ระบบผิดพลาด",
+            message: "ล็อกบัญชีชั่วคราวเป็นระยะเวลา " + err.unlock_in_secs + " นาที"
           })
-      } else if (err?.response_data?.change_password_url !== undefined && err.response_data.change_password_url !== "") {
+        } else if (err.error === "missing accessable") {
+          openErrorDialog({
+            title: "เข้าสู่ระบบผิดพลาด",
+            message: "ไม่มีสิทธิ์เข้าใช้งาน"
+          })
+        } else if (err?.response_data?.change_password_url !== undefined && err.response_data.change_password_url !== "") {
           openConfirmDialog({
             title: "เข้าสู่ระบบผิดพลาด",
             message: `ไม่สามารถเข้าสู่ระบบได้ เนื่องจากรหัสผ่านหมดอายุ กรุณากดปุ่ม "ยืนยัน" <br> เพื่อดำเนินการเปลี่ยนรหัสผ่าน <br> หมายเหตุ : กรุณาเปลี่ยนรหัสผ่านภายใน 15 นาที`,
-            onClose: () => {},
+            onClose: () => { },
             onConfirm: () => {
               var endpoint: string = err.response_data.change_password_url + `&redirecturl=` + base64LoginPage
               window.location.href = endpoint
             }
           })
-      }
-      else {
+        }
+        else {
           // error({ title: err.error })
           setFieldError({
             username: "รหัสพนักงานไม่ถูกต้อง กรุณาตรวจสอบ",
             password: "รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบ",
-            });
-      }
+          });
+        }
 
         // error({ title: "เข้าสู่ระบบไม่สำเร็จ" })
         // setFieldError({
@@ -191,7 +194,8 @@ export default function LoginPage() {
               </div>
 
               <div className="flex justify-end items-center text-sm font-medium">
-                <a href={`http://172.26.82.211:9105/resetpassword?redirecturl=${redirectUrl}`} className="text-[#008000]">
+                {/* <a href={`http://172.26.82.211:9105/resetpassword?redirecturl=${redirectUrl}`} className="text-[#008000]"> */}
+                <a href={"http://172.26.82.211:9105/resetpassword?redirecturl=aHR0cHM6Ly9sZGRkZXYuYXBwLmJhYWMub3IudGgvbG9naW4="} className="text-[#008000]">
                   ลืมรหัสผ่าน
                 </a>
               </div>
