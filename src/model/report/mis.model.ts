@@ -10,9 +10,9 @@ export interface IReportBranchRes {
     regionShortName: string
     provinceName: string
     branchName: string
-    cifNumber: string
-    customerFullName: string
-    loanAmount: number
-    loanContractNumber: string
+    cif: string
+    customerName: string
+    creditLimit: number
+    cid: string
     maturityDate: string
 }
