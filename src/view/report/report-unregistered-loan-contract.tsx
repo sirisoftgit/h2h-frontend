@@ -18,6 +18,7 @@ import { IReportAssetTypeDropdown, ReportDebtorResult } from "../../model/report
 import { api } from "../../service/http.service";
 import { data } from "react-router-dom"
 import { IReportBranchRes, IReportRegionRes } from "../../model/report/mis.model"
+import { useAuth } from "../../auth/authcontext"
 
 interface ISearch {
     date: DateRangeValue
@@ -65,34 +66,36 @@ const ReportUnregisteredLoanContract: React.FC = () => {
     const [accessItem, setAccessItem] = useState<number[]>([]);
     const [defaultBranchId, setDefaultBranchId] = useState<number>();
 
+    const { currentUserData } = useAuth();
 
 
-    useEffect(() => {
-        showLoading()
-        ReportService.GetDebtorDropdown().then((res) => {
-            console.log(res)
-            const accessibleItem = localStorage.getItem("accessItem");
-            const accessibleItemArray: number[] = JSON.parse(accessibleItem ?? "[]");
-            setAssetDropdown(res.assetType)
-            setAccessItem(accessibleItemArray);
-            console.log('accessibleItemArray', accessibleItemArray)
-            if (accessibleItemArray.includes(55)) {
-                setAdditionalSearchBranch(true)
-            }
-            else {
-                setDefaultBranchId(res.branchId)
-            }
 
-            if (accessibleItemArray.includes(54)) {
-                setAdditionalSearchRegion(true)
-            }
+    // useEffect(() => {
+    //     showLoading()
+    //     ReportService.GetDebtorDropdown().then((res) => {
+    //         console.log(res)
+    //         const accessibleItem = localStorage.getItem("accessItem");
+    //         const accessibleItemArray: number[] = JSON.parse(accessibleItem ?? "[]");
+    //         setAssetDropdown(res.assetType)
+    //         setAccessItem(accessibleItemArray);
+    //         console.log('accessibleItemArray', accessibleItemArray)
+    //         if (accessibleItemArray.includes(55)) {
+    //             setAdditionalSearchBranch(true)
+    //         }
+    //         else {
+    //             setDefaultBranchId(res.branchId)
+    //         }
 
-            hideLoading()
-        }).catch((err) => {
-            error({ title: err.error })
-            hideLoading()
-        })
-    }, []);
+    //         if (accessibleItemArray.includes(54)) {
+    //             setAdditionalSearchRegion(true)
+    //         }
+
+    //         hideLoading()
+    //     }).catch((err) => {
+    //         error({ title: err.error })
+    //         hideLoading()
+    //     })
+    // }, []);
 
 
     useEffect(() => {
@@ -101,6 +104,16 @@ const ReportUnregisteredLoanContract: React.FC = () => {
             page: 1,
             filter: currentSearch ?? {},
         };
+
+        const accessibleItem = localStorage.getItem("accessItem");
+        const accessibleItemArray: number[] = JSON.parse(accessibleItem ?? "[]");
+
+        if (accessibleItemArray.includes(55)) {
+            setAdditionalSearchBranch(true)
+        }
+        if (accessibleItemArray.includes(54)) {
+            setAdditionalSearchRegion(true)
+        }
 
         setPagging(p);
         handleGetData(p);
@@ -136,6 +149,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
 
 
     const handleSearch = (p: IPaggingSearch, s?: ISearch) => {
+
         const base: Ifilter = {
             baacBranchId: s?.baacBranchId,
             baacProvinceOfficeId: s?.baacProvinceOfficeId,
@@ -156,6 +170,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
         setPagging(nextPaging);
         setCurrentSearch(filter);
         handleGetData(nextPaging);
+
     };
 
 
@@ -232,17 +247,26 @@ const ReportUnregisteredLoanContract: React.FC = () => {
             .catch(err => { error({ title: err.error }) })
     }
 
+    const IsRegion = currentUserData.role === "Report Viewer (ฝสข.)"
+
+    const IsProvince = currentUserData.role === "Report Viewer (สนจ.)"
+
+    // console.log("currentUserData.baacProvinceId",currentUserData.baacProvinceId)
+
     return <div>
         <Layout header="รายการบัญชีเงินกู้ที่ยังไม่ดำเนินการ">
             <div className="space-y-8">
                 {
-                    additionalSearchBranch && <>
+                    (additionalSearchBranch || additionalSearchRegion) && <>
                         <PanelSearch>
                             <div className="grid grid-cols-1 md:grid-cols-2 text-[#404040] gap-x-[20px] gap-y-[8px]">
                                 <div className="w-full">
                                     <BaseForm className="text-[14px]" label="ฝสข.">
                                         <Dropdown data={regionDropdown}
-                                            value={search.baacRegionId}
+                                            value={IsRegion || IsProvince
+                                                ? currentUserData.regionName
+                                                : search.baacRegionId
+                                            }
                                             onChange={(value, selected) => {
                                                 if (selected) {
                                                     handleSearchChange("baacRegionId", selected.baacRegionId)
@@ -266,13 +290,18 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                             }}
                                             placeholder="ฝสข."
                                             labelKey={"regionName"}
-                                            valueKey={"baacRegionId"} />
+                                            valueKey={"baacRegionId"}
+                                            disabled={IsRegion || IsProvince}
+                                        />
                                     </BaseForm>
                                 </div>
                                 <div className="w-full">
                                     <BaseForm className="text-[14px]" label="สนจ.">
                                         <Dropdown data={provinceDropdown}
-                                            value={search.baacProvinceOfficeId}
+                                            value={IsProvince
+                                                ? currentUserData.provinceName
+                                                : search.baacProvinceOfficeId
+                                            }
                                             onChange={(value, selected) => {
                                                 if (selected) {
                                                     handleSearchChange("baacProvinceOfficeId", selected.baacProvinceOfficeId)
@@ -282,9 +311,16 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                                 }
                                             }}
                                             onOpen={() => {
-                                                if (!search.baacRegionId) { setProvinceDropdown([]) }
-                                                else {
+                                                if (!search.baacRegionId && !currentUserData.baacRegionId) { setProvinceDropdown([]) }
+                                                else if (search.baacRegionId) {
                                                     ReportService.GetBaacProvinceDropdown(search.baacRegionId).then((res) => {
+                                                        setProvinceDropdown(res)
+                                                    }).catch((err) => {
+                                                        error({ title: err.error })
+                                                    })
+                                                }
+                                                else if (currentUserData.baacRegionId) {
+                                                    ReportService.GetBaacProvinceDropdown(currentUserData.baacRegionId).then((res) => {
                                                         setProvinceDropdown(res)
                                                     }).catch((err) => {
                                                         error({ title: err.error })
@@ -297,7 +333,9 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                             }}
                                             placeholder="สนจ."
                                             labelKey={"provinceOfficeName"}
-                                            valueKey={"baacProvinceOfficeId"} />
+                                            valueKey={"baacProvinceOfficeId"}
+                                            disabled={IsProvince}
+                                        />
                                     </BaseForm>
                                 </div>
                                 <div className="w-full">
@@ -310,9 +348,16 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                                 } else { handleSearchChange("baacBranchId", undefined) }
                                             }}
                                             onOpen={() => {
-                                                if (!search.baacProvinceOfficeId) { setBranchDropdown([]) }
-                                                else {
+                                                if (!search.baacProvinceOfficeId && !currentUserData.baacProvinceId) { setBranchDropdown([]) }
+                                                else if (search.baacProvinceOfficeId) {
                                                     ReportService.GetBaacBranchDropdown(search.baacProvinceOfficeId).then((res) => {
+                                                        setBranchDropdown(res)
+                                                    }).catch((err) => {
+                                                        error({ title: err.error })
+                                                    })
+                                                } else if (currentUserData.baacProvinceId) {
+                                                    console.log("currentUserData.baacProvinceId", currentUserData.baacProvinceId)
+                                                    ReportService.GetBaacBranchDropdown(currentUserData.baacProvinceId).then((res) => {
                                                         setBranchDropdown(res)
                                                     }).catch((err) => {
                                                         error({ title: err.error })

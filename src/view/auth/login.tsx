@@ -68,7 +68,11 @@ export default function LoginPage() {
           isLoanOfficer: res.isLoanOfficer,
           org48BranchCode: res.org48BranchCode,
           branchName: res.branchName,
-          navigatePath: res.navigatePath
+          navigatePath: res.navigatePath,
+          regionName: res.regionName,
+          provinceName: res.provinceName,
+          baacProvinceId : res.baacProvinceId,
+          baacRegionId : res.baacRegionId
         };
         login(userData, res);
         navigate(res.navigatePath)
