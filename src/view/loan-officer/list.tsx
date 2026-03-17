@@ -198,7 +198,7 @@ const LoanOfficer: React.FC = () => {
                                 type: "datetime"
                             }, {
                                 header: "วันที่ในเอกสาร",
-                                key: "loanContractDate",
+                                key: "slaDate",
                                 sort: true,
                                 class: "whitespace-nowrap",
                                 type: "date"
