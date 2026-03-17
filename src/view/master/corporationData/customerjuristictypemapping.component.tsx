@@ -271,7 +271,7 @@ export const CustomerJuristicMapping: React.FC = () => {
         <>
             <div className="flex   ">
                 <div className="w-full flex gap-4">
-                    <BaseForm label="ประเภทลูกค้า (CBS)">
+                    <BaseForm label="ประเภทนิติบุคคล (CBS)">
                         <Dropdown
                             data={cbsList}
                             value={searchText.cbsCustomerName ?? undefined}
@@ -284,7 +284,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                             }}
                             labelKey="cbsCustomerName"
                             valueKey="cbsCustomerTypeId"
-                            placeholder="ประเภทลูกค้า (CBS)"
+                            placeholder="ประเภทนิติบุคคล (CBS)"
                             onClear={() => setSearchText((prev) => ({ ...prev, cbsCustomerName: undefined }))}
                             onOpen={() => {
                                 handleGetCbs();
@@ -352,7 +352,7 @@ export const CustomerJuristicMapping: React.FC = () => {
                 <div className="w-full">
                     <div className="flex gap-4 mx-8 flex-wrap">
                         <div className="w-[calc(50%-8px)]">
-                            <BaseForm label="ประเภทลูกค้า (CBS)" required={true}>
+                            <BaseForm label="ประเภทนิติบุคคล (CBS)" required={true}>
                                 <Dropdown
                                     data={cbsList}
                                     value={formData.cbsCustomerTypeId ?? undefined}
