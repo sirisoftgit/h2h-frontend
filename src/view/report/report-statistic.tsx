@@ -275,6 +275,7 @@ const ReportStatistic: React.FC = () => {
                     <DataTableSticky<any>
                         header="รายงานสถิติจำนวนผู้ใช้งาน"
                         data={tableData}
+                        textSize="text-[20px]"
                         customTHead={
                             <thead className="text-[#ffffff]">
                                 <tr>

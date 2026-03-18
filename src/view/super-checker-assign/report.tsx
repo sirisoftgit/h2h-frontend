@@ -286,6 +286,7 @@ const ReportTaskTracking: React.FC = () => {
                             <DataTableSticky<any>
                                 header="รายงานกำกับติดตามสถานะงาน"
                                 data={tableData}
+                                textSize="text-[20px]"
                                 customTHead={<thead className="text-[#ffffff]">
                                     <tr>
                                         <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px]">
@@ -312,6 +313,7 @@ const ReportTaskTracking: React.FC = () => {
                                 <DataTableSticky<any>
                                     header="รายงานกำกับติดตามสถานะงาน"
                                     data={tableData}
+                                    textSize="text-[20px]"
                                     customTHead={customTHead}
                                     columns={customColumn}
                                     showPagging={false}

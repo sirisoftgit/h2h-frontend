@@ -77,6 +77,7 @@ interface IDataTableProps<T> {
     customButton?: React.ReactNode;
     customExtendHeader?: React.ReactNode;
     customTHead?: React.ReactNode;
+    textSize?: string
 }
 
 export default function DataTableSticky<
@@ -128,7 +129,8 @@ export default function DataTableSticky<
 
     customButton = <></>,
     customExtendHeader = <></>,
-    customTHead = undefined
+    customTHead = undefined,
+    textSize = "text-[16px]"
 }: IDataTableProps<T>) {
     const indexOfLastItem = page * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
@@ -285,7 +287,7 @@ export default function DataTableSticky<
             <div ref={tableTopRef} className="w-full bg-white rounded-lg">
                 {showHeader && <div className="flex flex-row justify-between items-center mt-2 gap-3 bg-white p-4 rounded-t-lg  ">
                     <div className="flex gap-[20px] items-center">
-                        <h2 className="text-[16px] font-bold text-gray-800 text-left ">
+                        <h2 className={`${textSize} font-bold text-gray-800 text-left`}>
                             {header}
                         </h2>
                         {customExtendHeader}

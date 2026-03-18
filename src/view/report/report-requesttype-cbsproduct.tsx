@@ -508,6 +508,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                         data={tableData}
                         customTHead={customTHead}
                         columns={colums}
+                        textSize="text-[20px]"
                         customButton={
                             <div className="flex gap-[10px]">
                                 <div className="w-[100px] h-[40px]">

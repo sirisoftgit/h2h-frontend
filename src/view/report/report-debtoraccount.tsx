@@ -391,6 +391,7 @@ const ReportDebtorAccount: React.FC = () => {
                     <DataTableSticky<any>
                         header="รายงานบัญชีเงินกู้/หนังสือค้ำประกันใกล้ครบกำหนดชำระ"
                         data={tableData}
+                        textSize="text-[20px]"
                         customTHead={<thead className="text-[#ffffff]">
                             <tr>
                                 <th className="whitespace-nowrap bg-[#009640] rounded-l-[10px] px-[0.7rem]">ลำดับที่</th>
