@@ -251,7 +251,6 @@ const ReportUnregisteredLoanContract: React.FC = () => {
 
     const IsProvince = currentUserData.role === "Report Viewer (สนจ.)"
 
-    
 
     // console.log("currentUserData.baacProvinceId",currentUserData.baacProvinceId)
 
@@ -313,17 +312,19 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                                 }
                                             }}
                                             onOpen={() => {
-                                                const regionId = search.baacBranchId || currentSearch.baacBranchId
+                                                const regionId = search.baacRegionId || currentUserData.baacRegionId
 
                                                 if (!regionId) {
                                                     setProvinceDropdown([])
+                                                } else {
+                                                    ReportService.GetBaacProvinceDropdown(regionId).then((res) => {
+                                                        setProvinceDropdown(res)
+                                                    }).catch((err) => {
+                                                        error({ title: err.error })
+                                                    })
                                                 }
 
-                                                ReportService.GetBaacProvinceDropdown(regionId).then((res) => {
-                                                    setProvinceDropdown(res)
-                                                }).catch((err) => {
-                                                    error({ title: err.error })
-                                                })
+
 
                                             }}
                                             onClear={() => {
