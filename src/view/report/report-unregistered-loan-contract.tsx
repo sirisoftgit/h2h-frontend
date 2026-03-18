@@ -251,6 +251,8 @@ const ReportUnregisteredLoanContract: React.FC = () => {
 
     const IsProvince = currentUserData.role === "Report Viewer (สนจ.)"
 
+    
+
     // console.log("currentUserData.baacProvinceId",currentUserData.baacProvinceId)
 
     return <div>
@@ -311,21 +313,18 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                                 }
                                             }}
                                             onOpen={() => {
-                                                if (!search.baacRegionId && !currentUserData.baacRegionId) { setProvinceDropdown([]) }
-                                                else if (search.baacRegionId) {
-                                                    ReportService.GetBaacProvinceDropdown(search.baacRegionId).then((res) => {
-                                                        setProvinceDropdown(res)
-                                                    }).catch((err) => {
-                                                        error({ title: err.error })
-                                                    })
+                                                const regionId = search.baacBranchId || currentSearch.baacBranchId
+
+                                                if (!regionId) {
+                                                    setProvinceDropdown([])
                                                 }
-                                                else if (currentUserData.baacRegionId) {
-                                                    ReportService.GetBaacProvinceDropdown(currentUserData.baacRegionId).then((res) => {
-                                                        setProvinceDropdown(res)
-                                                    }).catch((err) => {
-                                                        error({ title: err.error })
-                                                    })
-                                                }
+
+                                                ReportService.GetBaacProvinceDropdown(regionId).then((res) => {
+                                                    setProvinceDropdown(res)
+                                                }).catch((err) => {
+                                                    error({ title: err.error })
+                                                })
+
                                             }}
                                             onClear={() => {
                                                 handleSearchChange("baacProvinceOfficeId", undefined)
@@ -348,21 +347,22 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                                 } else { handleSearchChange("baacBranchId", undefined) }
                                             }}
                                             onOpen={() => {
-                                                if (!search.baacProvinceOfficeId && !currentUserData.baacProvinceId) { setBranchDropdown([]) }
-                                                else if (search.baacProvinceOfficeId) {
-                                                    ReportService.GetBaacBranchDropdown(search.baacProvinceOfficeId).then((res) => {
-                                                        setBranchDropdown(res)
-                                                    }).catch((err) => {
-                                                        error({ title: err.error })
-                                                    })
-                                                } else if (currentUserData.baacProvinceId) {
-                                                    console.log("currentUserData.baacProvinceId", currentUserData.baacProvinceId)
-                                                    ReportService.GetBaacBranchDropdown(currentUserData.baacProvinceId).then((res) => {
-                                                        setBranchDropdown(res)
-                                                    }).catch((err) => {
-                                                        error({ title: err.error })
-                                                    })
+                                                const provinceId = search.baacProvinceOfficeId || currentUserData.baacProvinceId;
+
+                                                if (!provinceId) {
+                                                    setBranchDropdown([]);
+                                                    return;
+                                                } else {
+                                                    ReportService.GetBaacBranchDropdown(provinceId)
+                                                        .then((res) => {
+                                                            setBranchDropdown(res);
+                                                        })
+                                                        .catch((err) => {
+                                                            error({ title: err.error });
+                                                        });
                                                 }
+
+
                                             }}
                                             onClear={() => {
                                                 handleSearchChange("baacBranchId", undefined)
