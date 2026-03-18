@@ -411,13 +411,14 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                         <DataTableSticky<any>
                             header="รายงานบัญชีเงินกู้ที่ยังไม่ดำเนินการ (ฝสข./สนจ.)"
                             data={regionData}
+                            textSize="text-[20px]"
                             customTHead={<thead className="text-[#ffffff]">
                                 <tr>
                                     <th className="whitespace-nowrap bg-[#009640] rounded-l-[10px] px-[0.7rem] py-[1rem]">ลำดับที่</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ฝสข.</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สนจ.</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สาขา</th>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">จำนวนสัญญาเงินกู้ (หน่วย:รายการ)</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">จำนวนบัญชี (หน่วย:รายการ)</th>
                                 </tr>
                             </thead>}
                             columns={[{
@@ -501,6 +502,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                         <DataTableSticky<any>
                             header="รายงานบัญชีเงินกู้ที่ยังไม่ดำเนินการ (สาขา)"
                             data={branchData}
+                            textSize="text-[20px]"
                             customTHead={<thead className="text-[#ffffff]">
                                 <tr>
                                     <th className="whitespace-nowrap bg-[#009640] rounded-l-[10px] px-[0.7rem] py-[1rem]">ลำดับที่</th>
@@ -574,7 +576,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                             }, {
                                 header: "",
                                 key: "creditLimit",
-                                class: "text-center whitespace-nowrap px-[1.25rem] py-[0.8rem]",
+                                class: "text-right whitespace-nowrap px-[1.25rem] py-[0.8rem]",
                                 render: (data) =>
                                     data.creditLimit != null
                                         ? Number(data.creditLimit).toLocaleString("th-TH", {

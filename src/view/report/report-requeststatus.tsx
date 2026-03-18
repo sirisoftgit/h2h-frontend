@@ -479,6 +479,7 @@ const ReportRequestStatus: React.FC = () => {
                     <DataTableSticky<any>
                         header="รายงานสถานะคำขอ"
                         data={tableData}
+                        textSize="text-[20px]"
                         customTHead={
                             <thead className="text-[#ffffff]">
                                 <tr>
