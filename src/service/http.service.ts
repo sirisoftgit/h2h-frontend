@@ -1,6 +1,5 @@
 import { error } from "console";
 import { getAuthToken, useAuth, forceLogout } from "../auth/authcontext";
-import { useToast } from "../component/ui/toastnotify.component";
 
 export const BASE_URL = import.meta.env.VITE_BE_LINK || "";
 
@@ -12,8 +11,7 @@ function headersToObject(headers: Headers): Record<string, string> {
 
 export async function HttpService<T = unknown>(
   endpoint: string,
-  options: RequestInit | undefined,
-  onError?: (msg: string) => void
+  options: RequestInit | undefined
 ): Promise<T> {
   const token = getAuthToken();
   const actionForceLogout = forceLogout
