@@ -182,7 +182,13 @@ export default function DataTableEdit<
                                 <tr>
                                     <td colSpan={columns.length + (showAction ? 1 : 0)}>
                                         <div className="flex justify-center items-center py-10">
-                                            <Empty description="No Data" />
+                                            <Empty description={
+                                                <span className="text-[14px] font-bold text-[#000000D9]"
+                                                    style={{ fontFamily: "IBM Plex Sans Thai, sans-serif" }}
+                                                >
+                                                    No Data
+                                                </span>
+                                            } />
                                         </div>
                                     </td>
                                 </tr>

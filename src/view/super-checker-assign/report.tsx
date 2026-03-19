@@ -176,7 +176,7 @@ const ReportTaskTracking: React.FC = () => {
     const customTHead = (<>
         <thead className="text-[#ffffff]">
             <tr>
-                <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px] min-w-[300px] max-w-[300px] ">
+                <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px] min-w-[300px] max-w-[300px]  sticky left-0 z-20 ">
                     สถานะงาน
                 </th>
                 <th colSpan={ListAllMaker.length} className="py-[1rem] bg-[#009640] border border-[#ffffff]">
@@ -212,7 +212,7 @@ const ReportTaskTracking: React.FC = () => {
         customColumn.push({
             header: "",
             key: "",
-            class: "",
+            class: "sticky left-0 bg-[#ffffff] z-10",
             render: (data) => {
                 if (data.listStatusId === 0) 
                     return <p className="text-center pl-4 ">รวมจำนวนงานที่ได้รับมอบหมายรายคน</p>
