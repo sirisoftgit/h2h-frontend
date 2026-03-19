@@ -81,35 +81,7 @@ const NotificationsList: React.FC = () => {
         handleGetData(pagging)
 
     }, [])
-    const mockEmail = [
-        {
-            id: 1,
-            descriptions: "แจ้งผลการจดทะเบียนใหม่",
-            createBy: "นาย สวัสดี สุขสงบ",
-            updateDate: "26/12/2568 12:00:00"
-        },
-        {
-            id: 2,
-            descriptions: "แจ้งผลการแก้ไข",
-            createBy: "นาย สวัสดี สุขสงบ",
-            updateDate: "26/12/2568 12:00:00"
-        },
-    ];
 
-    const mockInApp = [
-        {
-            id: 1,
-            descriptions: "แจ้งมอบหมายงานจาก Super Checker",
-            createBy: "นาย สวัสดี สุขสงบ",
-            updateDate: "26/12/2568 12:00:00"
-        },
-        {
-            id: 2,
-            descriptions: "แจ้งตรวจสอบสัญญาและเอกสาร",
-            createBy: "นาย สวัสดี สุขสงบ",
-            updateDate: "26/12/2568 12:00:00"
-        },
-    ];
 
     return (
         <div>
