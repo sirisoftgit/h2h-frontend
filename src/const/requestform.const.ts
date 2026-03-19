@@ -56,9 +56,10 @@ export const SUPER_CHECKER_ASSIGN_DROPDOWN = [
     {
         statusId: 9,
         statusName: SUPER_CHECKER_ASSIGN[9]
-    },
-    {
-        statusId: 10,
-        statusName: SUPER_CHECKER_ASSIGN[10]
     }
+    // ,
+    // {
+    //     statusId: 10,
+    //     statusName: SUPER_CHECKER_ASSIGN[10]
+    // }
 ]

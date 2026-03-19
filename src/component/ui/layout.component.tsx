@@ -14,7 +14,7 @@ const Layout = ({ header, children, className = "" ,minHeightScreen=true}: ILayo
         {/* ส่วนหัว */}
         <div className="max-w-[90%] md:max-w-[95%] mx-auto mt-6">
         {header && (
-          <h1 className="text-[28px] font-semibold text-black mb-6 text-start">
+          <h1 className="text-[32px] font-semibold text-black mb-6 text-start">
             {header}
           </h1>
         )}
