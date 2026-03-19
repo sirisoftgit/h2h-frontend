@@ -6,6 +6,7 @@ import TooltipCustom from "./tooltipcustom.component";
 import { COLORS } from "../../const/color.const";
 import TruncatedTextWithTooltip from "./truncate.component";
 import DateService from "../../service/date.service";
+import { Empty } from "antd";
 
 export interface IColumn<T> {
     header: string;
@@ -407,170 +408,181 @@ export default function DataTableSticky<
                         }
 
                         <tbody>
-                            {data.map((row, index) => (
-                                <tr
-                                    key={index}
-                                    className="border-b bg-white hover:bg-gray-50 transition"
-                                >
 
-                                    {columns.map((col, i) => (
-                                        // <td
-                                        //     key={i}
-                                        //     className={`py-3 text-gray-800 ${col.class || ""}`}
-                                        //     style={{ maxWidth: col.width }}
-                                        // >
-                                        //     {col.render ? (
-                                        //         col.render(row, index)
-                                        //     ) : col.type ? (
-                                        //         col.type === "date" ? (
-                                        //             <>
-                                        //                 {
-                                        //                     row[col.key as keyof T] ?
-                                        //                         <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.date(
-                                        //                             row[col.key as keyof T] as string
-                                        //                         )} width={col.width} />
-                                        //                         : <TruncatedTextWithTooltip text="-" />}
-                                        //             </>
-                                        //         ) : col.type === "datetime" ? (
-                                        //             <>
-                                        //                 {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.datetime(
-                                        //                     row[col.key as keyof T] as string
-                                        //                 )} width={col.width} /> : <TruncatedTextWithTooltip text="-" />}
-                                        //             </>
-                                        //         ) : col.type === "time" ? (
-                                        //             <>
-                                        //                 {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.time(
-                                        //                     row[col.key as keyof T] as string
-                                        //                 )} width={col.width} /> : <TruncatedTextWithTooltip text="-" />}
-                                        //             </>
-                                        //         ) : col.type === "currency" ? (
-                                        //             <TruncatedTextWithTooltip
-                                        //                 truncate={col.truncate}
-                                        //                 text={formatCurrency(row[col.key as keyof T] as any)}
-                                        //                 width={col.width}
-                                        //             />
-                                        //         ) : (
-                                        //             <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
-                                        //         )
-                                        //     ) : (
-                                        //         <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
-                                        //     )}
-                                        // </td>
-                                        <td
-                                            key={i}
-                                            className={`py-3 text-gray-800 ${col.class || ""}`}
-                                            style={{ maxWidth: col.width }}
-                                        >
-                                            {renderCell(col, row, index)}
-                                        </td>
-                                    ))}
+                            {data.length === 0 ? (
+                                <tr>
+                                    <td colSpan={columns.length + (showAction ? 1 : 0)}>
+                                        <div className="flex justify-center items-center py-10">
+                                            <Empty description="No Data" />
+                                        </div>
+                                    </td>
+                                </tr>
+                            ) :
+                                (data.map((row, index) => (
+                                    <tr
+                                        key={index}
+                                        className="border-b bg-white hover:bg-gray-50 transition"
+                                    >
 
-                                    {showAction && (
-                                        <td className="py-3 flex gap-2 justify-center items-center">
-                                            {/* Toggle */}
-                                            {showToggle && (
-                                                <>
-                                                    <ConfigProvider
-                                                        theme={{
-                                                            token: {
-                                                                colorPrimary: COLORS.GREEN[700],
-                                                            },
-                                                        }}
-                                                    >
-                                                        <Switch
-                                                            value={row[toggleKey]}
-                                                            onChange={(checked: boolean) => {
-                                                                toggleFunction(row, index, checked);
+                                        {columns.map((col, i) => (
+                                            // <td
+                                            //     key={i}
+                                            //     className={`py-3 text-gray-800 ${col.class || ""}`}
+                                            //     style={{ maxWidth: col.width }}
+                                            // >
+                                            //     {col.render ? (
+                                            //         col.render(row, index)
+                                            //     ) : col.type ? (
+                                            //         col.type === "date" ? (
+                                            //             <>
+                                            //                 {
+                                            //                     row[col.key as keyof T] ?
+                                            //                         <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.date(
+                                            //                             row[col.key as keyof T] as string
+                                            //                         )} width={col.width} />
+                                            //                         : <TruncatedTextWithTooltip text="-" />}
+                                            //             </>
+                                            //         ) : col.type === "datetime" ? (
+                                            //             <>
+                                            //                 {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.datetime(
+                                            //                     row[col.key as keyof T] as string
+                                            //                 )} width={col.width} /> : <TruncatedTextWithTooltip text="-" />}
+                                            //             </>
+                                            //         ) : col.type === "time" ? (
+                                            //             <>
+                                            //                 {row[col.key as keyof T] ? <TruncatedTextWithTooltip truncate={col.truncate} text={DateService.time(
+                                            //                     row[col.key as keyof T] as string
+                                            //                 )} width={col.width} /> : <TruncatedTextWithTooltip text="-" />}
+                                            //             </>
+                                            //         ) : col.type === "currency" ? (
+                                            //             <TruncatedTextWithTooltip
+                                            //                 truncate={col.truncate}
+                                            //                 text={formatCurrency(row[col.key as keyof T] as any)}
+                                            //                 width={col.width}
+                                            //             />
+                                            //         ) : (
+                                            //             <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
+                                            //         )
+                                            //     ) : (
+                                            //         <TruncatedTextWithTooltip truncate={col.truncate} text={(row[col.key as keyof T])} width={col.width} />
+                                            //     )}
+                                            // </td>
+                                            <td
+                                                key={i}
+                                                className={`py-3 text-gray-800 ${col.class || ""}`}
+                                                style={{ maxWidth: col.width }}
+                                            >
+                                                {renderCell(col, row, index)}
+                                            </td>
+                                        ))}
+
+                                        {showAction && (
+                                            <td className="py-3 flex gap-2 justify-center items-center">
+                                                {/* Toggle */}
+                                                {showToggle && (
+                                                    <>
+                                                        <ConfigProvider
+                                                            theme={{
+                                                                token: {
+                                                                    colorPrimary: COLORS.GREEN[700],
+                                                                },
                                                             }}
-                                                        />
-                                                    </ConfigProvider>
-                                                </>
-                                            )}
+                                                        >
+                                                            <Switch
+                                                                value={row[toggleKey]}
+                                                                onChange={(checked: boolean) => {
+                                                                    toggleFunction(row, index, checked);
+                                                                }}
+                                                            />
+                                                        </ConfigProvider>
+                                                    </>
+                                                )}
 
-                                            {/* View */}
-                                            {showView &&
-                                                (viewMode === "function" ? (
-                                                    <TooltipCustom title="ดูข้อมูล">
-                                                        <Button
-                                                            iconSrc="/icons/view.svg"
-                                                            outline
-                                                            bgColor="BLUE.500"
-                                                            className="!w-[42px] !h-[32px]"
-                                                            onClick={() =>
-                                                                viewFunction(row, indexOfFirstItem + index)
-                                                            }
-                                                        />
-                                                    </TooltipCustom>
-                                                ) : (
-                                                    <TooltipCustom title="ดูข้อมูล">
-                                                        <Link to={createURL(index, viewRedirectTo)}>
+                                                {/* View */}
+                                                {showView &&
+                                                    (viewMode === "function" ? (
+                                                        <TooltipCustom title="ดูข้อมูล">
                                                             <Button
                                                                 iconSrc="/icons/view.svg"
                                                                 outline
                                                                 bgColor="BLUE.500"
                                                                 className="!w-[42px] !h-[32px]"
+                                                                onClick={() =>
+                                                                    viewFunction(row, indexOfFirstItem + index)
+                                                                }
                                                             />
-                                                        </Link>
-                                                    </TooltipCustom>
-                                                ))}
+                                                        </TooltipCustom>
+                                                    ) : (
+                                                        <TooltipCustom title="ดูข้อมูล">
+                                                            <Link to={createURL(index, viewRedirectTo)}>
+                                                                <Button
+                                                                    iconSrc="/icons/view.svg"
+                                                                    outline
+                                                                    bgColor="BLUE.500"
+                                                                    className="!w-[42px] !h-[32px]"
+                                                                />
+                                                            </Link>
+                                                        </TooltipCustom>
+                                                    ))}
 
-                                            {/* Edit */}
-                                            {showEdit &&
-                                                (editMode === "function" ? (
-                                                    <TooltipCustom title="แก้ไข">
-                                                        <Button
-                                                            iconSrc="/icons/edit.svg"
-                                                            outline
-                                                            bgColor="GREEN.500"
-                                                            className="!w-[42px] !h-[32px]"
-                                                            onClick={() =>
-                                                                editFunction(row, indexOfFirstItem + index)
-                                                            }
-                                                        />
-                                                    </TooltipCustom>
-                                                ) : (
-                                                    <TooltipCustom title="แก้ไข">
-                                                        <Link to={createURL(index, editRedirectTo)}>
+                                                {/* Edit */}
+                                                {showEdit &&
+                                                    (editMode === "function" ? (
+                                                        <TooltipCustom title="แก้ไข">
                                                             <Button
                                                                 iconSrc="/icons/edit.svg"
                                                                 outline
                                                                 bgColor="GREEN.500"
                                                                 className="!w-[42px] !h-[32px]"
+                                                                onClick={() =>
+                                                                    editFunction(row, indexOfFirstItem + index)
+                                                                }
                                                             />
-                                                        </Link>
-                                                    </TooltipCustom>
-                                                ))}
+                                                        </TooltipCustom>
+                                                    ) : (
+                                                        <TooltipCustom title="แก้ไข">
+                                                            <Link to={createURL(index, editRedirectTo)}>
+                                                                <Button
+                                                                    iconSrc="/icons/edit.svg"
+                                                                    outline
+                                                                    bgColor="GREEN.500"
+                                                                    className="!w-[42px] !h-[32px]"
+                                                                />
+                                                            </Link>
+                                                        </TooltipCustom>
+                                                    ))}
 
-                                            {/* Delete */}
-                                            {showDelete &&
-                                                (deleteMode === "function" ? (
-                                                    <TooltipCustom title="ลบข้อมูล">
-                                                        <Button
-                                                            iconSrc="/icons/delete.svg"
-                                                            outline
-                                                            bgColor="RED.500"
-                                                            className="!w-[42px] !h-[32px]"
-                                                            onClick={() =>
-                                                                deleteFunction(row, indexOfFirstItem + index)
-                                                            }
-                                                        />
-                                                    </TooltipCustom>
-                                                ) : (
-                                                    <TooltipCustom title="ลบข้อมูล">
-                                                        <Link to={createURL(index, deleteRedirectTo)}>
+                                                {/* Delete */}
+                                                {showDelete &&
+                                                    (deleteMode === "function" ? (
+                                                        <TooltipCustom title="ลบข้อมูล">
                                                             <Button
                                                                 iconSrc="/icons/delete.svg"
                                                                 outline
                                                                 bgColor="RED.500"
                                                                 className="!w-[42px] !h-[32px]"
+                                                                onClick={() =>
+                                                                    deleteFunction(row, indexOfFirstItem + index)
+                                                                }
                                                             />
-                                                        </Link>
-                                                    </TooltipCustom>
-                                                ))}
-                                        </td>
-                                    )}
-                                </tr>
-                            ))}
+                                                        </TooltipCustom>
+                                                    ) : (
+                                                        <TooltipCustom title="ลบข้อมูล">
+                                                            <Link to={createURL(index, deleteRedirectTo)}>
+                                                                <Button
+                                                                    iconSrc="/icons/delete.svg"
+                                                                    outline
+                                                                    bgColor="RED.500"
+                                                                    className="!w-[42px] !h-[32px]"
+                                                                />
+                                                            </Link>
+                                                        </TooltipCustom>
+                                                    ))}
+                                            </td>
+                                        )}
+                                    </tr>
+                                )))
+                            }
                         </tbody>
                     </table>
                 </div>
