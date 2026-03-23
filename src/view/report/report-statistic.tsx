@@ -279,14 +279,14 @@ const ReportStatistic: React.FC = () => {
                         customTHead={
                             <thead className="text-[#ffffff]">
                                 <tr>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ผู้ใช้งาน</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem] rounded-l-[10px]">ผู้ใช้งาน</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ฝสข.</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สนจ.</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สาขา</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">บทบาท</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">วันที่และเวลาที่ใช้งาน</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">รายละเอียดการใช้งาน</th>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">เนื้อหา</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem] rounded-r-[10px]">เนื้อหา</th>
 
                                 </tr>
                             </thead>

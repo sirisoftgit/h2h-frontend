@@ -276,6 +276,8 @@ const ReportDebtorAccount: React.FC = () => {
                                             onChange={(value, selected) => {
                                                 if (selected) {
                                                     handleSearchChange("baacRegionId", selected.baacRegionId)
+                                                    handleSearchChange("baacProvinceOfficeId", undefined)
+                                                    handleSearchChange("baacBranchId", undefined)
                                                 } else {
                                                     handleSearchChange("baacRegionId", undefined)
                                                     handleSearchChange("baacProvinceOfficeId", undefined)
@@ -306,6 +308,7 @@ const ReportDebtorAccount: React.FC = () => {
                                             onChange={(value, selected) => {
                                                 if (selected) {
                                                     handleSearchChange("baacProvinceOfficeId", selected.baacProvinceOfficeId)
+                                                    handleSearchChange("baacBranchId", undefined)
                                                 } else {
                                                     handleSearchChange("baacProvinceOfficeId", undefined)
                                                     handleSearchChange("baacBranchId", undefined)

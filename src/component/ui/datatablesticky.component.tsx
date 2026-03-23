@@ -79,6 +79,7 @@ interface IDataTableProps<T> {
     customExtendHeader?: React.ReactNode;
     customTHead?: React.ReactNode;
     textSize?: string
+    showEmpty?: boolean
 }
 
 export default function DataTableSticky<
@@ -131,7 +132,8 @@ export default function DataTableSticky<
     customButton = <></>,
     customExtendHeader = <></>,
     customTHead = undefined,
-    textSize = "text-[16px]"
+    textSize = "text-[16px]",
+    showEmpty = true
 }: IDataTableProps<T>) {
     const indexOfLastItem = page * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
@@ -323,8 +325,8 @@ export default function DataTableSticky<
                     </div>
                 </div>}
 
-                <div className="overflow-x-auto">
-                    <table className="w-full max-w-[100%] table-auto border-collapse rounded-lg text-sm sm:text-base">
+                <div className="overflow-x-auto rounded-lg overflow-hidden">
+                    <table className="w-full table-auto border-collapse text-sm sm:text-base">
                         {
                             customTHead ? customTHead : <thead>
                                 <tr className=" text-[#ffffff]">
@@ -409,7 +411,7 @@ export default function DataTableSticky<
 
                         <tbody>
 
-                            {data.length === 0 ? (
+                            {data.length === 0 && showEmpty ? (
                                 <tr>
                                     <td colSpan={columns.length + (showAction ? 1 : 0)}>
                                         <div className="flex justify-center items-center py-10 text-[14px] font-bold text">

@@ -255,7 +255,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
     // console.log("currentUserData.baacProvinceId",currentUserData.baacProvinceId)
 
     return <div>
-        <Layout header="รายการบัญชีเงินกู้ที่ยังไม่ดำเนินการ">
+        <Layout header="รายงานบัญชีเงินกู้ที่ยังไม่ดำเนินการ">
             <div className="space-y-8">
                 {
                     (additionalSearchBranch || additionalSearchRegion) && <>
@@ -417,11 +417,11 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                             textSize="text-[20px]"
                             customTHead={<thead className="text-[#ffffff]">
                                 <tr>
-                                    <th className="whitespace-nowrap bg-[#009640] rounded-l-[10px] px-[0.7rem] py-[1rem]">ลำดับที่</th>
+                                    <th className="whitespace-nowrap bg-[#009640] rounded-l-[10px] px-[0.7rem] py-[1rem] ">ลำดับที่</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ฝสข.</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สนจ.</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สาขา</th>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">จำนวนบัญชี (หน่วย:รายการ)</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem] rounded-r-[10px]">จำนวนบัญชี (หน่วย:รายการ)</th>
                                 </tr>
                             </thead>}
                             columns={[{
@@ -516,7 +516,7 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ชื่อ-นามสกุล</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">เลขที่บัญชี</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">วงเงินกู้</th>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">วันที่ครบกำหนดชำระ</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem] rounded-r-[10px]">วันที่ครบกำหนดชำระ</th>
                                 </tr>
                             </thead>}
                             columns={[{

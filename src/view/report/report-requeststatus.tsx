@@ -364,6 +364,8 @@ const ReportRequestStatus: React.FC = () => {
                                             onChange={(value, selected) => {
                                                 if (selected) {
                                                     handleSearchChange("baacRegionId", selected.baacRegionId)
+                                                    handleSearchChange("baacProvinceOfficeId", undefined)
+                                                    handleSearchChange("baacBranchId", undefined)
                                                 } else {
                                                     handleSearchChange("baacRegionId", undefined)
                                                     handleSearchChange("baacProvinceOfficeId", undefined)
@@ -394,6 +396,7 @@ const ReportRequestStatus: React.FC = () => {
                                             onChange={(value, selected) => {
                                                 if (selected) {
                                                     handleSearchChange("baacProvinceOfficeId", selected.baacProvinceOfficeId)
+                                                    handleSearchChange("baacBranchId", undefined)
                                                 } else {
                                                     handleSearchChange("baacProvinceOfficeId", undefined)
                                                     handleSearchChange("baacBranchId", undefined)
@@ -483,7 +486,7 @@ const ReportRequestStatus: React.FC = () => {
                         customTHead={
                             <thead className="text-[#ffffff]">
                                 <tr>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">เลขที่คำขอ</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem] rounded-l-[10px]">เลขที่คำขอ</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">เลขทะเบียนสัญญา</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ประเภทจดทะเบียน</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ชื่อผู้ให้หลักประกัน</th>
@@ -495,7 +498,7 @@ const ReportRequestStatus: React.FC = () => {
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">วันที่ของสถานะคำขอ</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">ผู้รับผิดชอบ</th>
                                     <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">จำนวนเงินสูงสุดที่ตกลงใช้ทรัพย์เป็นประกัน</th>
-                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem]">สาขาที่ทำคำขอ</th>
+                                    <th className="whitespace-nowrap bg-[#009640] px-[0.7rem] py-[1rem] rounded-r-[10px]">สาขาที่ทำคำขอ</th>
                                 </tr>
                             </thead>
                         }

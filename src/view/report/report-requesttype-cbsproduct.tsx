@@ -93,7 +93,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
         setCurrentSearch(defFilter);
 
         const p = { ...pagging, filter: defFilter };
-        setPagging(prev => ({ ...prev, filter: defFilter })); 
+        setPagging(prev => ({ ...prev, filter: defFilter }));
         handleGetData(p);
 
     }, []);
@@ -391,6 +391,8 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                                             onChange={(value, selected) => {
                                                 if (selected) {
                                                     handleSearchChange("baacRegionId", selected.baacRegionId)
+                                                    handleSearchChange("baacProvinceOfficeId", undefined)
+                                                    handleSearchChange("baacBranchId", undefined)
                                                 } else {
                                                     handleSearchChange("baacRegionId", undefined)
                                                     handleSearchChange("baacProvinceOfficeId", undefined)
@@ -421,6 +423,7 @@ const ReportRequestTypeCBSProduct: React.FC = () => {
                                             onChange={(value, selected) => {
                                                 if (selected) {
                                                     handleSearchChange("baacProvinceOfficeId", selected.baacProvinceOfficeId)
+                                                    handleSearchChange("baacBranchId", undefined)
                                                 } else {
                                                     handleSearchChange("baacProvinceOfficeId", undefined)
                                                     handleSearchChange("baacBranchId", undefined)
