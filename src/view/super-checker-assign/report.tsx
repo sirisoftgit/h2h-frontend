@@ -13,6 +13,7 @@ import DateService from "../../service/date.service";
 import SuperCheckerService from "../../service/superchecker.service";
 import { ISuperCheckerReportListStatus, ISuperCheckerReportListStatusWithDynamic } from "../../model/superchecker/report.model";
 import { REQUEST_FORM_STATUS_HTML, REQUEST_FORM_STATUS_HTML_FULL_REPORT } from "../../const/requestform-status.html-const";
+import Empty from "antd/es/empty";
 
 interface ISearch {
     date: DateRangeValue
@@ -176,7 +177,7 @@ const ReportTaskTracking: React.FC = () => {
     const customTHead = (<>
         <thead className="text-[#ffffff]">
             <tr>
-                <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px] min-w-[300px] max-w-[300px] ">
+                <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px] min-w-[300px] max-w-[300px]  sticky left-0 z-20 ">
                     สถานะงาน
                 </th>
                 <th colSpan={ListAllMaker.length} className="py-[1rem] bg-[#009640] border border-[#ffffff]">
@@ -212,9 +213,9 @@ const ReportTaskTracking: React.FC = () => {
         customColumn.push({
             header: "",
             key: "",
-            class: "",
+            class: "sticky left-0 bg-[#ffffff] z-10",
             render: (data) => {
-                if (data.listStatusId === 0) 
+                if (data.listStatusId === 0)
                     return <p className="text-center pl-4 ">รวมจำนวนงานที่ได้รับมอบหมายรายคน</p>
                 else if (data.listStatusId === 11)
                     return <div className="px-[0.7rem]">
@@ -286,6 +287,7 @@ const ReportTaskTracking: React.FC = () => {
                                 header="รายงานกำกับติดตามสถานะงาน"
                                 data={tableData}
                                 textSize="text-[20px]"
+                                showEmpty={false}
                                 customTHead={<thead className="text-[#ffffff]">
                                     <tr>
                                         <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px]">
@@ -299,14 +301,22 @@ const ReportTaskTracking: React.FC = () => {
                                         </th>
                                     </tr>
                                     <tr>
-                                        <th className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] border-r border-[#ffffff]">ไม่พบข้อมูล</th>
-                                        <th className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] border-r border-[#ffffff] rounded-br-[10px]">ไม่พบข้อมูล</th>
+                                        <th className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] border-r border-[#ffffff]"> No Data</th>
+                                        <th className="py-[1rem] px-[0.7rem] whitespace-nowrap bg-[#009640] border-r border-[#ffffff] rounded-br-[10px]"> No Data</th>
                                     </tr>
                                 </thead>}
                                 columns={[]}
                                 showPagging={false}
                             />
-                            <p className="w-full text-center py-2 border-b">ไม่พบข้อมูล</p>
+                            <p className="w-full text-center py-2 border-b">
+                                <Empty description={
+                                    <span className="text-[14px] font-bold text-[#000000D9]"
+                                        style={{ fontFamily: "IBM Plex Sans Thai, sans-serif" }}
+                                    >
+                                        No Data
+                                    </span>
+                                } />
+                            </p>
                         </>
                             : <>
                                 <DataTableSticky<any>

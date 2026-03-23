@@ -34,7 +34,7 @@ export const ToastProvider: React.FC<IToastNotifyContextProps> = ({ children }) 
             }
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, []); 
 
     const error = useCallback((config: { title?: string, message?: string }) => {
         api.error({

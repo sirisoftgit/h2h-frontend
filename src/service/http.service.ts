@@ -1,6 +1,5 @@
 import { error } from "console";
 import { getAuthToken, useAuth, forceLogout } from "../auth/authcontext";
-import { useToast } from "../component/ui/toastnotify.component";
 
 export const BASE_URL = import.meta.env.VITE_BE_LINK || "";
 
@@ -18,6 +17,8 @@ export async function HttpService<T = unknown>(
   const actionForceLogout = forceLogout
 
   const isFormData = options?.body instanceof FormData;
+
+  // const { success, error } = useToast();
 
   let headers: Record<string, string> = {};
 
@@ -64,6 +65,11 @@ export async function HttpService<T = unknown>(
         actionForceLogout()
         throw { error: "Session หมดอายุ" };
       }
+
+      if (response.status === 502) {
+        throw {error: "เกิดข้อผิดพลาด กรุณาติดต่อผู้ดูแลระบบ"};
+      }
+
       throw await response.json();
     }
     return (await response.text()) as unknown as T;
@@ -148,12 +154,12 @@ export const api = {
       body: formData,
       ...options,
     }),
-  downloadFile: (url: string,fileName: string) =>
-    HttpServiceDownload(fileName,url, {
+  downloadFile: (url: string, fileName: string) =>
+    HttpServiceDownload(fileName, url, {
       method: "GET",
     }, "pdf"),
-  downloadFileExcelPost: (url: string,fileName: string, body?: any) =>
-    HttpServiceDownload(fileName,url, {
+  downloadFileExcelPost: (url: string, fileName: string, body?: any) =>
+    HttpServiceDownload(fileName, url, {
       method: "Post",
       body: body !== undefined ? JSON.stringify(body) : undefined,
     }, "excel"),

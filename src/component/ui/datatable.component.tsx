@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../ui/button.component";
 import TooltipCustom from "./tooltipcustom.component";
-import { ConfigProvider, Select, Switch } from "antd";
+import { ConfigProvider, Empty, Select, Switch } from "antd";
 import { COLORS } from "../../const/color.const";
 import DateService from "../../service/date.service";
 import TruncatedTextWithTooltip from "./truncate.component";
@@ -438,29 +438,44 @@ export default function DataTable<
             </thead>
 
             <tbody>
-              {data.map((row, index) => (
-                <RenderTableRow key={index}>
-                  <tr
-                    key={index}
-                    className="border-b bg-white hover:bg-gray-50 transition"
-                  >
-                    {
-                      renderChildren && <td className="pl-[0.5rem]" style={{ backgroundColor: renderChildIndex.includes(index) && rowColor ? rowColor : undefined }}>
-                        <DownOutlined
-                          className={`cursor-pointer transition-transform duration-300 ${renderChildIndex.includes(index) ? "rotate-0" : "-rotate-90"} text-[13px] text-black `}
-                          onClick={() => {
-                            if (renderChildIndex.indexOf(index) == -1) {
-                              console.log("index", index)
-                              setRenderChildIndex([...renderChildIndex, index]);
-                            }
-                            else {
-                              setRenderChildIndex(renderChildIndex.filter((item) => { return item != index }))
-                            }
-                          }}
-                        />
-                      </td>
-                    }
-                    {/* {columns.map((col, i) => (
+              {data.length === 0 ? (
+                <tr>
+                  <td colSpan={columns.length + (showAction ? 1 : 0)}>
+                    <div className="flex justify-center items-center py-10 ">
+                      <Empty description={
+                        <span className="text-[14px] font-bold text-[#000000D9]"
+                          style={{ fontFamily: "IBM Plex Sans Thai, sans-serif" }}
+                        >
+                          No Data
+                        </span>
+                      } />
+                    </div>
+                  </td>
+                </tr>
+              ) :
+                (data.map((row, index) => (
+                  <RenderTableRow key={index}>
+                    <tr
+                      key={index}
+                      className="border-b bg-white hover:bg-gray-50 transition"
+                    >
+                      {
+                        renderChildren && <td className="pl-[0.5rem]" style={{ backgroundColor: renderChildIndex.includes(index) && rowColor ? rowColor : undefined }}>
+                          <DownOutlined
+                            className={`cursor-pointer transition-transform duration-300 ${renderChildIndex.includes(index) ? "rotate-0" : "-rotate-90"} text-[13px] text-black `}
+                            onClick={() => {
+                              if (renderChildIndex.indexOf(index) == -1) {
+                                console.log("index", index)
+                                setRenderChildIndex([...renderChildIndex, index]);
+                              }
+                              else {
+                                setRenderChildIndex(renderChildIndex.filter((item) => { return item != index }))
+                              }
+                            }}
+                          />
+                        </td>
+                      }
+                      {/* {columns.map((col, i) => (
                       <td
                         key={i}
                         className={`py-3 text-gray-800 ${col.class || ""}`}
@@ -503,135 +518,136 @@ export default function DataTable<
                       </td>
                     ))} */}
 
-                    {columns.map((col, i) => (
-                      <td
-                        key={i}
-                        className={`py-3 text-gray-800 ${col.class || ""}`}
-                        style={{
-                          maxWidth: col.width,
-                          backgroundColor:
-                            renderChildIndex.includes(index) && rowColor ? rowColor : undefined,
-                        }}
-                      >
-                        {renderCell(col, row, index)}
-                      </td>
-                    ))}
+                      {columns.map((col, i) => (
+                        <td
+                          key={i}
+                          className={`py-3 text-gray-800 ${col.class || ""}`}
+                          style={{
+                            maxWidth: col.width,
+                            backgroundColor:
+                              renderChildIndex.includes(index) && rowColor ? rowColor : undefined,
+                          }}
+                        >
+                          {renderCell(col, row, index)}
+                        </td>
+                      ))}
 
 
-                    {showAction && (
-                      <td className="py-3 flex gap-2 justify-center items-center" style={{ backgroundColor: renderChildIndex.includes(index) && rowColor ? rowColor : undefined }}>
-                        {/* Toggle */}
-                        {showToggle && (
-                          <>
-                            <ConfigProvider
-                              theme={{
-                                token: {
-                                  colorPrimary: COLORS.GREEN[700],
-                                },
-                              }}
-                            >
-                              <Switch
-                                value={row[toggleKey]}
-                                onChange={(checked: boolean) => {
-                                  toggleFunction(row, index, checked);
+                      {showAction && (
+                        <td className="py-3 flex gap-2 justify-center items-center" style={{ backgroundColor: renderChildIndex.includes(index) && rowColor ? rowColor : undefined }}>
+                          {/* Toggle */}
+                          {showToggle && (
+                            <>
+                              <ConfigProvider
+                                theme={{
+                                  token: {
+                                    colorPrimary: COLORS.GREEN[700],
+                                  },
                                 }}
-                              />
-                            </ConfigProvider>
-                          </>
-                        )}
+                              >
+                                <Switch
+                                  value={row[toggleKey]}
+                                  onChange={(checked: boolean) => {
+                                    toggleFunction(row, index, checked);
+                                  }}
+                                />
+                              </ConfigProvider>
+                            </>
+                          )}
 
-                        {/* View */}
-                        {showView &&
-                          (viewMode === "function" ? (
-                            <TooltipCustom title="ดูข้อมูล">
-                              <Button
-                                iconSrc="/icons/view.svg"
-                                outline
-                                bgColor="BLUE.500"
-                                className="!w-[42px] !h-[32px]"
-                                onClick={() =>
-                                  viewFunction(row, indexOfFirstItem + index)
-                                }
-                              />
-                            </TooltipCustom>
-                          ) : (
-                            <TooltipCustom title="ดูข้อมูล">
-                              <Link to={createURL(index, viewRedirectTo)}>
+                          {/* View */}
+                          {showView &&
+                            (viewMode === "function" ? (
+                              <TooltipCustom title="ดูข้อมูล">
                                 <Button
                                   iconSrc="/icons/view.svg"
                                   outline
                                   bgColor="BLUE.500"
                                   className="!w-[42px] !h-[32px]"
+                                  onClick={() =>
+                                    viewFunction(row, indexOfFirstItem + index)
+                                  }
                                 />
-                              </Link>
-                            </TooltipCustom>
-                          ))}
+                              </TooltipCustom>
+                            ) : (
+                              <TooltipCustom title="ดูข้อมูล">
+                                <Link to={createURL(index, viewRedirectTo)}>
+                                  <Button
+                                    iconSrc="/icons/view.svg"
+                                    outline
+                                    bgColor="BLUE.500"
+                                    className="!w-[42px] !h-[32px]"
+                                  />
+                                </Link>
+                              </TooltipCustom>
+                            ))}
 
-                        {/* Edit */}
-                        {showEdit &&
-                          (editMode === "function" ? (
-                            <TooltipCustom title="แก้ไข">
-                              <Button
-                                iconSrc="/icons/edit.svg"
-                                outline
-                                bgColor="GREEN.500"
-                                className="!w-[42px] !h-[32px]"
-                                onClick={() =>
-                                  editFunction(row, indexOfFirstItem + index)
-                                }
-                              />
-                            </TooltipCustom>
-                          ) : (
-                            <TooltipCustom title="แก้ไข">
-                              <Link to={createURL(index, editRedirectTo)}>
+                          {/* Edit */}
+                          {showEdit &&
+                            (editMode === "function" ? (
+                              <TooltipCustom title="แก้ไข">
                                 <Button
                                   iconSrc="/icons/edit.svg"
                                   outline
                                   bgColor="GREEN.500"
                                   className="!w-[42px] !h-[32px]"
+                                  onClick={() =>
+                                    editFunction(row, indexOfFirstItem + index)
+                                  }
                                 />
-                              </Link>
-                            </TooltipCustom>
-                          ))}
+                              </TooltipCustom>
+                            ) : (
+                              <TooltipCustom title="แก้ไข">
+                                <Link to={createURL(index, editRedirectTo)}>
+                                  <Button
+                                    iconSrc="/icons/edit.svg"
+                                    outline
+                                    bgColor="GREEN.500"
+                                    className="!w-[42px] !h-[32px]"
+                                  />
+                                </Link>
+                              </TooltipCustom>
+                            ))}
 
-                        {/* Delete */}
-                        {showDelete &&
-                          (deleteMode === "function" ? (
-                            <TooltipCustom title="ลบข้อมูล">
-                              <Button
-                                iconSrc="/icons/delete.svg"
-                                outline
-                                bgColor="RED.500"
-                                className="!w-[42px] !h-[32px]"
-                                onClick={() =>
-                                  deleteFunction(row, indexOfFirstItem + index)
-                                }
-                              />
-                            </TooltipCustom>
-                          ) : (
-                            <TooltipCustom title="ลบข้อมูล">
-                              <Link to={createURL(index, deleteRedirectTo)}>
+                          {/* Delete */}
+                          {showDelete &&
+                            (deleteMode === "function" ? (
+                              <TooltipCustom title="ลบข้อมูล">
                                 <Button
                                   iconSrc="/icons/delete.svg"
                                   outline
                                   bgColor="RED.500"
                                   className="!w-[42px] !h-[32px]"
+                                  onClick={() =>
+                                    deleteFunction(row, indexOfFirstItem + index)
+                                  }
                                 />
-                              </Link>
-                            </TooltipCustom>
-                          ))}
-                      </td>
-                    )}
-                  </tr>
-                  {
-                    renderChildren && renderChildIndex.includes(index) && <tr>
-                      <td colSpan={1 + columns.length + (showAction ? 1 : 0)} style={{ backgroundColor: rowColor ? rowColor : undefined }}>
-                        {customRenderChildren(row, index)}
-                      </td>
+                              </TooltipCustom>
+                            ) : (
+                              <TooltipCustom title="ลบข้อมูล">
+                                <Link to={createURL(index, deleteRedirectTo)}>
+                                  <Button
+                                    iconSrc="/icons/delete.svg"
+                                    outline
+                                    bgColor="RED.500"
+                                    className="!w-[42px] !h-[32px]"
+                                  />
+                                </Link>
+                              </TooltipCustom>
+                            ))}
+                        </td>
+                      )}
                     </tr>
-                  }
-                </RenderTableRow>
-              ))}
+                    {
+                      renderChildren && renderChildIndex.includes(index) && <tr>
+                        <td colSpan={1 + columns.length + (showAction ? 1 : 0)} style={{ backgroundColor: rowColor ? rowColor : undefined }}>
+                          {customRenderChildren(row, index)}
+                        </td>
+                      </tr>
+                    }
+                  </RenderTableRow>
+                )))
+              }
             </tbody>
           </table>
         </div>

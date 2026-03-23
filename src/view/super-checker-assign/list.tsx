@@ -211,9 +211,9 @@ const SuperCheckerAssignTask: React.FC = () => {
     return (
         <div>
             <Layout header="มอบหมายงาน">
-                <BaseForm>
-                    <div className="w-full flex justify-end mb-4  ">
-                        <div className="w-[140px] h-[40px] bg-white">
+                {/* <BaseForm > */}
+                    <div className="w-full flex justify-end mb-4">
+                        <div className="w-[140px] h-[40px] bg-white rounded-lg">
                             <Button
                                 text="จัดการกลุ่มทีมงาน"
                                 outline
@@ -222,7 +222,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                             />
                         </div>
                     </div>
-                </BaseForm>
+                {/* </BaseForm> */}
                 <div className="space-y-8">
                     <PanelSearch>
                         <div className="grid grid-cols-1 md:grid-cols-2 text-[#404040] gap-x-[20px] gap-y-[8px]">
