@@ -864,6 +864,7 @@ export const Machine: React.FC<IMachineProps> = ({ value, onChange, id, isEdit, 
                         val
                       )
                     }
+                    maxLength={20}
                     required
                     submited={submited || submitedlist}
                     disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
