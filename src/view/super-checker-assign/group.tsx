@@ -487,7 +487,7 @@ const GroupAssignTask: React.FC = () => {
             setSubmitedValidate(true)
 
             if (totalPercentage !== 100) {
-                console.log("submitedValidate",submitedValidate)
+                console.log("submitedValidate", submitedValidate)
                 return
             }
 
@@ -948,8 +948,8 @@ const GroupAssignTask: React.FC = () => {
                                     team.assigneeGroupId === item.assigneeGroupId
                                 )
                                 return (
-                                    < div key={index} className="flex gap-4 ml-3 mr-4 items-start  mb-4" >
-                                        <div className="flex-1">
+                                    < div key={index} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_42px] gap-4 ml-3 mr-4 mb-4 items-start" >
+                                        <div >
                                             <BaseForm label="ชื่อกลุ่มทีมงาน" required>
                                                 <Dropdown
                                                     data={filteredDropdown}
@@ -970,7 +970,7 @@ const GroupAssignTask: React.FC = () => {
                                             </BaseForm>
                                         </div>
 
-                                        <div className="flex-1">
+                                        <div >
                                             <BaseForm label="เปอร์เซ็นต์การรับงาน (%)" required={true}>
                                                 <InputText
                                                     placeholder="เปอร์เซ็นต์การรับงาน (%)"
@@ -979,8 +979,7 @@ const GroupAssignTask: React.FC = () => {
                                                         setOpenDialog(true)
                                                         const numberVal = Number(val);
 
-                                                        if (numberVal > 100)
-                                                        {
+                                                        if (numberVal > 100) {
                                                             return
                                                         }
 
