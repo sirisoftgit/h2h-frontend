@@ -854,12 +854,12 @@ const InsuranceregistrationChangePage: React.FC = () => {
         openConfirmDialog({
             title: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกัน" :
                 saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกัน" :
-                    saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกใบงานสัญญาหลักประกัน" :
+                    saveMode === "cancel" ? "ยืนยันการยกเลิกใบงานสัญญาหลักประกัน" :
                         saveMode === "send approve" ? INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ยืนยันส่งคำขอการตรวจสอบสัญญาหลักประกัน" : "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกัน" :
                             saveMode === "save approve" ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธุรกิจ" : "",
             message: saveMode === "save" ? "ยืนยันการบันทึกสัญญาหลักประกันใช่หรือไม่ ?" :
                 saveMode === "draft" ? "ยืนยันการบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?" :
-                    saveMode === "cancel" ? "ยืนยันการยกเลิกบันทึกใบงานสัญญาหลักประกันใช่หรือไม่ ?" :
+                    saveMode === "cancel" ? "ยืนยันการยกเลิกใบงานสัญญาหลักประกันใช่หรือไม่ ?" :
                         saveMode === "send approve" ? INPUT_CONTROL.ENABLED_RM2_MAKER.includes(status ?? 0) ? "ยืนยันส่งคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" : "ยืนยันส่งสัญญาคำขอการตรวจสอบสัญญาหลักประกันใช่หรือไม่ ?" :
                             saveMode === "save approve" ? (
                                 true/*pls logic is not legacy*/ ? "ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธุรกิจใช่หรือไม่ ?" : '<p>ยืนยันยกเลิกแบบร่างสัญญาหลักประกันทางธุรกิจใช่หรือไม่ ?</p><p>หมายเหตุ : ร่างสัญญาที่ยกเลิกจะกลับไปอยู่สถานะ "รายการรอสร้างสัญญาหลักประกันทางธุรกิจ"</p>'
@@ -967,7 +967,7 @@ const InsuranceregistrationChangePage: React.FC = () => {
                             popupRef.current?.closePopup();
                             if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
                             else {
-                                success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
+                                success({ title: "บันทึกข้อมูลสำเร็จ" });
                             }
                             hideLoading("จดแก้ไข");
                             setTimeout(() => {

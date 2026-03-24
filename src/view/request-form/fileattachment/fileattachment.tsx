@@ -343,8 +343,8 @@ const FileAttachment: React.FC = () => {
 
   // const handleCancel = () => {
   //   openConfirmDialog({
-  //     title: "ยืนยันการยกเลิกบันทึกใบงานสัญญาหลักประกัน",
-  //     message: "ยืนยันการยกเลิกบันทึกใบงานสัญญาหลักประกันใช่หรือไม่ ?",
+  //     title: "ยืนยันการยกเลิกใบงานสัญญาหลักประกัน",
+  //     message: "ยืนยันการยกเลิกใบงานสัญญาหลักประกันใช่หรือไม่ ?",
 
   //     onConfirm: () => {
   //       showLoading();
@@ -382,7 +382,7 @@ const FileAttachment: React.FC = () => {
 
   //       RequestFormService.putRegistrationMode("cancel", payload)
   //         .then(() => {
-  //           success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
+  //           success({ title: "บันทึกข้อมูลสำเร็จ" });
   //           hideLoading();
   //           navigate(backToMainPath);
   //           setTimeout(() => window.location.reload(), 500);
