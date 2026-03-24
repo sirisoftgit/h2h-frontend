@@ -1118,7 +1118,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                     </div>
                 </div>
             </PopupDialog>
-            <PopupDialog ref={popupRejectDraftRef} header="ยืนยันยกเลิกสัญญาหลักประกัน" width="w-[500px]">
+            <PopupDialog ref={popupRejectDraftRef} header="ยืนยันยกเลิกใบงานสัญญาหลักประกัน" width="w-[500px]">
                 <div className="w-full px-4">
                     {
                         <>
@@ -1131,7 +1131,7 @@ const InsuranceregistrationCancelPage: React.FC = () => {
                                 หมายเหตุ : ร่างสัญญาที่ไม่อนุมัติยกเลิกใบงานจะกลับไปอยู่สถานะ
                             </p>
                             <p>
-                                "อยู่ระหว่างร่างสัญญาหลักประกันทางธุรกิจ"
+                                "อยู่ระหว่างการร่างสัญญาหลักประกันทางธุรกิจ"
                             </p>
                             <div className="flex mt-6 space-x-4 mb-4">
                                 <div className="ml-auto flex space-x-4">
