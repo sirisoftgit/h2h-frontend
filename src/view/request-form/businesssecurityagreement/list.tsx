@@ -2207,8 +2207,8 @@ const InsuranceregistrationPage: React.FC = () => {
         };
       case "cancel":
         return {
-          title: "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกัน",
-          message: "ยืนยันการยกเลิกบันทึกร่างสัญญาหลักประกันใช่หรือไม่ ?",
+          title: "ยืนยันการยกเลิกใบงานสัญญาหลักประกัน",
+          message: "ยืนยันการยกเลิกใบงานสัญญาหลักประกันใช่หรือไม่ ?",
         };
       case "send approve":
         return {
@@ -2291,7 +2291,7 @@ const InsuranceregistrationPage: React.FC = () => {
         popupRef.current?.closePopup();
 
         if (saveMode === "draft") success({ title: "บันทึกร่างข้อมูลสำเร็จ" });
-        else if (saveMode === "cancel") success({ title: "ยกเลิกบันทึกร่างข้อมูลสำเร็จ" });
+        else if (saveMode === "cancel") success({ title: "บันทึกข้อมูลสำเร็จ" });
         else success({ title: "บันทึกข้อมูลสำเร็จ" });
 
         // behavior เดิม
