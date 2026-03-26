@@ -67,7 +67,11 @@ export async function HttpService<T = unknown>(
       }
 
       if (response.status === 502) {
-        throw {error: "เกิดข้อผิดพลาด กรุณาติดต่อผู้ดูแลระบบ"};
+        throw { error: "เกิดข้อผิดพลาด กรุณาติดต่อผู้ดูแลระบบ" };
+      }
+
+      if (response.status === 409) {
+        throw { ...(await response.json()), status: response.status };
       }
 
       throw await response.json();

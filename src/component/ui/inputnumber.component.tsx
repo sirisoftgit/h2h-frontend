@@ -13,6 +13,7 @@ interface IInputNumberFormatProps {
   submited?: boolean,
   forceErrorMessage?: string;
   suffix?: string;
+  lpssubmited?: boolean
 }
 
 const getColorValue = (colorKey?: string): string | undefined => {
@@ -35,6 +36,7 @@ const InputNumberFormat = memo(
     submited = false,
     forceErrorMessage = undefined,
     suffix = "",
+    lpssubmited = false
   }: IInputNumberFormatProps) => {
     const [isFocused, setIsFocused] = useState(false);
     const [isDirty, setIsDirty] = useState(false);
@@ -98,9 +100,10 @@ const InputNumberFormat = memo(
     const isEmpty = value === null || value === undefined || value === 0;
 
     const isError =
-      !!forceErrorMessage ||
+      forceErrorMessage ||
       (required && isDirty && isEmpty) ||
-      (required && submited && isEmpty);
+      (required && submited && isEmpty) ||
+      (required && lpssubmited && isEmpty);
 
     return (
       <div>
@@ -171,7 +174,11 @@ const InputNumberFormat = memo(
             className="mt-[5px] text-[10px]"
             style={{ color: getColorValue("RED.600") }}
           >
-            {forceErrorMessage || "กรุณากรอกข้อมูล"}
+            {forceErrorMessage
+              ? forceErrorMessage
+              : lpssubmited
+                ? "ไม่มีข้อมูลจากระบบต้นทาง"
+                : "กรุณากรอกข้อมูล"}
           </div>
         )}
       </div>

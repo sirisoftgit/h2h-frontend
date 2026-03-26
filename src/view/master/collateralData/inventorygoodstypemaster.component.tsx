@@ -134,7 +134,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -168,8 +168,10 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
-          setErrorMessage({...err.message})
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -184,12 +186,14 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
           popupRef.current?.closePopup();
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
-          success({ title: "แก้ไขข้อมูลสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
-          setErrorMessage({...err.message})
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -200,9 +204,12 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
     setSearchText({
       dbdInventoryGoodsTypeName: undefined,
     });
-     const p = { ...pagging, page: 1 };
-                  setPagging(p);
-                  handleGetData(p);
+    setCurrentSearchText({
+      dbdInventoryGoodsTypeName: undefined,
+    });
+    const p = { ...pagging, page: 1 };
+    setPagging(p);
+    handleGetData(p);
   };
 
   const handleSearch = (pagging: IPaggingSearch, searchText?: ISearchData) => {
@@ -390,7 +397,7 @@ export const InventoryGoodsTypeMaster: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-          handleGetData(p);
+          handleSearch(p);
         }}
         totalItem={totalItem}
         totalPage={totalPage}

@@ -117,7 +117,9 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -132,11 +134,13 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          success({ title: "แก้ไขข้อมูลสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -208,7 +212,10 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
           mode === "add" ? "เพิ่มประเภทสัตว์พาหนะ" : "แก้ไขประเภทสัตว์พาหนะ"
         }
         ref={popupRef}
-        onClose={() => { }}
+        onClose={() => {
+          handleChange("dbdBeastOfBurdenTypeCode", "");
+          handleChange("dbdBeastOfBurdenTypeName", "");
+        }}
       >
         <div className="w-full">
           <div className="flex gap-4 mx-8">
@@ -280,7 +287,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
         editMode="function"
         editFunction={handleEdit}
         deleteMode="function"
-        
+
         deleteFunction={handleDelete}
         data={beastOfBurdenTypeMasterData}
         columns={[
@@ -334,7 +341,7 @@ export const BeastOfBurdenTypeMaster: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-          handleGetData(p);
+          handleSearch(p);
         }}
         totalItem={totalItem}
         totalPage={totalPage}

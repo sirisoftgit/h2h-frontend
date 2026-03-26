@@ -402,7 +402,7 @@ export const BeastOfBurden: React.FC<IBeastOfBurdenProps> = ({
                         </BaseForm>
                         <div></div>
 
-                        <BaseForm label="Collateral Number">
+                        <BaseForm required label="Collateral Number">
                             <InputText
                                 placeholder="Collateral Number"
                                 value={selectedBeastOfBurden?.cbsCollateralNumber?.toString() ?? undefined}

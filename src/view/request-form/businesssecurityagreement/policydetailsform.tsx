@@ -63,8 +63,9 @@ interface Props {
   onChange?: (data: any) => void;
   status?: number
   submitedlist?: boolean
+  lps?: boolean
 }
-export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedlist, id, isEdit, status = 0, modeChange = undefined }) => {
+export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedlist, id, isEdit, status = 0, modeChange = undefined, lps = false }) => {
   const [assetsHasData, setAssetsHasData] = useState<(keyof IFormData)[]>([]);
 
   const getAssetKeysHasData = (value?: Partial<IFormData>) => {
@@ -270,6 +271,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             status={status}
             submitedlist={submitedlist}
             modeChange={modeChange}
+            lpssubmit={lps}
           />
         )}
         {assetsHasData.includes("assetItemInventoryGoods") && (
@@ -281,6 +283,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             status={status}
             submitedlist={submitedlist}
             modeChange={modeChange}
+            lpssubmit={lps}
           />
         )}
         {assetsHasData.includes("assetItemRentalRight") && (
@@ -292,6 +295,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             status={status}
             submitedlist={submitedlist}
             modeChange={modeChange}
+            lpssubmit={lps}
           />
         )}
         {assetsHasData.includes("assetItemClaimRight") && (
@@ -303,6 +307,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             status={status}
             submitedlist={submitedlist}
             modeChange={modeChange}
+            lpssubmit={lps}
           />
         )}
         {assetsHasData.includes("assetItemMachine") && (
@@ -314,6 +319,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             status={status}
             submitedlist={submitedlist}
             modeChange={modeChange}
+            lpssubmit={lps}
           />
         )}
 
@@ -326,6 +332,7 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
             status={status}
             submitedlist={submitedlist}
             modeChange={modeChange}
+            lpssubmit={lps}
           />
         )}
 
@@ -450,6 +457,8 @@ export const Policydetailsform: React.FC<Props> = ({ onChange, value, submitedli
                   + (value?.assetItemTotal?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
                   + (value?.assetItemShip?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)
                   + (value?.assetItemProperty?.reduce((acc, cur) => acc + (cur.assetBahtAmount ?? 0), 0) ?? 0)}
+                required
+                lpssubmited={lps}
                 disabled
               />
             </div>

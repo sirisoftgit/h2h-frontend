@@ -20,6 +20,7 @@ interface IInputTextProps {
   forceErrorMessage?: string;
   alphaNumeric?: boolean;
   num?: boolean;
+  lpssubmited?: boolean;
 }
 
 const getColorValue = (colorKey?: string): string | undefined => {
@@ -48,6 +49,7 @@ const InputText = memo(({
   forceErrorMessage = undefined,
   alphaNumeric = false,
   num = false,
+  lpssubmited = false
 }: IInputTextProps) => {
   const [isFocused, setIsFocused] = React.useState(false);
   //const [errorMsg, setErrorMsg] = React.useState("");
@@ -81,7 +83,7 @@ const InputText = memo(({
     onChange?.(val);
   };
 
-  const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited))
+  const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited) || (required && !(value) && lpssubmited))
     ? getColorValue(errorColor)
     : isFocused
       ? getColorValue(focusColor)
@@ -134,6 +136,14 @@ const InputText = memo(({
           style={{ color: getColorValue(errorColor) }}
         >
           กรุณากรอกข้อมูล
+        </div>
+      )}
+      {((required && !(value) && lpssubmited)) && (
+        <div
+          className="mt-[5px] text-[10px] font-normal"
+          style={{ color: getColorValue(errorColor) }}
+        >
+          ไม่มีข้อมูลจากระบบต้นทาง
         </div>
       )}
       {

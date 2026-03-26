@@ -195,13 +195,15 @@ export const CustomerJuristicMapping: React.FC = () => {
 
             MasterService.postCustomerJuristicTypeMapping(payload)
                 .then(() => {
-                    success({ title: "เพิ่มข้อมูลสำเร็จ" });
+                    success({ title: "บันทึกข้อมูลสำเร็จ" });
                     popupRef.current?.closePopup();
                     handleGetData(pagging);
                     hideLoading();
                 })
                 .catch((err) => {
-                    error({ title: err.error });
+                    if (err.status !== 409) {
+                        error({ title: err.error })
+                    }
                     setErrorMessage({ ...err.message })
                     hideLoading();
                 })
@@ -215,13 +217,15 @@ export const CustomerJuristicMapping: React.FC = () => {
 
             MasterService.putCustomerJuristicTypeMapping(payload)
                 .then(() => {
-                    success({ title: "แก้ไขข้อมูลสำเร็จ" });
+                    success({ title: "บันทึกข้อมูลสำเร็จ" });
                     popupRef.current?.closePopup();
                     handleGetData(pagging);
                     hideLoading();
                 })
                 .catch((err) => {
-                    error({ title: err.error });
+                    if (err.status !== 409) {
+                        error({ title: err.error })
+                    }
                     setErrorMessage({ ...err.message })
                     hideLoading();
                 })
@@ -262,6 +266,10 @@ export const CustomerJuristicMapping: React.FC = () => {
             cbsCustomerName: undefined,
             juristicName: undefined,
         });
+        setCurrentSearchText({
+            cbsCustomerName: undefined,
+            juristicName: undefined,
+        })
         const p = { ...pagging, page: 1 };
         setPagging(p);
         handleGetData(p);
@@ -544,9 +552,6 @@ export const CustomerJuristicMapping: React.FC = () => {
                     p.page = 1;
                     p.size = newSize;
                     setPagging({ ...pagging, page: 1, size: newSize });
-
-                    handleGetData(p);
-
                     handleSearch(p);
                 }}
                 onSort={(sortKey, sortMode) => {

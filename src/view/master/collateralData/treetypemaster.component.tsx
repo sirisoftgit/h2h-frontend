@@ -98,7 +98,7 @@ export const TreeTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -127,15 +127,17 @@ export const TreeTypeMaster: React.FC = () => {
       MasterService.postTreeTypeMaster(payload)
 
         .then(() => {
-          success({ title: "บันทึกสำเร็จ" })
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           hideLoading();
           popupRef.current?.closePopup();
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
         })
         .catch(err => {
-          error({ title: err.error })
-          setErrorMessage({...err.message})
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .finally(() => { });
@@ -149,15 +151,17 @@ export const TreeTypeMaster: React.FC = () => {
 
       MasterService.putTreeTypeMaster(payload)
         .then(() => {
-          success({ title: "แก้ไขข้อมูลสำเร็จ" })
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
           hideLoading();
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
         })
         .catch(err => {
-          error({ title: err.error })
-          setErrorMessage({...err.message})
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .finally(() => { });
@@ -224,21 +228,10 @@ export const TreeTypeMaster: React.FC = () => {
     }
 
     setPagging({ ...pagging });
-
-    showLoading();
-    MasterService.postGetSomeTreeTypeMaster({
+    handleGetData({
       ...paging,
       filter: search ? search : currentSearchText,
-    })
-      .then((res) => {
-        setTreeTypeMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => {
-        error({ title: err.error });
-        hideLoading();
-      });
-
+    });
   };
 
   const handleReset = () => {
@@ -270,9 +263,10 @@ export const TreeTypeMaster: React.FC = () => {
               iconSrc={"/icons/cross.svg"}
               onClick={() => {
                 setSearchText({ dbdTreeTypeName: "" })
-                 const p = { ...pagging, page: 1 };
-                  setPagging(p);
-                  handleGetData(p);
+                setCurrentSearchText({ dbdTreeTypeName: "" })
+                const p = { ...pagging, page: 1 };
+                setPagging(p);
+                handleGetData(p);
               }}
               iconSize={13}
             />
@@ -422,7 +416,8 @@ export const TreeTypeMaster: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-          handleGetData(p);
+          handleSearch(p);
+
         }}
         totalItem={totalItem}
         totalPage={totalPage}

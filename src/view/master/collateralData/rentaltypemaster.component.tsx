@@ -79,7 +79,7 @@ export const RentalTypeMaster: React.FC = () => {
         setRentalTypeMasterData(res.data);
         hideLoading()
       })
-      .catch((err) => { 
+      .catch((err) => {
         hideLoading()
       })
       .finally(() => { });
@@ -110,7 +110,7 @@ export const RentalTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -143,8 +143,10 @@ export const RentalTypeMaster: React.FC = () => {
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
-          setErrorMessage({...err.message})
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -156,14 +158,16 @@ export const RentalTypeMaster: React.FC = () => {
 
       MasterService.putRentalTypeMaster(payload)
         .then(() => {
-          success({ title: "แก้ไขข้อมูลสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
           handleGetData(pagging);
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
-          setErrorMessage({...err.message})
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
+          setErrorMessage({ ...err.message })
           hideLoading();
         })
         .finally(() => { });
@@ -205,7 +209,7 @@ export const RentalTypeMaster: React.FC = () => {
     handleGetData(payload);
   };
 
-  
+
   return (
     <>
       {/* {false && <><div className="flex   ">
@@ -381,7 +385,7 @@ export const RentalTypeMaster: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-          handleGetData(p);
+          handleSearch(p);
         }}
         totalItem={totalItem}
         totalPage={totalPage}

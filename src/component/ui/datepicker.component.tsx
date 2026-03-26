@@ -36,6 +36,7 @@ interface ICalendarOptionsProps {
   disabled?: boolean;
   minDate?: Dayjs | string;
   maxDate?: Dayjs | string;
+  lpssubmited?: boolean
 }
 
 // Locale Buddhist
@@ -73,6 +74,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
   disabled = false,
   minDate,
   maxDate,
+  lpssubmited = false
 
 }) => {
   const [isDirty, setIsDirty] = React.useState(false);
@@ -143,7 +145,7 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
       : maxDate ?? null;
 
 
-  const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited))
+  const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited)|| (required && !(value) && lpssubmited))
     ? getColorValue(errorColor)
     : getColorValue("BLACK.300");
 
@@ -265,6 +267,14 @@ const DatePickerComponent: React.FC<ICalendarOptionsProps> = ({
             style={{ color: getColorValue(errorColor) }}
           >
             กรุณากรอกข้อมูล
+          </div>
+        )}
+        {((required && !(value) && lpssubmited)) && (
+          <div
+            className="mt-[5px] text-[10px] font-normal"
+            style={{ color: getColorValue(errorColor) }}
+          >
+            ไม่มีข้อมูลจากระบบต้นทาง
           </div>
         )}
         {

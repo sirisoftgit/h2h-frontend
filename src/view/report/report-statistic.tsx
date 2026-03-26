@@ -340,14 +340,14 @@ const ReportStatistic: React.FC = () => {
                             const p = pagging;
                             p.page = newPage;
                             setPagging({ ...pagging, page: newPage });
-                            handleSearch(p);
+                            handleSearch(p, { ...search });
                         }}
                         onSizeChange={(newSize) => {
                             const p = pagging;
                             p.page = 1;
                             p.size = newSize;
                             setPagging({ ...pagging, page: 1, size: newSize });
-                            handleGetData(p);
+                            handleSearch(p, { ...search });
                         }}
                         totalItem={totalItem}
                         totalPage={totalPage}

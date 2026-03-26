@@ -268,7 +268,9 @@ export const SubDistrictMaster: React.FC = () => {
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -287,11 +289,13 @@ export const SubDistrictMaster: React.FC = () => {
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
-          success({ title: "แก้ไขข้อมูลสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
         })
         .catch((err) => {
           hideLoading();
-          error({ title: err.error });
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
         })
         .finally(() => { });
@@ -316,6 +320,11 @@ export const SubDistrictMaster: React.FC = () => {
       districtId: undefined,
       provinceId: undefined,
     });
+    setCurrentSearch({
+      subDistrictId: undefined,
+      districtId: undefined,
+      provinceId: undefined,
+    })
     const p = { ...pagging, page: 1 };
     setPagging(p);
     handleGetData(p);
@@ -462,8 +471,9 @@ export const SubDistrictMaster: React.FC = () => {
         }
         ref={popupRef}
         onClose={() => {
-          handleChange("dbdSubDistrictCode", "");
-          handleChange("dbdSubDistrictName", null);
+          handleChange("dbdSubDistrictCode", null);
+          handleChange("dbdSubDistrictName", "");
+
         }}
       >
         <div className="w-full">

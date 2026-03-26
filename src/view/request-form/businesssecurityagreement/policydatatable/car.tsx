@@ -516,7 +516,7 @@ export const Car: React.FC<ICarProps> = ({
                         </BaseForm>
                         <div></div>
 
-                        <BaseForm label="Collateral Number">
+                        <BaseForm required label="Collateral Number">
                             <InputText
                                 placeholder="Collateral Number"
                                 value={selectedCar?.cbsCollateralNumber?.toString() ?? undefined}

@@ -28,6 +28,7 @@ interface Props {
   submited?: boolean
   isEdit: boolean
   status?: number
+  lps?: boolean
 }
 export const Customercreditform: React.FC<Props> = ({
   assetChecked,
@@ -38,7 +39,8 @@ export const Customercreditform: React.FC<Props> = ({
   cbsLoanProductTypeId,
   submited,
   isEdit,
-  status = 0
+  status = 0,
+  lps = false
 }) => {
   // const [formData, setFormData] = useState<Partial<ICreditProps>>({});
 
@@ -83,6 +85,7 @@ export const Customercreditform: React.FC<Props> = ({
               onChange={(e) => handleChange("guaranteeOfficer", e)}
               required
               submited={submited}
+              lpssubmited={lps}
               disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
             />
           </div>
@@ -101,6 +104,7 @@ export const Customercreditform: React.FC<Props> = ({
               onChange={(e) => handleChange("loanContractDocumentName", e)}
               required
               submited={submited}
+              lpssubmited={lps}
               disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
             />
           </div>
@@ -128,6 +132,8 @@ export const Customercreditform: React.FC<Props> = ({
             placeholder="เลขบัญชีเงินกู้"
             value={value.loanContractNumber ?? undefined}
             maxLength={51}
+            required
+            lpssubmited={lps}
             onChange={(e) => handleChange("loanContractNumber", e)}
             disabled
           />
@@ -151,6 +157,7 @@ export const Customercreditform: React.FC<Props> = ({
             }}
             required
             submited={submited}
+            lpssubmited={lps}
             disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
             maxDate={dayjs()}
           />
@@ -185,6 +192,8 @@ export const Customercreditform: React.FC<Props> = ({
               value={value.interestRate ?? undefined}
               maxDecimal={2}
               suffix=" %"
+              required
+              lpssubmited={lps}
               onChange={(e) => handleChange("interestRate", e)}
               disabled
             />
@@ -202,6 +211,8 @@ export const Customercreditform: React.FC<Props> = ({
                   : undefined
               }
               suffix=" %"
+              required
+              lpssubmited={lps}
               maxDecimal={2}
               onChange={(e) => handleChange("interestRate", e)}
               disabled

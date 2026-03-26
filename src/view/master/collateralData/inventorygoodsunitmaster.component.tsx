@@ -149,7 +149,9 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -162,14 +164,16 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
 
       MasterService.putInventoryGoodsUnitMaster(payload)
         .then(() => {
-          success({ title: "แก้ไขข้อมูลสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -208,6 +212,9 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
 
   const handleSearchClear = () => {
     setSearchText({
+      dbdInventoryGoodsUnitName: undefined,
+    });
+    setCurrentSearchText({
       dbdInventoryGoodsUnitName: undefined,
     });
     const p = { ...pagging, page: 1 };
@@ -394,7 +401,7 @@ export const InventoryGoodsUnitMaster: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-          handleGetData(p);
+          handleSearch(p);
         }}
         totalItem={totalItem}
         totalPage={totalPage}

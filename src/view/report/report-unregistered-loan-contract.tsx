@@ -22,14 +22,12 @@ import { useAuth } from "../../auth/authcontext"
 
 interface ISearch {
     date: DateRangeValue
-    assetTypeId?: number,
     baacBranchId?: number,
     baacProvinceOfficeId?: number,
     baacRegionId?: number,
 }
 
 interface Ifilter {
-    assetTypeId?: number,
     baacBranchId?: number,
     baacProvinceOfficeId?: number,
     baacRegionId?: number,
@@ -43,8 +41,15 @@ const ReportUnregisteredLoanContract: React.FC = () => {
         page: 1,
         size: 20,
     });
+    const [paggingBranch, setPaggingBranch] = useState<IPaggingSearch>({
+        page: 1,
+        size: 20,
+    });
     const [totalPage, setTotalPage] = useState<number>(0);
     const [totalItem, setTotalItem] = useState<number>(0);
+
+    const [totalPageBranch, setTotalPageBranch] = useState<number>(0);
+    const [totalItemBranch, setTotalItemBranch] = useState<number>(0);
 
     const [branchData, setBranchData] = useState<IReportBranchRes[]>([])
 
@@ -116,7 +121,9 @@ const ReportUnregisteredLoanContract: React.FC = () => {
         }
 
         setPagging(p);
-        handleGetData(p);
+        setPaggingBranch(p);
+        handleGetRegion(p);
+        handleGetBranch(p);
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -124,27 +131,49 @@ const ReportUnregisteredLoanContract: React.FC = () => {
 
 
 
-    const handleGetData = (pagging: IPaggingSearch) => {
-        showLoading();
-        ReportService.GetRegion(pagging).then(res => {
-            setRegionData(res.data ?? [])
-            setTotalPage(res.total_pages);
-            setTotalItem(res.total);
-            hideLoading();
-        }).catch(err => {
-            error({ title: err.error })
-            hideLoading();
-        })
+    // const handleGetData = (pagging: IPaggingSearch) => {
+    //     showLoading();
+    //     ReportService.GetRegion(pagging).then(res => {
+    //         setRegionData(res.data ?? [])
+    //         setTotalPage(res.total_pages);
+    //         setTotalItem(res.total);
+    //         hideLoading();
+    //     }).catch(err => {
+    //         error({ title: err.error })
+    //         hideLoading();
+    //     })
 
-        ReportService.GetBranch(pagging).then(res => {
-            setBranchData(res.data ?? [])
-            setTotalPage(res.total_pages);
-            setTotalItem(res.total);
-            hideLoading();
-        }).catch(err => {
-            error({ title: err.error })
-            hideLoading();
-        })
+    //     ReportService.GetBranch(pagging).then(res => {
+    //         setBranchData(res.data ?? [])
+    //         setTotalPageBranch(res.total_pages);
+    //         setTotalItemBranch(res.total);
+    //         hideLoading();
+    //     }).catch(err => {
+    //         error({ title: err.error })
+    //         hideLoading();
+    //     })
+    // };
+
+    const handleGetRegion = (p: IPaggingSearch) => {
+        showLoading();
+        ReportService.GetRegion(p)
+            .then(res => {
+                setRegionData(res.data ?? []);
+                setTotalPage(res.total_pages);
+                setTotalItem(res.total);
+            })
+            .finally(hideLoading);
+    };
+
+    const handleGetBranch = (p: IPaggingSearch) => {
+        showLoading();
+        ReportService.GetBranch(p)
+            .then(res => {
+                setBranchData(res.data ?? []);
+                setTotalPageBranch(res.total_pages);
+                setTotalItemBranch(res.total);
+            })
+            .finally(hideLoading);
     };
 
 
@@ -154,7 +183,6 @@ const ReportUnregisteredLoanContract: React.FC = () => {
             baacBranchId: s?.baacBranchId,
             baacProvinceOfficeId: s?.baacProvinceOfficeId,
             baacRegionId: s?.baacRegionId,
-            assetTypeId: s?.assetTypeId,
         };
 
         let dateFilter: Partial<Ifilter> = {};
@@ -165,11 +193,16 @@ const ReportUnregisteredLoanContract: React.FC = () => {
             ...dateFilter,
         };
 
-        const nextPaging: IPaggingSearch = { ...p, filter };
+        const regionP = { ...p, page: 1, filter };
+        const branchP = { ...p, page: 1, filter };
 
-        setPagging(nextPaging);
+        setPagging(regionP);
+        setPaggingBranch(branchP)
+
         setCurrentSearch(filter);
-        handleGetData(nextPaging);
+
+        handleGetRegion(regionP);
+        handleGetBranch(branchP);
 
     };
 
@@ -180,7 +213,6 @@ const ReportUnregisteredLoanContract: React.FC = () => {
             baacBranchId: undefined,
             baacProvinceOfficeId: undefined,
             baacRegionId: undefined,
-            assetTypeId: undefined,
         });
 
         const p: IPaggingSearch = {
@@ -192,8 +224,10 @@ const ReportUnregisteredLoanContract: React.FC = () => {
         };
 
         setPagging(p);
+        setPaggingBranch(p)
         setCurrentSearch({});
-        handleGetData(p);
+        handleGetRegion(p);
+        handleGetBranch(p);
     };
 
 
@@ -206,7 +240,6 @@ const ReportUnregisteredLoanContract: React.FC = () => {
             baacBranchId: search?.baacBranchId,
             baacProvinceOfficeId: search?.baacProvinceOfficeId,
             baacRegionId: search?.baacRegionId,
-            assetTypeId: search?.assetTypeId
         }
 
 
@@ -229,7 +262,6 @@ const ReportUnregisteredLoanContract: React.FC = () => {
             baacBranchId: search?.baacBranchId,
             baacProvinceOfficeId: search?.baacProvinceOfficeId,
             baacRegionId: search?.baacRegionId,
-            assetTypeId: search?.assetTypeId
         }
 
 
@@ -478,17 +510,24 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                 </div>
                             }
                             onPageChange={(newPage) => {
-                                const p = pagging;
-                                p.page = newPage;
-                                setPagging({ ...pagging, page: newPage });
-                                handleSearch(p);
+                                const p = {
+                                    ...pagging,
+                                    page: newPage,
+                                    filter: currentSearch,
+                                };
+                                setPagging(p);
+                                handleGetRegion(p);
                             }}
                             onSizeChange={(newSize) => {
-                                const p = pagging;
-                                p.page = 1;
-                                p.size = newSize;
-                                setPagging({ ...pagging, page: 1, size: newSize });
-                                handleGetData(p);
+                                const p = {
+                                    ...pagging,
+                                    page: 1,
+                                    size: newSize,
+                                    filter: currentSearch, // ✅ ใช้ filter เดิม
+                                };
+
+                                setPagging(p);
+                                handleGetRegion(p);
                             }}
                             totalItem={totalItem}
                             totalPage={totalPage}
@@ -603,28 +642,36 @@ const ReportUnregisteredLoanContract: React.FC = () => {
                                         <Button
                                             text="ดาวน์โหลด"
                                             outline
-                                            onClick={() => { handleDownloadBranch(pagging, { ...search, baacBranchId: defaultBranchId ? defaultBranchId : search.baacBranchId }) }}
+                                            onClick={() => { handleDownloadBranch(paggingBranch, { ...search, baacBranchId: defaultBranchId ? defaultBranchId : search.baacBranchId }) }}
                                         />
                                     </div>
                                 </div>
                             }
                             onPageChange={(newPage) => {
-                                const p = pagging;
-                                p.page = newPage;
-                                setPagging({ ...pagging, page: newPage });
-                                handleSearch(p);
+                                const p = {
+                                    ...paggingBranch,
+                                    page: newPage,
+                                    filter: currentSearch,
+                                };
+
+                                setPaggingBranch(p);
+                                handleGetBranch(p);
                             }}
                             onSizeChange={(newSize) => {
-                                const p = pagging;
-                                p.page = 1;
-                                p.size = newSize;
-                                setPagging({ ...pagging, page: 1, size: newSize });
-                                handleGetData(p);
+                                const p = {
+                                    ...paggingBranch,
+                                    page: 1,
+                                    size: newSize,
+                                    filter: currentSearch,
+                                };
+
+                                setPaggingBranch(p);
+                                handleGetBranch(p);
                             }}
-                            totalItem={totalItem}
-                            totalPage={totalPage}
-                            page={pagging.page}
-                            itemsPerPage={pagging.size}
+                            totalItem={totalItemBranch}
+                            totalPage={totalPageBranch}
+                            page={paggingBranch.page}
+                            itemsPerPage={paggingBranch.size}
                         />
 
                     </div>

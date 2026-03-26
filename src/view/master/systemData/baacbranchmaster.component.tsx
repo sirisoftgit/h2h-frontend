@@ -113,7 +113,8 @@ export const BaacBranchMaster: React.FC = () => {
   };
 
   const handleReset = () => {
-    setSearchText({ })
+    setSearchText({})
+    setCurrentSearchText({})
     const p = { ...pagging, page: 1 };
     setPagging(p);
     handleGetData(p);
@@ -143,14 +144,16 @@ export const BaacBranchMaster: React.FC = () => {
 
       MasterService.postBaacBranchMaster(payload)
         .then(() => {
-          success({ title: "บันทึกสำเร็จ" })
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           hideLoading();
           popupRef.current?.closePopup();
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
         })
         .catch(err => {
-          error({ title: err.error })
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading()
         })
@@ -164,7 +167,7 @@ export const BaacBranchMaster: React.FC = () => {
 
       MasterService.putBaacBranchMaster(payload)
         .then(() => {
-          success({ title: "แก้ไขข้อมูลสำเร็จ" })
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           hideLoading();
           popupRef.current?.closePopup();
           handleReset()
@@ -172,7 +175,9 @@ export const BaacBranchMaster: React.FC = () => {
         })
 
         .catch(err => {
-          error({ title: err.error })
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading()
         })
@@ -258,16 +263,18 @@ export const BaacBranchMaster: React.FC = () => {
     }
     setPagging({ ...p })
 
-    showLoading();
-    MasterService.postGetSomeBaacBranchMaster({ ...p, filter: search ? search : currentSearchText })
-      .then((res) => {
-        setBaacBranchMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => {
-        error({ title: err.error })
-        hideLoading()
-      });
+    // showLoading();
+
+    handleGetData({ ...p, filter: search ? search : currentSearchText })
+    // MasterService.postGetSomeBaacBranchMaster()
+    //   .then((res) => {
+    //     setBaacBranchMasterData(res.data);
+    //     hideLoading();
+    //   })
+    //   .catch((err) => {
+    //     error({ title: err.error })
+    //     hideLoading()
+    //   });
   };
 
   return (
@@ -319,7 +326,12 @@ export const BaacBranchMaster: React.FC = () => {
         mode === "add" ? "เพิ่มสาขา" : "แก้ไขสาขา"
       }
         ref={popupRef}
-        onClose={() => { }}>
+        onClose={() => {
+          // handleChange("org48BranchCode", "");
+          // handleChange("branchName", "");
+          // handleChange("branchCode", "");
+          // handleChange("baacProvinceOfficeId", 0);
+        }}>
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">

@@ -118,6 +118,9 @@ export const ProvinceMaster: React.FC = () => {
     setSearch({
       provinceId: undefined,
     })
+    setCurrentSearch({
+      provinceId: undefined,
+    })
     const p = { ...pagging, page: 1 };
     setPagging(p);
     handleGetData(p);
@@ -174,13 +177,15 @@ export const ProvinceMaster: React.FC = () => {
       MasterService.postProvinceMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          success({ title: "บันทึกสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error })
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         });
@@ -191,13 +196,15 @@ export const ProvinceMaster: React.FC = () => {
       MasterService.putProvinceMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          success({ title: "บันทึกสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error })
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -230,6 +237,7 @@ export const ProvinceMaster: React.FC = () => {
     if (search) {
       setCurrentSearch(search)
     }
+    console.log("search", search)
     setPagging(p);
     handleGetData({ ...p, filter: search ? search : currentSearch });
   };
@@ -302,7 +310,10 @@ export const ProvinceMaster: React.FC = () => {
           mode === "add" ? "เพิ่มจังหวัด" : "แก้ไขจังหวัด"
         }
         ref={popupRef}
-        onClose={() => { }}
+        onClose={() => {
+          handleChange("dbdProvinceCode", "");
+          handleChange("dbdProvinceName", "");
+        }}
       >
         <div className="w-full">
           <div className="flex  gap-4 mx-8">
@@ -429,7 +440,7 @@ export const ProvinceMaster: React.FC = () => {
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
 
-          handleGetData(p);
+          // handleGetData(p);
 
           handleSearch(p);
         }}

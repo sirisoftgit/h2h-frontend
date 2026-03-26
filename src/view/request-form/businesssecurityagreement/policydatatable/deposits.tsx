@@ -27,9 +27,10 @@ interface IDepositProps {
   isEdit: boolean
   status?: number
   submitedlist?: boolean
+  lpssubmit?: boolean
 }
 
-export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id, submitedlist, status = 0, modeChange = undefined }) => {
+export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id, submitedlist, status = 0, modeChange = undefined, lpssubmit = false }) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedDeposit, setselectedDeposits] =
     useState<IAssetItemDepositAccount | null>(null);
@@ -182,9 +183,11 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
           <div className="flex gap-4 mx-8 flex-wrap">
 
             <div className="w-[calc(50%-8px)]">
-              <BaseForm label="Collateral Number">
+              <BaseForm required label="Collateral Number">
                 <InputText
                   placeholder="Collateral Number"
+                  required
+                  lpssubmited={lpssubmit}
                   value={selectedDeposit?.cbsCollateralNumber?.toString() ?? undefined}
                   disabled
                 />
@@ -201,6 +204,8 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
                   placeholder="ประเภทของบัญชีเงินฝาก"
                   value={selectedDeposit?.depositAccountTypeId ?? ""}
                   onChange={() => { }}
+                  required
+                  lpssubmited={lpssubmit}
                   labelKey="dbdAccountTypeName"
                   valueKey="depositAccountTypeId"
                   disabled
@@ -214,6 +219,8 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
                   placeholder="เลขที่บัญชีเงินฝาก"
                   value={selectedDeposit?.accountNumber ?? undefined}
                   maxLength={51}
+                  required
+                  lpssubmited={lpssubmit}
                   onChange={(e) => handleChange("accountNumber", e)}
                   disabled
                 />
@@ -238,6 +245,8 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
                   placeholder="สาขาที่เป็นเจ้าของบัญชีเงินฝาก"
                   value={selectedDeposit?.branchName ?? undefined}
                   maxLength={51}
+                  required
+                  lpssubmited={lpssubmit}
                   onChange={(e) => handleChange("branchName", e)}
                   disabled
                 />
@@ -254,6 +263,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
                   }
                   required
                   submited={submited || submitedlist}
+                  lpssubmited={lpssubmit}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>
@@ -279,6 +289,7 @@ export const Deposits: React.FC<IDepositProps> = ({ value, onChange, isEdit, id,
                   }
                   required
                   submited={submited || submitedlist}
+                  lpssubmited={lpssubmit}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                 />
               </BaseForm>

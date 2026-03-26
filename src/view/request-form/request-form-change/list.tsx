@@ -783,8 +783,8 @@ const InsuranceregistrationChangePage: React.FC = () => {
 
                     // --- conditional required fields ---
                     if (data.isRegisteredNumber === true) {
-                        if (!data.machineRegisterationDocumentNumber)
-                            push(`assetItemMachine[${index}].machineRegisterationDocumentNumber`);
+                        if (!data.machineryOwnerShipDocument)
+                            push(`assetItemMachine[${index}].machineryOwnerShipDocument`);
 
                         if (!data.registraName)
                             push(`assetItemMachine[${index}].registraName`);

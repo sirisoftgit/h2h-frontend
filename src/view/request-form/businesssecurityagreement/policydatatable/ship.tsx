@@ -488,7 +488,7 @@ export const Ship: React.FC<IShipProps> = ({
                     </BaseForm>
                     <div></div>
 
-                    <BaseForm label="Collateral Number">
+                    <BaseForm required label="Collateral Number">
                         <InputText
                             placeholder="Collateral Number"
                             value={selectedShip?.cbsCollateralNumber?.toString() ?? undefined}

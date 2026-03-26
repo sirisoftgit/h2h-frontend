@@ -160,13 +160,15 @@ export const DepositAccountMapping: React.FC = () => {
             MasterService.postDepositAccountTypeMaster(payload)
                 .then(() => {
                     popupRef.current?.closePopup();
-                    success({ title: "เพิ่มข้อมูลสำเร็จ" })
+                    success({ title: "บันทึกข้อมูลสำเร็จ" })
                     handleReset()
                     handleSearch({ ...pagging, page: 1 }, {})
                     hideLoading();
                 })
                 .catch((err) => {
-                    error({ title: err.error })
+                    if (err.status !== 409) {
+                        error({ title: err.error })
+                    }
                     setErrorMessage({ ...err.message })
                     hideLoading();
                 });
@@ -174,13 +176,15 @@ export const DepositAccountMapping: React.FC = () => {
             MasterService.putDepositAccountTypeMaster(payload)
                 .then(() => {
                     popupRef.current?.closePopup();
-                    success({ title: "บันทึกสำเร็จ" });
+                    success({ title: "บันทึกข้อมูลสำเร็จ" });
                     handleReset()
                     handleSearch({ ...pagging, page: 1 }, {})
                     hideLoading();
                 })
                 .catch((err) => {
-                    error({ title: err.error })
+                    if (err.status !== 409) {
+                        error({ title: err.error })
+                    }
                     setErrorMessage({ ...err.message })
                     hideLoading();
                 });
@@ -195,9 +199,9 @@ export const DepositAccountMapping: React.FC = () => {
             cbsProductTypeId: 0,
             dbdAccountTypeId: 0,
         })
-       MasterService.getDepositAccountTypeMasterById(0)
+        MasterService.getDepositAccountTypeMasterById(0)
             .then((res) => {
-                 const cbsAccountList = res.CbsAccountTypeMaster || [];
+                const cbsAccountList = res.CbsAccountTypeMaster || [];
                 const cbsProductList = res.CbsProductTypeMaster || [];
                 const dbdAccountList = res.DbdAccountTypeMaster || [];
 
@@ -468,7 +472,8 @@ export const DepositAccountMapping: React.FC = () => {
                     mode === "add" ? "เพิ่มข้อมูลประเภทบัญชีเงินฝาก (Mapping)" : "แก้ไขข้อมูลประเภทบัญชีเงินฝาก (Mapping)"
                 }
                 ref={popupRef}
-                onClose={() => { }}
+                onClose={() => {
+                }}
             >
                 <div className="w-full">
                     <div className="flex flex-wrap gap-4 mx-8">
@@ -498,7 +503,7 @@ export const DepositAccountMapping: React.FC = () => {
                                     }}
                                     required
                                     submited={submited}
-                                    // onOpen={loadCbsAccountFormDropdown}
+                                // onOpen={loadCbsAccountFormDropdown}
                                 />
                             </BaseForm>
                         </div>

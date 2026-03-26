@@ -200,6 +200,7 @@ const RequestFormListForMakerChecker: React.FC = () => {
 
     const handleSearchClear = () => {
         setSearch({});
+        setCurrentSearch({});
         setAssetTypeId([])
         const p = { ...pagging, page: 1 };
         setPagging(p);
@@ -487,7 +488,8 @@ const RequestFormListForMakerChecker: React.FC = () => {
                             p.page = 1;
                             p.size = newSize;
                             setPagging({ ...pagging, page: 1, size: newSize });
-                            handleGetData(p);
+                            handleSearch(p);
+                            // handleGetData(p);
                         }}
                         totalItem={totalItem}
                         totalPage={totalPage}

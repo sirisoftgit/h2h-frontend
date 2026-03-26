@@ -424,7 +424,7 @@ export const Aircraft: React.FC<IAircraftProps> = ({
                     </BaseForm>
                     <div></div>
 
-                    <BaseForm label="Collateral Number">
+                    <BaseForm required label="Collateral Number">
                         <InputText
                             placeholder="Collateral Number"
                             value={selectedAircraft?.cbsCollateralNumber?.toString() ?? undefined}

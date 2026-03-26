@@ -186,7 +186,9 @@ export const CarTypeMaster: React.FC = () => {
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -204,11 +206,13 @@ export const CarTypeMaster: React.FC = () => {
           popupRef.current?.closePopup();
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
-          success({ title: "แก้ไขข้อมูลสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -218,6 +222,9 @@ export const CarTypeMaster: React.FC = () => {
 
   const handleSearchClear = () => {
     setSearch({
+      dbdCarTypeName: undefined,
+    });
+    setCurrentSearch({
       dbdCarTypeName: undefined,
     });
     const p = { ...pagging, page: 1 };
@@ -305,7 +312,12 @@ export const CarTypeMaster: React.FC = () => {
       <PopupDialog
         header={mode === "add" ? "เพิ่มประเภทรถยนต์" : "แก้ไขประเภทรถยนต์"}
         ref={popupRef}
-        onClose={() => { }}
+        onClose={() => {
+          handleChange("cbsCarTypeCode", "");
+          handleChange("cbsCarTypeName", "");
+          handleChange("dbdCarTypeCode", "");
+          handleChange("dbdCarTypeName", "");
+        }}
       >
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
@@ -433,7 +445,8 @@ export const CarTypeMaster: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-          handleGetData(p);
+          handleSearch(p);
+
         }}
         totalItem={totalItem}
         totalPage={totalPage}

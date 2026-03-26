@@ -627,16 +627,16 @@ export default function DataTableSticky<
 
                             <button
                                 onClick={() => handlePageChange(Math.min(page + 1, totalPage))}
-                                disabled={page === totalPage}
-                                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
+                                disabled={page === totalPage || page > totalPage}
+                                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === totalPage || page > totalPage ? "opacity-40 cursor-not-allowed" : ""
                                     }`}
                             >
                                 ›
                             </button>
                             <button
                                 onClick={() => handlePageChange(totalPage)}
-                                disabled={page === totalPage}
-                                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === totalPage ? "opacity-40 cursor-not-allowed" : ""
+                                disabled={page === totalPage || page > totalPage}
+                                className={`px-2 text-gray-500 hover:text-[#00b34e] transition ${page === totalPage || page > totalPage ? "opacity-40 cursor-not-allowed" : ""
                                     }`}
                             >
                                 »

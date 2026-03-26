@@ -52,12 +52,13 @@ interface IInventoryProps {
   status?: number
   submitedlist?: boolean
   modeChange?: boolean
+  lpssubmit?: boolean
 }
 
 
 
 
-export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, submitedlist, isEdit, status = 0, modeChange }) => {
+export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, submitedlist, isEdit, status = 0, modeChange , lpssubmit = false }) => {
   const popupRef = useRef<IPopupRef>(null);
 
   const [submited, setSubmited] = useState<boolean>(false);
@@ -309,11 +310,13 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
       <PopupDialog ref={popupRef} header="สินค้าคงคลัง">
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
-            <BaseForm label="Collateral Number">
+            <BaseForm required label="Collateral Number">
               <InputText
                 placeholder="Collateral Number"
                 value={selectedInventory?.cbsCollateralNumber?.toString() ?? undefined}
                 maxLength={51}
+                required
+                lpssubmited={lpssubmit}
                 onChange={(e) => handleChange("cbsCollateralNumber", e)}
                 disabled
               />
@@ -334,6 +337,8 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
             <BaseForm label="ชนิด/ประเภท (CBS)" required>
               <InputText
                 placeholder="ชนิด/ประเภท (CBS)"
+                required
+                lpssubmited={lpssubmit}
                 value={selectedInventory?.cbsInventoryGoodsType ?? undefined}
                 disabled
               />
@@ -351,6 +356,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 placeholder="ชนิด/ประเภท (DBD)"
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -392,6 +398,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 required
                 maxDecimal={0}
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -408,6 +415,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 placeholder="หน่วยนับ"
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -422,6 +430,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 }
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -486,6 +495,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 }}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -549,6 +559,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 }}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -591,6 +602,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 }}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -606,6 +618,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 required
                 maxLength={5}
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -619,6 +632,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 onChange={(e) => handleChange("assetBahtAmount", e)}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -644,6 +658,7 @@ export const Inventory: React.FC<IInventoryProps> = ({ value, onChange, id, subm
                 onChange={(e) => handleChange("guaranteeBahtAmount", Number(e) || 0)}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>

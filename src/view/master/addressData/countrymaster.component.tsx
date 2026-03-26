@@ -127,6 +127,9 @@ export const CountryMaster: React.FC = () => {
     setSearch({
       countryId: undefined
     })
+    setCurrentSearch({
+      countryId: undefined
+    })
     const p = { ...pagging, page: 1 };
     setPagging(p);
     handleGetData(p);
@@ -162,13 +165,15 @@ export const CountryMaster: React.FC = () => {
       MasterService.postCountryMaster(payload)
         .then((res) => {
           popupRef.current?.closePopup();
-          success({ title: "บันทึกสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
         })
         .catch((err) => {
-          error({ title: err.error })
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -184,13 +189,15 @@ export const CountryMaster: React.FC = () => {
       MasterService.putCountryMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          success({ title: "บันทึกสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
         })
         .catch((err) => {
-          error({ title: err.error })
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -353,7 +360,13 @@ export const CountryMaster: React.FC = () => {
         header={
           mode === "add" ? "เพิ่มประเทศ" : "แก้ไขประเทศ"
         }
-        ref={popupRef} onClose={() => { }}>
+        ref={popupRef} onClose={() => {
+          handleChange("countryCode", "");
+          handleChange("countryEn", "");
+          handleChange("countryTh", "");
+          handleChange("nationalityEn", "");
+          handleChange("nationalityTh", "");
+        }}>
         <div className="w-full">
           <div className="flex flex-wrap gap-4 mx-8">
             {/* BaseForm แรก */}
@@ -548,9 +561,6 @@ export const CountryMaster: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-
-          handleGetData(p);
-
           handleSearch(p);
         }}
         onSort={(sortKey, sortMode) => {

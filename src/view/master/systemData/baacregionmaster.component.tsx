@@ -100,7 +100,7 @@ export const BaacRegionMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -142,14 +142,16 @@ export const BaacRegionMaster: React.FC = () => {
 
       MasterService.postBaacRegionMaster(payload)
         .then(() => {
-          success({ title: "บันทึกสำเร็จ" })
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
           handleGetData({ ...pagging, page: 1 });
           hideLoading();
         })
         .catch(err => {
-          error({ title: err.error })
-          setErrorMessage({...err.message})
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .finally(() => { });
@@ -162,14 +164,16 @@ export const BaacRegionMaster: React.FC = () => {
 
       MasterService.putBaacRegionMaster(payload)
         .then(() => {
-          success({ title: "แก้ไขข้อมูลสำเร็จ" })
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
           handleGetData({ ...pagging, page: 1 });
           hideLoading();
         })
         .catch(err => {
-          error({ title: err.error })
-          setErrorMessage({...err.message})
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .finally(() => { });
@@ -248,7 +252,12 @@ export const BaacRegionMaster: React.FC = () => {
     <>
       <PopupDialog header={
         mode === "add" ? "เพิ่ม ฝสข." : "แก้ไข ฝสข."
-      } ref={popupRef} onClose={() => { }}>
+      } ref={popupRef} onClose={() => {
+        handleChange("regionCode", "");
+        handleChange("regionName", "");
+        handleChange("org48RegionCode", "");
+        handleChange("regionShortName", "");
+      }}>
         <div className="w-full">
           <div className="flex gap-4 mx-8 flex-wrap">
             <div className="w-[calc(50%-8px)]">
@@ -361,57 +370,57 @@ export const BaacRegionMaster: React.FC = () => {
             header: "รหัสองค์กร",
             key: "org48RegionCode",
             class: "whitespace-nowrap",
-            truncate:true,
+            truncate: true,
           },
           {
             header: "ชื่อ ฝสข.",
             key: "regionName",
             class: "whitespace-nowrap",
-            width:"8rem",
-            truncate:true,
+            width: "8rem",
+            truncate: true,
           },
           {
             header: "ชื่อย่อ ฝสข.",
             key: "regionShortName",
             class: "whitespace-nowrap",
-            truncate:true,
+            truncate: true,
           },
           {
             header: "รหัส ฝสข.",
             key: "regionCode",
             class: "whitespace-nowrap",
-            width:"8rem",
-            truncate:true,
+            width: "8rem",
+            truncate: true,
           },
           {
             header: "สร้างโดย",
             key: "createByName",
             class: "whitespace-nowrap",
-            width:"8rem",
-            truncate:true,
+            width: "8rem",
+            truncate: true,
           },
           {
             header: "วันที่สร้าง",
             key: "createDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            width:"12rem",
-            truncate:false,
+            width: "12rem",
+            truncate: false,
           },
           {
             header: "แก้ไขโดย",
             key: "updateByName",
             class: "whitespace-nowrap",
-            width:"8rem",
-            truncate:true,
+            width: "8rem",
+            truncate: true,
           },
           {
             header: "วันที่แก้ไข",
             key: "updateDate",
             type: "datetime",
             class: "whitespace-nowrap",
-            width:"12rem",
-            truncate:false,
+            width: "12rem",
+            truncate: false,
           },
         ]}
         onPageChange={(newPage) => {

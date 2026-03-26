@@ -89,7 +89,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -114,14 +114,16 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
       MasterService.postRentalAssetTypeMaster(payload)
         .then(() => {
-          success({ title: "บันทึกสำเร็จ" })
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           hideLoading();
           popupRef.current?.closePopup();
           handleGetData(pagging);
         })
         .catch(err => {
-          error({ title: err.error })
-          setErrorMessage({...err.message})
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .finally(() => { });
@@ -133,14 +135,16 @@ export const RentalAssetTypeMaster: React.FC = () => {
 
       MasterService.putRentalAssetTypeMaster(payload)
         .then(() => {
-          success({ title: "แก้ไขข้อมูลสำเร็จ" })
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
           hideLoading();
           handleGetData(pagging);
         })
         .catch(err => {
-          error({ title: err.error })
-          setErrorMessage({...err.message})
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .finally(() => { });
@@ -156,7 +160,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
       dbdRentalAssetTypeName: "",
 
     })
-    
+
     //getDropdown
     popupRef.current?.openPopup();
   }
@@ -171,7 +175,7 @@ export const RentalAssetTypeMaster: React.FC = () => {
       dbdRentalAssetTypeName: data.dbdRentalAssetTypeName,
 
     })
-    
+
 
     popupRef.current?.openPopup();
   }
@@ -382,7 +386,8 @@ export const RentalAssetTypeMaster: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-          handleGetData(p);
+          handleSearch(p);
+
         }}
         totalItem={totalItem}
         totalPage={totalPage}

@@ -147,7 +147,7 @@ const InAppForm: React.FC = () => {
         NotificationService.updateNotificationInApp(payload)
             .then(() => {
                 success({
-                    title: "บันทึกสำเร็จ",
+                    title: "บันทึกข้อมูลสำเร็จ",
                 });
                 hideLoading()
                 navigate("/setting/notifications/list");

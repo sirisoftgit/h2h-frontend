@@ -138,14 +138,16 @@ export const CbsCustomerType: React.FC = () => {
 
             MasterService.postCbsCustomerTypeMaster(payload)
                 .then(() => {
-                    success({ title: "เพิ่มข้อมูลสำเร็จ" });
+                    success({ title: "บันทึกข้อมูลสำเร็จ" });
                     popupRef.current?.closePopup();
                     setPagging({ ...pagging, page: 1 });
                     handleGetData({ ...pagging, page: 1 });
                     hideLoading();
                 })
                 .catch((err) => {
-                    error({ title: err.error });
+                    if (err.status !== 409) {
+                        error({ title: err.error })
+                    }
                     setErrorMessage({ ...err.message })
                     hideLoading();
                 })
@@ -157,14 +159,16 @@ export const CbsCustomerType: React.FC = () => {
 
             MasterService.putCbsCustomerTypeMaster(payload)
                 .then(() => {
-                    success({ title: "แก้ไขข้อมูลสำเร็จ" });
+                    success({ title: "บันทึกข้อมูลสำเร็จ" });
                     popupRef.current?.closePopup();
                     setPagging({ ...pagging, page: 1 });
                     handleGetData({ ...pagging, page: 1 });
                     hideLoading();
                 })
                 .catch((err) => {
-                    error({ title: err.error });
+                    if (err.status !== 409) {
+                        error({ title: err.error })
+                    }
                     setErrorMessage({ ...err.message })
                     hideLoading();
                 })
@@ -198,18 +202,8 @@ export const CbsCustomerType: React.FC = () => {
 
         setPagging({ ...p });
 
-        showLoading();
-        MasterService.postGetSomeCbsCustomerTypeMaster({
-            ...p,
-        })
-            .then((res) => {
-                setCbsCustomerTypeData(res.data);
-                hideLoading();
-            })
-            .catch((err) => {
-                error({ title: err.error });
-                hideLoading();
-            });
+        handleGetData({ ...p });
+
     };
 
     return (
@@ -350,7 +344,7 @@ export const CbsCustomerType: React.FC = () => {
                     p.page = 1;
                     p.size = newSize;
                     setPagging({ ...pagging, page: 1, size: newSize });
-                    handleGetData(p);
+
                     handleSearch(p);
                 }}
                 onSort={(sortKey, sortMode) => {

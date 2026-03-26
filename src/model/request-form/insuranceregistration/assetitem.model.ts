@@ -225,7 +225,7 @@ export interface IAssetItemMachine {
   otherCreditorAddress?: IAddress;
 
 
-
+  machineRegisterType?: string;
   machineryOwnerShipDocument?: string;
   registraName?: string;
   remark?: string;

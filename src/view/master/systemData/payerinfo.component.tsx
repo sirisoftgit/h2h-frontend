@@ -89,7 +89,7 @@ export const PayerInfoMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData();
-          alert("บันทึกสำเร็จ");
+          alert("บันทึกข้อมูลสำเร็จ");
         })
         .catch(() => {
           alert("ผิดพลาด");

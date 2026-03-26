@@ -33,6 +33,7 @@ interface ILeaseholdProps {
   status?: number
   submitedlist?: boolean
   modeChange?: boolean
+  lpssubmit?: boolean
 }
 
 const mockrentalContractNumberType = [
@@ -57,7 +58,7 @@ const mockisRegisteredWithLandOffice = [
   },
 ];
 
-export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, submitedlist, isEdit, status = 0, modeChange = undefined }) => {
+export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, submitedlist, isEdit, status = 0, modeChange = undefined, lpssubmit = false }) => {
 
   const [submited, setSubmited] = useState<boolean>(false);
 
@@ -353,10 +354,12 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
               />
             </BaseForm> */}
 
-            <BaseForm label="Collateral Number">
+            <BaseForm required label="Collateral Number">
               <InputText
                 placeholder="Collateral Number"
                 value={selectedLeasehold?.cbsCollateralNumber?.toString() ?? undefined}
+                required
+                lpssubmited={lpssubmit}
                 disabled
               />
             </BaseForm>
@@ -373,6 +376,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 placeholder="ชนิด/ประเภทสิทธิการเช่า"
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -401,6 +405,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 placeholder="ชนิด/ประเภททรัพย์การเช่า"
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -415,6 +420,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 onChange={(e) => handleChange("rentalAssetTypeOtherDetail", e)}
                 disabled={(!isDepositOther) || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
                 required={(isDepositOther)}
+                lpssubmited={lpssubmit}
                 submited={submited || submitedlist}
               />
             </BaseForm>
@@ -431,6 +437,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 placeholder="ประเภทเลขที่สัญญาเช่า"
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -445,6 +452,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 onChange={(e) => handleChange("contractNumber", e)}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -466,6 +474,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 }}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -481,6 +490,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 placeholder="การจดทะเบียนและสำนักงานที่ดิน"
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -495,6 +505,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 required
                 submited={submited || submitedlist}
                 maxDecimal={0}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -519,6 +530,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 required
                 maxDecimal={0}
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -557,6 +569,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 onChange={(e) => handleChange("rentalBankName", e)}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -573,6 +586,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 }
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -634,6 +648,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 }}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -680,6 +695,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 }}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -725,6 +741,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 }}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -739,6 +756,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 onChange={(val) => handleChange("assetBahtAmount", val)}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -762,6 +780,7 @@ export const Leasehold: React.FC<ILeaseholdProps> = ({ value, onChange, id, subm
                 onChange={(e) => handleChange("guaranteeBahtAmount", e)}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>

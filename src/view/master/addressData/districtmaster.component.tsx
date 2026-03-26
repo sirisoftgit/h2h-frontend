@@ -143,6 +143,11 @@ export const DistrictMaster: React.FC = () => {
       provinceId: undefined,
       districtId: undefined,
     })
+
+    setCurrentSearch({
+      provinceId: undefined,
+      districtId: undefined,
+    })
     const p = { ...pagging, page: 1 };
     setPagging(p);
     handleGetData(p);
@@ -177,13 +182,15 @@ export const DistrictMaster: React.FC = () => {
       MasterService.postDistrictMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          success({ title: "เพิ่มข้อมูลสำเร็จ" })
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error })
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -197,13 +204,15 @@ export const DistrictMaster: React.FC = () => {
       MasterService.putDistrictMaster(payload)
         .then(() => {
           popupRef.current?.closePopup();
-          success({ title: "บันทึกสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error })
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         });
@@ -371,7 +380,10 @@ export const DistrictMaster: React.FC = () => {
           mode === "add" ? "เพิ่มอำเภอ/เขต" : "แก้ไขอำเภอ/เขต"
         }
         ref={popupRef}
-        onClose={() => { }}
+        onClose={() => {
+          handleChange("dbdDistrictCode", "");
+          handleChange("dbdDistrictName", "");
+        }}
       >
         <div className="w-full">
           <div className="flex flex-wrap  gap-4 mx-8">
@@ -541,8 +553,6 @@ export const DistrictMaster: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-
-          handleGetData(p);
 
           handleSearch(p);
         }}

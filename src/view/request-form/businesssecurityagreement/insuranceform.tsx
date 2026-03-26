@@ -22,8 +22,9 @@ interface Props {
   isEdit: boolean
   status?: number
   submited?: boolean
+  lps?: boolean
 }
-export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLoanProductTypeId, cbsLoanProductSubTypeId, isEdit, status = 0, submited }) => {
+export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLoanProductTypeId, cbsLoanProductSubTypeId, isEdit, status = 0, submited, lps = false }) => {
 
   const { success, error } = useToast();
 
@@ -126,7 +127,9 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
     });
   };
 
+  const fullNameRaw = `${value.assignedRM1?.prefixTh ?? ""} ${value.assignedRM1?.firstnameTh ?? ""} ${value.assignedRM1?.lastnameTh ?? ""}`;
 
+  const fullName = fullNameRaw.trim() === "" ? "" : fullNameRaw;
 
   const Is = cbsLoanProductTypeId === 10 && cbsLoanProductSubTypeId === 46 || cbsLoanProductTypeId === 3 && cbsLoanProductSubTypeId === 23
 
@@ -145,6 +148,7 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
             render={(item) => item.employeeName}
             required
             submited={submited}
+            lpssubmited={lps}
             placeholder="ระบุชื่อผู้รับหลักประกัน"
             disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
           />
@@ -177,6 +181,7 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
             valueKey="employeeId"
             required
             submited={submited}
+            lpssubmited={lps}
             placeholder="ระบุชื่อพยานและผู้รับรอง"
             disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
           />
@@ -186,7 +191,7 @@ export const Insuranceform: React.FC<Props> = ({ value = {}, onChange, id, cbsLo
         <div className="w-full">
           <InputText
             placeholder="ชื่อพยานและผู้รับรอง (2)"
-            value={`${value.assignedRM1?.prefixTh ?? ""} ${value.assignedRM1?.firstnameTh ?? ""} ${value.assignedRM1?.lastnameTh ?? ""}`}
+            value={fullName}
             maxLength={51}
             // onChange={(e) => handleChange("assignedRM1", e)}
             disabled

@@ -147,7 +147,7 @@ export const Total: React.FC<ITotalProps> = ({
                     <div className="flex gap-4 mx-8 flex-wrap">
 
                         <div className="w-[calc(50%-8px)]">
-                            <BaseForm label="Collateral Number">
+                            <BaseForm required label="Collateral Number">
                                 <InputText
                                     placeholder="Collateral Number"
                                     value={selectedTotal?.cbsCollateralNumber?.toString() ?? undefined}

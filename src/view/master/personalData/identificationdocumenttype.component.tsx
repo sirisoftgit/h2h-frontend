@@ -146,7 +146,7 @@ export const IdentificationDocumentType: React.FC = () => {
 
   const handleChange = (key: keyof IFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if(errorMessage[key]){
+    if (errorMessage[key]) {
       setErrorMessage((prev) => ({ ...prev, [key]: undefined }));
     }
   };
@@ -182,8 +182,10 @@ export const IdentificationDocumentType: React.FC = () => {
           handleGetData(pagging);
         })
         .catch(err => {
-          error({ title: err.error })
-          setErrorMessage({...err.message})
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .finally(() => { });
@@ -199,15 +201,17 @@ export const IdentificationDocumentType: React.FC = () => {
 
       MasterService.putIdentificationDocumentType(payload)
         .then((res) => {
-          success({ title: "แก้ไขข้อมูลสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
           popupRef.current?.closePopup();
           setPagging({ ...pagging, page: 1 });
           handleGetData(pagging);
         })
         .catch(err => {
-          error({ title: err.error })
-          setErrorMessage({...err.message})
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
+          setErrorMessage({ ...err.message })
           hideLoading()
         })
         .finally(() => { });
@@ -355,15 +359,15 @@ export const IdentificationDocumentType: React.FC = () => {
             header: "รหัสหลักฐานแสดงตัวตน",
             key: "identificationDocumentTypeCode",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"15rem",
+            truncate: true,
+            width: "15rem",
           },
           {
             header: "ประเภทหลักฐานแสดงตัวตน",
             key: "identificationDocumentTypeTh",
             class: "whitespace-nowrap",
-            truncate:true,
-            width:"15rem",
+            truncate: true,
+            width: "15rem",
           },
           {
             header: "สร้างโดย",
@@ -399,9 +403,6 @@ export const IdentificationDocumentType: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-
-          handleGetData(p);
-
           handleSearch(p);
         }}
         onSort={(sortKey, sortMode) => {

@@ -131,7 +131,9 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -148,11 +150,13 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
         .then(() => {
           popupRef.current?.closePopup();
           handleGetData(pagging);
-          success({ title: "แก้ไขข้อมูลสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -208,6 +212,9 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
 
   const handleSearchClear = () => {
     setSearch({
+      dbdPropertyBuildingTypeName: undefined,
+    });
+    setCurrentSearch({
       dbdPropertyBuildingTypeName: undefined,
     });
     const p = { ...pagging, page: 1 };
@@ -421,7 +428,7 @@ export const PropertyBuildingTypeMaster: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-          handleGetData(p);
+          handleSearch(p);
         }}
         totalItem={totalItem}
         totalPage={totalPage}

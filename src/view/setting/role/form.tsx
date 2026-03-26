@@ -238,7 +238,7 @@ const RoleForm: React.FC = () => {
       RoleService.postRole(payload)
         .then(() => {
           success({
-            title: "บันทึกสำเร็จ",
+            title: "บันทึกข้อมูลสำเร็จ",
           });
           hideLoading()
           navigate("/setting/role/list");

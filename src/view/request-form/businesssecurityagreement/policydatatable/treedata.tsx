@@ -45,6 +45,7 @@ interface ITreeProps {
   status?: number
   submitedlist?: boolean
   modeChange?: boolean
+  lpssubmit?: boolean
 }
 // interface IFormDataArray extends IAssetItemTreeType {
 //   assetItemTreeId: number
@@ -53,7 +54,7 @@ interface ITreeProps {
 //   treeQuantity: number | null
 //   isDisable: boolean
 // }
-export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedlist, isEdit, status = 0, modeChange = undefined }) => {
+export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedlist, isEdit, status = 0, modeChange = undefined , lpssubmit = false}) => {
   const popupRef = useRef<IPopupRef>(null);
   const [selectedTree, setSelectedTree] = useState<IAssetItemTree | null>(null);
 
@@ -308,10 +309,12 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
         <div className="w-full">
           <div className="grid grid-cols-2 gap-4 px-6">
 
-            <BaseForm label="Collateral Number">
+            <BaseForm required label="Collateral Number">
               <InputText
                 placeholder="Collateral Number"
                 value={selectedTree?.cbsCollateralNumber?.toString() ?? undefined}
+                required
+                lpssubmited={lpssubmit}
                 disabled
               />
             </BaseForm>
@@ -337,6 +340,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 valueKey="titleDeedTypeId"
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -352,6 +356,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 }
                 required={isTitleDeedOther}
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={!isTitleDeedOther || ((!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status)))}
               />
             </BaseForm>
@@ -366,6 +371,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 required
                 maxLength={50}
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -382,6 +388,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 }
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -396,6 +403,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 }
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -410,6 +418,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 }
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -476,6 +485,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 }}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -525,6 +535,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 }}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -558,6 +569,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 }}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -682,6 +694,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                           disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
                           required
                           submited={submited || submitedlist}
+                          lpssubmited={lpssubmit}
                         />
                       );
                     }
@@ -719,14 +732,14 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                           }}
                           required
                           submited={submited || submitedlist}
+                          lpssubmited={lpssubmit}
                           disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
-                          maxDecimal={0}      // ✅ ไม่มีทศนิยม
+                          maxDecimal={0}      
                         />
                       );
                     },
                   },
                 ]}
-
                 submited={submited || submitedlist}
               />
             </div>
@@ -762,6 +775,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 }
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>
@@ -784,6 +798,7 @@ export const TreeData: React.FC<ITreeProps> = ({ value, onChange, id, submitedli
                 }
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lpssubmit}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1_MAKER.includes(status))}
               />
             </BaseForm>

@@ -55,7 +55,7 @@ const SuperCheckerAssignTask: React.FC = () => {
     const [tableDataClone, setTableDataClone] = useState<IRequestFormList[]>([])
 
     const popupAssignTaskRef = useRef<IPopupRef>(null);
-
+    
     const [makerDropdown, setMakerDropdown] = useState<IEmployeeProps[]>([])
     const [checkerDropdown, setCheckerDropdown] = useState<IEmployeeProps[]>([])
 
@@ -93,7 +93,6 @@ const SuperCheckerAssignTask: React.FC = () => {
 
     const handleSearch = (pagging: IPaggingWithCardStatus, search?: ISearch) => {
         const filter = search ? search : currentSearch;
-
         const finalFilter = {
             ...filter,
             statusId: filter?.statusId
@@ -102,6 +101,7 @@ const SuperCheckerAssignTask: React.FC = () => {
         };
 
         setPagging(pagging);
+
 
         if (search) setCurrentSearch(search);
 
@@ -145,6 +145,7 @@ const SuperCheckerAssignTask: React.FC = () => {
         //save logic
         let errorCount = 0
         const assignList: IRequestFormList[] = []
+
         tableDataClone.forEach(data => {
             if (!data.assignedMaker && !data.assignedChecker) {
                 return
@@ -212,35 +213,39 @@ const SuperCheckerAssignTask: React.FC = () => {
         <div>
             <Layout header="มอบหมายงาน">
                 {/* <BaseForm > */}
-                    <div className="w-full flex justify-end mb-4">
-                        <div className="w-[140px] h-[40px] bg-white rounded-lg">
-                            <Button
-                                text="จัดการกลุ่มทีมงาน"
-                                outline
-                                onClick={() => navigate("/super-checker-group")}
-                                iconSize={13}
-                            />
-                        </div>
+                <div className="w-full flex justify-end mb-4">
+                    <div className="w-[140px] h-[40px] bg-white rounded-lg">
+                        <Button
+                            text="จัดการกลุ่มทีมงาน"
+                            outline
+                            onClick={() => navigate("/super-checker-group")}
+                            iconSize={13}
+                        />
                     </div>
+                </div>
                 {/* </BaseForm> */}
                 <div className="space-y-8">
                     <PanelSearch>
                         <div className="grid grid-cols-1 md:grid-cols-2 text-[#404040] gap-x-[20px] gap-y-[8px]">
                             <div className="w-full">
                                 <BaseForm className="text-[14px]" label="ผู้รับผิดชอบ Maker">
-                                    <InputText
-                                        placeholder="ผู้รับผิดชอบ Maker"
-                                        value={search.maker ?? undefined}
+                                    <Dropdown
+                                        data={makerDropdown}
+                                        value={search.maker}
                                         onChange={(e) => handleSearchChange("maker", e)}
+                                        labelKey={"employeeName"}
+                                        valueKey={"employeeName"}
                                     />
                                 </BaseForm>
                             </div>
                             <div className="w-full">
                                 <BaseForm className="text-[14px]" label="ผู้รับผิดชอบ Checker">
-                                    <InputText
-                                        placeholder="ผู้รับผิดชอบ Checker"
-                                        value={search.checker ?? undefined}
+                                    <Dropdown
+                                        data={checkerDropdown}
+                                        value={search.checker}
                                         onChange={(e) => handleSearchChange("checker", e)}
+                                        labelKey={"employeeName"}
+                                        valueKey={"employeeName"}
                                     />
                                 </BaseForm>
                             </div>
@@ -415,7 +420,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                                     p.page = 1;
                                     p.size = newSize;
                                     setPagging({ ...pagging, page: 1, size: newSize });
-                                    handleGetData(p);
+                                    handleSearch(p);
                                 }}
                                 totalItem={totalItem}
                                 totalPage={totalPage}
@@ -491,7 +496,7 @@ const SuperCheckerAssignTask: React.FC = () => {
                         <div className="flex mt-6 space-x-4 mb-4">
                             <div className="ml-auto flex space-x-4">
                                 <Button
-                                    text="ย้อนกลับ"
+                                    text="ยกเลิก"
                                     bgColor={`${COLORS.BLACK[500]}`}
                                     textColor="white"
                                     className="p-[12px] text-[16px]"

@@ -294,7 +294,7 @@ export const Bussiness: React.FC<IBussinessProps> = ({
                 <div className="w-full">
                     <div className="grid grid-cols-2 gap-4 px-6">
 
-                        <BaseForm label="Collateral Number">
+                        <BaseForm required label="Collateral Number">
                             <InputText
                                 placeholder="Collateral Number"
                                 value={selectedBussiness?.cbsCollateralNumber?.toString() ?? undefined}

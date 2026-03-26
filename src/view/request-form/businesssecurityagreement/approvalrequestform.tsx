@@ -22,6 +22,7 @@ interface Props {
   submited?: boolean
   isEdit: boolean
   status?: number
+  lps?: boolean
 }
 
 export const Approvalrequestform: React.FC<Props> = ({
@@ -31,7 +32,8 @@ export const Approvalrequestform: React.FC<Props> = ({
   id,
   submited,
   isEdit,
-  status = 0
+  status = 0,
+  lps
 }) => {
   const [branchDropDown, setBranchDropDown] = useState<IBaacBranchMaster[]>([]);
   const [placeDropDown, setPlaceDropDown] = useState<IBaacBranchMaster[]>([]);
@@ -113,8 +115,9 @@ export const Approvalrequestform: React.FC<Props> = ({
               onChange={(val) => handleChange("branchId", val)}
               labelKey="branchName"
               valueKey="baacBranchId"
-              // required
-              // submited={submited}
+              required
+              lpssubmited={lps}
+              submited={submited}
               disabled
             />
           </div>
@@ -131,6 +134,7 @@ export const Approvalrequestform: React.FC<Props> = ({
               }
               required
               submited={submited}
+              lpssubmited={lps}
               disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
             />
           </div>
@@ -154,6 +158,7 @@ export const Approvalrequestform: React.FC<Props> = ({
               }}
               required
               submited={submited}
+              lpssubmited={lps}
               disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
               minDate={dayjs().startOf("day")}
             />

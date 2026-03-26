@@ -177,7 +177,7 @@ const ReportTaskTracking: React.FC = () => {
     const customTHead = (<>
         <thead className="text-[#ffffff]">
             <tr>
-                <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px] min-w-[300px] max-w-[300px]  sticky left-0 z-20 ">
+                <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px] w-[260px] max-w-[260px]  sticky left-0 z-20 ">
                     สถานะงาน
                 </th>
                 <th colSpan={ListAllMaker.length} className="py-[1rem] bg-[#009640] border border-[#ffffff]">
@@ -216,10 +216,10 @@ const ReportTaskTracking: React.FC = () => {
             class: "sticky left-0 bg-[#ffffff] z-10",
             render: (data) => {
                 if (data.listStatusId === 0)
-                    return <p className="text-center pl-4 ">รวมจำนวนงานที่ได้รับมอบหมายรายคน</p>
+                    return <p className="text-center text-[13px]">รวมจำนวนงานที่อยู่ระหว่างดำเนินการ</p>
                 else if (data.listStatusId === 11)
                     return <div className="px-[0.7rem]">
-                        <div className="bg-[#E6FAE5] border-[#8CE988] text-[#23861F] flex item-center justify-start text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border w-full pl-4">
+                        <div className="bg-[#d0eece] border-[#8CE988] text-[#23861F] flex item-center justify-start text-left truncate p-[0.2rem] text-[13px] rounded-[8px] border w-full pl-4">
                             {data.listStatusName}
                         </div>
                     </div>
@@ -290,7 +290,7 @@ const ReportTaskTracking: React.FC = () => {
                                 showEmpty={false}
                                 customTHead={<thead className="text-[#ffffff]">
                                     <tr>
-                                        <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] rounded-l-[10px]">
+                                        <th rowSpan={2} className="py-[1rem] px-[0.7rem] bg-[#009640] border border-[#ffffff] w-[260px] max-w-[260px] rounded-l-[10px]">
                                             สถานะงาน
                                         </th>
                                         <th colSpan={1} className="py-[1rem] bg-[#009640] border border-[#ffffff]">

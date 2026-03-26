@@ -41,6 +41,7 @@ interface IDataTableEditProps<T> {
     hideBorder?: boolean;
     hideActionHeader?: boolean;
     headerClassName?: string;
+    lpssubmited?: boolean;
 }
 
 export default function DataTableEdit<
@@ -65,6 +66,7 @@ export default function DataTableEdit<
     hideBorder = false,
     hideActionHeader = false,
     headerClassName = "font-medium",
+    lpssubmited = false
 }: IDataTableEditProps<T>) {
 
     const getDisabled = (col: any, row: T, rowIndex: number) => {
@@ -92,6 +94,7 @@ export default function DataTableEdit<
                             onChange({ ...row, [col.key]: val }, rowIndex);
                         }}
                         required={col.required}
+                        lpssubmited={lpssubmited}
                         submited={submited}
                         disabled={isDisabled}
                     />
@@ -114,6 +117,7 @@ export default function DataTableEdit<
                 submited={submited}
                 disabled={isDisabled}
                 maxLength={col.maxLength}
+                lpssubmited={lpssubmited}
                 forceErrorMessage={getForceError(rowIndex, col.key)}
             />
         );

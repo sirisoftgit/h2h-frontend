@@ -138,14 +138,16 @@ export const JuristicType: React.FC = () => {
 
       MasterService.postJuristicTypeMaster(payload)
         .then(() => {
-          success({ title: "เพิ่มข้อมูลสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
           setPagging({ ...pagging, page: 1 });
           handleGetData(pagging);
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -157,14 +159,16 @@ export const JuristicType: React.FC = () => {
 
       MasterService.putJuristicTypeMaster(payload)
         .then(() => {
-          success({ title: "แก้ไขข้อมูลสำเร็จ" });
+          success({ title: "บันทึกข้อมูลสำเร็จ" });
           popupRef.current?.closePopup();
           setPagging({ ...pagging, page: 1 });
           handleGetData(pagging);
           hideLoading();
         })
         .catch((err) => {
-          error({ title: err.error });
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading();
         })
@@ -195,25 +199,22 @@ export const JuristicType: React.FC = () => {
   };
 
   const handleSearch = (p: IPaggingSearch) => {
-    const payload = {
-      page: p.page,
-      size: p.size,
-    };
 
     setPagging({ ...p });
+    handleGetData({ ...p })
 
-    showLoading();
-    MasterService.postGetSomeJuristicTypeMaster({
-      ...p,
-    })
-      .then((res) => {
-        setJuristicTypeData(res.data);
-        hideLoading();
-      })
-      .catch((err) => {
-        error({ title: err.error });
-        hideLoading();
-      });
+    // showLoading();
+    // MasterService.postGetSomeJuristicTypeMaster({
+    //   ...p,
+    // })
+    //   .then((res) => {
+    //     setJuristicTypeData(res.data);
+    //     hideLoading();
+    //   })
+    //   .catch((err) => {
+    //     error({ title: err.error });
+    //     hideLoading();
+    //   });
   };
 
   return (
@@ -354,9 +355,6 @@ export const JuristicType: React.FC = () => {
           p.page = 1;
           p.size = newSize;
           setPagging({ ...pagging, page: 1, size: newSize });
-
-          handleGetData(p);
-
           handleSearch(p);
         }}
         onSort={(sortKey, sortMode) => {

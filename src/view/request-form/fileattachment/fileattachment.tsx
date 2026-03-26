@@ -309,7 +309,7 @@ const FileAttachment: React.FC = () => {
 
         showLoading()
         RequestFormFileAttachmentService.uploadFileAttachment(id ?? "", body, documentType ?? "", mode === "save",).then(res => {
-          success({ title: "บันทึกสำเร็จ" })
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           hideLoading()
 
           console.log("mode", mode)

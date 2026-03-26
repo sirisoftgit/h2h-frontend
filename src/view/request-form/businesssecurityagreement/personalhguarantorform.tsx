@@ -56,8 +56,9 @@ interface Props {
   status?: number
   cbsLoanProductSubTypeId?: number
   cbsLoanProductTypeId?: number
+  lps?: boolean
 }
-const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProductSubTypeId, cbsLoanProductTypeId, submitedlist, isEdit, status = 0, isDeposit }) => {
+const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProductSubTypeId, cbsLoanProductTypeId, submitedlist, isEdit, status = 0, isDeposit, lps }) => {
 
   console.log("teststatus", status)
   const [submited, setSubmited] = useState<boolean>(false);
@@ -297,6 +298,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
 
 
 
+
   return (
     <>
       <div className="w-full  ">
@@ -338,6 +340,9 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                 const isJuristic =
                   (data.juristicInfo?.juristicTypeId || 0) !== 0;
 
+                const dataower =
+                  (data.cifNumber || 0) === 0;
+
                 const missingAddress =
                   (data.address?.addressNumber || 0) === 0 ||
                   (data.address?.provinceId || 0) === 0 ||
@@ -353,7 +358,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                   isJuristic &&
                   ((data.juristicInfo?.juristicSignatory?.length || 0) < 1);
 
-                if (missingAddress || missingPhone || missingSignatory) {
+                if (missingAddress || missingPhone || missingSignatory || dataower) {
                   return <span className="text-red-500">กรอกข้อมูลเพิ่มเติม</span>;
                 }
 
@@ -381,6 +386,8 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
               <InputText
                 value={formData.personType?.personTypeTh ?? undefined}
                 maxLength={51}
+                required
+                lpssubmited={lps}
                 onChange={(e) => handleChange(["personType", "personTypeTh"], e)}
                 disabled
               />
@@ -466,6 +473,8 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                   onChange={(val) =>
                     handleChange(["individualInfo", "prefixId"], val)
                   }
+                  required
+                  lpssubmited={lps}
                   labelKey="dbdPrefixNameTh"
                   valueKey="prefixId"
                   disabled
@@ -485,7 +494,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                     const juristicType = formData.juristicInfo?.juristicTypeId;
 
                     const nextJuristicType = data ? data.juristicTypeId : undefined;
-                    
+
                     handleChange(["juristicInfo", "juristicTypeId"], nextJuristicType)
 
                     if (juristicType !== nextJuristicType) {
@@ -497,6 +506,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                   valueKey="juristicTypeId"
                   required
                   submited={submited || submitedlist}
+                  lpssubmited={lps}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
                 />
               </BaseForm>
@@ -508,6 +518,8 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                   placeholder="ชื่อ"
                   value={formData.individualInfo?.firstNameTh ?? undefined}
                   maxLength={51}
+                  required
+                  lpssubmited={lps}
                   onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
                   disabled
                 />
@@ -530,6 +542,8 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                   placeholder="นามสกุล"
                   value={formData.individualInfo?.lastNameTh ?? undefined}
                   maxLength={51}
+                  required
+                  lpssubmited={lps}
                   onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
                   disabled
                 />
@@ -545,6 +559,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                   onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
                   required
                   submited={submited || submitedlist}
+                  lpssubmited={lps}
                   disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
                 />
               </BaseForm>
@@ -558,6 +573,8 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                   onChange={(e) =>
                     handleChange(["individualInfo", "identificationDocument", "value"], e)
                   }
+                  required
+                  lpssubmited={lps}
                   disabled
                 />
               </BaseForm>
@@ -628,6 +645,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                       maxLength: 51,
                     },
                   ]}
+                  lpssubmited={lps}
                   submited={submited || submitedlist}
                 />
               </div>
@@ -638,6 +656,8 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                 placeholder="CIF"
                 value={formData.cifNumber ?? undefined}
                 maxLength={51}
+                required
+                lpssubmited={lps}
                 onChange={(e) => handleChange(["cifNumber"], e)}
                 disabled
               />
@@ -658,6 +678,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                 onChange={(e) => handleChange(["address", "addressNumber"], e)}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lps}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
               />
             </BaseForm>
@@ -790,6 +811,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                 }}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lps}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
               />
             </BaseForm>
@@ -840,6 +862,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                 }}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lps}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
               />
             </BaseForm>
@@ -874,6 +897,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                 }}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lps}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
               />
             </BaseForm>
@@ -887,6 +911,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                 onChange={(e) => handleChange(["address", "postalCode"], e)}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lps}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
               />
             </BaseForm>
@@ -900,6 +925,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                 onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lps}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
               />
             </BaseForm>}
@@ -912,6 +938,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                 onChange={(e) => handleChange(["juristicInfo", "phoneNumber"], e)}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lps}
                 disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
               />
             </BaseForm>}
@@ -939,6 +966,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                 onChange={(e) => handleChange(["juristicInfo", "registrationNumber"], e)}
                 required
                 submited={submited || submitedlist}
+                lpssubmited={lps}
                 disabled
               />
             </BaseForm>}
@@ -953,6 +981,7 @@ const PersonalGuarantorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanPr
                 labelKey="nationalityTh"
                 valueKey="countryId"
                 placeholder="ประเทศที่อยู่"
+                lpssubmited={lps}
                 disabled
               />
             </BaseForm>}

@@ -6,7 +6,7 @@ import PopupDialog, {
   IPopupRef,
 } from "../../../component/ui/popupdialog.component";
 import { Button } from "../../../component/ui/button.component";
-import {} from "../../../model/master/masterdata.model";
+import { } from "../../../model/master/masterdata.model";
 import { COLORS } from "../../../const/color.const";
 import { IEmployee, IEmployeePayload } from "../../../model/employee.model";
 import EmployeeService from "../../../service/employee.service";
@@ -221,7 +221,7 @@ export const EmployeeRoleList: React.FC = () => {
             hideLoading();
           });
       },
-      onClose: () => {},
+      onClose: () => { },
     });
   };
 
@@ -235,6 +235,9 @@ export const EmployeeRoleList: React.FC = () => {
       employeeCode: undefined,
       roleId: undefined,
     });
+    const p = { ...pagging, page: 1 };
+    setPagging(p);
+    handleGetData(p);
   };
 
   return (

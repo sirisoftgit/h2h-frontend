@@ -432,7 +432,9 @@ const GroupAssignTask: React.FC = () => {
                         handleReset()
                     })
                     .catch(err => {
-                        // error({ title: err.error })
+                        if (err.status !== 409) {
+                            error({ title: err.error })
+                        }
                         setErrorMessage({ ...err.message })
                         hideLoading()
                     })
@@ -468,7 +470,9 @@ const GroupAssignTask: React.FC = () => {
                         handleReset()
                     })
                     .catch(err => {
-                        // error({ title: err.error })
+                        if (err.status !== 409) {
+                            error({ title: err.error })
+                        }
                         setErrorMessage({ ...err.message })
                         hideLoading()
                     })

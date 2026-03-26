@@ -141,6 +141,7 @@ const ReportDebtorAccount: React.FC = () => {
     };
 
     const handleSearch = (p: IPaggingSearch, s?: ISearch) => {
+
         const base: Ifilter = {
             baacBranchId: s?.baacBranchId,
             baacProvinceOfficeId: s?.baacProvinceOfficeId,
@@ -153,7 +154,6 @@ const ReportDebtorAccount: React.FC = () => {
 
         const finalRange = isEmptyDate ? getDefaultRange() : range;
 
-        // ถ้าไม่ได้เลือกวัน ให้โชว์ default ในช่องด้วย
         if (isEmptyDate) {
             setSearch(prev => ({ ...prev, date: finalRange }));
         }
@@ -544,14 +544,14 @@ const ReportDebtorAccount: React.FC = () => {
                             const p = pagging;
                             p.page = newPage;
                             setPagging({ ...pagging, page: newPage });
-                            handleSearch(p);
+                            handleSearch(p ,  { ...search, baacBranchId: defaultBranchId ? defaultBranchId : search.baacBranchId });
                         }}
                         onSizeChange={(newSize) => {
                             const p = pagging;
                             p.page = 1;
                             p.size = newSize;
                             setPagging({ ...pagging, page: 1, size: newSize });
-                            handleGetData(p);
+                            handleSearch(p , { ...search, baacBranchId: defaultBranchId ? defaultBranchId : search.baacBranchId });
                         }}
                         totalItem={totalItem}
                         totalPage={totalPage}

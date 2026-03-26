@@ -117,7 +117,8 @@ export const BaacProvinceMaster: React.FC = () => {
   };
 
   const handleReset = () => {
-    setSearchText({  })
+    setSearchText({})
+    setCurrentSearchText({})
     const p = { ...pagging, page: 1 };
     setPagging(p);
     handleGetData(p);
@@ -165,14 +166,16 @@ export const BaacProvinceMaster: React.FC = () => {
 
       MasterService.postBaacProvinceMaster(payload)
         .then(() => {
-          success({ title: "บันทึกสำเร็จ" })
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
         })
         .catch(err => {
-          error({ title: err.error })
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading()
         })
@@ -187,14 +190,16 @@ export const BaacProvinceMaster: React.FC = () => {
 
       MasterService.putBaacProvinceMaster(payload)
         .then(() => {
-          success({ title: "แก้ไขข้อมูลสำเร็จ" })
+          success({ title: "บันทึกข้อมูลสำเร็จ" })
           popupRef.current?.closePopup();
           handleReset()
           handleSearch({ ...pagging, page: 1 }, {})
           hideLoading();
         })
         .catch(err => {
-          error({ title: err.error })
+          if (err.status !== 409) {
+            error({ title: err.error })
+          }
           setErrorMessage({ ...err.message })
           hideLoading()
         })
@@ -233,21 +238,24 @@ export const BaacProvinceMaster: React.FC = () => {
       setCurrentSearchText(search)
     }
 
+
     setPagging({ ...p });
 
-    showLoading();
-    MasterService.postGetSomeBaacProvinceMaster({
+    // showLoading();
+
+    handleGetData({
       ...p,
       filter: search ? search : currentSearchText,
     })
-      .then((res) => {
-        setBaacProvinceMasterData(res.data);
-        hideLoading();
-      })
-      .catch((err) => {
-        error({ title: err.error });
-        hideLoading();
-      });
+    // MasterService.postGetSomeBaacProvinceMaster()
+    //   .then((res) => {
+    //     setBaacProvinceMasterData(res.data);
+    //     hideLoading();
+    //   })
+    //   .catch((err) => {
+    //     error({ title: err.error });
+    //     hideLoading();
+    //   });
   };
 
   const handleAdd = () => {
@@ -340,7 +348,12 @@ export const BaacProvinceMaster: React.FC = () => {
 
       <PopupDialog header={
         mode === "add" ? "เพิ่ม สนจ." : "แก้ไข สนจ."
-      } ref={popupRef} onClose={() => { }}>
+      } ref={popupRef} onClose={() => {
+        handleChange("org48ProvinceOfficeCode", "");
+        handleChange("provinceOfficeName", "");
+        handleChange("provinceOfficeCode", "");
+        handleChange("baacRegionId", 0);
+      }}>
         <div className="w-full">
           <div className="flex flex-row- gap-4 mx-8">
             <div className="w-full">

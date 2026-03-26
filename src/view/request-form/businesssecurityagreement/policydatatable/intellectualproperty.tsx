@@ -448,7 +448,7 @@ export const IntellectualProperty: React.FC<IIntellectualPropertyProps> = ({
                         </BaseForm>
                         <div></div>
 
-                        <BaseForm label="Collateral Number">
+                        <BaseForm required label="Collateral Number">
                             <InputText
                                 placeholder="Collateral Number"
                                 value={selectedIntellectualProperty?.cbsCollateralNumber?.toString() ?? undefined}

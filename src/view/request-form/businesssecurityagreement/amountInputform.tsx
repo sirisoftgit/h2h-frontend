@@ -28,8 +28,9 @@ interface IErrorMessage {
 interface Props {
   value?: Partial<IFormData>;
   onChange?: (data: any) => void;
+  lps?: boolean
 }
-export const Amountinputform: React.FC<Props> = ({ onChange, value }) => {
+export const Amountinputform: React.FC<Props> = ({ onChange, value, lps = false }) => {
   const [assetsHasData, setAssetsHasData] = useState<(keyof IFormData)[]>([]);
 
   const getAssetKeysHasData = (value?: Partial<IFormData>) => {
@@ -68,7 +69,8 @@ export const Amountinputform: React.FC<Props> = ({ onChange, value }) => {
                 + (value?.assetItemTotal?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
                 + (value?.assetItemShip?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
                 + (value?.assetItemProperty?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)}
-
+              required
+              lpssubmited={lps}
               disabled
             />
           </div>
@@ -91,6 +93,8 @@ export const Amountinputform: React.FC<Props> = ({ onChange, value }) => {
                 + (value?.assetItemTotal?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
                 + (value?.assetItemShip?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0)
                 + (value?.assetItemProperty?.reduce((acc, cur) => acc + (cur.guaranteeBahtAmount ?? 0), 0) ?? 0))}
+              required
+              lpssubmited={lps}
               disabled
             />
           </div>

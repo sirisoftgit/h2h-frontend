@@ -143,7 +143,9 @@ export const DbdAccountTypeMaster: React.FC = () => {
                     hideLoading();
                 })
                 .catch((err) => {
-                    error({ title: err.error });
+                    if (err.status !== 409) {
+                        error({ title: err.error })
+                    }
                     setErrorMessage({ ...err.message })
                     hideLoading();
                 })
@@ -155,14 +157,16 @@ export const DbdAccountTypeMaster: React.FC = () => {
 
             MasterService.putDbdAccountTypeMaster(payload)
                 .then(() => {
-                    success({ title: "แก้ไขข้อมูลสำเร็จ" });
+                    success({ title: "บันทึกข้อมูลสำเร็จ" });
                     popupRef.current?.closePopup();
                     setPagging({ ...pagging, page: 1 });
                     handleGetData(pagging);
                     hideLoading();
                 })
                 .catch((err) => {
-                    error({ title: err.error });
+                    if (err.status !== 409) {
+                        error({ title: err.error })
+                    }
                     setErrorMessage({ ...err.message })
                     hideLoading();
                 })
@@ -204,7 +208,10 @@ export const DbdAccountTypeMaster: React.FC = () => {
                     mode === "add" ? "เพิ่มประเภทบัญชีเงินฝาก (DBD)" : "แก้ไขประเภทบัญชีเงินฝาก (DBD)"
                 }
                 ref={popupRef}
-                onClose={() => { }}
+                onClose={() => {
+                    handleChange("dbdAccountTypeCode", "");
+                    handleChange("dbdAccountTypeName", "");
+                }}
             >
                 <div className="w-full">
                     <div className="flex gap-4 mx-8 flex-wrap">

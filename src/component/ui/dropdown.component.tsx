@@ -22,6 +22,7 @@ interface GenericSelectProps<T> {
   render?: (data: T, index: number) => React.ReactNode;
   forceErrorMessage?: string;
   showClear?: boolean
+  lpssubmited?: boolean;
 }
 
 function Dropdown<T extends Record<string, any>>({
@@ -42,7 +43,8 @@ function Dropdown<T extends Record<string, any>>({
   render = undefined,
   onOpen = () => { },
   forceErrorMessage = undefined,
-  showClear = true
+  showClear = true,
+  lpssubmited = false
 }: GenericSelectProps<T>) {
   const [isFocused, setIsFocused] = React.useState(false);
   const [isDirty, setIsDirty] = React.useState(false);
@@ -55,7 +57,7 @@ function Dropdown<T extends Record<string, any>>({
     return colorGroup[shade] || colorGroup;
   };
 
-  const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited))
+  const currentBorderColor = (forceErrorMessage || (required && isDirty && !(value)) || (required && !(value) && submited) || (required && !(value) && lpssubmited))
     ? getColorValue(errorColor)
     : isFocused
       ? getColorValue(focusColor)
@@ -119,14 +121,14 @@ function Dropdown<T extends Record<string, any>>({
         </Select>
       </ConfigProvider>
 
-      {/* {((required && isDirty && !(value)) || (required && !(value) && submited)) && (
+      {((required && !(value) && lpssubmited)) && (
         <div
           className="mt-[5px] text-[10px] font-normal"
           style={{ color: getColorValue(errorColor) }}
         >
-          กรุณากรอกข้อมูล
+          ไม่มีข้อมูลจากระบบต้นทาง
         </div>
-      )} */}
+      )}
 
       <div
         className="mt-[5px] text-[10px] font-normal min-h-[14px]"

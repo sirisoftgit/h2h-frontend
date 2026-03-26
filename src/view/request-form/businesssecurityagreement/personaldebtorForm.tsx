@@ -56,8 +56,9 @@ interface Props {
   status?: number
   cbsLoanProductSubTypeId?: number
   cbsLoanProductTypeId?: number
+  lps?: boolean
 }
-const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProductSubTypeId, cbsLoanProductTypeId, submited, isEdit, status = 0 }) => {
+const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProductSubTypeId, cbsLoanProductTypeId, submited, isEdit, status = 0, lps = false }) => {
 
   const [prefixTypeDropDown, setPrefixTypeDropDown] = useState<IPrefixMaster[]>([]);
 
@@ -234,6 +235,8 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
           placeholder="ประเภทลูกหนี้"
           value={value.personType?.personTypeTh ?? undefined}
           maxLength={51}
+          required
+          lpssubmited={lps}
           onChange={(val) => handleChange(["personType", "personTypeTh"], val)}
           disabled
         />
@@ -246,6 +249,8 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
             onChange={(val) =>
               handleChange(["individualInfo", "prefixId"], val)
             }
+            required
+            lpssubmited={lps}
             labelKey="dbdPrefixNameTh"
             valueKey="prefixId"
             disabled
@@ -277,6 +282,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
             valueKey="juristicTypeId"
             required
             submited={submited}
+            lpssubmited={lps}
             disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
           />
         </BaseForm>
@@ -288,6 +294,8 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
             placeholder="ชื่อ"
             value={value.individualInfo?.firstNameTh ?? undefined}
             maxLength={51}
+            required
+            lpssubmited={lps}
             onChange={(e) => handleChange(["individualInfo", "firstNameTh"], e)}
             disabled
           />
@@ -310,6 +318,8 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
             placeholder="นามสกุล"
             value={value.individualInfo?.lastNameTh ?? undefined}
             maxLength={51}
+            required
+            lpssubmited={lps}
             onChange={(e) => handleChange(["individualInfo", "lastNameTh"], e)}
             disabled
           />
@@ -325,6 +335,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
             onChange={(e) => handleChange(["juristicInfo", "juristicNameTh"], e)}
             required
             submited={submited}
+            lpssubmited={lps}
             disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
           />
         </BaseForm>
@@ -338,6 +349,8 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
             onChange={(e) =>
               handleChange(["individualInfo", "identificationDocument", "value"], e)
             }
+            required
+            lpssubmited={lps}
             disabled
           />
         </BaseForm>
@@ -411,6 +424,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
                 maxLength: 51,
               },
             ]}
+            lpssubmited={lps}
             submited={submited}
           />
         </div>
@@ -423,6 +437,8 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
           placeholder="CIF"
           value={value.cifNumber ?? undefined}
           maxLength={51}
+          required
+          lpssubmited={lps}
           onChange={(e) => handleChange(["CIF"], e)}
           disabled
         />
@@ -442,6 +458,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
           onChange={(e) => handleChange(["address", "addressNumber"], e)}
           required
           submited={submited}
+          lpssubmited={lps}
           disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
@@ -653,6 +670,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
           }}
           required
           submited={submited}
+          lpssubmited={lps}
           disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
@@ -717,6 +735,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
           }}
           required
           submited={submited}
+          lpssubmited={lps}
           disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
@@ -769,6 +788,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
           }}
           required
           submited={submited}
+          lpssubmited={lps}
           disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
@@ -785,6 +805,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
           }
           required
           submited={submited}
+          lpssubmited={lps}
           disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>
@@ -797,6 +818,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
           onChange={(e) => handleChange(["individualInfo", "phoneNumber"], e)}
           required
           submited={submited}
+          lpssubmited={lps}
           disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>}
@@ -809,6 +831,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
           onChange={(e) => handleChange(["juristicInfo", "phoneNumber"], e)}
           required
           submited={submited}
+          lpssubmited={lps}
           disabled={(!isEdit) || (INPUT_CONTROL.DISABLED_RM1.includes(status))}
         />
       </BaseForm>}
@@ -834,6 +857,7 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
           value={value.juristicInfo?.registrationNumber ?? undefined}
           required
           submited={submited}
+          lpssubmited={lps}
           onChange={(e) => handleChange(["juristicInfo", "registrationNumber"], e)}
           disabled
         />
@@ -849,6 +873,8 @@ const PersonalDebtorForm: React.FC<Props> = ({ onChange, value, id, cbsLoanProdu
           labelKey="nationalityTh"
           valueKey="countryId"
           placeholder="ประเทศที่อยู่"
+          required
+          lpssubmited={lps}
           disabled
         />
       </BaseForm>}
